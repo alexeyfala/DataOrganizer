@@ -6,6 +6,7 @@
   - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
   - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
+  - 💻 [`get-msi-product-code.ps1`](../build/get-msi-product-code.ps1) — the ProductCode of the `.msi`, for the bundle.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
   - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
   - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.

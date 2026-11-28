@@ -60,6 +60,7 @@
 		<PackageVersion Include="WixToolset.Dtf.WindowsInstaller" Version="7.0.1" />
 		<PackageVersion Include="WixToolset.Netfx.wixext" Version="7.0.1" />
 		<PackageVersion Include="WixToolset.UI.wixext" Version="7.0.1" />
+		<PackageVersion Include="WixToolset.Util.wixext" Version="7.0.1" />
 		<PackageVersion Include="Xaml.Behaviors" Version="12.2.0" />
 		<PackageVersion Include="ZString" Version="2.6.0" />
 	</ItemGroup>

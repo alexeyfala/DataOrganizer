@@ -66,4 +66,7 @@
 	<String Id="FilesInUseIgnoreButton" Value="&amp;Игнорировать" />
 	<String Id="FilesInUseExitButton" Value="&amp;Выход" />
 	<String Id="RuntimeInstallInfo" Value="При необходимости будет произведена установка [RuntimeDescription]." />
+	<String Id="ThisBuildInstalledHeader" Value="[WixBundleName] уже установлен" />
+	<String Id="ThisBuildInstalledForAllUsers" Value="Эта сборка уже установлена для всех пользователей." />
+	<String Id="ThisBuildInstalledForCurrentUser" Value="Эта сборка уже установлена для текущего пользователя." />
 </WixLocalization>

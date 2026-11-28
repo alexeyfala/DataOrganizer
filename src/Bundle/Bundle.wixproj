@@ -37,6 +37,7 @@
 	<ItemGroup>
 		<PackageReference Include="WixToolset.BootstrapperApplications.wixext" />
 		<PackageReference Include="WixToolset.Netfx.wixext" />
+		<PackageReference Include="WixToolset.Util.wixext" />
 	</ItemGroup>
 
 	<!--
@@ -57,6 +58,19 @@
 	<Target Name="FetchDotNetInstaller" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
 		<DownloadFile SourceUrl="https://builds.dotnet.microsoft.com/dotnet/Runtime/$(DotNetVersion)/$(DotNetInstallerName)" DestinationFolder="$(OutputPath)" Retries="2" Condition="!Exists('$(OutputPath)\$(DotNetInstallerName)')" />
 		<VerifyFileHash File="$(OutputPath)\$(DotNetInstallerName)" Algorithm="SHA512" Hash="$(DotNetInstallerSha512)" />
+	</Target>
+
+	<!--
+		The bundle tells whether this very build is installed by the ProductCode of its .msi. WiX hands a bundle no bind
+		variable for it, so it is read from the .msi that BuildSetupDependency has just built.
+	-->
+	<Target Name="ReadMsiProductCode" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+		<Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\get-msi-product-code.ps1 -MsiFile &quot;$(OutputPath)\$(MsiOutputName).msi&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low" WorkingDirectory="$(MSBuildProjectDirectory)">
+			<Output TaskParameter="ConsoleOutput" PropertyName="MsiProductCode" />
+		</Exec>
+		<PropertyGroup>
+			<DefineConstants>$(DefineConstants);MsiProductCode=$(MsiProductCode)</DefineConstants>
+		</PropertyGroup>
 	</Target>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">

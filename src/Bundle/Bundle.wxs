@@ -2,6 +2,7 @@
 	BootstrapperApplication - https://docs.firegiant.com/wix/schema/wxs/bootstrapperapplication
 	Bundle - https://docs.firegiant.com/wix/schema/wxs/bundle
 	Chain - https://docs.firegiant.com/wix/schema/wxs/chain
+	Condition - https://docs.firegiant.com/wix/schema/bal/condition
 	DotNetCoreSearch - https://docs.firegiant.com/wix/schema/netfx/dotnetcoresearch
 	ExePackage - https://docs.firegiant.com/wix/schema/wxs/exepackage
 	Fragment - https://docs.firegiant.com/wix/schema/wxs/fragment
@@ -9,7 +10,8 @@
 	MsiProperty - https://docs.firegiant.com/wix/schema/wxs/msiproperty
 	PackageGroup - https://docs.firegiant.com/wix/schema/wxs/packagegroup
 	PackageGroupRef - https://docs.firegiant.com/wix/schema/wxs/packagegroupref
-	Wix - https://docs.firegiant.com/wix/schema/wxs/wix
+	ProductSearch - https://docs.firegiant.com/wix/schema/util/productsearch
+	Wix -https://docs.firegiant.com/wix/schema/wxs/wix
 	WixStandardBootstrapperApplication - https://docs.firegiant.com/wix/tools/burn/wixstdba
 
 	Configurable scope bundles:
@@ -19,7 +21,8 @@
 <Wix
 	xmlns="http://wixtoolset.org/schemas/v4/wxs"
 	xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
-	xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+	xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
+	xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 	<Bundle
 		DisableModify="yes"
 		IconSourceFile="$(AppIconPath)"
@@ -32,6 +35,25 @@
 		<Variable
 			Name="RuntimeDescription"
 			Value="$(RuntimeDescription)" />
+
+		<!--
+			A run of this very build finds nothing to do, so its window says the build is installed and where, instead of
+			a success; a quiet or passive run keeps the empty pass, as Windows Installer does. The failure page of the theme
+			shows the texts: WixStdBA reads the message of a condition before its localization, so the message is blank.
+		-->
+		<util:ProductSearch
+			ProductCode="$(MsiProductCode)"
+			Result="exists"
+			Variable="ThisBuildInstalled" />
+
+		<util:ProductSearch
+			ProductCode="$(MsiProductCode)"
+			Result="assignment"
+			Variable="ThisBuildAssignment" />
+
+		<bal:Condition
+			Condition="NOT ThisBuildInstalled OR WixBundleUILevel &lt; 4"
+			Message=" " />
 
 		<BootstrapperApplication>
 			<!--

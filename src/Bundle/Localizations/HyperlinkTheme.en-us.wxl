@@ -66,4 +66,7 @@
 	<String Id="FilesInUseIgnoreButton" Value="&amp;Ignore" />
 	<String Id="FilesInUseExitButton" Value="E&amp;xit" />
 	<String Id="RuntimeInstallInfo" Value="If necessary, [RuntimeDescription] will be installed." />
+	<String Id="ThisBuildInstalledHeader" Value="[WixBundleName] is already installed" />
+	<String Id="ThisBuildInstalledForAllUsers" Value="This build is already installed for all users." />
+	<String Id="ThisBuildInstalledForCurrentUser" Value="This build is already installed for the current user." />
 </WixLocalization>

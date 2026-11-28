@@ -313,12 +313,24 @@
 			</Button>
 		</Page>
 		<Page Name="Failure">
+			<!--
+				When this very build is installed (Bundle.wxs), nothing failed: a header of its own, and the log link, whose
+				visibility WixStdBA keeps to itself, says where the build is installed instead.
+			-->
 			<Label X="11"
 				Y="80"
 				Width="-11"
 				Height="30"
 				FontId="2"
-				DisablePrefix="yes">
+				DisablePrefix="yes"
+				VisibleCondition="ThisBuildInstalled">#(loc.ThisBuildInstalledHeader)</Label>
+			<Label X="11"
+				Y="80"
+				Width="-11"
+				Height="30"
+				FontId="2"
+				DisablePrefix="yes"
+				VisibleCondition="NOT ThisBuildInstalled">
 				<Text>#(loc.FailureHeader)</Text>
 				<Text Condition="WixBundleAction = 2">#(loc.FailureLayoutHeader)</Text>
 				<Text Condition="WixBundleAction = 3">#(loc.FailureUnsafeUninstallHeader)</Text>
@@ -335,7 +347,11 @@
 					Height="42"
 					FontId="3"
 					TabStop="yes"
-					HideWhenDisabled="yes">#(loc.FailureHyperlinkLogText)</Hypertext>
+					HideWhenDisabled="yes">
+				<Text>#(loc.FailureHyperlinkLogText)</Text>
+				<Text Condition="ThisBuildInstalled AND ThisBuildAssignment = 1">#(loc.ThisBuildInstalledForAllUsers)</Text>
+				<Text Condition="ThisBuildInstalled AND ThisBuildAssignment = 0">#(loc.ThisBuildInstalledForCurrentUser)</Text>
+			</Hypertext>
 			<Hypertext Name="FailureMessageText"
 					X="22"
 					Y="163"
