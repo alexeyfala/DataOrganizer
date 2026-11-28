@@ -6,10 +6,14 @@
 	ExePackage - https://docs.firegiant.com/wix/schema/wxs/exepackage
 	Fragment - https://docs.firegiant.com/wix/schema/wxs/fragment
 	MsiPackage - https://docs.firegiant.com/wix/schema/wxs/msipackage
+	MsiProperty - https://docs.firegiant.com/wix/schema/wxs/msiproperty
 	PackageGroup - https://docs.firegiant.com/wix/schema/wxs/packagegroup
 	PackageGroupRef - https://docs.firegiant.com/wix/schema/wxs/packagegroupref
 	Wix - https://docs.firegiant.com/wix/schema/wxs/wix
 	WixStandardBootstrapperApplication - https://docs.firegiant.com/wix/tools/burn/wixstdba
+
+	Configurable scope bundles:
+	https://docs.firegiant.com/wix/whatsnew/configurable_scope_bundles/
 -->
 
 <Wix
@@ -37,18 +41,16 @@
 				full internal UI (DisplayInternalUICondition below) and shows the
 				license via WixUILicenseRtf.
 			-->
+			<!--
+				LocalizationFile replaces the default thm.wxl, so the bundle speaks the language of its build on any Windows.
+			-->
 			<bal:WixStandardBootstrapperApplication
 				LicenseUrl=""
+				LocalizationFile="Localizations/HyperlinkTheme.$(SetupCulture).wxl"
 				LogoFile="$(AppIconPath)"
-				SuppressOptionsUI="yes"
 				SuppressRepair="yes"
 				Theme="hyperlinkLicense"
 				ThemeFile="Themes/HyperlinkTheme.xml" />
-
-			<Payload
-				Compressed="yes"
-				Name="$(LCID)\thm.wxl"
-				SourceFile="Localizations/HyperlinkTheme.$(SetupCulture).wxl"/>
 		</BootstrapperApplication>
 
 		<Chain>
@@ -57,6 +59,7 @@
 			<!--
 				Both packages are permanent, so the bundle never uninstalls them:
 				Cache="remove" leaves no copy of them in the Package Cache.
+				The .msi is dual-purpose: the Options page chooses its scope, and SCOPEFROMBUNDLE keeps its dialogs from asking again.
 			-->
 			<MsiPackage
 				bal:DisplayInternalUICondition="1"
@@ -65,7 +68,11 @@
 				Id="AppMsiInstaller"
 				Permanent="yes"
 				SourceFile="$(OutputPath)\$(MsiOutputName).msi"
-				Visible="yes" />
+				Visible="yes">
+				<MsiProperty
+					Name="SCOPEFROMBUNDLE"
+					Value="1" />
+			</MsiPackage>
 		</Chain>
 	</Bundle>
 

@@ -13,11 +13,6 @@
 		<OutputType>Bundle</OutputType>
 		<!-- Restore covers Setup too: it is built by the target below and no reference leads to it. -->
 		<RestoreGraphProjectInput>$(MSBuildProjectFullPath);$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\Setup\Setup.wixproj'))</RestoreGraphProjectInput>
-		<LCID>1033</LCID>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(SetupCulture)'=='ru-ru'">
-		<LCID>1049</LCID>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -27,7 +22,6 @@
 		<DefineConstants>$(DefineConstants);DotNetInstallerName=$(DotNetInstallerName)</DefineConstants>
 		<DefineConstants>$(DefineConstants);DotNetMajorVersion=$(DotNetMajorVersion)</DefineConstants>
 		<DefineConstants>$(DefineConstants);DotNetVersion=$(DotNetVersion)</DefineConstants>
-		<DefineConstants>$(DefineConstants);LCID=$(LCID)</DefineConstants>
 		<DefineConstants>$(DefineConstants);Manufacturer=$(Manufacturer)</DefineConstants>
 		<DefineConstants>$(DefineConstants);MsiOutputName=$(MsiOutputName)</DefineConstants>
 		<DefineConstants>$(DefineConstants);OutputPath=$(OutputPath)</DefineConstants>
