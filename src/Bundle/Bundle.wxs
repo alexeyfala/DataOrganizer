@@ -106,6 +106,10 @@
 			Variable="NetCoreRuntimeVersion" />
 
 		<PackageGroup Id="NetRuntimeRedist">
+			<!--
+				With Cache="remove" Burn always plans to clean this per-machine package; a per-user run has no elevated process
+				for it and logs a harmless 0x80070006 CLEAN_PACKAGE error. Cache="keep" would leave the runtime in the cache.
+			-->
 			<ExePackage
 				Cache="remove"
 				Compressed="yes"

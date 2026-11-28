@@ -189,10 +189,10 @@
 		</UI>
 
 		<!--
-			The search for installed versions sees one installation context, and in the dialogs it runs before the scope
-			is chosen, so it sees only installs for all users. The installation itself, before any change, repeats it for
-			a per-user choice and finds the installs of the other context, which a major upgrade cannot replace; the
-			launch conditions then refuse to install beside them. Silent installs get the same checks.
+			The search for installed versions sees one context: in dialogs that choose the scope it runs before the choice
+			and sees only installs for all users (a bundle gives the scope in advance). The installation repeats it for a
+			per-user choice and finds the installs of the other context, which a major upgrade cannot replace; the launch
+			conditions then refuse to install beside them, silent installs included.
 		-->
 		<Binary
 			Id="SetupCustomActions"
@@ -220,8 +220,9 @@
 			Return="check" />
 
 		<!--
-			The dialogs carry the feature states of an installed version over before the scope is chosen, so only from
-			installs for all users. A per-user choice takes them from the installed version of the current user.
+			When the dialogs choose the scope, they carry the feature states of an installed version over before that
+			choice, so only from installs for all users; a per-user choice then takes them from the installed version of the
+			current user. Under a bundle the scope is known in advance and the dialogs carry them over from its context.
 		-->
 		<UI>
 			<Publish

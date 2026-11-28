@@ -75,7 +75,7 @@
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
 		<Exec Command="del /f $(OutputPath)\*.wixpdb" />
-		<!-- explorer.exe exits with 1 even when the window opens. -->
-		<Exec Command="explorer /select,&quot;$(TargetPath)&quot;" IgnoreExitCode="true" />
+		<!-- explorer.exe exits with 1 even when the window opens; OpenOutputFolder=false keeps it closed, as in Setup. -->
+		<Exec Command="explorer /select,&quot;$(TargetPath)&quot;" IgnoreExitCode="true" Condition="'$(OpenOutputFolder)' != 'false'" />
 	</Target>
 </Project>
