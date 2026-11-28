@@ -11,9 +11,8 @@ The build runs the .NET, NUnit, Roslynator and StyleCop analyzers; a change adds
   their rules as warnings.
 - Every Roslynator rule is a warning, except the hidden rules listed there as `silent`. When another hidden rule
   fires, fix the code or add the rule to that list.
-- Every StyleCop rule is a warning, except those switched off there, each with its reason.
-  [`stylecop.json`](../../stylecop.json) sets how the rules check: the documentation of non-public members, the order
-  and placement of usings.
+- Every StyleCop rule is a warning, except those switched off there, each with its reason. The same subsection sets
+  how the rules check, such as the documentation of non-public members.
 
 ## Build
 

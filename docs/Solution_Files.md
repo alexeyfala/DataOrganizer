@@ -66,7 +66,6 @@
   - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution: it leaves out the AvaloniaEdit texts, which have no neutral file here.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules.
   - ⚙️ [`stryker-config.json`](../stryker-config.json) — shared settings of the mutation runs.
-  - ⚙️ [`stylecop.json`](../stylecop.json) — how the StyleCop rules check: the documentation of non-public members, the order and placement of usings.
   - ⚖️ [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) — third-party licences; generated, never edited by hand.
 - 📁 **`tests/`** — the test projects.
   - ⚙️ [`Directory.Build.props`](../tests/Directory.Build.props) — packages and settings shared by the test projects.

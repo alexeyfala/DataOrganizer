@@ -400,8 +400,13 @@ roslynator_enum_flag_value_style = shift_operator
 
 # StyleCop
 
-# Every rule the package enables is a warning; stylecop.json sets how the rules check. The rules below are off because
-# the style of the solution decides otherwise.
+# Every rule the package enables is a warning. The rules below are off because the style of the solution decides
+# otherwise.
+
+# Private members and fields need documentation too (SA1600). The rules take the placement and the order of the usings
+# from csharp_using_directive_placement and dotnet_sort_system_directives_first above.
+stylecop.documentation.documentPrivateElements = true
+stylecop.documentation.documentPrivateFields = true
 
 # SA1027 (tabs and spaces): it also reports the spaces inside raw strings, which are data.
 dotnet_diagnostic.SA1027.severity = none

@@ -62,7 +62,6 @@
     <File Path="ResXManager.config.xml" />
     <File Path="Settings.XamlStyler" />
     <File Path="stryker-config.json" />
-    <File Path="stylecop.json" />
     <File Path="THIRD-PARTY-NOTICES.txt" />
   </Folder>
   <Folder Name="/Solution Items/.config/">
