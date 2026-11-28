@@ -6,16 +6,16 @@
 
 | Platform | Installer | Portable |
 |---|---|---|
-| Windows (x64) | `DataOrganizer-{version}-win-x64.msi` | `DataOrganizer-{version}-win-x64-portable.zip` |
+| Windows (x64) | `DataOrganizer-{version}-win-x64-setup.exe` (includes the .NET runtime) or `DataOrganizer-{version}-win-x64.msi` (needs the .NET 11 Runtime) | `DataOrganizer-{version}-win-x64-portable.zip` |
 | Linux (x64) | `dataorganizer_{version}-1_amd64.deb` | `DataOrganizer-{version}-1.x86_64.AppImage` |
 | macOS (x64) | `DataOrganizer-{version}-osx-x64.dmg` | `DataOrganizer-{version}-osx-x64-portable.zip` |
 
-The portable builds and the Linux and macOS packages are self-contained — the .NET runtime is bundled, no separate install required. The Windows `.msi` needs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) installed first.
+The portable builds and the Linux and macOS packages are self-contained — the .NET runtime is bundled, no separate install required. The Windows `-setup.exe` installs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) when it is missing; the `.msi` needs it installed first.
 (The `-1` in the Linux file names is the package revision; bump it when re-packaging the same version.)
 
 ### Install & run
 
-**Windows** — run the `.msi`, or unzip the portable archive and launch `DataOrganizer.exe`. The build is unsigned, so SmartScreen may warn: *More info → Run anyway*.
+**Windows** — run the `-setup.exe`: it installs the .NET 11 Runtime when it is missing, and **Options** chooses between all users and just you. The `.msi` needs the runtime installed first. Or unzip the portable archive and launch `DataOrganizer.exe`. The build is unsigned, so SmartScreen may warn: *More info → Run anyway*.
 
 **Linux** — `.deb`: `sudo apt install ./dataorganizer_{version}-1_amd64.deb`. AppImage: `chmod +x DataOrganizer-{version}-1.x86_64.AppImage` then run it (on hosts without `libfuse2`, add `--appimage-extract-and-run`).
 
