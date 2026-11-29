@@ -147,15 +147,12 @@ public static class DatasetRecordTree
 		ObservableCollection<DatasetRecordBase> records,
 		ListSortDirection direction)
 	{
-		// The records of a group come before the collection that holds it, so each list lays out its groups at their
-		// final size.
 		return ApplyOrders(
 		[
+			(records, OrderRecords(records, direction)),
 			.. Flatten(records)
 				.OfType<RecordsGroup>()
-				.Reverse()
-				.Select(x => (x.Children, OrderRecords(x.Children, direction))),
-			(records, OrderRecords(records, direction))
+				.Select(x => (x.Children, OrderRecords(x.Children, direction)))
 		]);
 	}
 
@@ -231,8 +228,7 @@ public static class DatasetRecordTree
 	/// Gives each collection of <paramref name="plan" /> its new order, in the order of the plan; <c>false</c>, with nothing
 	/// changed, when any order loses or adds records.
 	/// </summary>
-	internal static bool ApplyOrders(
-		(ObservableCollection<DatasetRecordBase> Records, DatasetRecordBase[] Order)[] plan)
+	internal static bool ApplyOrders((ObservableCollection<DatasetRecordBase> Records, DatasetRecordBase[] Order)[] plan)
 	{
 		// Every collection gets its new order before any of them changes, so a faulty order never reaches the records.
 		if (!plan.All(static x => HoldsSameRecords(x.Records, x.Order)))
@@ -242,7 +238,7 @@ public static class DatasetRecordTree
 
 		foreach ((ObservableCollection<DatasetRecordBase> target, DatasetRecordBase[] order) in plan)
 		{
-			target.ClearAddRange(order);
+			Reorder(target, order);
 		}
 
 		return true;
@@ -326,6 +322,31 @@ public static class DatasetRecordTree
 			ListSortDirection.Descending => [.. byKind.ThenByDescending(static x => GetSortKey(x).Text)],
 			_ => throw new NotImplementedException()
 		};
+	}
+
+	/// <summary>
+	/// Moves the records of <paramref name="records" /> into <paramref name="order" />, which holds the same records, so the
+	/// collection keeps all of them at every step.
+	/// </summary>
+	private static void Reorder(
+		ObservableCollection<DatasetRecordBase> records,
+		DatasetRecordBase[] order)
+	{
+		for (int index = 0; index < order.Length; index++)
+		{
+			// The records before the index are in place already, so the next one is looked for after them.
+			int current = index;
+
+			while (!ReferenceEquals(records[current], order[index]))
+			{
+				current++;
+			}
+
+			if (current != index)
+			{
+				records.Move(current, index);
+			}
+		}
 	}
 	#endregion
 }

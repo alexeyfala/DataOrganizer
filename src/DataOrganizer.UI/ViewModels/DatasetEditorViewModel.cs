@@ -142,7 +142,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -167,7 +167,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -194,7 +194,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -297,7 +297,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -331,7 +331,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			record.Note,
 			header,
 			isSensitive: IsEncrypted)
-			.ConfigureAwait(false);
+			.ConfigureAwait(true);
 
 		if (!result.IsConfirmed)
 		{
@@ -363,7 +363,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -417,7 +417,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -809,7 +809,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (!await _confirmationPrompt
 			.RequestYesNoAsync(question)
-			.ConfigureAwait(false))
+			.ConfigureAwait(true))
 		{
 			return;
 		}
@@ -825,7 +825,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		if (!await _confirmationPrompt
 			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?", token: token)
-			.ConfigureAwait(false))
+			.ConfigureAwait(true))
 		{
 			return;
 		}
