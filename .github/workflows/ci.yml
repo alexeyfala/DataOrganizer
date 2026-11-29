@@ -31,7 +31,7 @@ jobs:
         run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release
 
   macos-app:
-    name: macOS app (Apple Silicon)
+    name: Build & Run macOS app (Apple Silicon)
     # Apple Silicon with the Xcode that the macOS workload of .NET 11 asks for.
     runs-on: xcode-27
 
