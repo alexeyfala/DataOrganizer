@@ -105,10 +105,11 @@ cd "$DATAORG_REPO"
 dpkg-deb --version
 ```
 
-**10) Install the PupNet tool** (global dotnet tool) and confirm it is listed (look for `kuiperzone.pupnet`). Global dotnet tools live in `~/.dotnet/tools`, which step 8 put on `PATH`:
+**10) Install the PupNet tool and PowerShell** (global dotnet tools) and confirm both are listed (look for `kuiperzone.pupnet` and `powershell`). PowerShell (`pwsh`) runs `build/bin-obj-clean.ps1`, the first command of every build recipe. Global dotnet tools live in `~/.dotnet/tools`, which step 8 put on `PATH`:
 
 ```bash
 dotnet tool install -g KuiperZone.PupNet
+dotnet tool install -g PowerShell
 dotnet tool list -g
 ```
 

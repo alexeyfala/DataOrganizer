@@ -26,18 +26,13 @@ All recipes run in **WSL (Ubuntu)**. Each block is **self-contained — copy the
 
 > **Release vs Debug.** PupNet ignores the configuration selected in Visual Studio and builds **Release** by default. For a Debug build, add `-c Debug` to the `pupnet` command. PupNet then appends `.Debug` to the `AppId`, so the Debug package installs alongside the Release one instead of replacing it.
 
-> **Building this tree from both Windows and WSL?** The `obj/` folders cache MSBuild state per-OS. A cache written by a Windows/VS build makes the Linux build fail with `error MSB4018: The "ResolvePackageAssets" task failed unexpectedly. … Found invalid data while decoding.` Clear the caches once, then rebuild:
->
-> ```bash
-> find "$DATAORG_REPO" -type d -name obj -exec rm -rf {} +
-> ```
->
-> Only needed after switching OS — NuGet re-restores automatically on the next build.
+> **Every block builds from scratch:** it first runs `build/bin-obj-clean.ps1`, as every recipe of [Publish.md](../Publish.md) does. Close Visual Studio before it.
 
 ### Debian (.deb)
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 pupnet build/app.pupnet.conf -r linux-x64 -k deb -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Deb.amd64 && \
 ls -la artifacts/*.deb
@@ -51,6 +46,7 @@ One-time: `sudo apt install -y rpm`
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 pupnet build/app.pupnet.conf -r linux-x64 -k rpm -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Rpm.x86_64 && \
 ls -la artifacts/*.rpm
@@ -70,6 +66,7 @@ sudo chmod +x /usr/local/bin/appimagetool-x86_64.AppImage
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 APPIMAGE_EXTRACT_AND_RUN=1 pupnet build/app.pupnet.conf -r linux-x64 -k appimage -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.AppImage.x86_64 && \
 ls -la artifacts/*.AppImage
@@ -94,6 +91,7 @@ flatpak install -y --user flathub org.freedesktop.Platform//25.08 org.freedeskto
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 pupnet build/app.pupnet.conf -r linux-x64 -k flatpak -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Flatpak.x86_64 && \
 ls -la artifacts/*.flatpak
@@ -103,6 +101,7 @@ ls -la artifacts/*.flatpak
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 pupnet build/app.pupnet.conf -r linux-x64 -k zip -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Zip.x86_64 && \
 ls -la artifacts/*.zip
@@ -116,6 +115,7 @@ ls -la artifacts/*.zip
 
 ```bash
 cd "$DATAORG_REPO" && \
+pwsh build/bin-obj-clean.ps1 && \
 sudo apt install -y appstream && \
 pupnet build/app.pupnet.conf -r linux-x64 -k deb -y --app-version "$(dataorg_ver)[1]" && \
 appstreamcli validate artifacts/Artifacts.Deb.amd64/com.alexeyfala.dataorganizer.metainfo.xml && \

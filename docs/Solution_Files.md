@@ -3,6 +3,7 @@
 - 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell) and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
+  - 💻 [`bin-obj-clean.ps1`](../build/bin-obj-clean.ps1) — deletes `bin` and `obj` of every project, for a build from scratch.
   - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
   - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.

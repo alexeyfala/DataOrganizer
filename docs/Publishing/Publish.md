@@ -13,6 +13,10 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 >
 > Review the console summary (watch for any `UNKNOWN` licenses) and commit the updated `THIRD-PARTY-NOTICES.txt`.
 
+> **Every recipe builds from scratch.** Its first command, `build/bin-obj-clean.ps1`, deletes the `bin` and `obj`
+> folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe that
+> runs in a terminal: it holds files in `bin` and creates `obj` again.
+
 ---
 
 ## Windows
@@ -21,9 +25,9 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 
 1\. Set **Release** or **Debug** mode.
 
-2\. Build the **Setup** project → produces the `*.msi` file.
+2\. Rebuild the **Setup** project → produces the `*.msi` file.
 
-3\. Build the **Bundle** project → produces the `*.exe` file.
+3\. Rebuild the **Bundle** project → produces the `*.exe` file.
 
 ### Updating the .NET runtime in the bundle
 
@@ -50,6 +54,7 @@ The installer may also be put there by hand: the page of that .NET version at
 Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Release -p:PublishSingleFile=true -r:win-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=win-x64 -p:Configuration=Release).Trim()
 Compress-Archive -Path "..\..\artifacts\$name.exe","..\..\artifacts\LICENSE","..\..\artifacts\NOTICE","..\..\artifacts\THIRD-PARTY-NOTICES.txt" -DestinationPath "..\..\artifacts\$name.zip" -Force
@@ -62,6 +67,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Debug -p:PublishSingleFile=true -r:win-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=win-x64 -p:Configuration=Debug).Trim()
 Compress-Archive -Path "..\..\artifacts\$name.exe","..\..\artifacts\LICENSE","..\..\artifacts\NOTICE","..\..\artifacts\THIRD-PARTY-NOTICES.txt" -DestinationPath "..\..\artifacts\$name.zip" -Force
@@ -78,6 +84,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Release -p:PublishSingleFile=true -r:linux-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=linux-x64 -p:Configuration=Release).Trim()
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
@@ -96,6 +103,7 @@ chmod +x DataOrganizer-*
 Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Debug -p:PublishSingleFile=true -r:linux-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=linux-x64 -p:Configuration=Debug).Trim()
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
@@ -124,7 +132,13 @@ Three output formats: a `.dmg` (recommended for end users — drag-to-Applicatio
 
 Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
 
-> The `rm -rf bin` step is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
+The recipes run `build/bin-obj-clean.ps1` with PowerShell (`pwsh`). Install it once, as a .NET tool:
+
+```bash
+dotnet tool install --global PowerShell
+```
+
+> The `rm -rf bin` step at the end of a recipe is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
 > `bin`, which macOS LaunchServices may register instead of the copy installed into `/Applications`. Until
 > `bin` is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
 > dragging it to Trash.
@@ -135,6 +149,7 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
@@ -155,6 +170,7 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
@@ -175,6 +191,7 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
 dotnet publish -c:Release -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
@@ -189,6 +206,7 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
 dotnet publish -c:Debug -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
 rm -rf bin
@@ -201,6 +219,7 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
@@ -218,6 +237,7 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
