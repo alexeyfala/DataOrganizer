@@ -115,12 +115,16 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		if (!DatasetRecordTree.Move(Records, move.Record, move.Target, move.Index))
+		if (!DatasetRecordTree.Move(
+			Records,
+			move.Record,
+			move.Target,
+			move.Index))
 		{
 			return Task.CompletedTask;
 		}
 
-		_dispatcher.Post(() => move.Record.PulseHighlight(), UiPriority.Background);
+		_dispatcher.Post(move.Record.PulseHighlight, UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 

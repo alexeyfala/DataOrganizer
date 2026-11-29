@@ -77,7 +77,7 @@ public sealed partial class EditorViewModel :
 {
 	#region Properties
 	/// <inheritdoc cref="IAutoLockService" />
-	public IAutoLockService AutoLock => _autoLock;
+	public IAutoLockService AutoLock { get; }
 
 	/// <summary>
 	/// The tabs of the files open in the editor.
@@ -971,9 +971,6 @@ public sealed partial class EditorViewModel :
 	#endregion
 
 	#region Data
-	/// <inheritdoc cref="IAutoLockService" />
-	private readonly IAutoLockService _autoLock;
-
 	/// <inheritdoc cref="IAutoLockControl" />
 	private readonly IAutoLockControl _autoLockControl;
 
@@ -1141,12 +1138,12 @@ public sealed partial class EditorViewModel :
 			exceptionHandler,
 			viewModelFactory)
 	{
+		AutoLock = autoLock;
+
 		EditingFiles = editingFiles;
 
 		// The search lives and ends with the window; the container would keep a disposable transient to the end of the app.
 		Search = new HierarchySearchViewModel(sessionHierarchy, timeProvider);
-
-		_autoLock = autoLock;
 
 		_autoLockControl = autoLockControl;
 
@@ -1405,7 +1402,7 @@ public sealed partial class EditorViewModel :
 		[
 			.. Hierarchy
 				.GetFolders()
-				.Select(x => Nodes.FindNode(x))
+				.Select(Nodes.FindNode)
 				.OfType<ExplorerNodeViewModelBase>()
 				.Where(x => x.IsExpanded != isExpanded)
 		];
@@ -1542,7 +1539,7 @@ public sealed partial class EditorViewModel :
 		foreach (ExplorerNodeViewModelBase folder in Hierarchy
 			.GetFolders()
 			.Where(x => filter.ExpandedIds.Contains(x.Id))
-			.Select(x => Nodes.FindNode(x))
+			.Select(Nodes.FindNode)
 			.OfType<ExplorerNodeViewModelBase>())
 		{
 			folder.IsExpanded = true;

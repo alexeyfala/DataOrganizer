@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Lists the findings of every analyzer of the solution, grouped by rule.
@@ -9,9 +8,10 @@
     adds the hints of level info and the code style rules the build leaves out. A finding that both report
     appears once. The messages are in English whatever the language of Windows, so that the two tools agree.
 
-    The report has a line for each platform with the number of its findings, even when there are none: Windows
-    lists all its findings, Linux and macOS only those their build adds, from code built for them alone. The
-    platform of this machine runs last, so the restored packages and the build output stay its own.
+    The report has a line for each platform checked with the number of its findings, even when there are none:
+    Windows lists all its findings, Linux and macOS only those their build adds, from code built for them alone;
+    without Windows in the run, they list all theirs. The platform of this machine runs last, so the restored
+    packages and the build output stay its own; a run without it still builds it at the end.
 
     Each rule shows its level, the number of its findings and its message once. A name that differs between the
     findings, in quotes or a full name that ends the message, stands as three dots in the message and is listed
@@ -19,14 +19,24 @@
 
     Pairs with docs/Development/Code_Analysis.md.
 
+.PARAMETER Platform
+    The platforms to check: Windows, Linux, macOS; all of them by default.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
 
 .EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 -Platform Windows
+
+.EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 | Set-Content -Encoding utf8 report.txt
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
-param()
+param(
+    [ValidateSet('Windows', 'Linux', 'macOS')]
+    [string[]] $Platform = @('Windows', 'Linux', 'macOS')
+)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -131,7 +141,8 @@ try {
 
     # Windows PowerShell knows neither $IsLinux nor $IsMacOS, and both are empty there.
     $hostPlatform = if ($IsLinux) { 'Linux' } elseif ($IsMacOS) { 'macOS' } else { 'Windows' }
-    $runOrder = @($platforms.Keys | Where-Object { $_ -ne $hostPlatform }) + $hostPlatform
+    $checked = @($platforms.Keys | Where-Object { $Platform -contains $_ })
+    $runOrder = @($checked | Where-Object { $_ -ne $hostPlatform }) + @($checked | Where-Object { $_ -eq $hostPlatform })
     $findings = @{}
 
     try {
@@ -139,9 +150,9 @@ try {
         [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
         $env:DOTNET_CLI_FORCE_UTF8_ENCODING = 'true'
 
-        foreach ($platform in $runOrder) {
+        foreach ($platformName in $runOrder) {
             # MSBuild reads AppTargetOs as a property, so a build condition on it sees this platform.
-            $env:AppTargetOs = $platforms[$platform]
+            $env:AppTargetOs = $platforms[$platformName]
             $env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = $invariantGlobalization
 
             $output = & {
@@ -159,7 +170,15 @@ try {
                 dotnet format style $solution --verify-no-changes --severity info --no-restore
             } 2>&1 | ForEach-Object { "$_" }
 
-            $findings[$platform] = @(ConvertTo-Finding $output)
+            $findings[$platformName] = @(ConvertTo-Finding $output)
+        }
+
+        # A run without the platform of this machine builds it at the end, so the build output stays its own.
+        if ($checked -notcontains $hostPlatform) {
+            $env:AppTargetOs = $platforms[$hostPlatform]
+            $env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = $invariantGlobalization
+
+            dotnet build $solution --no-incremental -v q --nologo | Out-Null
         }
     }
     finally {
@@ -170,16 +189,16 @@ try {
 
     $windowsKeys = @($findings.Windows | ForEach-Object Key)
 
-    foreach ($platform in $platforms.Keys) {
-        # Linux and macOS list only what their build adds to the one of Windows.
-        $items = @($findings[$platform] | Where-Object { $platform -eq 'Windows' -or $windowsKeys -notcontains $_.Key })
+    foreach ($platformName in $checked) {
+        # Linux and macOS list only what their build adds to the one of Windows; without Windows, all of theirs.
+        $items = @($findings[$platformName] | Where-Object { $platformName -eq 'Windows' -or $windowsKeys -notcontains $_.Key })
 
-        # Windows comes first and opens the report.
-        if ($platform -ne 'Windows') {
+        # The first platform opens the report.
+        if ($platformName -ne $checked[0]) {
             ''
         }
 
-        "$platform  ($($items.Count))"
+        "$platformName  ($($items.Count))"
 
         Format-Finding $items
     }

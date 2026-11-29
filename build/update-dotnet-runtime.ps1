@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Pins the bundle to the latest .NET runtime patch of the target framework.
@@ -16,6 +15,7 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
 param()
 

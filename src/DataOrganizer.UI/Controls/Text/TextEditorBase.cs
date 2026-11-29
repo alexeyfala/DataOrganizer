@@ -413,7 +413,7 @@ internal abstract class TextEditorBase : TextEditor
 			_ => throw new NotImplementedException()
 		};
 
-		if (value < MinFontSize || value > MaxFontSize)
+		if (value is < MinFontSize or > MaxFontSize)
 		{
 			return;
 		}

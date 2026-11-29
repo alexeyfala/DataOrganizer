@@ -151,7 +151,7 @@ internal sealed class DocumentFoldingController
 		_isChordStarted = false;
 
 		// The second key works with the modifier of the first one or without it, and any other key acts as usual.
-		if (e.KeyModifiers != KeyModifiers.None && e.KeyModifiers != ChordModifier)
+		if (e.KeyModifiers is not KeyModifiers.None and not ChordModifier)
 		{
 			return;
 		}

@@ -130,7 +130,7 @@ csharp_style_prefer_readonly_struct_member = true
 csharp_prefer_braces = true
 csharp_prefer_simple_using_statement = true
 csharp_prefer_system_threading_lock = true
-csharp_style_namespace_declarations = block_scoped
+csharp_style_namespace_declarations = file_scoped
 csharp_style_prefer_method_group_conversion = true
 csharp_style_prefer_primary_constructors = false
 csharp_style_prefer_simple_property_accessors = true
@@ -334,6 +334,36 @@ dotnet_naming_style.begins_with_underscore.capitalization = camel_case
 #### Rule severities ####
 
 # Code style (IDE)
+
+# Every code style rule is a warning, so the build reports it; the category also holds the style rules of NUnit.
+dotnet_analyzer_diagnostic.category-Style.severity = warning
+
+# The rules below are off, hints included: the code does not follow them, and their hints would fill the editor.
+
+# IDE0004, IDE0048, IDE0370 (redundant cast, parentheses for clarity, unnecessary !): a cast, parentheses or a !
+# the compiler does not need may still tell the reader a type or an order.
+dotnet_diagnostic.IDE0004.severity = none
+dotnet_diagnostic.IDE0048.severity = none
+dotnet_diagnostic.IDE0370.severity = none
+
+# IDE0010, IDE0072 (populate switch): a switch names the values it handles and leaves the rest to its default arm.
+dotnet_diagnostic.IDE0010.severity = none
+dotnet_diagnostic.IDE0072.severity = none
+
+# IDE0021, IDE0022, IDE0061 (expression bodies of constructors, methods and local functions): a member keeps the body
+# it was written with.
+dotnet_diagnostic.IDE0021.severity = none
+dotnet_diagnostic.IDE0022.severity = none
+dotnet_diagnostic.IDE0061.severity = none
+
+# IDE0046 (if into a conditional expression): the code returns early from a plain if.
+dotnet_diagnostic.IDE0046.severity = none
+
+# IDE0058 (unused value of an expression): fluent calls and assertions return values nobody needs.
+dotnet_diagnostic.IDE0058.severity = none
+
+# JSON002 (probable JSON string): such strings in the tests are data of the cases, one of them broken on purpose.
+dotnet_diagnostic.JSON002.severity = none
 
 # IDE0001, IDE0002 (simplify names): Visual Studio and dotnet format report them;
 # the build does not, even with EnforceCodeStyleInBuild.

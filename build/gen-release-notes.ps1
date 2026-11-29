@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Renders the GitHub release notes for the current application version.
@@ -23,6 +22,7 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-release-notes.ps1
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
 param(
     [string]$Version,

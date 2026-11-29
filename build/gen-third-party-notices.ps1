@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Regenerates THIRD-PARTY-NOTICES.txt from the application's resolved NuGet graph.
@@ -40,6 +39,7 @@
 .EXAMPLE
     pwsh build/gen-third-party-notices.ps1
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
 param(
     [string[]]$AssetsFile,
