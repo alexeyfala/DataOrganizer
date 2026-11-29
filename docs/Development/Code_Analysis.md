@@ -30,5 +30,5 @@ findings and its message once, then the places. The build gives the warnings, `d
 style rules the build does not report; the code stays as it is. On Linux and macOS, run the script with `pwsh`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build/report-analyzers.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
 ```

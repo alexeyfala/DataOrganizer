@@ -13,6 +13,10 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 >
 > Review the console summary (watch for any `UNKNOWN` licenses) and commit the updated `THIRD-PARTY-NOTICES.txt`.
 
+> **Every recipe builds from scratch.** Its first command, `build/bin-obj-clean.ps1`, deletes the `bin` and `obj`
+> folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe that
+> runs in a terminal: it holds files in `bin` and creates `obj` again.
+
 ---
 
 ## Windows
@@ -21,9 +25,9 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 
 1\. Set **Release** or **Debug** mode.
 
-2\. Build the **Setup** project → produces the `*.msi` file.
+2\. Rebuild the **Setup** project → produces the `*.msi` file.
 
-3\. Build the **Bundle** project → produces the `*.exe` file.
+3\. Rebuild the **Bundle** project → produces the `*.exe` file.
 
 ### Updating the .NET runtime in the bundle
 
@@ -38,7 +42,7 @@ version and the checksum of its x64 Windows installer into `src\Bundle\Bundle.wi
 Check the change in the diff and commit it:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
 ```
 
 The next build of the bundle brings the new installer. The old one in `artifacts\` may be deleted.
@@ -50,6 +54,7 @@ The installer may also be put there by hand: the page of that .NET version at
 Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Release -p:PublishSingleFile=true -r:win-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=win-x64 -p:Configuration=Release).Trim()
 Compress-Archive -Path "..\..\artifacts\$name.exe","..\..\artifacts\LICENSE","..\..\artifacts\NOTICE","..\..\artifacts\THIRD-PARTY-NOTICES.txt" -DestinationPath "..\..\artifacts\$name.zip" -Force
@@ -62,6 +67,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Debug -p:PublishSingleFile=true -r:win-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=win-x64 -p:Configuration=Debug).Trim()
 Compress-Archive -Path "..\..\artifacts\$name.exe","..\..\artifacts\LICENSE","..\..\artifacts\NOTICE","..\..\artifacts\THIRD-PARTY-NOTICES.txt" -DestinationPath "..\..\artifacts\$name.zip" -Force
@@ -78,6 +84,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Release -p:PublishSingleFile=true -r:linux-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=linux-x64 -p:Configuration=Release).Trim()
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
@@ -96,6 +103,7 @@ chmod +x DataOrganizer-*
 Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
 dotnet publish -c:Debug -p:PublishSingleFile=true -r:linux-x64 --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugSymbols=false -verbosity:diag -p:PublishDir="..\..\artifacts"
 $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -p:RuntimeIdentifier=linux-x64 -p:Configuration=Debug).Trim()
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
@@ -122,7 +130,15 @@ A separate staged workflow that runs in WSL/Ubuntu. Follow the stages in order:
 
 Three output formats: a `.dmg` (recommended for end users — drag-to-Applications, uninstall by dragging to Trash), a `.pkg` installer, and a portable `.zip` (the `.app` bundle archived as-is — no installer, runs from anywhere).
 
-> The `rm -rf bin` step is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
+Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
+
+The recipes run `build/bin-obj-clean.ps1` with PowerShell (`pwsh`). Install it once with Homebrew:
+
+```bash
+brew install powershell/tap/powershell
+```
+
+> The `rm -rf bin` step at the end of a recipe is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
 > `bin`, which macOS LaunchServices may register instead of the copy installed into `/Applications`. Until
 > `bin` is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
 > dragging it to Trash.
@@ -133,12 +149,14 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Release -r:osx-x64 -p:CreatePackage=false -verbosity:diag
+pwsh ../../build/bin-obj-clean.ps1
+dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
 cd ../..
 mkdir -p artifacts/dmg-staging
-cp -R "src/DataOrganizer.MacOS/bin/Release/$TFM/osx-x64/DataOrganizer.app" artifacts/dmg-staging/
+cp -R "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app" artifacts/dmg-staging/
+codesign --verify --deep --strict --verbose=2 artifacts/dmg-staging/DataOrganizer.app
 ln -s /Applications artifacts/dmg-staging/Applications
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg"
 rm -rf artifacts/dmg-staging
@@ -152,12 +170,14 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Debug -r:osx-x64 -p:CreatePackage=false -verbosity:diag
+pwsh ../../build/bin-obj-clean.ps1
+dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts/dmg-staging
-cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/osx-x64/DataOrganizer.app" artifacts/dmg-staging/
+cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" artifacts/dmg-staging/
 ln -s /Applications artifacts/dmg-staging/Applications
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg"
 rm -rf artifacts/dmg-staging
@@ -171,8 +191,11 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
-dotnet publish -c:Release -r:osx-x64 -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+dotnet publish -c:Release -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+codesign --verify --deep --strict --verbose=2 "bin/Release/$TFM/DataOrganizer.app"
 rm -rf bin
 open -R "../../artifacts/$NAME.pkg"
 ```
@@ -183,8 +206,9 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
+pwsh ../../build/bin-obj-clean.ps1
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
-dotnet publish -c:Debug -r:osx-x64 -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+dotnet publish -c:Debug -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
 rm -rf bin
 open -R "../../artifacts/$NAME.pkg"
 ```
@@ -195,12 +219,14 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Release -r:osx-x64 -p:CreatePackage=false -verbosity:diag
-NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:OutputBaseName)-osx-x64-portable
+pwsh ../../build/bin-obj-clean.ps1
+dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
+NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
 cd ../..
 mkdir -p artifacts
-ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Release/$TFM/osx-x64/DataOrganizer.app" "artifacts/$NAME.zip"
+codesign --verify --deep --strict --verbose=2 "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app"
+ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app" "artifacts/$NAME.zip"
 rm -rf src/DataOrganizer.MacOS/bin
 open -R "artifacts/$NAME.zip"
 ```
@@ -211,12 +237,14 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Debug -r:osx-x64 -p:CreatePackage=false -verbosity:diag
-NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:OutputBaseName)-osx-x64-portable-debug
+pwsh ../../build/bin-obj-clean.ps1
+dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
+NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts
-ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/osx-x64/DataOrganizer.app" "artifacts/$NAME.zip"
+ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" "artifacts/$NAME.zip"
 rm -rf src/DataOrganizer.MacOS/bin
 open -R "artifacts/$NAME.zip"
 ```

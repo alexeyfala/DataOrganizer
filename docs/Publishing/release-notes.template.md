@@ -8,7 +8,7 @@
 |---|---|---|
 | Windows (x64) | `DataOrganizer-{version}-win-x64-setup.exe` (includes the .NET runtime) or `DataOrganizer-{version}-win-x64.msi` (needs the .NET 11 Runtime) | `DataOrganizer-{version}-win-x64-portable.zip` |
 | Linux (x64) | `dataorganizer_{version}-1_amd64.deb` | `DataOrganizer-{version}-1.x86_64.AppImage` |
-| macOS (x64) | `DataOrganizer-{version}-osx-x64.dmg` | `DataOrganizer-{version}-osx-x64-portable.zip` |
+| macOS (Intel and Apple Silicon) | `DataOrganizer-{version}-osx-universal.dmg` | `DataOrganizer-{version}-osx-universal-portable.zip` |
 
 The portable builds and the Linux and macOS packages are self-contained — the .NET runtime is bundled, no separate install required. The Windows `-setup.exe` installs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) when it is missing; the `.msi` needs it installed first.
 (The `-1` in the Linux file names is the package revision; bump it when re-packaging the same version.)
@@ -19,9 +19,9 @@ The portable builds and the Linux and macOS packages are self-contained — the 
 
 **Linux** — `.deb`: `sudo apt install ./dataorganizer_{version}-1_amd64.deb`. AppImage: `chmod +x DataOrganizer-{version}-1.x86_64.AppImage` then run it (on hosts without `libfuse2`, add `--appimage-extract-and-run`).
 
-**macOS** — the app is not signed or notarized, so Gatekeeper blocks it on first launch. Right-click the app → **Open** → **Open**, or clear the quarantine flag: `xattr -dr com.apple.quarantine DataOrganizer.app`. From the `.dmg`: drag the app to Applications. Portable: unzip and run the `.app`. On Apple Silicon (ARM64) it runs through Rosetta 2, up to macOS 27. An upgrade to macOS 27 before 27.2 removes Rosetta 2: macOS offers to install it again when the app starts, or `softwareupdate --install-rosetta --agree-to-license` does it.
+**macOS** — the app is not signed or notarized, so Gatekeeper blocks it on first launch. Try to open the app once, then click **Open Anyway** in **System Settings → Privacy & Security**, or clear the quarantine flag: `xattr -dr com.apple.quarantine DataOrganizer.app`. From the `.dmg`: drag the app to Applications. Portable: unzip and run the `.app`. One app runs natively on Intel and Apple Silicon Macs.
 
 ### Notes
 
-- x64 only in this release.
+- Windows and Linux: x64 only.
 - `*.sha256.txt` files are provided for the Linux packages to verify downloads. Each holds the checksum alone: `echo "$(cat dataorganizer_{version}-1_amd64.deb.sha256.txt)  dataorganizer_{version}-1_amd64.deb" | sha256sum -c`.

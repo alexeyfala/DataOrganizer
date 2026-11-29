@@ -15,7 +15,7 @@ the SDK version of `global.json` when the install works.
 version from it:**
 
 ```bash
-curl -fsSL -o /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh && \
+curl -fsSL -o /tmp/dotnet-install.sh https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh && \
 bash /tmp/dotnet-install.sh --jsonfile global.json && \
 rm /tmp/dotnet-install.sh
 echo 'export DOTNET_ROOT="$HOME/.dotnet"' >> ~/.bashrc
@@ -38,7 +38,7 @@ last command shows the SDK version of `global.json` when the install works.
 version from it:**
 
 ```bash
-curl -fsSL -o /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh && \
+curl -fsSL -o /tmp/dotnet-install.sh https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh && \
 bash /tmp/dotnet-install.sh --jsonfile global.json && \
 rm /tmp/dotnet-install.sh
 echo 'export DOTNET_ROOT="$HOME/.dotnet"' >> ~/.zshrc

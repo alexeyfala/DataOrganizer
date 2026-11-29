@@ -11,7 +11,7 @@
     The .msi to read.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File build/get-msi-product-code.ps1 -MsiFile artifacts\DataOrganizer-0.3.0-win-x64.msi
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\get-msi-product-code.ps1 -MsiFile artifacts\DataOrganizer-0.3.0-win-x64.msi
 #>
 [CmdletBinding()]
 param(

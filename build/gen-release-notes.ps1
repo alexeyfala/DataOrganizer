@@ -21,7 +21,7 @@
     Destination file. Defaults to artifacts/release-notes.md at the repository root.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/gen-release-notes.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-release-notes.ps1
 #>
 [CmdletBinding()]
 param(

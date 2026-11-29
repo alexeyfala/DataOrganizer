@@ -29,3 +29,81 @@ jobs:
 
       - name: Test
         run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release
+
+  macos-app:
+    name: Build & Run macOS app (Apple Silicon)
+    # Apple Silicon with the Xcode that the macOS workload of .NET 11 asks for.
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Install the macOS workload
+        run: dotnet workload install macos
+
+      # The registrar of the release builds, which are made on an Intel Mac (docs/Development/MacOS_Intel_Build.md).
+      - name: Publish the universal app
+        run: dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic
+
+      - name: Check the architectures and the signature
+        run: |
+          APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
+          FAILED=0
+          while IFS= read -r -d '' FILE; do
+            [[ $(file -b "$FILE") == *Mach-O* ]] || continue
+            ARCHS=$(lipo -archs "$FILE")
+            if [[ " $ARCHS " != *" x86_64 "* || " $ARCHS " != *" arm64 "* ]]; then
+              echo "::error::${FILE#"$APP"/} has only: $ARCHS"
+              FAILED=1
+            fi
+          done < <(find "$APP" -type f -print0)
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          exit $FAILED
+
+      - name: Start the app
+        run: |
+          APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
+          mkdir -p smoke
+          "$APP/Contents/MacOS/DataOrganizer" > smoke/console.txt 2>&1 &
+          PID=$!
+          sleep 30
+          screencapture -x smoke/screen.png || echo "::warning::No screenshot was taken"
+          if ! kill -0 "$PID" 2>/dev/null; then
+            CODE=0
+            wait "$PID" || CODE=$?
+            echo "::error::The app exited with code $CODE within 30 seconds"
+            exit 1
+          fi
+          kill "$PID"
+
+      - name: Check the log of the app
+        run: |
+          ERRORS=$(find "$HOME/Library/Application Support/DataOrganizer" -path '*/Logs/*' -type f -exec grep -hE '\[(ERR|FTL)\]' {} + || true)
+          if [[ -n "$ERRORS" ]]; then
+            echo "$ERRORS"
+            echo "::error::The app logged errors"
+            exit 1
+          fi
+
+      - name: Collect the log of the app
+        if: always()
+        run: |
+          mkdir -p smoke
+          find "$HOME/Library/Application Support/DataOrganizer" -path '*/Logs/*' -type f -exec cp {} smoke/ \; || true
+
+      - name: Upload the screenshot and the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-app-smoke
+          path: smoke/
+          if-no-files-found: ignore

@@ -8,9 +8,11 @@
   <Folder Name="/build/">
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
+    <File Path="build/bin-obj-clean.ps1" />
     <File Path="build/gen-license-rtf.ps1" />
     <File Path="build/gen-release-notes.ps1" />
     <File Path="build/gen-third-party-notices.ps1" />
+    <File Path="build/get-msi-product-code.ps1" />
     <File Path="build/post-publish.sh" />
     <File Path="build/report-analyzers.ps1" />
     <File Path="build/run-stryker.ps1" />

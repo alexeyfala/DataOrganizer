@@ -9,6 +9,8 @@
 		<License>Apache-2.0</License>
 		<_DebugSuffix Condition="'$(Configuration)' != 'Release'">-debug</_DebugSuffix>
 		<OutputBaseName>$(AppName)-$(AppVersion)</OutputBaseName>
+		<!-- Installers build for x64 also without a solution, as from the command line; WiX would take x86. -->
+		<Platform Condition="'$(Platform)' == '' And '$(MSBuildProjectExtension)' == '.wixproj'">x64</Platform>
 		<MsiOutputName>$(OutputBaseName)-win-$(Platform)$(_DebugSuffix)</MsiOutputName>
 		<!-- Language of the .msi and the bundle; ru-ru is the other localization. -->
 		<SetupCulture>en-us</SetupCulture>

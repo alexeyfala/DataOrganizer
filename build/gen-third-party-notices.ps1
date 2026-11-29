@@ -35,6 +35,9 @@
     Destination file. Defaults to THIRD-PARTY-NOTICES.txt at the repository root.
 
 .EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-third-party-notices.ps1
+
+.EXAMPLE
     pwsh build/gen-third-party-notices.ps1
 #>
 [CmdletBinding()]

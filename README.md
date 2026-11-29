@@ -14,9 +14,9 @@ Built with [Avalonia UI](https://avaloniaui.net/) and .NET 11, following the MVV
 - **Multiple selection** — a toolbar switch shows check boxes in the tree, so several objects can be deleted or exported at once. A checked folder covers everything inside it; an export of the checked objects keeps the folders that hold them and goes to JSON or XML.
 - **Global hotkeys** — bind a file to a Ctrl/Alt/Shift shortcut; pressing it from any application copies the file's contents to the clipboard.
 - **Favorites** — mark files for quick access; a dedicated searchable window groups them by parent folder.
-- **Encryption** — password-protect folders. Contents are encrypted with XChaCha20-Poly1305 using a per-folder Data Encryption Key (DEK); the DEK is wrapped with a key derived from the password (Argon2id), and no password verifier is stored. The cost of the derivation is recorded with the wrapped key, so it can be raised later without making earlier data unreadable. A new password is rated as it is typed, and the rating is shown next to the input.
+- **Encryption** — password-protect folders. Contents are encrypted with XChaCha20-Poly1305 under a per-folder Data Encryption Key (DEK), wrapped with a key derived from the password (Argon2id); no password verifier is stored. The derivation cost is recorded with the wrapped key, so it can be raised later without making earlier data unreadable. A new password is rated as it is typed.
 - **Datasets** — structured key-value records with a built-in editor for grouping and editing.
-- **Clipboard history** — a cross-platform journal that captures plain text, formatted text (HTML/RTF), URLs, images, and files/folders. Entries can be browsed, searched, and restored; duplicates are merged, the list is capped, and password-manager secrets are skipped. Kept in memory by default, optionally persisted to an encrypted file (XChaCha20-Poly1305 + Argon2id).
+- **Clipboard history** — a cross-platform journal that captures plain text, formatted text (HTML/RTF), URLs, images, and files/folders. Entries can be browsed, searched and restored; duplicates are merged, the list is capped, and password-manager secrets are skipped. Kept in memory by default, or in an encrypted file (XChaCha20-Poly1305 + Argon2id).
 - **Notepad** — a separate window for scratch texts in tabs, each with the same editor as the files, which open in tabs as well. Tabs can be renamed and reordered by dragging; the texts are kept between sessions as plain text (see [SECURITY.md](.github/SECURITY.md)).
 - **File execution** — launch files with their OS-default application; execution history is tracked.
 - **Import & export** — JSON, XML, and the full SQLite database.
@@ -45,11 +45,11 @@ Built with [Avalonia UI](https://avaloniaui.net/) and .NET 11, following the MVV
 
 ## System Requirements
 
-64-bit (x64) only, on a processor with the x86-64-v2 instruction set (any x64 processor from about 2013 on). Requirements follow the .NET 11 runtime:
+64-bit only: x64 on a processor with the x86-64-v2 instruction set (any x64 processor from about 2013 on), and on macOS also Apple Silicon (ARM64). Requirements follow the .NET 11 runtime:
 
 - **Windows** — Windows 10 version 1607 or later
 - **Linux** — a modern glibc-based distribution (e.g. Ubuntu 22.04+, Debian 13+, Fedora 44+); see [.NET 11 supported distributions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md)
-- **macOS** — macOS 15 (Sequoia) or later on an Intel (x64) Mac; on an Apple Silicon (ARM64) Mac it runs through Rosetta 2, which Apple supports for general apps up to macOS 27
+- **macOS** — macOS 15 (Sequoia) or later, on an Intel (x64) or Apple Silicon (ARM64) Mac
 
 The portable builds and the Linux and macOS packages are self-contained: the .NET runtime is bundled inside. On Windows the `-setup.exe` installs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) when it is missing, while the `.msi` needs it installed first.
 
