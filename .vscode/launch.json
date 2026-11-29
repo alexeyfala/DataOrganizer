@@ -25,7 +25,7 @@
 			"program": "${workspaceFolder}/src/${config:app.name}.Desktop/bin/Release/net11.0/${config:app.name}.dll",
 			"osx": {
 				"cwd": "${workspaceFolder}/src/${config:app.name}.MacOS",
-				"program": "${workspaceFolder}/src/${config:app.name}.MacOS/bin/Release/net11.0-macos/osx-x64/${config:app.name}.app/Contents/MacOS/${config:app.name}"
+				"program": "${workspaceFolder}/src/${config:app.name}.MacOS/bin/Release/net11.0-macos/${config:app.name}.app/Contents/MacOS/${config:app.name}"
 			},
 			"request": "launch",
 			"stopAtEntry": false,

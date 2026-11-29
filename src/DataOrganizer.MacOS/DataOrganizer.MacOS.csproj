@@ -2,7 +2,6 @@
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>$(AppTargetFramework)-macos</TargetFramework>
-		<RuntimeIdentifier>osx-x64</RuntimeIdentifier>
 		<SelfContained>true</SelfContained>
 		<ApplicationIcon>$(AppIconPath)</ApplicationIcon>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
@@ -35,11 +34,17 @@
 		<BundleResource Include="..\..\LICENSE;..\..\NOTICE;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" />
 	</ItemGroup>
 
-	<!-- Installer / disk-image naming (RuntimeIdentifier is fixed to osx-x64 above). -->
-	<PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
-		<_RidOs>$(RuntimeIdentifier.Substring(0, $(RuntimeIdentifier.IndexOf('-'))))</_RidOs>
-		<_RidArch>$(RuntimeIdentifier.Substring($([MSBuild]::Add($(RuntimeIdentifier.LastIndexOf('-')), 1))))</_RidArch>
-		<MacInstallerName>$(OutputBaseName)-$(_RidOs)-$(_RidArch)$(_DebugSuffix)</MacInstallerName>
+	<!--
+		Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the build
+		machine. The installers and the portable archive take their names from it.
+	-->
+	<PropertyGroup>
+		<_MacArch Condition="'$(Configuration)' == 'Release'">universal</_MacArch>
+		<_MacArch Condition="'$(Configuration)' != 'Release'">$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_MacArch>
+		<RuntimeIdentifiers Condition="'$(_MacArch)' == 'universal'">osx-x64;osx-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier Condition="'$(_MacArch)' != 'universal'">osx-$(_MacArch)</RuntimeIdentifier>
+		<MacInstallerName>$(OutputBaseName)-osx-$(_MacArch)$(_DebugSuffix)</MacInstallerName>
+		<MacPortableName>$(OutputBaseName)-osx-$(_MacArch)-portable$(_DebugSuffix)</MacPortableName>
 	</PropertyGroup>
 
 	<!--

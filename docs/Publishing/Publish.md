@@ -122,6 +122,8 @@ A separate staged workflow that runs in WSL/Ubuntu. Follow the stages in order:
 
 Three output formats: a `.dmg` (recommended for end users — drag-to-Applications, uninstall by dragging to Trash), a `.pkg` installer, and a portable `.zip` (the `.app` bundle archived as-is — no installer, runs from anywhere).
 
+Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
+
 > The `rm -rf bin` step is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
 > `bin`, which macOS LaunchServices may register instead of the copy installed into `/Applications`. Until
 > `bin` is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
@@ -133,12 +135,13 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Release -r:osx-x64 -p:CreatePackage=false -verbosity:diag
+dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
 cd ../..
 mkdir -p artifacts/dmg-staging
-cp -R "src/DataOrganizer.MacOS/bin/Release/$TFM/osx-x64/DataOrganizer.app" artifacts/dmg-staging/
+cp -R "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app" artifacts/dmg-staging/
+codesign --verify --deep --strict --verbose=2 artifacts/dmg-staging/DataOrganizer.app
 ln -s /Applications artifacts/dmg-staging/Applications
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg"
 rm -rf artifacts/dmg-staging
@@ -152,12 +155,13 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Debug -r:osx-x64 -p:CreatePackage=false -verbosity:diag
+dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts/dmg-staging
-cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/osx-x64/DataOrganizer.app" artifacts/dmg-staging/
+cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" artifacts/dmg-staging/
 ln -s /Applications artifacts/dmg-staging/Applications
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg"
 rm -rf artifacts/dmg-staging
@@ -172,7 +176,9 @@ Open a terminal in macOS. Regenerate notices first:
 ```bash
 cd src/DataOrganizer.MacOS
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Release)
-dotnet publish -c:Release -r:osx-x64 -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+dotnet publish -c:Release -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+codesign --verify --deep --strict --verbose=2 "bin/Release/$TFM/DataOrganizer.app"
 rm -rf bin
 open -R "../../artifacts/$NAME.pkg"
 ```
@@ -184,7 +190,7 @@ Open a terminal in macOS.
 ```bash
 cd src/DataOrganizer.MacOS
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
-dotnet publish -c:Debug -r:osx-x64 -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
+dotnet publish -c:Debug -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg"
 rm -rf bin
 open -R "../../artifacts/$NAME.pkg"
 ```
@@ -195,12 +201,13 @@ Open a terminal in macOS. Regenerate notices first:
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Release -r:osx-x64 -p:CreatePackage=false -verbosity:diag
-NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:OutputBaseName)-osx-x64-portable
+dotnet publish -c:Release -p:CreatePackage=false -verbosity:diag
+NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Release)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
 cd ../..
 mkdir -p artifacts
-ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Release/$TFM/osx-x64/DataOrganizer.app" "artifacts/$NAME.zip"
+codesign --verify --deep --strict --verbose=2 "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app"
+ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Release/$TFM/DataOrganizer.app" "artifacts/$NAME.zip"
 rm -rf src/DataOrganizer.MacOS/bin
 open -R "artifacts/$NAME.zip"
 ```
@@ -211,12 +218,13 @@ Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS
-dotnet publish -c:Debug -r:osx-x64 -p:CreatePackage=false -verbosity:diag
-NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:OutputBaseName)-osx-x64-portable-debug
+dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
+NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
+RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts
-ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/osx-x64/DataOrganizer.app" "artifacts/$NAME.zip"
+ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" "artifacts/$NAME.zip"
 rm -rf src/DataOrganizer.MacOS/bin
 open -R "artifacts/$NAME.zip"
 ```

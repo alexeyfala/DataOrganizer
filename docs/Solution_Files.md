@@ -42,7 +42,7 @@
       - ⚙️ [`config.yml`](../.github/ISSUE_TEMPLATE/config.yml) — issue form settings.
       - ⚙️ [`feature_request.yml`](../.github/ISSUE_TEMPLATE/feature_request.yml) — feature request form.
     - 📁 **`workflows/`**
-      - ⚙️ [`ci.yml`](../.github/workflows/ci.yml) — build and tests on Windows, Linux and macOS.
+      - ⚙️ [`ci.yml`](../.github/workflows/ci.yml) — build and tests on Windows, Linux and macOS, and a start of the universal macOS app on Apple Silicon.
     - 📄 [`CODE_OF_CONDUCT.md`](../.github/CODE_OF_CONDUCT.md) — code of conduct.
     - 📄 [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md) — how to contribute.
     - 📄 [`PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) — pull request template.
