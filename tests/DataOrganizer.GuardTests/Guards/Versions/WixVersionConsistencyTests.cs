@@ -8,9 +8,12 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Versions;
 
+/// <summary>
+/// Guards that the WiX extensions of each installer project match the version of its WiX SDK.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that the WiX extensions of each installer project match the version of its WiX SDK")]
-internal class WixVersionConsistencyTests
+[TestFixture]
+internal sealed class WixVersionConsistencyTests
 {
 	#region Data
 	/// <summary>
@@ -84,7 +87,10 @@ internal class WixVersionConsistencyTests
 	/// <exception cref="InvalidDataException">The header names no WiX SDK with a version.</exception>
 	private static string ReadSdkVersion(XDocument project)
 	{
-		string sdk = project.Root!.Attribute("Sdk")!.Value;
+		string sdk = project
+			.Root!
+			.Attribute("Sdk")!
+			.Value;
 
 		return sdk.StartsWith(SdkPrefix, StringComparison.Ordinal)
 			? sdk[SdkPrefix.Length..]

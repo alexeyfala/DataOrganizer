@@ -64,8 +64,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EditorWindow)}"" type")]
-internal class EditorWindowTests
+/// <summary>
+/// Tests of <see cref="EditorWindow" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EditorWindowTests
 {
 	#region Data
 	/// <summary>
@@ -122,7 +125,9 @@ internal class EditorWindowTests
 				{
 					added.Parent = folder;
 
-					folder.Children.Add(added);
+					folder
+						.Children
+						.Add(added);
 
 					return answer.Task;
 				});
@@ -226,13 +231,17 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(folder);
+		viewModel
+			.Hierarchy
+			.Add(folder);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		await viewModel.AddAsync(
@@ -240,7 +249,9 @@ internal class EditorWindowTests
 			EntityKind.File,
 			folder);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isExpanded = sut.FindTreeItem(folder) is { IsExpanded: true };
 
@@ -546,7 +557,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button button = sut
 			.GetVisualDescendants()
@@ -556,7 +569,9 @@ internal class EditorWindowTests
 		// Act
 		sut.Click(sut.CenterOf(button));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
@@ -610,13 +625,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button button = sut
 			.GetVisualDescendants()
@@ -626,7 +645,9 @@ internal class EditorWindowTests
 		// Act
 		sut.Click(sut.CenterOf(button));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		RightSideSheetContentKind content = viewModel.RightSideSheetContent;
 
@@ -673,7 +694,9 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(favorite);
+		viewModel
+			.Hierarchy
+			.Add(favorite);
 
 		EditorWindow sut = new(viewModel);
 
@@ -682,7 +705,9 @@ internal class EditorWindowTests
 		// The menu is in the side drawer, which the user opens first.
 		viewModel.IsLeftDrawerOpened = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		NavigationDrawer drawer = sut
 			.GetLogicalDescendants()
@@ -790,7 +815,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.NotepadButton);
 
@@ -819,11 +846,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
 			.RegisterType<WorkSession>()
@@ -832,29 +863,41 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem outerItem = sut.FindTreeItem(outer)!;
 
 		outerItem.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem innerItem = sut.FindTreeItem(inner)!;
 
 		innerItem.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		sut.FindTreeItem(file)!.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+		sut
+			.FindTreeItem(file)!
+			.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeView tree = sut
 			.GetVisualDescendants()
@@ -869,7 +912,9 @@ internal class EditorWindowTests
 			.CollapseAllFoldersCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool[] states = [outerItem.IsExpanded, innerItem.IsExpanded];
 
@@ -935,20 +980,28 @@ internal class EditorWindowTests
 		// The launcher gives every editor window the width of its navigation column.
 		viewModel.SetDefaultNavigationColumnWidth(1000.0);
 
-		viewModel.Hierarchy.Add(dto);
+		viewModel
+			.Hierarchy
+			.Add(dto);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Grid row = sut.FindTreeRow(dto)!;
 
 		// Act
-		row.ContextFlyout!.ShowAt(row);
+		row
+			.ContextFlyout!
+			.ShowAt(row);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		object?[] parameters =
 		[
@@ -959,7 +1012,9 @@ internal class EditorWindowTests
 				.Select(static x => x.CommandParameter)
 		];
 
-		row.ContextFlyout.Hide();
+		row
+			.ContextFlyout
+			.Hide();
 
 		sut.Close();
 
@@ -1011,20 +1066,26 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem item = sut.FindTreeItem(file)!;
 
 		IBrush? background = item.Background;
 
 		// Act
-		await viewModel.CopyContentByContextMenuCommand.ExecuteAsync(file);
+		await viewModel
+			.CopyContentByContextMenuCommand
+			.ExecuteAsync(file);
 
 		IBrush? highlight = item.Background;
 
@@ -1052,20 +1113,26 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem item = sut.FindTreeItem(file)!;
 
 		IBrush? background = item.Background;
 
 		// Act
-		viewModel.CopyNameCommand.Execute(file);
+		viewModel
+			.CopyNameCommand
+			.Execute(file);
 
 		IBrush? highlight = item.Background;
 
@@ -1100,16 +1167,22 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
-		viewModel.CopyNameCommand.Execute(file);
+		viewModel
+			.CopyNameCommand
+			.Execute(file);
 
 		sut.Close();
 
@@ -1157,7 +1230,9 @@ internal class EditorWindowTests
 				.DeleteAsync(checkedFile, Arg.Any<Collection<ExplorerItemDtoBase>>(), Arg.Any<CancellationToken>())
 				.Returns(_ =>
 				{
-					folder.Children.Remove(checkedFile);
+					folder
+						.Children
+						.Remove(checkedFile);
 
 					return answer.Task;
 				});
@@ -1262,7 +1337,9 @@ internal class EditorWindowTests
 					Arg.Any<CancellationToken>())
 				.Returns(_ =>
 				{
-					folder.Children.Remove(checkedFile);
+					folder
+						.Children
+						.Remove(checkedFile);
 
 					return answer.Task;
 				});
@@ -1359,17 +1436,23 @@ internal class EditorWindowTests
 		// The launcher gives every editor window the width of its navigation column.
 		viewModel.SetDefaultNavigationColumnWidth(1000.0);
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.Click(sut.CenterOf(sut.FindTreeRow(file)!));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		await viewModel
@@ -1430,13 +1513,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int shownFiles = sut
 			.GetVisualDescendants()
@@ -1452,7 +1539,9 @@ internal class EditorWindowTests
 			// Act
 			viewModel.Dispose();
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -1490,13 +1579,17 @@ internal class EditorWindowTests
 		// The launcher gives every editor window the width of its navigation column.
 		viewModel.SetDefaultNavigationColumnWidth(1000.0);
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Grid item = sut.FindTreeRow(file)!;
 
@@ -1509,7 +1602,9 @@ internal class EditorWindowTests
 
 		bool isOpen = item.ContextFlyout is { IsOpen: true };
 
-		item.ContextFlyout?.Hide();
+		item
+			.ContextFlyout?
+			.Hide();
 
 		sut.Close();
 
@@ -1543,7 +1638,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.NotepadButton);
 
@@ -1592,7 +1689,9 @@ internal class EditorWindowTests
 		// Act
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.Close();
 
@@ -1634,7 +1733,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button button = sut
 			.GetVisualDescendants()
@@ -1643,7 +1744,9 @@ internal class EditorWindowTests
 
 		sut.Click(sut.CenterOf(button));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool wasOpened = viewModel.IsRightSideSheetOpened;
 
@@ -1652,7 +1755,9 @@ internal class EditorWindowTests
 
 		sut.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
@@ -1708,13 +1813,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Visual[] list =
 		[
@@ -1731,7 +1840,9 @@ internal class EditorWindowTests
 
 		target.Focus();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool wasFocusInside = sut
 			.GetVisualDescendants()
@@ -1744,7 +1855,9 @@ internal class EditorWindowTests
 
 		sut.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
@@ -1791,26 +1904,38 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		sut.NotepadButton.Focus();
+		sut
+			.NotepadButton
+			.Focus();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		bool wasButtonFocused = sut.NotepadButton.IsKeyboardFocusWithin;
+		bool wasButtonFocused = sut
+			.NotepadButton
+			.IsKeyboardFocusWithin;
 
 		// Act
 		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
 		sut.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
@@ -1867,13 +1992,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button button = sut
 			.GetVisualDescendants()
@@ -1888,14 +2017,18 @@ internal class EditorWindowTests
 
 		button.Focus();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
 		sut.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
@@ -1921,7 +2054,9 @@ internal class EditorWindowTests
 
 		file.Parent = folder;
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
 			.RegisterType<WorkSession>()
@@ -1932,31 +2067,43 @@ internal class EditorWindowTests
 
 		first.IsReadOnly = isReadOnly;
 
-		first.Hierarchy.Add(folder);
+		first
+			.Hierarchy
+			.Add(folder);
 
 		EditorWindow firstWindow = new(first);
 
 		firstWindow.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		firstWindow.FindTreeItem(folder)!.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
+		firstWindow
+			.FindTreeItem(folder)!
+			.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// The switch to the favorites closes the window and drops its view model.
 		firstWindow.Close();
 
 		first.Dispose();
 
-		using ILifetimeScope scope = mock.Container.BeginLifetimeScope();
+		using ILifetimeScope scope = mock
+			.Container
+			.BeginLifetimeScope();
 
 		EditorWindow sut = new(scope.Resolve<EditorViewModel>());
 
 		// Act
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isExpanded = sut.FindTreeItem(folder) is { IsExpanded: true };
 
@@ -1981,7 +2128,9 @@ internal class EditorWindowTests
 
 		file.Parent = folder;
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
 		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
 
@@ -1997,13 +2146,17 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(folder);
+		viewModel
+			.Hierarchy
+			.Add(folder);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem item = sut.FindTreeItem(folder)!;
 
@@ -2033,11 +2186,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
 			.RegisterType<WorkSession>()
@@ -2046,20 +2203,26 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		await viewModel
 			.ExpandAllFoldersCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool[] states =
 		[
@@ -2102,14 +2265,20 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.IsLeftDrawerOpened = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		bool isItemEnabled = sut.ClipboardHistorySeeding.IsEffectivelyEnabled;
+		bool isItemEnabled = sut
+			.ClipboardHistorySeeding
+			.IsEffectivelyEnabled;
 
 		bool hasTip = ToolTip.GetTip(sut.ClipboardHistorySeeding) is not null;
 
@@ -2252,7 +2421,9 @@ internal class EditorWindowTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Hide();
 
@@ -2299,7 +2470,9 @@ internal class EditorWindowTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.Nodes.Single().IsSelected = true;
@@ -2336,7 +2509,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		FindNavigationColumn(sut).Width = new GridLength(222.0);
@@ -2373,7 +2548,9 @@ internal class EditorWindowTests
 		// Act
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		GridLength width = FindNavigationColumn(sut).Width;
 
@@ -2402,18 +2579,24 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.Receive(new ShowInEditorMessage(file.Id));
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
 
 		sut.Close();
 
@@ -2542,13 +2725,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int shownFiles = sut
 			.GetVisualDescendants()
@@ -2564,7 +2751,9 @@ internal class EditorWindowTests
 			// Act
 			viewModel.RightSideSheetContent = next;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -2626,13 +2815,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Grid row = sut
 			.GetVisualDescendants()
@@ -2642,11 +2835,17 @@ internal class EditorWindowTests
 			.OfType<Grid>()
 			.First(static x => x.DataContext is FileDto && x.ContextFlyout is LazyMenuFlyout);
 
-		row.ContextFlyout!.ShowAt(row);
+		row
+			.ContextFlyout!
+			.ShowAt(row);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		bool isMenuOpen = row.ContextFlyout!.IsOpen;
+		bool isMenuOpen = row
+			.ContextFlyout!
+			.IsOpen;
 
 		ILogSink? previous = Logger.Sink;
 
@@ -2657,7 +2856,9 @@ internal class EditorWindowTests
 			// Act
 			viewModel.RightSideSheetContent = RightSideSheetContentKind.None;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -2696,7 +2897,9 @@ internal class EditorWindowTests
 					{
 						child.Parent = folder;
 
-						folder.Children.Add(child);
+						folder
+							.Children
+							.Add(child);
 					}
 
 					return new ExplorerItemDtoBase[] { folder, ItemDtoFactory.CreateFileDto() };
@@ -2730,13 +2933,17 @@ internal class EditorWindowTests
 			// Act
 			sut.Show();
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 
 			await viewModel
 				.ExpandAllFoldersCommand
 				.ExecuteAsync(null);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 
 			ScrollViewer scroller = sut
 				.GetVisualDescendants()
@@ -2748,7 +2955,9 @@ internal class EditorWindowTests
 			{
 				scroller.Offset = new(0.0, scroller.Extent.Height * share);
 
-				Dispatcher.UIThread.RunJobs();
+				Dispatcher
+					.UIThread
+					.RunJobs();
 			}
 
 			sut.Close();
@@ -2784,7 +2993,9 @@ internal class EditorWindowTests
 					{
 						child.Parent = folder;
 
-						folder.Children.Add(child);
+						folder
+							.Children
+							.Add(child);
 					}
 
 					return new ExplorerItemDtoBase[] { folder, ItemDtoFactory.CreateFileDto() };
@@ -2809,7 +3020,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ScrollViewer scroller = sut
 			.GetVisualDescendants()
@@ -2822,7 +3035,9 @@ internal class EditorWindowTests
 		{
 			scroller.Offset = new(0.0, scroller.Extent.Height * share);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 
 		(ExplorerItemDtoBase Dto, int Count)[] shown =
@@ -2880,14 +3095,18 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		object? shown = sut
 			.GetVisualDescendants()
@@ -2933,14 +3152,18 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel
 			.ShowExecutingFilesCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Control[] shown =
 		[
@@ -3006,13 +3229,17 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int shownFiles = sut
 			.GetVisualDescendants()
@@ -3028,7 +3255,9 @@ internal class EditorWindowTests
 			// Act
 			viewModel.ShowFavorites();
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -3064,18 +3293,26 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
-		viewModel.ShowInListCommand.Execute(file.Id);
+		viewModel
+			.ShowInListCommand
+			.Execute(file.Id);
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
 
 		sut.Close();
 
@@ -3103,11 +3340,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
 			.RegisterType<WorkSession>()
@@ -3124,7 +3365,9 @@ internal class EditorWindowTests
 			.Hierarchy
 			.AddRange(ItemDtoFactory.CreateFileDtos(100));
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
@@ -3137,7 +3380,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.ShowObject(file.Id);
@@ -3188,14 +3433,20 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.ShowObject(shown.Id);
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == shown);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == shown);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isShown = sut.FindTreeItem(shown) is { IsEffectivelyVisible: true };
 
@@ -3222,11 +3473,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
 
@@ -3242,18 +3497,24 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.ShowObject(file.Id);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool[] states =
 		[
@@ -3296,11 +3557,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -3318,7 +3583,9 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
@@ -3331,7 +3598,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem item = sut.FindTreeItem(file)!;
 
@@ -3370,7 +3639,9 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(file);
+		viewModel
+			.Hierarchy
+			.Add(file);
 
 		EditorWindow sut = new(viewModel);
 
@@ -3383,7 +3654,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TreeViewItem item = sut.FindTreeItem(file)!;
 
@@ -3422,11 +3695,15 @@ internal class EditorWindowTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
 			.RegisterType<WorkSession>()
@@ -3435,7 +3712,9 @@ internal class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Hierarchy.Add(outer);
+		viewModel
+			.Hierarchy
+			.Add(outer);
 
 		EditorWindow sut = new(viewModel);
 
@@ -3448,7 +3727,9 @@ internal class EditorWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.ShowObject(file.Id);

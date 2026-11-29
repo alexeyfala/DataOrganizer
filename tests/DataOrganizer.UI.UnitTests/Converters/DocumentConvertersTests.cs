@@ -8,8 +8,11 @@ using System.Globalization;
 
 namespace DataOrganizer.UI.UnitTests.Converters;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentConverters)}"" type")]
-internal class DocumentConvertersTests
+/// <summary>
+/// Tests of <see cref="DocumentConverters" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentConvertersTests
 {
 	#region Methods
 	/// <summary>
@@ -221,7 +224,6 @@ internal class DocumentConvertersTests
 	/// <summary>
 	/// Runs a converter over a language of the syntax highlighting.
 	/// </summary>
-
 	private static object? Convert(FuncValueConverter<string?, string> converter, string? language)
 	{
 		return converter.Convert(

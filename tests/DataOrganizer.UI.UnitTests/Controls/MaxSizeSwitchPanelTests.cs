@@ -7,8 +7,11 @@ using DataOrganizer.UI.Controls;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(MaxSizeSwitchPanel)}"" type")]
-internal class MaxSizeSwitchPanelTests
+/// <summary>
+/// Tests of <see cref="MaxSizeSwitchPanel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class MaxSizeSwitchPanelTests
 {
 	#region Methods
 	/// <summary>
@@ -31,7 +34,9 @@ internal class MaxSizeSwitchPanelTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Size expectedSize = new(200.0, 150.0);
 
@@ -43,7 +48,9 @@ internal class MaxSizeSwitchPanelTests
 		// Act
 		sut.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.DesiredSize
@@ -74,7 +81,9 @@ internal class MaxSizeSwitchPanelTests
 		// Act
 		sut.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Children[0].IsEnabled

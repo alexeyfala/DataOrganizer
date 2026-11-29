@@ -14,8 +14,11 @@ using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SelectionOccurrenceRenderer)}"" type")]
-internal class SelectionOccurrenceRendererTests
+/// <summary>
+/// Tests of <see cref="SelectionOccurrenceRenderer" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SelectionOccurrenceRendererTests
 {
 	#region Methods
 	/// <summary>
@@ -34,9 +37,13 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(0, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = editor.TextArea.TextView;
+		TextView textView = editor
+			.TextArea
+			.TextView;
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 
@@ -101,7 +108,9 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(4, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(source.TextArea));
 
@@ -132,9 +141,13 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(0, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = editor.TextArea.TextView;
+		TextView textView = editor
+			.TextArea
+			.TextView;
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 
@@ -175,7 +188,9 @@ internal class SelectionOccurrenceRendererTests
 
 		source.Select(0, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(source.TextArea));
 
@@ -213,7 +228,9 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(start, length);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 
@@ -251,7 +268,9 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(start, length);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 
@@ -286,7 +305,9 @@ internal class SelectionOccurrenceRendererTests
 
 		editor.Select(start, length);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 
@@ -318,7 +339,9 @@ internal class SelectionOccurrenceRendererTests
 			new TextViewPosition(1, 1),
 			new TextViewPosition(1, 4));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
 

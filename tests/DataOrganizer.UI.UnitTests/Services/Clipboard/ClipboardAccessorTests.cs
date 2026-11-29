@@ -20,8 +20,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Clipboard;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardAccessor)}"" type")]
-internal class ClipboardAccessorTests
+/// <summary>
+/// Tests of <see cref="ClipboardAccessor" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardAccessorTests
 {
 	#region Data
 	/// <summary>
@@ -384,7 +387,9 @@ internal class ClipboardAccessorTests
 			IStorageFile file = Substitute.For<IStorageFile>();
 
 			// On Linux the path also goes into the format of the file managers.
-			file.Path.Returns(new Uri(FilePath));
+			file
+				.Path
+				.Returns(new Uri(FilePath));
 
 			storage
 				.TryGetFileFromPathAsync(FilePath)
@@ -431,7 +436,9 @@ internal class ClipboardAccessorTests
 			IStorageAccessor storage = Substitute.For<IStorageAccessor>();
 
 			// On Linux the path also goes into the format of the file managers.
-			file.Path.Returns(new Uri(FilePath));
+			file
+				.Path
+				.Returns(new Uri(FilePath));
 
 			storage
 				.TryGetFileFromPathAsync(failingPath)
@@ -521,7 +528,9 @@ internal class ClipboardAccessorTests
 			IStorageFile file = Substitute.For<IStorageFile>();
 
 			// On Linux the path also goes into the format of the file managers.
-			file.Path.Returns(new Uri(FilePath));
+			file
+				.Path
+				.Returns(new Uri(FilePath));
 
 			storage
 				.TryGetFileFromPathAsync(FilePath)
@@ -568,9 +577,13 @@ internal class ClipboardAccessorTests
 			IStorageAccessor storage = Substitute.For<IStorageAccessor>();
 
 			// On Linux the paths also go into the format of the file managers.
-			file.Path.Returns(new Uri(FilePath));
+			file
+				.Path
+				.Returns(new Uri(FilePath));
 
-			folder.Path.Returns(new Uri(SubfolderPath));
+			folder
+				.Path
+				.Returns(new Uri(SubfolderPath));
 
 			storage
 				.TryGetFileFromPathAsync(FilePath)
@@ -885,9 +898,13 @@ internal class ClipboardAccessorTests
 
 			IStorageFolder folder = Substitute.For<IStorageFolder>();
 
-			file.Path.Returns(new Uri(FilePath));
+			file
+				.Path
+				.Returns(new Uri(FilePath));
 
-			folder.Path.Returns(new Uri(SubfolderPath));
+			folder
+				.Path
+				.Returns(new Uri(SubfolderPath));
 
 			clipboard
 				.TryGetFilesAsync()
@@ -922,9 +939,13 @@ internal class ClipboardAccessorTests
 
 			IStorageFile relative = Substitute.For<IStorageFile>();
 
-			valid.Path.Returns(new Uri(FilePath));
+			valid
+				.Path
+				.Returns(new Uri(FilePath));
 
-			relative.Path.Returns(new Uri("b.txt", UriKind.Relative));
+			relative
+				.Path
+				.Returns(new Uri("b.txt", UriKind.Relative));
 
 			clipboard
 				.TryGetFilesAsync()
@@ -964,9 +985,13 @@ internal class ClipboardAccessorTests
 
 			IStorageFile lower = Substitute.For<IStorageFile>();
 
-			upper.Path.Returns(new Uri(TestPath.Combine(FolderName, "B.txt")));
+			upper
+				.Path
+				.Returns(new Uri(TestPath.Combine(FolderName, "B.txt")));
 
-			lower.Path.Returns(new Uri(TestPath.Combine(FolderName, "a.txt")));
+			lower
+				.Path
+				.Returns(new Uri(TestPath.Combine(FolderName, "a.txt")));
 
 			clipboard
 				.TryGetFilesAsync()

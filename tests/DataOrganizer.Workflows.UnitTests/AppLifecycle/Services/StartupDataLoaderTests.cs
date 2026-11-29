@@ -19,8 +19,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(StartupDataLoader)}"" type")]
-internal class StartupDataLoaderTests
+/// <summary>
+/// Tests of <see cref="StartupDataLoader" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class StartupDataLoaderTests
 {
 	#region Methods
 	/// <summary>

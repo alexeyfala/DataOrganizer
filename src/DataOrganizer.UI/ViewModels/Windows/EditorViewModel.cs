@@ -20,6 +20,7 @@ using DataOrganizer.Infrastructure.AppInstance.Messages;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
+using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Messages;
@@ -52,6 +53,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -777,7 +779,8 @@ public sealed partial class EditorViewModel :
 
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.Rename,
+			DefaultButtonText = Strings.Save,
+			Header = ObjectHeaderBuilder.Build(Strings.Rename, dto.Name),
 			Key = dto.Name,
 			KeyHint = Strings.Name
 		};
@@ -1494,9 +1497,9 @@ public sealed partial class EditorViewModel :
 
 		yield return new(Strings.Name, dto.Name);
 
-		yield return new(Strings.Created, dto.CreatedAt.ToString(format));
+		yield return new(Strings.Created, dto.CreatedAt.ToString(format, CultureInfo.CurrentCulture));
 
-		yield return new(Strings.Updated, dto.UpdatedAt.ToString(format));
+		yield return new(Strings.Updated, dto.UpdatedAt.ToString(format, CultureInfo.CurrentCulture));
 	}
 
 	/// <summary>

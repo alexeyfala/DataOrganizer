@@ -31,8 +31,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(HierarchyEditor)}"" type")]
-internal class HierarchyEditorTests
+/// <summary>
+/// Tests of <see cref="HierarchyEditor" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class HierarchyEditorTests
 {
 	#region Methods
 	/// <summary>
@@ -149,7 +152,9 @@ internal class HierarchyEditorTests
 		// Arrange
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
 
-		folder.Children.AddRange(ItemDtoFactory.CreateFileDtos(2));
+		folder
+			.Children
+			.AddRange(ItemDtoFactory.CreateFileDtos(2));
 
 		ObservableCollection<ExplorerItemDtoBase> hierarchy = [.. ItemDtoFactory.CreateFolderDtos(5)];
 
@@ -242,6 +247,65 @@ internal class HierarchyEditorTests
 		parent.Children
 			.Should()
 			.Contain(entity);
+	}
+
+	/// <summary>
+	/// <see cref="HierarchyEditor.DeleteAsync" />: a database that answers on another thread leaves the removal from the
+	/// hierarchy to the context of the caller.
+	/// </summary>
+	[Test]
+	public void DeleteAsync_Answered_On_Another_Thread_Removes_The_Object_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		ObservableCollection<ExplorerItemDtoBase> hierarchy = [file];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			dbAccess
+				.DeleteAsync(file.Kind, file.Id, Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			builder.RegisterInstance(dbAccess);
+		});
+
+		HierarchyEditor sut = mock.Create<HierarchyEditor>();
+
+		List<SynchronizationContext?> removedOn = [];
+
+		hierarchy.CollectionChanged += (_, _) => removedOn.Add(SynchronizationContext.Current);
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.DeleteAsync(file, hierarchy);
+
+			Task
+				.Run(() => answer.SetResult(true))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		removedOn
+			.Should()
+			.Equal(context);
 	}
 
 	/// <summary>
@@ -404,65 +468,6 @@ internal class HierarchyEditorTests
 	}
 
 	/// <summary>
-	/// <see cref="HierarchyEditor.DeleteAsync" />: a database that answers on another thread leaves the removal from the
-	/// hierarchy to the context of the caller.
-	/// </summary>
-	[Test]
-	public void DeleteAsync_Answered_On_Another_Thread_Removes_The_Object_Through_The_Context_Of_The_Caller()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		ObservableCollection<ExplorerItemDtoBase> hierarchy = [file];
-
-		TaskCompletionSource<bool> answer = new();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.DeleteAsync(file.Kind, file.Id, Arg.Any<CancellationToken>())
-				.Returns(answer.Task);
-
-			builder.RegisterInstance(dbAccess);
-		});
-
-		HierarchyEditor sut = mock.Create<HierarchyEditor>();
-
-		List<SynchronizationContext?> removedOn = [];
-
-		hierarchy.CollectionChanged += (_, _) => removedOn.Add(SynchronizationContext.Current);
-
-		QueueingSynchronizationContext context = new();
-
-		SynchronizationContext? previous = SynchronizationContext.Current;
-
-		SynchronizationContext.SetSynchronizationContext(context);
-
-		try
-		{
-			// Act
-			_ = sut.DeleteAsync(file, hierarchy);
-
-			Task
-				.Run(() => answer.SetResult(true))
-				.Wait();
-
-			context.RunPosted();
-		}
-		finally
-		{
-			SynchronizationContext.SetSynchronizationContext(previous);
-		}
-
-		// Assert
-		removedOn
-			.Should()
-			.Equal(context);
-	}
-
-	/// <summary>
 	/// <see cref="HierarchyEditor.DeleteAsync" />: an object the database does not have stays in the hierarchy.
 	/// </summary>
 	[Test]
@@ -557,63 +562,6 @@ internal class HierarchyEditorTests
 	}
 
 	/// <summary>
-	/// <see cref="HierarchyEditor.DeleteManyAsync" />: every object leaves the database and the place in the hierarchy where
-	/// it lies, and all of them are returned.
-	/// </summary>
-	[Test]
-	public async Task DeleteManyAsync_Deletes_Each_Object_In_Database_And_In_Treeview()
-	{
-		// Arrange
-		FileDto nested = ItemDtoFactory.CreateFileDto();
-
-		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [nested]);
-
-		FileDto root = ItemDtoFactory.CreateFileDto();
-
-		ObservableCollection<ExplorerItemDtoBase> hierarchy = [folder, root];
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			dbAccess
-				.DeleteAsync(
-					Arg.Any<EntityKind>(),
-					Arg.Any<Guid>(),
-					Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			builder.RegisterInstance(dbAccess);
-		});
-
-		HierarchyEditor sut = mock.Create<HierarchyEditor>();
-
-		// Act
-		IReadOnlyList<ExplorerItemDtoBase> result = await sut.DeleteManyAsync([nested, root], hierarchy);
-
-		// Assert
-		result
-			.Should()
-			.Equal(nested, root);
-
-		hierarchy
-			.Should()
-			.Equal(folder);
-
-		folder.Children
-			.Should()
-			.BeEmpty();
-
-		await dbAccess
-			.Received(1)
-			.DeleteAsync(nested.Kind, nested.Id, Arg.Any<CancellationToken>());
-
-		await dbAccess
-			.Received(1)
-			.DeleteAsync(root.Kind, root.Id, Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
 	/// <see cref="HierarchyEditor.DeleteManyAsync" />: a database that answers on another thread leaves the removal of each
 	/// object from the hierarchy to the context of the caller.
 	/// </summary>
@@ -684,6 +632,63 @@ internal class HierarchyEditorTests
 		removedOn
 			.Should()
 			.Equal(context, context);
+	}
+
+	/// <summary>
+	/// <see cref="HierarchyEditor.DeleteManyAsync" />: every object leaves the database and the place in the hierarchy where
+	/// it lies, and all of them are returned.
+	/// </summary>
+	[Test]
+	public async Task DeleteManyAsync_Deletes_Each_Object_In_Database_And_In_Treeview()
+	{
+		// Arrange
+		FileDto nested = ItemDtoFactory.CreateFileDto();
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [nested]);
+
+		FileDto root = ItemDtoFactory.CreateFileDto();
+
+		ObservableCollection<ExplorerItemDtoBase> hierarchy = [folder, root];
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			dbAccess
+				.DeleteAsync(
+					Arg.Any<EntityKind>(),
+					Arg.Any<Guid>(),
+					Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			builder.RegisterInstance(dbAccess);
+		});
+
+		HierarchyEditor sut = mock.Create<HierarchyEditor>();
+
+		// Act
+		IReadOnlyList<ExplorerItemDtoBase> result = await sut.DeleteManyAsync([nested, root], hierarchy);
+
+		// Assert
+		result
+			.Should()
+			.Equal(nested, root);
+
+		hierarchy
+			.Should()
+			.Equal(folder);
+
+		folder.Children
+			.Should()
+			.BeEmpty();
+
+		await dbAccess
+			.Received(1)
+			.DeleteAsync(nested.Kind, nested.Id, Arg.Any<CancellationToken>());
+
+		await dbAccess
+			.Received(1)
+			.DeleteAsync(root.Kind, root.Id, Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>

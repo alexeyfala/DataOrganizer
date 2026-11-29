@@ -22,8 +22,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(TextEditorBase)}"" type")]
-internal class TextEditorBaseTests
+/// <summary>
+/// Tests of <see cref="TextEditorBase" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class TextEditorBaseTests
 {
 	#region Data
 	/// <summary>
@@ -48,7 +51,9 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// In the middle of the gap, level with the second line.
 		Point point = textView.TranslatePoint(
@@ -60,7 +65,9 @@ internal class TextEditorBaseTests
 		// Act
 		window.Click(point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.TextArea.Caret.Offset
@@ -86,7 +93,9 @@ internal class TextEditorBaseTests
 		}
 
 		// Act
-		bool canExecute = sut.CopyCommand.CanExecute(null);
+		bool canExecute = sut
+			.CopyCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -109,7 +118,10 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(8);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(8);
 
 		// Act
 		for (int i = 0; i < 2; i++)
@@ -117,7 +129,9 @@ internal class TextEditorBaseTests
 			window.Click(point, MouseButton.Right);
 		}
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SelectionLength
@@ -139,7 +153,10 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(3);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(3);
 
 		// Act
 		for (int i = 0; i < 2; i++)
@@ -147,7 +164,9 @@ internal class TextEditorBaseTests
 			window.Click(point);
 		}
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SelectedText
@@ -175,7 +194,10 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(offset);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(offset);
 
 		// Act
 		for (int i = 0; i < 2; i++)
@@ -183,7 +205,9 @@ internal class TextEditorBaseTests
 			window.Click(point);
 		}
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SelectedText
@@ -206,7 +230,10 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(8);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(8);
 
 		// Act
 		for (int i = 0; i < 2; i++)
@@ -216,7 +243,9 @@ internal class TextEditorBaseTests
 			window.MouseUp(point, MouseButton.Left, RawInputModifiers.Shift);
 		}
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SelectionStart
@@ -240,10 +269,14 @@ internal class TextEditorBaseTests
 		HeadlessWindow.ShowInFluentTheme(sut);
 
 		// Act
-		sut.FindCommand.Execute(null);
+		sut
+			.FindCommand
+			.Execute(null);
 
 		// The panel builds its buttons in the layout pass.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SearchPanel
@@ -277,7 +310,9 @@ internal class TextEditorBaseTests
 		HeadlessWindow.ShowInFluentTheme(sut);
 
 		// Act
-		sut.FindCommand.Execute(null);
+		sut
+			.FindCommand
+			.Execute(null);
 
 		// Assert
 		sut.SearchPanel.IsOpened
@@ -348,7 +383,9 @@ internal class TextEditorBaseTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// In the text of the second line.
 		Point point = textView.TranslatePoint(
@@ -412,10 +449,14 @@ internal class TextEditorBaseTests
 
 		formerSource.Select(8, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		textView.BackgroundRenderers
 			.OfType<SelectionOccurrenceRenderer>()
@@ -455,7 +496,9 @@ internal class TextEditorBaseTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		textView
 			.BackgroundRenderers
@@ -527,7 +570,9 @@ internal class TextEditorBaseTests
 
 		ScrollViewer scrollViewer = sut.GetScrollViewer();
 
-		double? right = scrollViewer.TranslatePoint(new(scrollViewer.Bounds.Width, 0.0), sut)?.X;
+		double? right = scrollViewer
+			.TranslatePoint(new(scrollViewer.Bounds.Width, 0.0), sut)?
+			.X;
 
 		right
 			.Should()
@@ -549,9 +594,13 @@ internal class TextEditorBaseTests
 		HeadlessWindow.ShowInFluentTheme(sut);
 
 		// Act
-		sut.ScrollToEndCommand.Execute(null);
+		sut
+			.ScrollToEndCommand
+			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.TextArea.Caret.Line
@@ -579,14 +628,22 @@ internal class TextEditorBaseTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.ScrollToEndCommand.Execute(null);
+		sut
+			.ScrollToEndCommand
+			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
-		sut.ScrollToTopCommand.Execute(null);
+		sut
+			.ScrollToTopCommand
+			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.TextArea.Caret.Line
@@ -612,7 +669,9 @@ internal class TextEditorBaseTests
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is none.
-		string? name = sut.ScrollViewer?.Name;
+		string? name = sut
+			.ScrollViewer?
+			.Name;
 
 		name
 			.Should()
@@ -647,7 +706,9 @@ internal class TextEditorBaseTests
 		};
 
 		// Act
-		bool canExecute = sut.SelectAllCommand.CanExecute(null);
+		bool canExecute = sut
+			.SelectAllCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -670,7 +731,9 @@ internal class TextEditorBaseTests
 		};
 
 		// Act
-		sut.SelectAllCommand.Execute(null);
+		sut
+			.SelectAllCommand
+			.Execute(null);
 
 		// Assert
 		sut.SelectionStart
@@ -699,10 +762,14 @@ internal class TextEditorBaseTests
 		// Act
 		sut.Select(0, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		textView.BackgroundRenderers
 			.OfType<SelectionOccurrenceRenderer>()
@@ -733,7 +800,9 @@ internal class TextEditorBaseTests
 		};
 
 		// Act
-		sut.SpinCommand.Execute(new(Spinner.SpinEvent, direction));
+		sut
+			.SpinCommand
+			.Execute(new(Spinner.SpinEvent, direction));
 
 		// Assert
 		sut.FontSize
@@ -748,11 +817,15 @@ internal class TextEditorBaseTests
 	/// </summary>
 	private static void PaintFrame()
 	{
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 	}
 	#endregion
 }

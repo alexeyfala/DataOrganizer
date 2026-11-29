@@ -6,8 +6,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AsyncRollbackScope)}"" type")]
-internal class AsyncRollbackScopeTests
+/// <summary>
+/// Tests of <see cref="AsyncRollbackScope" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AsyncRollbackScopeTests
 {
 	#region Methods
 	/// <summary>

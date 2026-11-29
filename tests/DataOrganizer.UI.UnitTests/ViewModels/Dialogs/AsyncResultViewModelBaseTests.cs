@@ -13,8 +13,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AsyncResultViewModelBase<>)}"" type")]
-internal class AsyncResultViewModelBaseTests
+/// <summary>
+/// Tests of <see cref="AsyncResultViewModelBase{T}" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AsyncResultViewModelBaseTests
 {
 	#region Methods
 	/// <summary>
@@ -61,7 +64,9 @@ internal class AsyncResultViewModelBaseTests
 		dialogClosed.SetResult();
 
 		// The answer is looked at once the view model waits for the dialog to fade out.
-		await waiting.Task.WaitAsync(TimeSpan.FromSeconds(5.0));
+		await waiting
+			.Task
+			.WaitAsync(TimeSpan.FromSeconds(5.0));
 
 		bool isAnsweredWhileShown = answer.IsCompleted;
 

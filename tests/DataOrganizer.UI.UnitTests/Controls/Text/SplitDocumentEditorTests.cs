@@ -19,8 +19,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SplitDocumentEditor)}"" type")]
-internal class SplitDocumentEditorTests
+/// <summary>
+/// Tests of <see cref="SplitDocumentEditor" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SplitDocumentEditorTests
 {
 	#region Data
 	/// <summary>
@@ -75,7 +78,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.ActiveEditor.Name
@@ -102,7 +107,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.ActiveEditor.Name
@@ -195,7 +202,9 @@ internal class SplitDocumentEditorTests
 
 		window.MouseUp(end, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		secondaryEditor.TextArea.IsFocused
@@ -232,7 +241,9 @@ internal class SplitDocumentEditorTests
 			.TextArea
 			.Focus();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		FindOccurrenceOffsets(primaryEditor)
@@ -287,7 +298,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		flyout.IsOpen
@@ -323,7 +336,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		flyout.IsOpen
@@ -562,7 +577,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		sut.IsSplit = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SecondaryEditor!.Bounds.Height
@@ -595,7 +612,9 @@ internal class SplitDocumentEditorTests
 
 		window.MouseUp(end, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		DocumentTextEditor editor = isUpward ? sut.PrimaryEditor : sut.SecondaryEditor!;
@@ -641,16 +660,23 @@ internal class SplitDocumentEditorTests
 
 		HeadlessWindow.Show(sut);
 
-		double height = sut.PrimaryEditor.Bounds.Height;
+		double height = sut
+			.PrimaryEditor
+			.Bounds
+			.Height;
 
 		sut.IsSplit = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = false;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.PrimaryEditor.Bounds.Height
@@ -681,11 +707,15 @@ internal class SplitDocumentEditorTests
 			.TextArea
 			.Focus();
 
-		secondaryEditor.FoldAllCommand.Execute(null);
+		secondaryEditor
+			.FoldAllCommand
+			.Execute(null);
 
 		secondaryEditor.ScrollViewer!.Offset = new(0.0, 1000.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int[] foldedBlocks = secondaryEditor.GetBlockStarts(isFolded: true);
 
@@ -694,7 +724,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		sut.IsSplit = false;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		DocumentTextEditor primaryEditor = sut.PrimaryEditor;
@@ -749,12 +781,16 @@ internal class SplitDocumentEditorTests
 
 		secondaryEditor.ScrollViewer!.Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = false;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		DocumentTextEditor primaryEditor = sut.PrimaryEditor;
@@ -797,12 +833,16 @@ internal class SplitDocumentEditorTests
 
 		sut.SecondaryEditor!.ScrollViewer!.Offset = new(0.0, 700.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = false;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.PrimaryEditor.ScrollViewer!.Offset
@@ -921,12 +961,16 @@ internal class SplitDocumentEditorTests
 
 		primaryEditor.ScrollViewer!.Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
@@ -962,16 +1006,22 @@ internal class SplitDocumentEditorTests
 
 		DocumentTextEditor primaryEditor = sut.PrimaryEditor;
 
-		primaryEditor.FoldAllCommand.Execute(null);
+		primaryEditor
+			.FoldAllCommand
+			.Execute(null);
 
 		primaryEditor.ScrollViewer!.Offset = new(0.0, 1000.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
@@ -1046,7 +1096,9 @@ internal class SplitDocumentEditorTests
 		// Act
 		activeEditor.Select(0, 3);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		FindOccurrenceOffsets(activeEditor)
@@ -1084,12 +1136,16 @@ internal class SplitDocumentEditorTests
 
 		sut.IsSplit = false;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.IsSplit = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SecondaryEditor!.Bounds.Height
@@ -1109,7 +1165,9 @@ internal class SplitDocumentEditorTests
 		HeadlessWindow.Show(sut);
 
 		// Act
-		sut.PrimaryEditor.Focus();
+		sut
+			.PrimaryEditor
+			.Focus();
 
 		// Assert
 		sut.PrimaryEditor.TextArea.IsFocused
@@ -1131,7 +1189,9 @@ internal class SplitDocumentEditorTests
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is no lower half.
-		string? name = sut.SecondaryEditor?.Name;
+		string? name = sut
+			.SecondaryEditor?
+			.Name;
 
 		name
 			.Should()
@@ -1233,7 +1293,10 @@ internal class SplitDocumentEditorTests
 		HeadlessWindow.Show(sut);
 
 		// Assert
-		double upperHeight = sut.PrimaryEditor.Bounds.Height;
+		double upperHeight = sut
+			.PrimaryEditor
+			.Bounds
+			.Height;
 
 		(upperHeight / (upperHeight + sut.SecondaryEditor!.Bounds.Height))
 			.Should()
@@ -1265,10 +1328,15 @@ internal class SplitDocumentEditorTests
 
 		window.MouseUp(end, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		double upperHeight = sut.PrimaryEditor.Bounds.Height;
+		double upperHeight = sut
+			.PrimaryEditor
+			.Bounds
+			.Height;
 
 		sut.SplitShare
 			.Should()

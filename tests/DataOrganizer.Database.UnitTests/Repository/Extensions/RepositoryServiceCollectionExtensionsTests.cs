@@ -16,8 +16,11 @@ using System.IO.Abstractions;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(RepositoryServiceCollectionExtensions)}"" type")]
-internal class RepositoryServiceCollectionExtensionsTests
+/// <summary>
+/// Tests of <see cref="RepositoryServiceCollectionExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class RepositoryServiceCollectionExtensionsTests
 {
 	#region Methods
 	/// <summary>
@@ -78,7 +81,9 @@ internal class RepositoryServiceCollectionExtensionsTests
 		DbContextOptions options = provider.GetRequiredService<DbContextOptions<SqliteDbContext>>();
 
 		// Assert
-		string? connectionString = RelationalOptionsExtension.Extract(options).ConnectionString;
+		string? connectionString = RelationalOptionsExtension
+			.Extract(options)
+			.ConnectionString;
 
 		string dataSource = new SqliteConnectionStringBuilder(connectionString).DataSource;
 

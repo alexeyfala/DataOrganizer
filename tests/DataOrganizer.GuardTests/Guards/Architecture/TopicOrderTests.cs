@@ -8,9 +8,12 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.Architecture;
 
+/// <summary>
+/// Guards the order of the topics inside each layer project.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the order of the topics inside each layer project")]
-internal class TopicOrderTests
+[TestFixture]
+internal sealed class TopicOrderTests
 {
 	#region Data
 	/// <summary>
@@ -88,14 +91,25 @@ internal class TopicOrderTests
 	}
 
 	/// <summary>
-	/// Enumerates the names of the topic folders of a project folder: the top folders that hold no code themselves.
+	/// Enumerates the names of the topic folders of a project folder: the top folders that hold code only in their
+	/// subfolders.
 	/// </summary>
 	private static IEnumerable<string> EnumerateTopicFolders(string root)
 	{
 		return Directory
 			.EnumerateDirectories(root)
-			.Where(static path => !RepositoryFiles.IsBuildOutput(Path.GetFileName(path)) && !Directory.EnumerateFiles(path, "*.cs").Any())
+			.Where(IsTopicFolder)
 			.Select(static path => Path.GetFileName(path));
+	}
+
+	/// <summary>
+	/// Tells whether a top folder of a project is a topic: it holds no code itself but has code in its subfolders.
+	/// </summary>
+	private static bool IsTopicFolder(string path)
+	{
+		return !RepositoryFiles.IsBuildOutput(Path.GetFileName(path))
+			&& !Directory.EnumerateFiles(path, "*.cs").Any()
+			&& Directory.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories).Any();
 	}
 
 	/// <summary>

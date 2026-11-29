@@ -14,8 +14,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Converters;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardLogConverters)}"" type")]
-internal class ClipboardLogConvertersTests
+/// <summary>
+/// Tests of <see cref="ClipboardLogConverters" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardLogConvertersTests
 {
 	#region Data
 	/// <summary>

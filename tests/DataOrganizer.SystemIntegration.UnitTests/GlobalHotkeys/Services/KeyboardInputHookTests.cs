@@ -42,8 +42,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(KeyboardInputHook)}"" type")]
-internal class KeyboardInputHookTests
+/// <summary>
+/// Tests of <see cref="KeyboardInputHook" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class KeyboardInputHookTests
 {
 	#region Data
 	/// <summary>
@@ -68,7 +71,9 @@ internal class KeyboardInputHookTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 		});
@@ -157,7 +162,9 @@ internal class KeyboardInputHookTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 		});
@@ -1179,7 +1186,9 @@ internal class KeyboardInputHookTests
 			.Hotkeys
 			.AddRange(hotkey.ToHotkeyDtos());
 
-		byte[] decrypted = TextDefaults.Encoding.GetBytes(LoremIpsum);
+		byte[] decrypted = TextDefaults
+			.Encoding
+			.GetBytes(LoremIpsum);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

@@ -5,8 +5,11 @@ using System.Text;
 
 namespace DataOrganizer.Security.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PinnedSecret)}"" type")]
-internal class PinnedSecretTests
+/// <summary>
+/// Tests of <see cref="PinnedSecret" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PinnedSecretTests
 {
 	#region Methods
 	/// <summary>
@@ -147,7 +150,9 @@ internal class PinnedSecretTests
 
 		using PinnedSecret sut = new(value.Length);
 
-		value.AsSpan().CopyTo(sut.AsSpan());
+		value
+			.AsSpan()
+			.CopyTo(sut.AsSpan());
 
 		// Act
 		using PinnedBuffer buffer = sut.ToUtf8Buffer();

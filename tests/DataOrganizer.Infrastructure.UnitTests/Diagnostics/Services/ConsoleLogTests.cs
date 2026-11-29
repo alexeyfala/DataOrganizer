@@ -7,8 +7,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ConsoleLog)}"" type")]
-internal class ConsoleLogTests
+/// <summary>
+/// Tests of <see cref="ConsoleLog" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ConsoleLogTests
 {
 	#region Methods
 	/// <summary>
@@ -94,7 +97,9 @@ internal class ConsoleLogTests
 
 		ConsoleLog sut = mock.Create<ConsoleLog>();
 
-		using IDisposable subscription = sut.Written.Subscribe(_ => taken.AddRange(sut.TakeAll()));
+		using IDisposable subscription = sut
+			.Written
+			.Subscribe(_ => taken.AddRange(sut.TakeAll()));
 
 		// Act
 		sut.Write("first");

@@ -16,8 +16,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views.Settings;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SettingsAppearanceView)}"" type")]
-internal class SettingsAppearanceViewTests
+/// <summary>
+/// Tests of <see cref="SettingsAppearanceView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SettingsAppearanceViewTests
 {
 	#region Methods
 	/// <summary>
@@ -61,7 +64,9 @@ internal class SettingsAppearanceViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		RadioButton[] buttons = [.. sut.GetVisualDescendants().OfType<RadioButton>().Take(3)];
 
@@ -70,7 +75,9 @@ internal class SettingsAppearanceViewTests
 		// Act
 		buttons[1].IsChecked = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		shown

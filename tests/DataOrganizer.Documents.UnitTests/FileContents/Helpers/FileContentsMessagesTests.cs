@@ -4,8 +4,11 @@ using DataOrganizer.Shared.Helpers;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileContentsMessages)}"" type")]
-internal class FileContentsMessagesTests
+/// <summary>
+/// Tests of <see cref="FileContentsMessages" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileContentsMessagesTests
 {
 	#region Methods
 	/// <summary>

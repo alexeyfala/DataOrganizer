@@ -8,9 +8,12 @@ using System.Text.Json;
 
 namespace DataOrganizer.GuardTests.Guards.Solution;
 
+/// <summary>
+/// Guards that the solution filter of the test run lists every test project.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that the solution filter of the test run lists every test project")]
-internal class SolutionFilterTests
+[TestFixture]
+internal sealed class SolutionFilterTests
 {
 	#region Data
 	/// <summary>

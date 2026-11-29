@@ -8,8 +8,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExplorerItemDtoBase)}"" type")]
-internal class ExplorerItemDtoBaseTests
+/// <summary>
+/// Tests of <see cref="ExplorerItemDtoBase" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExplorerItemDtoBaseTests
 {
 	#region Methods
 	/// <summary>

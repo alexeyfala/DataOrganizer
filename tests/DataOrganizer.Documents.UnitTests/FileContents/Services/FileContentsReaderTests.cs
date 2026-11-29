@@ -22,8 +22,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileContentsReader)}"" type")]
-internal class FileContentsReaderTests
+/// <summary>
+/// Tests of <see cref="FileContentsReader" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileContentsReaderTests
 {
 	#region Data
 	/// <summary>
@@ -1021,8 +1024,5 @@ internal class FileContentsReaderTests
 			.DidNotReceive()
 			.TryDecrypt(Arg.Any<Guid>(), Arg.Any<ContentIdentity>(), Arg.Any<byte[]>());
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

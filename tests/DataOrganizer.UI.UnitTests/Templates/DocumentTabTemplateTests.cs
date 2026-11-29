@@ -25,8 +25,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Templates;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentTabTemplate)}"" type")]
-internal class DocumentTabTemplateTests
+/// <summary>
+/// Tests of <see cref="DocumentTabTemplate" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentTabTemplateTests
 {
 	#region Data
 	/// <summary>
@@ -210,7 +213,9 @@ internal class DocumentTabTemplateTests
 		EmbeddedFileEditorViewModel first = viewModelMock.Create<EmbeddedFileEditorViewModel>();
 
 		// AutoMock gives one instance of a type per scope, while a file opened again gets an editor of its own.
-		using ILifetimeScope reopening = viewModelMock.Container.BeginLifetimeScope();
+		await using ILifetimeScope reopening = viewModelMock
+			.Container
+			.BeginLifetimeScope();
 
 		EmbeddedFileEditorViewModel second = reopening.Resolve<EmbeddedFileEditorViewModel>();
 
@@ -502,8 +507,5 @@ internal class DocumentTabTemplateTests
 			.Should()
 			.BeFalse();
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

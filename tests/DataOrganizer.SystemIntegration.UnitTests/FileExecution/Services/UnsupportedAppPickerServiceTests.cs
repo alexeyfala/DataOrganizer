@@ -6,8 +6,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(UnsupportedAppPickerService)}"" type")]
-internal class UnsupportedAppPickerServiceTests
+/// <summary>
+/// Tests of <see cref="UnsupportedAppPickerService" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class UnsupportedAppPickerServiceTests
 {
 	#region Methods
 	/// <summary>

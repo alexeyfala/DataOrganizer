@@ -10,8 +10,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AppPickerViewModel)}"" type")]
-internal class AppPickerViewModelTests
+/// <summary>
+/// Tests of <see cref="AppPickerViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AppPickerViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -35,7 +38,9 @@ internal class AppPickerViewModelTests
 		AppPickerViewModel sut = mock.Create<AppPickerViewModel>();
 
 		// Act
-		await sut.BrowseCommand.ExecuteAsync(null);
+		await sut
+			.BrowseCommand
+			.ExecuteAsync(null);
 
 		// Assert
 		parameters!.AllowMultiple

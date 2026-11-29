@@ -9,8 +9,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that the buttons Material puts into a text box have tips of the app, not the English ones of their themes")]
-internal class TextBoxButtonTipTests
+/// <summary>
+/// Guards that the buttons Material puts into a text box have tips of the app, not the English ones of their themes.
+/// </summary>
+[TestFixture]
+internal sealed class TextBoxButtonTipTests
 {
 	#region Data
 	/// <summary>
@@ -77,7 +80,9 @@ internal class TextBoxButtonTipTests
 		{
 			textBox.Text = BoxText;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 
 		Button clearButton = FindPart<Button>(textBox, ClearButtonName);
@@ -87,9 +92,13 @@ internal class TextBoxButtonTipTests
 			Theme = clearButton.Theme
 		};
 
-		panel.Children.Add(themed);
+		panel
+			.Children
+			.Add(themed);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		object? tip = ToolTip.GetTip(clearButton);
@@ -114,7 +123,9 @@ internal class TextBoxButtonTipTests
 
 		if (!isMaskedLater)
 		{
-			textBox.Classes.Add(RevealToggleClass);
+			textBox
+				.Classes
+				.Add(RevealToggleClass);
 		}
 
 		StackPanel panel = new()
@@ -131,9 +142,13 @@ internal class TextBoxButtonTipTests
 		// theme then builds the toggle apart from the template of the box.
 		if (isMaskedLater)
 		{
-			textBox.Classes.Add(RevealToggleClass);
+			textBox
+				.Classes
+				.Add(RevealToggleClass);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 
 		ToggleButton toggle = FindPart<ToggleButton>(textBox, RevealToggleName);
@@ -146,9 +161,13 @@ internal class TextBoxButtonTipTests
 			Theme = toggle.Theme
 		};
 
-		panel.Children.Add(themed);
+		panel
+			.Children
+			.Add(themed);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		object? tip = ToolTip.GetTip(toggle);

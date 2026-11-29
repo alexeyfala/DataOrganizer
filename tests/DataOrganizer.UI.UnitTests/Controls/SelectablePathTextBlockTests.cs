@@ -15,8 +15,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SelectablePathTextBlock)}"" type")]
-internal class SelectablePathTextBlockTests
+/// <summary>
+/// Tests of <see cref="SelectablePathTextBlock" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SelectablePathTextBlockTests
 {
 	#region Data
 	/// <summary>
@@ -87,7 +90,9 @@ internal class SelectablePathTextBlockTests
 		// Act
 		sut.Copy();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		string? result = await TopLevel
 			.GetTopLevel(sut)!
@@ -167,7 +172,9 @@ internal class SelectablePathTextBlockTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.FontSize

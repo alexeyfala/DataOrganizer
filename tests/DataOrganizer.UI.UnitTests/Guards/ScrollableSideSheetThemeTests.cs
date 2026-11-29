@@ -13,8 +13,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that the copy of Material's side sheet theme still fits Material's side sheet")]
-internal class ScrollableSideSheetThemeTests
+/// <summary>
+/// Guards that the copy of Material's side sheet theme still fits Material's side sheet.
+/// </summary>
+[TestFixture]
+internal sealed class ScrollableSideSheetThemeTests
 {
 	#region Data
 	/// <summary>
@@ -58,7 +61,9 @@ internal class ScrollableSideSheetThemeTests
 		// Assert
 		Border sheet = GetPart(sut, SheetPartName);
 
-		double? left = sheet.TranslatePoint(default, sut)?.X;
+		double? left = sheet
+			.TranslatePoint(default, sut)?
+			.X;
 
 		left
 			.Should()
@@ -149,7 +154,9 @@ internal class ScrollableSideSheetThemeTests
 		// Assert
 		Border sheet = GetPart(sut, SheetPartName);
 
-		double? right = sheet.TranslatePoint(new(sheet.Bounds.Width, 0.0), sut)?.X;
+		double? right = sheet
+			.TranslatePoint(new(sheet.Bounds.Width, 0.0), sut)?
+			.X;
 
 		right
 			.Should()

@@ -18,8 +18,11 @@ using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Documents.UnitTests.Notepad.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NotepadStore)}"" type")]
-internal class NotepadStoreTests
+/// <summary>
+/// Tests of <see cref="NotepadStore" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NotepadStoreTests
 {
 	#region Data
 	/// <summary>
@@ -36,6 +39,7 @@ internal class NotepadStoreTests
 	/// Directory the texts of the tabs live in.
 	/// </summary>
 	private static readonly string NotepadFolder = TestPath.Combine(NotepadFolderName);
+
 	/// <summary>
 	/// Directory the settings live in.
 	/// </summary>

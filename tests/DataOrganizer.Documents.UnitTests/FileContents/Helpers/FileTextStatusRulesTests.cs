@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileTextStatusRules)}"" type")]
-internal class FileTextStatusRulesTests
+/// <summary>
+/// Tests of <see cref="FileTextStatusRules" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileTextStatusRulesTests
 {
 	#region Methods
 	/// <summary>

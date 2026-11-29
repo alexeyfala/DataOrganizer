@@ -11,8 +11,11 @@ using System.Linq;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(HotkeyExtensions)}"" type")]
-internal class HotkeyExtensionsTests
+/// <summary>
+/// Tests of <see cref="HotkeyExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class HotkeyExtensionsTests
 {
 	#region Methods
 	/// <summary>
@@ -26,9 +29,13 @@ internal class HotkeyExtensionsTests
 
 		FileDto damaged = HotkeyFactory.CreateFileWithHotkey(KeyCode.VcUndefined, EventMask.LeftCtrl);
 
-		root.Children.Add(damaged);
+		root
+			.Children
+			.Add(damaged);
 
-		root.Children.Add(HotkeyFactory.CreateFileWithHotkey(KeyCode.VcA, EventMask.LeftCtrl));
+		root
+			.Children
+			.Add(HotkeyFactory.CreateFileWithHotkey(KeyCode.VcA, EventMask.LeftCtrl));
 
 		ExplorerItemDtoBase[] hierarchy = [root];
 
@@ -298,8 +305,5 @@ internal class HotkeyExtensionsTests
 			.Should()
 			.Equal(hotkeys.Select(static x => (x.Code, x.Mask)));
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

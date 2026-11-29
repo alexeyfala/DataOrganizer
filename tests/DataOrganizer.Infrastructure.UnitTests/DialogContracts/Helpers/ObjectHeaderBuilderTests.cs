@@ -4,8 +4,11 @@ using DataOrganizer.Shared.Helpers;
 
 namespace DataOrganizer.Infrastructure.UnitTests.DialogContracts.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ObjectHeaderBuilder)}"" type")]
-internal class ObjectHeaderBuilderTests
+/// <summary>
+/// Tests of <see cref="ObjectHeaderBuilder" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ObjectHeaderBuilderTests
 {
 	#region Methods
 	/// <summary>

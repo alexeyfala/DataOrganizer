@@ -105,16 +105,22 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 
 	#region Constructors
 	/// <summary>
-	/// Places the tips of the marks and updates the marks after each run of changes of the text or of the selection.
+	/// Places the tips of the marks and updates the marks after each run of changes of the text or of the selection, with
+	/// the pause counted by <paramref name="timeProvider" />.
 	/// </summary>
-	public ScrollMarkMargin(TextEditorBase editor, IObservable<TextArea> occurrenceSource)
+	public ScrollMarkMargin(
+		TextEditorBase editor,
+		IObservable<TextArea> occurrenceSource,
+		TimeProvider timeProvider)
 	{
 		_editor = editor;
 
 		// Until the source comes, the own selection is looked for.
 		_occurrenceSource = editor.TextArea;
 
-		TextView = editor.TextArea.TextView;
+		TextView = editor
+			.TextArea
+			.TextView;
 
 		// The tips take the look of the application rather than the Fluent one the editor brings for itself.
 		if (Application
@@ -144,7 +150,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 					x => editor.TextChanged += x,
 					x => editor.TextChanged -= x)
 				.Select(static _ => Unit.Default))
-			.SetDelay(MarksDelay)
+			.SetDelay(MarksDelay, timeProvider)
 			.Subscribe(_ => UpdateMarks());
 	}
 	#endregion
@@ -403,7 +409,9 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 			return null;
 		}
 
-		int line = _marks.Find(x => x.Row == row).Line;
+		int line = _marks
+			.Find(x => x.Row == row)
+			.Line;
 
 		// The lines found before an edit may be gone until the next pass.
 		if (line < 1 || line > document.LineCount)

@@ -14,8 +14,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FlyoutButton)}"" type")]
-internal class FlyoutButtonTests
+/// <summary>
+/// Tests of <see cref="FlyoutButton" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FlyoutButtonTests
 {
 	#region Methods
 	/// <summary>
@@ -41,7 +44,9 @@ internal class FlyoutButtonTests
 
 		menu.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 
@@ -80,7 +85,9 @@ internal class FlyoutButtonTests
 
 		menu.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 
@@ -127,11 +134,15 @@ internal class FlyoutButtonTests
 
 		menu.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Click(window.CenterOf(opener));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 
@@ -175,7 +186,9 @@ internal class FlyoutButtonTests
 
 		popup.Open();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 
@@ -218,7 +231,9 @@ internal class FlyoutButtonTests
 
 		menu.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 
@@ -263,7 +278,9 @@ internal class FlyoutButtonTests
 
 		menu.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(sut);
 

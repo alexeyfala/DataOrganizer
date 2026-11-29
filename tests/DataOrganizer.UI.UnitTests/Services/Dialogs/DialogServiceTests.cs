@@ -31,8 +31,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DialogService)}"" type")]
-internal class DialogServiceTests
+/// <summary>
+/// Tests of <see cref="DialogService" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DialogServiceTests
 {
 	#region Methods
 	/// <summary>
@@ -255,7 +258,9 @@ internal class DialogServiceTests
 
 		notepadWindow.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		_ = sut.RequestKeyValueInputAsync(new()
@@ -264,7 +269,9 @@ internal class DialogServiceTests
 			DialogHostIdentifier = DialogHostIdentifiers.Notepad
 		});
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
@@ -323,12 +330,16 @@ internal class DialogServiceTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Task<TextInputResult> task = sut.RequestMultilineTextAsync("text", name);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		viewModel.Header
@@ -340,7 +351,9 @@ internal class DialogServiceTests
 			.CancelCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		await task;
 
@@ -441,14 +454,18 @@ internal class DialogServiceTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		_ = isYesCancel
 			? sut.RequestYesCancelAsync("Text")
 			: sut.RequestYesNoAsync("Text");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
 		window.Close();
@@ -521,18 +538,24 @@ internal class DialogServiceTests
 
 		notepadWindow.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		_ = sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel
 			.YesButtonPressedCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
@@ -598,12 +621,16 @@ internal class DialogServiceTests
 
 		notepadWindow.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		_ = sut.RequestYesNoAsync("Text");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isMainHostOpen = mainHost.IsOpen;
 
@@ -677,12 +704,16 @@ internal class DialogServiceTests
 
 		notepadWindow.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		_ = sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
@@ -743,12 +774,16 @@ internal class DialogServiceTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Task<EntityCreationResult?> task = sut.ShowEntityCreationAsync(folderName);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		string? header = viewModel.Header;
 
@@ -757,7 +792,9 @@ internal class DialogServiceTests
 			.CancelCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		await task;
 
@@ -807,12 +844,16 @@ internal class DialogServiceTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Task<EntityCreationResult?> task = sut.ShowEntityCreationAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		string? header = viewModel.Header;
 
@@ -821,7 +862,9 @@ internal class DialogServiceTests
 			.CancelCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		await task;
 
@@ -893,18 +936,24 @@ internal class DialogServiceTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Task showTask = sut.ShowSettingsAsync();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel.CheckForUpdates = !viewModel.CheckForUpdates;
 
 		// Act
 		DialogHost.Close(DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		showTask.IsCompleted
@@ -923,7 +972,9 @@ internal class DialogServiceTests
 		// The view model closes through a substituted IDialogHostCloser, so the real host is closed here.
 		DialogHost.Close(DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		await showTask;

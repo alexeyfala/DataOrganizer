@@ -29,8 +29,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AppController)}"" type")]
-internal class AppControllerTests
+/// <summary>
+/// Tests of <see cref="AppController" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AppControllerTests
 {
 	#region Methods
 	/// <summary>
@@ -178,7 +181,9 @@ internal class AppControllerTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			fileSystem.Directory.CreateDirectory(appDataFolder);
+			fileSystem
+				.Directory
+				.CreateDirectory(appDataFolder);
 
 			sandbox.EraseAsync(Arg.Any<CancellationToken>());
 
@@ -860,6 +865,7 @@ internal class AppControllerTests
 			appShutdown.Shutdown();
 		});
 	}
+
 	/// <summary>
 	/// <see cref="AppController.Receive(ExitAppMessage)" />: the exit stops the background services, closes the secondary
 	/// windows and the executing files and erases the sandbox before the application ends.

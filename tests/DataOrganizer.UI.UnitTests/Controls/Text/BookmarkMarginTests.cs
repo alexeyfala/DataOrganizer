@@ -16,8 +16,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(BookmarkMargin)}"" type")]
-internal class BookmarkMarginTests
+/// <summary>
+/// Tests of <see cref="BookmarkMargin" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class BookmarkMarginTests
 {
 	#region Data
 	/// <summary>
@@ -74,7 +77,9 @@ internal class BookmarkMarginTests
 
 		if (isBookmarked)
 		{
-			editor.Bookmarks.Toggle(5);
+			editor
+				.Bookmarks
+				.Toggle(5);
 		}
 
 		Point point = GetLinePoint(sut, line: 5, window);
@@ -107,7 +112,9 @@ internal class BookmarkMarginTests
 
 		BookmarkMargin sut = GetMargin(editor);
 
-		TextView textView = editor.TextArea.TextView;
+		TextView textView = editor
+			.TextArea
+			.TextView;
 
 		// In the text of the second line.
 		Point point = textView.TranslatePoint(
@@ -147,12 +154,16 @@ internal class BookmarkMarginTests
 
 		BookmarkMargin sut = GetMargin(editor);
 
-		double width = sut.DesiredSize.Width;
+		double width = sut
+			.DesiredSize
+			.Width;
 
 		// Act
 		editor.FontSize = 28.0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.DesiredSize.Width
@@ -203,7 +214,9 @@ internal class BookmarkMarginTests
 
 		BookmarkMargin sut = GetMargin(editor);
 
-		editor.Bookmarks.Toggle(5);
+		editor
+			.Bookmarks
+			.Toggle(5);
 
 		// Act
 		window.MouseMove(GetLinePoint(sut, line: 5, window));
@@ -288,7 +301,9 @@ internal class BookmarkMarginTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		WeakReferenceMessenger.Default
@@ -313,9 +328,13 @@ internal class BookmarkMarginTests
 
 		BookmarkMargin sut = GetMargin(editor);
 
-		editor.Bookmarks.Toggle(2);
+		editor
+			.Bookmarks
+			.Toggle(2);
 
-		editor.Bookmarks.Toggle(4);
+		editor
+			.Bookmarks
+			.Toggle(4);
 
 		// Act
 		(Rect Bounds, double Opacity, IBrush? Brush)[] icons = GetIcons(sut.Draw());

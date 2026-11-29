@@ -6,8 +6,11 @@ using System.IO;
 
 namespace DataOrganizer.Infrastructure.UnitTests.AppInstance.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AppDataDirectory)}"" type")]
-internal class AppDataDirectoryTests
+/// <summary>
+/// Tests of <see cref="AppDataDirectory" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AppDataDirectoryTests
 {
 	#region Methods
 	/// <summary>

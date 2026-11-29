@@ -7,8 +7,11 @@ using WixToolset.Dtf.WindowsInstaller;
 
 namespace Setup.CustomActions.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(RelatedProductMatcher)}"" type")]
-internal class RelatedProductMatcherTests
+/// <summary>
+/// Tests of <see cref="RelatedProductMatcher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class RelatedProductMatcherTests
 {
 	#region Data
 	/// <summary>

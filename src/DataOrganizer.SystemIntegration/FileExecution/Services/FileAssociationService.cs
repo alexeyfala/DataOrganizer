@@ -71,6 +71,9 @@ public sealed partial class FileAssociationService : IFileAssociationService
 	#endregion
 
 	#region Native
+	/// <summary>
+	/// Reads a string of a file association, such as the path of the program that opens the file type.
+	/// </summary>
 	[LibraryImport("Shlwapi.dll", EntryPoint = "AssocQueryStringW", StringMarshalling = StringMarshalling.Utf16)]
 	private static partial uint AssocQueryString(
 		AssocF flags,
@@ -89,9 +92,14 @@ public sealed partial class FileAssociationService : IFileAssociationService
 	private enum AssocF
 	{
 		/// <summary>
+		/// No options.
+		/// </summary>
+		None = 0,
+
+		/// <summary>
 		/// The "Unknown" type of a file without an association fails the query instead of answering with it.
 		/// </summary>
-		InitIgnoreUnknown = 0x400
+		InitIgnoreUnknown = 1 << 10
 	}
 
 	/// <summary>

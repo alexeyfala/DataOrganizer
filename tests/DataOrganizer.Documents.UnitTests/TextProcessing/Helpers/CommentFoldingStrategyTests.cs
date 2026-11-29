@@ -10,8 +10,11 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(CommentFoldingStrategy)}"" type")]
-internal partial class CommentFoldingStrategyTests
+/// <summary>
+/// Tests of <see cref="CommentFoldingStrategy" /> type.
+/// </summary>
+[TestFixture]
+internal sealed partial class CommentFoldingStrategyTests
 {
 	#region Data
 	/// <summary>

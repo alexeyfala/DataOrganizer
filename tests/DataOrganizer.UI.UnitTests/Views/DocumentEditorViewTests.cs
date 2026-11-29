@@ -36,8 +36,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentEditorView)}"" type")]
-internal class DocumentEditorViewTests
+/// <summary>
+/// Tests of <see cref="DocumentEditorView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentEditorViewTests
 {
 	#region Data
 	/// <summary>
@@ -117,7 +120,7 @@ internal class DocumentEditorViewTests
 	private static readonly TimeSpan PastThePause = TimeSpan.FromSeconds(1.0);
 	#endregion
 
-	#region Methods	
+	#region Methods
 	/// <summary>
 	/// <see cref="SplitDocumentEditor.ActiveEditor" />: every command of the context menu acts on the active half.
 	/// </summary>
@@ -166,9 +169,13 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		Panel caretBlock = sut.GetControl<Panel>(CaretBlockName);
 
@@ -209,7 +216,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		// Act
 		splitEditor
@@ -243,7 +252,9 @@ internal class DocumentEditorViewTests
 		HeadlessWindow.Show(sut);
 
 		// Assert
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		ICommand[] commands = [.. sut
 			.GetControl<StackPanel>(ToolBarName)
@@ -272,7 +283,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		splitEditor.Select(40, 3);
 
@@ -280,7 +293,9 @@ internal class DocumentEditorViewTests
 
 		GetSplitScrollViewer(sut).Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		splitEditor
@@ -327,7 +342,9 @@ internal class DocumentEditorViewTests
 
 		scrollViewer.Offset = new(0.0, 500.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Vector offset = new(0.0, 800.0);
 
@@ -336,7 +353,9 @@ internal class DocumentEditorViewTests
 
 		scrollViewer.Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		scrollViewer.Offset
@@ -386,7 +405,9 @@ internal class DocumentEditorViewTests
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is no state.
-		int[]? foldedBlocks = sut.ViewState?.FoldedBlocks;
+		int[]? foldedBlocks = sut
+			.ViewState?
+			.FoldedBlocks;
 
 		foldedBlocks
 			.Should()
@@ -463,9 +484,13 @@ internal class DocumentEditorViewTests
 
 		// Assert
 		// Locals keep the assertions from being skipped by the null-conditional operator when there is no state.
-		int[]? foldedBlocks = sut.ViewState?.FoldedBlocks;
+		int[]? foldedBlocks = sut
+			.ViewState?
+			.FoldedBlocks;
 
-		int[]? unfoldedBlocks = sut.ViewState?.UnfoldedBlocks;
+		int[]? unfoldedBlocks = sut
+			.ViewState?
+			.UnfoldedBlocks;
 
 		foldedBlocks
 			.Should()
@@ -492,7 +517,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		VisualLine line = editor
 			.TextArea
@@ -549,7 +576,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		splitEditor
 			.TextArea
@@ -561,7 +590,9 @@ internal class DocumentEditorViewTests
 
 		GetSplitScrollViewer(sut).Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		CaptureViewState(sut);
@@ -601,7 +632,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		editor.Select(20, 4);
 
@@ -609,7 +642,9 @@ internal class DocumentEditorViewTests
 
 		GetScrollViewer(sut).Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		CaptureViewState(sut);
@@ -702,22 +737,32 @@ internal class DocumentEditorViewTests
 
 		FlyoutBase flyout = editor.ContextFlyout!;
 
-		editor.PrimaryEditor.Select(0, 4);
+		editor
+			.PrimaryEditor
+			.Select(0, 4);
 
 		flyout.ShowAt(editor);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		flyout.Hide();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		editor.PrimaryEditor.Select(0, 0);
+		editor
+			.PrimaryEditor
+			.Select(0, 0);
 
 		// Act
 		flyout.ShowAt(editor);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Button copy = ((Control)((Flyout)flyout).Content!)
@@ -751,7 +796,9 @@ internal class DocumentEditorViewTests
 
 		flyout.ShowAt(editor);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// The submenu is the button whose flyout holds the command of the block at the caret.
 		Button folding = ((Control)((Flyout)flyout).Content!)
@@ -807,9 +854,13 @@ internal class DocumentEditorViewTests
 
 		Button button = block.GetControl<Button>(CurrentChoiceName);
 
-		button.Flyout!.ShowAt(button);
+		button
+			.Flyout!
+			.ShowAt(button);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ListBox list = block.GetControl<ListBox>(ChoicesListName);
 
@@ -823,7 +874,9 @@ internal class DocumentEditorViewTests
 		// Act
 		window.Click(point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Document!.Text
@@ -937,7 +990,9 @@ internal class DocumentEditorViewTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		// Act
 		window.MouseWheel(window.CenterOf(editor), new(0.0, 1.0), RawInputModifiers.Control);
@@ -1087,7 +1142,9 @@ internal class DocumentEditorViewTests
 		HeadlessWindow.Show(sut);
 
 		// Assert
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		GetFoldingMargin(editor).FoldingMarkerBrush
 			.Should()
@@ -1232,7 +1289,9 @@ internal class DocumentEditorViewTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		editor.Select(20, 4);
 
@@ -1240,16 +1299,22 @@ internal class DocumentEditorViewTests
 
 		GetScrollViewer(sut).Offset = offset;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Content = sut;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.SelectionStart
@@ -1366,7 +1431,9 @@ internal class DocumentEditorViewTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		WeakReferenceMessenger.Default
@@ -1392,7 +1459,9 @@ internal class DocumentEditorViewTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		WeakReferenceMessenger.Default
@@ -1434,7 +1503,9 @@ internal class DocumentEditorViewTests
 		// The first focus comes after a pause, which runs out here, so that it cannot come later.
 		time.RunJobsFor(PastThePause);
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		splitEditor
 			.TextArea
@@ -1442,12 +1513,16 @@ internal class DocumentEditorViewTests
 
 		tabs.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		tabs.SelectedIndex = 0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		splitEditor.TextArea.IsFocused
@@ -1498,14 +1573,18 @@ internal class DocumentEditorViewTests
 
 		tabs.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		outside.Focus();
 
 		// Act
 		tabs.SelectedIndex = 0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		outside.IsFocused
@@ -1549,15 +1628,21 @@ internal class DocumentEditorViewTests
 
 		tabs.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		tabs.SelectedIndex = 0;
 
 		// Queued after the loading of the control, which the switch has queued already.
-		Dispatcher.UIThread.Post(() => tab.Focus(), DispatcherPriority.Loaded);
+		Dispatcher
+			.UIThread
+			.Post(() => tab.Focus(), DispatcherPriority.Loaded);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor.TextArea.IsFocused
@@ -1601,14 +1686,18 @@ internal class DocumentEditorViewTests
 
 		tabs.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		tab.Focus();
 
 		// Act
 		tabs.SelectedIndex = 0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor.TextArea.IsFocused
@@ -1647,7 +1736,9 @@ internal class DocumentEditorViewTests
 		};
 
 		// Act
-		other.Bookmarks.Toggle(3);
+		other
+			.Bookmarks
+			.Toggle(3);
 
 		// Assert
 		sut.ViewState
@@ -1688,7 +1779,9 @@ internal class DocumentEditorViewTests
 		};
 
 		// Act
-		other.FoldAllCommand.Execute(null);
+		other
+			.FoldAllCommand
+			.Execute(null);
 
 		// Assert
 		sut.ViewState
@@ -1724,7 +1817,11 @@ internal class DocumentEditorViewTests
 		HeadlessWindow.Show(sut);
 
 		// Act
-		sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!.FoldAllCommand.Execute(null);
+		sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!
+			.FoldAllCommand
+			.Execute(null);
 
 		// Assert
 		sut.ViewState
@@ -1747,14 +1844,20 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		// Act
-		editor.Bookmarks.Toggle(3);
+		editor
+			.Bookmarks
+			.Toggle(3);
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is no state.
-		int[]? bookmarks = sut.ViewState?.Bookmarks;
+		int[]? bookmarks = sut
+			.ViewState?
+			.Bookmarks;
 
 		bookmarks
 			.Should()
@@ -1777,13 +1880,19 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor splitEditor = sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!;
+		DocumentTextEditor splitEditor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.SecondaryEditor!;
 
 		// Act
-		splitEditor.Bookmarks.Toggle(3);
+		splitEditor
+			.Bookmarks
+			.Toggle(3);
 
 		// Assert
-		int[]? bookmarks = sut.ViewState?.Bookmarks;
+		int[]? bookmarks = sut
+			.ViewState?
+			.Bookmarks;
 
 		bookmarks
 			.Should()
@@ -1807,10 +1916,16 @@ internal class DocumentEditorViewTests
 		HeadlessWindow.Show(sut);
 
 		// Act
-		sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor.FoldAllCommand.Execute(null);
+		sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor
+			.FoldAllCommand
+			.Execute(null);
 
 		// Assert
-		int[]? unfoldedBlocks = sut.ViewState?.UnfoldedBlocks;
+		int[]? unfoldedBlocks = sut
+			.ViewState?
+			.UnfoldedBlocks;
 
 		unfoldedBlocks
 			.Should()
@@ -1905,7 +2020,9 @@ internal class DocumentEditorViewTests
 
 		window.MouseUp(end, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SplitShare
@@ -1958,7 +2075,9 @@ internal class DocumentEditorViewTests
 		// The blocks on the right keep their widths, and the block of the caret gets half of its own.
 		window.Width = sut.Bounds.Width - slot.Bounds.Right + (slot.Bounds.Width / 2.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		block.Children.OfType<TextBlock>().Select(static x => x.TextLayout.TextLines[0].HasCollapsed)
@@ -1983,19 +2102,25 @@ internal class DocumentEditorViewTests
 
 		ChoiceSelector block = sut.GetControl<ChoiceSelector>(EncodingBlockName);
 
-		double width = block.Bounds.Width;
+		double width = block
+			.Bounds
+			.Width;
 
 		// Act
 		window.Width = 400.0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		block.Bounds.Width
 			.Should()
 			.Be(width);
 
-		double? right = block.TranslatePoint(new(width, 0.0), sut)?.X;
+		double? right = block
+			.TranslatePoint(new(width, 0.0), sut)?
+			.X;
 
 		right
 			.Should()
@@ -2029,7 +2154,9 @@ internal class DocumentEditorViewTests
 
 		sut.EncodingName = "UTF-8";
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Control[] numbers =
@@ -2163,7 +2290,9 @@ internal class DocumentEditorViewTests
 		// Act
 		window.MouseMove(window.CenterOf(block));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		block.IsEffectivelyEnabled
@@ -2353,10 +2482,14 @@ internal class DocumentEditorViewTests
 			SelectionStart = 80
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		editor.SelectionStart
 			.Should()
@@ -2403,17 +2536,24 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		GetScrollViewer(sut).Offset = new(0.0, 500.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		CaptureViewState(sut);
 
 		// Assert
-		double? offset = sut.ViewState?.ScrollOffset.Y;
+		double? offset = sut
+			.ViewState?
+			.ScrollOffset
+			.Y;
 
 		offset
 			.Should()
@@ -2457,10 +2597,14 @@ internal class DocumentEditorViewTests
 
 		sut.Document = TextDocumentFactory.CreateDocument(lineCount: 1000);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		editor.SelectionStart
 			.Should()
@@ -2491,7 +2635,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		int start = editor.GetBlockStarts(isFolded: false)[0];
 
@@ -2511,7 +2657,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.GetBlockStarts(isFolded: true)
@@ -2548,7 +2696,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor.Bookmarks.GetLines()
@@ -2586,7 +2736,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!.Bookmarks.GetLines()
@@ -2609,7 +2761,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		VisualLine line = editor
 			.TextArea
@@ -2634,7 +2788,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.TextArea.Caret.Position
@@ -2662,7 +2818,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		int[] starts = editor.GetBlockStarts(isFolded: false);
 
@@ -2681,7 +2839,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.GetBlockStarts(isFolded: true)
@@ -2707,7 +2867,9 @@ internal class DocumentEditorViewTests
 
 		SplitDocumentEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName);
 
-		int start = editor.PrimaryEditor.GetBlockStarts(isFolded: false)[1];
+		int start = editor
+			.PrimaryEditor
+			.GetBlockStarts(isFolded: false)[1];
 
 		// Act
 		sut.ViewState = new DocumentViewState
@@ -2724,7 +2886,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.SecondaryEditor!.GetBlockStarts(isFolded: true)
@@ -2766,7 +2930,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetScrollViewer(sut).Offset
@@ -2811,7 +2977,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 0
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetSplitScrollViewer(sut).Offset
@@ -2835,13 +3003,19 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(source);
 
-		DocumentTextEditor sourceEditor = source.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor sourceEditor = source
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
-		sourceEditor.FoldAllCommand.Execute(null);
+		sourceEditor
+			.FoldAllCommand
+			.Execute(null);
 
 		GetScrollViewer(source).Offset = new(0.0, 1000.0);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		CaptureViewState(source);
 
@@ -2856,10 +3030,15 @@ internal class DocumentEditorViewTests
 		// Act
 		sut.ViewState = source.ViewState;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		int[] shownLines = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor.GetShownLines(count: 5);
+		int[] shownLines = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor
+			.GetShownLines(count: 5);
 
 		shownLines
 			.Should()
@@ -2899,10 +3078,14 @@ internal class DocumentEditorViewTests
 			SelectionStart = 20
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		editor.SelectionStart
 			.Should()
@@ -2948,7 +3131,9 @@ internal class DocumentEditorViewTests
 			SelectionStart = 20
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		SplitDocumentEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName);
@@ -2983,7 +3168,9 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
 		int start = editor.GetBlockStarts(isFolded: false)[1];
 
@@ -3002,7 +3189,9 @@ internal class DocumentEditorViewTests
 			UnfoldedBlocks = [start]
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		editor.GetBlockStarts(isFolded: false)
@@ -3068,7 +3257,9 @@ internal class DocumentEditorViewTests
 
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.ViewState = new DocumentViewState
 		{
@@ -3087,12 +3278,16 @@ internal class DocumentEditorViewTests
 			SelectionStart = 20
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		window.Content = sut;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetScrollViewer(sut).Offset
@@ -3116,9 +3311,13 @@ internal class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName).PrimaryEditor;
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
 
-		int length = editor.Document.TextLength;
+		int length = editor
+			.Document
+			.TextLength;
 
 		// The second block, which holds lines 5 to 8, among offsets where no block starts.
 		int[] blocks =
@@ -3149,7 +3348,9 @@ internal class DocumentEditorViewTests
 			UnfoldedBlocks = isMostlyFolded ? blocks : null
 		};
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		// Either every block but the second one folds, or the second one alone.
@@ -3206,7 +3407,9 @@ internal class DocumentEditorViewTests
 	{
 		flyout?.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		if (flyout is not Flyout { Content: Control content })
 		{

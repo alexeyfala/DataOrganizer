@@ -22,8 +22,11 @@ using System.Threading;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SelectedFavoritesViewModel)}"" type")]
-internal class SelectedFavoritesViewModelTests
+/// <summary>
+/// Tests of <see cref="SelectedFavoritesViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SelectedFavoritesViewModelTests
 {
 	#region Data
 	/// <summary>
@@ -62,7 +65,9 @@ internal class SelectedFavoritesViewModelTests
 			selectedPairs: []);
 
 		// The search hides the chosen category after its pause, and the list lets the choice go.
-		sut.CategorySearch = Guid.NewGuid().ToString();
+		sut.CategorySearch = Guid
+			.NewGuid()
+			.ToString();
 
 		time.Advance(SearchPause);
 
@@ -75,56 +80,6 @@ internal class SelectedFavoritesViewModelTests
 
 		// Assert
 		sut.SelectedCategory
-			.Should()
-			.BeSameAs(chosen);
-	}
-
-	/// <summary>
-	/// <see cref="SelectedFavoritesViewModel.FavoriteSearch" />: the favorite chosen last comes back once the search shows it
-	/// again while nothing is chosen.
-	/// </summary>
-	[Test]
-	public void FavoriteSearch_Brings_Back_The_Favorite_Chosen_Last()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
-
-		// Without a context the filter applies the search on this thread, as the pause ends.
-		SynchronizationContext.SetSynchronizationContext(null);
-
-		SelectedFavoritesViewModel sut = mock.Create<SelectedFavoritesViewModel>();
-
-		FavoriteCategory category = FavoriteFactory.CreateFavoriteCategory();
-
-		category.Children.AddRange(ItemDtoFactory.CreateFileDtos(3));
-
-		FileDto chosen = category.Children[0];
-
-		sut.Initialize(
-			navigationColumnWidth: 100.0,
-			selectedCategoryId: category.Id,
-			categories: [category],
-			orderedCategoryIds: [],
-			selectedPairs: []);
-
-		sut.SelectedFavorite = chosen;
-
-		// The search hides the chosen favorite after its pause, and the list lets the choice go.
-		sut.FavoriteSearch = Guid.NewGuid().ToString();
-
-		time.Advance(SearchPause);
-
-		sut.SelectedFavorite = null;
-
-		// Act
-		sut.FavoriteSearch = null;
-
-		time.Advance(SearchPause);
-
-		// Assert
-		sut.SelectedFavorite
 			.Should()
 			.BeSameAs(chosen);
 	}
@@ -268,6 +223,60 @@ internal class SelectedFavoritesViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="SelectedFavoritesViewModel.FavoriteSearch" />: the favorite chosen last comes back once the search shows it
+	/// again while nothing is chosen.
+	/// </summary>
+	[Test]
+	public void FavoriteSearch_Brings_Back_The_Favorite_Chosen_Last()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
+
+		// Without a context the filter applies the search on this thread, as the pause ends.
+		SynchronizationContext.SetSynchronizationContext(null);
+
+		SelectedFavoritesViewModel sut = mock.Create<SelectedFavoritesViewModel>();
+
+		FavoriteCategory category = FavoriteFactory.CreateFavoriteCategory();
+
+		category
+			.Children
+			.AddRange(ItemDtoFactory.CreateFileDtos(3));
+
+		FileDto chosen = category.Children[0];
+
+		sut.Initialize(
+			navigationColumnWidth: 100.0,
+			selectedCategoryId: category.Id,
+			categories: [category],
+			orderedCategoryIds: [],
+			selectedPairs: []);
+
+		sut.SelectedFavorite = chosen;
+
+		// The search hides the chosen favorite after its pause, and the list lets the choice go.
+		sut.FavoriteSearch = Guid
+			.NewGuid()
+			.ToString();
+
+		time.Advance(SearchPause);
+
+		sut.SelectedFavorite = null;
+
+		// Act
+		sut.FavoriteSearch = null;
+
+		time.Advance(SearchPause);
+
+		// Assert
+		sut.SelectedFavorite
+			.Should()
+			.BeSameAs(chosen);
+	}
+
+	/// <summary>
 	/// <see cref="SelectedFavoritesViewModel.Initialize" />: the stored order drops the ids of the categories that are gone,
 	/// also when two of them stand in a row.
 	/// </summary>
@@ -393,7 +402,9 @@ internal class SelectedFavoritesViewModelTests
 		sut.NavigationColumnWidth = viewWidth * 2;
 
 		// Act
-		sut.SizeChangedCommand.Execute(viewWidth);
+		sut
+			.SizeChangedCommand
+			.Execute(viewWidth);
 
 		// Assert
 		sut.NavigationColumnWidth

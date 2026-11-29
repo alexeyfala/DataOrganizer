@@ -6,7 +6,9 @@
   - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
   - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
+  - 💻 [`get-msi-product-code.ps1`](../build/get-msi-product-code.ps1) — the ProductCode of the `.msi`, for the bundle.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
+  - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
   - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.
   - 💻 [`update-dotnet-runtime.ps1`](../build/update-dotnet-runtime.ps1) — pins the bundle to the latest .NET runtime patch.
 - 📁 **`docs/`**
@@ -14,6 +16,7 @@
     - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.
     - 📄 [`Encryption_Format.md`](Design/Encryption_Format.md) — the layout of encrypted data.
   - 📁 **`Development/`**
+    - 📄 [`Code_Analysis.md`](Development/Code_Analysis.md) — the analyzers of the build, the levels of their rules and the report of their findings.
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
     - 📄 [`Debugging_Tests.md`](Development/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
@@ -61,6 +64,7 @@
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
   - 📄 [`README.md`](../README.md) — the repository front page.
+  - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution: it leaves out the AvaloniaEdit texts, which have no neutral file here.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules.
   - ⚙️ [`stryker-config.json`](../stryker-config.json) — shared settings of the mutation runs.
   - ⚖️ [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) — third-party licences; generated, never edited by hand.
@@ -80,7 +84,6 @@
 **`DataOrganizer.MacOS`**
 
 - ⚙️ [`Info.plist`](../src/DataOrganizer.MacOS/Info.plist) — `.app` bundle metadata.
-- ⚙️ [`InfoPlist.strings`](../src/DataOrganizer.MacOS/Resources/en.lproj/InfoPlist.strings) — the name Finder, the Dock and Spotlight show.
 - ⚙️ [`Roots.xml`](../src/DataOrganizer.MacOS/Roots.xml) — trimmer roots for publishing.
 - 🖼️ `Logo.icns` — application icon for macOS.
 

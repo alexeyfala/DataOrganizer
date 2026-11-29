@@ -16,8 +16,11 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LazyMenuFlyout)}"" type")]
-internal class LazyMenuFlyoutTests
+/// <summary>
+/// Tests of <see cref="LazyMenuFlyout" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LazyMenuFlyoutTests
 {
 	#region Methods
 	/// <summary>
@@ -39,7 +42,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		FlyoutPresenter presenter = ((Control)sut.Content!).FindLogicalAncestorOfType<FlyoutPresenter>()!;
 
@@ -85,22 +90,30 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		submenu.ShowAt(opener);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool[] afterFirst = [submenu.IsOpen, sut.IsOpen];
 
 		// Act
 		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		afterFirst
@@ -131,7 +144,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.Hide();
@@ -172,12 +187,16 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.Hide();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		window.FocusManager.GetFocusedElement()
@@ -206,7 +225,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.Hide();
@@ -241,7 +262,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.Hide();
 
@@ -250,7 +273,9 @@ internal class LazyMenuFlyoutTests
 		// Act
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		((TextBlock)sut.Content!).Text
@@ -280,7 +305,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		target.DataContext = "second";
@@ -339,7 +366,9 @@ internal class LazyMenuFlyoutTests
 
 		sut.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(under);
 

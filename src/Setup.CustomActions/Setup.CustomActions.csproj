@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
 	<!--
 		The Windows Installer hosts managed custom actions on .NET Framework, so this project targets it.
-		Its tests compile the Helpers and Models files themselves on .NET 10.
+		Its tests compile its files themselves.
 	-->
 	<PropertyGroup>
 		<AcceptEula>wix7</AcceptEula>
@@ -11,15 +10,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Content Include="CustomAction.config" CopyToOutputDirectory="PreserveNewest" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<PackageReference Include="PolySharp">
 			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="WixToolset.Dtf.CustomAction" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Content Include="CustomAction.config" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 </Project>

@@ -14,8 +14,11 @@ using DataOrganizer.UI.Windows;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ConsoleWindow)}"" type")]
-internal class ConsoleWindowTests
+/// <summary>
+/// Tests of <see cref="ConsoleWindow" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ConsoleWindowTests
 {
 	#region Methods
 	/// <summary>
@@ -51,7 +54,9 @@ internal class ConsoleWindowTests
 		consoleLog.Write("Record");
 
 		// Assert
-		TextDocument document = sut.Editor.Document;
+		TextDocument document = sut
+			.Editor
+			.Document;
 
 		document.Text
 			.Should()

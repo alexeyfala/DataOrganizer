@@ -25,8 +25,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ContentCopier)}"" type")]
-internal class ContentCopierTests
+/// <summary>
+/// Tests of <see cref="ContentCopier" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ContentCopierTests
 {
 	#region Methods
 	/// <summary>
@@ -671,7 +674,9 @@ internal class ContentCopierTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);
 
-		byte[] decrypted = Encoding.UTF8.GetBytes(RandomString.Create(20));
+		byte[] decrypted = Encoding
+			.UTF8
+			.GetBytes(RandomString.Create(20));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

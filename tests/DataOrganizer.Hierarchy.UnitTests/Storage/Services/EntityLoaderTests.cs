@@ -23,8 +23,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EntityLoader)}"" type")]
-internal class EntityLoaderTests
+/// <summary>
+/// Tests of <see cref="EntityLoader" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EntityLoaderTests
 {
 	#region Methods
 	/// <summary>
@@ -236,7 +239,9 @@ internal class EntityLoaderTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		file.Hotkeys.AddRange([CreateHotkey(file.Id, 2), CreateHotkey(file.Id, 0), CreateHotkey(file.Id, 1)]);
+		file
+			.Hotkeys
+			.AddRange([CreateHotkey(file.Id, 2), CreateHotkey(file.Id, 0), CreateHotkey(file.Id, 1)]);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

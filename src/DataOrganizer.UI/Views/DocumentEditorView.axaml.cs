@@ -235,15 +235,8 @@ internal sealed partial class DocumentEditorView :
 	/// <summary>
 	/// Runs an action once after a delay, <see cref="DispatcherTimer.RunOnce" /> by default; disposing the result cancels it.
 	/// </summary>
-	internal Func<Action, TimeSpan, IDisposable> RunOnce { get; init; } =
+	internal Func<Action, TimeSpan, IDisposable> RunOnce { get; set; } =
 		static (action, delay) => DispatcherTimer.RunOnce(action, delay);
-	#endregion
-
-	#region Commands
-	/// <summary>
-	/// Brings every line break of the document to the style of a choice of <see cref="LineEndingChoices" />, by its id.
-	/// </summary>
-	public RelayCommand<string?> ConvertLineEndingsCommand { get; }
 	#endregion
 
 	#region Styled Properties
@@ -370,6 +363,13 @@ internal sealed partial class DocumentEditorView :
 	/// </summary>
 	public static readonly StyledProperty<bool> WordWrapProperty = AvaloniaProperty
 		.Register<DocumentEditorView, bool>(name: nameof(WordWrap));
+	#endregion
+
+	#region Commands
+	/// <summary>
+	/// Brings every line break of the document to the style of a choice of <see cref="LineEndingChoices" />, by its id.
+	/// </summary>
+	public RelayCommand<string?> ConvertLineEndingsCommand { get; }
 	#endregion
 
 	#region Data

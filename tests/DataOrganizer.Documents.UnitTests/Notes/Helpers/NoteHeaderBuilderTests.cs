@@ -4,8 +4,11 @@ using DataOrganizer.TestSupport.Common;
 
 namespace DataOrganizer.Documents.UnitTests.Notes.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NoteHeaderBuilder)}"" type")]
-internal class NoteHeaderBuilderTests
+/// <summary>
+/// Tests of <see cref="NoteHeaderBuilder" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NoteHeaderBuilderTests
 {
 	#region Methods
 	/// <summary>

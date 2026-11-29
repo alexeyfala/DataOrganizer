@@ -9,8 +9,11 @@ using DataOrganizer.UI.Windows;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AppWindowBase)}"" type")]
-internal class AppWindowBaseTests
+/// <summary>
+/// Tests of <see cref="AppWindowBase" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AppWindowBaseTests
 {
 	#region Methods
 	/// <summary>
@@ -27,7 +30,9 @@ internal class AppWindowBaseTests
 		};
 
 		// The headless platform resizes on the dispatcher.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetPlatformClientSize(window)
@@ -50,7 +55,9 @@ internal class AppWindowBaseTests
 		// Act
 		window.Width = 640;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetPlatformClientSize(window)

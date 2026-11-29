@@ -6,8 +6,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Services.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FilePickerOptionsMapper)}"" type")]
-internal class FilePickerOptionsMapperTests
+/// <summary>
+/// Tests of <see cref="FilePickerOptionsMapper" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FilePickerOptionsMapperTests
 {
 	#region Methods
 	/// <summary>

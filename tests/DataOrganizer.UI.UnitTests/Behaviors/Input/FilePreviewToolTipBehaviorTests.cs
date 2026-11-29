@@ -18,8 +18,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FilePreviewToolTipBehavior)}"" type")]
-internal class FilePreviewToolTipBehaviorTests
+/// <summary>
+/// Tests of <see cref="FilePreviewToolTipBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FilePreviewToolTipBehaviorTests
 {
 	#region Data
 	/// <summary>
@@ -75,7 +78,9 @@ internal class FilePreviewToolTipBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		FilePreviewToolTipBehavior sut = new()
 		{
@@ -138,7 +143,9 @@ internal class FilePreviewToolTipBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		FilePreviewToolTipBehavior sut = new()
 		{
@@ -204,7 +211,9 @@ internal class FilePreviewToolTipBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		FilePreviewToolTipBehavior sut = new()
 		{
@@ -265,7 +274,9 @@ internal class FilePreviewToolTipBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		FilePreviewToolTipBehavior sut = new();
 

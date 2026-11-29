@@ -10,8 +10,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardAutoClear)}"" type")]
-internal class ClipboardAutoClearTests
+/// <summary>
+/// Tests of <see cref="ClipboardAutoClear" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardAutoClearTests
 {
 	#region Data
 	/// <summary>
@@ -50,7 +53,9 @@ internal class ClipboardAutoClearTests
 
 			builder.RegisterInstance<TimeProvider>(time);
 
-			builder.RegisterType<ClipboardGate>().As<IClipboardGate>();
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
 		});
 
 		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
@@ -98,7 +103,9 @@ internal class ClipboardAutoClearTests
 
 			builder.RegisterInstance<TimeProvider>(time);
 
-			builder.RegisterType<ClipboardGate>().As<IClipboardGate>();
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
 		});
 
 		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
@@ -194,7 +201,9 @@ internal class ClipboardAutoClearTests
 
 			builder.RegisterInstance<TimeProvider>(time);
 
-			builder.RegisterType<ClipboardGate>().As<IClipboardGate>();
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
 		});
 
 		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
@@ -249,7 +258,9 @@ internal class ClipboardAutoClearTests
 
 			builder.RegisterInstance<TimeProvider>(time);
 
-			builder.RegisterType<ClipboardGate>().As<IClipboardGate>();
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
 		});
 
 		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();

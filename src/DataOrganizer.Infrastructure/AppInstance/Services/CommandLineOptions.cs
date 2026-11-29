@@ -26,13 +26,13 @@ public sealed class CommandLineOptions : ICommandLineOptions
 
 	#region Data
 	/// <inheritdoc cref="ShowConsole" />
-	internal const string ConsoleArg = "--console";
+	public const string ConsoleArg = "--console";
 
 	/// <inheritdoc cref="MinimumLogEventLevel" />
-	internal const string DebugArg = "--debug";
+	public const string DebugArg = "--debug";
 
 	/// <inheritdoc cref="PrintHelp" />
-	internal const string HelpArg = "--help";
+	public const string HelpArg = "--help";
 	#endregion
 
 	#region Constructors
@@ -118,6 +118,6 @@ public sealed class CommandLineOptions : ICommandLineOptions
 	/// <summary>
 	/// Returns the longest value.
 	/// </summary>
-	private static int GetLongestValueLength(IEnumerable<string> values) => (values.MaxBy(x => x.Length)?.Length) ?? 0;
+	private static int GetLongestValueLength(IEnumerable<string> values) => values.MaxBy(x => x.Length)?.Length ?? 0;
 	#endregion
 }

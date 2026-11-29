@@ -10,8 +10,11 @@ using System;
 
 namespace DataOrganizer.UI.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AvaloniaLogForwarder)}"" type")]
-internal class AvaloniaLogForwarderTests
+/// <summary>
+/// Tests of <see cref="AvaloniaLogForwarder" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AvaloniaLogForwarderTests
 {
 	#region Data
 	/// <summary>

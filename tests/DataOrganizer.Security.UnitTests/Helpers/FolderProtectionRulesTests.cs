@@ -6,8 +6,11 @@ using DataOrganizer.TestSupport.Common;
 
 namespace DataOrganizer.Security.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FolderProtectionRules)}"" type")]
-internal class FolderProtectionRulesTests
+/// <summary>
+/// Tests of <see cref="FolderProtectionRules" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FolderProtectionRulesTests
 {
 	#region Methods
 	/// <summary>

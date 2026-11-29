@@ -9,8 +9,11 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ShowContextFlyoutOnDoubleTapBehavior)}"" type")]
-internal class ShowContextFlyoutOnDoubleTapBehaviorTests
+/// <summary>
+/// Tests of <see cref="ShowContextFlyoutOnDoubleTapBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ShowContextFlyoutOnDoubleTapBehaviorTests
 {
 	#region Data
 	/// <summary>

@@ -5,8 +5,11 @@ using Serilog.Events;
 
 namespace DataOrganizer.UI.UnitTests.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LogEventLevelBrushExtensions)}"" type")]
-internal class LogEventLevelBrushExtensionsTests
+/// <summary>
+/// Tests of <see cref="LogEventLevelBrushExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LogEventLevelBrushExtensionsTests
 {
 	#region Methods
 	/// <summary>

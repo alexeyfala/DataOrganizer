@@ -8,8 +8,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LineBookmarks)}"" type")]
-internal class LineBookmarksTests
+/// <summary>
+/// Tests of <see cref="LineBookmarks" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LineBookmarksTests
 {
 	#region Methods
 	/// <summary>

@@ -10,8 +10,12 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that the expander of a tree row is named for UI Automation by a tip of its state, and stays out of it in a row without children")]
-internal class TreeViewItemAutomationTests
+/// <summary>
+/// Guards that the expander of a tree row is named for UI Automation by a tip of its state, and stays out of it in a
+/// row without children.
+/// </summary>
+[TestFixture]
+internal sealed class TreeViewItemAutomationTests
 {
 	#region Methods
 	/// <summary>
@@ -60,7 +64,9 @@ internal class TreeViewItemAutomationTests
 
 		if (hasChildren)
 		{
-			row.Items.Add(new TreeViewItem());
+			row
+				.Items
+				.Add(new TreeViewItem());
 		}
 
 		Show(row);
@@ -96,7 +102,9 @@ internal class TreeViewItemAutomationTests
 	{
 		row.IsExpanded = isExpanded;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ToggleButton expander = GetExpander(row);
 

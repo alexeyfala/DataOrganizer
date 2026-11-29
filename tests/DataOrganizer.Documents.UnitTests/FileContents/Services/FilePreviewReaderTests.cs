@@ -22,8 +22,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FilePreviewReader)}"" type")]
-internal class FilePreviewReaderTests
+/// <summary>
+/// Tests of <see cref="FilePreviewReader" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FilePreviewReaderTests
 {
 	#region Methods
 	/// <summary>
@@ -446,7 +449,9 @@ internal class FilePreviewReaderTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
 
-		byte[] decrypted = Encoding.UTF8.GetBytes("Hi");
+		byte[] decrypted = Encoding
+			.UTF8
+			.GetBytes("Hi");
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -490,8 +495,5 @@ internal class FilePreviewReaderTests
 			.OnlyContain(static x => x == 0);
 	}
 
-	#endregion
-
-	#region Helpers
 	#endregion
 }

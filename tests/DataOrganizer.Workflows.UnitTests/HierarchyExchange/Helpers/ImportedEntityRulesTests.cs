@@ -9,8 +9,11 @@ using System;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ImportedEntityRules)}"" type")]
-internal class ImportedEntityRulesTests
+/// <summary>
+/// Tests of <see cref="ImportedEntityRules" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ImportedEntityRulesTests
 {
 	#region Methods
 	/// <summary>
@@ -88,7 +91,9 @@ internal class ImportedEntityRulesTests
 			OwnerId = file.Id
 		};
 
-		file.Hotkeys.Add(hotkey);
+		file
+			.Hotkeys
+			.Add(hotkey);
 
 		Guid[] oldIds = [parent.Id, child.Id, file.Id, hotkey.Id];
 

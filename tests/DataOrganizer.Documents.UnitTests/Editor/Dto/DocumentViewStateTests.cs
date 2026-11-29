@@ -3,8 +3,11 @@ using DataOrganizer.Documents.Editor.Dto;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentViewState)}"" type")]
-internal class DocumentViewStateTests
+/// <summary>
+/// Tests of <see cref="DocumentViewState" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentViewStateTests
 {
 	#region Methods
 	/// <summary>

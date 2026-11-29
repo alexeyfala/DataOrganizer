@@ -18,8 +18,11 @@ using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Infrastructure.UnitTests.FileSystemOperations.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LinuxExplorerManager)}"" type")]
-internal class LinuxExplorerManagerTests
+/// <summary>
+/// Tests of <see cref="LinuxExplorerManager" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LinuxExplorerManagerTests
 {
 	#region Data
 	/// <summary>
@@ -200,7 +203,9 @@ internal class LinuxExplorerManagerTests
 		// Arrange
 		const string title = "Документы — Files";
 
-		byte[] bytes = Encoding.UTF8.GetBytes(title);
+		byte[] bytes = Encoding
+			.UTF8
+			.GetBytes(title);
 
 		// Act
 		string? result = ReadNative(bytes, x => LinuxExplorerManager.ReadUtf8(x, 8, bytes.Length));
@@ -432,7 +437,7 @@ internal class LinuxExplorerManagerTests
 			"--method",
 			"org.freedesktop.FileManager1.ShowItems",
 			$"['{uri}']",
-			""
+			string.Empty
 		];
 
 		IProcessRunner processRunner = Substitute.For<IProcessRunner>();

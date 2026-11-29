@@ -18,8 +18,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Templates;
 
-[TestFixture(Description = @"Tests of ""ClipboardLogTemplates.axaml"" resources")]
-internal class ClipboardLogTemplatesTests
+/// <summary>
+/// Tests of <c>ClipboardLogTemplates.axaml</c> resources.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardLogTemplatesTests
 {
 	#region Data
 	/// <summary>
@@ -67,7 +70,9 @@ internal class ClipboardLogTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		host
 			.GetVisualDescendants()
@@ -75,7 +80,9 @@ internal class ClipboardLogTemplatesTests
 			.Single(static x => x.Name == RevealEyeName)
 			.IsChecked = isRevealed;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string?[] names =
@@ -127,7 +134,9 @@ internal class ClipboardLogTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert (the root of the template is the button of the entry).
 		Button button = host
@@ -163,7 +172,9 @@ internal class ClipboardLogTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert (a line per kind: folders, files, and the total).
 		Border badge = host
@@ -205,7 +216,9 @@ internal class ClipboardLogTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		string?[] shownTexts = [.. host
@@ -242,7 +255,9 @@ internal class ClipboardLogTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border badge = host
@@ -278,7 +293,9 @@ internal class ClipboardLogTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert (the counts and both files).
 		string[] lines = host

@@ -15,8 +15,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Templates;
 
-[TestFixture(Description = @"Tests of ""FileListTemplates.axaml"" resources")]
-internal class FileListTemplatesTests
+/// <summary>
+/// Tests of <c>FileListTemplates.axaml</c> resources.
+/// </summary>
+[TestFixture]
+internal sealed class FileListTemplatesTests
 {
 	#region Data
 	/// <summary>
@@ -52,7 +55,9 @@ internal class FileListTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IconsBlock icons = host
 			.GetVisualDescendants()
@@ -98,7 +103,9 @@ internal class FileListTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IconsBlock icons = host
 			.GetVisualDescendants()

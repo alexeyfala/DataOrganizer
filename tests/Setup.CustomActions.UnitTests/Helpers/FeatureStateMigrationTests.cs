@@ -5,8 +5,11 @@ using WixToolset.Dtf.WindowsInstaller;
 
 namespace Setup.CustomActions.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FeatureStateMigration)}"" type")]
-internal class FeatureStateMigrationTests
+/// <summary>
+/// Tests of <see cref="FeatureStateMigration" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FeatureStateMigrationTests
 {
 	#region Data
 	/// <summary>

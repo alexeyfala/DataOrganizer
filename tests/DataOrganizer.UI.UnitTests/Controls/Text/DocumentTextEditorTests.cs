@@ -24,6 +24,7 @@ using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
+using Microsoft.Extensions.Time.Testing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,8 +32,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentTextEditor)}"" type")]
-internal class DocumentTextEditorTests
+/// <summary>
+/// Tests of <see cref="DocumentTextEditor" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentTextEditorTests
 {
 	#region Data
 	/// <summary>
@@ -158,7 +162,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		other.Bookmarks.Toggle(2);
+		other
+			.Bookmarks
+			.Toggle(2);
 
 		// Assert
 		sut.Bookmarks.GetLines()
@@ -202,11 +208,15 @@ internal class DocumentTextEditorTests
 
 		if (hasBookmark)
 		{
-			sut.Bookmarks.Toggle(2);
+			sut
+				.Bookmarks
+				.Toggle(2);
 		}
 
 		// Act
-		bool canExecute = sut.ClearBookmarksCommand.CanExecute(null);
+		bool canExecute = sut
+			.ClearBookmarksCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -226,12 +236,18 @@ internal class DocumentTextEditorTests
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
 
-		sut.Bookmarks.Toggle(1);
+		sut
+			.Bookmarks
+			.Toggle(1);
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
 		// Act
-		sut.ClearBookmarksCommand.Execute(null);
+		sut
+			.ClearBookmarksCommand
+			.Execute(null);
 
 		// Assert
 		sut.Bookmarks.GetLines()
@@ -256,7 +272,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.ConvertLineEndingsCommand.Execute(lineEnding);
+		sut
+			.ConvertLineEndingsCommand
+			.Execute(lineEnding);
 
 		// Assert
 		sut.Text
@@ -277,10 +295,14 @@ internal class DocumentTextEditorTests
 			Document = new("First")
 		};
 
-		sut.Document.Insert(sut.Document.TextLength, "\nSecond");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\nSecond");
 
 		// Act
-		bool canExecute = sut.ConvertLineEndingsCommand.CanExecute(LineEnding.CrLf);
+		bool canExecute = sut
+			.ConvertLineEndingsCommand
+			.CanExecute(LineEnding.CrLf);
 
 		// Assert
 		canExecute
@@ -302,7 +324,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		bool canExecute = sut.ConvertLineEndingsCommand.CanExecute(LineEnding.CrLf);
+		bool canExecute = sut
+			.ConvertLineEndingsCommand
+			.CanExecute(LineEnding.CrLf);
 
 		// Assert
 		canExecute
@@ -322,10 +346,14 @@ internal class DocumentTextEditorTests
 			Document = new("First\r\nSecond\nThird")
 		};
 
-		sut.ConvertLineEndingsCommand.Execute(LineEnding.Cr);
+		sut
+			.ConvertLineEndingsCommand
+			.Execute(LineEnding.Cr);
 
 		// Act
-		sut.UndoCommand.Execute(null);
+		sut
+			.UndoCommand
+			.Execute(null);
 
 		// Assert
 		sut.Text
@@ -349,7 +377,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		bool canExecute = sut.ConvertLineEndingsCommand.CanExecute(lineEnding);
+		bool canExecute = sut
+			.ConvertLineEndingsCommand
+			.CanExecute(lineEnding);
 
 		// Assert
 		canExecute
@@ -371,7 +401,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		bool canExecute = sut.ConvertLineEndingsCommand.CanExecute(LineEnding.CrLf);
+		bool canExecute = sut
+			.ConvertLineEndingsCommand
+			.CanExecute(LineEnding.CrLf);
 
 		// Assert
 		canExecute
@@ -393,7 +425,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.ConvertLineEndingsCommand.Execute(LineEnding.Lf);
+		sut
+			.ConvertLineEndingsCommand
+			.Execute(LineEnding.Lf);
 
 		// Assert
 		sut.Status.LineEnding
@@ -417,7 +451,9 @@ internal class DocumentTextEditorTests
 		sut.Select(0, 4);
 
 		// Act
-		bool canExecute = sut.CutCommand.CanExecute(null);
+		bool canExecute = sut
+			.CutCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -443,7 +479,9 @@ internal class DocumentTextEditorTests
 		}
 
 		// Act
-		bool canExecute = sut.CutCommand.CanExecute(null);
+		bool canExecute = sut
+			.CutCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -589,7 +627,9 @@ internal class DocumentTextEditorTests
 			Document = document
 		};
 
-		sut.Bookmarks.Toggle(2);
+		sut
+			.Bookmarks
+			.Toggle(2);
 
 		sut.Document = new("Four\nFive\nSix");
 
@@ -685,9 +725,13 @@ internal class DocumentTextEditorTests
 			Document = new("One\nTwo\nThree\nFour")
 		};
 
-		sut.Bookmarks.Toggle(1);
+		sut
+			.Bookmarks
+			.Toggle(1);
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
 		// Act
 		sut.Document.Text = newText;
@@ -852,7 +896,9 @@ internal class DocumentTextEditorTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		// Away from the start, so that the new document moves the caret, and the input method asks about the move.
 		sut.CaretOffset = FoldedText.Length;
@@ -863,7 +909,9 @@ internal class DocumentTextEditorTests
 			RoutedEvent = InputElement.TextInputMethodClientRequestedEvent
 		};
 
-		sut.TextArea.RaiseEvent(request);
+		sut
+			.TextArea
+			.RaiseEvent(request);
 
 		TextInputMethodClient client = request.Client!;
 
@@ -892,7 +940,9 @@ internal class DocumentTextEditorTests
 			Document = new("One\nTwo\nThree")
 		};
 
-		sut.Bookmarks.Toggle(2);
+		sut
+			.Bookmarks
+			.Toggle(2);
 
 		// Act
 		sut.Document = new("Four\nFive\nSix");
@@ -952,19 +1002,30 @@ internal class DocumentTextEditorTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.CaretOffset = sut.Document.GetLineByNumber(250).Offset;
+		sut.CaretOffset = sut
+			.Document
+			.GetLineByNumber(250)
+			.Offset;
 
 		sut.ScrollToLine(250);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
-		sut.FoldAllCommand.Execute(null);
+		sut
+			.FoldAllCommand
+			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		textView.GetVisualTopByDocumentLine(100)
 			.Should()
@@ -995,14 +1056,18 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1026,7 +1091,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
@@ -1036,7 +1103,9 @@ internal class DocumentTextEditorTests
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1060,7 +1129,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
@@ -1069,7 +1140,9 @@ internal class DocumentTextEditorTests
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1093,18 +1166,26 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
-		window.FocusManager!.Focus(null, NavigationMethod.Unspecified, KeyModifiers.None);
+		window
+			.FocusManager!
+			.Focus(null, NavigationMethod.Unspecified, KeyModifiers.None);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1126,7 +1207,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.FoldAllCommand.Execute(null);
+		sut
+			.FoldAllCommand
+			.Execute(null);
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1151,7 +1234,9 @@ internal class DocumentTextEditorTests
 		sut.Select(sut.Document.GetLineByNumber(5).Offset, 3);
 
 		// Act
-		sut.FoldAllCommand.Execute(null);
+		sut
+			.FoldAllCommand
+			.Execute(null);
 
 		// Assert
 		sut.CaretOffset
@@ -1184,7 +1269,9 @@ internal class DocumentTextEditorTests
 		}
 
 		// Act
-		bool canExecute = sut.FoldAllCommand.CanExecute(null);
+		bool canExecute = sut
+			.FoldAllCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -1207,7 +1294,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		List<FoldingChangedMessage> messages = Capture(sut);
 
@@ -1218,11 +1307,15 @@ internal class DocumentTextEditorTests
 
 			Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		else
 		{
-			sut.FoldAllCommand.Execute(null);
+			sut
+				.FoldAllCommand
+				.Execute(null);
 		}
 
 		// Assert
@@ -1247,7 +1340,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
@@ -1256,7 +1351,9 @@ internal class DocumentTextEditorTests
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1280,14 +1377,18 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -1341,11 +1442,15 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
 		sut.IsReadOnly = isReadOnly;
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		// Ctrl+Z, or ⌘+Z on macOS
 		RawInputModifiers modifiers = OperatingSystem.IsMacOS()
@@ -1357,7 +1462,9 @@ internal class DocumentTextEditorTests
 
 		window.KeyReleaseQwerty(PhysicalKey.Z, modifiers);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Text
@@ -1377,14 +1484,18 @@ internal class DocumentTextEditorTests
 			Document = new("Some text")
 		};
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
 		sut.IsReadOnly = true;
 
 		sut.IsReadOnly = false;
 
 		// Act
-		sut.UndoCommand.Execute(null);
+		sut
+			.UndoCommand
+			.Execute(null);
 
 		// Assert
 		sut.Text
@@ -1452,15 +1563,23 @@ internal class DocumentTextEditorTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.Bookmarks.Toggle(800);
+		sut
+			.Bookmarks
+			.Toggle(800);
 
 		// Act
-		sut.NextBookmarkCommand.Execute(null);
+		sut
+			.NextBookmarkCommand
+			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		textView.GetVisualTopByDocumentLine(800)
 			.Should()
@@ -1482,14 +1601,20 @@ internal class DocumentTextEditorTests
 			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
 		};
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
-		sut.Bookmarks.Toggle(7);
+		sut
+			.Bookmarks
+			.Toggle(7);
 
 		sut.Select(sut.Document.GetLineByNumber(5).Offset, 3);
 
 		// Act
-		sut.NextBookmarkCommand.Execute(null);
+		sut
+			.NextBookmarkCommand
+			.Execute(null);
 
 		// Assert
 		sut.TextArea.Caret.Location
@@ -1515,11 +1640,15 @@ internal class DocumentTextEditorTests
 
 		if (hasBookmark)
 		{
-			sut.Bookmarks.Toggle(2);
+			sut
+				.Bookmarks
+				.Toggle(2);
 		}
 
 		// Act
-		bool canExecute = sut.NextBookmarkCommand.CanExecute(null);
+		bool canExecute = sut
+			.NextBookmarkCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -1541,18 +1670,26 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.Bookmarks.Toggle(2);
+		sut
+			.Bookmarks
+			.Toggle(2);
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		// Act
 		window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
 
 		window.KeyReleaseQwerty(PhysicalKey.F2, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		// From the first line the next bookmark is on the second line, while the previous one would be on the third.
@@ -1575,7 +1712,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		bool canExecute = sut.PasteCommand.CanExecute(null);
+		bool canExecute = sut
+			.PasteCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -1613,9 +1752,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
@@ -1624,7 +1767,9 @@ internal class DocumentTextEditorTests
 
 		Raise(textView, TextView.PointerHoverEvent, point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Avalonia hands the pointer over to the tip only after it draws a frame, which comes at its own time in a test,
 		// while a move to the same place hands it over at once.
@@ -1660,9 +1805,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1696,9 +1845,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1737,9 +1890,13 @@ internal class DocumentTextEditorTests
 
 		sut.ScrollToLine(100);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1771,9 +1928,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1803,9 +1964,13 @@ internal class DocumentTextEditorTests
 			.Single()
 			.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(0));
@@ -1837,9 +2002,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1870,7 +2039,9 @@ internal class DocumentTextEditorTests
 
 		HeadlessWindow.ShowInFluentTheme(sut);
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(0));
@@ -1901,9 +2072,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1937,9 +2112,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		// Act
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
@@ -1969,16 +2148,22 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
 		Raise(textView, TextView.PointerHoverEvent, point);
 
 		// The tip takes its place before the pointer can move on.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Raise(textView, TextView.PointerHoverStoppedEvent, point);
@@ -2024,9 +2209,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
@@ -2035,7 +2224,9 @@ internal class DocumentTextEditorTests
 
 		Raise(textView, TextView.PointerHoverEvent, point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.MouseMove(textView.GetColumnCenter(0));
 
@@ -2079,9 +2270,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
@@ -2090,7 +2285,9 @@ internal class DocumentTextEditorTests
 
 		Raise(textView, TextView.PointerHoverEvent, point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Avalonia hands the pointer over to the tip only after it draws a frame, which comes at its own time in a test,
 		// while a move to the same place hands it over at once.
@@ -2135,9 +2332,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
@@ -2146,7 +2347,9 @@ internal class DocumentTextEditorTests
 
 		Raise(textView, TextView.PointerHoverEvent, point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Avalonia hands the pointer over to the tip only after it draws a frame, which comes at its own time in a test,
 		// while a move to the same place hands it over at once.
@@ -2183,9 +2386,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Point point = textView.GetColumnCenter(block.StartOffset);
 
@@ -2194,7 +2401,9 @@ internal class DocumentTextEditorTests
 		// Act
 		window.Click(point);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		ToolTip.GetIsOpen(textView)
@@ -2228,9 +2437,14 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(block.StartOffset);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(block.StartOffset);
 
 		// Act
 		window.Click(point, button);
@@ -2266,9 +2480,14 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(block.StartOffset);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(block.StartOffset);
 
 		// Act
 		window.Click(point, button);
@@ -2298,9 +2517,14 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(sut.Document.TextLength - 1);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(sut.Document.TextLength - 1);
 
 		// Act
 		window.Click(point, MouseButton.Left);
@@ -2331,9 +2555,14 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		Point point = sut.TextArea.TextView.GetColumnCenter(block.StartOffset);
+		Point point = sut
+			.TextArea
+			.TextView
+			.GetColumnCenter(block.StartOffset);
 
 		// Act
 		window.Click(point, MouseButton.Left);
@@ -2359,14 +2588,20 @@ internal class DocumentTextEditorTests
 			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
 		};
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
-		sut.Bookmarks.Toggle(7);
+		sut
+			.Bookmarks
+			.Toggle(7);
 
 		sut.Select(sut.Document.GetLineByNumber(5).Offset, 3);
 
 		// Act
-		sut.PreviousBookmarkCommand.Execute(null);
+		sut
+			.PreviousBookmarkCommand
+			.Execute(null);
 
 		// Assert
 		sut.TextArea.Caret.Location
@@ -2392,11 +2627,15 @@ internal class DocumentTextEditorTests
 
 		if (hasBookmark)
 		{
-			sut.Bookmarks.Toggle(2);
+			sut
+				.Bookmarks
+				.Toggle(2);
 		}
 
 		// Act
-		bool canExecute = sut.PreviousBookmarkCommand.CanExecute(null);
+		bool canExecute = sut
+			.PreviousBookmarkCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -2418,18 +2657,26 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.Bookmarks.Toggle(2);
+		sut
+			.Bookmarks
+			.Toggle(2);
 
-		sut.Bookmarks.Toggle(3);
+		sut
+			.Bookmarks
+			.Toggle(3);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		// Act
 		window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.Shift);
 
 		window.KeyReleaseQwerty(PhysicalKey.F2, RawInputModifiers.Shift);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		// From the first line the previous bookmark goes round to the third line, while the next one would be on the second.
@@ -2450,14 +2697,21 @@ internal class DocumentTextEditorTests
 			Document = new("Some text")
 		};
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
-		sut.Document.UndoStack.Undo();
+		sut
+			.Document
+			.UndoStack
+			.Undo();
 
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		bool canExecute = sut.RedoCommand.CanExecute(null);
+		bool canExecute = sut
+			.RedoCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -2477,15 +2731,22 @@ internal class DocumentTextEditorTests
 			Document = new("Some text")
 		};
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
 		if (isUndone)
 		{
-			sut.Document.UndoStack.Undo();
+			sut
+				.Document
+				.UndoStack
+				.Undo();
 		}
 
 		// Act
-		bool canExecute = sut.RedoCommand.CanExecute(null);
+		bool canExecute = sut
+			.RedoCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -2645,7 +2906,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.Document.Insert(sut.Document.TextLength, "\nThird");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\nThird");
 
 		// Assert
 		sut.Status.TextLength
@@ -2692,7 +2955,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.Document.Insert(sut.Document.TextLength, "\nThird");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\nThird");
 
 		// Assert
 		sut.Status.LineCount
@@ -2817,7 +3082,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.Document.Insert(5, "!");
+		sut
+			.Document
+			.Insert(5, "!");
 
 		// Assert
 		sut.Status.CaretOffset
@@ -2845,7 +3112,9 @@ internal class DocumentTextEditorTests
 		leftBehind.Text = "First\nSecond";
 
 		// Act
-		sut.Document.Insert(sut.Document.TextLength, "\r\nSecond");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\r\nSecond");
 
 		// Assert
 		sut.Status.LineEnding
@@ -2895,9 +3164,13 @@ internal class DocumentTextEditorTests
 		// Act
 		sut.Document.Text = "First\r\nSecond\r\n";
 
-		LineEnding replaced = sut.Status.LineEnding;
+		LineEnding replaced = sut
+			.Status
+			.LineEnding;
 
-		sut.Document.Insert(sut.Document.TextLength, "Third\n");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "Third\n");
 
 		// Assert
 		replaced
@@ -2929,9 +3202,13 @@ internal class DocumentTextEditorTests
 
 		block.IsFolded = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		TextView textView = sut.TextArea.TextView;
+		TextView textView = sut
+			.TextArea
+			.TextView;
 
 		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
 
@@ -3168,25 +3445,28 @@ internal class DocumentTextEditorTests
 	/// <see cref="TextEditor.TextChanged" />: a pause after an edit brings the blocks that fold up to date.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task TextChanged_Finds_The_Blocks_After_A_Pause()
+	public void TextChanged_Finds_The_Blocks_After_A_Pause()
 	{
 		// Arrange
-		using DocumentTextEditor sut = new()
+		FakeTimeProvider time = new();
+
+		using DocumentTextEditor sut = new(time)
 		{
 			Document = new("First\nSecond"),
 			SyntaxLanguage = PowerShellLanguage
 		};
 
 		// Act
-		sut.Document.Insert(sut.Document.TextLength, "\n    Third");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\n    Third");
+
+		time.RunJobsFor(TimeSpan.FromSeconds(0.5));
 
 		// Assert
-		// The pause ends on a timer, which posts the pass over the lines to the UI thread.
-		bool result = await Dispatcher.UIThread.RunJobsUntilAsync(() => GetFoldedLines(sut).Length > 0, maxRepeats: 1000);
-
-		result
+		GetFoldedLines(sut)
 			.Should()
-			.BeTrue();
+			.NotBeEmpty();
 	}
 
 	/// <summary>
@@ -3202,7 +3482,10 @@ internal class DocumentTextEditorTests
 		HeadlessWindow.ShowInFluentTheme(sut);
 
 		// Act
-		bool isFound = sut.TextArea.TextView.TryFindResource(typeof(ToolTip), out object? theme);
+		bool isFound = sut
+			.TextArea
+			.TextView
+			.TryFindResource(typeof(ToolTip), out object? theme);
 
 		// Assert
 		isFound
@@ -3244,9 +3527,14 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.CaretOffset = sut.Document.GetLineByNumber(2).Offset;
+		sut.CaretOffset = sut
+			.Document
+			.GetLineByNumber(2)
+			.Offset;
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		RawInputModifiers modifiers = OperatingSystem.IsMacOS()
 			? RawInputModifiers.Meta
@@ -3257,7 +3545,9 @@ internal class DocumentTextEditorTests
 
 		window.KeyReleaseQwerty(PhysicalKey.F2, modifiers);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Bookmarks.GetLines()
@@ -3280,13 +3570,20 @@ internal class DocumentTextEditorTests
 
 		if (isBookmarked)
 		{
-			sut.Bookmarks.Toggle(2);
+			sut
+				.Bookmarks
+				.Toggle(2);
 		}
 
-		sut.CaretOffset = sut.Document.GetLineByNumber(2).Offset;
+		sut.CaretOffset = sut
+			.Document
+			.GetLineByNumber(2)
+			.Offset;
 
 		// Act
-		sut.ToggleBookmarkCommand.Execute(null);
+		sut
+			.ToggleBookmarkCommand
+			.Execute(null);
 
 		// Assert
 		int[] expected = isBookmarked ? [] : [2];
@@ -3312,14 +3609,18 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.None);
 
 		// Act
 		Press(window, PhysicalKey.M, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3343,14 +3644,18 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Meta);
 
 		// Act
 		Press(window, PhysicalKey.M, RawInputModifiers.Meta);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3374,7 +3679,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
@@ -3386,7 +3693,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.TextArea.RaiseEvent(args);
+		sut
+			.TextArea
+			.RaiseEvent(args);
 
 		// Assert
 		args.Handled
@@ -3408,10 +3717,15 @@ internal class DocumentTextEditorTests
 			SyntaxLanguage = PowerShellLanguage
 		};
 
-		sut.CaretOffset = sut.Document.GetLineByNumber(3).Offset;
+		sut.CaretOffset = sut
+			.Document
+			.GetLineByNumber(3)
+			.Offset;
 
 		// Act
-		sut.ToggleFoldingCommand.Execute(null);
+		sut
+			.ToggleFoldingCommand
+			.Execute(null);
 
 		// Assert
 		sut.CaretOffset
@@ -3433,10 +3747,15 @@ internal class DocumentTextEditorTests
 			SyntaxLanguage = PowerShellLanguage
 		};
 
-		sut.CaretOffset = sut.Document.GetLineByNumber(hasBlock ? 1 : 5).Offset;
+		sut.CaretOffset = sut
+			.Document
+			.GetLineByNumber(hasBlock ? 1 : 5)
+			.Offset;
 
 		// Act
-		bool canExecute = sut.ToggleFoldingCommand.CanExecute(null);
+		bool canExecute = sut
+			.ToggleFoldingCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -3460,7 +3779,9 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		List<FoldingChangedMessage> messages = Capture(sut);
 
@@ -3471,11 +3792,15 @@ internal class DocumentTextEditorTests
 
 			Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		else
 		{
-			sut.ToggleFoldingCommand.Execute(null);
+			sut
+				.ToggleFoldingCommand
+				.Execute(null);
 		}
 
 		// Assert
@@ -3500,14 +3825,18 @@ internal class DocumentTextEditorTests
 
 		Window window = HeadlessWindow.ShowInFluentTheme(sut);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
 		// Act
 		Press(window, PhysicalKey.M, isCtrlHeld ? RawInputModifiers.Control : RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3537,7 +3866,9 @@ internal class DocumentTextEditorTests
 		}
 
 		// Act
-		sut.ToggleFoldingCommand.Execute(null);
+		sut
+			.ToggleFoldingCommand
+			.Execute(null);
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3564,7 +3895,9 @@ internal class DocumentTextEditorTests
 		sut.Select(4, 3);
 
 		// Act
-		sut.TransformCommand.Execute(transform);
+		sut
+			.TransformCommand
+			.Execute(transform);
 
 		// Assert
 		sut.Text
@@ -3588,7 +3921,9 @@ internal class DocumentTextEditorTests
 		sut.SelectAll();
 
 		// Act
-		sut.TransformCommand.Execute(TextTransform.TitleCase);
+		sut
+			.TransformCommand
+			.Execute(TextTransform.TitleCase);
 
 		// Assert
 		sut.Text
@@ -3613,7 +3948,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		bool canExecute = sut.TransformCommand.CanExecute(transform);
+		bool canExecute = sut
+			.TransformCommand
+			.CanExecute(transform);
 
 		// Assert
 		canExecute
@@ -3637,7 +3974,9 @@ internal class DocumentTextEditorTests
 		sut.SelectAll();
 
 		// Act
-		bool canExecute = sut.TransformCommand.CanExecute(transform);
+		bool canExecute = sut
+			.TransformCommand
+			.CanExecute(transform);
 
 		// Assert
 		canExecute
@@ -3671,7 +4010,9 @@ internal class DocumentTextEditorTests
 		}
 
 		// Act
-		bool canExecute = sut.TransformCommand.CanExecute(transform);
+		bool canExecute = sut
+			.TransformCommand
+			.CanExecute(transform);
 
 		// Assert
 		canExecute
@@ -3696,7 +4037,9 @@ internal class DocumentTextEditorTests
 		sut.Select(0, 8);
 
 		// Act
-		sut.TransformCommand.Execute(TextTransform.RemoveLeadingWhitespace);
+		sut
+			.TransformCommand
+			.Execute(TextTransform.RemoveLeadingWhitespace);
 
 		// Assert
 		sut.Text
@@ -3721,7 +4064,9 @@ internal class DocumentTextEditorTests
 
 		sut.Select(4, 3);
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		RawInputModifiers modifiers = OperatingSystem.IsMacOS()
 			? RawInputModifiers.Meta
@@ -3737,7 +4082,9 @@ internal class DocumentTextEditorTests
 
 		window.KeyReleaseQwerty(PhysicalKey.U, modifiers);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Text
@@ -3765,7 +4112,9 @@ internal class DocumentTextEditorTests
 		};
 
 		// Act
-		sut.TransformCommand.Execute(transform);
+		sut
+			.TransformCommand
+			.Execute(transform);
 
 		// Assert
 		sut.Text
@@ -3785,12 +4134,16 @@ internal class DocumentTextEditorTests
 			Document = new("Some text")
 		};
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		bool canExecute = sut.UndoCommand.CanExecute(null);
+		bool canExecute = sut
+			.UndoCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -3810,12 +4163,16 @@ internal class DocumentTextEditorTests
 			Document = new("Some text")
 		};
 
-		sut.Document.Insert(0, "New ");
+		sut
+			.Document
+			.Insert(0, "New ");
 
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		sut.UndoCommand.Execute(null);
+		sut
+			.UndoCommand
+			.Execute(null);
 
 		// Assert
 		sut.Text
@@ -3837,11 +4194,15 @@ internal class DocumentTextEditorTests
 
 		if (isEdited)
 		{
-			sut.Document.Insert(0, "New ");
+			sut
+				.Document
+				.Insert(0, "New ");
 		}
 
 		// Act
-		bool canExecute = sut.UndoCommand.CanExecute(null);
+		bool canExecute = sut
+			.UndoCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -3870,7 +4231,9 @@ internal class DocumentTextEditorTests
 		}
 
 		// Act
-		bool canExecute = sut.UnfoldAllCommand.CanExecute(null);
+		bool canExecute = sut
+			.UnfoldAllCommand
+			.CanExecute(null);
 
 		// Assert
 		canExecute
@@ -3896,7 +4259,9 @@ internal class DocumentTextEditorTests
 
 		GetFoldings(sut)[1].IsFolded = true;
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		List<FoldingChangedMessage> messages = Capture(sut);
 
@@ -3907,11 +4272,15 @@ internal class DocumentTextEditorTests
 
 			Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		else
 		{
-			sut.UnfoldAllCommand.Execute(null);
+			sut
+				.UnfoldAllCommand
+				.Execute(null);
 		}
 
 		// Assert
@@ -3938,14 +4307,18 @@ internal class DocumentTextEditorTests
 
 		GetFoldings(sut)[1].IsFolded = true;
 
-		sut.TextArea.Focus();
+		sut
+			.TextArea
+			.Focus();
 
 		Press(window, PhysicalKey.M, RawInputModifiers.Control);
 
 		// Act
 		Press(window, PhysicalKey.L, RawInputModifiers.Control);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3973,7 +4346,9 @@ internal class DocumentTextEditorTests
 		blocks[1].IsFolded = true;
 
 		// Act
-		sut.UnfoldAllCommand.Execute(null);
+		sut
+			.UnfoldAllCommand
+			.Execute(null);
 
 		// Assert
 		GetFoldings(sut).Select(static x => x.IsFolded)
@@ -3994,7 +4369,9 @@ internal class DocumentTextEditorTests
 			SyntaxLanguage = PowerShellLanguage
 		};
 
-		sut.Document.Insert(sut.Document.TextLength, "\n    Third");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\n    Third");
 
 		// Act
 		sut.UpdateFoldings();
@@ -4018,7 +4395,9 @@ internal class DocumentTextEditorTests
 			Document = new("First\r\nSecond")
 		};
 
-		sut.Document.Insert(sut.Document.TextLength, "\nThird");
+		sut
+			.Document
+			.Insert(sut.Document.TextLength, "\nThird");
 
 		// Act
 		sut.UpdateLineEnding();
@@ -4105,7 +4484,9 @@ internal class DocumentTextEditorTests
 	/// </summary>
 	private static Color[] GetWordColors(TextEditor editor)
 	{
-		TextView view = editor.TextArea.TextView;
+		TextView view = editor
+			.TextArea
+			.TextView;
 
 		if (!view.VisualLinesValid || view.VisualLines.Count == 0)
 		{
@@ -4164,7 +4545,9 @@ internal class DocumentTextEditorTests
 	private static ValueTask<bool> WaitForColors(TextEditor editor, Func<Color[], bool> condition)
 	{
 		// The tokenizer posts the redraws of the colored lines to the UI thread.
-		return Dispatcher.UIThread.RunJobsUntilAsync(() => condition(GetWordColors(editor)), maxRepeats: 1000);
+		return Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => condition(GetWordColors(editor)), maxRepeats: 1000);
 	}
 	#endregion
 }

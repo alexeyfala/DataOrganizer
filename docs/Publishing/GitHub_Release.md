@@ -9,7 +9,7 @@ from [release-notes.template.md](release-notes.template.md) by
 
 ## Checklist
 
-1\. Build the artifacts per [Publish.md](Publish.md) — one installer + one portable per platform — into `artifacts/`.
+1\. Build the artifacts per [Publish.md](Publish.md) — one installer and one portable per platform, two installers on Windows (the `-setup.exe` and the `.msi`) — into `artifacts/`.
 
 2\. **Generate the release text** — from the repository root, run:
 

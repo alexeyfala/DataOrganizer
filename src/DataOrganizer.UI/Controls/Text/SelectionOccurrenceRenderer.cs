@@ -14,6 +14,11 @@ namespace DataOrganizer.UI.Controls.Text;
 /// </summary>
 internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 {
+	#region Properties
+	/// <inheritdoc />
+	public KnownLayer Layer => KnownLayer.Background;
+	#endregion
+
 	#region Data
 	/// <summary>
 	/// Text area whose visible lines are painted.
@@ -42,9 +47,18 @@ internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 	}
 	#endregion
 
-	#region Properties
-	/// <inheritdoc />
-	public KnownLayer Layer => KnownLayer.Background;
+	#region Event Handlers
+	/// <summary>
+	/// Handler of the source and of each change of its selection, which repaints the occurrences.
+	/// </summary>
+	private void Source_SelectionChanged(TextArea value)
+	{
+		_source = value;
+
+		_textArea
+			.TextView
+			.InvalidateLayer(Layer);
+	}
 	#endregion
 
 	#region Methods
@@ -86,28 +100,25 @@ internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 			return [];
 		}
 
-		int start = textView.VisualLines[0].FirstDocumentLine.Offset;
+		int start = textView
+			.VisualLines[0]
+			.FirstDocumentLine
+			.Offset;
 
-		int end = textView.VisualLines[^1].LastDocumentLine.EndOffset;
+		int end = textView
+			.VisualLines[^1]
+			.LastDocumentLine
+			.EndOffset;
 
-		int? selectedOffset = _textArea.Selection.SurroundingSegment?.Offset;
+		int? selectedOffset = _textArea
+			.Selection
+			.SurroundingSegment?
+			.Offset;
 
 		// The piece selected in this view keeps the pure color of the selection.
 		return SelectionOccurrenceFinder
 			.Find(document, _source.Selection, start, end)
 			.Where(x => x.Offset != selectedOffset);
-	}
-	#endregion
-
-	#region Event Handlers
-	/// <summary>
-	/// Handler of the source and of each change of its selection, which repaints the occurrences.
-	/// </summary>
-	private void Source_SelectionChanged(TextArea value)
-	{
-		_source = value;
-
-		_textArea.TextView.InvalidateLayer(Layer);
 	}
 	#endregion
 }

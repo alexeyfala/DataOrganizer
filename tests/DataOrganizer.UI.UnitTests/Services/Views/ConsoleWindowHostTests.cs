@@ -24,8 +24,11 @@ using NSubstitute;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ConsoleWindowHost)}"" type")]
-internal class ConsoleWindowHostTests
+/// <summary>
+/// Tests of <see cref="ConsoleWindowHost" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ConsoleWindowHostTests
 {
 	#region Methods
 	/// <summary>
@@ -255,7 +258,9 @@ internal class ConsoleWindowHostTests
 				.CreateWindow<ConsoleWindow>(Arg.Any<object[]>())
 				.Returns(consoleWindow);
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder.RegisterInstance(viewFactory);
 

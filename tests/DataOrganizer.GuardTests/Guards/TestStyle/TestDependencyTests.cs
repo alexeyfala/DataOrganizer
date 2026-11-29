@@ -8,9 +8,12 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.TestStyle;
 
+/// <summary>
+/// Guards the tests against libraries, texts and the disk that the test style rules out.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the tests against libraries, texts and the disk that the test style rules out")]
-internal partial class TestDependencyTests
+[TestFixture]
+internal sealed partial class TestDependencyTests
 {
 	#region Data
 	/// <summary>
@@ -30,7 +33,8 @@ internal partial class TestDependencyTests
 	};
 
 	/// <summary>
-	/// The forms of reading a localized text, each under the name a failure shows. The culture of the texts stays allowed.
+	/// The forms of reading a localized text, each under the name a failure shows. The culture of the texts and the name
+	/// of a key inside <c>nameof</c> stay allowed.
 	/// </summary>
 	private static readonly Dictionary<string, Regex> LocalizedTextForms = new()
 	{
@@ -147,9 +151,9 @@ internal partial class TestDependencyTests
 	}
 
 	/// <summary>
-	/// Matches a key of the localized texts, their culture left out.
+	/// Matches a key of the localized texts, their culture and the name of a key inside <c>nameof</c> left out.
 	/// </summary>
-	[GeneratedRegex(@"\bStrings\s*\.\s*(?!Culture\b)[A-Z]\w*")]
+	[GeneratedRegex(@"(?<!\bnameof\s*\(\s*(?:\w+\s*\.\s*)*)\bStrings\s*\.\s*(?!Culture\b)[A-Z]\w*")]
 	private static partial Regex LocalizedStringRegex();
 
 	/// <summary>

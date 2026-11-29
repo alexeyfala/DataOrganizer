@@ -19,8 +19,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileTextReader)}"" type")]
-internal class FileTextReaderTests
+/// <summary>
+/// Tests of <see cref="FileTextReader" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileTextReaderTests
 {
 	#region Data
 	/// <summary>
@@ -375,7 +378,9 @@ internal class FileTextReaderTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);
 
-		byte[] decrypted = Encoding.UTF8.GetBytes(RandomString.Create(20));
+		byte[] decrypted = Encoding
+			.UTF8
+			.GetBytes(RandomString.Create(20));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -525,7 +530,9 @@ internal class FileTextReaderTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
 
-		byte[] decrypted = Encoding.UTF8.GetBytes(RandomString.Create(20));
+		byte[] decrypted = Encoding
+			.UTF8
+			.GetBytes(RandomString.Create(20));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

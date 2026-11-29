@@ -12,6 +12,7 @@
     <File Path="build/gen-release-notes.ps1" />
     <File Path="build/gen-third-party-notices.ps1" />
     <File Path="build/post-publish.sh" />
+    <File Path="build/report-analyzers.ps1" />
     <File Path="build/run-stryker.ps1" />
     <File Path="build/update-dotnet-runtime.ps1" />
   </Folder>
@@ -23,6 +24,7 @@
     <File Path="docs/Design/Encryption_Format.md" />
   </Folder>
   <Folder Name="/docs/Development/">
+    <File Path="docs/Development/Code_Analysis.md" />
     <File Path="docs/Development/Database_Migrations.md" />
     <File Path="docs/Development/Debugging_Tests.md" />
     <File Path="docs/Development/Development_Setup.md" />
@@ -57,6 +59,7 @@
     <File Path="NOTICE" />
     <File Path="nuget.config" />
     <File Path="README.md" />
+    <File Path="ResXManager.config.xml" />
     <File Path="Settings.XamlStyler" />
     <File Path="stryker-config.json" />
     <File Path="THIRD-PARTY-NOTICES.txt" />

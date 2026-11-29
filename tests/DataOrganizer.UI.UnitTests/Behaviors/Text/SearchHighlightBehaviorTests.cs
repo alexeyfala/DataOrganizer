@@ -9,8 +9,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SearchHighlightBehavior)}"" type")]
-internal class SearchHighlightBehaviorTests
+/// <summary>
+/// Tests of <see cref="SearchHighlightBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SearchHighlightBehaviorTests
 {
 	#region Methods
 	/// <summary>

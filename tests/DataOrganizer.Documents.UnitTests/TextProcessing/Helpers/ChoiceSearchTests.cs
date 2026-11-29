@@ -4,8 +4,11 @@ using DataOrganizer.Documents.TextProcessing.Helpers;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ChoiceSearch)}"" type")]
-internal class ChoiceSearchTests
+/// <summary>
+/// Tests of <see cref="ChoiceSearch" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ChoiceSearchTests
 {
 	#region Methods
 	/// <summary>

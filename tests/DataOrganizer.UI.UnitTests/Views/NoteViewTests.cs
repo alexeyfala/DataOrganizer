@@ -14,8 +14,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NoteView)}"" type")]
-internal class NoteViewTests
+/// <summary>
+/// Tests of <see cref="NoteView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NoteViewTests
 {
 	#region Methods
 	/// <summary>
@@ -50,7 +53,9 @@ internal class NoteViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		MaterialIcon lockedIcon = locked
 			.GetVisualDescendants()
@@ -107,7 +112,9 @@ internal class NoteViewTests
 			.NotePointerEnteredCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Popup popup = sut
 			.GetLogicalDescendants()
@@ -117,11 +124,15 @@ internal class NoteViewTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Content = sut;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.IsNoteOpen

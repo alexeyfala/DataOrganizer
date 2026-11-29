@@ -7,8 +7,11 @@ using System;
 
 namespace DataOrganizer.Infrastructure.UnitTests.AppInstance.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AppUptime)}"" type")]
-internal class AppUptimeTests
+/// <summary>
+/// Tests of <see cref="AppUptime" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AppUptimeTests
 {
 	#region Methods
 	/// <summary>

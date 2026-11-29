@@ -6,8 +6,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(KeyValueInputViewModel)}"" type")]
-internal class KeyValueInputViewModelTests
+/// <summary>
+/// Tests of <see cref="KeyValueInputViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class KeyValueInputViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -67,6 +70,8 @@ internal class KeyValueInputViewModelTests
 
 		string defaultButtonText = RandomString.Create(length);
 
+		string header = RandomString.Create(length);
+
 		string key = RandomString.Create(length);
 
 		string keyHint = RandomString.Create(length);
@@ -83,6 +88,7 @@ internal class KeyValueInputViewModelTests
 		sut.Initialize(new()
 		{
 			DefaultButtonText = defaultButtonText,
+			Header = header,
 			Key = key,
 			KeyHint = keyHint,
 			Value = value,
@@ -93,6 +99,10 @@ internal class KeyValueInputViewModelTests
 		sut.DefaultButtonText
 			.Should()
 			.Be(defaultButtonText);
+
+		sut.Header
+			.Should()
+			.Be(header);
 
 		sut.Key
 			.Should()

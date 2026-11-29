@@ -5,8 +5,11 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SyntaxLanguageProfiles)}"" type")]
-internal class SyntaxLanguageProfilesTests
+/// <summary>
+/// Tests of <see cref="SyntaxLanguageProfiles" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SyntaxLanguageProfilesTests
 {
 	#region Methods
 	/// <summary>

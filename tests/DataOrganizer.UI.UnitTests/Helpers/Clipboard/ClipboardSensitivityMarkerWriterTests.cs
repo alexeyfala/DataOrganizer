@@ -8,8 +8,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Helpers.Clipboard;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardSensitivityMarkerWriter)}"" type")]
-internal class ClipboardSensitivityMarkerWriterTests
+/// <summary>
+/// Tests of <see cref="ClipboardSensitivityMarkerWriter" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardSensitivityMarkerWriterTests
 {
 	#region Methods
 	/// <summary>

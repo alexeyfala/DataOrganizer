@@ -20,8 +20,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Templates;
 
-[TestFixture(Description = @"Tests of ""ContextMenuTemplates.axaml"" resources")]
-internal class ContextMenuTemplatesTests
+/// <summary>
+/// Tests of <c>ContextMenuTemplates.axaml</c> resources.
+/// </summary>
+[TestFixture]
+internal sealed class ContextMenuTemplatesTests
 {
 	#region Data
 	/// <summary>
@@ -68,7 +71,9 @@ internal class ContextMenuTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		menu.GetVisualDescendants()
@@ -122,7 +127,9 @@ internal class ContextMenuTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string?[] names =
@@ -178,7 +185,9 @@ internal class ContextMenuTemplatesTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		string? header = menu

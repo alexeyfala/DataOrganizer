@@ -13,8 +13,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PropertiesViewModel)}"" type")]
-internal class PropertiesViewModelTests
+/// <summary>
+/// Tests of <see cref="PropertiesViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PropertiesViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -45,10 +48,14 @@ internal class PropertiesViewModelTests
 
 		Task dialogClosed = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
-		sut.CloseCommand.Execute(null);
+		sut
+			.CloseCommand
+			.Execute(null);
 
 		bool isClosed = dialogClosed.IsCompleted;
 

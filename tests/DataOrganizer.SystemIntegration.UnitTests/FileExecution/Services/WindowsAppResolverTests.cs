@@ -11,8 +11,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(WindowsAppResolver)}"" type")]
-internal class WindowsAppResolverTests
+/// <summary>
+/// Tests of <see cref="WindowsAppResolver" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class WindowsAppResolverTests
 {
 	#region Data
 	/// <summary>

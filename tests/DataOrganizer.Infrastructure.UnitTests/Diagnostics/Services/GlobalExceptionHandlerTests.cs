@@ -8,12 +8,16 @@ using Serilog;
 using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(GlobalExceptionHandler)}"" type")]
-internal class GlobalExceptionHandlerTests
+/// <summary>
+/// Tests of <see cref="GlobalExceptionHandler" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class GlobalExceptionHandlerTests
 {
 	#region Methods
 	/// <summary>
@@ -118,11 +122,15 @@ internal class GlobalExceptionHandlerTests
 		// Act
 		sut.HandleException(new InvalidOperationException("repeated"));
 
-		int afterFirst = logger.ReceivedCalls().Count();
+		int afterFirst = logger
+			.ReceivedCalls()
+			.Count();
 
 		sut.HandleException(new InvalidOperationException("repeated"));
 
-		int afterSecond = logger.ReceivedCalls().Count();
+		int afterSecond = logger
+			.ReceivedCalls()
+			.Count();
 
 		// Assert
 		afterFirst
@@ -153,11 +161,15 @@ internal class GlobalExceptionHandlerTests
 			sut.HandleException(new InvalidOperationException($"unique-{i}"));
 		}
 
-		int afterFiveUnique = logger.ReceivedCalls().Count();
+		int afterFiveUnique = logger
+			.ReceivedCalls()
+			.Count();
 
 		sut.HandleException(new InvalidOperationException("unique-1"));
 
-		int afterReplay = logger.ReceivedCalls().Count();
+		int afterReplay = logger
+			.ReceivedCalls()
+			.Count();
 
 		// Assert: after the set was reset, the previously seen "unique-1" must be logged again.
 		afterReplay
@@ -184,7 +196,9 @@ internal class GlobalExceptionHandlerTests
 	public void StartMonitoring_Logs_An_Exception_Nobody_Observed()
 	{
 		// Arrange
-		string message = Guid.NewGuid().ToString();
+		string message = Guid
+			.NewGuid()
+			.ToString();
 
 		ILogger logger = Substitute.For<ILogger>();
 
@@ -212,9 +226,13 @@ internal class GlobalExceptionHandlerTests
 	public void StartMonitoring_Skips_The_Accent_Color_Failure_Only_On_Linux(bool isLinux, bool isLogged)
 	{
 		// Arrange
-		string accentColorMessage = Guid.NewGuid().ToString();
+		string accentColorMessage = Guid
+			.NewGuid()
+			.ToString();
 
-		string otherMessage = Guid.NewGuid().ToString();
+		string otherMessage = Guid
+			.NewGuid()
+			.ToString();
 
 		ILogger logger = Substitute.For<ILogger>();
 
@@ -236,8 +254,11 @@ internal class GlobalExceptionHandlerTests
 		// Act
 		sut.StartMonitoring();
 
+		// The first failure comes from Avalonia's reader of the FreeDesktop settings portal.
 		DropFaultedTasks(
-			new AccentColorReadException(accentColorMessage),
+			ExceptionDispatchInfo.SetRemoteStackTrace(
+				new InvalidOperationException(accentColorMessage),
+				"   at Avalonia.FreeDesktop.DBusPlatformSettings.<ReadAccentColorAsync>d__9.MoveNext()"),
 			new InvalidOperationException(otherMessage));
 
 		// Assert
@@ -283,28 +304,6 @@ internal class GlobalExceptionHandlerTests
 		GC.Collect();
 
 		GC.WaitForPendingFinalizers();
-	}
-	#endregion
-
-	#region Nested Types
-	/// <summary>
-	/// Failure raised inside Avalonia's reader of the FreeDesktop settings portal.
-	/// </summary>
-	private sealed class AccentColorReadException : Exception
-	{
-		#region Constructors
-		/// <summary>
-		/// Initializes a new instance of the <see cref="AccentColorReadException" /> class.
-		/// </summary>
-		public AccentColorReadException(string message) : base(message)
-		{
-		}
-		#endregion
-
-		#region Properties
-		/// <inheritdoc />
-		public override string StackTrace => "   at Avalonia.FreeDesktop.DBusPlatformSettings.<ReadAccentColorAsync>d__9.MoveNext()";
-		#endregion
 	}
 	#endregion
 }

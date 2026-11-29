@@ -55,8 +55,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FavoritesViewModel)}"" type")]
-internal class FavoritesViewModelTests
+/// <summary>
+/// Tests of <see cref="FavoritesViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FavoritesViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -141,7 +144,7 @@ internal class FavoritesViewModelTests
 
 		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
 
-		sut.PopupContent = new();
+		sut.PopupContent = FavoritesPopupContentKind.None;
 
 		const int count = 5;
 
@@ -404,7 +407,9 @@ internal class FavoritesViewModelTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -426,7 +431,9 @@ internal class FavoritesViewModelTests
 
 		Task dialogClosed = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.IsPopupOpen = true;
 
@@ -515,7 +522,9 @@ internal class FavoritesViewModelTests
 		SelectedFavoritesViewModel favorites = sut.SelectedFavorites!;
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		favorites.SelectedCategory = categories[1];
 
@@ -702,7 +711,9 @@ internal class FavoritesViewModelTests
 
 			builder.RegisterInstance(contentVisibility);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -809,7 +820,9 @@ internal class FavoritesViewModelTests
 				.When(static x => x.Watch(Arg.Any<Task>()))
 				.Do(callInfo => scheduled.Add(callInfo.Arg<Task>()));
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -954,7 +967,9 @@ internal class FavoritesViewModelTests
 
 		sut.ShowFavorites();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		sut.SaveContent();
 
@@ -1111,7 +1126,9 @@ internal class FavoritesViewModelTests
 		// Act
 		sut.ShowFavorites();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.SelectedFavorites!.Categories

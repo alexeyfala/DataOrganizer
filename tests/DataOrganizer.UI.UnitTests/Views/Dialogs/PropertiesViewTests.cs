@@ -12,8 +12,11 @@ using NSubstitute;
 
 namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PropertiesView)}"" type")]
-internal class PropertiesViewTests
+/// <summary>
+/// Tests of <see cref="PropertiesView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PropertiesViewTests
 {
 	#region Methods
 	/// <summary>
@@ -41,14 +44,18 @@ internal class PropertiesViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
 		window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Close();
 

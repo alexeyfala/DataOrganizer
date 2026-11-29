@@ -22,8 +22,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DialogCloser)}"" type")]
-internal class DialogCloserTests
+/// <summary>
+/// Tests of <see cref="DialogCloser" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DialogCloserTests
 {
 	#region Methods
 	/// <summary>
@@ -79,7 +82,9 @@ internal class DialogCloserTests
 
 		Task dialogClosed = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Notepad);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		_ = sut.CloseAsync(DialogHostIdentifiers.Notepad);
@@ -137,7 +142,9 @@ internal class DialogCloserTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Task closing = sut.CloseAsync(DialogHostIdentifiers.Main);
@@ -195,7 +202,9 @@ internal class DialogCloserTests
 
 		_ = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		Task closing = sut.CloseAsync(DialogHostIdentifiers.Main);
@@ -272,7 +281,9 @@ internal class DialogCloserTests
 
 		_ = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IShownDialog shown = sut.FindShownDialog(DialogHostIdentifiers.Main)!;
 
@@ -282,13 +293,17 @@ internal class DialogCloserTests
 
 		time.Advance(TimeSpan.FromSeconds(2.9));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isHiddenEarly = hiding.IsCompleted;
 
 		time.Advance(TimeSpan.FromSeconds(0.1));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Taken before the close, which would end the wait by itself.
 		bool isHidden = hiding.IsCompleted;
@@ -306,7 +321,6 @@ internal class DialogCloserTests
 		isHidden
 			.Should()
 			.BeTrue();
-
 	}
 
 	/// <summary>
@@ -349,7 +363,9 @@ internal class DialogCloserTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		IShownDialog? shown = sut.FindShownDialog(DialogHostIdentifiers.Main);
@@ -402,7 +418,9 @@ internal class DialogCloserTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		IShownDialog? shown = sut.FindShownDialog(nameof(FindShownDialog_Finds_None_Without_A_Host_Of_That_Name));
@@ -458,7 +476,9 @@ internal class DialogCloserTests
 
 		_ = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IShownDialog shown = sut.FindShownDialog(DialogHostIdentifiers.Main)!;
 
@@ -467,11 +487,11 @@ internal class DialogCloserTests
 
 		Task hiding = shown.WaitUntilHiddenAsync();
 
-		// The wait runs out before the fallback timeout of a stalled fade would end it.
-		await Dispatcher.UIThread.RunJobsUntilAsync(
-			() => hiding.IsCompleted,
-			millisecondsDelay: 20,
-			maxRepeats: 25);
+		// The fade runs on the render clock, which no TimeProvider drives, so a generous wait on real time; the fallback
+		// timer of the faked IUiTimer never fires, so only the end of the fade completes the wait.
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => hiding.IsCompleted);
 
 		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
 		window.Close();

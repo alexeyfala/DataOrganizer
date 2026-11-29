@@ -14,8 +14,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SensitiveTextBlockAutomationPeer)}"" type")]
-internal class SensitiveTextBlockAutomationPeerTests
+/// <summary>
+/// Tests of <see cref="SensitiveTextBlockAutomationPeer" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SensitiveTextBlockAutomationPeerTests
 {
 	#region Methods
 	/// <summary>
@@ -110,7 +113,9 @@ internal class SensitiveTextBlockAutomationPeerTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		AutomationPeer sut = ControlAutomationPeer.CreatePeerForElement(block);
 
@@ -208,7 +213,9 @@ internal class SensitiveTextBlockAutomationPeerTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.FontSize

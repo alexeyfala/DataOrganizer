@@ -10,8 +10,11 @@ using System.Text;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentEditorViewModel)}"" type")]
-internal class DocumentEditorViewModelTests
+/// <summary>
+/// Tests of <see cref="DocumentEditorViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentEditorViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -115,7 +118,9 @@ internal class DocumentEditorViewModelTests
 		DocumentEditorViewModel sut = mock.Create<DocumentEditorViewModel>();
 
 		// Bytes of UTF-8, read in UTF-16 by choice.
-		sut.Codec.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName);
+		sut
+			.Codec
+			.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName);
 
 		// Act
 		sut.RefreshEncoding();
@@ -166,7 +171,9 @@ internal class DocumentEditorViewModelTests
 		DocumentEditorViewModel sut = mock.Create<DocumentEditorViewModel>();
 
 		// Bytes of UTF-8, read in UTF-16 by choice.
-		string text = sut.Codec.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName)!;
+		string text = sut
+			.Codec
+			.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName)!;
 
 		// Act
 		sut.ReplaceText(text);

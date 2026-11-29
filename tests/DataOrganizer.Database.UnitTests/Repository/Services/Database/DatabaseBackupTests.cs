@@ -13,8 +13,11 @@ using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Services.Database;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DatabaseBackup)}"" type")]
-internal class DatabaseBackupTests
+/// <summary>
+/// Tests of <see cref="DatabaseBackup" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DatabaseBackupTests
 {
 	#region Data
 	/// <summary>

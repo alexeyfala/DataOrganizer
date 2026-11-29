@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Shared.UnitTests.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(GenericExtensions)}"" type")]
-internal class GenericExtensionsTests
+/// <summary>
+/// Tests of <see cref="GenericExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class GenericExtensionsTests
 {
 	#region Methods
 	/// <summary>
@@ -150,6 +153,27 @@ internal class GenericExtensionsTests
 	}
 
 	/// <summary>
+	/// <see cref="GenericExtensions.CopyPropertiesTo{T}(T, T)" />: a read-only property is passed over, and the writable
+	/// ones are copied.
+	/// </summary>
+	[Test]
+	public void CopyPropertiesTo_Same_Type_Skips_Read_Only_Properties()
+	{
+		// Arrange
+		PartlyWritable source = new() { Name = "alpha" };
+
+		PartlyWritable target = new();
+
+		// Act
+		source.CopyPropertiesTo(target);
+
+		// Assert
+		target.Name
+			.Should()
+			.Be("alpha");
+	}
+
+	/// <summary>
 	/// <see cref="GenericExtensions.CopyPropertiesTo{TSource, TTarget}(TSource, TTarget, string[])" />: copies only the named properties to the target, leaving the rest untouched.
 	/// </summary>
 	[Test]
@@ -203,27 +227,6 @@ internal class GenericExtensionsTests
 		target.Comment
 			.Should()
 			.Be("untouched");
-	}
-
-	/// <summary>
-	/// <see cref="GenericExtensions.CopyPropertiesTo{T}(T, T)" />: a read-only property is passed over, and the writable
-	/// ones are copied.
-	/// </summary>
-	[Test]
-	public void CopyPropertiesTo_Same_Type_Skips_Read_Only_Properties()
-	{
-		// Arrange
-		PartlyWritable source = new() { Name = "alpha" };
-
-		PartlyWritable target = new();
-
-		// Act
-		source.CopyPropertiesTo(target);
-
-		// Assert
-		target.Name
-			.Should()
-			.Be("alpha");
 	}
 
 	/// <summary>
@@ -300,8 +303,14 @@ internal class GenericExtensionsTests
 	/// </summary>
 	public sealed class PartlyWritable
 	{
+		/// <summary>
+		/// Writable name.
+		/// </summary>
 		public string? Name { get; set; }
 
+		/// <summary>
+		/// Read-only stamp.
+		/// </summary>
 		public string Stamp { get; } = "fixed";
 	}
 
@@ -315,6 +324,9 @@ internal class GenericExtensionsTests
 		/// </summary>
 		public ReadOnlyTarget(string name) => Name = name;
 
+		/// <summary>
+		/// Read-only name.
+		/// </summary>
 		public string Name { get; }
 	}
 
@@ -323,10 +335,19 @@ internal class GenericExtensionsTests
 	/// </summary>
 	public sealed class Source
 	{
+		/// <summary>
+		/// Name, which <see cref="Target" /> has too.
+		/// </summary>
 		public string? Name { get; set; }
 
+		/// <summary>
+		/// Note, which <see cref="Target" /> lacks.
+		/// </summary>
 		public string? Note { get; set; }
 
+		/// <summary>
+		/// Number, which <see cref="Target" /> has too.
+		/// </summary>
 		public int Number { get; set; }
 	}
 
@@ -335,10 +356,19 @@ internal class GenericExtensionsTests
 	/// </summary>
 	public sealed class Target
 	{
+		/// <summary>
+		/// Comment, which <see cref="Source" /> lacks.
+		/// </summary>
 		public string? Comment { get; set; }
 
+		/// <summary>
+		/// Name, which <see cref="Source" /> has too.
+		/// </summary>
 		public string? Name { get; set; }
 
+		/// <summary>
+		/// Number, which <see cref="Source" /> has too.
+		/// </summary>
 		public int Number { get; set; }
 	}
 	#endregion

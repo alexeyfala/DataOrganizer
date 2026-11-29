@@ -5,8 +5,11 @@ using DataOrganizer.UI.Behaviors.Security;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Security;
 
-[TestFixture(Description = $@"Tests of ""{nameof(WipeReplacedTextBehavior)}"" type")]
-internal class WipeReplacedTextBehaviorTests
+/// <summary>
+/// Tests of <see cref="WipeReplacedTextBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class WipeReplacedTextBehaviorTests
 {
 	#region Methods
 	/// <summary>

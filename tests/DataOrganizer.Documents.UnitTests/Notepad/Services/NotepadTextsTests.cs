@@ -17,8 +17,11 @@ using System.Text;
 
 namespace DataOrganizer.Documents.UnitTests.Notepad.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NotepadTexts)}"" type")]
-internal class NotepadTextsTests
+/// <summary>
+/// Tests of <see cref="NotepadTexts" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NotepadTextsTests
 {
 	#region Methods
 	/// <summary>
@@ -98,7 +101,7 @@ internal class NotepadTextsTests
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
-		using AutoMock mock = AutoMock.GetLoose(builder =>
+		using AutoMock mock = AutoMock.GetLoose(_ =>
 		{
 			IDocumentText document = Substitute.For<IDocumentText>();
 
@@ -1057,7 +1060,9 @@ internal class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			Encoding koi8 = CodePagesEncodingProvider.Instance.GetEncoding("koi8-r")!;
+			Encoding koi8 = CodePagesEncodingProvider
+				.Instance
+				.GetEncoding("koi8-r")!;
 
 			DocumentCodec codec = new();
 

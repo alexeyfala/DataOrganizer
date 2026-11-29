@@ -9,8 +9,11 @@ using SharpHook.Data;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(HotkeyMatcher)}"" type")]
-internal class HotkeyMatcherTests
+/// <summary>
+/// Tests of <see cref="HotkeyMatcher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class HotkeyMatcherTests
 {
 	#region Methods
 	/// <summary>
@@ -40,7 +43,9 @@ internal class HotkeyMatcherTests
 				}
 			}.ToHotkeyDtos());
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
 		KeyStroke[] typed =
 		[

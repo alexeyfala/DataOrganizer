@@ -41,6 +41,7 @@ using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Security.Messages;
 using DataOrganizer.Security.Services;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -84,8 +85,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EditorViewModel)}"" type")]
-internal class EditorViewModelTests
+/// <summary>
+/// Tests of <see cref="EditorViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EditorViewModelTests
 {
 	#region Data
 	/// <summary>
@@ -506,14 +510,18 @@ internal class EditorViewModelTests
 
 		CopyHistoryViewModel copyHistoryList = sut.CopyHistoryList!;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		await sut
 			.ClearRightSideSheetCommand
 			.ExecuteAsync(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		copyHistory.ItemIds.Count
@@ -617,7 +625,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.EditingFiles.OpenInEditor(file);
+		sut
+			.EditingFiles
+			.OpenInEditor(file);
 
 		// Act
 		sut
@@ -756,7 +766,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(file);
+		sut
+			.Hierarchy
+			.Add(file);
 
 		sut
 			.ShowCopyHistoryCommand
@@ -764,14 +776,18 @@ internal class EditorViewModelTests
 
 		CopyHistoryViewModel copyHistory = sut.CopyHistoryList!;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		await sut
 			.CopyContentByContextMenuCommand
 			.ExecuteAsync(file);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		copyHistory.Items
@@ -1756,12 +1772,18 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(ItemDtoFactory.CreateFileDto());
+		sut
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateFileDto());
 
-		bool canRunUnselected = sut.DeleteCommand.CanExecute(null);
+		bool canRunUnselected = sut
+			.DeleteCommand
+			.CanExecute(null);
 
 		// Act
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
 		// Assert
 		canRunUnselected
@@ -1787,7 +1809,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.AddRange([ItemDtoFactory.CreateFolderDto(), ItemDtoFactory.CreateFileDto()]);
+		sut
+			.Hierarchy
+			.AddRange([ItemDtoFactory.CreateFolderDto(), ItemDtoFactory.CreateFileDto()]);
 
 		ExplorerNodeViewModelBase[] rows = [.. sut.Nodes];
 
@@ -2944,7 +2968,9 @@ internal class EditorViewModelTests
 			{
 				child.Parent = folder;
 
-				folder.Children.Add(child);
+				folder
+					.Children
+					.Add(child);
 			}
 		}
 
@@ -2966,7 +2992,9 @@ internal class EditorViewModelTests
 			.Hierarchy
 			.AddRange(folders);
 
-		sut.SelectedNode = sut.Nodes.Single(x => x.Model == selectedFolder);
+		sut.SelectedNode = sut
+			.Nodes
+			.Single(x => x.Model == selectedFolder);
 
 		// Act
 		await sut.ExpandCollapseAllFoldersAsync(isExpandAll);
@@ -3209,7 +3237,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(plain);
+		sut
+			.Hierarchy
+			.Add(plain);
 
 		// Act
 		await sut.HideAllFileContents();
@@ -3600,7 +3630,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(ItemDtoFactory.CreateFolderDto());
+		sut
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateFolderDto());
 
 		// Act
 		await sut.Import();
@@ -3700,7 +3732,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(opened);
+		sut
+			.Hierarchy
+			.Add(opened);
 
 		// Act
 		await sut.Import();
@@ -3849,13 +3883,17 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(replaced);
+		sut
+			.Hierarchy
+			.Add(replaced);
 
 		// Act
 		await sut.Import();
 
 		// Assert
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
 		row.Model
 			.Should()
@@ -3908,7 +3946,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(opened);
+		sut
+			.Hierarchy
+			.Add(opened);
 
 		// Act
 		await sut.Import();
@@ -3962,7 +4002,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
 		// Act
 		await sut.Import();
@@ -4005,7 +4047,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
 		// Act
 		await sut.Import();
@@ -4453,12 +4497,18 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
 		// Act
-		sut.Hierarchy.Remove(folder);
+		sut
+			.Hierarchy
+			.Remove(folder);
 
 		// Assert
 		row.IsDisposed
@@ -4489,7 +4539,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
 		sut.IsReadOnly = true;
 
@@ -4528,11 +4580,15 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(parent);
+		sut
+			.Hierarchy
+			.Add(parent);
 
 		child.Parent = parent;
 
-		parent.Children.Add(child);
+		parent
+			.Children
+			.Add(child);
 
 		// Act
 		sut.Nodes.FindNode(child)!.IsExpanded = true;
@@ -4571,7 +4627,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
 		// Act
 		sut.Nodes.Single().IsExpanded = isExpanded;
@@ -4596,7 +4654,9 @@ internal class EditorViewModelTests
 
 		child.Parent = parent;
 
-		parent.Children.Add(child);
+		parent
+			.Children
+			.Add(child);
 
 		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
 
@@ -4612,7 +4672,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(parent);
+		sut
+			.Hierarchy
+			.Add(parent);
 
 		// Act
 		sut.Nodes.FindNode(child)!.IsExpanded = true;
@@ -4647,11 +4709,17 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
-		sut.Hierarchy.Remove(folder);
+		sut
+			.Hierarchy
+			.Remove(folder);
 
 		// Act
 		row.IsExpanded = true;
@@ -4686,7 +4754,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
 		sut.Receive(new ShowProgressBarMessage(true));
 
@@ -4872,7 +4942,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.EditingFiles.OpenInEditor(file);
+		sut
+			.EditingFiles
+			.OpenInEditor(file);
 
 		// Act
 		sut.Receive(new CloseEditingFileMessage(file));
@@ -4950,7 +5022,9 @@ internal class EditorViewModelTests
 				.When(static x => x.Watch(Arg.Any<Task>()))
 				.Do(callInfo => scheduled.Add(callInfo.Arg<Task>()));
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -5022,7 +5096,9 @@ internal class EditorViewModelTests
 
 			builder.RegisterInstance(contentVisibility);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -5116,7 +5192,9 @@ internal class EditorViewModelTests
 
 			builder.RegisterInstance(contentVisibility);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -5177,7 +5255,9 @@ internal class EditorViewModelTests
 				.When(static x => x.Watch(Arg.Any<Task>()))
 				.Do(callInfo => scheduled.Add(callInfo.Arg<Task>()));
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -5234,7 +5314,9 @@ internal class EditorViewModelTests
 
 			builder.RegisterInstance(autoLock);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(exceptionHandler);
 
@@ -5296,11 +5378,15 @@ internal class EditorViewModelTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		WorkSession session = new();
 
@@ -5310,7 +5396,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(outer);
+		sut
+			.Hierarchy
+			.Add(outer);
 
 		// Act
 		sut.Receive(new ShowInEditorMessage(file.Id));
@@ -5321,6 +5409,40 @@ internal class EditorViewModelTests
 		folders.Select(x => session.IsExpanded(x.Id))
 			.Should()
 			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.RenameCommand" />: the dialog is headed by the rename of the object.
+	/// </summary>
+	[Test]
+	public async Task RenameCommand_Heads_The_Dialog_With_The_Name_Of_The_Object()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(textInputPrompt);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		await sut
+			.RenameCommand
+			.ExecuteAsync(file);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(file.Name))),
+			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>
@@ -5342,9 +5464,13 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(dto);
+		sut
+			.Hierarchy
+			.Add(dto);
 
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
 		// Act
 		sut.ResetSelectedObject();
@@ -5397,9 +5523,13 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.Add(selected);
+		sut
+			.Hierarchy
+			.Add(selected);
 
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
 		// Only what the reset saves counts.
 		saved.Clear();
@@ -5427,12 +5557,18 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(ItemDtoFactory.CreateFileDto());
+		sut
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateFileDto());
 
-		bool canRunUnselected = sut.ResetSelectedObjectCommand.CanExecute(null);
+		bool canRunUnselected = sut
+			.ResetSelectedObjectCommand
+			.CanExecute(null);
 
 		// Act
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
 		// Assert
 		canRunUnselected
@@ -5544,7 +5680,9 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, so that a change of the selection would be saved.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.AddRange([ItemDtoFactory.CreateFileDto(), selected]);
+		sut
+			.Hierarchy
+			.AddRange([ItemDtoFactory.CreateFileDto(), selected]);
 
 		// Act
 		sut.RestoreSelection();
@@ -5578,7 +5716,9 @@ internal class EditorViewModelTests
 
 		file.Parent = folder;
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -5592,17 +5732,25 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(folder);
+		sut
+			.Hierarchy
+			.Add(folder);
 
-		ExplorerNodeViewModelBase folderRow = sut.Nodes.Single();
+		ExplorerNodeViewModelBase folderRow = sut
+			.Nodes
+			.Single();
 
-		ExplorerNodeViewModelBase fileRow = folderRow.Children.Single();
+		ExplorerNodeViewModelBase fileRow = folderRow
+			.Children
+			.Single();
 
 		sut.SelectedNode = fileRow;
 
 		List<IReadOnlyList<ExplorerNodeViewModelBase>> scrolls = [];
 
-		using IDisposable subscription = sut.ScrollSignal.Subscribe(scrolls.Add);
+		using IDisposable subscription = sut
+			.ScrollSignal
+			.Subscribe(scrolls.Add);
 
 		sut.Search.Text = "needle";
 
@@ -5641,9 +5789,13 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(ItemDtoFactory.CreateNamedFileDto("other"));
+		sut
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateNamedFileDto("other"));
 
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
 		sut.Search.Text = "needle";
 
@@ -5714,9 +5866,13 @@ internal class EditorViewModelTests
 
 		inner.Parent = outer;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -5730,11 +5886,17 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(outer);
+		sut
+			.Hierarchy
+			.Add(outer);
 
-		ExplorerNodeViewModelBase outerRow = sut.Nodes.Single();
+		ExplorerNodeViewModelBase outerRow = sut
+			.Nodes
+			.Single();
 
-		ExplorerNodeViewModelBase innerRow = outerRow.Children.Single();
+		ExplorerNodeViewModelBase innerRow = outerRow
+			.Children
+			.Single();
 
 		sut.Search.Text = "needle";
 
@@ -5833,7 +5995,9 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.AddRange([left, chosen]);
+		sut
+			.Hierarchy
+			.AddRange([left, chosen]);
 
 		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
 
@@ -5883,11 +6047,15 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.Add(chosen);
+		sut
+			.Hierarchy
+			.Add(chosen);
 
 		sut.IsReadOnly = true;
 
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
 		// Act
 		row.IsSelected = true;
@@ -5931,11 +6099,17 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.Add(removed);
+		sut
+			.Hierarchy
+			.Add(removed);
 
-		sut.SelectedNode = sut.Nodes.Single();
+		sut.SelectedNode = sut
+			.Nodes
+			.Single();
 
-		sut.Hierarchy.Remove(removed);
+		sut
+			.Hierarchy
+			.Remove(removed);
 
 		// Act
 		// The tree drops the selection of an object it no longer holds.
@@ -5989,7 +6163,9 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.AddRange([left, chosen]);
+		sut
+			.Hierarchy
+			.AddRange([left, chosen]);
 
 		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
 
@@ -6040,11 +6216,15 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.Add(chosen);
+		sut
+			.Hierarchy
+			.Add(chosen);
 
 		sut.Receive(new ShowProgressBarMessage(true));
 
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
 		// Act
 		row.IsSelected = true;
@@ -6099,7 +6279,9 @@ internal class EditorViewModelTests
 		// The window of the editor is shown, as in the application.
 		sut.IsWindowShown = true;
 
-		sut.Hierarchy.AddRange([left, chosen]);
+		sut
+			.Hierarchy
+			.AddRange([left, chosen]);
 
 		sut.SelectedNode = sut.Nodes[0];
 
@@ -6131,9 +6313,13 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(dto);
+		sut
+			.Hierarchy
+			.Add(dto);
 
-		ExplorerNodeViewModelBase row = sut.Nodes.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Nodes
+			.Single();
 
 		// Act
 		sut
@@ -6465,9 +6651,13 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(file);
+		sut
+			.Hierarchy
+			.Add(file);
 
-		sut.EditingFiles.OpenInEditor(file);
+		sut
+			.EditingFiles
+			.OpenInEditor(file);
 
 		// Act
 		sut.ShowFavorites();
@@ -6544,7 +6734,9 @@ internal class EditorViewModelTests
 
 		EditingFilesViewModel editingFiles = sut.EditingFiles;
 
-		sut.Hierarchy.AddRange(files);
+		sut
+			.Hierarchy
+			.AddRange(files);
 
 		files.ForEach(editingFiles.OpenInEditor);
 
@@ -6849,7 +7041,9 @@ internal class EditorViewModelTests
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto();
 
-		dto.Hotkeys.AddRange(HotkeyFactory.CreateHotkeyDtos(2));
+		dto
+			.Hotkeys
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(2));
 
 		KeyStroke[] current = [.. dto.Hotkeys.ToKeyStrokes()];
 
@@ -6923,9 +7117,13 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(ItemDtoFactory.CreateNamedFileDto("other"));
+		sut
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateNamedFileDto("other"));
 
-		sut.Hierarchy.Add(shown);
+		sut
+			.Hierarchy
+			.Add(shown);
 
 		sut.Search.Text = "needle";
 
@@ -6963,7 +7161,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(file);
+		sut
+			.Hierarchy
+			.Add(file);
 
 		sut.Search.Text = "needle";
 
@@ -6997,7 +7197,9 @@ internal class EditorViewModelTests
 
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
-		sut.Hierarchy.Add(shown);
+		sut
+			.Hierarchy
+			.Add(shown);
 
 		EditorWindow window = new(sut);
 

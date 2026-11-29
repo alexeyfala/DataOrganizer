@@ -19,18 +19,18 @@ public sealed class StubHttpMessageHandler : HttpMessageHandler
 	public List<StubHttpRequest> Requests { get; } = [];
 	#endregion
 
-	#region Constructors
-	/// <summary>
-	/// Initializes a new instance of the <see cref="StubHttpMessageHandler" /> class.
-	/// </summary>
-	public StubHttpMessageHandler(Func<StubHttpRequest, HttpResponseMessage> responder) => _responder = responder;
-	#endregion
-
 	#region Data
 	/// <summary>
 	/// Produces the answer to a received request.
 	/// </summary>
 	private readonly Func<StubHttpRequest, HttpResponseMessage> _responder;
+	#endregion
+
+	#region Constructors
+	/// <summary>
+	/// Initializes a new instance of the <see cref="StubHttpMessageHandler" /> class.
+	/// </summary>
+	public StubHttpMessageHandler(Func<StubHttpRequest, HttpResponseMessage> responder) => _responder = responder;
 	#endregion
 
 	#region Methods
@@ -53,13 +53,13 @@ public sealed class StubHttpMessageHandler : HttpMessageHandler
 
 	#region Helpers
 	/// <inheritdoc />
-	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
 	{
 		StubHttpRequest received = new()
 		{
 			// The content is read here because the caller disposes it right after the request is sent.
 			Content = request.Content is { } content
-				? await content.ReadAsStringAsync(token).ConfigureAwait(false)
+				? await content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)
 				: null,
 			Method = request.Method,
 			Uri = request.RequestUri

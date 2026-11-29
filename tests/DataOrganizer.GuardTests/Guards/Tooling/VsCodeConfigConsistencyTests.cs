@@ -9,9 +9,12 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Tooling;
 
+/// <summary>
+/// Guards that .vscode configs stay in sync with the app name and the target framework in Directory.Build.props.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that .vscode configs stay in sync with the app name and the target framework in Directory.Build.props")]
-internal class VsCodeConfigConsistencyTests
+[TestFixture]
+internal sealed class VsCodeConfigConsistencyTests
 {
 	#region Data
 	/// <summary>
@@ -138,7 +141,9 @@ internal class VsCodeConfigConsistencyTests
 			{
 				if (property.Name == name && property.Value.ValueKind == JsonValueKind.String)
 				{
-					yield return property.Value.GetString()!;
+					yield return property
+						.Value
+						.GetString()!;
 				}
 
 				foreach (string value in FindStrings(property.Value, name))
@@ -187,7 +192,9 @@ internal class VsCodeConfigConsistencyTests
 			.Descendants()
 			.Single(e => e.Name.LocalName == propertyName);
 
-		return element.Value.Trim();
+		return element
+			.Value
+			.Trim();
 	}
 
 	/// <summary>

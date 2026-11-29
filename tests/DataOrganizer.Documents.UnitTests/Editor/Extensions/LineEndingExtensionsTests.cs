@@ -4,8 +4,11 @@ using DataOrganizer.Documents.Editor.Extensions;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LineEndingExtensions)}"" type")]
-internal class LineEndingExtensionsTests
+/// <summary>
+/// Tests of <see cref="LineEndingExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LineEndingExtensionsTests
 {
 	#region Methods
 	/// <summary>

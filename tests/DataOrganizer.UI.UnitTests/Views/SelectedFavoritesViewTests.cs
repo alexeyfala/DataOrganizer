@@ -28,8 +28,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SelectedFavoritesView)}"" type")]
-internal class SelectedFavoritesViewTests
+/// <summary>
+/// Tests of <see cref="SelectedFavoritesView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SelectedFavoritesViewTests
 {
 	#region Methods
 	/// <summary>
@@ -103,7 +106,9 @@ internal class SelectedFavoritesViewTests
 
 		FavoriteCategory category = FavoriteFactory.CreateFavoriteCategory();
 
-		category.Children.Add(file);
+		category
+			.Children
+			.Add(file);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -151,7 +156,9 @@ internal class SelectedFavoritesViewTests
 
 		window.Show();
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => FindItem(window, file) is not null);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => FindItem(window, file) is not null);
 
 		ListBoxItem item = FindItem(window, file)!;
 
@@ -169,7 +176,9 @@ internal class SelectedFavoritesViewTests
 		// Act
 		window.Click(point);
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => !ReferenceEquals(item.Background, background));
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => !ReferenceEquals(item.Background, background));
 
 		IBrush? highlight = item.Background;
 
@@ -307,7 +316,9 @@ internal class SelectedFavoritesViewTests
 		// Act
 		window.Width = 200.0;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		GridLength width = FindNavigationColumn(window).Width;
 
@@ -322,6 +333,17 @@ internal class SelectedFavoritesViewTests
 
 	#region Helpers
 	/// <summary>
+	/// Returns the item of the favorites list that shows a file; <c>null</c> while the list shows none.
+	/// </summary>
+	private static ListBoxItem? FindItem(Window window, FileDto file)
+	{
+		return window
+			.GetVisualDescendants()
+			.OfType<ListBoxItem>()
+			.FirstOrDefault(x => x.DataContext == file);
+	}
+
+	/// <summary>
 	/// Returns the navigation column of the favorites view a window shows.
 	/// </summary>
 	private static ColumnDefinition FindNavigationColumn(Window window)
@@ -334,17 +356,6 @@ internal class SelectedFavoritesViewTests
 			.OfType<Grid>()
 			.First()
 			.ColumnDefinitions[0];
-	}
-
-	/// <summary>
-	/// Returns the item of the favorites list that shows a file; <c>null</c> while the list shows none.
-	/// </summary>
-	private static ListBoxItem? FindItem(Window window, FileDto file)
-	{
-		return window
-			.GetVisualDescendants()
-			.OfType<ListBoxItem>()
-			.FirstOrDefault(x => x.DataContext == file);
 	}
 
 	/// <summary>

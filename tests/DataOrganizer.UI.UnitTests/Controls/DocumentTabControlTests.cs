@@ -22,8 +22,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentTabControl)}"" type")]
-internal class DocumentTabControlTests
+/// <summary>
+/// Tests of <see cref="DocumentTabControl" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentTabControlTests
 {
 	#region Methods
 	/// <summary>
@@ -119,7 +122,9 @@ internal class DocumentTabControlTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetMenuButtons(window)[^1].Header
@@ -147,7 +152,9 @@ internal class DocumentTabControlTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		IEnumerable<Separator> separators = GetMenu(window)
@@ -184,7 +191,9 @@ internal class DocumentTabControlTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		IEnumerable<Type> parts = GetMenu(window)
@@ -225,7 +234,9 @@ internal class DocumentTabControlTests
 
 		window.Click(window.CenterOf(sut.GetHeaderText("second")), MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(GetMenuButtons(window)[index]);
 
@@ -265,14 +276,18 @@ internal class DocumentTabControlTests
 
 		window.Click(window.CenterOf(sut.GetHeaderText("second")), MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(GetMenuButtons(window)[index]);
 
 		// Act
 		window.Click(point, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		window.GetVisualDescendants().OfType<FlyoutPresenter>()
@@ -300,14 +315,18 @@ internal class DocumentTabControlTests
 
 		window.Click(window.CenterOf(sut.GetHeaderText("first")), MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(GetMenuButtons(window)[0]);
 
 		// Act
 		window.Click(point, MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.ContainerFromIndex(0)!.IsFocused
@@ -340,7 +359,9 @@ internal class DocumentTabControlTests
 
 		window.Click(window.CenterOf(sut.GetHeaderText("second")), MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = window.CenterOf(GetMenuButtons(window)[index]);
 
@@ -436,11 +457,15 @@ internal class DocumentTabControlTests
 		};
 
 		// Act
-		bool canExecuteWithSingleTab = sut.CloseOtherTabsCommand.CanExecute("first");
+		bool canExecuteWithSingleTab = sut
+			.CloseOtherTabsCommand
+			.CanExecute("first");
 
 		items.Add("second");
 
-		bool canExecuteWithSecondTab = sut.CloseOtherTabsCommand.CanExecute("first");
+		bool canExecuteWithSecondTab = sut
+			.CloseOtherTabsCommand
+			.CanExecute("first");
 
 		// Assert
 		canExecuteWithSingleTab
@@ -471,7 +496,9 @@ internal class DocumentTabControlTests
 
 		window.Drag(window.CenterOf(sut.GetHeaderText("second")), window.CenterOf(sut.GetHeaderText("third")));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		PressCtrlTab(window);
@@ -505,7 +532,9 @@ internal class DocumentTabControlTests
 
 		items.Remove("fourth");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		PressCtrlTab(window);
@@ -538,7 +567,9 @@ internal class DocumentTabControlTests
 
 		items.Remove("first");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		PressCtrlTab(window);
@@ -595,7 +626,9 @@ internal class DocumentTabControlTests
 
 		items.Remove("first");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		PressCtrlTab(window);
@@ -626,7 +659,9 @@ internal class DocumentTabControlTests
 		// Act
 		PressCtrlTab(window);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.ContainerFromIndex(1)!.IsFocused
@@ -652,7 +687,9 @@ internal class DocumentTabControlTests
 
 		sut.SelectedIndex = 2;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		PressCtrlTab(window);
@@ -1148,7 +1185,9 @@ internal class DocumentTabControlTests
 
 		sut.IsVisible = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.PreviousItem
@@ -1176,7 +1215,9 @@ internal class DocumentTabControlTests
 		// Act
 		window.Click(point, MouseButton.Right);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		GetMenuButtons(window).Select(x => x.Icon)
@@ -1348,7 +1389,9 @@ internal class DocumentTabControlTests
 		// Act
 		sut.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		outside.IsFocused

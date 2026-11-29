@@ -11,8 +11,11 @@ using NSubstitute;
 
 namespace DataOrganizer.UI.UnitTests.Services.Notifications;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ToastPresenter)}"" type")]
-internal class ToastPresenterTests
+/// <summary>
+/// Tests of <see cref="ToastPresenter" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ToastPresenterTests
 {
 	#region Methods
 	/// <summary>
@@ -40,7 +43,9 @@ internal class ToastPresenterTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()

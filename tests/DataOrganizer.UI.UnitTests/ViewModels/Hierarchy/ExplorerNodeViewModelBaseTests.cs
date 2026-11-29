@@ -12,8 +12,11 @@ using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Hierarchy;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExplorerNodeViewModelBase)}"" type")]
-internal class ExplorerNodeViewModelBaseTests
+/// <summary>
+/// Tests of <see cref="ExplorerNodeViewModelBase" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExplorerNodeViewModelBaseTests
 {
 	#region Data
 	/// <summary>

@@ -31,8 +31,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FavoritesWindow)}"" type")]
-internal class FavoritesWindowTests
+/// <summary>
+/// Tests of <see cref="FavoritesWindow" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FavoritesWindowTests
 {
 	#region Methods
 	/// <summary>
@@ -59,7 +62,9 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.NotepadButton);
 
@@ -120,19 +125,27 @@ internal class FavoritesWindowTests
 		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
 
 		// The favorites show the files of the category chosen before.
-		viewModel.FavoritesSettings.SelectedCategoryId = viewModel.FavoritesSettings.Categories.Single().Id;
+		viewModel.FavoritesSettings.SelectedCategoryId = viewModel
+			.FavoritesSettings
+			.Categories
+			.Single()
+			.Id;
 
 		FavoritesWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel.PopupContent = shown;
 
 		viewModel.IsPopupOpen = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int shownFiles = sut
 			.GetLogicalDescendants()
@@ -151,7 +164,9 @@ internal class FavoritesWindowTests
 			// Act
 			viewModel.Dispose();
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -194,7 +209,9 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.FixSwitch);
 
@@ -234,7 +251,9 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		TextBlock title = sut
 			.GetLogicalDescendants()
@@ -280,7 +299,9 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.NotepadButton);
 
@@ -319,7 +340,9 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Point point = sut.CenterOf(sut.NotepadButton);
 
@@ -387,19 +410,27 @@ internal class FavoritesWindowTests
 		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
 
 		// The favorites show the files of the category chosen before.
-		viewModel.FavoritesSettings.SelectedCategoryId = viewModel.FavoritesSettings.Categories.Single().Id;
+		viewModel.FavoritesSettings.SelectedCategoryId = viewModel
+			.FavoritesSettings
+			.Categories
+			.Single()
+			.Id;
 
 		FavoritesWindow sut = new(viewModel);
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel.PopupContent = shown;
 
 		viewModel.IsPopupOpen = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int shownFiles = sut
 			.GetLogicalDescendants()
@@ -418,7 +449,9 @@ internal class FavoritesWindowTests
 			// Act
 			viewModel.PopupContent = next;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -474,11 +507,15 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		viewModel.ShowFavorites();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Grid row = sut
 			.GetLogicalDescendants()
@@ -488,11 +525,17 @@ internal class FavoritesWindowTests
 			.OfType<Grid>()
 			.First(static x => x.DataContext is FavoriteCategory && x.ContextFlyout is not null);
 
-		row.ContextFlyout!.ShowAt(row);
+		row
+			.ContextFlyout!
+			.ShowAt(row);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		bool isMenuOpen = row.ContextFlyout.IsOpen;
+		bool isMenuOpen = row
+			.ContextFlyout
+			.IsOpen;
 
 		ILogSink? previous = Logger.Sink;
 
@@ -503,7 +546,9 @@ internal class FavoritesWindowTests
 			// Act
 			viewModel.PopupContent = FavoritesPopupContentKind.None;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 		}
 		finally
 		{
@@ -554,14 +599,18 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel
 			.ShowCopyHistoryCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		object?[] shown =
 		[
@@ -612,12 +661,16 @@ internal class FavoritesWindowTests
 
 		sut.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.ShowFavorites();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		object? shown = sut
 			.GetLogicalDescendants()

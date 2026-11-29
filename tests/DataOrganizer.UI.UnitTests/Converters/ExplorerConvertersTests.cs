@@ -9,8 +9,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Converters;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExplorerConverters)}"" type")]
-internal class ExplorerConvertersTests
+/// <summary>
+/// Tests of <see cref="ExplorerConverters" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExplorerConvertersTests
 {
 	#region Methods
 	/// <summary>

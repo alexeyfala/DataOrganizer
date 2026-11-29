@@ -25,8 +25,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EditingFilesView)}"" type")]
-internal class EditingFilesViewTests
+/// <summary>
+/// Tests of <see cref="EditingFilesView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EditingFilesViewTests
 {
 	#region Methods
 	/// <summary>
@@ -57,7 +60,9 @@ internal class EditingFilesViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button closeButton = window
 			.GetVisualDescendants()
@@ -126,7 +131,9 @@ internal class EditingFilesViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		DocumentTabControl tabs = window
 			.GetVisualDescendants()
@@ -199,7 +206,9 @@ internal class EditingFilesViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Close();
 
@@ -259,7 +268,9 @@ internal class EditingFilesViewTests
 			.RestoreTabsCommand
 			.Execute(null);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.Control);
@@ -303,7 +314,9 @@ internal class EditingFilesViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		viewModel.SelectedIndex = 1;
@@ -346,7 +359,9 @@ internal class EditingFilesViewTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		TextBlock header = window

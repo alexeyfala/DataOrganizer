@@ -18,8 +18,11 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that snackbar text is coloured by its own template instead of the host's inherited Foreground")]
-internal class SnackbarTextColorTests
+/// <summary>
+/// Guards that snackbar text is coloured by its own template instead of the host's inherited Foreground.
+/// </summary>
+[TestFixture]
+internal sealed class SnackbarTextColorTests
 {
 	#region Data
 	/// <summary>
@@ -91,7 +94,9 @@ internal class SnackbarTextColorTests
 			host.HostName,
 			DispatcherPriority.Normal);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.UpdateLayout();
 
@@ -172,7 +177,9 @@ internal class SnackbarTextColorTests
 		// The scroller decides on arrow visibility from the previous layout pass.
 		window.UpdateLayout();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.UpdateLayout();
 

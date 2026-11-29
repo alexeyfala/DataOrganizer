@@ -5,8 +5,11 @@ using EventMaskExtensions = DataOrganizer.SystemIntegration.GlobalHotkeys.Extens
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EventMaskExtensions)}"" type")]
-internal class EventMaskExtensionsTests
+/// <summary>
+/// Tests of <see cref="EventMaskExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EventMaskExtensionsTests
 {
 	#region Methods
 	/// <summary>

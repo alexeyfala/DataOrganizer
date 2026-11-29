@@ -12,8 +12,12 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards the look of the double line splitter: a filled band between two lines, with the grip of the single line splitter")]
-internal class DoubleLineGridSplitterThemeTests
+/// <summary>
+/// Guards the look of the double line splitter: a filled band between two lines, with the grip of the single line
+/// splitter.
+/// </summary>
+[TestFixture]
+internal sealed class DoubleLineGridSplitterThemeTests
 {
 	#region Data
 	/// <summary>
@@ -82,7 +86,10 @@ internal class DoubleLineGridSplitterThemeTests
 		GridSplitterHost.Show(sut);
 
 		// Assert
-		Size grip = GridSplitterHost.GetPart(sut, GripPartName).Bounds.Size;
+		Size grip = GridSplitterHost
+			.GetPart(sut, GripPartName)
+			.Bounds
+			.Size;
 
 		grip.Width
 			.Should()
@@ -107,7 +114,9 @@ internal class DoubleLineGridSplitterThemeTests
 		// Act
 		window.MouseMove(window.CenterOf(sut));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border grip = GridSplitterHost.GetPart(sut, GripPartName);
@@ -159,7 +168,9 @@ internal class DoubleLineGridSplitterThemeTests
 		// Act
 		window.MouseDown(window.CenterOf(sut), MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border grip = GridSplitterHost.GetPart(sut, GripPartName);
@@ -235,7 +246,9 @@ internal class DoubleLineGridSplitterThemeTests
 		// Act
 		window.MouseDown(window.CenterOf(sut), MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border lines = GridSplitterHost.GetPart(sut, LinesPartName);

@@ -9,8 +9,11 @@ using NSubstitute;
 
 namespace DataOrganizer.UI.UnitTests.Services.Settings;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AutoLockSettings)}"" type")]
-internal class AutoLockSettingsTests
+/// <summary>
+/// Tests of <see cref="AutoLockSettings" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AutoLockSettingsTests
 {
 	#region Methods
 	/// <summary>

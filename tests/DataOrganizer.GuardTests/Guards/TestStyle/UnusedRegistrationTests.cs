@@ -8,9 +8,12 @@ using System.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.TestStyle;
 
+/// <summary>
+/// Guards the tests against registering services that nothing they build takes.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the tests against registering services that nothing they build takes")]
-internal class UnusedRegistrationTests
+[TestFixture]
+internal sealed class UnusedRegistrationTests
 {
 	#region Data
 	/// <summary>
@@ -97,7 +100,9 @@ internal class UnusedRegistrationTests
 			}
 		}
 
-		return setup.Registrations.Where(x => x.Services is not null && !x.Services.Any(reached.Contains));
+		return setup
+			.Registrations
+			.Where(x => x.Services?.Any(reached.Contains) == false);
 	}
 
 	/// <summary>

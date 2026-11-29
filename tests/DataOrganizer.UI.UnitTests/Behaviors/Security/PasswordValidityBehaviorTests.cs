@@ -6,8 +6,11 @@ using DataOrganizer.UI.Behaviors.Security;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Security;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PasswordValidityBehavior)}"" type")]
-internal class PasswordValidityBehaviorTests
+/// <summary>
+/// Tests of <see cref="PasswordValidityBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PasswordValidityBehaviorTests
 {
 	#region Data
 	/// <summary>

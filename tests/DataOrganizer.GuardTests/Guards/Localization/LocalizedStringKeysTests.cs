@@ -8,9 +8,12 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Localization;
 
+/// <summary>
+/// Guards the localized strings against keys that nothing uses and translations that miss or add keys.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the localized strings against keys that nothing uses and translations that miss or add keys")]
-internal partial class LocalizedStringKeysTests
+[TestFixture]
+internal sealed partial class LocalizedStringKeysTests
 {
 	#region Data
 	/// <summary>

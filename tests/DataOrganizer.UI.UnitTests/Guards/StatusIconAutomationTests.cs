@@ -7,8 +7,11 @@ using Material.Icons.Avalonia;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that an icon telling the state of an object shows to UI Automation as an image named by its tip")]
-internal class StatusIconAutomationTests
+/// <summary>
+/// Guards that an icon telling the state of an object shows to UI Automation as an image named by its tip.
+/// </summary>
+[TestFixture]
+internal sealed class StatusIconAutomationTests
 {
 	#region Data
 	/// <summary>
@@ -62,7 +65,9 @@ internal class StatusIconAutomationTests
 			Kind = MaterialIconKind.Lock
 		};
 
-		icon.Classes.Add(StatusIconClass);
+		icon
+			.Classes
+			.Add(StatusIconClass);
 
 		ToolTip.SetTip(icon, tip);
 

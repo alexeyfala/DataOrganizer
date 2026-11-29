@@ -16,8 +16,11 @@ using System.Threading;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardLogViewModel)}"" type")]
-internal class ClipboardLogViewModelTests
+/// <summary>
+/// Tests of <see cref="ClipboardLogViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardLogViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -381,7 +384,9 @@ internal class ClipboardLogViewModelTests
 		ClipboardLogViewModel sut = mock.Create<ClipboardLogViewModel>();
 
 		// Act
-		sut.OpenUrlCommand.Execute(ClipboardEntryFactory.CreateTextEntry("https://example.com/", [1]));
+		sut
+			.OpenUrlCommand
+			.Execute(ClipboardEntryFactory.CreateTextEntry("https://example.com/", [1]));
 
 		// Assert
 		processLauncher
@@ -417,7 +422,9 @@ internal class ClipboardLogViewModelTests
 		ClipboardLogViewModel sut = mock.Create<ClipboardLogViewModel>();
 
 		// Act
-		sut.OpenUrlCommand.Execute(ClipboardEntryFactory.CreateUrlEntry(url));
+		sut
+			.OpenUrlCommand
+			.Execute(ClipboardEntryFactory.CreateUrlEntry(url));
 
 		// Assert
 		processLauncher
@@ -584,7 +591,9 @@ internal class ClipboardLogViewModelTests
 		ClipboardTextEntry entry = ClipboardEntryFactory.CreateTextEntry("a", [1]);
 
 		// Act
-		sut.TogglePinCommand.Execute(entry);
+		sut
+			.TogglePinCommand
+			.Execute(entry);
 
 		// Assert
 		clipboardLog

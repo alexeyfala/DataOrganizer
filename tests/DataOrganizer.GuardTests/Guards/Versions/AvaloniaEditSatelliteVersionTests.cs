@@ -7,9 +7,12 @@ using System.Reflection;
 
 namespace DataOrganizer.GuardTests.Guards.Versions;
 
+/// <summary>
+/// Guards that the Russian satellite of AvaloniaEdit has the version of AvaloniaEdit.dll.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that the Russian satellite of AvaloniaEdit has the version of AvaloniaEdit.dll")]
-internal class AvaloniaEditSatelliteVersionTests
+[TestFixture]
+internal sealed class AvaloniaEditSatelliteVersionTests
 {
 	#region Methods
 	/// <summary>

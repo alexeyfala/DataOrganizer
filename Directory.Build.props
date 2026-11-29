@@ -10,6 +10,7 @@
 		<_DebugSuffix Condition="'$(Configuration)' != 'Release'">-debug</_DebugSuffix>
 		<OutputBaseName>$(AppName)-$(AppVersion)</OutputBaseName>
 		<MsiOutputName>$(OutputBaseName)-win-$(Platform)$(_DebugSuffix)</MsiOutputName>
+		<!-- Language of the .msi and the bundle; ru-ru is the other localization. -->
 		<SetupCulture>en-us</SetupCulture>
 		<SetupProductName>$(AppDisplayName)</SetupProductName>
 		<SetupProductName Condition="'$(Configuration)' != 'Release'">$(AppDisplayName) (Debug)</SetupProductName>
@@ -23,8 +24,24 @@
 		<Version>$(AppVersion)</Version>
 		<!-- Keeps the commit hash out of the product version. -->
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<!-- The assets of a package that only the build uses, such as an analyzer: all but its reference assemblies. -->
+		<DevelopmentDependencyAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</DevelopmentDependencyAssets>
 	</PropertyGroup>
 
+	<!--
+		Assembly metadata shown on the file's Details tab in Windows Explorer
+		(Authors and PackageLicenseExpression apply to NuGet packages only).
+	-->
+	<PropertyGroup>
+		<Product>$(AppDisplayName)</Product>
+		<AssemblyTitle>$(AppDisplayName)</AssemblyTitle>
+		<Authors>$(Manufacturer)</Authors>
+		<Company>$(Manufacturer)</Company>
+		<Copyright>Copyright (c) 2026 $(Manufacturer)</Copyright>
+		<PackageLicenseExpression>$(License)</PackageLicenseExpression>
+	</PropertyGroup>
+
+	<!--#region Code Analysis-->
 	<!--
 		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005)
 		and a public member without a summary; the published application leaves it out.
@@ -43,15 +60,33 @@
 	</PropertyGroup>
 
 	<!--
-		Assembly metadata shown on the file's Details tab in Windows Explorer
-		(Authors and PackageLicenseExpression apply to NuGet packages only).
+		Runs the .NET analyzers in the Recommended mode, which reports more of their rules as warnings;
+		.editorconfig switches off a rule that does not fit.
 	-->
-	<PropertyGroup>
-		<Product>$(AppDisplayName)</Product>
-		<AssemblyTitle>$(AppDisplayName)</AssemblyTitle>
-		<Authors>$(Manufacturer)</Authors>
-		<Company>$(Manufacturer)</Company>
-		<Copyright>Copyright (c) 2026 $(Manufacturer)</Copyright>
-		<PackageLicenseExpression>$(License)</PackageLicenseExpression>
+	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AnalysisMode>Recommended</AnalysisMode>
 	</PropertyGroup>
+
+	<!--
+		Roslynator analyzers for every C# project; .editorconfig sets their levels. They run only at
+		build time, so the published application and its third-party notices leave them out.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="Roslynator.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<!--
+		StyleCop analyzers for every C# project; .editorconfig sets their levels and how their rules check.
+		Like Roslynator, they run only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="StyleCop.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<!--#endregion-->
 </Project>

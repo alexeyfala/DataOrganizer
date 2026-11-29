@@ -15,8 +15,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileTextCopier)}"" type")]
-internal class FileTextCopierTests
+/// <summary>
+/// Tests of <see cref="FileTextCopier" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileTextCopierTests
 {
 	#region Data
 	/// <summary>

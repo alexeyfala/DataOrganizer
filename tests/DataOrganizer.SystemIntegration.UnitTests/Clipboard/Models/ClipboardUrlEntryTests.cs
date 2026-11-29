@@ -4,8 +4,11 @@ using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factories;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Models;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardUrlEntry)}"" type")]
-internal class ClipboardUrlEntryTests
+/// <summary>
+/// Tests of <see cref="ClipboardUrlEntry" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardUrlEntryTests
 {
 	#region Methods
 	/// <summary>

@@ -13,8 +13,11 @@ using ObservableExtensions = DataOrganizer.UI.Extensions.Views.ObservableExtensi
 
 namespace DataOrganizer.UI.UnitTests.Extensions.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ObservableExtensions)}"" type")]
-internal class ObservableExtensionsTests
+/// <summary>
+/// Tests of <see cref="ObservableExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ObservableExtensionsTests
 {
 	#region Data
 	/// <summary>
@@ -50,14 +53,18 @@ internal class ObservableExtensionsTests
 
 		time.Advance(Delay - TimeSpan.FromTicks(1));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		int[] receivedBefore = [.. received];
 
 		// Act
 		time.Advance(TimeSpan.FromTicks(1));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		receivedBefore
@@ -94,7 +101,9 @@ internal class ObservableExtensionsTests
 			.Run(() => time.Advance(Delay))
 			.Wait();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		isOnUiThread
@@ -103,8 +112,8 @@ internal class ObservableExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="ObservableExtensions.SetDelay{T}(IObservable{T}, TimeSpan)" />: returns the source unchanged when there is
-	/// no sync context.
+	/// <see cref="ObservableExtensions.SetDelay{T}(IObservable{T}, TimeSpan, TimeProvider)" />: returns the source unchanged
+	/// when there is no sync context.
 	/// </summary>
 	[Test]
 	public void SetDelay_Returns_Source_When_No_Sync_Context()
@@ -115,7 +124,7 @@ internal class ObservableExtensionsTests
 		Subject<EventPattern<EventArgs>> subject = new();
 
 		// Act
-		IObservable<EventPattern<EventArgs>> result = subject.SetDelay(TimeSpan.FromMilliseconds(100));
+		IObservable<EventPattern<EventArgs>> result = subject.SetDelay(Delay, new FakeTimeProvider());
 
 		// Assert
 		result

@@ -42,8 +42,11 @@ using TimeProvider = System.TimeProvider;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DataExchangeService)}"" type")]
-internal class DataExchangeServiceTests
+/// <summary>
+/// Tests of <see cref="DataExchangeService" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DataExchangeServiceTests
 {
 	#region Methods
 	/// <summary>
@@ -313,9 +316,13 @@ internal class DataExchangeServiceTests
 		// Arrange
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
 
-		folder.Children.Add(ItemDtoFactory.CreateFileDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
-		folder.Children.Add(ItemDtoFactory.CreateFileDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
 		FileSaveParameters? parameters = null;
 
@@ -496,9 +503,13 @@ internal class DataExchangeServiceTests
 
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
-		folder.Children.Add(ItemDtoFactory.CreateFileDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
 		HashSet<Guid> ids = [folder.Id, file.Id];
 

@@ -4,8 +4,11 @@ using System.Linq;
 
 namespace DataOrganizer.Security.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(StringWiper)}"" type")]
-internal class StringWiperTests
+/// <summary>
+/// Tests of <see cref="StringWiper" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class StringWiperTests
 {
 	#region Methods
 	/// <summary>

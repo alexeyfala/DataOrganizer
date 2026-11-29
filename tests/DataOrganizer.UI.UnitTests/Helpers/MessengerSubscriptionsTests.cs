@@ -5,8 +5,11 @@ using System;
 
 namespace DataOrganizer.UI.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(MessengerSubscriptions)}"" type")]
-internal class MessengerSubscriptionsTests
+/// <summary>
+/// Tests of <see cref="MessengerSubscriptions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class MessengerSubscriptionsTests
 {
 	#region Methods
 	/// <summary>
@@ -79,10 +82,12 @@ internal class MessengerSubscriptionsTests
 /// </summary>
 internal sealed class MultiSubscription : IRecipient<MessageA>, IRecipient<MessageB>
 {
+	/// <inheritdoc />
 	public void Receive(MessageA message)
 	{
 	}
 
+	/// <inheritdoc />
 	public void Receive(MessageB message)
 	{
 	}

@@ -13,8 +13,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExpanderToggledByUserBehavior)}"" type")]
-internal class ExpanderToggledByUserBehaviorTests
+/// <summary>
+/// Tests of <see cref="ExpanderToggledByUserBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExpanderToggledByUserBehaviorTests
 {
 	#region Methods
 	/// <summary>
@@ -49,7 +52,9 @@ internal class ExpanderToggledByUserBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ExpanderToggledByUserBehavior sut = new()
 		{

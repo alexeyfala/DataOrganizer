@@ -22,8 +22,11 @@ using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(JsonExchangeFormat)}"" type")]
-internal class JsonExchangeFormatTests
+/// <summary>
+/// Tests of <see cref="JsonExchangeFormat" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class JsonExchangeFormatTests
 {
 	#region Data
 	/// <summary>

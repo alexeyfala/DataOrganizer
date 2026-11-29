@@ -16,8 +16,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExplorerItemSignalsBehavior)}"" type")]
-internal class ExplorerItemSignalsBehaviorTests
+/// <summary>
+/// Tests of <see cref="ExplorerItemSignalsBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExplorerItemSignalsBehaviorTests
 {
 	#region Data
 	/// <summary>
@@ -70,7 +73,9 @@ internal class ExplorerItemSignalsBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Control? rowBefore = list.ContainerFromItem(items[^1]);
 
@@ -194,7 +199,9 @@ internal class ExplorerItemSignalsBehaviorTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.Close();
 
@@ -240,7 +247,9 @@ internal class ExplorerItemSignalsBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		showSignal.OnNext([Item]);

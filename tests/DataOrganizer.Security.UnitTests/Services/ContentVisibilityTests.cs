@@ -24,8 +24,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ContentVisibility)}"" type")]
-internal class ContentVisibilityTests
+/// <summary>
+/// Tests of <see cref="ContentVisibility" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ContentVisibilityTests
 {
 	#region Methods
 	/// <summary>

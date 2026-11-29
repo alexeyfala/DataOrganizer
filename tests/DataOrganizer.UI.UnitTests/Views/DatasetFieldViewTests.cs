@@ -14,8 +14,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DatasetFieldView)}"" type")]
-internal class DatasetFieldViewTests
+/// <summary>
+/// Tests of <see cref="DatasetFieldView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DatasetFieldViewTests
 {
 	#region Methods
 	/// <summary>
@@ -94,7 +97,9 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		string? maskOfShortText = sut.DisplayText;
 
@@ -130,7 +135,9 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string name = ControlAutomationPeer
@@ -166,7 +173,9 @@ internal class DatasetFieldViewTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.DisplayText
@@ -196,7 +205,9 @@ internal class DatasetFieldViewTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.DisplayText
@@ -223,7 +234,9 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ToggleButton toggle = sut
 			.GetVisualDescendants()
@@ -233,7 +246,9 @@ internal class DatasetFieldViewTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		toggle.IsChecked
@@ -266,7 +281,9 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string?[] names =
@@ -323,7 +340,9 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string firstName = ControlAutomationPeer
@@ -366,7 +385,9 @@ internal class DatasetFieldViewTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetVisualDescendants().OfType<NoteView>()
@@ -395,12 +416,16 @@ internal class DatasetFieldViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.Note = note;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetVisualDescendants().OfType<NoteView>()

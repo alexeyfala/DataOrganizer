@@ -2,20 +2,27 @@
 	BootstrapperApplication - https://docs.firegiant.com/wix/schema/wxs/bootstrapperapplication
 	Bundle - https://docs.firegiant.com/wix/schema/wxs/bundle
 	Chain - https://docs.firegiant.com/wix/schema/wxs/chain
+	Condition - https://docs.firegiant.com/wix/schema/bal/condition
 	DotNetCoreSearch - https://docs.firegiant.com/wix/schema/netfx/dotnetcoresearch
 	ExePackage - https://docs.firegiant.com/wix/schema/wxs/exepackage
 	Fragment - https://docs.firegiant.com/wix/schema/wxs/fragment
 	MsiPackage - https://docs.firegiant.com/wix/schema/wxs/msipackage
+	MsiProperty - https://docs.firegiant.com/wix/schema/wxs/msiproperty
 	PackageGroup - https://docs.firegiant.com/wix/schema/wxs/packagegroup
 	PackageGroupRef - https://docs.firegiant.com/wix/schema/wxs/packagegroupref
-	Wix - https://docs.firegiant.com/wix/schema/wxs/wix
+	ProductSearch - https://docs.firegiant.com/wix/schema/util/productsearch
+	Wix -https://docs.firegiant.com/wix/schema/wxs/wix
 	WixStandardBootstrapperApplication - https://docs.firegiant.com/wix/tools/burn/wixstdba
+
+	Configurable scope bundles:
+	https://docs.firegiant.com/wix/whatsnew/configurable_scope_bundles/
 -->
 
 <Wix
 	xmlns="http://wixtoolset.org/schemas/v4/wxs"
 	xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
-	xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+	xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
+	xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 	<Bundle
 		DisableModify="yes"
 		IconSourceFile="$(AppIconPath)"
@@ -29,6 +36,25 @@
 			Name="RuntimeDescription"
 			Value="$(RuntimeDescription)" />
 
+		<!--
+			A run of this very build finds nothing to do, so its window says the build is installed and where, instead of
+			a success; a quiet or passive run keeps the empty pass, as Windows Installer does. The failure page of the theme
+			shows the texts: WixStdBA reads the message of a condition before its localization, so the message is blank.
+		-->
+		<util:ProductSearch
+			ProductCode="$(MsiProductCode)"
+			Result="exists"
+			Variable="ThisBuildInstalled" />
+
+		<util:ProductSearch
+			ProductCode="$(MsiProductCode)"
+			Result="assignment"
+			Variable="ThisBuildAssignment" />
+
+		<bal:Condition
+			Condition="NOT ThisBuildInstalled OR WixBundleUILevel &lt; 4"
+			Message=" " />
+
 		<BootstrapperApplication>
 			<!--
 				LicenseUrl="" is intentional: it is the WixStdBA idiom for "no
@@ -37,18 +63,16 @@
 				full internal UI (DisplayInternalUICondition below) and shows the
 				license via WixUILicenseRtf.
 			-->
+			<!--
+				LocalizationFile replaces the default thm.wxl, so the bundle speaks the language of its build on any Windows.
+			-->
 			<bal:WixStandardBootstrapperApplication
 				LicenseUrl=""
+				LocalizationFile="Localizations/HyperlinkTheme.$(SetupCulture).wxl"
 				LogoFile="$(AppIconPath)"
-				SuppressOptionsUI="yes"
 				SuppressRepair="yes"
 				Theme="hyperlinkLicense"
 				ThemeFile="Themes/HyperlinkTheme.xml" />
-
-			<Payload
-				Compressed="yes"
-				Name="$(LCID)\thm.wxl"
-				SourceFile="Localizations/HyperlinkTheme.$(SetupCulture).wxl"/>
 		</BootstrapperApplication>
 
 		<Chain>
@@ -57,6 +81,7 @@
 			<!--
 				Both packages are permanent, so the bundle never uninstalls them:
 				Cache="remove" leaves no copy of them in the Package Cache.
+				The .msi is dual-purpose: the Options page chooses its scope, and SCOPEFROMBUNDLE keeps its dialogs from asking again.
 			-->
 			<MsiPackage
 				bal:DisplayInternalUICondition="1"
@@ -65,7 +90,11 @@
 				Id="AppMsiInstaller"
 				Permanent="yes"
 				SourceFile="$(OutputPath)\$(MsiOutputName).msi"
-				Visible="yes" />
+				Visible="yes">
+				<MsiProperty
+					Name="SCOPEFROMBUNDLE"
+					Value="1" />
+			</MsiPackage>
 		</Chain>
 	</Bundle>
 
@@ -77,6 +106,10 @@
 			Variable="NetCoreRuntimeVersion" />
 
 		<PackageGroup Id="NetRuntimeRedist">
+			<!--
+				With Cache="remove" Burn always plans to clean this per-machine package; a per-user run has no elevated process
+				for it and logs a harmless 0x80070006 CLEAN_PACKAGE error. Cache="keep" would leave the runtime in the cache.
+			-->
 			<ExePackage
 				Cache="remove"
 				Compressed="yes"

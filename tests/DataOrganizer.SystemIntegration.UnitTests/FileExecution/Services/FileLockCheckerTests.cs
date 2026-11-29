@@ -16,8 +16,11 @@ using TimeProvider = System.TimeProvider;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileLockChecker)}"" type")]
-internal class FileLockCheckerTests
+/// <summary>
+/// Tests of <see cref="FileLockChecker" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileLockCheckerTests
 {
 	#region Data
 	/// <summary>
@@ -258,7 +261,7 @@ internal class FileLockCheckerTests
 			.File
 			.WriteAllBytes(FilePath, [1]);
 
-		using FileSystemStream holder = files
+		await using FileSystemStream holder = files
 			.File
 			.Open(
 				FilePath,

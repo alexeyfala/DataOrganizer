@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 
@@ -93,7 +94,7 @@ public static class GenericExtensions
 		this T source,
 		string ignoredProperty) where T : class, new()
 	{
-		return CopyPropertiesTo(source, x => !string.Equals(x, ignoredProperty));
+		return CopyPropertiesTo(source, x => !string.Equals(x, ignoredProperty, StringComparison.Ordinal));
 	}
 
 	/// <summary>
@@ -161,9 +162,9 @@ public static class GenericExtensions
 					}
 					else if (value.GetType().IsEnum && value is Enum enumValue)
 					{
-						object numberValue = Convert.ChangeType(value, enumValue.GetTypeCode());
+						object numberValue = Convert.ChangeType(value, enumValue.GetTypeCode(), CultureInfo.InvariantCulture);
 
-						value = Convert.ChangeType(value, TypeCode.String);
+						value = Convert.ChangeType(value, TypeCode.String, CultureInfo.InvariantCulture);
 
 						value = $"{value} {{enum number value: {numberValue}}}";
 					}
@@ -192,16 +193,16 @@ public static class GenericExtensions
 	/// <c>True</c> when the value is the default value for its type.
 	/// </summary>
 	/// <remarks>
-	/// null for classes, null (empty) for Nullable structs, zero, false, etc. for other structs
-	///</remarks>
+	/// null for classes, null (empty) for Nullable structs, zero, false, etc. for other structs.
+	/// </remarks>
 	public static bool IsDefault<T>([NotNullWhen(false)] this T value) => EqualityComparer<T>.Default.Equals(value, default);
 
 	/// <summary>
 	/// <c>True</c> when the value is not the default value for its type.
 	/// </summary>
 	/// <remarks>
-	/// null for classes, null (empty) for Nullable structs, zero, false, etc. for other structs
-	///</remarks>
+	/// null for classes, null (empty) for Nullable structs, zero, false, etc. for other structs.
+	/// </remarks>
 	public static bool IsNotDefault<T>([NotNullWhen(true)] this T value) => !value.IsDefault();
 
 	/// <summary>
@@ -302,7 +303,6 @@ public static class GenericExtensions
 		targetProperty = property;
 
 		return true;
-
 	}
 	#endregion
 }

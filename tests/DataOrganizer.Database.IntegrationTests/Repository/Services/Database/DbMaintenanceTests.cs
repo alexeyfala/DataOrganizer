@@ -11,8 +11,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.IntegrationTests.Repository.Services.Database;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DbMaintenance)}"" type")]
-internal class DbMaintenanceTests
+/// <summary>
+/// Tests of <see cref="DbMaintenance" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DbMaintenanceTests
 {
 	#region Data
 	/// <summary>

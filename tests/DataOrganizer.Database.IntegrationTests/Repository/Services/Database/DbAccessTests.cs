@@ -25,8 +25,11 @@ using Testably.Abstractions;
 
 namespace DataOrganizer.Database.IntegrationTests.Repository.Services.Database;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DbAccess)}"" type")]
-internal class DbAccessTests
+/// <summary>
+/// Tests of <see cref="DbAccess" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DbAccessTests
 {
 	#region Methods
 	/// <summary>
@@ -540,7 +543,9 @@ internal class DbAccessTests
 
 		await using (SqliteDbContext context = new(options))
 		{
-			await context.Database.EnsureCreatedAsync();
+			await context
+				.Database
+				.EnsureCreatedAsync();
 
 			context.Add(new FolderEntity
 			{

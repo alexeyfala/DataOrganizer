@@ -16,6 +16,7 @@ using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
+using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.UI.Services.Documents;
@@ -33,8 +34,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NotepadViewModel)}"" type")]
-internal class NotepadViewModelTests
+/// <summary>
+/// Tests of <see cref="NotepadViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NotepadViewModelTests
 {
 	#region Methods
 	/// <summary>
@@ -1257,7 +1261,9 @@ internal class NotepadViewModelTests
 		tab.Editor.Document.AsTextDocument().Text = "Text";
 
 		// Act
-		tab.Editor.Encoding = Encoding.Unicode.WebName;
+		tab.Editor.Encoding = Encoding
+			.Unicode
+			.WebName;
 
 		// Assert
 		tab.Editor.Document.Text
@@ -1300,7 +1306,9 @@ internal class NotepadViewModelTests
 		tab.Editor.Document.AsTextDocument().Text = "Tex";
 
 		// Act
-		tab.Editor.Encoding = Encoding.Unicode.WebName;
+		tab.Editor.Encoding = Encoding
+			.Unicode
+			.WebName;
 
 		// Assert
 		notification
@@ -1352,7 +1360,9 @@ internal class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Act
-		sut.Tabs[0].Editor.Encoding = Encoding.Unicode.WebName;
+		sut.Tabs[0].Editor.Encoding = Encoding
+			.Unicode
+			.WebName;
 
 		// Assert
 		written.Select(x => x.Tabs[0].EditorState?.Encoding)
@@ -1414,7 +1424,9 @@ internal class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Act
-		sut.Tabs[0].Editor.Encoding = Encoding.Unicode.WebName;
+		sut.Tabs[0].Editor.Encoding = Encoding
+			.Unicode
+			.WebName;
 
 		// Assert
 		written[^1].Tabs[0].EditorState!.Value.Encoding
@@ -1429,7 +1441,9 @@ internal class NotepadViewModelTests
 	public void Encoding_Writes_The_Text_In_The_Same_Bytes()
 	{
 		// Arrange
-		byte[] expected = Encoding.UTF8.GetBytes("Text");
+		byte[] expected = Encoding
+			.UTF8
+			.GetBytes("Text");
 
 		FakeTimeProvider time = new();
 
@@ -1470,7 +1484,9 @@ internal class NotepadViewModelTests
 
 		sut.LoadTabs();
 
-		sut.Tabs[0].Editor.Encoding = Encoding.Unicode.WebName;
+		sut.Tabs[0].Editor.Encoding = Encoding
+			.Unicode
+			.WebName;
 
 		// Act
 		time.Advance(TypingPause.Delay);
@@ -1667,7 +1683,11 @@ internal class NotepadViewModelTests
 
 		sut.LoadTabs();
 
-		TextDocument document = sut.Tabs[0].Editor.Document.AsTextDocument();
+		TextDocument document = sut
+			.Tabs[0]
+			.Editor
+			.Document
+			.AsTextDocument();
 
 		document.Insert(0, "a");
 
@@ -2647,8 +2667,8 @@ internal class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.RenameTabCommand" />: the name is asked in a dialog of the notepad that starts from the
-	/// header of the tab.
+	/// <see cref="NotepadViewModel.RenameTabCommand" />: the name is asked in a dialog of the notepad, headed by the rename of
+	/// the tab, that starts from the header of the tab.
 	/// </summary>
 	[Test]
 	public async Task RenameTabCommand_Asks_For_The_Name_In_A_Dialog_Of_The_Notepad()
@@ -2681,6 +2701,10 @@ internal class NotepadViewModelTests
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Header),
+			Arg.Any<CancellationToken>());
+
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Header))),
 			Arg.Any<CancellationToken>());
 	}
 

@@ -6,8 +6,11 @@ using System;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(LogCallbackSink)}"" type")]
-internal class LogCallbackSinkTests
+/// <summary>
+/// Tests of <see cref="LogCallbackSink" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class LogCallbackSinkTests
 {
 	#region Methods
 	/// <summary>

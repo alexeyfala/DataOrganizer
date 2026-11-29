@@ -51,11 +51,11 @@ Built with [Avalonia UI](https://avaloniaui.net/) and .NET 11, following the MVV
 - **Linux** — a modern glibc-based distribution (e.g. Ubuntu 22.04+, Debian 13+, Fedora 44+); see [.NET 11 supported distributions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md)
 - **macOS** — macOS 15 (Sequoia) or later on an Intel (x64) Mac; on an Apple Silicon (ARM64) Mac it runs through Rosetta 2, which Apple supports for general apps up to macOS 27
 
-The portable builds and the Linux and macOS packages are self-contained: the .NET runtime is bundled inside. The Windows installer (`.msi`) is not: it needs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) installed first.
+The portable builds and the Linux and macOS packages are self-contained: the .NET runtime is bundled inside. On Windows the `-setup.exe` installs the [.NET 11 Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0) when it is missing, while the `.msi` needs it installed first.
 
 ## Platform Notes
 
-- **Windows** — after the `.msi` installs or updates the application, its first start can take up to about three minutes before a window appears: with Smart App Control in evaluation mode, Windows 11 checks each unsigned library of the application online. Later starts take a few seconds.
+- **Windows** — after the installer installs or updates the application, its first start can take up to about three minutes before a window appears: with Smart App Control in evaluation mode, Windows 11 checks each unsigned library of the application online. Later starts take a few seconds.
 - **Linux** — global hotkeys work without extra privileges in an X11 session. A Wayland session needs access to `/dev/input`, which is usually granted by a udev rule.
 - **macOS** — Control+Tab, which returns to the previously selected tab in the editor and the notepad, does not work: macOS keeps the key press for moving the focus between controls, and Avalonia UI does not pass it on to the application.
 

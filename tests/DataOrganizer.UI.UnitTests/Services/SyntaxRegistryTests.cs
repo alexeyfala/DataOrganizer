@@ -13,8 +13,11 @@ using TextMateSharp.Themes;
 
 namespace DataOrganizer.UI.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SyntaxRegistry)}"" type")]
-internal class SyntaxRegistryTests
+/// <summary>
+/// Tests of <see cref="SyntaxRegistry" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SyntaxRegistryTests
 {
 	#region Methods
 	/// <summary>
@@ -661,7 +664,9 @@ internal class SyntaxRegistryTests
 		SyntaxRegistry sut = SyntaxRegistry.Instance;
 
 		// Act
-		SelectorChoice language = sut.Languages.Single(static x => x.Id == "powershell");
+		SelectorChoice language = sut
+			.Languages
+			.Single(static x => x.Id == "powershell");
 
 		// Assert
 		language.Name

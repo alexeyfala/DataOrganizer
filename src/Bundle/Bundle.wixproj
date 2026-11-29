@@ -8,16 +8,13 @@
 		<DotNetInstallerName>dotnet-runtime-$(DotNetVersion)-win-x64.exe</DotNetInstallerName>
 		<!-- SHA-512 of that installer, as Microsoft publishes it next to the download. -->
 		<DotNetInstallerSha512>748f5d9613c5de1b41d2eb65021c629671c23ee4e3bb5073131516387d6b5cea656cd22a605055da3a8df2b67704b0d1dd3d3ca8a9c4d8a0c22a63431c028a41</DotNetInstallerSha512>
-		<OutputName>$(MsiOutputName)-bundle</OutputName>
+		<OutputName>$(MsiOutputName)-setup</OutputName>
 		<OutputPath>..\..\artifacts</OutputPath>
 		<OutputType>Bundle</OutputType>
 		<!-- Restore covers Setup too: it is built by the target below and no reference leads to it. -->
 		<RestoreGraphProjectInput>$(MSBuildProjectFullPath);$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\Setup\Setup.wixproj'))</RestoreGraphProjectInput>
-		<LCID>1033</LCID>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(SetupCulture)'=='ru-ru'">
-		<LCID>1049</LCID>
-	</PropertyGroup>
+
 	<PropertyGroup>
 		<DefineConstants>$(DefineConstants);AppIconPath=$(AppIconPath)</DefineConstants>
 		<DefineConstants>$(DefineConstants);AppName=$(AppName)</DefineConstants>
@@ -25,22 +22,24 @@
 		<DefineConstants>$(DefineConstants);DotNetInstallerName=$(DotNetInstallerName)</DefineConstants>
 		<DefineConstants>$(DefineConstants);DotNetMajorVersion=$(DotNetMajorVersion)</DefineConstants>
 		<DefineConstants>$(DefineConstants);DotNetVersion=$(DotNetVersion)</DefineConstants>
-		<DefineConstants>$(DefineConstants);LCID=$(LCID)</DefineConstants>
 		<DefineConstants>$(DefineConstants);Manufacturer=$(Manufacturer)</DefineConstants>
 		<DefineConstants>$(DefineConstants);MsiOutputName=$(MsiOutputName)</DefineConstants>
 		<DefineConstants>$(DefineConstants);OutputPath=$(OutputPath)</DefineConstants>
-		<DefineConstants>$(DefineConstants);ProductVersion=$(AppVersion)</DefineConstants>
 		<DefineConstants>$(DefineConstants);RuntimeDescription=.NET $(DotNetRelease) Runtime (v$(DotNetVersion)) - Windows x64</DefineConstants>
 		<DefineConstants>$(DefineConstants);SetupCulture=$(SetupCulture)</DefineConstants>
 		<DefineConstants>$(DefineConstants);SetupProductName=$(SetupProductName)</DefineConstants>
 	</PropertyGroup>
+
 	<ItemGroup>
 		<Content Include="Themes\HyperlinkTheme.xml" />
 	</ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="WixToolset.BootstrapperApplications.wixext" />
 		<PackageReference Include="WixToolset.Netfx.wixext" />
+		<PackageReference Include="WixToolset.Util.wixext" />
 	</ItemGroup>
+
 	<!--
 		Skip during restore: WiX makes 'EnableDefaultCompileItems = false' global on the
 		restore phase, which would drop Program.cs from the Desktop build (CS5001).
@@ -49,8 +48,9 @@
 		BuildingInsideVisualStudio=false makes it build them, as on the command line.
 	-->
 	<Target Name="BuildSetupDependency" Condition="'$(MSBuildRestoreSessionId)' == '' AND '$(DesignTimeBuild)' != 'true'">
-		<MSBuild Projects="..\Setup\Setup.wixproj" Properties="&#xD;&#xA;				 Configuration=$(Configuration);&#xD;&#xA;				 OpenOutputFolder=false;&#xD;&#xA;				 BuildingInsideVisualStudio=false;" />
+		<MSBuild Projects="..\Setup\Setup.wixproj" Properties="Configuration=$(Configuration);OpenOutputFolder=false;BuildingInsideVisualStudio=false" />
 	</Target>
+
 	<!--
 		The bundle embeds the runtime installer from the output folder. One already there is taken as it is,
 		a missing one is downloaded from Microsoft. Either way its checksum must match.
@@ -59,9 +59,23 @@
 		<DownloadFile SourceUrl="https://builds.dotnet.microsoft.com/dotnet/Runtime/$(DotNetVersion)/$(DotNetInstallerName)" DestinationFolder="$(OutputPath)" Retries="2" Condition="!Exists('$(OutputPath)\$(DotNetInstallerName)')" />
 		<VerifyFileHash File="$(OutputPath)\$(DotNetInstallerName)" Algorithm="SHA512" Hash="$(DotNetInstallerSha512)" />
 	</Target>
+
+	<!--
+		The bundle tells whether this very build is installed by the ProductCode of its .msi. WiX hands a bundle no bind
+		variable for it, so it is read from the .msi that BuildSetupDependency has just built.
+	-->
+	<Target Name="ReadMsiProductCode" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+		<Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\get-msi-product-code.ps1 -MsiFile &quot;$(OutputPath)\$(MsiOutputName).msi&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low" WorkingDirectory="$(MSBuildProjectDirectory)">
+			<Output TaskParameter="ConsoleOutput" PropertyName="MsiProductCode" />
+		</Exec>
+		<PropertyGroup>
+			<DefineConstants>$(DefineConstants);MsiProductCode=$(MsiProductCode)</DefineConstants>
+		</PropertyGroup>
+	</Target>
+
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
 		<Exec Command="del /f $(OutputPath)\*.wixpdb" />
-		<!-- explorer.exe exits with 1 even when the window opens. -->
-		<Exec Command="explorer /select,&quot;$(TargetPath)&quot;" IgnoreExitCode="true" />
+		<!-- explorer.exe exits with 1 even when the window opens; OpenOutputFolder=false keeps it closed, as in Setup. -->
+		<Exec Command="explorer /select,&quot;$(TargetPath)&quot;" IgnoreExitCode="true" Condition="'$(OpenOutputFolder)' != 'false'" />
 	</Target>
 </Project>

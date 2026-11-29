@@ -4,8 +4,11 @@ using System;
 
 namespace DataOrganizer.UI.UnitTests.Services.Documents;
 
-[TestFixture(Description = $@"Tests of ""{nameof(AvaloniaDocumentText)}"" type")]
-internal class AvaloniaDocumentTextTests
+/// <summary>
+/// Tests of <see cref="AvaloniaDocumentText" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class AvaloniaDocumentTextTests
 {
 	#region Methods
 	/// <summary>
@@ -19,12 +22,18 @@ internal class AvaloniaDocumentTextTests
 
 		AvaloniaDocumentText sut = new();
 
-		using IDisposable subscription = sut.Changed.Subscribe(_ => changes++);
+		using IDisposable subscription = sut
+			.Changed
+			.Subscribe(_ => changes++);
 
 		// Act
-		sut.Document.Insert(0, "a");
+		sut
+			.Document
+			.Insert(0, "a");
 
-		sut.Document.Insert(1, "b");
+		sut
+			.Document
+			.Insert(1, "b");
 
 		// Assert
 		changes

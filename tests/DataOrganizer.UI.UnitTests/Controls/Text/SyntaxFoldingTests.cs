@@ -11,8 +11,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SyntaxFolding)}"" type")]
-internal class SyntaxFoldingTests
+/// <summary>
+/// Tests of <see cref="SyntaxFolding" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SyntaxFoldingTests
 {
 	#region Data
 	/// <summary>
@@ -802,7 +805,9 @@ internal class SyntaxFoldingTests
 
 		using SyntaxFolding sut = new(textArea, Language, Rules);
 
-		textArea.Document.Insert(textArea.Document.TextLength, "\n    c");
+		textArea
+			.Document
+			.Insert(textArea.Document.TextLength, "\n    c");
 
 		// Act
 		sut.Update();
@@ -831,7 +836,9 @@ internal class SyntaxFoldingTests
 			.Single()
 			.IsFolded = true;
 
-		textArea.Document.Insert(0, "d\n");
+		textArea
+			.Document
+			.Insert(0, "d\n");
 
 		// Act
 		sut.Update();

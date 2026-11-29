@@ -11,8 +11,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SecretTextBoxAutomationPeer)}"" type")]
-internal class SecretTextBoxAutomationPeerTests
+/// <summary>
+/// Tests of <see cref="SecretTextBoxAutomationPeer" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SecretTextBoxAutomationPeerTests
 {
 	#region Data
 	/// <summary>
@@ -92,7 +95,9 @@ internal class SecretTextBoxAutomationPeerTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.Template

@@ -23,6 +23,7 @@ using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
@@ -48,8 +49,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DatasetEditorViewModel)}"" type")]
-internal class DatasetEditorViewModelTests
+/// <summary>
+/// Tests of <see cref="DatasetEditorViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DatasetEditorViewModelTests
 {
 	#region Data
 	/// <summary>
@@ -1112,9 +1116,7 @@ internal class DatasetEditorViewModelTests
 	public async Task ContainerLoaded_Enables_The_Edit_Commands(Func<DatasetEditorViewModel, ICommand> command)
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-		});
+		using AutoMock mock = AutoMock.GetLoose();
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
@@ -1453,10 +1455,7 @@ internal class DatasetEditorViewModelTests
 		// Arrange
 		IJsonSerializer jsonSerializer = Substitute.For<IJsonSerializer>();
 
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(jsonSerializer);
-		});
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(jsonSerializer));
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
@@ -2574,7 +2573,9 @@ internal class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second]);
 
-		using IDisposable subscription = first.HighlightSignal.Subscribe(_ => highlighted = true);
+		using IDisposable subscription = first
+			.HighlightSignal
+			.Subscribe(_ => highlighted = true);
 
 		DatasetRecordMove move = new()
 		{
@@ -2642,7 +2643,9 @@ internal class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second]);
 
-		using IDisposable subscription = first.HighlightSignal.Subscribe(_ => highlighted = true);
+		using IDisposable subscription = first
+			.HighlightSignal
+			.Subscribe(_ => highlighted = true);
 
 		DatasetRecordMove move = new()
 		{
@@ -2719,7 +2722,9 @@ internal class DatasetEditorViewModelTests
 
 		sut.Records.CollectionChanged += (_, _) => changes++;
 
-		using IDisposable subscription = second.HighlightSignal.Subscribe(_ => highlighted = true);
+		using IDisposable subscription = second
+			.HighlightSignal
+			.Subscribe(_ => highlighted = true);
 
 		// The slot right after the first record is where the second one already is.
 		DatasetRecordMove move = new()
@@ -2799,7 +2804,9 @@ internal class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second, third]);
 
-		using IDisposable subscription = first.HighlightSignal.Subscribe(_ => highlighted = true);
+		using IDisposable subscription = first
+			.HighlightSignal
+			.Subscribe(_ => highlighted = true);
 
 		DatasetRecordMove move = new()
 		{
@@ -3303,6 +3310,62 @@ internal class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.RenameGroupCommand" />: the name of a group of an encrypted dataset is declared
+	/// sensitive to the dialog.
+	/// </summary>
+	[Test]
+	public async Task RenameGroupCommand_Declares_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.RenameGroupCommand
+			.ExecuteAsync(new RecordsGroup());
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.RenameGroupCommand" />: the dialog is headed by the rename of the group.
+	/// </summary>
+	[Test]
+	public async Task RenameGroupCommand_Heads_The_Dialog_With_The_Name_Of_The_Group()
+	{
+		// Arrange
+		RecordsGroup group = new()
+		{
+			Name = "Group"
+		};
+
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		// Act
+		await sut
+			.RenameGroupCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.ShowHideAsync" />: hidden values are saved as a change of view, which keeps the date
 	/// of change of the dataset.
 	/// </summary>
@@ -3468,10 +3531,14 @@ internal class DatasetEditorViewModelTests
 
 		RecordsGroup group = CreateGroup("B", "A");
 
-		sut.Records.Add(group);
+		sut
+			.Records
+			.Add(group);
 
 		// Act
-		await sut.SortAscendingCommand.ExecuteAsync(group);
+		await sut
+			.SortAscendingCommand
+			.ExecuteAsync(group);
 
 		// Assert
 		group.Children
@@ -3522,10 +3589,14 @@ internal class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		sut.Records.AddRange([.. CreateGroup("B", "A", "C").Children]);
+		sut
+			.Records
+			.AddRange([.. CreateGroup("B", "A", "C").Children]);
 
 		// Act
-		await sut.SortAscendingDescendingCommand.ExecuteAsync(direction);
+		await sut
+			.SortAscendingDescendingCommand
+			.ExecuteAsync(direction);
 
 		// Assert
 		sut.Records
@@ -3748,10 +3819,14 @@ internal class DatasetEditorViewModelTests
 
 		RecordsGroup group = CreateGroup("A", "B");
 
-		sut.Records.Add(group);
+		sut
+			.Records
+			.Add(group);
 
 		// Act
-		await sut.SortDescendingCommand.ExecuteAsync(group);
+		await sut
+			.SortDescendingCommand
+			.ExecuteAsync(group);
 
 		// Assert
 		group.Children

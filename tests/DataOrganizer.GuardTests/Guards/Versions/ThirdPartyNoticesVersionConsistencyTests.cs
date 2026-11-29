@@ -8,9 +8,12 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Versions;
 
+/// <summary>
+/// Guards that the third-party notices list the packages of the application with their versions.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that the third-party notices list the packages of the application with their versions")]
-internal partial class ThirdPartyNoticesVersionConsistencyTests
+[TestFixture]
+internal sealed partial class ThirdPartyNoticesVersionConsistencyTests
 {
 	#region Data
 	/// <summary>
@@ -84,7 +87,10 @@ internal partial class ThirdPartyNoticesVersionConsistencyTests
 			foreach (XElement reference in project.Descendants("ProjectReference"))
 			{
 				// A project file writes the path with the Windows separator on every system.
-				string relativePath = reference.Attribute("Include")!.Value.Replace('\\', Path.DirectorySeparatorChar);
+				string relativePath = reference
+					.Attribute("Include")!
+					.Value
+					.Replace('\\', Path.DirectorySeparatorChar);
 
 				pending.Enqueue(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, relativePath)));
 			}

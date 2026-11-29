@@ -10,8 +10,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentFoldingAdapter)}"" type")]
-internal class DocumentFoldingAdapterTests
+/// <summary>
+/// Tests of <see cref="DocumentFoldingAdapter" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentFoldingAdapterTests
 {
 	#region Methods
 	/// <summary>

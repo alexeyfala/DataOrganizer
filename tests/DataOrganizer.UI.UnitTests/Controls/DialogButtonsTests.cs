@@ -10,8 +10,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DialogButtons)}"" type")]
-internal class DialogButtonsTests
+/// <summary>
+/// Tests of <see cref="DialogButtons" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DialogButtonsTests
 {
 	#region Methods
 	/// <summary>
@@ -61,7 +64,9 @@ internal class DialogButtonsTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Button[] buttons = [.. sut.GetVisualDescendants().OfType<Button>()];

@@ -14,8 +14,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentEncodingSwitcher)}"" type")]
-internal class DocumentEncodingSwitcherTests
+/// <summary>
+/// Tests of <see cref="DocumentEncodingSwitcher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentEncodingSwitcherTests
 {
 	#region Methods
 	/// <summary>
@@ -276,7 +279,7 @@ internal class DocumentEncodingSwitcherTests
 		// Arrange
 		IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-		using AutoMock mock = AutoMock.GetLoose(builder =>
+		using AutoMock mock = AutoMock.GetLoose(_ =>
 		{
 			DocumentCodec codec = new();
 

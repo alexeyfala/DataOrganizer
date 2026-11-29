@@ -27,8 +27,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardLogPersistenceCoordinator)}"" type")]
-internal class ClipboardLogPersistenceCoordinatorTests
+/// <summary>
+/// Tests of <see cref="ClipboardLogPersistenceCoordinator" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardLogPersistenceCoordinatorTests
 {
 	#region Data
 	/// <summary>
@@ -979,7 +982,9 @@ internal class ClipboardLogPersistenceCoordinatorTests
 			.Should()
 			.BeFalse();
 
-		store.IsUnlocked.Returns(true);
+		store
+			.IsUnlocked
+			.Returns(true);
 
 		unlockable.RequiresUnlock
 			.Should()

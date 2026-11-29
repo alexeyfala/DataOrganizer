@@ -205,14 +205,14 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 
 	#region Data
 	/// <summary>
-	/// The longest text that gets the syntax highlighting, as a longer one would take too much time and memory.
-	/// </summary>
-	private const int MaxHighlightedLength = 5 * 1024 * 1024;
-
-	/// <summary>
 	/// Modifier of the keys of the commands: ⌘ on macOS, like the keys of the engine, and Ctrl elsewhere.
 	/// </summary>
 	internal static readonly KeyModifiers CommandModifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+
+	/// <summary>
+	/// The longest text that gets the syntax highlighting, as a longer one would take too much time and memory.
+	/// </summary>
+	private const int MaxHighlightedLength = 5 * 1024 * 1024;
 
 	/// <inheritdoc cref="DocumentBookmarkNavigation" />
 	private readonly DocumentBookmarkNavigation _bookmarkNavigation;
@@ -249,9 +249,17 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 
 	#region Constructors
 	/// <summary>
-	/// Sets up the commands, key bindings and bookmarks, and follows the switches, language, theme and document.
+	/// Sets up the editor with its pauses on the system clock.
 	/// </summary>
-	public DocumentTextEditor()
+	public DocumentTextEditor() : this(TimeProvider.System)
+	{
+	}
+
+	/// <summary>
+	/// Sets up the commands, key bindings and bookmarks, and follows the switches, language, theme and document; the
+	/// pauses after the changes run on <paramref name="timeProvider" />.
+	/// </summary>
+	internal DocumentTextEditor(TimeProvider timeProvider) : base(timeProvider)
 	{
 		_folding = new(this);
 
@@ -329,7 +337,9 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		Bookmarks = GetBookmarks(Document);
 
 		// Left of the line numbers, as in Visual Studio, the bookmarks keep clear of clicks at the start of a line.
-		TextArea.LeftMargins.Insert(0, new BookmarkMargin(this));
+		TextArea
+			.LeftMargins
+			.Insert(0, new BookmarkMargin(this));
 
 		TextArea.Caret.PositionChanged += Caret_PositionChanged;
 
@@ -340,7 +350,9 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		// The base sets the first document before this constructor runs, so it is followed from here.
 		if (Document is { } document)
 		{
-			TextDocumentWeakEventManager.Changing.AddHandler(document, Document_Changing);
+			TextDocumentWeakEventManager
+				.Changing
+				.AddHandler(document, Document_Changing);
 		}
 
 		TextChanged += DocumentTextEditor_TextChanged;
@@ -349,7 +361,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		Observable.FromEventPattern<EventHandler, EventArgs>(
 			x => TextChanged += x,
 			x => TextChanged -= x)
-			.SetDelay(TimeSpan.FromSeconds(0.5))
+			.SetDelay(TimeSpan.FromSeconds(0.5), timeProvider)
 			.Subscribe(_ =>
 			{
 				UpdateLineEnding();
@@ -413,12 +425,16 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		// A document may outlive the view, so its changes are followed weakly.
 		if (e.OldDocument is { } oldDocument)
 		{
-			TextDocumentWeakEventManager.Changing.RemoveHandler(oldDocument, Document_Changing);
+			TextDocumentWeakEventManager
+				.Changing
+				.RemoveHandler(oldDocument, Document_Changing);
 		}
 
 		if (e.NewDocument is { } newDocument)
 		{
-			TextDocumentWeakEventManager.Changing.AddHandler(newDocument, Document_Changing);
+			TextDocumentWeakEventManager
+				.Changing
+				.AddHandler(newDocument, Document_Changing);
 		}
 
 		// The bookmarks belong to the lines of one document.
@@ -529,7 +545,9 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 
 		if (Document is { } document)
 		{
-			TextDocumentWeakEventManager.Changing.RemoveHandler(document, Document_Changing);
+			TextDocumentWeakEventManager
+				.Changing
+				.RemoveHandler(document, Document_Changing);
 		}
 
 		RemoveHighlighting();

@@ -15,8 +15,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Hierarchy.UnitTests.MultipleSelection.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(CheckMarks)}"" type")]
-internal class CheckMarksTests
+/// <summary>
+/// Tests of <see cref="CheckMarks" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class CheckMarksTests
 {
 	#region Methods
 	/// <summary>

@@ -12,8 +12,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(IconsBlock)}"" type")]
-internal class IconsBlockTests
+/// <summary>
+/// Tests of <see cref="IconsBlock" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class IconsBlockTests
 {
 	#region Methods
 	/// <summary>
@@ -37,7 +40,9 @@ internal class IconsBlockTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		MaterialIcon icon = sut
 			.GetVisualDescendants()
@@ -76,7 +81,9 @@ internal class IconsBlockTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetVisualDescendants().OfType<NoteView>()
@@ -100,12 +107,16 @@ internal class IconsBlockTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		sut.HasNote = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sut.GetVisualDescendants().OfType<NoteView>()
@@ -138,7 +149,9 @@ internal class IconsBlockTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		MaterialIcon keyboard = sut
 			.GetVisualDescendants()
@@ -148,7 +161,9 @@ internal class IconsBlockTests
 		// Act
 		window.Content = null;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		ToolTip.GetTip(keyboard)

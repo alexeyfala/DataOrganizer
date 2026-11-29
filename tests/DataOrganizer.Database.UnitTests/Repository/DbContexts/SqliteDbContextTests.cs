@@ -12,8 +12,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.UnitTests.Repository.DbContexts;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SqliteDbContext)}"" type")]
-internal class SqliteDbContextTests
+/// <summary>
+/// Tests of <see cref="SqliteDbContext" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SqliteDbContextTests
 {
 	#region Methods
 	/// <summary>
@@ -172,7 +175,9 @@ internal class SqliteDbContextTests
 		using SqliteDbContext sut = new(options);
 
 		// Act
-		bool hasChanges = sut.Database.HasPendingModelChanges();
+		bool hasChanges = sut
+			.Database
+			.HasPendingModelChanges();
 
 		// Assert
 		hasChanges

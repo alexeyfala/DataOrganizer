@@ -3,8 +3,11 @@ using DataOrganizer.Documents.TextProcessing.Dto;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SelectorChoice)}"" type")]
-internal class SelectorChoiceTests
+/// <summary>
+/// Tests of <see cref="SelectorChoice" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SelectorChoiceTests
 {
 	#region Methods
 	/// <summary>

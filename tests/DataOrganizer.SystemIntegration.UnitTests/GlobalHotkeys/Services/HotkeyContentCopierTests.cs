@@ -20,8 +20,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(HotkeyContentCopier)}"" type")]
-internal class HotkeyContentCopierTests
+/// <summary>
+/// Tests of <see cref="HotkeyContentCopier" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class HotkeyContentCopierTests
 {
 	#region Methods
 	/// <summary>

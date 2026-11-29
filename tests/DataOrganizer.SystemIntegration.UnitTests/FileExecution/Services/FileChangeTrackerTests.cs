@@ -32,8 +32,11 @@ using TimeProvider = System.TimeProvider;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileChangeTracker)}"" type")]
-internal class FileChangeTrackerTests
+/// <summary>
+/// Tests of <see cref="FileChangeTracker" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileChangeTrackerTests
 {
 	#region Data
 	/// <summary>
@@ -166,7 +169,7 @@ internal class FileChangeTrackerTests
 			.WriteAllBytes(TrackedFilePath, RandomValues.CreateBytes(32));
 
 		// Another program keeps the file to itself.
-		using FileSystemStream holder = files
+		await using FileSystemStream holder = files
 			.File
 			.Open(
 				TrackedFilePath,
@@ -178,7 +181,9 @@ internal class FileChangeTrackerTests
 		{
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance(notification);
 
@@ -257,7 +262,9 @@ internal class FileChangeTrackerTests
 
 			builder.RegisterInstance(fileContentsWriter);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance<TimeProvider>(time);
 		});
@@ -355,7 +362,9 @@ internal class FileChangeTrackerTests
 
 			builder.RegisterInstance(fileSystem);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 		});
 
 		FileChangeTracker sut = mock.Create<FileChangeTracker>();
@@ -460,7 +469,9 @@ internal class FileChangeTrackerTests
 		{
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance<TimeProvider>(time);
 		});
@@ -795,7 +806,9 @@ internal class FileChangeTrackerTests
 				.RegisterType<FileContentsWriter>()
 				.As<IFileContentsWriter>();
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -812,7 +825,9 @@ internal class FileChangeTrackerTests
 			FilePath = TrackedFilePath
 		};
 
-		DateTime updatedAt = parameters.File.UpdatedAt;
+		DateTime updatedAt = parameters
+			.File
+			.UpdatedAt;
 
 		// Act
 		await sut.TrackChangesAsync(parameters, cancellation.Token);
@@ -909,7 +924,7 @@ internal class FileChangeTrackerTests
 			.File
 			.WriteAllBytes(TrackedFilePath, RandomValues.CreateBytes(32));
 
-		using FileSystemStream program = files
+		await using FileSystemStream program = files
 			.File
 			.Open(
 				TrackedFilePath,
@@ -1013,7 +1028,9 @@ internal class FileChangeTrackerTests
 
 			builder.RegisterInstance(dbFailureReporter);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -1137,7 +1154,9 @@ internal class FileChangeTrackerTests
 
 			builder.RegisterInstance(fileContentsWriter);
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 
 			builder.RegisterInstance<TimeProvider>(time);
 		});
@@ -1306,7 +1325,9 @@ internal class FileChangeTrackerTests
 				.RegisterType<FileContentsWriter>()
 				.As<IFileContentsWriter>();
 
-			builder.RegisterInstance(messenger).As<IMessenger>();
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
 		});
 
 		FileChangeTracker sut = mock.Create<FileChangeTracker>();

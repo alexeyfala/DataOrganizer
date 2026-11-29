@@ -9,8 +9,11 @@ using System.Text.Json;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardLogMapper)}"" type")]
-internal class ClipboardLogMapperTests
+/// <summary>
+/// Tests of <see cref="ClipboardLogMapper" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardLogMapperTests
 {
 	#region Methods
 	/// <summary>

@@ -1,7 +1,6 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
-using DataOrganizer.Infrastructure.AppInstance.Extensions;
 using DataOrganizer.Infrastructure.AppInstance.Services;
 using Serilog.Events;
 using System;
@@ -9,8 +8,11 @@ using System.Linq;
 
 namespace DataOrganizer.Infrastructure.UnitTests.AppInstance.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(CommandLineOptions)}"" type")]
-internal class CommandLineOptionsTests
+/// <summary>
+/// Tests of <see cref="CommandLineOptions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class CommandLineOptionsTests
 {
 	#region Methods
 	/// <summary>
@@ -22,10 +24,12 @@ internal class CommandLineOptionsTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
 
-		string[] args = Array.Empty<string>()
-			.AddConsoleArg()
-			.AddDebugArg()
-			.AddHelpArg();
+		string[] args =
+		[
+			CommandLineOptions.ConsoleArg,
+			CommandLineOptions.DebugArg,
+			CommandLineOptions.HelpArg
+		];
 
 		// Act
 		CommandLineOptions sut = mock.Create<CommandLineOptions>(TypedParameter.From(args));

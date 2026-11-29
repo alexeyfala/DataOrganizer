@@ -12,8 +12,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that the presenter still finds its way around Material's snackbar host")]
-internal class SnackbarPresenterContractTests
+/// <summary>
+/// Guards that the presenter still finds its way around Material's snackbar host.
+/// </summary>
+[TestFixture]
+internal sealed class SnackbarPresenterContractTests
 {
 	#region Methods
 	/// <summary>
@@ -86,7 +89,9 @@ internal class SnackbarPresenterContractTests
 
 		sut.Remove();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		host
 			.SnackbarModels
@@ -152,7 +157,9 @@ internal class SnackbarPresenterContractTests
 	/// </summary>
 	private static Card ShowMessage(Window window)
 	{
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		window.UpdateLayout();
 

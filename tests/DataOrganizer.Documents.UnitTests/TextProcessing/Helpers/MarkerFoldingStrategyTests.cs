@@ -8,8 +8,11 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(MarkerFoldingStrategy)}"" type")]
-internal partial class MarkerFoldingStrategyTests
+/// <summary>
+/// Tests of <see cref="MarkerFoldingStrategy" /> type.
+/// </summary>
+[TestFixture]
+internal sealed partial class MarkerFoldingStrategyTests
 {
 	#region Data
 	/// <summary>

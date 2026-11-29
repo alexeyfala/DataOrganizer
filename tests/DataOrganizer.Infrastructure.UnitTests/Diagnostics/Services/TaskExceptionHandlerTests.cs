@@ -8,8 +8,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(TaskExceptionHandler)}"" type")]
-internal class TaskExceptionHandlerTests
+/// <summary>
+/// Tests of <see cref="TaskExceptionHandler" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class TaskExceptionHandlerTests
 {
 	#region Methods
 	/// <summary>

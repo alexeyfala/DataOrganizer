@@ -13,8 +13,11 @@ using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExplorerNodeExtensions)}"" type")]
-internal class ExplorerNodeExtensionsTests
+/// <summary>
+/// Tests of <see cref="ExplorerNodeExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExplorerNodeExtensionsTests
 {
 	#region Data
 	/// <summary>
@@ -66,11 +69,15 @@ internal class ExplorerNodeExtensionsTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using FolderNodeViewModel row = new(
 			outer,
@@ -104,11 +111,15 @@ internal class ExplorerNodeExtensionsTests
 
 		inner.Parent = outer;
 
-		outer.Children.Add(inner);
+		outer
+			.Children
+			.Add(inner);
 
 		file.Parent = inner;
 
-		inner.Children.Add(file);
+		inner
+			.Children
+			.Add(file);
 
 		using FolderNodeViewModel row = new(
 			outer,
@@ -139,7 +150,9 @@ internal class ExplorerNodeExtensionsTests
 
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		root.Children.Add(folder);
+		root
+			.Children
+			.Add(folder);
 
 		using FolderNodeViewModel row = new(
 			root,
@@ -151,7 +164,9 @@ internal class ExplorerNodeExtensionsTests
 			.MergeManyInTree(x => x.Model.WhenPropertyChanged(y => y.Name, notifyOnInitialValue: false))
 			.Subscribe(x => renamed.Add(x.Sender.Name));
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
 		// Act
 		file.Name = "added";
@@ -177,9 +192,13 @@ internal class ExplorerNodeExtensionsTests
 
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(file);
+		folder
+			.Children
+			.Add(file);
 
-		root.Children.Add(folder);
+		root
+			.Children
+			.Add(folder);
 
 		using FolderNodeViewModel row = new(
 			root,
@@ -191,7 +210,9 @@ internal class ExplorerNodeExtensionsTests
 			.MergeManyInTree(x => x.Model.WhenPropertyChanged(y => y.Name, notifyOnInitialValue: false))
 			.Subscribe(x => renamed.Add(x.Sender.Name));
 
-		folder.Children.Remove(file);
+		folder
+			.Children
+			.Remove(file);
 
 		// Act
 		file.Name = "removed";
@@ -222,13 +243,21 @@ internal class ExplorerNodeExtensionsTests
 
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		innerFolder.Children.Add(innerFile);
+		innerFolder
+			.Children
+			.Add(innerFile);
 
-		folder.Children.Add(innerFolder);
+		folder
+			.Children
+			.Add(innerFolder);
 
-		root.Children.Add(folder);
+		root
+			.Children
+			.Add(folder);
 
-		root.Children.Add(file);
+		root
+			.Children
+			.Add(file);
 
 		using FolderNodeViewModel row = new(
 			root,

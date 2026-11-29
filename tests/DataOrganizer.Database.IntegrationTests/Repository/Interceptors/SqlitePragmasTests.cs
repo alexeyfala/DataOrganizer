@@ -10,8 +10,11 @@ using System.Text;
 
 namespace DataOrganizer.Database.IntegrationTests.Repository.Interceptors;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SqlitePragmas)}"" type")]
-internal class SqlitePragmasTests
+/// <summary>
+/// Tests of <see cref="SqlitePragmas" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SqlitePragmasTests
 {
 	#region Methods
 	/// <summary>

@@ -5,8 +5,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(MultilineTextEditViewModel)}"" type")]
-internal class MultilineTextEditViewModelTests
+/// <summary>
+/// Tests of <see cref="MultilineTextEditViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class MultilineTextEditViewModelTests
 {
 	#region Methods
 	/// <summary>

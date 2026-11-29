@@ -15,8 +15,11 @@ using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PointerHoverCommandBehavior)}"" type")]
-internal class PointerHoverCommandBehaviorTests
+/// <summary>
+/// Tests of <see cref="PointerHoverCommandBehavior" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PointerHoverCommandBehaviorTests
 {
 	#region Data
 	/// <summary>
@@ -306,7 +309,9 @@ internal class PointerHoverCommandBehaviorTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		PointerHoverCommandBehavior behavior = new()
 		{

@@ -10,8 +10,11 @@ using System;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EntityMappingRegister)}"" type")]
-internal class EntityMappingRegisterTests
+/// <summary>
+/// Tests of <see cref="EntityMappingRegister" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EntityMappingRegisterTests
 {
 	#region Methods
 	/// <summary>
@@ -48,7 +51,9 @@ internal class EntityMappingRegisterTests
 
 		folder.Parent = EntityFactory.CreateFolder();
 
-		folder.Children.Add(EntityFactory.CreateFile());
+		folder
+			.Children
+			.Add(EntityFactory.CreateFile());
 
 		TypeAdapterConfig config = new();
 
@@ -167,7 +172,9 @@ internal class EntityMappingRegisterTests
 			OwnerId = file.Id
 		};
 
-		file.Hotkeys.Add(hotkey);
+		file
+			.Hotkeys
+			.Add(hotkey);
 
 		TypeAdapterConfig config = new();
 

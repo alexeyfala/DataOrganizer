@@ -25,6 +25,9 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels;
 
+/// <summary>
+/// Base of the view models of the editors that show a file opened in the built-in editor.
+/// </summary>
 public abstract partial class EmbeddedEditorViewModelBase :
 	ObservableDisposableBase,
 	IRecipient<EditorReadOnlyModeChangedMessage>,
@@ -104,6 +107,22 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	/// open.
 	/// </summary>
 	protected bool CanSaveEditorState => IsInitialized && !IsContentUnavailable && !IsDisposed;
+	#endregion
+
+	#region Partial
+	/// <summary>
+	/// Called before <see cref="IsReadOnly" /> changes.
+	/// </summary>
+	partial void OnIsReadOnlyChanging(bool value)
+	{
+		// The mode keeps a pause in typing from saving, so an edit still waiting for one is queued now.
+		if (!value)
+		{
+			return;
+		}
+
+		QueuePendingChanges();
+	}
 	#endregion
 
 	#region Auto-Generated Commands
@@ -189,22 +208,6 @@ public abstract partial class EmbeddedEditorViewModelBase :
 		_sessionReadOnlyMode = sessionReadOnlyMode;
 
 		messenger.RegisterAll(this);
-	}
-	#endregion
-
-	#region Partial
-	/// <summary>
-	/// Called before <see cref="IsReadOnly" /> changes.
-	/// </summary>
-	partial void OnIsReadOnlyChanging(bool value)
-	{
-		// The mode keeps a pause in typing from saving, so an edit still waiting for one is queued now.
-		if (!value)
-		{
-			return;
-		}
-
-		QueuePendingChanges();
 	}
 	#endregion
 

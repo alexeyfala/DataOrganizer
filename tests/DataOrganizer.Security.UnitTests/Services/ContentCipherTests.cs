@@ -14,8 +14,11 @@ using System;
 
 namespace DataOrganizer.Security.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ContentCipher)}"" type")]
-internal class ContentCipherTests
+/// <summary>
+/// Tests of <see cref="ContentCipher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ContentCipherTests
 {
 	#region Methods
 	/// <summary>
@@ -236,8 +239,5 @@ internal class ContentCipherTests
 			.Should()
 			.BeNull();
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

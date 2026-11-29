@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FolderDto)}"" type")]
-internal class FolderDtoTests
+/// <summary>
+/// Tests of <see cref="FolderDto" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FolderDtoTests
 {
 	#region Methods
 	/// <summary>
@@ -299,9 +302,13 @@ internal class FolderDtoTests
 
 		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
 
-		sut.Children.Add(ItemDtoFactory.CreateFileDto());
+		sut
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
-		sut.Children.Add(subfolder);
+		sut
+			.Children
+			.Add(subfolder);
 
 		// Act
 		List<ExplorerItemDtoBase> result = [.. sut.WithSubfolders()];
@@ -321,7 +328,9 @@ internal class FolderDtoTests
 	{
 		child.Parent = parent;
 
-		parent.Children.Add(child);
+		parent
+			.Children
+			.Add(child);
 	}
 	#endregion
 }

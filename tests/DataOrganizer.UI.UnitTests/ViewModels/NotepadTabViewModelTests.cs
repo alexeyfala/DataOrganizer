@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NotepadTabViewModel)}"" type")]
-internal class NotepadTabViewModelTests
+/// <summary>
+/// Tests of <see cref="NotepadTabViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NotepadTabViewModelTests
 {
 	#region Methods
 	/// <summary>

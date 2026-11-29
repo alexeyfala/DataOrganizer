@@ -5,8 +5,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SearchHighlight)}"" type")]
-internal class SearchHighlightTests
+/// <summary>
+/// Tests of <see cref="SearchHighlight" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SearchHighlightTests
 {
 	#region Methods
 	/// <summary>

@@ -5,8 +5,11 @@ using DataOrganizer.Security.Helpers;
 
 namespace DataOrganizer.Security.UnitTests.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PasswordPolicy)}"" type")]
-internal class PasswordPolicyTests
+/// <summary>
+/// Tests of <see cref="PasswordPolicy" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PasswordPolicyTests
 {
 	#region Data
 	/// <summary>

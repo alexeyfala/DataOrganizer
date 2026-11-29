@@ -10,7 +10,17 @@ namespace DataOrganizer.TestSupport.Database;
 /// </summary>
 public sealed class TestDatabase : IDisposable
 {
+	#region Properties
+	/// <summary>
+	/// Context bound to the in-memory database.
+	/// </summary>
+	public SqliteDbContext Context { get; }
+	#endregion
+
 	#region Data
+	/// <summary>
+	/// Open connection that keeps the in-memory database alive.
+	/// </summary>
 	private readonly SqliteConnection _connection;
 	#endregion
 
@@ -30,15 +40,10 @@ public sealed class TestDatabase : IDisposable
 
 		Context = new SqliteDbContext(options);
 
-		Context.Database.EnsureCreated();
+		Context
+			.Database
+			.EnsureCreated();
 	}
-	#endregion
-
-	#region Properties
-	/// <summary>
-	/// Context bound to the in-memory database.
-	/// </summary>
-	public SqliteDbContext Context { get; }
 	#endregion
 
 	#region Methods

@@ -26,6 +26,10 @@
 	Dialogs:
 	https://docs.firegiant.com/wix/tools/wixext/wixui
 
+	Dual-purpose package, its scope chosen by a bundle:
+	https://learn.microsoft.com/windows/win32/msi/single-package-authoring
+	https://docs.firegiant.com/wix/whatsnew/configurable_scope_bundles/
+
 	Launch after setup:
 	https://docs.firegiant.com/wix3/howtos/ui_and_localization/run_program_after_install
 
@@ -38,9 +42,13 @@
 <Wix
 	xmlns="http://wixtoolset.org/schemas/v4/wxs"
 	xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+	<!--
+		A dual-purpose package installed for all users by default; MSIINSTALLPERUSER=1 installs it for the current user.
+	-->
 	<Package
 		Manufacturer="$(var.Manufacturer)"
 		Name="$(var.SetupProductName)"
+		Scope="perMachineOrUser"
 		UpgradeCode="$(var.UpgradeCode)"
 		Version="$(var.AppVersion)">
 
@@ -90,6 +98,18 @@
 		<Property
 			Id="WixAppFolder"
 			Value="WixPerMachineFolder" />
+
+		<!--
+			Windows Installer turns ALLUSERS=2 into 1, or empties it when MSIINSTALLPERUSER=1, as a bundle passes for the
+			current user; the folder choice of the dialogs then follows that scope.
+		-->
+		<SetProperty
+			Action="ChoosePerUserFolder"
+			After="FindRelatedProducts"
+			Condition="NOT Installed AND NOT ALLUSERS AND MSIINSTALLPERUSER = 1"
+			Id="WixAppFolder"
+			Sequence="ui"
+			Value="WixPerUserFolder" />
 
 		<!--
 			WixUI_Advanced defaults per-user installs to "[LocalAppDataFolder]Apps\[ApplicationFolderName]".
@@ -169,10 +189,10 @@
 		</UI>
 
 		<!--
-			The search for installed versions sees one installation context, and in the dialogs it runs before the scope
-			is chosen, so it sees only installs for all users. The installation itself, before any change, repeats it for
-			a per-user choice and finds the installs of the other context, which a major upgrade cannot replace; the
-			launch conditions then refuse to install beside them. Silent installs get the same checks.
+			The search for installed versions sees one context: in dialogs that choose the scope it runs before the choice
+			and sees only installs for all users (a bundle gives the scope in advance). The installation repeats it for a
+			per-user choice and finds the installs of the other context, which a major upgrade cannot replace; the launch
+			conditions then refuse to install beside them, silent installs included.
 		-->
 		<Binary
 			Id="SetupCustomActions"
@@ -200,8 +220,9 @@
 			Return="check" />
 
 		<!--
-			The dialogs carry the feature states of an installed version over before the scope is chosen, so only from
-			installs for all users. A per-user choice takes them from the installed version of the current user.
+			When the dialogs choose the scope, they carry the feature states of an installed version over before that
+			choice, so only from installs for all users; a per-user choice then takes them from the installed version of the
+			current user. Under a bundle the scope is known in advance and the dialogs carry them over from its context.
 		-->
 		<UI>
 			<Publish
@@ -234,10 +255,26 @@
 			Message="!(loc.InstalledForCurrentUserError)" />
 
 		<!--
-			The Install button without the UAC shield ends a per-user choice. It hands the choice to
+			The Install buttons without the UAC shield end a per-user choice. They hand the choice to
 			Windows Installer 5.0 as the per-user context of a dual-purpose package, which needs no UAC.
 		-->
 		<UI>
+			<Publish
+				Condition="NOT Installed"
+				Control="InstallNoShield"
+				Dialog="AdvancedWelcomeEulaDlg"
+				Order="1"
+				Property="MSIINSTALLPERUSER"
+				Value="1" />
+
+			<Publish
+				Condition="NOT Installed"
+				Control="InstallNoShield"
+				Dialog="AdvancedWelcomeEulaDlg"
+				Order="1"
+				Property="ALLUSERS"
+				Value="2" />
+
 			<Publish
 				Condition="NOT Installed"
 				Control="InstallNoShield"
@@ -253,6 +290,44 @@
 				Order="1"
 				Property="ALLUSERS"
 				Value="2" />
+		</UI>
+
+		<!--
+			A bundle chooses the scope itself and says so by SCOPEFROMBUNDLE, so the dialogs skip the choice of scope.
+			Of several dialog changes on one button, Windows Installer takes the one with the largest order.
+		-->
+		<UI>
+			<Publish
+				Condition="SCOPEFROMBUNDLE AND WixAppFolder = &quot;WixPerUserFolder&quot;"
+				Control="Advanced"
+				Dialog="AdvancedWelcomeEulaDlg"
+				Event="NewDialog"
+				Order="4"
+				Value="FeaturesDlg" />
+
+			<Publish
+				Condition="SCOPEFROMBUNDLE AND WixAppFolder = &quot;WixPerMachineFolder&quot;"
+				Control="Advanced"
+				Dialog="AdvancedWelcomeEulaDlg"
+				Event="NewDialog"
+				Order="4"
+				Value="InstallDirDlg" />
+
+			<Publish
+				Condition="SCOPEFROMBUNDLE AND NOT Installed AND WixAppFolder = &quot;WixPerUserFolder&quot;"
+				Control="Back"
+				Dialog="FeaturesDlg"
+				Event="NewDialog"
+				Order="2"
+				Value="AdvancedWelcomeEulaDlg" />
+
+			<Publish
+				Condition="SCOPEFROMBUNDLE"
+				Control="Back"
+				Dialog="InstallDirDlg"
+				Event="NewDialog"
+				Order="2"
+				Value="AdvancedWelcomeEulaDlg" />
 		</UI>
 
 		<!--
@@ -300,7 +375,7 @@
 			Value="LICENSE.rtf" />
 
 		<!--
-			Add Icon and ARPPRODUCTICON (the installer icon). 
+			Add Icon and ARPPRODUCTICON (the installer icon).
 			Note: ARPPRODUCTICON = Add/Remove Program Product Icon
 			This icon is visible in the Windows Apps and Features list.
 		-->

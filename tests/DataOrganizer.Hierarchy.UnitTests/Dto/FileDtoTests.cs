@@ -4,8 +4,11 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileDto)}"" type")]
-internal class FileDtoTests
+/// <summary>
+/// Tests of <see cref="FileDto" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileDtoTests
 {
 	#region Methods
 	/// <summary>

@@ -17,8 +17,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Templates;
 
-[TestFixture(Description = @"Tests of ""EditorTreeViewTemplates.axaml"" resources")]
-internal class EditorTreeViewTemplatesTests
+/// <summary>
+/// Tests of <c>EditorTreeViewTemplates.axaml</c> resources.
+/// </summary>
+[TestFixture]
+internal sealed class EditorTreeViewTemplatesTests
 {
 	#region Data
 	/// <summary>
@@ -56,7 +59,9 @@ internal class EditorTreeViewTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IconsBlock icons = host
 			.GetVisualDescendants()
@@ -104,7 +109,9 @@ internal class EditorTreeViewTemplatesTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		IconsBlock icons = host
 			.GetVisualDescendants()

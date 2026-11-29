@@ -5,8 +5,11 @@ using System.Globalization;
 
 namespace DataOrganizer.UI.UnitTests.Converters;
 
-[TestFixture(Description = $@"Tests of ""{nameof(WindowStateToBoolConverter)}"" type")]
-internal class WindowStateToBoolConverterTests
+/// <summary>
+/// Tests of <see cref="WindowStateToBoolConverter" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class WindowStateToBoolConverterTests
 {
 	#region Methods
 	/// <summary>

@@ -7,8 +7,11 @@ using System.Globalization;
 
 namespace DataOrganizer.UI.UnitTests.Converters;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SettingsConverters)}"" type")]
-internal class SettingsConvertersTests
+/// <summary>
+/// Tests of <see cref="SettingsConverters" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SettingsConvertersTests
 {
 	#region Methods
 	/// <summary>

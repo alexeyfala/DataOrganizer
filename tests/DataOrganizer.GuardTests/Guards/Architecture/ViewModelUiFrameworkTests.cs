@@ -8,9 +8,12 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.Architecture;
 
+/// <summary>
+/// Guards the view models against the types of the UI framework.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the view models against the types of the UI framework")]
-internal class ViewModelUiFrameworkTests
+[TestFixture]
+internal sealed class ViewModelUiFrameworkTests
 {
 	#region Data
 	/// <summary>

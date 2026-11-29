@@ -4,8 +4,11 @@ using DataOrganizer.Documents.FileContents.Enums;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileTextReading)}"" type")]
-internal class FileTextReadingTests
+/// <summary>
+/// Tests of <see cref="FileTextReading" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileTextReadingTests
 {
 	#region Methods
 	/// <summary>

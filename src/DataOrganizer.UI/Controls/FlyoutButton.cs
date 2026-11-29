@@ -97,6 +97,9 @@ internal sealed class FlyoutButton : Button
 	#endregion
 
 	#region Constructors
+	/// <summary>
+	/// Sets the font, the alignment and the cursor of a menu item.
+	/// </summary>
 	public FlyoutButton()
 	{
 		FontWeight = FontWeight.Normal;
@@ -180,7 +183,9 @@ internal sealed class FlyoutButton : Button
 			icon.Foreground = IconForeground;
 		}
 
-		stackPanel.Children.Add(icon);
+		stackPanel
+			.Children
+			.Add(icon);
 
 		stackPanel.Children.Add(new TextBlock
 		{
@@ -203,7 +208,9 @@ internal sealed class FlyoutButton : Button
 			Text = gesture
 		};
 
-		keys.Classes.Add(GestureClass);
+		keys
+			.Classes
+			.Add(GestureClass);
 
 		DockPanel.SetDock(keys, Dock.Right);
 

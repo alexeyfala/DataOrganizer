@@ -7,8 +7,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Notifications.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ProgressMessengerExtensions)}"" type")]
-internal class ProgressMessengerExtensionsTests
+/// <summary>
+/// Tests of <see cref="ProgressMessengerExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ProgressMessengerExtensionsTests
 {
 	#region Methods
 	/// <summary>

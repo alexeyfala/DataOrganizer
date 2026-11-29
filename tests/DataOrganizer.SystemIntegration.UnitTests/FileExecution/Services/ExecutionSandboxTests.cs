@@ -16,8 +16,11 @@ using TimeProvider = System.TimeProvider;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ExecutionSandbox)}"" type")]
-internal class ExecutionSandboxTests
+/// <summary>
+/// Tests of <see cref="ExecutionSandbox" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ExecutionSandboxTests
 {
 	#region Data
 	/// <summary>

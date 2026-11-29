@@ -30,9 +30,38 @@ internal static class ClearOnEscapeAssist
 	#endregion
 
 	#region Constructors
+	/// <summary>
+	/// Follows the changes of <see cref="IsEnabledProperty" />.
+	/// </summary>
 	static ClearOnEscapeAssist()
 	{
-		IsEnabledProperty.Changed.AddClassHandler<TextBox, bool>(IsEnabledProperty_Changed);
+		IsEnabledProperty
+			.Changed
+			.AddClassHandler<TextBox, bool>(IsEnabledProperty_Changed);
+	}
+	#endregion
+
+	#region Event Handlers
+	/// <summary>
+	/// <see cref="IsEnabledProperty" /> changed handler: adds or removes the key binding.
+	/// </summary>
+	private static void IsEnabledProperty_Changed(TextBox textBox, AvaloniaPropertyChangedEventArgs<bool> e)
+	{
+		if (!e.NewValue.GetValueOrDefault())
+		{
+			textBox
+				.KeyBindings
+				.RemoveAll(static x => ReferenceEquals(x.Gesture, EscapeGesture));
+
+			return;
+		}
+
+		// A binding takes the key only while its command can run, so an empty box passes Escape on.
+		textBox.KeyBindings.Add(new KeyBinding
+		{
+			Command = new RelayCommand(textBox.Clear, () => !string.IsNullOrEmpty(textBox.Text)),
+			Gesture = EscapeGesture
+		});
 	}
 	#endregion
 
@@ -46,27 +75,5 @@ internal static class ClearOnEscapeAssist
 	/// Sets whether Escape clears <paramref name="textBox" />.
 	/// </summary>
 	public static void SetIsEnabled(TextBox textBox, bool value) => textBox.SetValue(IsEnabledProperty, value);
-	#endregion
-
-	#region Event Handlers
-	/// <summary>
-	/// <see cref="IsEnabledProperty" /> changed handler: adds or removes the key binding.
-	/// </summary>
-	private static void IsEnabledProperty_Changed(TextBox textBox, AvaloniaPropertyChangedEventArgs<bool> e)
-	{
-		if (!e.NewValue.GetValueOrDefault())
-		{
-			textBox.KeyBindings.RemoveAll(static x => ReferenceEquals(x.Gesture, EscapeGesture));
-
-			return;
-		}
-
-		// A binding takes the key only while its command can run, so an empty box passes Escape on.
-		textBox.KeyBindings.Add(new KeyBinding
-		{
-			Command = new RelayCommand(textBox.Clear, () => !string.IsNullOrEmpty(textBox.Text)),
-			Gesture = EscapeGesture
-		});
-	}
 	#endregion
 }

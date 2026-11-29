@@ -15,8 +15,11 @@ using System.Reactive.Subjects;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Hierarchy;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FolderNodeViewModel)}"" type")]
-internal class FolderNodeViewModelTests
+/// <summary>
+/// Tests of <see cref="FolderNodeViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FolderNodeViewModelTests
 {
 	#region Data
 	/// <summary>
@@ -37,7 +40,9 @@ internal class FolderNodeViewModelTests
 
 		FolderDto inner = ItemDtoFactory.CreateFolderDto();
 
-		folder.Children.Add(inner);
+		folder
+			.Children
+			.Add(inner);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -53,10 +58,14 @@ internal class FolderNodeViewModelTests
 
 		FolderNodeViewModel sut = mock.Create<FolderNodeViewModel>();
 
-		ExplorerNodeViewModelBase row = sut.Children.Single();
+		ExplorerNodeViewModelBase row = sut
+			.Children
+			.Single();
 
 		// Act
-		folder.Children.Remove(inner);
+		folder
+			.Children
+			.Remove(inner);
 
 		// Assert
 		row.IsDisposed
@@ -80,9 +89,13 @@ internal class FolderNodeViewModelTests
 
 		FileDto kept = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(left);
+		folder
+			.Children
+			.Add(left);
 
-		folder.Children.Add(kept);
+		folder
+			.Children
+			.Add(kept);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -99,9 +112,13 @@ internal class FolderNodeViewModelTests
 		FolderNodeViewModel sut = mock.Create<FolderNodeViewModel>();
 
 		// Act
-		folder.Children.Remove(left);
+		folder
+			.Children
+			.Remove(left);
 
-		folder.Children.Insert(0, added);
+		folder
+			.Children
+			.Insert(0, added);
 
 		// Assert
 		sut.Children.Select(static x => x.Model)
@@ -118,9 +135,13 @@ internal class FolderNodeViewModelTests
 		// Arrange
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
 
-		folder.Children.Add(ItemDtoFactory.CreateFolderDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFolderDto());
 
-		folder.Children.Add(ItemDtoFactory.CreateFileDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -163,7 +184,9 @@ internal class FolderNodeViewModelTests
 
 		FileDto kept = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(kept);
+		folder
+			.Children
+			.Add(kept);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -182,7 +205,9 @@ internal class FolderNodeViewModelTests
 		FolderNodeViewModel sut = mock.Create<FolderNodeViewModel>();
 
 		// Act
-		folder.Children.Insert(0, added);
+		folder
+			.Children
+			.Insert(0, added);
 
 		// Assert
 		sut.ShownChildren.Select(static x => x.Model)
@@ -203,9 +228,13 @@ internal class FolderNodeViewModelTests
 
 		FileDto second = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(first);
+		folder
+			.Children
+			.Add(first);
 
-		folder.Children.Add(second);
+		folder
+			.Children
+			.Add(second);
 
 		BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
 
@@ -256,9 +285,13 @@ internal class FolderNodeViewModelTests
 
 		FileDto shown = ItemDtoFactory.CreateFileDto();
 
-		folder.Children.Add(ItemDtoFactory.CreateFileDto());
+		folder
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
-		folder.Children.Add(shown);
+		folder
+			.Children
+			.Add(shown);
 
 		BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
 

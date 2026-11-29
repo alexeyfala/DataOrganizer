@@ -11,8 +11,11 @@ using System.Collections.Generic;
 
 namespace DataOrganizer.UI.UnitTests.Helpers.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(WindowPlacementHelper)}"" type")]
-internal class WindowPlacementHelperTests
+/// <summary>
+/// Tests of <see cref="WindowPlacementHelper" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class WindowPlacementHelperTests
 {
 	#region Methods
 	/// <summary>

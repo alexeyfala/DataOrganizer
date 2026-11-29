@@ -14,8 +14,11 @@ using System.Text;
 
 namespace DataOrganizer.Documents.UnitTests.Notes.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NoteCipher)}"" type")]
-internal class NoteCipherTests
+/// <summary>
+/// Tests of <see cref="NoteCipher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NoteCipherTests
 {
 	#region Methods
 	/// <summary>
@@ -211,7 +214,9 @@ internal class NoteCipherTests
 
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		file.Note = Encoding.UTF8.GetBytes(text);
+		file.Note = Encoding
+			.UTF8
+			.GetBytes(text);
 
 		IContentCipher contentCipher = Substitute.For<IContentCipher>();
 
@@ -239,7 +244,9 @@ internal class NoteCipherTests
 	public void Decode_Zeroes_The_Decrypted_Buffer()
 	{
 		// Arrange
-		byte[] decrypted = Encoding.UTF8.GetBytes(RandomString.Create(20));
+		byte[] decrypted = Encoding
+			.UTF8
+			.GetBytes(RandomString.Create(20));
 
 		FolderDto keeper = ItemDtoFactory.CreateKeeperDto(isUnlocked: true);
 

@@ -15,8 +15,11 @@ using NSubstitute;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DesktopAccessor)}"" type")]
-internal class DesktopAccessorTests
+/// <summary>
+/// Tests of <see cref="DesktopAccessor" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DesktopAccessorTests
 {
 	#region Methods
 	/// <summary>
@@ -40,7 +43,9 @@ internal class DesktopAccessorTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 		});
 
 		DesktopAccessor sut = mock.Create<DesktopAccessor>();
@@ -93,7 +98,9 @@ internal class DesktopAccessorTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 		});
 
 		DesktopAccessor sut = mock.Create<DesktopAccessor>();
@@ -128,7 +135,9 @@ internal class DesktopAccessorTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 		});
 
 		DesktopAccessor sut = mock.Create<DesktopAccessor>();
@@ -192,7 +201,9 @@ internal class DesktopAccessorTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 		});
 
 		DesktopAccessor sut = mock.Create<DesktopAccessor>();
@@ -251,7 +262,9 @@ internal class DesktopAccessorTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder.RegisterInstance(processTerminator);
 		});

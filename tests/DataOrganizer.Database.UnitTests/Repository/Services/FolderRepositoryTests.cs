@@ -11,8 +11,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FolderRepository)}"" type")]
-internal class FolderRepositoryTests
+/// <summary>
+/// Tests of <see cref="FolderRepository" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FolderRepositoryTests
 {
 	#region Methods
 	/// <summary>

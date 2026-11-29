@@ -25,10 +25,14 @@ public static class RepositoryServiceCollectionExtensions
 		this IServiceCollection services,
 		Func<IServiceProvider, string> getDatabaseFilePath)
 	{
-		services.AddDbContext<SqliteDbContext>((provider, builder) => ConfigureDbContext(
-			builder,
-			getDatabaseFilePath,
-			provider));
+		// One context for the whole run: the application opens no scopes, and the singleton DbContextService holds it.
+		services.AddDbContext<SqliteDbContext>(
+			(provider, builder) => ConfigureDbContext(
+				builder,
+				getDatabaseFilePath,
+				provider),
+			contextLifetime: ServiceLifetime.Singleton,
+			optionsLifetime: ServiceLifetime.Singleton);
 
 		services.AddTransient<IDbMaintenance, DbMaintenance>();
 		services.AddTransient<IExplorerItemRepository, ExplorerItemRepository>();
@@ -77,9 +81,9 @@ public static class RepositoryServiceCollectionExtensions
 			// Pooled connections are reused, and the pragmas do not survive in the database file.
 			builder.AddInterceptors(new SqlitePragmaInterceptor());
 
-			//ILogger logger = provider.GetRequiredService<ILogger>();
+			// ILogger logger = provider.GetRequiredService<ILogger>();
 
-			//builder.LogTo(logger.LogDebugWithTemplate);
+			// builder.LogTo(logger.LogDebugWithTemplate);
 		}
 		catch (Exception ex)
 		{

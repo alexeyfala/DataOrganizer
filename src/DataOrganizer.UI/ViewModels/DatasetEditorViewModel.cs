@@ -10,6 +10,7 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
+using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
@@ -46,6 +47,23 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	[ObservableProperty]
 	public partial DatasetEditorState? ViewState { get; set; }
+	#endregion
+
+	#region Partial
+	/// <summary>
+	/// Called when <see cref="ViewState" /> changes.
+	/// </summary>
+	partial void OnViewStateChanged(DatasetEditorState? value)
+	{
+		// The state read with the records is not a change, and the view may still report its state for a moment after
+		// the file has been closed.
+		if (value is not { } state || !CanSaveEditorState)
+		{
+			return;
+		}
+
+		SaveEditorState(state);
+	}
 	#endregion
 
 	#region Auto-Generated Commands
@@ -391,8 +409,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
+			Header = ObjectHeaderBuilder.Build(Strings.Rename, group.Name ?? string.Empty),
+			IsSensitive = IsEncrypted,
 			Key = group.Name,
-			KeyHint = Strings.Rename
+			KeyHint = Strings.Name
 		};
 
 		if (await _textInputPrompt
@@ -495,23 +515,6 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 	#endregion
 
-	#region Partial
-	/// <summary>
-	/// Called when <see cref="ViewState" /> changes.
-	/// </summary>
-	partial void OnViewStateChanged(DatasetEditorState? value)
-	{
-		// The state read with the records is not a change, and the view may still report its state for a moment after
-		// the file has been closed.
-		if (value is not { } state || !CanSaveEditorState)
-		{
-			return;
-		}
-
-		SaveEditorState(state);
-	}
-	#endregion
-
 	#region Methods
 	/// <inheritdoc cref="AddGroup" />
 	internal Task AddGroupAsync(
@@ -590,7 +593,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string? value,
 		CancellationToken token = default)
 	{
-		if (string.Equals(key, target.Key) && string.Equals(value, target.Value))
+		if (string.Equals(key, target.Key, StringComparison.Ordinal) && string.Equals(value, target.Value, StringComparison.Ordinal))
 		{
 			_logger.LogInformation("Ignoring edit of key and value record because key and value are the same");
 
@@ -625,7 +628,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string value,
 		CancellationToken token = default)
 	{
-		if (string.Equals(value, target.Value))
+		if (string.Equals(value, target.Value, StringComparison.Ordinal))
 		{
 			_logger.LogInformation("Ignoring edit of value record because value is the same");
 
@@ -674,7 +677,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string name,
 		CancellationToken token = default)
 	{
-		if (string.Equals(name, group.Name))
+		if (string.Equals(name, group.Name, StringComparison.Ordinal))
 		{
 			_logger.LogInformation("Ignoring renaming of group name because name is the same");
 
@@ -777,6 +780,22 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 	#region Helpers
 	/// <summary>
+	/// <c>True</c> when <see cref="RecordsGroup" /> has child objects.
+	/// </summary>
+	private static bool HasChildren(RecordsGroup? group) => group?.Children.Count > 0;
+
+	/// <summary>
+	/// <c>True</c> when <see cref="RecordsGroup" /> has child <see cref="RecordsGroup" />.
+	/// </summary>
+	private static bool HasGroups(RecordsGroup? group)
+	{
+		return group?
+			.Children
+			.OfType<RecordsGroup>()
+			.Any() ?? false;
+	}
+
+	/// <summary>
 	/// Sorts the records of a group, or the whole list without one, in a direction once the user agrees.
 	/// </summary>
 	private async Task ConfirmAndSortAsync(RecordsGroup? group, ListSortDirection direction)
@@ -796,22 +815,6 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		}
 
 		await SortAsync(group, direction).ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// <c>True</c> when <see cref="RecordsGroup" /> has child objects.
-	/// </summary>
-	private static bool HasChildren(RecordsGroup? group) => group?.Children.Count > 0;
-
-	/// <summary>
-	/// <c>True</c> when <see cref="RecordsGroup" /> has child <see cref="RecordsGroup" />.
-	/// </summary>
-	private static bool HasGroups(RecordsGroup? group)
-	{
-		return group?
-			.Children
-			.OfType<RecordsGroup>()
-			.Any() ?? false;
 	}
 
 	/// <inheritdoc cref="DeleteRecordAsync(DatasetRecordBase, CancellationToken)" />

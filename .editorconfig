@@ -5,38 +5,20 @@ root = true
 [*]
 charset = utf-8
 
-# MSBuild project and WiX files — keep tabs (VS defaults to spaces without this)
-[*.{csproj,wixproj,props,targets,wxs,wxi}]
-indent_style = tab
-indent_size = 4
-tab_width = 4
-end_of_line = crlf
-insert_final_newline = true
-
-# Avalonia markup — keep tabs, the XAML formatter follows the editor and that defaults to spaces
-[*.{axaml,xaml}]
-indent_style = tab
-indent_size = 4
-tab_width = 4
-end_of_line = crlf
-
 # Markdown — keep the BOM so Windows tools do not guess the encoding
 [*.md]
 charset = utf-8-bom
 
-# C# files
-[*.cs]
-
-#### Core EditorConfig Options ####
-
-# Indentation and spacing
-indent_size = 4
+# Code, MSBuild, WiX, Avalonia markup and other XML — tabs; VS defaults to spaces in the markup and project files
+[*.{cs,csproj,wixproj,props,targets,wxs,wxi,wxl,axaml,xaml,xml,config,manifest,plist}]
 indent_style = tab
+indent_size = 4
 tab_width = 4
-
-# New line preferences
 end_of_line = crlf
 insert_final_newline = true
+
+# C# files
+[*.cs]
 
 #### .NET Code Actions ####
 
@@ -54,8 +36,6 @@ dotnet_search_reference_assemblies = true
 dotnet_separate_import_directive_groups = false
 dotnet_sort_system_directives_first = false
 file_header_template = unset
-# The build reports an orphaned using only with this severity and the XML documentation written.
-dotnet_diagnostic.IDE0005.severity = warning
 
 # this. and Me. preferences
 dotnet_style_qualification_for_event = false
@@ -66,11 +46,6 @@ dotnet_style_qualification_for_property = false
 # Language keywords vs BCL types preferences
 dotnet_style_predefined_type_for_locals_parameters_members = true
 dotnet_style_predefined_type_for_member_access = true
-
-# Name simplification preferences
-# Visual Studio and dotnet format report these; the build does not, even with EnforceCodeStyleInBuild.
-dotnet_diagnostic.IDE0001.severity = warning
-dotnet_diagnostic.IDE0002.severity = warning
 
 # Parentheses preferences
 dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity
@@ -106,13 +81,8 @@ dotnet_style_prefer_simplified_interpolation = true
 # Field preferences
 dotnet_style_readonly_field = true
 
-# Unused private members
-dotnet_diagnostic.IDE0051.severity = warning
-dotnet_diagnostic.IDE0052.severity = warning
-
 # Parameter preferences
 dotnet_code_quality_unused_parameters = all
-dotnet_diagnostic.IDE0060.severity = warning
 
 # Suppression preferences
 dotnet_remove_unnecessary_suppression_exclusions = none
@@ -130,12 +100,12 @@ csharp_style_var_when_type_is_apparent = false
 
 # Expression-bodied members
 csharp_style_expression_bodied_accessors = true
-csharp_style_expression_bodied_constructors = false
+csharp_style_expression_bodied_constructors = when_on_single_line
 csharp_style_expression_bodied_indexers = true
 csharp_style_expression_bodied_lambdas = true
-csharp_style_expression_bodied_local_functions = false
-csharp_style_expression_bodied_methods = false
-csharp_style_expression_bodied_operators = false
+csharp_style_expression_bodied_local_functions = when_on_single_line
+csharp_style_expression_bodied_methods = when_on_single_line
+csharp_style_expression_bodied_operators = when_on_single_line
 csharp_style_expression_bodied_properties = true
 
 # Pattern matching preferences
@@ -181,7 +151,6 @@ csharp_style_prefer_unbound_generic_type_in_nameof = true
 csharp_style_prefer_utf8_string_literals = true
 csharp_style_throw_expression = true
 csharp_style_unused_value_assignment_preference = discard_variable
-dotnet_diagnostic.IDE0059.severity = warning
 csharp_style_unused_value_expression_statement_preference = discard_variable
 
 # 'using' directive preferences
@@ -242,9 +211,6 @@ csharp_preserve_single_line_blocks = true
 csharp_preserve_single_line_statements = true
 
 #### Naming styles ####
-
-# The build reports a naming rule only when the diagnostic itself is enabled.
-dotnet_diagnostic.IDE1006.severity = warning
 
 # Rules are matched top to bottom: the first rule whose symbol specification
 # fits a symbol wins, so the specific ones come before the general ones.
@@ -364,3 +330,174 @@ dotnet_naming_style.begins_with_underscore.required_prefix = _
 dotnet_naming_style.begins_with_underscore.required_suffix =
 dotnet_naming_style.begins_with_underscore.word_separator =
 dotnet_naming_style.begins_with_underscore.capitalization = camel_case
+
+#### Rule severities ####
+
+# Code style (IDE)
+
+# IDE0001, IDE0002 (simplify names): Visual Studio and dotnet format report them;
+# the build does not, even with EnforceCodeStyleInBuild.
+dotnet_diagnostic.IDE0001.severity = warning
+dotnet_diagnostic.IDE0002.severity = warning
+
+# IDE0005 (orphaned using): the build reports it only with this severity and the XML documentation written.
+dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0051, IDE0052 (unused private members)
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+
+# IDE0059 (unused value assignment)
+dotnet_diagnostic.IDE0059.severity = warning
+
+# IDE0060 (unused parameter)
+dotnet_diagnostic.IDE0060.severity = warning
+
+# IDE1006 (naming rules above): the build reports a naming rule only when this diagnostic is enabled.
+dotnet_diagnostic.IDE1006.severity = warning
+
+# .NET analyzers
+
+# CA1001 (owner of a disposable field is not IDisposable): behaviors and controls release such fields when they leave
+# the tree, and a helper is released by the type that owns it.
+dotnet_diagnostic.CA1001.severity = none
+
+# CA1051, CA1711, CA1716 (protected fields, reserved name suffixes, keywords of other languages): design rules for
+# libraries; the application has no outside consumers.
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+
+# CA1863 (cache a CompositeFormat): pays off on hot paths only, and a cached localized format would keep its culture.
+dotnet_diagnostic.CA1863.severity = none
+
+# SYSLIB1096 (COM interfaces through [GeneratedComInterface]): the application stays on built-in COM,
+# which its late-bound calls to the Windows shell need, so the switch would gain nothing.
+dotnet_diagnostic.SYSLIB1096.severity = none
+
+# Roslynator
+
+# Every rule the package enables is a warning, so the build reports it.
+dotnet_analyzer_diagnostic.category-roslynator.severity = warning
+
+# Rules Roslynator hides by default and the code does not follow stay hidden.
+dotnet_diagnostic.RCS1006.severity = silent
+dotnet_diagnostic.RCS1061.severity = silent
+dotnet_diagnostic.RCS1124.severity = silent
+dotnet_diagnostic.RCS1140.severity = silent
+dotnet_diagnostic.RCS1141.severity = silent
+dotnet_diagnostic.RCS1142.severity = silent
+dotnet_diagnostic.RCS1161.severity = silent
+dotnet_diagnostic.RCS1168.severity = silent
+dotnet_diagnostic.RCS1181.severity = silent
+dotnet_diagnostic.RCS1189.severity = silent
+dotnet_diagnostic.RCS1201.severity = silent
+dotnet_diagnostic.RCS1217.severity = silent
+dotnet_diagnostic.RCS1238.severity = silent
+
+# Flag values of enums use the shift operator (RCS1254 needs this option).
+roslynator_enum_flag_value_style = shift_operator
+
+# StyleCop
+
+# Every rule the package enables is a warning. The rules below are off because the style of the solution decides
+# otherwise.
+
+# Private members and fields need documentation too (SA1600). The rules take the placement and the order of the usings
+# from csharp_using_directive_placement and dotnet_sort_system_directives_first above.
+stylecop.documentation.documentPrivateElements = true
+stylecop.documentation.documentPrivateFields = true
+
+# SA1027 (tabs and spaces): it also reports the spaces inside raw strings, which are data.
+dotnet_diagnostic.SA1027.severity = none
+
+# SA1101 (prefix members with this): members are written without the prefix.
+dotnet_diagnostic.SA1101.severity = none
+
+# SA1116, SA1117, SA1118 (layout of parameters): a lambda argument opens on the line of the call, and the arguments
+# after it follow its closing brace.
+dotnet_diagnostic.SA1116.severity = none
+dotnet_diagnostic.SA1117.severity = none
+dotnet_diagnostic.SA1118.severity = none
+
+# SA1121 (built-in type aliases): native interop keeps IntPtr, the type of the native signatures.
+dotnet_diagnostic.SA1121.severity = none
+
+# SA1123, SA1124 (regions): regions group the members of a type and the steps of a long method.
+dotnet_diagnostic.SA1123.severity = none
+dotnet_diagnostic.SA1124.severity = none
+
+# SA1127, SA1128 (constraints and constructor initializers on their own line): both stay on the line of the declaration.
+dotnet_diagnostic.SA1127.severity = none
+dotnet_diagnostic.SA1128.severity = none
+
+# SA1143 (layout of conditional expressions): a conditional expression that spans lines keeps the layout of the code.
+dotnet_diagnostic.SA1143.severity = none
+
+# SA1201, SA1202, SA1203, SA1204 (order of members): the members follow the order of CodeMaid's Reorganize inside each
+# region, which a guard test checks; these rules ignore regions.
+dotnet_diagnostic.SA1201.severity = none
+dotnet_diagnostic.SA1202.severity = none
+dotnet_diagnostic.SA1203.severity = none
+dotnet_diagnostic.SA1204.severity = none
+
+# SA1307, SA1310 (names of accessible fields): the fields of native structures keep their native names.
+dotnet_diagnostic.SA1307.severity = none
+dotnet_diagnostic.SA1310.severity = none
+
+# SA1309 (field names without a leading underscore): private instance fields start with an underscore.
+dotnet_diagnostic.SA1309.severity = none
+
+# SA1313 (parameter names): a parameter that nothing reads is named with underscores.
+dotnet_diagnostic.SA1313.severity = none
+
+# SA1401 (private fields): as with CA1051, base classes give their heirs protected fields.
+dotnet_diagnostic.SA1401.severity = none
+
+# SA1413 (trailing commas): lists end without a comma.
+dotnet_diagnostic.SA1413.severity = none
+
+# SA1500 (braces on lines of their own): a collection expression that wraps a chain closes on the last line of the
+# chain.
+dotnet_diagnostic.SA1500.severity = none
+
+# SA1504 (accessors all on one line or all on several): a short getter stays on one line next to a longer setter.
+dotnet_diagnostic.SA1504.severity = none
+
+# SA1512, SA1513, SA1515 (blank lines around comments and closing braces): a comment stands next to the code it
+# explains, a Stryker comment between a block and its finally included.
+dotnet_diagnostic.SA1512.severity = none
+dotnet_diagnostic.SA1513.severity = none
+dotnet_diagnostic.SA1515.severity = none
+
+# SA1514 (blank line before a documentation header): the header of the first member of a region follows the region
+# marker.
+dotnet_diagnostic.SA1514.severity = none
+
+# SA1611, SA1615, SA1618 (param, returns and typeparam tags): a summary states the purpose, the other tags are not
+# written.
+dotnet_diagnostic.SA1611.severity = none
+dotnet_diagnostic.SA1615.severity = none
+dotnet_diagnostic.SA1618.severity = none
+
+# SA1623 (property summary begins with Gets): a summary names what the property is.
+dotnet_diagnostic.SA1623.severity = none
+
+# SA1633 (file header): files carry no header.
+dotnet_diagnostic.SA1633.severity = none
+
+# SA1642 (constructor summary begins with the standard text): a constructor that does more than keep its parameters
+# says what it does.
+dotnet_diagnostic.SA1642.severity = none
+
+# Tests
+[tests/**.cs]
+
+# SA1402 (one type per file): a small helper type of a fixture may stay in its file.
+dotnet_diagnostic.SA1402.severity = none
+
+# EF Core migrations
+[src/DataOrganizer.Database.Migrations/Migrations/**.cs]
+
+# EF Core writes them: the analyzers that skip generated code skip them too.
+generated_code = true

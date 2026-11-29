@@ -11,8 +11,11 @@ using System.Linq;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Favorites.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FavoriteCategories)}"" type")]
-internal class FavoriteCategoriesTests
+/// <summary>
+/// Tests of <see cref="FavoriteCategories" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FavoriteCategoriesTests
 {
 	#region Methods
 	/// <summary>
@@ -41,11 +44,17 @@ internal class FavoriteCategoriesTests
 
 		innerFavorite.Parent = inner;
 
-		outer.Children.AddRange([inner, outerFavorite]);
+		outer
+			.Children
+			.AddRange([inner, outerFavorite]);
 
-		inner.Children.Add(innerFavorite);
+		inner
+			.Children
+			.Add(innerFavorite);
 
-		empty.Children.Add(ItemDtoFactory.CreateFileDto());
+		empty
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
 
 		// Act
 		List<FavoriteCategory> result = FavoriteCategories.Gather([empty, outer, rootFavorite]);

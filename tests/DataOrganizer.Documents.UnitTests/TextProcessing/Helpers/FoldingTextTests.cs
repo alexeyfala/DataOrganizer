@@ -5,8 +5,11 @@ using System.Linq;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FoldingText)}"" type")]
-internal class FoldingTextTests
+/// <summary>
+/// Tests of <see cref="FoldingText" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FoldingTextTests
 {
 	#region Methods
 	/// <summary>
@@ -61,7 +64,7 @@ internal class FoldingTextTests
 	/// </summary>
 	private static string[] Texts() =>
 	[
-		"",
+		string.Empty,
 		"a",
 		"a\n",
 		"\n",

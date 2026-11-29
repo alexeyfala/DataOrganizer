@@ -69,8 +69,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ViewLauncher)}"" type")]
-internal class ViewLauncherTests
+/// <summary>
+/// Tests of <see cref="ViewLauncher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ViewLauncherTests
 {
 	#region Methods
 	/// <summary>
@@ -109,7 +112,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -181,7 +186,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -241,7 +248,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -298,7 +307,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -359,7 +370,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -427,7 +440,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -437,6 +452,62 @@ internal class ViewLauncherTests
 		ViewLauncher sut = mock.Create<ViewLauncher>();
 
 		console.Show();
+
+		// Act
+		await sut.CloseSecondaryWindowsAsync();
+
+		// Assert
+		isClosed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ViewLauncher.CloseSecondaryWindowsAsync" />: the notepad is closed, so that it saves its settings.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task CloseSecondaryWindowsAsync_Closes_The_Notepad()
+	{
+		// Arrange
+		bool isClosed = false;
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		NotepadViewModel viewModel = viewModelMock.Create<NotepadViewModel>();
+
+		NotepadWindow notepad = new(viewModel);
+
+		notepad.Closed += (_, _) => isClosed = true;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
+
+			Application app = Substitute.For<Application>();
+
+			lifetime
+				.Windows
+				.Returns([notepad]);
+
+			app.ApplicationLifetime = lifetime;
+
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
+
+			builder
+				.RegisterType<DesktopAccessor>()
+				.AsImplementedInterfaces();
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		notepad.Show();
 
 		// Act
 		await sut.CloseSecondaryWindowsAsync();
@@ -494,7 +565,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -514,7 +587,9 @@ internal class ViewLauncherTests
 
 		console.Close();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		wasCompleted
@@ -570,7 +645,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -590,60 +667,6 @@ internal class ViewLauncherTests
 
 		// Assert
 		isLeftOpen
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="ViewLauncher.CloseSecondaryWindowsAsync" />: the notepad is closed, so that it saves its settings.
-	/// </summary>
-	[AvaloniaTest]
-	public async Task CloseSecondaryWindowsAsync_Closes_The_Notepad()
-	{
-		// Arrange
-		bool isClosed = false;
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		NotepadViewModel viewModel = viewModelMock.Create<NotepadViewModel>();
-
-		NotepadWindow notepad = new(viewModel);
-
-		notepad.Closed += (_, _) => isClosed = true;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
-
-			Application app = Substitute.For<Application>();
-
-			lifetime
-				.Windows
-				.Returns([notepad]);
-
-			app.ApplicationLifetime = lifetime;
-
-			builder.RegisterInstance(app).As<Application>();
-
-			builder
-				.RegisterType<DesktopAccessor>()
-				.AsImplementedInterfaces();
-		});
-
-		ViewLauncher sut = mock.Create<ViewLauncher>();
-
-		notepad.Show();
-
-		// Act
-		await sut.CloseSecondaryWindowsAsync();
-
-		// Assert
-		isClosed
 			.Should()
 			.BeTrue();
 	}
@@ -704,7 +727,9 @@ internal class ViewLauncherTests
 		// The menu is in the side drawer, which the user opens first.
 		window.ViewModel.IsLeftDrawerOpened = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		MenuItem exitItem = FindMenuItemThatClosesTheWindow(window, asksFirst: false);
 
@@ -825,7 +850,9 @@ internal class ViewLauncherTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button closeButton = FindCloseButton(window);
 
@@ -958,7 +985,9 @@ internal class ViewLauncherTests
 		// The menu is in the side drawer, which the user opens first.
 		window.ViewModel.IsLeftDrawerOpened = true;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		MenuItem restartItem = FindMenuItemThatClosesTheWindow(window, asksFirst: true);
 
@@ -1764,7 +1793,9 @@ internal class ViewLauncherTests
 		CopyHistoryViewModel copyHistoryList = windowMock.Create<CopyHistoryViewModel>();
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		copyHistoryList.SelectedItem = files[1];
 
@@ -1775,6 +1806,61 @@ internal class ViewLauncherTests
 		savedItemId
 			.Should()
 			.Be(files[1].Id);
+	}
+
+	/// <summary>
+	/// <see cref="ViewLauncher.CreateEditorWindow" />: closing the window saves the width of its navigation column.
+	/// </summary>
+	[AvaloniaTest]
+	public void CreateEditorWindow_Saves_The_Navigation_Column_Width_When_The_Window_Closes()
+	{
+		// Arrange
+		IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+		// The editor lives as long as the test, as the window saves it when it closes.
+		using AutoMock windowMock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			EditorViewModel viewModel = windowMock.Create<EditorViewModel>();
+
+			EditorWindow editorWindow = windowMock.Create<EditorWindow>(TypedParameter.From(viewModel));
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<EditorViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateWindow<EditorWindow>(Arg.Any<object[]>())
+				.Returns(editorWindow);
+
+			builder.RegisterInstance(jsonFileStore);
+
+			builder.RegisterInstance(viewFactory);
+
+			builder
+				.RegisterType<WindowSettingsStore>()
+				.As<IWindowSettingsStore>();
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		EditorWindow window = sut.CreateEditorWindow();
+
+		window.ViewModel.NavigationColumnWidth = 222.0;
+
+		// Act
+		window.Close();
+
+		// Assert
+		jsonFileStore.Received(1).Write(
+			Arg.Is<EditorWindowSettings>(x => x.NavigationColumnWidth == 222.0),
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -1807,7 +1893,9 @@ internal class ViewLauncherTests
 		{
 			selected.Parent = folder;
 
-			folder.Children.Add(selected);
+			folder
+				.Children
+				.Add(selected);
 		}
 		else
 		{
@@ -1905,61 +1993,6 @@ internal class ViewLauncherTests
 		saved
 			.Should()
 			.OnlyContain(x => x.IsLoaded);
-	}
-
-	/// <summary>
-	/// <see cref="ViewLauncher.CreateEditorWindow" />: closing the window saves the width of its navigation column.
-	/// </summary>
-	[AvaloniaTest]
-	public void CreateEditorWindow_Saves_The_Navigation_Column_Width_When_The_Window_Closes()
-	{
-		// Arrange
-		IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
-
-		// The editor lives as long as the test, as the window saves it when it closes.
-		using AutoMock windowMock = AutoMock.GetLoose(builder => builder
-			.RegisterType<WorkSession>()
-			.AsImplementedInterfaces()
-			.SingleInstance());
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			EditorViewModel viewModel = windowMock.Create<EditorViewModel>();
-
-			EditorWindow editorWindow = windowMock.Create<EditorWindow>(TypedParameter.From(viewModel));
-
-			IViewFactory viewFactory = Substitute.For<IViewFactory>();
-
-			viewFactory
-				.CreateViewModel<EditorViewModel>()
-				.Returns(viewModel);
-
-			viewFactory
-				.CreateWindow<EditorWindow>(Arg.Any<object[]>())
-				.Returns(editorWindow);
-
-			builder.RegisterInstance(jsonFileStore);
-
-			builder.RegisterInstance(viewFactory);
-
-			builder
-				.RegisterType<WindowSettingsStore>()
-				.As<IWindowSettingsStore>();
-		});
-
-		ViewLauncher sut = mock.Create<ViewLauncher>();
-
-		EditorWindow window = sut.CreateEditorWindow();
-
-		window.ViewModel.NavigationColumnWidth = 222.0;
-
-		// Act
-		window.Close();
-
-		// Assert
-		jsonFileStore.Received(1).Write(
-			Arg.Is<EditorWindowSettings>(x => x.NavigationColumnWidth == 222.0),
-			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2088,7 +2121,9 @@ internal class ViewLauncherTests
 			.AsImplementedInterfaces()
 			.SingleInstance());
 
-		using ILifetimeScope nextScope = windowMock.Container.BeginLifetimeScope();
+		using ILifetimeScope nextScope = windowMock
+			.Container
+			.BeginLifetimeScope();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -2124,13 +2159,17 @@ internal class ViewLauncherTests
 
 		previous.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		previous
 			.FindTreeItem(chosen)!
 			.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		previous.Close();
 
@@ -2139,7 +2178,9 @@ internal class ViewLauncherTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isSelected = window.FindTreeItem(chosen) is { IsSelected: true };
 
@@ -2467,7 +2508,9 @@ internal class ViewLauncherTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		Button closeButton = FindCloseButton(window);
 
@@ -3096,10 +3139,14 @@ internal class ViewLauncherTests
 			.ViewModel
 			.ShowFavorites();
 
-		SelectedFavoritesViewModel favorites = window.ViewModel.SelectedFavorites!;
+		SelectedFavoritesViewModel favorites = window
+			.ViewModel
+			.SelectedFavorites!;
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		favorites.SelectedCategory = categories[1];
 
@@ -3208,62 +3255,6 @@ internal class ViewLauncherTests
 	}
 
 	/// <summary>
-	/// <see cref="ViewLauncher.ShowClipboardLogWindowAsync" />: an already-open window is focused instead of opening a duplicate.
-	/// </summary>
-	[AvaloniaTest]
-	public async Task ShowClipboardLogWindowAsync_Focuses_Existing_Window()
-	{
-		// Arrange
-		using AutoMock windowMock = AutoMock.GetLoose(windowBuilder =>
-		{
-			IClipboardLogService clipboardLogService = Substitute.For<IClipboardLogService>();
-
-			clipboardLogService
-				.Entries
-				.Returns([]);
-
-			windowBuilder.RegisterInstance(clipboardLogService);
-		});
-
-		ClipboardLogViewModel viewModel = windowMock.Create<ClipboardLogViewModel>();
-
-		ClipboardLogWindow existing = windowMock.Create<ClipboardLogWindow>(TypedParameter.From(viewModel));
-
-		IViewFactory viewFactory = Substitute.For<IViewFactory>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
-
-			Application app = Substitute.For<Application>();
-
-			lifetime
-				.Windows
-				.Returns([existing, new TestMainWindow()]);
-
-			app.ApplicationLifetime = lifetime;
-
-			builder.RegisterInstance(app).As<Application>();
-
-			builder
-				.RegisterType<DesktopAccessor>()
-				.AsImplementedInterfaces();
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		ViewLauncher sut = mock.Create<ViewLauncher>();
-
-		// Act
-		await sut.ShowClipboardLogWindowAsync();
-
-		// Assert
-		viewFactory
-			.DidNotReceive()
-			.CreateWindow<ClipboardLogWindow>(Arg.Any<object[]>());
-	}
-
-	/// <summary>
 	/// <see cref="ViewLauncher.ShowClipboardLogWindowAsync" />: the view model of the window is disposed when the window
 	/// closes, so that it no longer listens to the messages.
 	/// </summary>
@@ -3322,6 +3313,64 @@ internal class ViewLauncherTests
 		messenger.IsRegistered<ClipboardLogEntryCountChangedMessage>(window.ViewModel)
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ViewLauncher.ShowClipboardLogWindowAsync" />: an already-open window is focused instead of opening a duplicate.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task ShowClipboardLogWindowAsync_Focuses_Existing_Window()
+	{
+		// Arrange
+		using AutoMock windowMock = AutoMock.GetLoose(windowBuilder =>
+		{
+			IClipboardLogService clipboardLogService = Substitute.For<IClipboardLogService>();
+
+			clipboardLogService
+				.Entries
+				.Returns([]);
+
+			windowBuilder.RegisterInstance(clipboardLogService);
+		});
+
+		ClipboardLogViewModel viewModel = windowMock.Create<ClipboardLogViewModel>();
+
+		ClipboardLogWindow existing = windowMock.Create<ClipboardLogWindow>(TypedParameter.From(viewModel));
+
+		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
+
+			Application app = Substitute.For<Application>();
+
+			lifetime
+				.Windows
+				.Returns([existing, new TestMainWindow()]);
+
+			app.ApplicationLifetime = lifetime;
+
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
+
+			builder
+				.RegisterType<DesktopAccessor>()
+				.AsImplementedInterfaces();
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		// Act
+		await sut.ShowClipboardLogWindowAsync();
+
+		// Assert
+		viewFactory
+			.DidNotReceive()
+			.CreateWindow<ClipboardLogWindow>(Arg.Any<object[]>());
 	}
 
 	/// <summary>
@@ -3456,7 +3505,9 @@ internal class ViewLauncherTests
 		await sut.ShowClipboardLogWindowAsync();
 
 		// Assert
-		Screen screen = owner.Screens!.Primary!;
+		Screen screen = owner
+			.Screens!
+			.Primary!;
 
 		PixelRect bounds = new(window.Position, PixelSize.FromSize(new Size(window.Width, window.Height), screen.Scaling));
 
@@ -3552,7 +3603,9 @@ internal class ViewLauncherTests
 		await sut.ShowClipboardLogWindowAsync();
 
 		// Assert
-		Screen screen = owner.Screens!.Primary!;
+		Screen screen = owner
+			.Screens!
+			.Primary!;
 
 		PixelRect bounds = new(window.Position, PixelSize.FromSize(new Size(window.Width, window.Height), screen.Scaling));
 
@@ -3621,7 +3674,9 @@ internal class ViewLauncherTests
 		await sut.ShowClipboardLogWindowAsync();
 
 		// Assert
-		Screen screen = owner.Screens!.Primary!;
+		Screen screen = owner
+			.Screens!
+			.Primary!;
 
 		PixelRect bounds = new(window.Position, PixelSize.FromSize(new Size(window.Width, window.Height), screen.Scaling));
 
@@ -4537,7 +4592,9 @@ internal class ViewLauncherTests
 		// Act
 		sut.ShowNotepadWindow();
 
-		object? selected = window!.Tabs.SelectedItem;
+		object? selected = window!
+			.Tabs
+			.SelectedItem;
 
 		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
 		window.Close();
@@ -4618,7 +4675,12 @@ internal class ViewLauncherTests
 		// Act
 		sut.ShowNotepadWindow();
 
-		string text = window!.ViewModel.Tabs[0].Editor.Document.Text;
+		string text = window!
+			.ViewModel
+			.Tabs[0]
+			.Editor
+			.Document
+			.Text;
 
 		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
 		window.Close();
@@ -4664,7 +4726,9 @@ internal class ViewLauncherTests
 
 			app.ApplicationLifetime = lifetime;
 
-			builder.RegisterInstance(app).As<Application>();
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
 
 			builder
 				.RegisterType<DesktopAccessor>()
@@ -5310,10 +5374,14 @@ internal class ViewLauncherTests
 			.ViewModel
 			.ShowFavorites();
 
-		SelectedFavoritesViewModel favorites = window.ViewModel.SelectedFavorites!;
+		SelectedFavoritesViewModel favorites = window
+			.ViewModel
+			.SelectedFavorites!;
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		favorites.SelectedCategory = categories[1];
 
@@ -5435,7 +5503,9 @@ internal class ViewLauncherTests
 		CopyHistoryViewModel copyHistoryList = windowMock.Create<CopyHistoryViewModel>();
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		copyHistoryList.SelectedItem = files[1];
 
@@ -5819,7 +5889,9 @@ internal class ViewLauncherTests
 		CopyHistoryViewModel copyHistoryList = windowMock.Create<CopyHistoryViewModel>();
 
 		// The stored selection comes back through the dispatcher before the choice.
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		copyHistoryList.SelectedItem = files[1];
 

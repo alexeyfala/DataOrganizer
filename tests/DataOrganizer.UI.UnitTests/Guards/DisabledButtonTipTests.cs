@@ -9,8 +9,11 @@ using System;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that a disabled button of the app shows its tip, as an enabled one does")]
-internal class DisabledButtonTipTests
+/// <summary>
+/// Guards that a disabled button of the app shows its tip, as an enabled one does.
+/// </summary>
+[TestFixture]
+internal sealed class DisabledButtonTipTests
 {
 	#region Methods
 	/// <summary>
@@ -36,7 +39,9 @@ internal class DisabledButtonTipTests
 		// Act
 		window.MouseMove(window.CenterOf(button));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		ToolTip.GetIsOpen(button)

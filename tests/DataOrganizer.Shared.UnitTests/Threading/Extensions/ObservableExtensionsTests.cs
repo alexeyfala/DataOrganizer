@@ -8,8 +8,11 @@ using ObservableExtensions = DataOrganizer.Shared.Threading.Extensions.Observabl
 
 namespace DataOrganizer.Shared.UnitTests.Threading.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ObservableExtensions)}"" type")]
-internal class ObservableExtensionsTests
+/// <summary>
+/// Tests of <see cref="ObservableExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ObservableExtensionsTests
 {
 	#region Methods
 	/// <summary>

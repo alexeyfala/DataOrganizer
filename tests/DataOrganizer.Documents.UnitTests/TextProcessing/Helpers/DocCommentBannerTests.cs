@@ -4,8 +4,11 @@ using DataOrganizer.Shared.Constants;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocCommentBanner)}"" type")]
-internal class DocCommentBannerTests
+/// <summary>
+/// Tests of <see cref="DocCommentBanner" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocCommentBannerTests
 {
 	#region Data
 	/// <summary>

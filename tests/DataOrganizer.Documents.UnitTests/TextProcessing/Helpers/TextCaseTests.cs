@@ -4,8 +4,11 @@ using System.Globalization;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(TextCase)}"" type")]
-internal class TextCaseTests
+/// <summary>
+/// Tests of <see cref="TextCase" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class TextCaseTests
 {
 	#region Methods
 	/// <summary>

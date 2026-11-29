@@ -14,8 +14,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.UnitTests.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FolderCipher)}"" type")]
-internal class FolderCipherTests
+/// <summary>
+/// Tests of <see cref="FolderCipher" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FolderCipherTests
 {
 	#region Methods
 	/// <summary>

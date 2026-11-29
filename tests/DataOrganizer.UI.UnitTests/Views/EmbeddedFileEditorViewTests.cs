@@ -35,8 +35,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(EmbeddedFileEditorView)}"" type")]
-internal class EmbeddedFileEditorViewTests
+/// <summary>
+/// Tests of <see cref="EmbeddedFileEditorView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class EmbeddedFileEditorViewTests
 {
 	#region Data
 	/// <summary>
@@ -313,14 +316,21 @@ internal class EmbeddedFileEditorViewTests
 
 		await viewModel.EditorLoaded();
 
-		TextDocument document = sut.Editor.Document!;
+		TextDocument document = sut
+			.Editor
+			.Document!;
 
 		// Act
 		document.Insert(5, ", world");
 
-		string edited = viewModel.Editor.Document.Text;
+		string edited = viewModel
+			.Editor
+			.Document
+			.Text;
 
-		document.UndoStack.Undo();
+		document
+			.UndoStack
+			.Undo();
 
 		// Assert
 		edited
@@ -461,14 +471,18 @@ internal class EmbeddedFileEditorViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ChoiceSelector encodings = GetEncodingBlock(sut);
 
 		// Act
 		encodings.SetCurrentValue(ChoiceSelector.SelectedChoiceProperty, "cp866");
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => sut.Editor.Document?.Text == text);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => sut.Editor.Document?.Text == text);
 
 		// Assert
 		sut.Editor.Document!.Text
@@ -539,14 +553,18 @@ internal class EmbeddedFileEditorViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ChoiceSelector encodings = GetEncodingBlock(sut);
 
 		// Act
 		encodings.SetCurrentValue(ChoiceSelector.SelectedChoiceProperty, Encoding.Unicode.WebName);
 
-		await Dispatcher.UIThread.RunJobsUntilAsync(() => encodings.SelectedChoice == Encoding.UTF8.WebName);
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => encodings.SelectedChoice == Encoding.UTF8.WebName);
 
 		// Assert
 		encodings.SelectedChoice
@@ -623,14 +641,18 @@ internal class EmbeddedFileEditorViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ChoiceSelector encodings = GetEncodingBlock(sut);
 
 		// Act
 		encodings.SetCurrentValue(ChoiceSelector.SelectedChoiceProperty, "cp866");
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		encodings.SelectedChoice
@@ -740,7 +762,9 @@ internal class EmbeddedFileEditorViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ChoiceSelector encodings = sut
 			.GetLogicalDescendants()
@@ -750,9 +774,13 @@ internal class EmbeddedFileEditorViewTests
 		Button button = encodings.GetControl<Button>("CurrentChoice");
 
 		// Act
-		button.Flyout!.ShowAt(button);
+		button
+			.Flyout!
+			.ShowAt(button);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		ListBox list = encodings.GetControl<ListBox>("ChoicesList");

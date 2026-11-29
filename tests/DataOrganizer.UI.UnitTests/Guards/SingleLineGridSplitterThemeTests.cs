@@ -10,8 +10,12 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards the look of the single line splitter: a hairline with a grip that shows on hover and takes the primary brush when pressed")]
-internal class SingleLineGridSplitterThemeTests
+/// <summary>
+/// Guards the look of the single line splitter: a hairline with a grip that shows on hover and takes the primary brush
+/// when pressed.
+/// </summary>
+[TestFixture]
+internal sealed class SingleLineGridSplitterThemeTests
 {
 	#region Data
 	/// <summary>
@@ -53,7 +57,10 @@ internal class SingleLineGridSplitterThemeTests
 		GridSplitterHost.Show(sut);
 
 		// Assert
-		Size grip = GridSplitterHost.GetPart(sut, GripPartName).Bounds.Size;
+		Size grip = GridSplitterHost
+			.GetPart(sut, GripPartName)
+			.Bounds
+			.Size;
 
 		grip.Width
 			.Should()
@@ -78,7 +85,9 @@ internal class SingleLineGridSplitterThemeTests
 		// Act
 		window.MouseMove(window.CenterOf(sut));
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border grip = GridSplitterHost.GetPart(sut, GripPartName);
@@ -105,7 +114,10 @@ internal class SingleLineGridSplitterThemeTests
 		GridSplitterHost.Show(sut);
 
 		// Assert
-		Size grip = GridSplitterHost.GetPart(sut, GripPartName).Bounds.Size;
+		Size grip = GridSplitterHost
+			.GetPart(sut, GripPartName)
+			.Bounds
+			.Size;
 
 		grip.Height
 			.Should()
@@ -202,7 +214,9 @@ internal class SingleLineGridSplitterThemeTests
 		// Act
 		window.MouseDown(window.CenterOf(sut), MouseButton.Left);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		Border part = GridSplitterHost.GetPart(sut, partName);

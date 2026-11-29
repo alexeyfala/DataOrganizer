@@ -15,8 +15,11 @@ using System.Linq;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ClipboardHistory)}"" type")]
-internal class ClipboardHistoryTests
+/// <summary>
+/// Tests of <see cref="ClipboardHistory" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ClipboardHistoryTests
 {
 	#region Data
 	/// <summary>
@@ -112,7 +115,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry copied = ClipboardEntryFactory.CreateTextEntry("copied", [2]);
 
-		sut.Entries.Add(restored);
+		sut
+			.Entries
+			.Add(restored);
 
 		sut.MarkRestored(restored, keepPosition: false);
 
@@ -141,7 +146,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry restored = ClipboardEntryFactory.CreateTextEntry("restored", [1]);
 
-		sut.Entries.Add(restored);
+		sut
+			.Entries
+			.Add(restored);
 
 		sut.MarkRestored(restored, keepPosition: false);
 
@@ -170,7 +177,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry copied = ClipboardEntryFactory.CreateTextEntry("copied", [2]);
 
-		sut.Entries.Add(restored);
+		sut
+			.Entries
+			.Add(restored);
 
 		sut.MarkRestored(restored, keepPosition: false);
 
@@ -204,7 +213,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry original = ClipboardEntryFactory.CreatePinnedTextEntry("orig", [1]);
 
-		sut.Entries.Add(original);
+		sut
+			.Entries
+			.Add(original);
 
 		sut.MarkRestored(original, keepPosition: false);
 
@@ -241,12 +252,16 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry original = ClipboardEntryFactory.CreateTextEntry("orig", [1]);
 
-		sut.Entries.Add(original);
+		sut
+			.Entries
+			.Add(original);
 
 		sut.MarkRestored(original, keepPosition: false);
 
 		// The restored entry is gone by the time the next capture arrives.
-		sut.Entries.Clear();
+		sut
+			.Entries
+			.Clear();
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
@@ -283,7 +298,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry original = ClipboardEntryFactory.CreateTextEntry("orig", [1]);
 
-		sut.Entries.Add(original);
+		sut
+			.Entries
+			.Add(original);
 
 		sut.MarkRestored(original, keepPosition: false);
 
@@ -329,7 +346,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry original = ClipboardEntryFactory.CreateTextEntry("orig", [1]);
 
-		sut.Entries.Add(original);
+		sut
+			.Entries
+			.Add(original);
 
 		sut.MarkRestored(original, keepPosition: false);
 
@@ -359,7 +378,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry original = ClipboardEntryFactory.CreateTextEntry("orig", [1]);
 
-		sut.Entries.Add(original);
+		sut
+			.Entries
+			.Add(original);
 
 		sut.MarkRestored(original, keepPosition: false);
 
@@ -397,7 +418,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry restored = ClipboardEntryFactory.CreateTextEntry("restored", [1]);
 
-		sut.Entries.Add(restored);
+		sut
+			.Entries
+			.Add(restored);
 
 		sut.MarkRestored(restored, keepPosition: false);
 
@@ -428,7 +451,9 @@ internal class ClipboardHistoryTests
 
 		for (int i = 0; i < 100; i++)
 		{
-			sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry($"e{i}", [(byte)i]));
+			sut
+				.Entries
+				.Add(ClipboardEntryFactory.CreateTextEntry($"e{i}", [(byte)i]));
 		}
 
 		// Act
@@ -523,7 +548,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry entry = ClipboardEntryFactory.CreateTextEntry("a", [1]);
 
-		sut.Entries.Add(pinned);
+		sut
+			.Entries
+			.Add(pinned);
 
 		sut.HandleNewPayload([1], () => entry, isSensitive: false, isRestored: false);
 
@@ -586,11 +613,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry target = ClipboardEntryFactory.CreateTextEntry("target", [1]);
 
-		sut.Entries.Add(pinned);
+		sut
+			.Entries
+			.Add(pinned);
 
-		sut.Entries.Add(top);
+		sut
+			.Entries
+			.Add(top);
 
-		sut.Entries.Add(target);
+		sut
+			.Entries
+			.Add(target);
 
 		// Act (the factory must not run — the entry already exists).
 		sut.HandleNewPayload([1], static () => throw new InvalidOperationException("Factory should not be invoked."), isSensitive: false, isRestored: false);
@@ -618,11 +651,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry unpinned = ClipboardEntryFactory.CreateTextEntry("unpinned", [8]);
 
-		sut.Entries.Add(first);
+		sut
+			.Entries
+			.Add(first);
 
-		sut.Entries.Add(target);
+		sut
+			.Entries
+			.Add(target);
 
-		sut.Entries.Add(unpinned);
+		sut
+			.Entries
+			.Add(unpinned);
 
 		// Act (the factory must not run — the entry already exists).
 		sut.HandleNewPayload([1], static () => throw new InvalidOperationException("Factory should not be invoked."), isSensitive: false, isRestored: false);
@@ -648,9 +687,13 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry target = ClipboardEntryFactory.CreateTextEntry("target", [1]);
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("top", [9]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("top", [9]));
 
-		sut.Entries.Add(target);
+		sut
+			.Entries
+			.Add(target);
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
@@ -708,11 +751,15 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry pinned = ClipboardEntryFactory.CreatePinnedTextEntry("pinned", [200]);
 
-		sut.Entries.Add(pinned);
+		sut
+			.Entries
+			.Add(pinned);
 
 		for (int i = 0; i < 100; i++)
 		{
-			sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry($"e{i}", [(byte)i]));
+			sut
+				.Entries
+				.Add(ClipboardEntryFactory.CreateTextEntry($"e{i}", [(byte)i]));
 		}
 
 		// Act (cap applies to the 100 unpinned only, so the pinned entry survives).
@@ -781,7 +828,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("other", [1]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("other", [1]));
 
 		// Act
 		sut.MarkRestored(restored, keepPosition: false);
@@ -809,9 +858,13 @@ internal class ClipboardHistoryTests
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("C", [2]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("C", [2]));
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("D", [9]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("D", [9]));
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
@@ -843,7 +896,9 @@ internal class ClipboardHistoryTests
 
 		for (int i = 0; i < 100; i++)
 		{
-			sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry($"cur{i}", [(byte)i]));
+			sut
+				.Entries
+				.Add(ClipboardEntryFactory.CreateTextEntry($"cur{i}", [(byte)i]));
 		}
 
 		// Act
@@ -872,7 +927,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		sut.Entries.Add(current);
+		sut
+			.Entries
+			.Add(current);
 
 		// Act
 		sut.Merge([ClipboardEntryFactory.CreateTextEntry("a", [1])]);
@@ -900,11 +957,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry current = ClipboardEntryFactory.CreateTextEntry("a", [1]);
 
-		sut.Entries.Add(pinned);
+		sut
+			.Entries
+			.Add(pinned);
 
-		sut.Entries.Add(unpinned);
+		sut
+			.Entries
+			.Add(unpinned);
 
-		sut.Entries.Add(current);
+		sut
+			.Entries
+			.Add(current);
 
 		// Act (the saved copy of "a" is pinned).
 		sut.Merge([ClipboardEntryFactory.CreatePinnedTextEntry("a", [1])]);
@@ -930,7 +993,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("newText", [9]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("newText", [9]));
 
 		// Act
 		sut.Merge(
@@ -991,7 +1056,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("a", [1]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("a", [1]));
 
 		// Act
 		sut.TogglePin(outside);
@@ -1015,11 +1082,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry c = ClipboardEntryFactory.CreateTextEntry("c", [3]);
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("a", [1]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("a", [1]));
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("b", [2]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("b", [2]));
 
-		sut.Entries.Add(c);
+		sut
+			.Entries
+			.Add(c);
 
 		// Act
 		sut.TogglePin(c);
@@ -1049,11 +1122,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry b = ClipboardEntryFactory.CreateTextEntry("b", [3]);
 
-		sut.Entries.Add(pinned);
+		sut
+			.Entries
+			.Add(pinned);
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("a", [2]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("a", [2]));
 
-		sut.Entries.Add(b);
+		sut
+			.Entries
+			.Add(b);
 
 		// Act (b becomes the second pinned entry).
 		sut.TogglePin(b);
@@ -1083,7 +1162,9 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry entry = ClipboardEntryFactory.CreateTextEntry("a", [1]);
 
-		sut.Entries.Add(entry);
+		sut
+			.Entries
+			.Add(entry);
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
@@ -1111,11 +1192,17 @@ internal class ClipboardHistoryTests
 
 		ClipboardTextEntry p1 = ClipboardEntryFactory.CreatePinnedTextEntry("p1", [2]);
 
-		sut.Entries.Add(p0);
+		sut
+			.Entries
+			.Add(p0);
 
-		sut.Entries.Add(p1);
+		sut
+			.Entries
+			.Add(p1);
 
-		sut.Entries.Add(ClipboardEntryFactory.CreateTextEntry("u", [3]));
+		sut
+			.Entries
+			.Add(ClipboardEntryFactory.CreateTextEntry("u", [3]));
 
 		// Act
 		sut.TogglePin(p0);
@@ -1133,8 +1220,5 @@ internal class ClipboardHistoryTests
 			.Should()
 			.BeTrue();
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

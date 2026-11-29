@@ -10,8 +10,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that the cards of the Material menus are outlined, as a white card blends into the light page")]
-internal class FlyoutOutlineTests
+/// <summary>
+/// Guards that the cards of the Material menus are outlined, as a white card blends into the light page.
+/// </summary>
+[TestFixture]
+internal sealed class FlyoutOutlineTests
 {
 	#region Data
 	/// <summary>
@@ -79,7 +82,9 @@ internal class FlyoutOutlineTests
 	/// </summary>
 	private static Border[] GetOutlines(Control presenter)
 	{
-		object? brush = Application.Current!.FindResource(OutlineBrushKey);
+		object? brush = Application
+			.Current!
+			.FindResource(OutlineBrushKey);
 
 		return [.. presenter
 			.GetVisualDescendants()
@@ -107,11 +112,15 @@ internal class FlyoutOutlineTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		flyout.ShowAt(target);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		return window
 			.GetVisualDescendants()

@@ -13,8 +13,11 @@ using System;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DbFailureReporter)}"" type")]
-internal class DbFailureReporterTests
+/// <summary>
+/// Tests of <see cref="DbFailureReporter" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DbFailureReporterTests
 {
 	#region Methods
 	/// <summary>

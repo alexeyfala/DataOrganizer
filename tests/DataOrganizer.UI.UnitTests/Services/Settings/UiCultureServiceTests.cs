@@ -10,8 +10,11 @@ using System.Resources;
 
 namespace DataOrganizer.UI.UnitTests.Services.Settings;
 
-[TestFixture(Description = $@"Tests of ""{nameof(UiCultureService)}"" type")]
-internal class UiCultureServiceTests
+/// <summary>
+/// Tests of <see cref="UiCultureService" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class UiCultureServiceTests
 {
 	#region Data
 	/// <inheritdoc cref="_resourceCulture" />
@@ -157,6 +160,9 @@ internal class UiCultureServiceTests
 			.BeSameAs(CultureInfo.CurrentUICulture);
 	}
 
+	/// <summary>
+	/// Saves the cultures that the tests change.
+	/// </summary>
 	[SetUp]
 	public void SetUp()
 	{
@@ -169,6 +175,9 @@ internal class UiCultureServiceTests
 		_currentThreadCulture = CultureInfo.CurrentUICulture;
 	}
 
+	/// <summary>
+	/// Restores the cultures that the tests changed.
+	/// </summary>
 	[TearDown]
 	public void TearDown()
 	{

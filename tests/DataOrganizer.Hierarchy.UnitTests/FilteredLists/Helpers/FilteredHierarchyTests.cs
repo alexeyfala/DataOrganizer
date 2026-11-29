@@ -11,8 +11,11 @@ using System.Threading;
 
 namespace DataOrganizer.Hierarchy.UnitTests.FilteredLists.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FilteredHierarchy)}"" type")]
-internal class FilteredHierarchyTests
+/// <summary>
+/// Tests of <see cref="FilteredHierarchy" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FilteredHierarchyTests
 {
 	#region Methods
 	/// <summary>
@@ -33,7 +36,9 @@ internal class FilteredHierarchyTests
 		List<HierarchyFilter> filters = [];
 
 		// Act
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		// Assert
 		filters
@@ -60,9 +65,13 @@ internal class FilteredHierarchyTests
 
 		FileDto inside = ItemDtoFactory.CreateNamedFileDto("needle inside");
 
-		closed.Children.Add(ItemDtoFactory.CreateNamedFileDto("other"));
+		closed
+			.Children
+			.Add(ItemDtoFactory.CreateNamedFileDto("other"));
 
-		opened.Children.Add(inside);
+		opened
+			.Children
+			.Add(inside);
 
 		using Subject<string?> queries = new();
 
@@ -70,7 +79,9 @@ internal class FilteredHierarchyTests
 
 		List<HierarchyFilter> filters = [];
 
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		// Act
 		queries.OnNext("needle");
@@ -109,7 +120,9 @@ internal class FilteredHierarchyTests
 
 		List<HierarchyFilter> filters = [];
 
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		queries.OnNext("needle");
 
@@ -146,15 +159,25 @@ internal class FilteredHierarchyTests
 
 		FolderDto other = ItemDtoFactory.CreateNamedFolderDto("other");
 
-		inner.Children.Add(deepMatch);
+		inner
+			.Children
+			.Add(deepMatch);
 
-		inner.Children.Add(ItemDtoFactory.CreateNamedFileDto("other.txt"));
+		inner
+			.Children
+			.Add(ItemDtoFactory.CreateNamedFileDto("other.txt"));
 
-		docs.Children.Add(inner);
+		docs
+			.Children
+			.Add(inner);
 
-		docs.Children.Add(ItemDtoFactory.CreateNamedFileDto("readme"));
+		docs
+			.Children
+			.Add(ItemDtoFactory.CreateNamedFileDto("readme"));
 
-		other.Children.Add(ItemDtoFactory.CreateNamedFileDto("x"));
+		other
+			.Children
+			.Add(ItemDtoFactory.CreateNamedFileDto("x"));
 
 		using Subject<string?> queries = new();
 
@@ -162,7 +185,9 @@ internal class FilteredHierarchyTests
 
 		List<HierarchyFilter> filters = [];
 
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		// Act
 		queries.OnNext("needle");
@@ -204,7 +229,9 @@ internal class FilteredHierarchyTests
 
 		List<HierarchyFilter> filters = [];
 
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		// Act
 		queries.OnNext(string.Empty);
@@ -230,7 +257,9 @@ internal class FilteredHierarchyTests
 
 		List<HierarchyFilter> filters = [];
 
-		using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+		using IDisposable subscription = sut
+			.Changes
+			.Subscribe(filters.Add);
 
 		queries.OnNext("needle");
 
@@ -267,7 +296,9 @@ internal class FilteredHierarchyTests
 
 			List<HierarchyFilter> filters = [];
 
-			using IDisposable subscription = sut.Changes.Subscribe(filters.Add);
+			using IDisposable subscription = sut
+				.Changes
+				.Subscribe(filters.Add);
 
 			// Act
 			queries.OnNext("needle");

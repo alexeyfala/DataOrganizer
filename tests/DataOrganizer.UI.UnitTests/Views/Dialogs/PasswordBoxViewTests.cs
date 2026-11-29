@@ -11,8 +11,11 @@ using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(PasswordBoxView)}"" type")]
-internal class PasswordBoxViewTests
+/// <summary>
+/// Tests of <see cref="PasswordBoxView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class PasswordBoxViewTests
 {
 	#region Methods
 	/// <summary>
@@ -47,7 +50,9 @@ internal class PasswordBoxViewTests
 			input.RevealPassword = isRevealed;
 		}
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string?[] values =

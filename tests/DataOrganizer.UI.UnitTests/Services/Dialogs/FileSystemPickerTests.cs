@@ -5,8 +5,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Dialogs;
 
-[TestFixture(Description = $@"Tests of ""{nameof(FileSystemPicker)}"" type")]
-internal class FileSystemPickerTests
+/// <summary>
+/// Tests of <see cref="FileSystemPicker" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class FileSystemPickerTests
 {
 	#region Methods
 	/// <summary>

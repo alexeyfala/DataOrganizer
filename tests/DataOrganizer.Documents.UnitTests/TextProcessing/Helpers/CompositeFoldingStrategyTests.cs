@@ -8,8 +8,11 @@ using System.Linq;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(CompositeFoldingStrategy)}"" type")]
-internal class CompositeFoldingStrategyTests
+/// <summary>
+/// Tests of <see cref="CompositeFoldingStrategy" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class CompositeFoldingStrategyTests
 {
 	#region Data
 	/// <summary>

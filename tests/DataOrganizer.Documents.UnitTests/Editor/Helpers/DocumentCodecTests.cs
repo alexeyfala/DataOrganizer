@@ -7,8 +7,11 @@ using System.Text;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Helpers;
 
-[TestFixture(Description = $@"Tests of ""{nameof(DocumentCodec)}"" type")]
-internal class DocumentCodecTests
+/// <summary>
+/// Tests of <see cref="DocumentCodec" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class DocumentCodecTests
 {
 	#region Data
 	/// <summary>
@@ -203,7 +206,10 @@ internal class DocumentCodecTests
 		// Arrange
 		DocumentCodec sut = new();
 
-		byte[] contents = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetBytes(CyrillicText);
+		byte[] contents = CodePagesEncodingProvider
+			.Instance
+			.GetEncoding(866)!
+			.GetBytes(CyrillicText);
 
 		// Act
 		string? text = sut.Read(contents, DosCyrillic);
@@ -331,7 +337,9 @@ internal class DocumentCodecTests
 		// Arrange
 		DocumentCodec sut = new();
 
-		byte[] contents = Encoding.UTF8.GetBytes(CyrillicText);
+		byte[] contents = Encoding
+			.UTF8
+			.GetBytes(CyrillicText);
 
 		sut.Read(contents, chosenEncoding: null);
 
@@ -339,7 +347,10 @@ internal class DocumentCodecTests
 		EncodingChange? change = sut.Reread(CyrillicText, DosCyrillic);
 
 		// Assert
-		string expected = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetString(contents);
+		string expected = CodePagesEncodingProvider
+			.Instance
+			.GetEncoding(866)!
+			.GetString(contents);
 
 		change!.Text
 			.Should()

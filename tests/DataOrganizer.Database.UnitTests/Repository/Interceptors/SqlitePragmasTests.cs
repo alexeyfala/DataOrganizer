@@ -6,8 +6,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Interceptors;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SqlitePragmas)}"" type")]
-internal class SqlitePragmasTests
+/// <summary>
+/// Tests of <see cref="SqlitePragmas" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SqlitePragmasTests
 {
 	#region Data
 	/// <summary>
@@ -96,8 +99,5 @@ internal class SqlitePragmasTests
 			.Should()
 			.Be(TempStoreMemory);
 	}
-	#endregion
-
-	#region Helpers
 	#endregion
 }

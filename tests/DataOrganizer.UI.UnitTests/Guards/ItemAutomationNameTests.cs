@@ -8,8 +8,11 @@ using System;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
-[TestFixture(Description = "Guards that a list item or a tab of an object with a name is named by it for UI Automation")]
-internal class ItemAutomationNameTests
+/// <summary>
+/// Guards that a list item or a tab of an object with a name is named by it for UI Automation.
+/// </summary>
+[TestFixture]
+internal sealed class ItemAutomationNameTests
 {
 	#region Methods
 	/// <summary>
@@ -37,7 +40,9 @@ internal class ItemAutomationNameTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		string itemName = ControlAutomationPeer

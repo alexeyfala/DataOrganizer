@@ -10,8 +10,11 @@ using System.Threading;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Hierarchy;
 
-[TestFixture(Description = $@"Tests of ""{nameof(HierarchySearchViewModel)}"" type")]
-internal class HierarchySearchViewModelTests
+/// <summary>
+/// Tests of <see cref="HierarchySearchViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class HierarchySearchViewModelTests
 {
 	#region Data
 	/// <summary>
@@ -37,7 +40,9 @@ internal class HierarchySearchViewModelTests
 		{
 			WorkSession session = new();
 
-			session.Hierarchy.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
+			session
+				.Hierarchy
+				.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
 
 			builder
 				.RegisterInstance(session)
@@ -80,7 +85,9 @@ internal class HierarchySearchViewModelTests
 		{
 			WorkSession session = new();
 
-			session.Hierarchy.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
+			session
+				.Hierarchy
+				.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
 
 			builder
 				.RegisterInstance(session)
@@ -117,7 +124,9 @@ internal class HierarchySearchViewModelTests
 		{
 			WorkSession session = new();
 
-			session.Hierarchy.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
+			session
+				.Hierarchy
+				.Add(ItemDtoFactory.CreateNamedFileDto("needle"));
 
 			builder
 				.RegisterInstance(session)

@@ -2,8 +2,11 @@ using DataOrganizer.Shared.Extensions;
 
 namespace DataOrganizer.Shared.UnitTests.Extensions;
 
-[TestFixture(Description = $@"Tests of ""{nameof(ArrayExtensions)}"" type")]
-internal class ArrayExtensionsTests
+/// <summary>
+/// Tests of <see cref="ArrayExtensions" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ArrayExtensionsTests
 {
 	#region Methods
 	/// <summary>

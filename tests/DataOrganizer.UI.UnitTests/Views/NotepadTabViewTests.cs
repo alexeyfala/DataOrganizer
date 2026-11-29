@@ -10,8 +10,11 @@ using System.Text;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
-[TestFixture(Description = $@"Tests of ""{nameof(NotepadTabView)}"" type")]
-internal class NotepadTabViewTests
+/// <summary>
+/// Tests of <see cref="NotepadTabView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class NotepadTabViewTests
 {
 	#region Data
 	/// <summary>
@@ -35,9 +38,14 @@ internal class NotepadTabViewTests
 		};
 
 		// Bytes of UTF-8, read in UTF-16 by choice.
-		viewModel.Editor.Codec.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName);
+		viewModel
+			.Editor
+			.Codec
+			.Read(Encoding.UTF8.GetBytes("Text"), Encoding.Unicode.WebName);
 
-		viewModel.Editor.RefreshEncoding();
+		viewModel
+			.Editor
+			.RefreshEncoding();
 
 		// Act
 		using NotepadTabView sut = new(viewModel);
@@ -106,14 +114,21 @@ internal class NotepadTabViewTests
 
 		using NotepadTabView sut = new(viewModel);
 
-		TextDocument document = sut.Editor.Document!;
+		TextDocument document = sut
+			.Editor
+			.Document!;
 
 		// Act
 		document.Insert(0, "Hello");
 
-		string edited = viewModel.Editor.Document.Text;
+		string edited = viewModel
+			.Editor
+			.Document
+			.Text;
 
-		document.UndoStack.Undo();
+		document
+			.UndoStack
+			.Undo();
 
 		// Assert
 		edited
@@ -191,7 +206,9 @@ internal class NotepadTabViewTests
 			Number = 1
 		};
 
-		viewModel.Editor.RefreshEncoding();
+		viewModel
+			.Editor
+			.RefreshEncoding();
 
 		// Act
 		using NotepadTabView sut = new(viewModel);
@@ -612,7 +629,9 @@ internal class NotepadTabViewTests
 
 		viewModel.Editor.Document.AsTextDocument().Text = "Hi!";
 
-		viewModel.Editor.FindUnreadableEncodings();
+		viewModel
+			.Editor
+			.FindUnreadableEncodings();
 
 		// Act
 		using NotepadTabView sut = new(viewModel);

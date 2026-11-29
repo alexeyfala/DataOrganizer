@@ -23,8 +23,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views.Settings;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SettingsView)}"" type")]
-internal class SettingsViewTests
+/// <summary>
+/// Tests of <see cref="SettingsView" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SettingsViewTests
 {
 	#region Data
 	/// <summary>
@@ -65,14 +68,18 @@ internal class SettingsViewTests
 
 		Task dialogClosed = DialogHost.Show(new SettingsView(), DialogHostIdentifiers.Main);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		mainWindow.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
 		mainWindow.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		bool isClosed = dialogClosed.IsCompleted;
 
@@ -100,7 +107,9 @@ internal class SettingsViewTests
 
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		ListBox categories = sut.GetControl<ListBox>(CategoriesListName);
 
@@ -116,7 +125,9 @@ internal class SettingsViewTests
 		{
 			categories.SelectedIndex = index;
 
-			Dispatcher.UIThread.RunJobs();
+			Dispatcher
+				.UIThread
+				.RunJobs();
 
 			heights.Add(panel.Bounds.Height);
 		}
@@ -169,7 +180,9 @@ internal class SettingsViewTests
 		// Act
 		window.Show();
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		ListBox categories = sut.GetControl<ListBox>(CategoriesListName);
@@ -181,7 +194,9 @@ internal class SettingsViewTests
 		// Act
 		categories.SelectedIndex = 1;
 
-		Dispatcher.UIThread.RunJobs();
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
 		sessionState.LastCategoryIndex

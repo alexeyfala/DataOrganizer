@@ -7,9 +7,12 @@ using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Versions;
 
+/// <summary>
+/// Guards that the bundle installs the runtime of the framework the application targets.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards that the bundle installs the runtime of the framework the application targets")]
-internal class BundleRuntimeVersionConsistencyTests
+[TestFixture]
+internal sealed class BundleRuntimeVersionConsistencyTests
 {
 	#region Data
 	/// <summary>

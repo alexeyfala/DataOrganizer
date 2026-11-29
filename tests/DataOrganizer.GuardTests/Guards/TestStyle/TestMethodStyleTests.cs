@@ -9,9 +9,12 @@ using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.TestStyle;
 
+/// <summary>
+/// Guards the methods of the test classes against checks that the test style rules out.
+/// </summary>
 [Guard]
-[TestFixture(Description = "Guards the methods of the test classes against checks that the test style rules out")]
-internal partial class TestMethodStyleTests
+[TestFixture]
+internal sealed partial class TestMethodStyleTests
 {
 	#region Data
 	/// <summary>

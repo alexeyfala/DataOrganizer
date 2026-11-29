@@ -13,8 +13,11 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Settings.Services;
 
-[TestFixture(Description = $@"Tests of ""{nameof(SettingsSession)}"" type")]
-internal class SettingsSessionTests
+/// <summary>
+/// Tests of <see cref="SettingsSession" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class SettingsSessionTests
 {
 	#region Methods
 	/// <summary>
@@ -181,10 +184,7 @@ internal class SettingsSessionTests
 		// Arrange
 		IAppThemeService themeService = Substitute.For<IAppThemeService>();
 
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(themeService);
-		});
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(themeService));
 
 		SettingsSession sut = mock.Create<SettingsSession>();
 

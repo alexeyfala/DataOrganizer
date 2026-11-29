@@ -20,7 +20,6 @@ using DataOrganizer.Hierarchy.MultipleSelection.Services;
 using DataOrganizer.Hierarchy.Services;
 using DataOrganizer.Hierarchy.Storage.Interfaces;
 using DataOrganizer.Hierarchy.Storage.Services;
-using DataOrganizer.Infrastructure.AppInstance.Extensions;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Services;
 using DataOrganizer.Infrastructure.AppUpdates.Extensions;
@@ -83,6 +82,7 @@ using Serilog.Sinks.FileEx;
 using SharpHook;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Abstractions;
 using Testably.Abstractions;
@@ -356,10 +356,13 @@ public sealed class App : Application
 	{
 		if (AppInfo.IsDebug)
 		{
-			return args
-				//.AddHelpArg()
-				.AddConsoleArg()
-				.AddDebugArg();
+			return
+			[
+				.. args,
+				// CommandLineOptions.HelpArg,
+				CommandLineOptions.ConsoleArg,
+				CommandLineOptions.DebugArg
+			];
 		}
 
 		return args;
@@ -562,6 +565,7 @@ public sealed class App : Application
 					periodFormat: "dd.MM.yyyy",
 					restrictedToMinimumLevel: options.MinimumLogEventLevel,
 					outputTemplate: $"[{{Timestamp:{LogDefaults.TimestampFormat}}}] [{{Level:u3}}] {{Message:lj}}{{NewLine}}{{Exception}}",
+					formatProvider: CultureInfo.InvariantCulture,
 					rollingInterval: RollingInterval.Day,
 					retainedFileCountLimit: 10,
 					encoding: TextDefaults.Encoding,

@@ -4,8 +4,11 @@ using SharpHook.Data;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Dto;
 
-[TestFixture(Description = $@"Tests of ""{nameof(KeyStroke)}"" type")]
-internal class KeyStrokeTests
+/// <summary>
+/// Tests of <see cref="KeyStroke" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class KeyStrokeTests
 {
 	#region Methods
 	/// <summary>
