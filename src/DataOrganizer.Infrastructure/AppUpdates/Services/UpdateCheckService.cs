@@ -1,5 +1,6 @@
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Dto;
+using DataOrganizer.Infrastructure.AppUpdates.Helpers;
 using DataOrganizer.Infrastructure.AppUpdates.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
@@ -108,7 +109,21 @@ public sealed class UpdateCheckService : IUpdateCheckService
 
 		try
 		{
-			release = await FetchLatestReleaseAsync(token).ConfigureAwait(false);
+			HttpClient client = _httpClientFactory.CreateClient(HttpClientName);
+
+			using HttpResponseMessage response = await client
+				.GetAsync(ReleasesUrl, token)
+				.ConfigureAwait(false);
+
+			// A shared address may have spent the hourly limit of anonymous requests; the next start tries again.
+			if (GitHubRateLimit.TryGetReset(response, out DateTimeOffset reset))
+			{
+				_logger.LogWarning($"GitHub refused the update check: the API limit of this address is spent until {reset:u}");
+
+				return new UpdateNotAvailable();
+			}
+
+			release = await ReadLatestReleaseAsync(response, token).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
@@ -174,16 +189,10 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	}
 
 	/// <summary>
-	/// Fetches the newest published (non-draft) release from GitHub.
+	/// Reads the newest published (non-draft) release from the answer of GitHub.
 	/// </summary>
-	private async Task<GitHubRelease?> FetchLatestReleaseAsync(CancellationToken token)
+	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response, CancellationToken token)
 	{
-		HttpClient client = _httpClientFactory.CreateClient(HttpClientName);
-
-		using HttpResponseMessage response = await client
-			.GetAsync(ReleasesUrl, token)
-			.ConfigureAwait(false);
-
 		response.EnsureSuccessStatusCode();
 
 		await using Stream stream = await response

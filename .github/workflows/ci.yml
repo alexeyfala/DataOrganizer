@@ -85,10 +85,9 @@ jobs:
           fi
           kill "$PID"
 
-      # The update check fails on runners: their shared addresses run out of anonymous GitHub API requests.
       - name: Check the log of the app
         run: |
-          ERRORS=$(find "$HOME/Library/Application Support/DataOrganizer" -path '*/Logs/*' -type f -exec grep -hE '\[(ERR|FTL)\]' {} + | grep -v 'UpdateCheckService\.cs' || true)
+          ERRORS=$(find "$HOME/Library/Application Support/DataOrganizer" -path '*/Logs/*' -type f -exec grep -hE '\[(ERR|FTL)\]' {} + || true)
           if [[ -n "$ERRORS" ]]; then
             echo "$ERRORS"
             echo "::error::The app logged errors"
