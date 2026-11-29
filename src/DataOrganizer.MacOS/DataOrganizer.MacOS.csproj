@@ -2,7 +2,6 @@
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>$(AppTargetFramework)-macos</TargetFramework>
-		<SelfContained>true</SelfContained>
 		<ApplicationIcon>$(AppIconPath)</ApplicationIcon>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$(AppVersion)</ApplicationVersion>
