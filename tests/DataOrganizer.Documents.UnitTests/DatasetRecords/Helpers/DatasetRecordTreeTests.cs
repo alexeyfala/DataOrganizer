@@ -95,7 +95,7 @@ internal sealed class DatasetRecordTreeTests
 		ObservableCollection<DatasetRecordBase> faulty = [third, fourth];
 
 		// Act
-		bool result = DatasetRecordTree.ApplyOrders([(sound, [second, first]), (faulty, [fourth])]);
+		bool result = DatasetRecordTree.ApplyOrders([new(sound, [second, first]), new(faulty, [fourth])]);
 
 		// Assert
 		result
@@ -146,7 +146,7 @@ internal sealed class DatasetRecordTreeTests
 		records.CollectionChanged += (_, _) => shown.Add([.. records.OfType<ValueRecord>().Select(static x => x.Value)]);
 
 		// Act
-		bool result = DatasetRecordTree.ApplyOrders([(records, [fourth, third, second, first])]);
+		bool result = DatasetRecordTree.ApplyOrders([new(records, [fourth, third, second, first])]);
 
 		// Assert
 		result
@@ -185,7 +185,7 @@ internal sealed class DatasetRecordTreeTests
 		records.CollectionChanged += (_, e) => moves.Add((e.OldStartingIndex, e.NewStartingIndex));
 
 		// Act
-		bool result = DatasetRecordTree.ApplyOrders([(records, [first, third, second])]);
+		bool result = DatasetRecordTree.ApplyOrders([new(records, [first, third, second])]);
 
 		// Assert
 		result

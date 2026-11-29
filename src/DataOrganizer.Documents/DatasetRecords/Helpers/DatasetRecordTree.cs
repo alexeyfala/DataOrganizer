@@ -1,3 +1,4 @@
+using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Enums;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Shared.Extensions;
@@ -149,10 +150,10 @@ public static class DatasetRecordTree
 	{
 		return ApplyOrders(
 		[
-			(records, OrderRecords(records, direction)),
+			new(records, OrderRecords(records, direction)),
 			.. Flatten(records)
 				.OfType<RecordsGroup>()
-				.Select(x => (x.Children, OrderRecords(x.Children, direction)))
+				.Select(x => new DatasetRecordOrder(x.Children, OrderRecords(x.Children, direction)))
 		]);
 	}
 
@@ -228,7 +229,7 @@ public static class DatasetRecordTree
 	/// Gives each collection of <paramref name="plan" /> its new order, in the order of the plan; <c>false</c>, with nothing
 	/// changed, when any order loses or adds records.
 	/// </summary>
-	internal static bool ApplyOrders((ObservableCollection<DatasetRecordBase> Records, DatasetRecordBase[] Order)[] plan)
+	internal static bool ApplyOrders(DatasetRecordOrder[] plan)
 	{
 		// Every collection gets its new order before any of them changes, so a faulty order never reaches the records.
 		if (!plan.All(static x => HoldsSameRecords(x.Records, x.Order)))
@@ -236,9 +237,9 @@ public static class DatasetRecordTree
 			return false;
 		}
 
-		foreach ((ObservableCollection<DatasetRecordBase> target, DatasetRecordBase[] order) in plan)
+		foreach (DatasetRecordOrder item in plan)
 		{
-			Reorder(target, order);
+			Reorder(item.Records, item.Order);
 		}
 
 		return true;
