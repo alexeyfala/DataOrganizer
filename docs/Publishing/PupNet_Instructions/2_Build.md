@@ -20,13 +20,11 @@ PupNet builds several Linux formats from the same config. Each is selected with 
 
 ## Build recipes
 
-All recipes run in **WSL (Ubuntu)**. Each block is **self-contained — copy the whole block once**: it enters the repository root via `$DATAORG_REPO` (set once in Stage 1), reads `<AppVersion>` from `Directory.Build.props` (the single source of truth), builds, removes the intermediate `Artifacts.*` folder on success, and lists the result.
+All recipes run in **WSL (Ubuntu)**; copy each block whole. A block starts from scratch with `build/bin-obj-clean.ps1` (close Visual Studio first, as for every recipe of [Publish.md](../Publish.md)), builds from the repository root (`$DATAORG_REPO`) with the version of `Directory.Build.props`, removes the intermediate `Artifacts.*` folder and lists the result.
 
-`--app-version "$(dataorg_ver)[1]"`: `[1]` is the **package revision**, separate from the app version — bump it when you re-package the same version. `-r linux-x64` is the runtime, `-y` disables prompts, `--app-version` overrides `AppVersionRelease` in the conf. Add `--verbose` to diagnose a failure; the first build of each kind is slow (runtime + NuGet download).
+`[1]` in `--app-version "$(dataorg_ver)[1]"` is the package revision: bump it to re-package the same version. `--verbose` shows why a build fails; the first build of each kind downloads the runtime and the NuGet packages and takes longer.
 
-> **Release vs Debug.** PupNet ignores the configuration selected in Visual Studio and builds **Release** by default. For a Debug build, add `-c Debug` to the `pupnet` command. PupNet then appends `.Debug` to the `AppId`, so the Debug package installs alongside the Release one instead of replacing it.
-
-> **Every block builds from scratch:** it first runs `build/bin-obj-clean.ps1`, as every recipe of [Publish.md](../Publish.md) does. Close Visual Studio before it.
+> **Debug:** add `-c Debug` to `pupnet` (it builds Release by default, whatever Visual Studio selects); the package gets `.Debug` in its `AppId` and installs beside the Release one.
 
 ### Debian (.deb)
 
@@ -54,7 +52,7 @@ ls -la artifacts/*.rpm
 
 ### AppImage (.AppImage)
 
-**One-time setup (copy once).** WSL has no `appimagetool`; fetch it once. It downloads its own type2 runtime at build time, so `AppImageRuntimePath` in `app.pupnet.conf` is left empty (a non-empty path there is validated for *every* `-k`, which would break the other recipes):
+**One-time setup (copy once).** WSL has no `appimagetool`; fetch it once. It downloads its own type2 runtime, so `AppImageRuntimePath` in `app.pupnet.conf` stays empty: PupNet checks a path there for every `-k`.
 
 ```bash
 sudo curl -L -o /usr/local/bin/appimagetool-x86_64.AppImage \
@@ -76,9 +74,9 @@ ls -la artifacts/*.AppImage
 
 ### Flatpak (.flatpak)
 
-> **WSL2 or a Linux machine only.** Under WSL1 the build fails and cannot be worked around: `flatpak-builder` mounts with `rofiles-fuse`, but WSL1 has no `/dev/fuse`; its sandbox `bwrap` needs kernel namespaces WSL1 lacks; and the build commands inside the sandbox call `statx`, which WSL1 does not implement.
+> **WSL2 or a Linux machine only.** Under WSL1 `flatpak-builder` has no `/dev/fuse`, `bwrap` no kernel namespaces, and the sandboxed build calls the missing `statx`.
 
-**One-time setup (copy once).** Install the toolchain, then add the `flathub` remote. In WSL `flathub.org` may hang or refuse the connection, so download the small repo file with `curl` from `dl.flathub.org`, where `flathub.org` redirects it and where the runtimes come from too, and add it from disk. Runtimes are installed `--user`:
+**One-time setup (copy once).** In WSL `flathub.org` may hang, so the repo file comes from `dl.flathub.org`, which serves the runtimes too; they install `--user`:
 
 ```bash
 sudo apt install -y flatpak flatpak-builder && \

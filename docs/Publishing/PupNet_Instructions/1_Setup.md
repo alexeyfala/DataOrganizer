@@ -105,16 +105,26 @@ cd "$DATAORG_REPO"
 dpkg-deb --version
 ```
 
-**10) Install the PupNet tool and PowerShell** (global dotnet tools) and confirm both are listed (look for `kuiperzone.pupnet` and `powershell`). PowerShell (`pwsh`) runs `build/bin-obj-clean.ps1`, the first command of every build recipe. Global dotnet tools live in `~/.dotnet/tools`, which step 8 put on `PATH`:
+**10) Install the PupNet tool** (global dotnet tool) and confirm it is listed (look for `kuiperzone.pupnet`). Global dotnet tools live in `~/.dotnet/tools`, which step 8 put on `PATH`:
 
 ```bash
 dotnet tool install -g KuiperZone.PupNet
-dotnet tool install -g PowerShell
 dotnet tool list -g
 ```
 
-**11) Verify PupNet works:**
+**11) Install PowerShell** (`pwsh`), which runs `build/bin-obj-clean.ps1`, the first command of every build recipe. Take the Debian package of its release on GitHub, as Microsoft's [Install PowerShell on Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu) does; a newer release from [its releases page](https://github.com/PowerShell/PowerShell/releases) works the same. The .NET tool of PowerShell 7.7.0 does not start on Linux:
+
+```bash
+curl -fsSL -o /tmp/powershell.deb \
+  https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell_7.7.0-1.deb_amd64.deb && \
+sudo dpkg -i /tmp/powershell.deb && \
+sudo apt-get install -f -y && \
+rm /tmp/powershell.deb
+```
+
+**12) Verify PupNet and PowerShell work:**
 
 ```bash
 pupnet --version
+pwsh --version
 ```

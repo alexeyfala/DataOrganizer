@@ -132,10 +132,10 @@ Three output formats: a `.dmg` (recommended for end users — drag-to-Applicatio
 
 Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
 
-The recipes run `build/bin-obj-clean.ps1` with PowerShell (`pwsh`). Install it once, as a .NET tool:
+The recipes run `build/bin-obj-clean.ps1` with PowerShell (`pwsh`). Install it once with Homebrew:
 
 ```bash
-dotnet tool install --global PowerShell
+brew install powershell/tap/powershell
 ```
 
 > The `rm -rf bin` step at the end of a recipe is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
