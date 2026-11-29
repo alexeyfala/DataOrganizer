@@ -14,7 +14,7 @@
     installer of the previous patch stays there until it is deleted by hand.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/update-dotnet-runtime.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
 #>
 [CmdletBinding()]
 param()

@@ -28,11 +28,11 @@ Which project is mutated and which tests have to catch the mutations is decided 
 
 From the solution root, every project at once:
 
-    powershell -ExecutionPolicy Bypass -File build/run-stryker.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1
 
 Some projects only, by their folder names, separated by commas without spaces:
 
-    powershell -ExecutionPolicy Bypass -File build/run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
 
 The script pairs every project `src/X/X.csproj` with `tests/X.UnitTests` and `tests/X.IntegrationTests`, whichever
 exist, so a renamed or a new project is picked up as long as its test project carries the same name.

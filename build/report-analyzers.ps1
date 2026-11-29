@@ -20,10 +20,10 @@
     Pairs with docs/Development/Code_Analysis.md.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/report-analyzers.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/report-analyzers.ps1 | Set-Content -Encoding utf8 report.txt
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 | Set-Content -Encoding utf8 report.txt
 #>
 [CmdletBinding()]
 param()

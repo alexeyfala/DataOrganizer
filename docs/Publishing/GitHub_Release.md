@@ -14,7 +14,7 @@ from [release-notes.template.md](release-notes.template.md) by
 2\. **Generate the release text** — from the repository root, run:
 
 ```bash
-powershell -ExecutionPolicy Bypass -File build/gen-release-notes.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-release-notes.ps1
 ```
 
 It reads `AppVersion` from `Directory.Build.props`, fills the `{version}` placeholders in the template, writes `artifacts/release-notes.md`, **copies the notes to the clipboard**, and prints the tag and title to paste:

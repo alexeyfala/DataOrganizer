@@ -28,10 +28,10 @@
     Number of parallel test sessions. Defaults to the Stryker default: half of the logical processors.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/run-stryker.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File build/run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
 #>
 [CmdletBinding(PositionalBinding = $false)]
 param(

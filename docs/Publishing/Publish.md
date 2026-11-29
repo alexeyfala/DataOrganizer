@@ -42,7 +42,7 @@ version and the checksum of its x64 Windows installer into `src\Bundle\Bundle.wi
 Check the change in the diff and commit it:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
 ```
 
 The next build of the bundle brings the new installer. The old one in `artifacts\` may be deleted.
