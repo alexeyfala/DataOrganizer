@@ -1,8 +1,7 @@
 ﻿# Encrypted blob formats
 
-Reference for the on-the-wire layout of everything `EncryptionService` writes, and for the rule that
-keeps those layouts readable. Written for whoever edits the encryption stack; the user-facing security
-statement lives in [SECURITY.md](../../.github/SECURITY.md).
+The layout of everything `EncryptionService` writes, and the rule that keeps it readable, for whoever edits
+the encryption stack. The user-facing security statement is [SECURITY.md](../../.github/SECURITY.md).
 
 ## The rule
 
@@ -14,9 +13,8 @@ The application reads only the current version of each format. A blob marked wit
 is refused before a key is derived, and no reader for a retired version exists — encrypted data from
 an older build of the application cannot be opened.
 
-The rule exists because it has already been broken once: commit `ff35173` gave format `0x01` six bytes
-of header and gave every format associated data, while leaving the version byte at `0x01`. Blobs
-written before that date stopped opening, and nothing in the build said so.
+It was broken once: commit `ff35173` gave format `0x01` a six-byte header and every format associated
+data under the same version byte, and older blobs stopped opening without a word from the build.
 
 ## Taken version bytes
 
@@ -78,18 +76,14 @@ reading the header live in `Argon2Settings`; new blobs are written with the mode
 libsodium (256 MiB, 3 passes, 1 lane).
 
 The password reaching the derivation is **normalized to NFC and encoded as UTF-8**
-(`PinnedSecret.ToUtf8Buffer`). Without it the same password typed on macOS, which tends to hand over
-the decomposed spelling, and on Windows, which hands over the composed one, would derive two
-different keys and a database moved between the two would refuse a correct password. Normalization
-is therefore part of this format, not an implementation detail: a reader that skips it opens nothing
-written by a password outside ASCII.
+(`PinnedSecret.ToUtf8Buffer`): macOS tends to hand over the decomposed spelling and Windows the composed
+one, so without it a database moved between them would refuse a correct password. Normalization is part
+of the format: a reader that skips it opens nothing written with a password outside ASCII.
 
-The normalization was added on 2026-09-19 **without a new version byte**, against the rule above.
-It was a deliberate decision of the owner, taken while the application had no release: no database
-outside the development machine existed, so nothing had to stay readable. A blob written by an
-earlier build still opens whenever its password was ASCII, because ASCII is normalized already.
-This is the one recorded exception, and it is not a precedent — after a release the same change
-takes a new byte.
+It was added on 2026-09-19 **without a new version byte**, against the rule — the owner's decision while
+there was no release and no database outside the development machine. An older blob still opens when its
+password was ASCII, which normalization leaves as is. This is the one recorded exception, not a precedent:
+after a release the same change takes a new byte.
 
 ## `0x02` — data encryption key
 
@@ -117,14 +111,13 @@ Blobs of this format never reach the disk — they exist while the process holds
 - `BlobScheme` carries the format together with the derivation that opens it, so a format cannot be
   read with the derivation of another.
 - `Encrypt_Keeps_A_Distinct_Layout_Per_Path` pins the version byte and the exact length of all three formats.
-- `EncryptionFormatCompatibilityTests` opens a blob of every format recorded by an earlier build, and the
-  associated data of every purpose. Unlike a round trip, these bytes do not follow an edit of the layout,
-  so a change that breaks the rule above cannot stay green by changing its test along with it. The same
-  fixture flips a bit through every region of every format, which leaves no field unauthenticated.
-- `Decrypt_Opens_A_Recorded_Blob_Written_With_A_Normalized_Password` pins the normalization: the
-  recorded blob was written under the composed spelling of a password and is opened under the
-  decomposed one. The other recorded password blob cannot cover this — its password is ASCII, which
-  passes through normalization untouched.
+- `EncryptionFormatCompatibilityTests` opens a blob of every format and the associated data of every
+  purpose, all recorded by an earlier build. Unlike a round trip, these bytes do not follow an edit of
+  the layout, so a change that breaks the rule cannot stay green by editing its test too. The same
+  fixture flips a bit in every region of every format, so no field goes unauthenticated.
+- `Decrypt_Opens_A_Recorded_Blob_Written_With_A_Normalized_Password` pins the normalization: a blob
+  recorded under the composed spelling of a password opens under the decomposed one (the other recorded
+  password is ASCII, which normalization does not touch).
 - `ClipboardLogFormatCompatibilityTests` opens a recorded key file and journal of the clipboard history,
   pinning the persisted JSON schema together with the two formats those files are written in.
 - A format that legitimately changes takes a new version byte and a recorded blob of its own; the blobs

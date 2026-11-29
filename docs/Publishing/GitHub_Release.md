@@ -31,11 +31,11 @@ Title: Data Organizer {version}
 
 5\. **Release title:** the printed title (`Data Organizer {version}`).
 
-6\. Click **Generate release notes** first — GitHub fills a **What's Changed** section from the merged pull requests, contributors, and a Full Changelog link since the previous tag. (This is why clear PR titles matter — they become the changelog.)
+6\. Click **Generate release notes** first: GitHub fills **What's Changed** from the pull requests merged since the previous tag — their titles become the changelog — with the contributors and a Full Changelog link.
 
-7\. Put the cursor at the top of the description and **paste the clipboard contents** (the rendered notes) above the generated section, then replace the highlights comment with 2–4 plain-language highlights.
+7\. **Paste the clipboard** (the rendered notes) at the top of the description, above the generated section, and replace the highlights comment with 2–4 plain-language highlights.
 
-8\. **Attach binaries:** drag the files from `artifacts/` into the assets area. Do **not** attach `LICENSE` / `NOTICE` / `THIRD-PARTY-NOTICES.txt` separately — they ship inside the repo and inside each artifact. (`release-notes.md` is a scratch file — don't attach it.)
+8\. **Attach binaries:** drag the files from `artifacts/` into the assets area — but not `LICENSE`, `NOTICE` or `THIRD-PARTY-NOTICES.txt`, which ship in the repo and in each artifact, nor the scratch file `release-notes.md`.
 
 9\. **Release label:** **Pre-release** while the project is early; switch to **Latest** once a build is production-ready.
 
@@ -45,6 +45,5 @@ Title: Data Organizer {version}
 
 ## Notes template
 
-The release description is generated from [release-notes.template.md](release-notes.template.md).
-Edit that file to change the wording — keep the `{version}` tokens in place; the
-generator fills them from `Directory.Build.props`. Do not replace versions by hand.
+Change the wording in [release-notes.template.md](release-notes.template.md). Keep its `{version}` tokens: the
+generator fills them from `Directory.Build.props`, so versions are never written by hand.

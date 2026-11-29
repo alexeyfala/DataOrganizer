@@ -1,8 +1,8 @@
 ﻿# Building the macOS app on an Intel Mac
 
-.NET for macOS asks for the Xcode that was released with it, and an Intel Mac can no longer run that Xcode. This
-page describes a workaround that builds and starts the macOS app with the older Xcode the Mac still runs.
-Microsoft does not support it: use it to build and test on such a Mac, not as the way to make releases.
+.NET for macOS asks for the Xcode released with it, which an Intel Mac can no longer run. This workaround builds
+and starts the macOS app with the older Xcode the Mac still runs. Microsoft does not support it: use it to build
+and test on such a Mac, not as the way to make releases.
 
 ## The symptom
 
@@ -15,11 +15,10 @@ Microsoft.macOS requires the macOS 27.2 SDK, shipped with Xcode 27.2.
 
 ## Why it happens
 
-- Each release of .NET for macOS requires one version of Xcode. .NET 11 (workload 27.2.11039) requires
-  Xcode 27.2.
-- Xcode 27 installs and runs only on Apple silicon, so an Intel Mac stays on Xcode 26.
+- Each release of .NET for macOS requires one Xcode: .NET 11 (workload 27.2.11039) requires Xcode 27.2.
+- Xcode 27 runs only on Apple silicon, so an Intel Mac stays on Xcode 26.
 - Past the version check, the default registrar of .NET 11, `trimmable-static`, generates native code
-  against the headers of the macOS SDK that the workload was made for, and only Xcode 27.2 brings them.
+  against the headers of the macOS SDK of the workload, which only Xcode 27.2 brings.
 
 ## The workaround
 
