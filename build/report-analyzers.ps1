@@ -3,18 +3,15 @@
     Lists the findings of every analyzer of the solution, grouped by rule.
 
 .DESCRIPTION
-    Rebuilds the solution and runs dotnet format for analyzers and for code style without changing the code. The
-    build reports the warnings of every analyzer; dotnet format adds the hints of level info and the code style
-    rules the build leaves out. A finding that both report appears once. The messages are in English whatever the
-    language of Windows, so that the two tools agree.
+    Rebuilds the solution and runs dotnet format for analyzers and code style without changing the code: the build
+    gives the warnings, dotnet format the info hints and the style rules the build skips. A finding both report
+    appears once; the messages are in English, so the two tools agree.
 
-    The report opens with the number of its findings, even when there are none. Each rule shows its level, the
-    number of its findings and its message once. A name that differs between the findings, in quotes or a full
-    name that ends the message, stands as three dots in the message and is listed at each place. A rule with
-    several kinds of message shows each kind with its own number.
+    The report opens with the number of findings. Each rule shows its level, count and message once; a name that
+    differs between the findings stands as three dots and is listed at each place. A rule with several kinds of
+    message counts each kind.
 
-    A failed build gives no report: the line Build failed, then the errors of the build, each once; the script
-    exits with code 1.
+    A failed build prints Build failed and its errors, each once, and exits with code 1.
 
     Pairs with docs/Development/Code_Analysis.md.
 
