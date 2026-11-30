@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.Notes.Helpers;
+using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.TestSupport.Common;
 
 namespace DataOrganizer.Documents.UnitTests.Notes.Helpers;
@@ -12,7 +13,8 @@ internal sealed class NoteHeaderBuilderTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="NoteHeaderBuilder.Build" />: a name is appended to the label a blank name leaves alone.
+	/// <see cref="NoteHeaderBuilder.Build" />: a name in quotes follows the label a blank name leaves alone, as in the
+	/// header of a dialog that acts on an object.
 	/// </summary>
 	[Test]
 	public void Build_Appends_The_Name_To_The_Label([Values(null, "", "   ")] string? blank)
@@ -28,7 +30,7 @@ internal sealed class NoteHeaderBuilderTests
 		// Assert
 		header
 			.Should()
-			.Be($"{label}: {name}");
+			.Be(ObjectHeaderBuilder.Build(label, name));
 	}
 	#endregion
 }
