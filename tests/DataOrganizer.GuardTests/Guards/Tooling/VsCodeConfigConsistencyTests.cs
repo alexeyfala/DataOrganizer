@@ -38,12 +38,39 @@ internal sealed class VsCodeConfigConsistencyTests
 	private const string AppTargetFrameworkPropertyName = "AppTargetFramework";
 
 	/// <summary>
+	/// Property of .vscode/launch.json that lists the launch configurations.
+	/// </summary>
+	private const string ConfigurationsPropertyName = "configurations";
+
+	/// <summary>
+	/// Property of a launch configuration that holds its settings for macOS.
+	/// </summary>
+	private const string MacOSPropertyName = "osx";
+
+	/// <summary>
 	/// Property of a launch configuration that holds the path of the program to start.
 	/// </summary>
 	private const string ProgramPropertyName = "program";
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// The macOS program paths in .vscode/launch.json differ only in the configuration folder under bin.
+	/// </summary>
+	[Test]
+	public void LaunchConfig_MacOS_Program_Paths_Differ_Only_In_Configuration()
+	{
+		// Act
+		List<string> paths = ReadMacOSProgramPaths();
+
+		// Assert
+		paths
+			.Should()
+			.HaveCountGreaterThan(1)
+			.And
+			.AllBeEquivalentTo(paths[0]);
+	}
+
 	/// <summary>
 	/// Every program path in .vscode/launch.json points at the output folder of AppTargetFramework in
 	/// Directory.Build.props, with or without a platform suffix.
@@ -195,6 +222,40 @@ internal sealed class VsCodeConfigConsistencyTests
 		return element
 			.Value
 			.Trim();
+	}
+
+	/// <summary>
+	/// Returns the macOS program paths of .vscode/launch.json without the configuration folder under bin.
+	/// </summary>
+	private static List<string> ReadMacOSProgramPaths()
+	{
+		using JsonDocument document = ParseVsCodeFile("launch.json");
+
+		JsonElement configurations = document
+			.RootElement
+			.GetProperty(ConfigurationsPropertyName);
+
+		List<string> paths = [];
+
+		foreach (JsonElement configuration in configurations.EnumerateArray())
+		{
+			if (!configuration.TryGetProperty(MacOSPropertyName, out JsonElement macOS))
+			{
+				continue;
+			}
+
+			string program = macOS
+				.GetProperty(ProgramPropertyName)
+				.GetString()!;
+
+			List<string> segments = [.. program.Split('/')];
+
+			segments.RemoveAt(segments.IndexOf("bin") + 1);
+
+			paths.Add(string.Join('/', segments));
+		}
+
+		return paths;
 	}
 
 	/// <summary>

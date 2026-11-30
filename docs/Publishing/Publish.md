@@ -174,10 +174,9 @@ pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
-RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts/dmg-staging
-cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" artifacts/dmg-staging/
+cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/DataOrganizer.app" artifacts/dmg-staging/
 ln -s /Applications artifacts/dmg-staging/Applications
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg"
 rm -rf artifacts/dmg-staging
@@ -241,10 +240,9 @@ pwsh ../../build/bin-obj-clean.ps1
 dotnet publish -c:Debug -p:CreatePackage=false -verbosity:diag
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p:Configuration=Debug)
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework)
-RID=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:RuntimeIdentifier -p:Configuration=Debug)
 cd ../..
 mkdir -p artifacts
-ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/$RID/DataOrganizer.app" "artifacts/$NAME.zip"
+ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/DataOrganizer.app" "artifacts/$NAME.zip"
 rm -rf src/DataOrganizer.MacOS/bin
 open -R "artifacts/$NAME.zip"
 ```
