@@ -139,6 +139,11 @@ dotnet tool install --global PowerShell
 pwsh --version
 ```
 
+> PowerShell 7.7.0 as a global tool crashes on macOS ([#28392](https://github.com/PowerShell/PowerShell/issues/28392)).
+> Until it is fixed, remove it with `dotnet tool uninstall --global PowerShell` and install the `.pkg` of the
+> [latest release](https://github.com/PowerShell/PowerShell/releases/latest): `osx-x64` for Intel, `osx-arm64` for
+> Apple Silicon.
+
 > The `rm -rf bin` step at the end of a recipe is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
 > `bin`, which macOS LaunchServices may register instead of the copy installed into `/Applications`. Until
 > `bin` is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
