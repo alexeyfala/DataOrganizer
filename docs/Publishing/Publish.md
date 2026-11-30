@@ -4,18 +4,18 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 
 > **Before any Release / distributable build — regenerate third-party license notices.**
 > The notice set is platform-independent, so running this once per release is enough; commit the result.
-> Restore first so `project.assets.json` is current.
+> Restore first so **`project.assets.json`** is current.
 >
 > ```powershell
 > dotnet restore
 > powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-third-party-notices.ps1
 > ```
 >
-> Review the console summary (watch for any `UNKNOWN` licenses) and commit the updated `THIRD-PARTY-NOTICES.txt`.
+> Review the console summary (watch for any **`UNKNOWN`** licenses) and commit the updated **`THIRD-PARTY-NOTICES.txt`**.
 
-> **Every recipe builds from scratch.** Its first command, `build/bin-obj-clean.ps1`, deletes the `bin` and `obj`
+> **Every recipe builds from scratch.** Its first command, **`build/bin-obj-clean.ps1`**, deletes the **`bin`** and **`obj`**
 > folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe that
-> runs in a terminal: it holds files in `bin` and creates `obj` again.
+> runs in a terminal: it holds files in **`bin`** and creates **`obj`** again.
 
 ---
 
@@ -25,33 +25,33 @@ Cheat-sheet for producing Data Organizer builds on each platform.
 
 1\. Set **Release** or **Debug** mode.
 
-2\. Rebuild the **Setup** project → produces the `*.msi` file.
+2\. Rebuild the **Setup** project → produces the **`*.msi`** file.
 
-3\. Rebuild the **Bundle** project → produces the `*.exe` file.
+3\. Rebuild the **Bundle** project → produces the **`*.exe`** file.
 
 ### Updating the .NET runtime in the bundle
 
-The bundle embeds the installer of the .NET Runtime, `dotnet-runtime-<version>-win-x64.exe`. Its build
-takes the file from `artifacts\` and downloads it from Microsoft when it is not there. Either way the
+The bundle embeds the installer of the .NET Runtime, **`dotnet-runtime-<version>-win-x64.exe`**. Its build
+takes the file from **`artifacts\`** and downloads it from Microsoft when it is not there. Either way the
 file must match the checksum of the project, or the build fails.
 
 For a new patch of the .NET the application targets, run this script in PowerShell opened at the
 repository root. It takes the latest patch of that .NET from Microsoft's release metadata and writes its
-version and the checksum of its x64 Windows installer into `src\Bundle\Bundle.wixproj`
-(`DotNetVersion`, `DotNetInstallerSha512`); when the bundle has that patch already, it changes nothing.
+version and the checksum of its x64 Windows installer into **`src\Bundle\Bundle.wixproj`**
+(**`DotNetVersion`**, **`DotNetInstallerSha512`**); when the bundle has that patch already, it changes nothing.
 Check the change in the diff and commit it:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
 ```
 
-The next build of the bundle brings the new installer. The old one in `artifacts\` may be deleted.
+The next build of the bundle brings the new installer. The old one in **`artifacts\`** may be deleted.
 The installer may also be put there by hand: the page of that .NET version at
 <https://dotnet.microsoft.com/en-us/download/dotnet> has it as the x64 Windows installer of the .NET Runtime.
 
 ### Portable — Release
 
-Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
+Open a terminal in the **`DataOrganizer.Desktop`** project. Regenerate notices first:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -64,7 +64,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 
 ### Portable — Debug
 
-Open a terminal in the `DataOrganizer.Desktop` project.
+Open a terminal in the **`DataOrganizer.Desktop`** project.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -81,7 +81,7 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 
 ### Portable — Release
 
-Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
+Open a terminal in the **`DataOrganizer.Desktop`** project. Regenerate notices first:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -100,7 +100,7 @@ chmod +x DataOrganizer-*
 
 ### Portable — Debug
 
-Open a terminal in the `DataOrganizer.Desktop` project.
+Open a terminal in the **`DataOrganizer.Desktop`** project.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -128,11 +128,11 @@ A separate staged workflow that runs in WSL/Ubuntu. Follow the stages in order:
 
 ## macOS
 
-Three output formats: a `.dmg` (recommended for end users — drag-to-Applications, uninstall by dragging to Trash), a `.pkg` installer, and a portable `.zip` (the `.app` bundle archived as-is — no installer, runs from anywhere).
+Three output formats: a **`.dmg`** (recommended for end users — drag-to-Applications, uninstall by dragging to Trash), a **`.pkg`** installer, and a portable **`.zip`** (the **`.app`** bundle archived as-is — no installer, runs from anywhere).
 
-Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
+Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The **`codesign --verify`** line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
 
-The recipes need PowerShell (`pwsh`). Install it once as a .NET global tool:
+The recipes need PowerShell (**`pwsh`**). Install it once as a .NET global tool:
 
 ```bash
 dotnet tool install --global PowerShell
@@ -140,13 +140,13 @@ pwsh --version
 ```
 
 > PowerShell 7.7.0 as a global tool crashes on macOS ([#28392](https://github.com/PowerShell/PowerShell/issues/28392)).
-> Until it is fixed, remove it with `dotnet tool uninstall --global PowerShell` and install the `.pkg` of the
-> [latest release](https://github.com/PowerShell/PowerShell/releases/latest): `osx-x64` for Intel, `osx-arm64` for
+> Until it is fixed, remove it with **`dotnet tool uninstall --global PowerShell`** and install the **`.pkg`** of the
+> [latest release](https://github.com/PowerShell/PowerShell/releases/latest): **`osx-x64`** for Intel, **`osx-arm64`** for
 > Apple Silicon.
 
-> The `rm -rf bin` step at the end of a recipe is required, not just cleanup: the build leaves a copy of `DataOrganizer.app` under
-> `bin`, which macOS LaunchServices may register instead of the copy installed into `/Applications`. Until
-> `bin` is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
+> The **`rm -rf bin`** step at the end of a recipe is required, not just cleanup: the build leaves a copy of **`DataOrganizer.app`** under
+> **`bin`**, which macOS LaunchServices may register instead of the copy installed into **`/Applications`**. Until
+> **`bin`** is removed the installed app is not discoverable in Finder/Launchpad and cannot be uninstalled by
 > dragging it to Trash.
 
 ### `.dmg` — Release
@@ -255,7 +255,7 @@ open -R "artifacts/$NAME.zip"
 
 ### Second instance
 
-Opening `DataOrganizer.app` again from Finder, the Dock or with plain `open` only brings the running instance to the front: LaunchServices keeps one instance per app. `open -n` starts another one; its window title carries the instance number, such as `Data Organizer (2)`.
+Opening **`DataOrganizer.app`** again from Finder, the Dock or with plain **`open`** only brings the running instance to the front: LaunchServices keeps one instance per app. **`open -n`** starts another one; its window title carries the instance number, such as **`Data Organizer (2)`**.
 
 Open a terminal in macOS.
 
