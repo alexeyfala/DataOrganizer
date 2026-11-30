@@ -8,8 +8,8 @@
     appears once; the messages are in English, so the two tools agree.
 
     The report opens with the number of findings. Each rule shows its level, count and message once; a name that
-    differs between the findings stands as three dots and is listed at each place. A rule with several kinds of
-    message counts each kind.
+    differs between the findings, or a word that differs between messages alike in two thirds of their words, stands
+    as three dots and is listed at each place. A rule with several kinds of message counts each kind.
 
     A failed build prints Build failed and its errors, each once, and exits with code 1.
 
@@ -71,6 +71,61 @@ function ConvertTo-Finding([string[]]$Lines) {
             }
         } |
         Sort-Object Key -Unique
+}
+
+<#
+.SYNOPSIS
+    Makes the messages of one rule that differ in a few words one kind: each such word becomes a name in quotes.
+#>
+function Merge-SimilarMessage([object[]]$Items) {
+    foreach ($cluster in $Items | Group-Object Rule, { ($_.Template -split ' ').Count }) {
+        $templates = @($cluster.Group | ForEach-Object Template | Sort-Object -Unique)
+
+        if ($templates.Count -lt 2) {
+            continue
+        }
+
+        $words = @($templates | ForEach-Object { , ($_ -split ' ') })
+        $count = $words[0].Count
+        $varying = @(for ($i = 0; $i -lt $count; $i++) {
+            if (@($words | ForEach-Object { $_[$i] } | Sort-Object -Unique).Count -gt 1) {
+                $i
+            }
+        })
+
+        # Messages that differ in more than a third of their words stay apart.
+        if ($varying.Count * 3 -gt $count) {
+            continue
+        }
+
+        foreach ($item in $cluster.Group) {
+            $names = [System.Collections.Generic.Queue[string]]::new([string[]]@($item.Names))
+            $own = $item.Template -split ' '
+
+            $text = @(for ($i = 0; $i -lt $count; $i++) {
+                $word = $own[$i]
+                $isName = $word.Contains($hiddenName)
+
+                # The names the template hides come back in their order.
+                while ($word.Contains($hiddenName)) {
+                    $at = $word.IndexOf($hiddenName)
+                    $word = $word.Substring(0, $at) + $names.Dequeue() + $word.Substring($at + $hiddenName.Length)
+                }
+
+                # A varying word becomes a name; one that is a name already stays as it is.
+                if ($varying -contains $i -and -not $isName -and $word -match '^(?<core>.*?)(?<tail>[.,;:)]*)$') {
+                    "'$($Matches.core)'$($Matches.tail)"
+                }
+                else {
+                    $word
+                }
+            }) -join ' '
+
+            $item.Text = $text
+            $item.Names = @([regex]::Matches($text, $messageName) | ForEach-Object Value)
+            $item.Template = [regex]::Replace($text, $messageName, $hiddenName)
+        }
+    }
 }
 
 <#
@@ -170,6 +225,8 @@ try {
     }
 
     $findings = @(ConvertTo-Finding ($build + $format))
+
+    Merge-SimilarMessage $findings
 
     "Findings  ($($findings.Count))"
 
