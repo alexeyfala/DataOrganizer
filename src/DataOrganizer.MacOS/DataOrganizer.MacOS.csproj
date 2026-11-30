@@ -5,7 +5,7 @@
 		<ApplicationIcon>$(AppIconPath)</ApplicationIcon>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$(AppVersion)</ApplicationVersion>
-		<!-- Replaces CFBundleDisplayName of Info.plist; the .app bundle takes this name too. -->
+		<!-- The .app folder takes this name, so it stays the one-word AppName of the recipe paths; users see AppDisplayName from InfoPlist.strings. -->
 		<ApplicationTitle>$(AppName)</ApplicationTitle>
 		<AssemblyName>$(AppName)</AssemblyName>
 		<NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
@@ -49,8 +49,8 @@
 	</PropertyGroup>
 
 	<!--
-		The localized names of the bundle, from AppDisplayName: the menu bar shows CFBundleName,
-		Finder, the Dock and Spotlight show CFBundleDisplayName.
+		The names users see, from AppDisplayName, which LSHasLocalizedDisplayName of Info.plist turns on: the menu bar shows
+		CFBundleName, Finder, the Dock and Spotlight show CFBundleDisplayName.
 	-->
 	<PropertyGroup>
 		<CollectBundleResourcesDependsOn>$(CollectBundleResourcesDependsOn);WriteInfoPlistStrings</CollectBundleResourcesDependsOn>
