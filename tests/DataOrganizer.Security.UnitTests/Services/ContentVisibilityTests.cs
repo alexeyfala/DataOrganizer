@@ -5,6 +5,7 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Security.Services;
@@ -12,6 +13,7 @@ using DataOrganizer.Security.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.TestSupport.Common;
+using DynamicData.Binding;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using NSubstitute.ReceivedExtensions;
@@ -389,6 +391,88 @@ internal sealed class ContentVisibilityTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentVisibility.ShowFileContentsAsync" />: a password answered on another thread leaves the shown file
+	/// to the context of the caller.
+	/// </summary>
+	[Test]
+	public void ShowFileContentsAsync_Answered_On_Another_Thread_Shows_The_File_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		folder.EncryptedDek = RandomValues.CreateBytes(10);
+
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Encrypted);
+
+		folder
+			.Children
+			.Add(file);
+
+		file.Parent = folder;
+
+		TaskCompletionSource<PinnedBuffer?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
+
+			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+
+			unlocker
+				.RequestDekAsync(
+					Arg.Any<IPasswordKeeper>(),
+					Arg.Any<string>(),
+					Arg.Any<string>(),
+					Arg.Any<CancellationToken>(),
+					Arg.Any<string>())
+				.Returns(answer.Task);
+
+			sessionKeyStore
+				.Unlock(Arg.Any<Guid>(), Arg.Any<PinnedBuffer>())
+				.Returns(true);
+
+			builder.RegisterInstance(unlocker);
+
+			builder.RegisterInstance(sessionKeyStore);
+		});
+
+		ContentVisibility sut = mock.Create<ContentVisibility>();
+
+		List<SynchronizationContext?> shownOn = [];
+
+		using IDisposable changes = file
+			.WhenValueChanged(static x => x.EncryptionStatus, notifyOnInitialValue: false)
+			.Subscribe(_ => shownOn.Add(SynchronizationContext.Current));
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.ShowFileContentsAsync(file);
+
+			Task
+				.Run(() => answer.SetResult(SecretFactory.CreateRandomKey(32)))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		shownOn
+			.Should()
+			.Equal(context);
+	}
+
+	/// <summary>
 	/// <see cref="ContentVisibility.ShowFileContentsAsync" />: the password of the keeper is asked for under a header that
 	/// names the file.
 	/// </summary>
@@ -704,6 +788,80 @@ internal sealed class ContentVisibilityTests
 		file.EncryptionStatus
 			.Should()
 			.Be(EncryptionStatus.Decrypted);
+	}
+
+	/// <summary>
+	/// <see cref="ContentVisibility.ShowFolderContentsAsync" />: a password answered on another thread leaves the shown
+	/// folder to the context of the caller.
+	/// </summary>
+	[Test]
+	public void ShowFolderContentsAsync_Answered_On_Another_Thread_Shows_The_Folder_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(encryptionStatus: EncryptionStatus.Encrypted);
+
+		folder.EncryptedDek = RandomValues.CreateBytes(10);
+
+		TaskCompletionSource<PinnedBuffer?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
+
+			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+
+			unlocker
+				.RequestDekAsync(
+					Arg.Any<IPasswordKeeper>(),
+					Arg.Any<string>(),
+					Arg.Any<string>(),
+					Arg.Any<CancellationToken>(),
+					Arg.Any<string>())
+				.Returns(answer.Task);
+
+			sessionKeyStore
+				.Unlock(Arg.Any<Guid>(), Arg.Any<PinnedBuffer>())
+				.Returns(true);
+
+			builder.RegisterInstance(unlocker);
+
+			builder.RegisterInstance(sessionKeyStore);
+		});
+
+		ContentVisibility sut = mock.Create<ContentVisibility>();
+
+		List<SynchronizationContext?> shownOn = [];
+
+		using IDisposable changes = folder
+			.WhenValueChanged(static x => x.EncryptionStatus, notifyOnInitialValue: false)
+			.Subscribe(_ => shownOn.Add(SynchronizationContext.Current));
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.ShowFolderContentsAsync(folder);
+
+			Task
+				.Run(() => answer.SetResult(SecretFactory.CreateRandomKey(32)))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		shownOn
+			.Should()
+			.Equal(context);
 	}
 
 	/// <summary>

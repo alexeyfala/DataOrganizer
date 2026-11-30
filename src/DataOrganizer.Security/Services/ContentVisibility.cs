@@ -135,7 +135,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: root,
 			header: ObjectHeaderBuilder.Build(Strings.ShowContents, file.Name),
-			token: token).ConfigureAwait(false);
+			token: token).ConfigureAwait(true);
 
 		if (dek is null)
 		{
@@ -176,7 +176,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: root,
 			header: ObjectHeaderBuilder.Build(Strings.ShowContents, folder.Name),
-			token: token).ConfigureAwait(false);
+			token: token).ConfigureAwait(true);
 
 		if (dek is null)
 		{

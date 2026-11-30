@@ -18,9 +18,13 @@ using DataOrganizer.Security.Dto;
 using DataOrganizer.Security.Enums;
 using DataOrganizer.Security.Services;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Database;
 using DataOrganizer.TestSupport.Models;
+using DynamicData.Binding;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -91,6 +95,69 @@ internal sealed class EncryptedContentWriterTests
 	}
 
 	/// <summary>
+	/// <see cref="EncryptedContentWriter.UpdateDatabaseAsync" />: the new status and note reach the objects only inside the
+	/// action handed to the dispatcher.
+	/// </summary>
+	[Test]
+	public async Task UpdateDatabaseAsync_Applies_The_Changes_Through_The_Dispatcher()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		UpdateDatabaseParameters parameters = new()
+		{
+			Contents = [],
+			EncryptedDek = RandomValues.CreateBytes(10),
+			Files = [],
+			Folder = folder,
+			NewStatus = EncryptionStatus.Encrypted,
+			Notes = [new NoteUpdate(folder.Id, EntityKind.Folder, RandomValues.CreateBytes(10))]
+		};
+
+		bool isPosting = false;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			dispatcher
+				.PostAsync(Arg.Any<Action>(), Arg.Any<UiPriority>())
+				.Returns(x =>
+				{
+					isPosting = true;
+
+					x.Arg<Action>()();
+
+					isPosting = false;
+
+					return Task.CompletedTask;
+				});
+
+			builder.RegisterInstance(dispatcher);
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		EncryptedContentWriter sut = mock.Create<EncryptedContentWriter>();
+
+		List<bool> changedWhilePosting = [];
+
+		using IDisposable changes = folder
+			.WhenAnyPropertyChanged()
+			.Subscribe(_ => changedWhilePosting.Add(isPosting));
+
+		// Act
+		await sut.UpdateDatabaseAsync(parameters);
+
+		// Assert
+		changedWhilePosting
+			.Should()
+			.Equal(true, true);
+	}
+
+	/// <summary>
 	/// <see cref="EncryptedContentWriter.UpdateDatabaseAsync" />: returns Done and applies the new status to the folder and all files.
 	/// </summary>
 	[Test]
@@ -134,6 +201,10 @@ internal sealed class EncryptedContentWriterTests
 			builder
 				.RegisterType<FolderRepository>()
 				.As<IFolderRepository>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		EncryptedContentWriter sut = mock.Create<EncryptedContentWriter>();
@@ -278,6 +349,10 @@ internal sealed class EncryptedContentWriterTests
 			builder
 				.RegisterType<FolderRepository>()
 				.As<IFolderRepository>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		IDbAccess dbAccess = mock.Create<IDbAccess>();
@@ -360,9 +435,16 @@ internal sealed class EncryptedContentWriterTests
 			Notes = [new NoteUpdate(folder.Id, EntityKind.Folder, newNote)]
 		};
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder
-			.RegisterType<FakeTimeProvider>()
-			.As<TimeProvider>());
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		EncryptedContentWriter sut = mock.Create<EncryptedContentWriter>();
 
@@ -487,6 +569,10 @@ internal sealed class EncryptedContentWriterTests
 			builder
 				.RegisterType<FolderRepository>()
 				.As<IFolderRepository>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		IDbAccess dbAccess = mock.Create<IDbAccess>();

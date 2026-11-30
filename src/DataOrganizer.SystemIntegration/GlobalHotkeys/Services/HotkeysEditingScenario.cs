@@ -59,7 +59,7 @@ public sealed class HotkeysEditingScenario : IHotkeysEditingScenario
 
 		EditingHotkeysResult result = await _hotkeysPrompt
 			.EditHotkeysAsync(file.Hotkeys.ToKeyStrokes())
-			.ConfigureAwait(false);
+			.ConfigureAwait(true);
 
 		if (result.IsSaved)
 		{
