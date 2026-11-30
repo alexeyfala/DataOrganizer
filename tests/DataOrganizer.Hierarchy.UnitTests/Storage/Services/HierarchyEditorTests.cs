@@ -18,6 +18,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Database;
 using DataOrganizer.TestSupport.Models;
+using DynamicData.Binding;
 using MapsterMapper;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -740,6 +741,70 @@ internal sealed class HierarchyEditorTests
 		await dbAccess
 			.DidNotReceive()
 			.DeleteAsync(last.Kind, last.Id, Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="HierarchyEditor.RenameAsync" />: a database that answers on another thread leaves the new name of the
+	/// object to the context of the caller.
+	/// </summary>
+	[Test]
+	public void RenameAsync_Answered_On_Another_Thread_Renames_The_Object_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			dbAccess
+				.RenameAsync(file.Kind, file.Id, Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			builder.RegisterInstance(dbAccess);
+
+			// The date of the change comes from the clock.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		HierarchyEditor sut = mock.Create<HierarchyEditor>();
+
+		List<SynchronizationContext?> renamedOn = [];
+
+		using IDisposable changes = file
+			.WhenValueChanged(static x => x.Name, notifyOnInitialValue: false)
+			.Subscribe(_ => renamedOn.Add(SynchronizationContext.Current));
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.RenameAsync(file, RandomString.Create(10));
+
+			Task
+				.Run(() => answer.SetResult(true))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		renamedOn
+			.Should()
+			.Equal(context);
 	}
 
 	/// <summary>

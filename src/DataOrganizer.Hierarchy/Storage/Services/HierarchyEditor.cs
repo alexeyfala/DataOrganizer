@@ -235,7 +235,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		{
 			result = await _dbAccess
 				.RenameAsync(dto.Kind, dto.Id, newName, updatedAt, token)
-				.ConfigureAwait(false);
+				.ConfigureAwait(true);
 		}
 		catch (Exception ex)
 		{

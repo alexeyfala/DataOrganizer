@@ -351,7 +351,7 @@ public sealed partial class EditorViewModel :
 			_noteReader.ReadNote(dto),
 			dto.Name,
 			isSensitive: dto.EncryptionStatus != EncryptionStatus.None)
-			.ConfigureAwait(false);
+			.ConfigureAwait(true);
 
 		if (!result.IsConfirmed)
 		{
@@ -596,7 +596,7 @@ public sealed partial class EditorViewModel :
 		{
 			if (_copyHistory.ItemIds.Count == 0 || !await _confirmationPrompt
 				.RequestYesCancelAsync($"{Strings.Clear}?")
-				.ConfigureAwait(false))
+				.ConfigureAwait(true))
 			{
 				return;
 			}
@@ -607,7 +607,7 @@ public sealed partial class EditorViewModel :
 		{
 			if (ExecutingFiles.Count == 0 || !await _confirmationPrompt
 				.RequestYesCancelAsync($"{Strings.Clear}?")
-				.ConfigureAwait(false))
+				.ConfigureAwait(true))
 			{
 				return;
 			}
@@ -736,7 +736,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(false))
+		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(true))
 		{
 			return;
 		}
@@ -787,7 +787,7 @@ public sealed partial class EditorViewModel :
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } pair)
+			.ConfigureAwait(true) is not { } pair)
 		{
 			return;
 		}

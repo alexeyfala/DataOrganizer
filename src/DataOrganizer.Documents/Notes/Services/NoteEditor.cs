@@ -104,7 +104,7 @@ public sealed class NoteEditor : INoteEditor
 				item.Id,
 				encoded,
 				updatedAt,
-				token).ConfigureAwait(false);
+				token).ConfigureAwait(true);
 		}
 		catch (Exception ex)
 		{
