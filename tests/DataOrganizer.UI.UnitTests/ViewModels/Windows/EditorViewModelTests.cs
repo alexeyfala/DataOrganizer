@@ -7275,7 +7275,7 @@ internal sealed class EditorViewModelTests
 			_ = lazyHook.Value;
 
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(IsSaved: false, NewHotkeys: []));
 
 			hook
@@ -7318,7 +7318,7 @@ internal sealed class EditorViewModelTests
 		{
 			hook.StopTrackingAsync(Arg.Any<CancellationToken>());
 
-			hotkeysPrompt.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>());
+			hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 
 			hook.StartTrackingAsync(Arg.Any<CancellationToken>());
 		});
@@ -7349,7 +7349,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(isSaved, newHotkeys));
 
 			builder.RegisterInstance(hotkeysPrompt);
@@ -7376,7 +7376,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await hotkeysPrompt
 			.Received(1)
-			.EditHotkeysAsync(Arg.Is<IEnumerable<KeyStroke>>(x => x.SequenceEqual(current)));
+			.EditHotkeysAsync(Arg.Any<string>(), Arg.Is<IEnumerable<KeyStroke>>(x => x.SequenceEqual(current)));
 
 		await fileHotkeyEditor.Received(isSaved ? 1 : 0).OverwriteAsync(
 			dto,
@@ -7526,6 +7526,40 @@ internal sealed class EditorViewModelTests
 		isLoadedAtSelection
 			.Should()
 			.Equal(true);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShowPropertiesCommand" />: the properties dialog is headed by the name of the object.
+	/// </summary>
+	[Test]
+	public void ShowPropertiesCommand_Heads_The_Dialog_With_The_Name_Of_The_Object()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IDialogService dialogService = Substitute.For<IDialogService>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(dialogService);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut
+			.ShowPropertiesCommand
+			.Execute(file);
+
+		// Assert
+		dialogService
+			.Received(1)
+			.ShowProperties(file.Name, Arg.Any<IEnumerable<PropertyDescription>>());
 	}
 
 	/// <summary>

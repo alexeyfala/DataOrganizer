@@ -12,8 +12,8 @@ public interface IHotkeysPrompt
 {
 	#region Methods
 	/// <summary>
-	/// Displays the hotkey editor.
+	/// Displays the hotkey editor headed by the name of the file.
 	/// </summary>
-	Task<EditingHotkeysResult> EditHotkeysAsync(IEnumerable<KeyStroke> initialHotkeys);
+	Task<EditingHotkeysResult> EditHotkeysAsync(string name, IEnumerable<KeyStroke> initialHotkeys);
 	#endregion
 }

@@ -52,7 +52,7 @@ internal sealed class HotkeysEditingScenarioTests
 				.Do(_ => savedOn.Add(SynchronizationContext.Current));
 
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(fileHotkeyEditor);
@@ -91,6 +91,37 @@ internal sealed class HotkeysEditingScenarioTests
 	}
 
 	/// <summary>
+	/// <see cref="HotkeysEditingScenario.EditAsync" />: the editor is headed by the name of the file.
+	/// </summary>
+	[Test]
+	public async Task EditAsync_Heads_The_Editor_With_The_Name_Of_The_File()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IHotkeysPrompt hotkeysPrompt = Substitute.For<IHotkeysPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			hotkeysPrompt
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
+				.Returns(new EditingHotkeysResult(false, []));
+
+			builder.RegisterInstance(hotkeysPrompt);
+		});
+
+		HotkeysEditingScenario sut = mock.Create<HotkeysEditingScenario>();
+
+		// Act
+		await sut.EditAsync(file, []);
+
+		// Assert
+		await hotkeysPrompt
+			.Received(1)
+			.EditHotkeysAsync(file.Name, Arg.Any<IEnumerable<KeyStroke>>());
+	}
+
+	/// <summary>
 	/// <see cref="HotkeysEditingScenario.EditAsync" />: a cancelled editor saves nothing, and the tracking of the hotkeys
 	/// goes on.
 	/// </summary>
@@ -107,7 +138,7 @@ internal sealed class HotkeysEditingScenarioTests
 			IHotkeysPrompt hotkeysPrompt = Substitute.For<IHotkeysPrompt>();
 
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(false, []));
 
 			builder.RegisterInstance(fileHotkeyEditor);
@@ -162,7 +193,7 @@ internal sealed class HotkeysEditingScenarioTests
 			IHotkeysPrompt hotkeysPrompt = Substitute.For<IHotkeysPrompt>();
 
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(true, newHotkeys));
 
 			builder.RegisterInstance(fileHotkeyEditor);

@@ -4,11 +4,13 @@ using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
 using NSubstitute;
+using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 
@@ -93,6 +95,30 @@ internal sealed class HotkeysEditorViewTests
 		viewModel.IsSaved
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="HotkeysEditorViewModel.Header" />: the header shows above the editor.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Reaches_The_Header_Text()
+	{
+		// Arrange
+		const string header = "Header";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		HotkeysEditorViewModel viewModel = mock.Create<HotkeysEditorViewModel>();
+
+		HotkeysEditorView view = new(viewModel);
+
+		// Act
+		viewModel.Header = header;
+
+		// Assert
+		view.GetLogicalDescendants().OfType<TextBlock>().Select(static x => x.Text)
+			.Should()
+			.Contain(header);
 	}
 
 	/// <summary>

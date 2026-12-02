@@ -930,7 +930,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		_dialogService.ShowProperties(GetPropertyDescriptions(dto));
+		_dialogService.ShowProperties(dto.Name, GetPropertyDescriptions(dto));
 	}
 
 	/// <summary>
