@@ -2502,11 +2502,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: a record without a name is left without a header,
-	/// its value never becomes one.
+	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: the note dialog of a value record is headed by the text the
+	/// record shows: its value, or the mask of a hidden one.
 	/// </summary>
 	[Test]
-	public async Task EditNoteCommand_Leaves_A_Value_Record_Without_A_Header()
+	public async Task EditNoteCommand_Heads_The_Dialog_Of_A_Value_Record_With_Its_Shown_Text([Values] bool isHidden)
 	{
 		// Arrange
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
@@ -2526,10 +2526,17 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
+		string value = RandomString.Create(10);
+
+		string header = isHidden
+			? SecretMask.Apply(value, isHidden: true)!
+			: value;
+
 		ValueRecord record = new()
 		{
+			IsHidden = isHidden,
 			Note = RandomString.Create(10),
-			Value = RandomString.Create(10)
+			Value = value
 		};
 
 		// Act
@@ -2540,7 +2547,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			record.Note,
-			null,
+			header,
 			Arg.Any<bool>(),
 			Arg.Any<CancellationToken>());
 	}

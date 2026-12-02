@@ -324,12 +324,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		// The value of a record never becomes a header: it is masked when IsHidden is set.
 		string? header = record switch
 		{
 			RecordsGroup group => group.Name,
 			KeyValueRecord keyValue => keyValue.Key,
-			ValueRecord => null
+			ValueRecord value => SecretMask.Apply(value.Value, value.IsHidden)
 		};
 
 		TextInputResult result = await _textInputPrompt.RequestMultilineTextAsync(

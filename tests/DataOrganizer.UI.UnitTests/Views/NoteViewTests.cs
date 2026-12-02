@@ -7,6 +7,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Documents.Notes.Helpers;
+using DataOrganizer.Security.Helpers;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
 using DataOrganizer.UI.Views;
 using Material.Icons.Avalonia;
@@ -163,6 +166,66 @@ internal sealed class NoteViewTests
 		behavior.IsSensitive
 			.Should()
 			.Be(isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.NoteName" />: the header of a note named by the mask of a hidden value shows the mask and names
+	/// it for UI Automation by words, keeping the rest of the header.
+	/// </summary>
+	[AvaloniaTest]
+	public void NoteName_Names_The_Mask_Of_A_Hidden_Value_By_Words()
+	{
+		// Arrange
+		string mask = SecretMask.Apply(RandomString.Create(10), isHidden: true)!;
+
+		string header = NoteHeaderBuilder.Build(mask);
+
+		string label = NoteHeaderBuilder.Build(null);
+
+		NoteView sut = new()
+		{
+			Note = "Note"
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		window.Show();
+
+		// Act
+		sut.NoteName = mask;
+
+		sut
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextBlock shown = sut
+			.GetLogicalDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == header);
+
+		string name = ControlAutomationPeer
+			.CreatePeerForElement(shown)
+			.GetName();
+
+		window.Close();
+
+		name
+			.Should()
+			.StartWith(label)
+			.And
+			.NotContain(mask);
+
+		name.Length
+			.Should()
+			.BeGreaterThan(label.Length);
 	}
 	#endregion
 
