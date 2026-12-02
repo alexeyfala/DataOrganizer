@@ -139,7 +139,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddGroup,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddGroupTo,
+				Strings.AddGroupToGroup,
+				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Name
 		};
@@ -162,7 +166,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddKeyAndValue,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddKeyAndValueTo,
+				Strings.AddKeyAndValueToGroup,
+				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Key,
 			MaskValueInput = IsEncrypted,
@@ -190,9 +198,13 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddValue,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddValueTo,
+				Strings.AddValueToGroup,
+				group),
 			IsSensitive = IsEncrypted,
-			KeyHint = Strings.Name,
+			KeyHint = Strings.Value,
 			MaskKeyInput = IsEncrypted
 		};
 
@@ -291,6 +303,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
+			Header = BuildRecordHeader(Strings.Edit, record),
 			IsSensitive = IsEncrypted,
 			Key = record.Key,
 			KeyHint = Strings.Key,
@@ -351,9 +364,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
+			Header = BuildRecordHeader(Strings.Edit, record),
 			IsSensitive = IsEncrypted,
 			Key = record.Value,
-			KeyHint = Strings.Edit,
+			KeyHint = Strings.Value,
 			MaskKeyInput = record.IsHidden
 		};
 
@@ -405,7 +419,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
-			Header = ObjectHeaderBuilder.Build(Strings.Rename, DatasetRecordNames.GetShownName(group) ?? string.Empty),
+			Header = BuildRecordHeader(Strings.Rename, group),
 			IsSensitive = IsEncrypted,
 			Key = group.Name,
 			KeyHint = Strings.Name
@@ -776,6 +790,15 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 	#region Helpers
 	/// <summary>
+	/// Composes the header of a dialog that acts on <paramref name="record" />: <paramref name="action" /> with the name the
+	/// record shows.
+	/// </summary>
+	private static string BuildRecordHeader(string action, DatasetRecordBase record)
+	{
+		return ObjectHeaderBuilder.Build(action, DatasetRecordNames.GetShownName(record) ?? string.Empty);
+	}
+
+	/// <summary>
 	/// <c>True</c> when <see cref="RecordsGroup" /> has child objects.
 	/// </summary>
 	private static bool HasChildren(RecordsGroup? group) => group?.Children.Count > 0;
@@ -827,6 +850,20 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		}
 
 		await DeleteRecordAsync(record, token).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Composes the header of a dialog that adds a record: <paramref name="toDataset" /> with the name of the dataset, or
+	/// <paramref name="toGroup" /> with the name of <paramref name="group" />.
+	/// </summary>
+	private string GetAddHeader(
+		string toDataset,
+		string toGroup,
+		RecordsGroup? group)
+	{
+		return group is null
+			? ObjectHeaderBuilder.Build(toDataset, FileName ?? string.Empty)
+			: BuildRecordHeader(toGroup, group);
 	}
 
 	/// <summary>

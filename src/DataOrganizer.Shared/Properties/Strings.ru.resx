@@ -285,6 +285,24 @@
   <data name="AddGroup" xml:space="preserve">
     <value>Добавить группу</value>
   </data>
+  <data name="AddGroupTo" xml:space="preserve">
+    <value>Добавить группу в</value>
+  </data>
+  <data name="AddGroupToGroup" xml:space="preserve">
+    <value>Добавить группу в группу</value>
+  </data>
+  <data name="AddKeyAndValueTo" xml:space="preserve">
+    <value>Добавить ключ и значение в</value>
+  </data>
+  <data name="AddKeyAndValueToGroup" xml:space="preserve">
+    <value>Добавить ключ и значение в группу</value>
+  </data>
+  <data name="AddValueTo" xml:space="preserve">
+    <value>Добавить значение в</value>
+  </data>
+  <data name="AddValueToGroup" xml:space="preserve">
+    <value>Добавить значение в группу</value>
+  </data>
   <data name="Key" xml:space="preserve">
     <value>Ключ</value>
   </data>

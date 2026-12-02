@@ -5,6 +5,7 @@
 	xmlns:assists="using:Material.Styles.Assists"
 	xmlns:clipboard="using:DataOrganizer.SystemIntegration.Clipboard.Interfaces"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
+	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:dialogs="using:DataOrganizer.UI.ViewModels.Dialogs"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:markup="using:DataOrganizer.UI.Markup"
@@ -23,10 +24,10 @@
 		Orientation="Vertical"
 		Spacing="{StaticResource ElementSpacing}">
 
-		<TextBlock
+		<controls:NamedTextBlock
 			x:Name="HeaderText"
+			AutomationProperties.Name="{Binding Header, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 			Classes="HeaderTextBlockStyle"
-			IsVisible="{Binding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}, Mode=OneWay}"
 			Text="{Binding Header, Mode=OneWay}" />
 
 		<controls:SecretTextBox

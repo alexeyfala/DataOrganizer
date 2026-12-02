@@ -140,6 +140,7 @@ internal sealed class KeyValueInputViewModelTests
 		sut.Initialize(new()
 		{
 			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
 			MaskKeyInput = maskKeyInput
 		});
 
@@ -164,6 +165,7 @@ internal sealed class KeyValueInputViewModelTests
 		sut.Initialize(new()
 		{
 			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
 			IsSensitive = isSensitive
 		});
 
@@ -188,6 +190,7 @@ internal sealed class KeyValueInputViewModelTests
 		sut.Initialize(new()
 		{
 			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
 			MaskValueInput = maskValueInput
 		});
 

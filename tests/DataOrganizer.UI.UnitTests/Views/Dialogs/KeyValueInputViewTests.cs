@@ -8,6 +8,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Security.Helpers;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
@@ -60,23 +62,65 @@ internal sealed class KeyValueInputViewTests
 	}
 
 	/// <summary>
-	/// <see cref="KeyValueInputViewModel.Header" />: a dialog without a header shows no header line.
+	/// <see cref="KeyValueInputViewModel.Header" />: a header with the mask of a hidden value shows the mask and names it
+	/// for UI Automation by words, keeping the rest of the header.
 	/// </summary>
 	[AvaloniaTest]
-	public void Header_Missing_Hides_The_Header_Text()
+	public void Header_Names_The_Mask_Of_A_Hidden_Value_By_Words()
 	{
 		// Arrange
+		const string prefix = "Edit «";
+
+		const string suffix = "»";
+
+		string mask = SecretMask.Apply(RandomString.Create(10), isHidden: true)!;
+
+		string header = prefix + mask + suffix;
+
 		using AutoMock mock = AutoMock.GetLoose();
 
 		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
 
-		// Act
 		KeyValueInputView view = new(viewModel);
 
+		Window window = new()
+		{
+			Content = view
+		};
+
+		window.Show();
+
+		// Act
+		viewModel.Header = header;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
 		// Assert
-		view.HeaderText.IsVisible
+		string? shown = view.HeaderText.Text;
+
+		string name = ControlAutomationPeer
+			.CreatePeerForElement(view.HeaderText)
+			.GetName();
+
+		window.Close();
+
+		shown
 			.Should()
-			.BeFalse();
+			.Be(header);
+
+		name
+			.Should()
+			.StartWith(prefix)
+			.And
+			.EndWith(suffix)
+			.And
+			.NotContain(mask);
+
+		name.Length
+			.Should()
+			.BeGreaterThan(prefix.Length + suffix.Length);
 	}
 
 	/// <summary>
@@ -101,10 +145,6 @@ internal sealed class KeyValueInputViewTests
 		view.HeaderText.Text
 			.Should()
 			.Be(header);
-
-		view.HeaderText.IsVisible
-			.Should()
-			.BeTrue();
 	}
 
 	/// <summary>

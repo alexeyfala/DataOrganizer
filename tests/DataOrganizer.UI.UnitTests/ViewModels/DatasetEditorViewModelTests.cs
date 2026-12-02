@@ -372,6 +372,62 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog is headed by where the group goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddKeyValueAsync" />: adds a key-value record to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
@@ -585,6 +641,62 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the dialog is headed by where the record goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddKeyValueCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddKeyValueCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddKeyValueCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the value input field is masked only when the dataset is encrypted.
 	/// </summary>
 	[Test]
@@ -793,6 +905,62 @@ internal sealed class DatasetEditorViewModelTests
 			.NotBeEmpty()
 			.And
 			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the dialog is headed by where the record goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddValueCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
 	}
 
 	/// <summary>
@@ -2282,6 +2450,39 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditKeyValueCommand" />: the dialog is headed by the key of the record, never by its
+	/// hidden value.
+	/// </summary>
+	[Test]
+	public async Task EditKeyValueCommand_Heads_The_Dialog_With_The_Key()
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			IsHidden = true,
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.EditKeyValueCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
+				&& !x.Header.Contains(record.Value!, StringComparison.Ordinal)),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.EditKeyValueCommand" />: the value input field is masked only when the record is hidden.
 	/// </summary>
 	[Test]
@@ -2739,6 +2940,42 @@ internal sealed class DatasetEditorViewModelTests
 			.NotBeEmpty()
 			.And
 			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditValueCommand" />: the dialog about a hidden value is headed by its mask, never by
+	/// the value.
+	/// </summary>
+	[Test]
+	public async Task EditValueCommand_Heads_The_Dialog_Of_A_Hidden_Value_With_Its_Mask()
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		string value = RandomString.Create(10);
+
+		string mask = SecretMask.Apply(value, isHidden: true)!;
+
+		ValueRecord record = new()
+		{
+			IsHidden = true,
+			Value = value
+		};
+
+		// Act
+		await sut
+			.EditValueCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(mask), StringComparison.Ordinal)
+				&& !x.Header.Contains(value, StringComparison.Ordinal)),
+			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>
@@ -3941,7 +4178,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
 			Arg.Any<CancellationToken>());
 	}
 

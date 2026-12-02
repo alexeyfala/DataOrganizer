@@ -266,7 +266,8 @@ internal sealed class DialogServiceTests
 		_ = sut.RequestKeyValueInputAsync(new()
 		{
 			DefaultButtonText = "Rename",
-			DialogHostIdentifier = DialogHostIdentifiers.Notepad
+			DialogHostIdentifier = DialogHostIdentifiers.Notepad,
+			Header = "Rename"
 		});
 
 		Dispatcher
