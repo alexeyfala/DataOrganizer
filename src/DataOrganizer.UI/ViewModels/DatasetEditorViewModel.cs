@@ -13,7 +13,6 @@ using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
-using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
@@ -247,7 +246,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(group, group.Name);
+		return DeleteRecordAsync(group, DatasetRecordNames.GetShownName(group));
 	}
 
 	/// <summary>
@@ -261,7 +260,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(record, record.Key);
+		return DeleteRecordAsync(record, DatasetRecordNames.GetShownName(record));
 	}
 
 	/// <summary>
@@ -275,7 +274,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(record, SecretMask.Apply(record.Value, record.IsHidden));
+		return DeleteRecordAsync(record, DatasetRecordNames.GetShownName(record));
 	}
 
 	/// <summary>
@@ -324,16 +323,9 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		string? header = record switch
-		{
-			RecordsGroup group => group.Name,
-			KeyValueRecord keyValue => keyValue.Key,
-			ValueRecord value => SecretMask.Apply(value.Value, value.IsHidden)
-		};
-
 		TextInputResult result = await _textInputPrompt.RequestMultilineTextAsync(
 			record.Note,
-			header,
+			DatasetRecordNames.GetShownName(record),
 			isSensitive: IsEncrypted)
 			.ConfigureAwait(true);
 
@@ -413,7 +405,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
-			Header = ObjectHeaderBuilder.Build(Strings.Rename, group.Name ?? string.Empty),
+			Header = ObjectHeaderBuilder.Build(Strings.Rename, DatasetRecordNames.GetShownName(group) ?? string.Empty),
 			IsSensitive = IsEncrypted,
 			Key = group.Name,
 			KeyHint = Strings.Name

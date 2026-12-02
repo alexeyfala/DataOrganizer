@@ -1830,6 +1830,70 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteGroupCommand" />: the question names the group by its name.
+	/// </summary>
+	[Test]
+	public async Task DeleteGroupCommand_Asks_About_The_Group_By_Its_Name()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		RecordsGroup group = new()
+		{
+			Name = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.DeleteGroupCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(group.Name), StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteKeyValueRecordCommand" />: the question names the record by its key, never by
+	/// its hidden value.
+	/// </summary>
+	[Test]
+	public async Task DeleteKeyValueRecordCommand_Asks_About_The_Record_By_Its_Key()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			IsHidden = true,
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.DeleteKeyValueRecordCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
+				&& !x.Contains(record.Value!, StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteRecordAsync" />: removes the given record from the collection and persists the change.
 	/// </summary>
 	[Test]
