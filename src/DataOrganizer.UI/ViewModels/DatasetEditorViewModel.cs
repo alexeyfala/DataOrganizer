@@ -13,6 +13,7 @@ using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
+using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
@@ -274,7 +275,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(record, record.Value);
+		return DeleteRecordAsync(record, SecretMask.Apply(record.Value, record.IsHidden));
 	}
 
 	/// <summary>

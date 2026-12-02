@@ -1944,6 +1944,42 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the question about a hidden value shows its mask,
+	/// never the value.
+	/// </summary>
+	[Test]
+	public async Task DeleteValueRecordCommand_Asks_About_A_Hidden_Value_By_Its_Mask()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		string value = RandomString.Create(10);
+
+		string mask = SecretMask.Apply(value, isHidden: true)!;
+
+		ValueRecord record = new()
+		{
+			IsHidden = true,
+			Value = value
+		};
+
+		// Act
+		await sut
+			.DeleteValueRecordCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(mask, StringComparison.Ordinal) && !x.Contains(value, StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the record is deleted on the UI thread when the
 	/// question is answered there after the command has started.
 	/// </summary>
