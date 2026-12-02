@@ -109,15 +109,6 @@ internal sealed partial class DocumentEditorView :
 	}
 
 	/// <summary>
-	/// <c>True</c> when the text must not appear outside the text area, as the text of an encrypted file.
-	/// </summary>
-	public bool IsSensitive
-	{
-		get => GetValue(IsSensitiveProperty);
-		set => SetValue(IsSensitiveProperty, value);
-	}
-
-	/// <summary>
 	/// <c>True</c> when the document is shown in two halves, one above the other.
 	/// </summary>
 	public bool IsSplit
@@ -295,12 +286,6 @@ internal sealed partial class DocumentEditorView :
 	/// </summary>
 	public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty
 		.Register<DocumentEditorView, bool>(name: nameof(IsReadOnly));
-
-	/// <summary>
-	/// Identifies the <see cref="IsSensitive" /> avalonia property.
-	/// </summary>
-	public static readonly StyledProperty<bool> IsSensitiveProperty = AvaloniaProperty
-		.Register<DocumentEditorView, bool>(name: nameof(IsSensitive));
 
 	/// <summary>
 	/// Identifies the <see cref="IsSplit" /> avalonia property.

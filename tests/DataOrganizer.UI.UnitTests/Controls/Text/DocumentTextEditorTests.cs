@@ -1982,48 +1982,6 @@ internal sealed class DocumentTextEditorTests
 	}
 
 	/// <summary>
-	/// <see cref="TextView.PointerHover" />: the text of an encrypted file stays in the text area, so a folded block gets
-	/// no tip.
-	/// </summary>
-	[AvaloniaTest]
-	public void PointerHover_Shows_No_Tip_Over_A_Sensitive_Text()
-	{
-		// Arrange
-		using DocumentTextEditor sut = new()
-		{
-			Document = new(FoldedText),
-			IsSensitive = true,
-			SyntaxLanguage = PowerShellLanguage
-		};
-
-		HeadlessWindow.ShowInFluentTheme(sut);
-
-		FoldingSection block = GetFoldings(sut).Single();
-
-		block.IsFolded = true;
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		TextView textView = sut
-			.TextArea
-			.TextView;
-
-		// Act
-		Raise(textView, TextView.PointerHoverEvent, textView.GetColumnCenter(block.StartOffset));
-
-		// Assert
-		ToolTip.GetTip(textView)
-			.Should()
-			.BeNull();
-
-		ToolTip.GetIsOpen(textView)
-			.Should()
-			.BeFalse();
-	}
-
-	/// <summary>
 	/// <see cref="TextView.PointerHover" />: the start of an unfolded block is text in view, so it gets no tip.
 	/// </summary>
 	[AvaloniaTest]

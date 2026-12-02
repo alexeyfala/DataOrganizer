@@ -1233,27 +1233,6 @@ internal sealed class DocumentEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DocumentEditorView.IsSensitive" />: the sensitivity of the text reaches the editor.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsSensitive_Reaches_The_Editor([Values] bool isSensitive)
-	{
-		// Arrange
-		DocumentEditorView sut = new()
-		{
-			IsSensitive = isSensitive
-		};
-
-		// Act
-		HeadlessWindow.Show(sut);
-
-		// Assert
-		sut.GetControl<SplitDocumentEditor>(EditorName).IsSensitive
-			.Should()
-			.Be(isSensitive);
-	}
-
-	/// <summary>
 	/// <see cref="DocumentEditorView.IsSplit" />: the split reaches the editor.
 	/// </summary>
 	[AvaloniaTest]

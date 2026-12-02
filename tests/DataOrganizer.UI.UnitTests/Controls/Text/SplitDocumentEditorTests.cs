@@ -538,32 +538,6 @@ internal sealed class SplitDocumentEditorTests
 	}
 
 	/// <summary>
-	/// <see cref="SplitDocumentEditor.IsSensitive" />: the sensitivity of the text reaches both halves.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsSensitive_Reaches_Both_Halves([Values] bool isSensitive)
-	{
-		// Arrange
-		SplitDocumentEditor sut = new()
-		{
-			IsSensitive = isSensitive,
-			IsSplit = true
-		};
-
-		// Act
-		HeadlessWindow.Show(sut);
-
-		// Assert
-		sut.PrimaryEditor.IsSensitive
-			.Should()
-			.Be(isSensitive);
-
-		sut.SecondaryEditor!.IsSensitive
-			.Should()
-			.Be(isSensitive);
-	}
-
-	/// <summary>
 	/// <see cref="SplitDocumentEditor.IsSplit" />: the halves share the height equally.
 	/// </summary>
 	[AvaloniaTest]

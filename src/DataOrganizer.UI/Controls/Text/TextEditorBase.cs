@@ -22,15 +22,6 @@ internal abstract class TextEditorBase : TextEditor
 {
 	#region Properties
 	/// <summary>
-	/// <c>True</c> when the text must not appear outside the text area, as the text of an encrypted file.
-	/// </summary>
-	public bool IsSensitive
-	{
-		get => GetValue(IsSensitiveProperty);
-		set => SetValue(IsSensitiveProperty, value);
-	}
-
-	/// <summary>
 	/// Text area whose selected text the occurrences show; <c>null</c> for the own one.
 	/// </summary>
 	public TextArea? OccurrenceSource
@@ -52,12 +43,6 @@ internal abstract class TextEditorBase : TextEditor
 	#endregion
 
 	#region Styled Properties
-	/// <summary>
-	/// Identifies the <see cref="IsSensitive" /> avalonia property.
-	/// </summary>
-	public static readonly StyledProperty<bool> IsSensitiveProperty = AvaloniaProperty
-		.Register<TextEditorBase, bool>(name: nameof(IsSensitive));
-
 	/// <summary>
 	/// Identifies the <see cref="OccurrenceSource" /> avalonia property.
 	/// </summary>

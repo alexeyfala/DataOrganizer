@@ -207,8 +207,7 @@ internal sealed class DocumentFoldingController
 			.TextArea
 			.TextView;
 
-		// The text of an encrypted file stays in the text area.
-		if (_editor.IsSensitive || _folding?.FindHiddenText(e.GetPosition(textView)) is not { } text)
+		if (_folding?.FindHiddenText(e.GetPosition(textView)) is not { } text)
 		{
 			return;
 		}

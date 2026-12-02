@@ -419,7 +419,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 			return null;
 		}
 
-		StackPanel tip = new()
+		return new StackPanel
 		{
 			Orientation = Orientation.Vertical,
 			Children =
@@ -432,26 +432,17 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 						typeof(string),
 						Strings.LineFormat,
 						CultureInfo.CurrentCulture) as string
+				},
+				new TextBlock
+				{
+					FontFamily = TextArea.FontFamily,
+					Inlines = CreateLineInlines(document, document.GetLineByNumber(line)),
+					MaxWidth = TipTextWidth,
+					TextTrimming = TextTrimming.CharacterEllipsis,
+					TextWrapping = TextWrapping.Wrap
 				}
 			}
 		};
-
-		// The text of an encrypted file stays in the text area; the line number tells nothing of it.
-		if (_editor.IsSensitive)
-		{
-			return tip;
-		}
-
-		tip.Children.Add(new TextBlock
-		{
-			FontFamily = TextArea.FontFamily,
-			Inlines = CreateLineInlines(document, document.GetLineByNumber(line)),
-			MaxWidth = TipTextWidth,
-			TextTrimming = TextTrimming.CharacterEllipsis,
-			TextWrapping = TextWrapping.Wrap
-		});
-
-		return tip;
 	}
 
 	/// <summary>
