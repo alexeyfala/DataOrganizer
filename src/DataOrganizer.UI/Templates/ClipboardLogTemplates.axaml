@@ -7,6 +7,7 @@
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:security="using:DataOrganizer.UI.Behaviors.Security"
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
 	xmlns:sharedConstants="using:DataOrganizer.Shared.Constants"
 	xmlns:system="using:System"
@@ -29,9 +30,23 @@
 			VerticalScrollBarVisibility="Disabled">
 			<controls:SensitiveTextBlock
 				VerticalAlignment="Center"
-				IsSensitive="{Binding IsSensitive, Mode=OneTime}"
 				TextTrimming="CharacterEllipsis"
 				TextWrapping="Wrap">
+
+				<!--  A secret the user has revealed gives its text to UI Automation as the screen shows it.  -->
+				<controls:SensitiveTextBlock.IsSensitive>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding
+							Mode="OneTime"
+							Path="IsSensitive" />
+
+						<Binding
+							Converter="{x:Static BoolConverters.Not}"
+							Mode="OneWay"
+							Path="$self.(security:RevealAssist.IsRevealed)" />
+					</MultiBinding>
+				</controls:SensitiveTextBlock.IsSensitive>
+
 				<Interaction.Behaviors>
 					<text:SearchHighlightBehavior
 						Query="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).SearchText}"
@@ -71,13 +86,23 @@
 			Padding="6.0"
 			HorizontalAlignment="Stretch"
 			HorizontalContentAlignment="Stretch"
-			AutomationProperties.Name="{Binding Mode=OneWay, Converter={x:Static converters:ClipboardLogConverters.AutomationName}}"
+			security:RevealAssist.IsRevealed="{Binding #RevealEye.IsChecked, Mode=OneWay}"
 			Background="{StaticResource MaterialDividerBrush}"
 			Classes.active="{Binding IsActive}"
 			Command="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).RestoreEntryCommand}"
 			CommandParameter="{Binding}"
 			Cursor="Arrow"
 			ToolTip.Tip="{Binding Mode=OneWay, Converter={x:Static converters:ClipboardLogConverters.ContentToolTip}}">
+
+			<AutomationProperties.Name>
+				<MultiBinding Converter="{x:Static converters:ClipboardLogConverters.AutomationName}">
+					<Binding Mode="OneWay" />
+
+					<Binding
+						Mode="OneWay"
+						Path="$self.(security:RevealAssist.IsRevealed)" />
+				</MultiBinding>
+			</AutomationProperties.Name>
 
 			<!--  Accent left bar marks the entry currently held in the system clipboard.  -->
 			<Button.Styles>

@@ -48,11 +48,12 @@ internal sealed class ClipboardLogTemplatesTests
 
 	#region Methods
 	/// <summary>
-	/// <c>ClipboardEntryItemTemplate</c>: no element of the entry of a secret gives its text to UI Automation, with the eye
-	/// open or closed.
+	/// <c>ClipboardEntryItemTemplate</c>: the entry of a secret and its text give the secret to UI Automation only while
+	/// the eye reveals it on the screen.
 	/// </summary>
 	[AvaloniaTest]
-	public void ClipboardEntryItemTemplate_Keeps_A_Secret_Out_Of_UI_Automation([Values] bool isRevealed)
+	public void ClipboardEntryItemTemplate_Gives_A_Secret_To_UI_Automation_Only_While_It_Is_Revealed(
+		[Values] bool isRevealed)
 	{
 		// Arrange
 		string secret = RandomString.Create(16);
@@ -106,9 +107,11 @@ internal sealed class ClipboardLogTemplatesTests
 			.Should()
 			.Equal(secret);
 
+		// The entry and its text block.
 		names
+			.Count(x => x?.Contains(secret) == true)
 			.Should()
-			.NotContain(x => x != null && x.Contains(secret));
+			.Be(isRevealed ? 2 : 0);
 	}
 
 	/// <summary>

@@ -20,9 +20,9 @@ internal static class ClipboardLogConverters
 	#region Properties
 	/// <summary>
 	/// Name of an entry for UI Automation: its text or the names of its files on one line, the size of an image, or a
-	/// neutral word for a secret, which the log blurs.
+	/// neutral word for a secret while the log blurs it. Inputs: [Entry, IsRevealed].
 	/// </summary>
-	public static FuncValueConverter<ClipboardLogEntryBase?, string?> AutomationName { get; } = new(GetAutomationName);
+	public static FuncMultiValueConverter<object?, string?> AutomationName { get; } = new(GetAutomationName);
 
 	/// <summary>
 	/// Tooltip of the contents of an entry: the pixel size of an image, the wrapped URL of a link, or the list of files
@@ -145,13 +145,18 @@ internal static class ClipboardLogConverters
 	}
 
 	/// <summary>
-	/// Returns the name of an entry for UI Automation; <c>null</c> without an entry.
+	/// Returns the name of an entry for UI Automation; <c>null</c> until the entry and its reveal are known.
 	/// </summary>
-	private static string? GetAutomationName(ClipboardLogEntryBase? entry)
+	private static string? GetAutomationName(IEnumerable<object?> values)
 	{
+		if (values.ToArray() is not [ClipboardLogEntryBase entry, bool isRevealed])
+		{
+			return null;
+		}
+
 		return entry switch
 		{
-			{ IsSensitive: true } => Strings.HiddenText,
+			{ IsSensitive: true } when !isRevealed => Strings.HiddenText,
 			ClipboardFilesEntry files => ToOneLine(GetFileNames(files.FileSystemEntries)),
 			ClipboardImageEntry image => GetPngSize(image.OriginalPng) is { } size ? $"{Strings.Image} {size}" : Strings.Image,
 			ClipboardTextEntryBase text => ToOneLine(text.Text),

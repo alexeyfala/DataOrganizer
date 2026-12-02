@@ -81,6 +81,25 @@ internal sealed class ClipboardLogConvertersTests
 	}
 
 	/// <summary>
+	/// <see cref="ClipboardLogConverters.AutomationName" />: a secret the user has revealed is named by its text, as the
+	/// screen shows it.
+	/// </summary>
+	[Test]
+	public void AutomationName_Gives_The_Text_Of_A_Revealed_Secret()
+	{
+		// Arrange
+		ClipboardTextEntry secret = ClipboardEntryFactory.CreateTextEntry("Qw7#Lp2!zR9x", isSensitive: true);
+
+		// Act
+		string? result = Convert(ClipboardLogConverters.AutomationName, secret, isRevealed: true);
+
+		// Assert
+		result
+			.Should()
+			.Be(secret.Text);
+	}
+
+	/// <summary>
 	/// <see cref="ClipboardLogConverters.AutomationName" />: a link is named by its URL.
 	/// </summary>
 	[Test]
@@ -96,8 +115,8 @@ internal sealed class ClipboardLogConvertersTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardLogConverters.AutomationName" />: a secret, which the log blurs, carries none of its text in the
-	/// name, and every secret gets the same one.
+	/// <see cref="ClipboardLogConverters.AutomationName" />: a secret the log blurs carries none of its text in the name,
+	/// and every such secret gets the same one.
 	/// </summary>
 	[Test]
 	public void AutomationName_Hides_The_Text_Of_A_Secret()
@@ -764,6 +783,21 @@ internal sealed class ClipboardLogConvertersTests
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Runs a converter over an entry of the clipboard log and whether it is revealed.
+	/// </summary>
+	private static string? Convert(
+		FuncMultiValueConverter<object?, string?> converter,
+		ClipboardLogEntryBase entry,
+		bool isRevealed = false)
+	{
+		return (string?)converter.Convert(
+			[entry, isRevealed],
+			typeof(object),
+			null,
+			CultureInfo.CurrentCulture);
+	}
+
 	/// <summary>
 	/// Runs a converter over an entry of the clipboard log.
 	/// </summary>
