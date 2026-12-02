@@ -175,27 +175,5 @@ internal sealed class KeyValueInputViewTests
 			.And
 			.OnlyContain(x => x.IsSensitive == isSensitive);
 	}
-
-	/// <summary>
-	/// <see cref="KeyValueInputViewModel.IsSensitive" />: the declaration hides the header from UI Automation too.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsSensitive_Reaches_The_Header_Text([Values] bool isSensitive)
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
-
-		KeyValueInputView view = new(viewModel);
-
-		// Act
-		viewModel.IsSensitive = isSensitive;
-
-		// Assert
-		view.HeaderText.IsSensitive
-			.Should()
-			.Be(isSensitive);
-	}
 	#endregion
 }

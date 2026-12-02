@@ -19,9 +19,8 @@
 		<StackPanel
 			Classes="FlatButtonsStyle BodyColorButtonsStyle"
 			Orientation="Vertical">
-			<controls:SensitiveTextBlock
+			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Text="{Binding Key, Mode=OneTime}" />
 
 			<controls:FlyoutButton
@@ -60,10 +59,10 @@
 		<StackPanel
 			Classes="FlatButtonsStyle BodyColorButtonsStyle"
 			Orientation="Vertical">
-			<controls:SensitiveTextBlock
-				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}">
-				<controls:SensitiveTextBlock.Text>
+			<controls:NamedTextBlock
+				AutomationProperties.Name="{Binding $self.Text, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
+				Classes="NameInFlyoutTextBlockStyle">
+				<controls:NamedTextBlock.Text>
 					<MultiBinding Converter="{x:Static converters:SecurityConverters.MaskedValue}">
 						<Binding
 							Mode="OneTime"
@@ -73,8 +72,8 @@
 							Mode="OneTime"
 							Path="IsHidden" />
 					</MultiBinding>
-				</controls:SensitiveTextBlock.Text>
-			</controls:SensitiveTextBlock>
+				</controls:NamedTextBlock.Text>
+			</controls:NamedTextBlock>
 
 			<controls:FlyoutButton
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditValueCommand}"
@@ -112,9 +111,8 @@
 				</Style>
 			</StackPanel.Styles>
 
-			<controls:SensitiveTextBlock
+			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Text="{Binding Name, Mode=OneTime}" />
 
 			<StackPanel Orientation="Horizontal">
