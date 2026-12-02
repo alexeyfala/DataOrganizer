@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -166,6 +167,53 @@ internal sealed class NoteViewTests
 		behavior.IsSensitive
 			.Should()
 			.Be(isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.NoteName" />: a header of a note too long for the popup is cut with an ellipsis.
+	/// </summary>
+	[AvaloniaTest]
+	public void NoteName_Is_Cut_With_An_Ellipsis()
+	{
+		// Arrange
+		const string noteName = "Name";
+
+		string header = NoteHeaderBuilder.Build(noteName);
+
+		NoteView sut = new()
+		{
+			Note = "Note",
+			NoteName = noteName
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		window.Show();
+
+		// Act
+		sut
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextTrimming trimming = sut
+			.GetLogicalDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == header)
+			.TextTrimming;
+
+		window.Close();
+
+		trimming
+			.Should()
+			.Be(TextTrimming.CharacterEllipsis);
 	}
 
 	/// <summary>

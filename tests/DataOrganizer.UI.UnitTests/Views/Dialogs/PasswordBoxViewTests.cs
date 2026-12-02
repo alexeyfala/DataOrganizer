@@ -3,7 +3,9 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AwesomeAssertions;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
@@ -18,6 +20,47 @@ namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 internal sealed class PasswordBoxViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="PasswordBoxViewModel.Header" />: a header too long for the dialog is cut with an ellipsis.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Is_Cut_With_An_Ellipsis()
+	{
+		// Arrange
+		const string header = "Header";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		PasswordBoxViewModel viewModel = mock.Create<PasswordBoxViewModel>();
+
+		viewModel.Header = header;
+
+		Window window = new()
+		{
+			Content = new PasswordBoxView(viewModel)
+		};
+
+		// Act
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextTrimming trimming = window
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == header)
+			.TextTrimming;
+
+		window.Close();
+
+		trimming
+			.Should()
+			.Be(TextTrimming.CharacterEllipsis);
+	}
+
 	/// <summary>
 	/// <see cref="PasswordBoxView" />: neither the password nor its confirmation is given to UI Automation as a value, with
 	/// the eye open or closed.

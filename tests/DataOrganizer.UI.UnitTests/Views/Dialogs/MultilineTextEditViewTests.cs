@@ -3,6 +3,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -23,6 +24,47 @@ namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 internal sealed class MultilineTextEditViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="MultilineTextEditViewModel.Header" />: a header too long for the dialog is cut with an ellipsis.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Is_Cut_With_An_Ellipsis()
+	{
+		// Arrange
+		const string header = "Header";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		MultilineTextEditViewModel viewModel = mock.Create<MultilineTextEditViewModel>();
+
+		viewModel.Header = header;
+
+		Window window = new()
+		{
+			Content = new MultilineTextEditView(viewModel)
+		};
+
+		// Act
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextTrimming trimming = window
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == header)
+			.TextTrimming;
+
+		window.Close();
+
+		trimming
+			.Should()
+			.Be(TextTrimming.CharacterEllipsis);
+	}
+
 	/// <summary>
 	/// <see cref="MultilineTextEditViewModel.Header" />: a header with the mask of a hidden value shows the mask and names it
 	/// for UI Automation by words, keeping the rest of the header, in the header and in the field alike.

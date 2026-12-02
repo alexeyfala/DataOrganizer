@@ -4,6 +4,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
@@ -21,6 +22,43 @@ namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 internal sealed class KeyValueInputViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Header" />: a header too long for the dialog is cut with an ellipsis.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Is_Cut_With_An_Ellipsis()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		viewModel.Header = "Header";
+
+		KeyValueInputView view = new(viewModel);
+
+		Window window = new()
+		{
+			Content = view
+		};
+
+		// Act
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextTrimming trimming = view.HeaderText.TextTrimming;
+
+		window.Close();
+
+		trimming
+			.Should()
+			.Be(TextTrimming.CharacterEllipsis);
+	}
+
 	/// <summary>
 	/// <see cref="KeyValueInputViewModel.Header" />: a dialog without a header shows no header line.
 	/// </summary>

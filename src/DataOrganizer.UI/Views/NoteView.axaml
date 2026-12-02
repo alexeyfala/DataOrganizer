@@ -97,8 +97,7 @@
 						AutomationProperties.Name="{Binding $self.Text, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 						Classes="HeaderTextBlockStyle"
 						Foreground="{StaticResource MaterialPaperBrush}"
-						Text="{Binding NoteName, Mode=OneWay, Converter={x:Static converters:ExplorerConverters.NoteHeader}}"
-						TextTrimming="CharacterEllipsis" />
+						Text="{Binding NoteName, Mode=OneWay, Converter={x:Static converters:ExplorerConverters.NoteHeader}}" />
 
 					<ToggleButton
 						Grid.Row="0"

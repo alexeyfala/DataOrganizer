@@ -21,8 +21,7 @@
 			Grid.ColumnSpan="2"
 			AutomationProperties.Name="{Binding Header, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 			Classes="HeaderTextBlockStyle"
-			Text="{Binding Header, Mode=OneWay}"
-			TextTrimming="CharacterEllipsis" />
+			Text="{Binding Header, Mode=OneWay}" />
 
 		<!--
 			The negative offset compensates the band the theme reserves above the text for a floating placeholder.
