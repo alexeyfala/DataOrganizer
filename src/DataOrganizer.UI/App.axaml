@@ -14,9 +14,15 @@
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceInclude Source="/Styling/Resources.axaml" />
 
-				<ResourceInclude Source="/Styling/Themes.axaml" />
+				<ResourceInclude Source="/Styling/Themes/ButtonThemes.axaml" />
 
-				<ResourceInclude Source="/Styling/WindowDecorationsControlTheme.axaml" />
+				<ResourceInclude Source="/Styling/Themes/DialogThemes.axaml" />
+
+				<ResourceInclude Source="/Styling/Themes/DocumentTabThemes.axaml" />
+
+				<ResourceInclude Source="/Styling/Themes/GridSplitterThemes.axaml" />
+
+				<ResourceInclude Source="/Styling/Themes/WindowDecorationsThemes.axaml" />
 
 				<ResourceInclude Source="/Templates/ClipboardLogTemplates.axaml" />
 

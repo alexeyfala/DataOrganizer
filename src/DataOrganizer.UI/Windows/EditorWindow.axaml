@@ -43,7 +43,7 @@
 	<Window.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
-				<ResourceInclude Source="/Styling/SideSheetControlTheme.axaml" />
+				<ResourceInclude Source="/Styling/Themes/SideSheetThemes.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Window.Resources>

@@ -1,0 +1,23 @@
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:materialIcons="using:Material.Icons.Avalonia"
+	xmlns:prop="using:DataOrganizer.Shared.Properties">
+
+	<ControlTheme
+		x:Key="CustomClipboardButtonTheme"
+		BasedOn="{StaticResource MaterialFlatButton}"
+		TargetType="Button">
+		<Setter Property="Content">
+			<Setter.Value>
+				<Template>
+					<materialIcons:MaterialIcon
+						Width="{StaticResource ToolBarIconSize}"
+						Height="{StaticResource ToolBarIconSize}"
+						Kind="ClipboardOutline" />
+				</Template>
+			</Setter.Value>
+		</Setter>
+		<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Clipboard}" />
+	</ControlTheme>
+</ResourceDictionary>
