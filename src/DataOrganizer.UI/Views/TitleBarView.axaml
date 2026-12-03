@@ -10,7 +10,7 @@
 	x:Name="View">
 
 	<UserControl.Styles>
-		<StyleInclude Source="/Styling/TitleBarStyles.axaml" />
+		<StyleInclude Source="/Styling/Styles/TitleBarStyles.axaml" />
 	</UserControl.Styles>
 
 	<Border

@@ -1,0 +1,76 @@
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
+	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text">
+
+	<Style Selector="TextBlock.DtoNameTextBlockStyle">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+		<Setter Property="Margin" Value="4.0,0.0,0.0,0.0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!--  Text of a tab header: capped in width, cut with an ellipsis and shown whole in a tip.  -->
+	<Style Selector="TextBlock.TabHeaderTextBlockStyle">
+		<Setter Property="Margin" Value="0.0" />
+		<Setter Property="MaxWidth" Value="128.0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+
+		<Setter Property="(Interaction.Behaviors)">
+			<BehaviorCollectionTemplate>
+				<BehaviorCollection>
+					<text:TextBlockAutoToolTipBehavior />
+				</BehaviorCollection>
+			</BehaviorCollectionTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="TextBox.SearchTextBoxStyle">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+		<Setter Property="Padding" Value="0.0" />
+		<Setter Property="Theme" Value="{StaticResource SoloTextBox}" />
+		<Setter Property="PlaceholderText" Value="{x:Static prop:Strings.Search}" />
+		<Setter Property="input:ClearOnEscapeAssist.IsEnabled" Value="True" />
+	</Style>
+
+	<Style Selector="TextBlock.HeaderTextBlockStyle">
+		<Setter Property="FontSize" Value="16.0" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
+	<Style Selector="TextBlock.CountTextBlockStyle">
+		<Setter Property="FontSize" Value="16.0" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="IsHitTestVisible" Value="False" />
+		<Setter Property="Margin" Value="0.0,0.0,8.0,0.0" />
+		<Setter Property="VerticalAlignment" Value="Bottom" />
+	</Style>
+
+	<!--  Supporting text of a snackbar message. Mirrors Material's MaterialSnackbarHostSupportingTextBlock metrics.  -->
+	<Style Selector=":is(TextBlock).SnackbarTextBlockStyle">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+		<Setter Property="MaxLines" Value="2" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<Style Selector=":is(TextBlock).SnackbarTextBlockStyle.Warning">
+		<Setter Property="Foreground" Value="Orange" />
+	</Style>
+
+	<Style Selector=":is(TextBlock).SnackbarTextBlockStyle.Error">
+		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+	</Style>
+
+	<Style Selector="TextBlock.SupportingTextBlockStyle">
+		<Setter Property="Margin" Value="0.0,4.0,0.0,0.0" />
+		<Setter Property="FontSize" Value="12.0" />
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyLightBrush}" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+</Styles>

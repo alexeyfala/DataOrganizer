@@ -1,0 +1,81 @@
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:materialControls="using:Material.Styles.Controls">
+
+	<!--  Every text box, one inside a template of a package included, takes the menu of the app; a local value still wins.  -->
+	<Style Selector=":is(TextBox)">
+		<Setter Property="ContextFlyout" Value="{StaticResource TextInputContextMenu}" />
+	</Style>
+
+	<!--
+		Every selectable text takes the menu of the app; a local value still wins. Material sets its menu only while the
+		text is enabled, and such a condition outranks a plain style, so this style takes the same one.
+	-->
+	<Style Selector=":is(SelectableTextBlock)[IsEnabled=True]">
+		<Setter Property="ContextFlyout" Value="{StaticResource SelectableTextContextMenu}" />
+	</Style>
+
+	<Style Selector="TextBlock.NameInFlyoutTextBlockStyle">
+		<Setter Property="FontSize" Value="14.0" />
+		<Setter Property="Foreground" Value="{StaticResource FileBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Margin" Value="0.0,0.0,0.0,4.0" />
+		<Setter Property="MaxWidth" Value="200.0" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
+	<!--  Keys of a command in a flyout, dimmed as secondary text.  -->
+	<Style Selector="TextBlock.GestureInFlyoutTextBlockStyle">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyLightBrush}" />
+	</Style>
+
+	<!--
+		The white card of a flyout, a menu included, blends into the light page, so it gets an outline. The card is
+		a Material card of its own, which takes no border from the presenter.
+	-->
+	<Style Selector="FlyoutPresenter /template/ materialControls|Card#LayoutRoot">
+		<Setter Property="BorderBrush" Value="{StaticResource MaterialDividerBrush}" />
+		<Setter Property="BorderThickness" Value="1.0" />
+	</Style>
+
+	<!--  A flyout opened inside an element of this class has the background of a card.  -->
+	<Style Selector=".CardFlyoutsStyle FlyoutPresenter">
+		<Setter Property="Background" Value="{StaticResource MaterialCardBackgroundBrush}" />
+	</Style>
+
+	<!--  A flyout opened inside an element of this class takes the Material presenter and the arrow cursor.  -->
+	<Style Selector=".MaterialFlyoutsStyle FlyoutPresenter">
+		<Setter Property="Cursor" Value="Arrow" />
+		<Setter Property="Theme" Value="{StaticResource MaterialFlyoutPresenter}" />
+	</Style>
+
+	<!--
+		The card of every menu, wherever it opens: a text with its own font and cursor or a part of the Fluent editor
+		gives the card neither.
+	-->
+	<Style Selector="FlyoutPresenter.MenuCardStyle">
+		<Setter Property="Background" Value="{StaticResource MaterialCardBackgroundBrush}" />
+		<Setter Property="Cursor" Value="Arrow" />
+		<Setter Property="FontFamily" Value="{StaticResource MaterialDesignFonts}" />
+		<Setter Property="Theme" Value="{StaticResource MaterialFlyoutPresenter}" />
+	</Style>
+
+	<!--  A line between the items of a menu keeps the Material look inside the Fluent editor too.  -->
+	<Style Selector="FlyoutPresenter.MenuCardStyle Separator">
+		<Setter Property="Theme" Value="{StaticResource MaterialSeparator}" />
+	</Style>
+
+	<!--
+		An item of a menu: a flat button in the color of the text. This file comes after the button styles, so that a menu
+		opened from a toolbar takes neither the margin nor the color of its buttons.
+	-->
+	<Style Selector="Button.MenuItemStyle">
+		<Setter Property="Cursor" Value="Arrow" />
+		<Setter Property="FontSize" Value="15.0" />
+		<Setter Property="FontWeight" Value="Normal" />
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+		<Setter Property="Margin" Value="0.0" />
+		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
+	</Style>
+</Styles>
