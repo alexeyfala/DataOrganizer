@@ -14,7 +14,8 @@
 		Orientation="Horizontal"
 		Spacing="2.0">
 		<StackPanel.Styles>
-			<Style Selector="materialIcons|MaterialIcon">
+			<!--  By class: the popups of the row, as the note with its menu, are its logical descendants too.  -->
+			<Style Selector="materialIcons|MaterialIcon.StatusIconStyle">
 				<Setter Property="Background" Value="Transparent" />
 				<Setter Property="Height" Value="{StaticResource SmallButtonIconSize}" />
 				<Setter Property="Width" Value="{StaticResource SmallButtonIconSize}" />

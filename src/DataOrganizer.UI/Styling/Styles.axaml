@@ -46,6 +46,19 @@
 		</Setter>
 	</Style>
 
+	<!--  Every text box, one inside a template of a package included, takes the menu of the app; a local value still wins.  -->
+	<Style Selector=":is(TextBox)">
+		<Setter Property="ContextFlyout" Value="{StaticResource TextInputContextMenu}" />
+	</Style>
+
+	<!--
+		Every selectable text takes the menu of the app; a local value still wins. Material sets its menu only while the
+		text is enabled, and such a condition outranks a plain style, so this style takes the same one.
+	-->
+	<Style Selector=":is(SelectableTextBlock)[IsEnabled=True]">
+		<Setter Property="ContextFlyout" Value="{StaticResource SelectableTextContextMenu}" />
+	</Style>
+
 	<!--
 		The buttons that Material puts into a text box get tips in the language of the app instead of the English ones of their themes.
 		Material adds them as inner content only when they show, apart from the template of a box shown before, so they are reached as descendants rather than template parts.
@@ -317,11 +330,20 @@
 		<Setter Property="Theme" Value="{StaticResource MaterialFlyoutPresenter}" />
 	</Style>
 
-	<!--  The card of every menu, wherever it opens, a text with its text cursor or a part of the Fluent editor included.  -->
+	<!--
+		The card of every menu, wherever it opens: a text with its own font and cursor or a part of the Fluent editor
+		gives the card neither.
+	-->
 	<Style Selector="FlyoutPresenter.MenuCardStyle">
 		<Setter Property="Background" Value="{StaticResource MaterialCardBackgroundBrush}" />
 		<Setter Property="Cursor" Value="Arrow" />
+		<Setter Property="FontFamily" Value="{StaticResource MaterialDesignFonts}" />
 		<Setter Property="Theme" Value="{StaticResource MaterialFlyoutPresenter}" />
+	</Style>
+
+	<!--  A line between the items of a menu keeps the Material look inside the Fluent editor too.  -->
+	<Style Selector="FlyoutPresenter.MenuCardStyle Separator">
+		<Setter Property="Theme" Value="{StaticResource MaterialSeparator}" />
 	</Style>
 
 	<!--

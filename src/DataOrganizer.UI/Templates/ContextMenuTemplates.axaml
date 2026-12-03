@@ -99,12 +99,6 @@
 		x:Key="RecordsGroupContextMenuTemplate"
 		x:DataType="dataset:RecordsGroup">
 		<StackPanel Orientation="Vertical">
-			<StackPanel.Styles>
-				<Style Selector="Separator">
-					<Setter Property="Theme" Value="{StaticResource MaterialSeparator}" />
-				</Style>
-			</StackPanel.Styles>
-
 			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
 				Text="{Binding Name, Mode=OneTime}" />
@@ -477,4 +471,74 @@
 				Icon="FileTree" />
 		</StackPanel>
 	</DataTemplate>
+
+	<!--  SelectableTextContextMenu  -->
+	<controls:LazyMenuFlyout
+		x:Key="SelectableTextContextMenu"
+		ReturnsFocus="True">
+		<controls:LazyMenuFlyout.MenuTemplate>
+			<DataTemplate>
+				<StackPanel Orientation="Vertical">
+					<controls:FlyoutButton
+						Command="{Binding $parent[SelectableTextBlock].Copy}"
+						Gesture="{OnPlatform Default='Ctrl+C',
+						                     macOS='⌘+C'}"
+						Header="{x:Static prop:Strings.Copy}"
+						Icon="ContentCopy"
+						IsEnabled="{Binding $parent[SelectableTextBlock].CanCopy, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[SelectableTextBlock].SelectAll}"
+						Gesture="{OnPlatform Default='Ctrl+A',
+						                     macOS='⌘+A'}"
+						Header="{x:Static prop:Strings.SelectAll}"
+						Icon="SelectAll" />
+				</StackPanel>
+			</DataTemplate>
+		</controls:LazyMenuFlyout.MenuTemplate>
+	</controls:LazyMenuFlyout>
+
+	<!--  TextInputContextMenu  -->
+	<controls:LazyMenuFlyout
+		x:Key="TextInputContextMenu"
+		ReturnsFocus="True">
+		<controls:LazyMenuFlyout.MenuTemplate>
+			<DataTemplate>
+				<StackPanel Orientation="Vertical">
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Cut}"
+						Gesture="{OnPlatform Default='Ctrl+X',
+						                     macOS='⌘+X'}"
+						Header="{x:Static prop:Strings.Cut}"
+						Icon="ContentCut"
+						IsEnabled="{Binding $parent[TextBox].CanCut, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Copy}"
+						Gesture="{OnPlatform Default='Ctrl+C',
+						                     macOS='⌘+C'}"
+						Header="{x:Static prop:Strings.Copy}"
+						Icon="ContentCopy"
+						IsEnabled="{Binding $parent[TextBox].CanCopy, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Paste}"
+						Gesture="{OnPlatform Default='Ctrl+V',
+						                     macOS='⌘+V'}"
+						Header="{x:Static prop:Strings.Paste}"
+						Icon="ContentPaste"
+						IsEnabled="{Binding $parent[TextBox].CanPaste, Mode=OneWay}" />
+
+					<Separator />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].SelectAll}"
+						Gesture="{OnPlatform Default='Ctrl+A',
+						                     macOS='⌘+A'}"
+						Header="{x:Static prop:Strings.SelectAll}"
+						Icon="SelectAll" />
+				</StackPanel>
+			</DataTemplate>
+		</controls:LazyMenuFlyout.MenuTemplate>
+	</controls:LazyMenuFlyout>
 </ResourceDictionary>
