@@ -353,7 +353,7 @@
 								<Panel Classes="VerticalSeparatorPanelStyle" />
 
 								<Button
-									Classes="primary CardFlyoutsStyle MaterialFlyoutsStyle"
+									Classes="primary"
 									Content="{materialIcons:MaterialIconTextExt Kind=SwapHorizontal,
 									                                            IconSize={StaticResource ToolBarIconSize}}"
 									Theme="{StaticResource MaterialFlatButton}"
@@ -362,9 +362,7 @@
 										<controls:LazyMenuFlyout Placement="Bottom">
 											<controls:LazyMenuFlyout.MenuTemplate>
 												<DataTemplate x:DataType="windows:EditorViewModel">
-													<StackPanel
-														Classes="MarginlessButtonsStyle"
-														Orientation="Vertical">
+													<StackPanel Orientation="Vertical">
 														<controls:FlyoutButton
 															Command="{Binding ImportCommand}"
 															Header="{x:Static prop:Strings.ImportList}"

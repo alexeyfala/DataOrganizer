@@ -294,6 +294,34 @@ internal sealed class FlyoutButtonTests
 	}
 
 	/// <summary>
+	/// <see cref="FlyoutButton()" />: the button takes the flat theme of the menu item style of the app, wherever it
+	/// stands.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Gives_The_Button_The_Theme_Of_A_Menu_Item()
+	{
+		// Arrange
+		Border host = new();
+
+		HeadlessWindow.Show(host);
+
+		object? flatTheme = host.FindResource("MaterialFlatButton");
+
+		// Act
+		FlyoutButton sut = new()
+		{
+			Header = "Item"
+		};
+
+		host.Child = sut;
+
+		// Assert
+		sut.Theme
+			.Should()
+			.BeSameAs(flatTheme);
+	}
+
+	/// <summary>
 	/// <see cref="FlyoutButton.Gesture" />: a button without a header shows the keys in its tip, after the tip text.
 	/// </summary>
 	[AvaloniaTest]

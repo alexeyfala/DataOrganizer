@@ -125,7 +125,6 @@
 		<textControls:SplitDocumentEditor
 			x:Name="Editor"
 			Grid.Row="1"
-			Classes="CardFlyoutsStyle MaterialFlyoutsStyle"
 			DataContext="{Binding #View}"
 			Document="{Binding Document, Mode=OneWay}"
 			FontSize="{Binding DocumentFontSize, Mode=TwoWay}"
@@ -158,9 +157,7 @@
 					<controls:LazyMenuFlyout.MenuTemplate>
 						<!--  A template has names of its own, so the items reach the editor as the ancestor the menu is shown at.  -->
 						<DataTemplate>
-							<StackPanel
-								Classes="FlatButtonsStyle BodyColorButtonsStyle"
-								Orientation="Vertical">
+							<StackPanel Orientation="Vertical">
 								<!--  The commands used most stand in one row of icons, which keeps the menu short.  -->
 								<StackPanel Orientation="Horizontal">
 									<controls:FlyoutButton

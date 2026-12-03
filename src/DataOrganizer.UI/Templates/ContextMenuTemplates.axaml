@@ -16,9 +16,7 @@
 	<DataTemplate
 		x:Key="KeyValueRecordContextMenuTemplate"
 		x:DataType="dataset:KeyValueRecord">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
 				Text="{Binding Key, Mode=OneTime}" />
@@ -56,9 +54,7 @@
 	<DataTemplate
 		x:Key="ValueRecordContextMenuTemplate"
 		x:DataType="dataset:ValueRecord">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<controls:NamedTextBlock
 				AutomationProperties.Name="{Binding $self.Text, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 				Classes="NameInFlyoutTextBlockStyle">
@@ -102,9 +98,7 @@
 	<DataTemplate
 		x:Key="RecordsGroupContextMenuTemplate"
 		x:DataType="dataset:RecordsGroup">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<StackPanel.Styles>
 				<Style Selector="Separator">
 					<Setter Property="Theme" Value="{StaticResource MaterialSeparator}" />
@@ -256,9 +250,7 @@
 	<DataTemplate
 		x:Key="FolderInTreeViewContextMenuTemplate"
 		x:DataType="entities:FolderDto">
-		<StackPanel
-			Classes="FlatButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<ContentPresenter
 				Content="{Binding}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
@@ -352,9 +344,7 @@
 	<DataTemplate
 		x:Key="FileInTreeViewContextMenuTemplate"
 		x:DataType="entities:FileDto">
-		<StackPanel
-			Classes="FlatButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<ContentPresenter
 				Content="{Binding}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
@@ -474,9 +464,7 @@
 	<DataTemplate
 		x:Key="FileInListContextMenuTemplate"
 		x:DataType="entities:FileDto">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
 				Text="{Binding Name, Mode=OneTime}" />

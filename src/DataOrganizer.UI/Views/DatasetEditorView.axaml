@@ -14,7 +14,7 @@
 	<Grid RowDefinitions="Auto,*">
 		<StackPanel
 			Grid.Row="0"
-			Classes="FlatButtonsStyle SpacedButtonsStyle CardFlyoutsStyle MaterialFlyoutsStyle"
+			Classes="FlatButtonsStyle SpacedButtonsStyle"
 			Orientation="Horizontal">
 			<Button
 				Classes="primary"
@@ -111,9 +111,7 @@
 					<controls:LazyMenuFlyout Placement="Bottom">
 						<controls:LazyMenuFlyout.MenuTemplate>
 							<DataTemplate x:DataType="vm:DatasetEditorViewModel">
-								<StackPanel
-									Classes="MarginlessButtonsStyle"
-									Orientation="Vertical">
+								<StackPanel Orientation="Vertical">
 									<controls:FlyoutButton
 										Command="{Binding SortAscendingDescendingCommand}"
 										CommandParameter="{x:Static componentModel:ListSortDirection.Ascending}"

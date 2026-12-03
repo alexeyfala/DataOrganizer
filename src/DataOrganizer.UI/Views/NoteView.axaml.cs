@@ -140,12 +140,6 @@ internal sealed partial class NoteView : UserControl
 
 	#region Auto-Generated Commands
 	/// <summary>
-	/// Copies the currently selected text of the note <see cref="SelectableTextBlock" /> to the clipboard.
-	/// </summary>
-	[RelayCommand(CanExecute = nameof(CanCopySelectedNote))]
-	private void CopySelectedNote(SelectableTextBlock? target) => target?.Copy();
-
-	/// <summary>
 	/// <see cref="Popup.Closed" /> event handler of the note popup.
 	/// </summary>
 	/// <remarks>
@@ -186,15 +180,5 @@ internal sealed partial class NoteView : UserControl
 	/// Initializes a new instance of the <see cref="NoteView" /> class.
 	/// </summary>
 	public NoteView() => InitializeComponent();
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Validates <see cref="CopySelectedNoteCommand" />.
-	/// </summary>
-	private static bool CanCopySelectedNote(SelectableTextBlock? noteView)
-	{
-		return noteView is not null && noteView.SelectionStart != noteView.SelectionEnd;
-	}
 	#endregion
 }

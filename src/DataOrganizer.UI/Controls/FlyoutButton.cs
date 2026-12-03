@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
@@ -12,7 +11,6 @@ using Material.Icons.Avalonia;
 using System;
 using System.Globalization;
 using System.Linq;
-using FontWeight = Avalonia.Media.FontWeight;
 
 namespace DataOrganizer.UI.Controls;
 
@@ -91,6 +89,11 @@ internal sealed class FlyoutButton : Button
 	private const double GestureSpacing = 24.0;
 
 	/// <summary>
+	/// Style class of a menu item, which gives every menu item of the app its look.
+	/// </summary>
+	private const string MenuItemClass = "MenuItemStyle";
+
+	/// <summary>
 	/// Format of a tip with the keys after it.
 	/// </summary>
 	private const string TipFormat = "{0} ({1})";
@@ -98,18 +101,9 @@ internal sealed class FlyoutButton : Button
 
 	#region Constructors
 	/// <summary>
-	/// Sets the font, the alignment and the cursor of a menu item.
+	/// Marks the button as a menu item, as a style picks the button by its style key alone, which is that of a button.
 	/// </summary>
-	public FlyoutButton()
-	{
-		FontWeight = FontWeight.Normal;
-
-		HorizontalContentAlignment = HorizontalAlignment.Left;
-
-		Cursor = Cursor.Default;
-
-		FontSize = 15.0;
-	}
+	public FlyoutButton() => Classes.Add(MenuItemClass);
 	#endregion
 
 	#region Methods

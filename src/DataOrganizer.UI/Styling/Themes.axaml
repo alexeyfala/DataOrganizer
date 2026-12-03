@@ -114,9 +114,7 @@
 
 		<Setter Property="TabMenuTemplate">
 			<DataTemplate x:DataType="system:Object">
-				<StackPanel
-					Classes="FlatButtonsStyle BodyColorButtonsStyle"
-					Orientation="Vertical">
+				<StackPanel Orientation="Vertical">
 					<controls:FlyoutButton
 						Command="{Binding $parent[controls:DocumentTabControl].CloseCommand}"
 						CommandParameter="{Binding}"

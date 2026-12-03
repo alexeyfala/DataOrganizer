@@ -125,24 +125,6 @@
 							FontSize="14.0"
 							Foreground="{StaticResource MaterialPaperBrush}"
 							TextWrapping="Wrap">
-							<SelectableTextBlock.Styles>
-								<Style Selector="MenuItem">
-									<Setter Property="Cursor" Value="Arrow" />
-									<Setter Property="MaxHeight" Value="24.0" />
-								</Style>
-							</SelectableTextBlock.Styles>
-
-							<SelectableTextBlock.ContextFlyout>
-								<MenuFlyout>
-									<MenuItem
-										Command="{Binding CopySelectedNoteCommand}"
-										CommandParameter="{Binding #NoteText}"
-										Header="{x:Static prop:Strings.Copy}"
-										InputGesture="{OnPlatform Default='Ctrl+C',
-										                          macOS='⌘+C'}" />
-								</MenuFlyout>
-							</SelectableTextBlock.ContextFlyout>
-
 							<Interaction.Behaviors>
 								<text:HyperlinkInlinesBehavior Text="{Binding DisplayedNote}" />
 

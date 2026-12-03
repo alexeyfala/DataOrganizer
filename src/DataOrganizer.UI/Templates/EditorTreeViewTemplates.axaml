@@ -19,7 +19,6 @@
 		x:DataType="entities:FolderDto">
 		<Grid
 			Background="Transparent"
-			Classes="CardFlyoutsStyle"
 			ColumnDefinitions="Auto,*,Auto">
 
 			<Grid.ContextFlyout>
@@ -62,7 +61,6 @@
 		x:DataType="entities:FileDto">
 		<Grid
 			Background="Transparent"
-			Classes="CardFlyoutsStyle"
 			ColumnDefinitions="Auto,*">
 			<Grid.ContextFlyout>
 				<controls:LazyMenuFlyout MenuTemplate="{StaticResource FileInTreeViewContextMenuTemplate}" />
