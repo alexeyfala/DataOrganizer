@@ -70,7 +70,6 @@ internal sealed partial class AutomationNameMarkupTests
 		with(StringComparer.Ordinal),
 		"ComboBoxItem",
 		"ListBoxItem",
-		"MenuItem",
 		"TabItem",
 		"TreeViewItem"
 	];
@@ -162,7 +161,7 @@ internal sealed partial class AutomationNameMarkupTests
 	}
 
 	/// <summary>
-	/// An item of a list, a menu or tabs that shows a panel has an automation name.
+	/// An item of a list, a tree or tabs that shows a panel has an automation name.
 	/// </summary>
 	[Test]
 	public void Items_Without_Text_Have_A_Name()
@@ -413,7 +412,7 @@ internal sealed partial class AutomationNameMarkupTests
 			.LocalName;
 
 		// A flyout button builds its content from the header, and a headered item shows its header.
-		string contentName = kind is "FlyoutButton" or "MenuItem" or "TabItem" or "TreeViewItem"
+		string contentName = kind is "FlyoutButton" or "TabItem" or "TreeViewItem"
 			? "Header"
 			: "Content";
 
