@@ -20,6 +20,7 @@
 	xmlns:notificationConstants="using:DataOrganizer.Infrastructure.Notifications.Constants"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
+	xmlns:system="using:System"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
 	xmlns:views="using:DataOrganizer.UI.Views"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows"
@@ -87,8 +88,11 @@
 				</Interaction.Behaviors>
 
 				<materialControls:NavigationDrawer
-					LeftDrawerExpandThresholdWidth="{x:Null}"
+					LeftDrawerExpandThresholdWidth="{x:Static system:Double.PositiveInfinity}"
 					LeftDrawerOpened="{Binding IsLeftDrawerOpened, Mode=TwoWay}">
+					<Interaction.Behaviors>
+						<behaviors:DrawerWidthByItemsBehavior />
+					</Interaction.Behaviors>
 
 					<materialControls:NavigationDrawer.LeftDrawerContent>
 						<StackPanel Orientation="Vertical">
