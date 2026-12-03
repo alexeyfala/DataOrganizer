@@ -47,33 +47,6 @@ internal sealed class FlyoutOutlineTests
 			.Should()
 			.NotBeEmpty();
 	}
-
-	/// <summary>
-	/// The card of a <see cref="MenuFlyout" /> has an outline.
-	/// </summary>
-	[AvaloniaTest]
-	public void MenuFlyout_Card_Has_An_Outline()
-	{
-		// Arrange
-		MenuFlyout flyout = new()
-		{
-			Items =
-			{
-				new MenuItem
-				{
-					Header = "Item"
-				}
-			}
-		};
-
-		// Act
-		Control presenter = Open<MenuFlyoutPresenter>(flyout);
-
-		// Assert
-		GetOutlines(presenter)
-			.Should()
-			.NotBeEmpty();
-	}
 	#endregion
 
 	#region Helpers

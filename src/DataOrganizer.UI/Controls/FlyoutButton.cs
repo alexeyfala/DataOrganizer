@@ -147,7 +147,11 @@ internal sealed class FlyoutButton : Button
 			return;
 		}
 
-		ToolTip.SetTip(this, string.Format(CultureInfo.CurrentCulture, TipFormat, tip, gesture));
+		ToolTip.SetTip(this, string.Format(
+			CultureInfo.CurrentCulture,
+			TipFormat,
+			tip,
+			gesture));
 	}
 
 	/// <inheritdoc />

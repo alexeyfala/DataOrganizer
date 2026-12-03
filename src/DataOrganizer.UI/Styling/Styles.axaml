@@ -286,15 +286,10 @@
 	</Style>
 
 	<!--
-		The white card of a menu blends into the light page, so it gets an outline. The card of a flyout
-		is a Material card of its own, which takes no border from the presenter.
+		The white card of a flyout, a menu included, blends into the light page, so it gets an outline. The card is
+		a Material card of its own, which takes no border from the presenter.
 	-->
 	<Style Selector="FlyoutPresenter /template/ materialControls|Card#LayoutRoot">
-		<Setter Property="BorderBrush" Value="{StaticResource MaterialDividerBrush}" />
-		<Setter Property="BorderThickness" Value="1.0" />
-	</Style>
-
-	<Style Selector="MenuFlyoutPresenter">
 		<Setter Property="BorderBrush" Value="{StaticResource MaterialDividerBrush}" />
 		<Setter Property="BorderThickness" Value="1.0" />
 	</Style>

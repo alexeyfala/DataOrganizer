@@ -536,7 +536,8 @@
 						Gesture="{OnPlatform Default='Ctrl+A',
 						                     macOS='⌘+A'}"
 						Header="{x:Static prop:Strings.SelectAll}"
-						Icon="SelectAll" />
+						Icon="SelectAll"
+						IsEnabled="{Binding $parent[TextBox].Text, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 				</StackPanel>
 			</DataTemplate>
 		</controls:LazyMenuFlyout.MenuTemplate>
