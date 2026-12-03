@@ -1,11 +1,12 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -714,15 +715,15 @@ internal sealed class EditorWindowTests
 			.OfType<NavigationDrawer>()
 			.Single();
 
-		MenuItem item = ((Panel)drawer.LeftDrawerContent!).Children
-			.OfType<Menu>()
-			.Single()
-			.Items
-			.OfType<MenuItem>()
+		FlyoutButton item = ((Panel)drawer.LeftDrawerContent!).Children
+			.OfType<FlyoutButton>()
 			.Single(x => x.Command == viewModel.ShowFavoritesCommand);
 
+		// The drawer slides in on the render clock, which a headless test never advances, so a click would miss the item.
+		IInvokeProvider invoker = (IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(item);
+
 		// Act
-		item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		invoker.Invoke();
 
 		sut.Close();
 

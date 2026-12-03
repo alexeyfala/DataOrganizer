@@ -102,134 +102,72 @@
 								Theme="{StaticResource MaterialFlatButton}"
 								ToolTip.Tip="{x:Static prop:Strings.Hide}" />
 
-							<Menu Classes="VerticalMenuStyle">
-								<Menu.Styles>
-									<Style Selector="MenuItem">
-										<Setter Property="Theme" Value="{StaticResource MaterialMenuItem}" />
-										<Setter Property="FontSize" Value="16.0" />
+							<controls:FlyoutButton
+								Command="{Binding ShowFavoritesCommand}"
+								Header="{x:Static prop:Strings.FavoritesMode}"
+								Icon="StarOutline" />
+
+							<controls:FlyoutButton
+								Command="{Binding ShowSettingsCommand}"
+								Header="{x:Static prop:Strings.Settings}"
+								Icon="CogOutline" />
+
+							<Separator />
+
+							<controls:FlyoutButton
+								Header="{x:Static prop:Strings.Restart}"
+								Icon="Restart">
+								<Interaction.Behaviors>
+									<EventTriggerBehavior EventName="Click">
+										<InvokeCommandAction Command="{Binding RestartApplicationCommand}" />
+
+										<CloseWindowAction />
+									</EventTriggerBehavior>
+								</Interaction.Behaviors>
+							</controls:FlyoutButton>
+
+							<controls:FlyoutButton
+								Header="{x:Static prop:Strings.Exit}"
+								Icon="LocationExit">
+								<Interaction.Behaviors>
+									<EventTriggerBehavior EventName="Click">
+										<CloseWindowAction />
+									</EventTriggerBehavior>
+								</Interaction.Behaviors>
+							</controls:FlyoutButton>
+
+							<Separator
+								x:Name="SeedingSeparator"
+								IsVisible="{x:Static common:AppInfo.IsDebug}" />
+
+							<controls:FlyoutButton
+								x:Name="SampleSeeding"
+								Command="{Binding SeedSamplesCommand}"
+								Header="Sample Seeding"
+								Icon="SeedPlusOutline"
+								IsVisible="{x:Static common:AppInfo.IsDebug}" />
+
+							<controls:FlyoutButton
+								x:Name="LargeSampleSeeding"
+								Command="{Binding SeedLargeSamplesCommand}"
+								Header="Large Sample Seeding"
+								Icon="SeedPlus"
+								IsVisible="{x:Static common:AppInfo.IsDebug}" />
+
+							<controls:FlyoutButton
+								x:Name="ClipboardHistorySeeding"
+								Command="{Binding SeedClipboardHistoryCommand}"
+								Header="Clipboard History Seeding"
+								Icon="ClipboardPlusOutline"
+								IsVisible="{x:Static common:AppInfo.IsDebug}"
+								ToolTip.ShowOnDisabled="True">
+								<controls:FlyoutButton.Styles>
+									<!--  The tip tells why the item is unavailable, so it is there only then.  -->
+									<Style Selector="Button:disabled">
+										<Setter Property="ToolTip.Tip" Value="Needs clipboard history tracking to be enabled in the settings" />
 									</Style>
-
-									<Style Selector="StackPanel">
-										<Setter Property="Orientation" Value="Horizontal" />
-										<Setter Property="Spacing" Value="{StaticResource ElementSpacing}" />
-									</Style>
-								</Menu.Styles>
-
-								<MenuItem
-									AutomationProperties.Name="{x:Static prop:Strings.FavoritesMode}"
-									Command="{Binding ShowFavoritesCommand}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="StarOutline" />
-
-											<TextBlock Text="{x:Static prop:Strings.FavoritesMode}" />
-										</StackPanel>
-									</MenuItem.Header>
-								</MenuItem>
-
-								<MenuItem
-									AutomationProperties.Name="{x:Static prop:Strings.Settings}"
-									Command="{Binding ShowSettingsCommand}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="CogOutline" />
-
-											<TextBlock Text="{x:Static prop:Strings.Settings}" />
-										</StackPanel>
-									</MenuItem.Header>
-								</MenuItem>
-
-								<Separator Margin="16.0,0.0" />
-
-								<MenuItem AutomationProperties.Name="{x:Static prop:Strings.Restart}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="Restart" />
-
-											<TextBlock Text="{x:Static prop:Strings.Restart}" />
-										</StackPanel>
-									</MenuItem.Header>
-
-									<Interaction.Behaviors>
-										<EventTriggerBehavior EventName="Click">
-											<InvokeCommandAction Command="{Binding RestartApplicationCommand}" />
-
-											<CloseWindowAction />
-										</EventTriggerBehavior>
-									</Interaction.Behaviors>
-								</MenuItem>
-
-								<MenuItem AutomationProperties.Name="{x:Static prop:Strings.Exit}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="LocationExit" />
-
-											<TextBlock Text="{x:Static prop:Strings.Exit}" />
-										</StackPanel>
-									</MenuItem.Header>
-
-									<Interaction.Behaviors>
-										<EventTriggerBehavior EventName="Click">
-											<CloseWindowAction />
-										</EventTriggerBehavior>
-									</Interaction.Behaviors>
-								</MenuItem>
-
-								<Separator
-									x:Name="SeedingSeparator"
-									Margin="16.0,0.0"
-									IsVisible="{x:Static common:AppInfo.IsDebug}" />
-
-								<MenuItem
-									x:Name="SampleSeeding"
-									AutomationProperties.Name="Sample Seeding"
-									Command="{Binding SeedSamplesCommand}"
-									IsVisible="{x:Static common:AppInfo.IsDebug}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="SeedPlusOutline" />
-
-											<TextBlock Text="Sample Seeding" />
-										</StackPanel>
-									</MenuItem.Header>
-								</MenuItem>
-
-								<MenuItem
-									x:Name="LargeSampleSeeding"
-									AutomationProperties.Name="Large Sample Seeding"
-									Command="{Binding SeedLargeSamplesCommand}"
-									IsVisible="{x:Static common:AppInfo.IsDebug}">
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="SeedPlus" />
-
-											<TextBlock Text="Large Sample Seeding" />
-										</StackPanel>
-									</MenuItem.Header>
-								</MenuItem>
-
-								<MenuItem
-									x:Name="ClipboardHistorySeeding"
-									AutomationProperties.Name="Clipboard History Seeding"
-									Command="{Binding SeedClipboardHistoryCommand}"
-									IsVisible="{x:Static common:AppInfo.IsDebug}"
-									ToolTip.ShowOnDisabled="True">
-									<MenuItem.Styles>
-										<!--  The tip tells why the item is unavailable, so it is there only then.  -->
-										<Style Selector="MenuItem:disabled">
-											<Setter Property="ToolTip.Tip" Value="Needs clipboard history tracking to be enabled in the settings" />
-										</Style>
-									</MenuItem.Styles>
-
-									<MenuItem.Header>
-										<StackPanel>
-											<materialIcons:MaterialIcon Kind="ClipboardPlusOutline" />
-
-											<TextBlock Text="Clipboard History Seeding" />
-										</StackPanel>
-									</MenuItem.Header>
-								</MenuItem>
-							</Menu>
+								</controls:FlyoutButton.Styles>
+							</controls:FlyoutButton>
 						</StackPanel>
 					</materialControls:NavigationDrawer.LeftDrawerContent>
 

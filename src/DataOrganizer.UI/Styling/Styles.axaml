@@ -199,16 +199,6 @@
 		</Setter>
 	</Style>
 
-	<Style Selector="Menu.VerticalMenuStyle">
-		<Setter Property="ItemsPanel">
-			<Setter.Value>
-				<ItemsPanelTemplate>
-					<StackPanel Orientation="Vertical" />
-				</ItemsPanelTemplate>
-			</Setter.Value>
-		</Setter>
-	</Style>
-
 	<Style Selector="TextBlock.NotImplementedYetStubStyle">
 		<Setter Property="FontSize" Value="32.0" />
 		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
