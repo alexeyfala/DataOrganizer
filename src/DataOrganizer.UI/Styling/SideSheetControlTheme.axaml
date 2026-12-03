@@ -7,6 +7,7 @@
 	so SideSheetContent receives a finite height and its own ScrollViewer can activate.
 	It is also disabled while the sheet is closed (was only the content), so the buttons of a header out of view
 	take neither the focus nor the keys.
+	The style of the close button with class Icon is gone: nothing gives the button that class.
 -->
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
@@ -171,13 +172,6 @@
 
 		<Style Selector="^:open /template/ Border#PART_Scrim">
 			<Setter Property="Opacity" Value="0.32" />
-		</Style>
-
-		<Style Selector="^ /template/ DockPanel#PART_SideSheetPanel > DockPanel#PART_HeaderPanel > Button#PART_CloseButton.Icon">
-			<Setter Property="Height" Value="36" />
-			<Setter Property="Width" Value="36" />
-			<Setter Property="Margin" Value="-6" />
-			<Setter Property="Foreground" Value="{DynamicResource MaterialBodyBrush}" />
 		</Style>
 
 		<Style Selector="^ /template/ DockPanel#PART_SideSheetPanel > DockPanel#PART_HeaderPanel > Button#PART_CloseButton > materialControls|MaterialInternalIcon#PART_Icon">
