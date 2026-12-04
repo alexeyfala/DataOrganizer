@@ -63,6 +63,40 @@ internal sealed class ConsoleLogViewerTests
 	}
 
 	/// <summary>
+	/// <see cref="ConsoleLogViewer" />: a line appended while the view stands above the end brings the new line into
+	/// view, though the height of the line is known only after the next layout pass.
+	/// </summary>
+	[AvaloniaTest]
+	public void Follows_The_End_When_A_Line_Is_Appended_Out_Of_View()
+	{
+		// Arrange
+		TextDocument document = new(string.Join('\n', Enumerable
+			.Range(1, 100)
+			.Select(static x => $"Line {x:D4}")));
+
+		ConsoleLogViewer sut = new()
+		{
+			Document = document
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		// Act
+		document.Insert(document.TextLength, "\nLine 0101");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		ScrollViewer scrollViewer = GetScrollViewer(sut);
+
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(scrollViewer.Extent.Height - scrollViewer.Viewport.Height);
+	}
+
+	/// <summary>
 	/// <see cref="ConsoleLogViewer" />: text appended to the document brings the end of the text into view.
 	/// </summary>
 	[AvaloniaTest]

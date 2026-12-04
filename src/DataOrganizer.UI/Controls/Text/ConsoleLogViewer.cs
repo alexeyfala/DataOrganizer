@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using DataOrganizer.Infrastructure.Diagnostics.Extensions;
 using DataOrganizer.UI.Extensions;
 using Serilog.Events;
@@ -32,7 +33,11 @@ internal sealed class ConsoleLogViewer : TextEditorBase
 	{
 		base.OnTextChanged(e);
 
-		ScrollToEnd();
+		// The scroll viewer learns the height of the new text only at the next layout pass: a scroll to the end before it
+		// stops short of the new text and stays there.
+		Dispatcher
+			.UIThread
+			.Post(ScrollToEnd, DispatcherPriority.Loaded);
 	}
 	#endregion
 }
