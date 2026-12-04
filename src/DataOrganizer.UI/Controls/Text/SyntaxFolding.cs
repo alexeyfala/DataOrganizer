@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
@@ -12,6 +13,7 @@ using DataOrganizer.Shared.Constants;
 using DataOrganizer.UI.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace DataOrganizer.UI.Controls.Text;
@@ -55,9 +57,19 @@ internal sealed class SyntaxFolding : IDisposable
 	private const int MaxTipLineLength = 120;
 
 	/// <summary>
+	/// Margins at the left of the text area, among them the margin of the markers.
+	/// </summary>
+	private readonly ObservableCollection<Control> _leftMargins;
+
+	/// <summary>
 	/// Blocks of the document, with the margin of their markers in the text area.
 	/// </summary>
 	private readonly FoldingManager _manager;
+
+	/// <summary>
+	/// Margin of the markers of the blocks.
+	/// </summary>
+	private readonly FoldingMarginWithoutLeak _margin;
 
 	/// <summary>
 	/// Way of finding the blocks of the language.
@@ -87,12 +99,21 @@ internal sealed class SyntaxFolding : IDisposable
 
 		_manager = FoldingManager.Install(textArea);
 
-		// A cursor of its own, as the margin would inherit the I-beam the text area takes on a click.
-		textArea
-			.LeftMargins
+		_leftMargins = textArea.LeftMargins;
+
+		FoldingMargin installedMargin = _leftMargins
 			.OfType<FoldingMargin>()
-			.Single(x => x.FoldingManager == _manager)
-			.Cursor = new Cursor(StandardCursorType.Arrow);
+			.Single(x => x.FoldingManager == _manager);
+
+		_margin = new FoldingMarginWithoutLeak
+		{
+			// A cursor of its own, as the margin would inherit the I-beam the text area takes on a click.
+			Cursor = new Cursor(StandardCursorType.Arrow),
+			FoldingManager = _manager
+		};
+
+		// The margin of the engine keeps every marker it has ever shown.
+		_leftMargins[_leftMargins.IndexOf(installedMargin)] = _margin;
 
 		// The engine unfolds a block on any press of its box, of which only a double click gets through.
 		_textView.AddHandler(
@@ -136,6 +157,9 @@ internal sealed class SyntaxFolding : IDisposable
 			TextView_PointerPressed);
 
 		FoldingManager.Uninstall(_manager);
+
+		// The manager takes out only the margin it put in.
+		_leftMargins.Remove(_margin);
 	}
 
 	/// <summary>

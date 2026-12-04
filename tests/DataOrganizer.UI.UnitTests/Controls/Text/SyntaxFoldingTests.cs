@@ -1,5 +1,8 @@
+using Avalonia;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
 using AwesomeAssertions;
@@ -7,6 +10,7 @@ using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Services;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Text;
@@ -324,6 +328,51 @@ internal sealed class SyntaxFoldingTests
 		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
 			.Should()
 			.Equal((0, textArea.Document.TextLength));
+	}
+
+	/// <summary>
+	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: the markers that a new layout of the lines
+	/// replaces leave the margin, rather than staying its children for good.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Gives_A_Margin_That_Releases_Its_Former_Markers()
+	{
+		// Arrange
+		TextArea textArea = new()
+		{
+			Document = new(SiblingText)
+		};
+
+		using SyntaxFolding sut = new(
+			textArea,
+			Language,
+			Rules);
+
+		HeadlessWindow.ShowInFluentTheme(textArea);
+
+		StyledElement[] markers = [.. textArea
+			.LeftMargins
+			.OfType<FoldingMargin>()
+			.Single()
+			.GetVisualChildren()
+			.Cast<StyledElement>()];
+
+		// Act
+		// A redraw lays the lines out anew, as every scroll does.
+		textArea
+			.TextView
+			.Redraw();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		markers.Select(static x => x.Parent is null)
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
 	}
 
 	/// <summary>
