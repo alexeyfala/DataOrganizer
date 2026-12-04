@@ -9,6 +9,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Linq;
 using System.Reactive.Linq;
@@ -131,6 +132,13 @@ internal abstract class TextEditorBase : TextEditor
 		FontFamily = new FontFamily("Cascadia Code,Consolas,Menlo,Monospace");
 
 		HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+
+		// The scroll bars lie over the content, so a strip under each keeps them clear of the text.
+		Padding = new Thickness(
+			0.0,
+			0.0,
+			UiConstants.ScrollBarGutter,
+			UiConstants.ScrollBarGutter);
 
 		ShowLineNumbers = true;
 

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Media.Imaging;
+using DataOrganizer.UI.Helpers.Views;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -54,13 +55,6 @@ internal static class AppConverters
 	public static WindowStateToBoolConverter WindowStateToBool { get; } = new();
 	#endregion
 
-	#region Data
-	/// <summary>
-	/// Material vertical scrollbar thickness; the right gutter reserved while content overflows.
-	/// </summary>
-	private const double ScrollBarThickness = 10.0;
-	#endregion
-
 	#region Helpers
 	/// <summary>
 	/// Returns the image of <paramref name="png" />; <c>null</c> without one.
@@ -84,7 +78,11 @@ internal static class AppConverters
 	{
 		if (values.ToArray() is [double extent, double viewport] && extent > viewport)
 		{
-			return new Thickness(0.0, 0.0, ScrollBarThickness, 0.0);
+			return new Thickness(
+				0.0,
+				0.0,
+				UiConstants.ScrollBarGutter,
+				0.0);
 		}
 
 		return default;

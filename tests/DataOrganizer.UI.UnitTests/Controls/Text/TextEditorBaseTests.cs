@@ -124,6 +124,43 @@ internal sealed class TextEditorBaseTests
 	}
 
 	/// <summary>
+	/// <see cref="TextEditorBase(System.TimeProvider)" />: the scroll bars, which lie over the content, keep clear of the
+	/// text.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Keeps_The_Text_Clear_Of_The_Scroll_Bars()
+	{
+		// Arrange
+		TestTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 100, tail: new string('x', 300))
+		};
+
+		// Act
+		Window window = HeadlessWindow.ShowInFluentTheme(sut);
+
+		// Assert
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		Rect text = new(textView.TranslatePoint(default, window) ?? default, textView.Bounds.Size);
+
+		Rect[] scrollBars =
+		[
+			.. sut
+				.GetScrollViewer()
+				.GetVisualDescendants()
+				.OfType<ScrollBar>()
+				.Select(x => new Rect(x.TranslatePoint(default, window) ?? default, x.Bounds.Size))
+		];
+
+		scrollBars.Select(text.Intersects)
+			.Should()
+			.Equal(false, false);
+	}
+
+	/// <summary>
 	/// <see cref="TextEditorBase.CopyCommand" />: there is something to copy only when text is selected.
 	/// </summary>
 	[AvaloniaTest]
