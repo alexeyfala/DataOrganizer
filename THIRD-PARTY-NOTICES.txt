@@ -545,10 +545,10 @@ License of vscode-swift:
 --------------------------------------------------------------------------
 
   * Ben.Demystifier 0.4.1 - Copyright (c) Ben Adams
-  * Serilog 4.4.0 - Copyright (c) Serilog Contributors
+  * Serilog 4.4.2 - Copyright (c) Serilog Contributors
   * Serilog.Enrichers.Demystifier 1.0.3 - Copyright (c) Serilog Contributors
-  * Serilog.Sinks.Async 2.1.0 - Copyright (c) Jezz Santos,Serilog Contributors
-  * Serilog.Sinks.FileEx 5.1.8 - Copyright (c) Ashkan Shirian
+  * Serilog.Sinks.Async 2.2.0 - Copyright (c) Jezz Santos,Serilog Contributors
+  * Serilog.Sinks.FileEx 6.0.0 - Copyright (c) Ashkan Shirian
   * SQLitePCLRaw.bundle_e_sqlite3 3.0.5 - Copyright (c) Eric Sink
   * SQLitePCLRaw.config.e_sqlite3 3.0.5 - Copyright (c) Eric Sink
   * SQLitePCLRaw.core 3.0.5 - Copyright (c) Eric Sink
@@ -564,20 +564,20 @@ License of vscode-swift:
 5. MIT License (MIT)
 --------------------------------------------------------------------------
 
-  * Avalonia 12.2.0 - Copyright (c) Avalonia Team
+  * Avalonia 12.2.1 - Copyright (c) Avalonia Team
   * Avalonia.AvaloniaEdit 12.0.0 - Copyright (c) Avalonia Team
   * Avalonia.BuildServices 12.0.0 - Copyright (c) Avalonia Team
-  * Avalonia.Desktop 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Fonts.Inter 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.FreeDesktop 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.FreeDesktop.AtSpi 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.HarfBuzz 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Native 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Remote.Protocol 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Skia 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Themes.Fluent 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.Win32 12.2.0 - Copyright (c) Avalonia Team
-  * Avalonia.X11 12.2.0 - Copyright (c) Avalonia Team
+  * Avalonia.Desktop 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Fonts.Inter 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.FreeDesktop 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.FreeDesktop.AtSpi 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.HarfBuzz 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Native 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Remote.Protocol 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Skia 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Themes.Fluent 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Win32 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.X11 12.2.1 - Copyright (c) Avalonia Team
   * AvaloniaEdit.TextMate 12.0.0 - Copyright (c) Avalonia Team
   * Baksteen.Extensions.DeepCopy 1.0.5 - Copyright (c) jpmikkers
   * Bogus 35.6.5 - Copyright (c) Brian Chavez
