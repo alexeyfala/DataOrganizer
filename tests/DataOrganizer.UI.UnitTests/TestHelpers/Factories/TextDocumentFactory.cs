@@ -21,13 +21,13 @@ internal static class TextDocumentFactory
 	}
 
 	/// <summary>
-	/// Creates a document of numbered lines of the same length.
+	/// Creates a document of numbered lines of the same length, each ending in <paramref name="tail" />.
 	/// </summary>
-	public static TextDocument CreateDocument(int lineCount)
+	public static TextDocument CreateDocument(int lineCount, string tail = "")
 	{
 		return new(string.Join('\n', Enumerable
 			.Range(1, lineCount)
-			.Select(static x => $"Line {x:D4}")));
+			.Select(x => $"Line {x:D4}{tail}")));
 	}
 	#endregion
 }

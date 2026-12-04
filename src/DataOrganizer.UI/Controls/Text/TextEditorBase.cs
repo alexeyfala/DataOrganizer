@@ -126,7 +126,7 @@ internal abstract class TextEditorBase : TextEditor
 	/// Sets up the font, the margins, the occurrence highlight, the scroll marks and the commands of the editor; the pauses
 	/// of the scroll marks run on <paramref name="timeProvider" />.
 	/// </summary>
-	protected TextEditorBase(TimeProvider timeProvider)
+	protected TextEditorBase(TimeProvider timeProvider) : base(new BoundedTextArea())
 	{
 		FontFamily = new FontFamily("Cascadia Code,Consolas,Menlo,Monospace");
 
@@ -145,6 +145,8 @@ internal abstract class TextEditorBase : TextEditor
 
 		Options.EnableEmailHyperlinks = false;
 
+		// A scroll to the end leaves the last line at the bottom of the view, not alone at its top. Without room below
+		// the text the engine would scroll past it, so the text area takes a text view that never does.
 		Options.AllowScrollBelowDocument = false;
 
 		// Without a background the gap before the text lets clicks through, and the caret cannot be put at the line start.
