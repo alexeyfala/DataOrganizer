@@ -1212,6 +1212,8 @@ public sealed partial class EditorViewModel :
 				sessionTreeState))
 			.DisposeMany()
 			.Bind(out _nodes)
+			// DynamicData 9.5.0 misplaces the shown rows after a hidden row is inserted in the middle; the tree only
+			// appends, removes and clears.
 			.Filter(
 				Search.Changes,
 				static (filter, row) => filter.Shows(row.Model.Id))
