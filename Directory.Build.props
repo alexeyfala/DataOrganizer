@@ -30,6 +30,14 @@
 		<DevelopmentDependencyAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</DevelopmentDependencyAssets>
 	</PropertyGroup>
 
+	<!-- P/Invoke looks for a native library in System32, never in the working folder or on PATH. -->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AssemblyAttribute Include="System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute">
+			<_Parameter1>System.Runtime.InteropServices.DllImportSearchPath.System32</_Parameter1>
+			<_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+		</AssemblyAttribute>
+	</ItemGroup>
+
 	<!--
 		Assembly metadata shown on the file's Details tab in Windows Explorer
 		(Authors and PackageLicenseExpression apply to NuGet packages only).
@@ -62,11 +70,12 @@
 	</PropertyGroup>
 
 	<!--
-		Runs the .NET analyzers in the Recommended mode, which reports more of their rules as warnings;
-		.editorconfig switches off a rule that does not fit.
+		Runs the .NET analyzers in the Recommended mode, which reports more of their rules as warnings, and every
+		security rule; .editorconfig switches off a rule that does not fit.
 	-->
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<AnalysisMode>Recommended</AnalysisMode>
+		<AnalysisModeSecurity>All</AnalysisModeSecurity>
 	</PropertyGroup>
 
 	<!--

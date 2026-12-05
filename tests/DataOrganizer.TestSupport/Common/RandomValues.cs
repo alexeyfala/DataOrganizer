@@ -2,6 +2,7 @@ using DataOrganizer.Shared.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 
 namespace DataOrganizer.TestSupport.Common;
 
@@ -14,24 +15,12 @@ public static class RandomValues
 	/// <summary>
 	/// Generates a random sequence of bytes.
 	/// </summary>
-	public static byte[] CreateBytes(int length)
-	{
-		byte[] buffer = new byte[length];
-
-		Random
-			.Shared
-			.NextBytes(buffer);
-
-		return buffer;
-	}
+	public static byte[] CreateBytes(int length) => RandomNumberGenerator.GetBytes(length);
 
 	/// <summary>
 	/// Generates a random directory name.
 	/// </summary>
-	public static string CreateDirectoryName()
-	{
-		return $"{RandomString.Create(6)}_directory";
-	}
+	public static string CreateDirectoryName() => $"{RandomString.Create(6)}_directory";
 
 	/// <summary>
 	/// Generates a random <see cref="double" /> number within a given range.
@@ -41,9 +30,7 @@ public static class RandomValues
 	/// </remarks>
 	public static double CreateDouble(double minValue, double maxValue)
 	{
-		double fraction = Random
-			.Shared
-			.NextDouble();
+		double fraction = RandomNumberGenerator.GetInt32(int.MaxValue) / (double)int.MaxValue;
 
 		return minValue + (fraction * (maxValue - minValue));
 	}
@@ -55,9 +42,7 @@ public static class RandomValues
 	{
 		T[] values = Enum.GetValues<T>();
 
-		int index = Random
-			.Shared
-			.Next(values.Length);
+		int index = RandomNumberGenerator.GetInt32(values.Length);
 
 		return (T)values.GetValue(index)!;
 	}
@@ -77,9 +62,7 @@ public static class RandomValues
 			throw new InvalidOperationException("No enum values available to select after exclusion.");
 		}
 
-		int index = Random
-			.Shared
-			.Next(0, remaining.Length);
+		int index = RandomNumberGenerator.GetInt32(remaining.Length);
 
 		return remaining[index];
 	}
@@ -114,12 +97,7 @@ public static class RandomValues
 	/// <summary>
 	/// Generates a random <see cref="int" /> number within a given range.
 	/// </summary>
-	public static int CreateInt(int minValue, int maxValue)
-	{
-		return Random
-			.Shared
-			.Next(minValue, maxValue);
-	}
+	public static int CreateInt(int minValue, int maxValue) => RandomNumberGenerator.GetInt32(minValue, maxValue);
 
 	/// <summary>
 	/// Generates a random number between 10 and 100.

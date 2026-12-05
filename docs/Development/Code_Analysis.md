@@ -4,7 +4,8 @@
 
 - Levels live in [`.editorconfig`](../../.editorconfig), section `[*.cs]`; the tests and the EF Core migrations have
   their own sections. A rule that does not fit is switched off there with a reason, never suppressed in the code.
-- .NET analyzers: the `Recommended` mode (`AnalysisMode` in `Directory.Build.props`).
+- .NET analyzers: the `Recommended` mode (`AnalysisMode` in `Directory.Build.props`); every security rule is on
+  (`AnalysisModeSecurity`).
 - Code style (IDE) and NUnit style: every rule is a warning through the category `Style`.
 - Roslynator: every rule is a warning, except the hidden ones listed as `silent`; another hidden rule that fires is
   fixed in the code or added to that list.
