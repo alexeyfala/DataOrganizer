@@ -53,6 +53,7 @@
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
+    <File Path="BannedSymbols.txt" />
     <File Path="DataOrganizerApp.Tests.slnf" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
@@ -92,6 +93,8 @@
     <File Path=".vscode/tasks.json" />
   </Folder>
   <Folder Name="/src/">
+    <File Path="src/BannedSymbols.txt" />
+    <File Path="src/Directory.Build.props" />
     <Project Path="src/AvaloniaEdit.Localization/AvaloniaEdit.Localization.csproj" />
     <Project Path="src/Bundle/Bundle.wixproj" Type="b7dd6f7e-def8-4e67-b5b7-07ef123db6f0">
       <Platform Solution="*|Any CPU" Project="x64" />

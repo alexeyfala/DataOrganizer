@@ -99,5 +99,18 @@
 			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
+
+	<!--
+		Banned API analyzer for every C# project: it reports a call to an API that a BannedSymbols.txt lists. The list
+		beside this file holds the bans of every project; the list beside the Directory.Build.props of src adds the bans
+		of the application. Like Roslynator, it runs only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
+	</ItemGroup>
 	<!--#endregion-->
 </Project>
