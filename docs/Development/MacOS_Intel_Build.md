@@ -40,7 +40,7 @@ xcodebuild -version
 ```bash
 cd src/DataOrganizer.MacOS
 dotnet build -p:ValidateXcodeVersion=false -p:Registrar=dynamic
-open bin/Debug/*/osx-x64/DataOrganizer.app
+open bin/Debug/*/DataOrganizer.app
 ```
 
 3\. For F5 in VS Code and for the recipes of [Publish.md](../Publishing/Publish.md), set both properties as environment

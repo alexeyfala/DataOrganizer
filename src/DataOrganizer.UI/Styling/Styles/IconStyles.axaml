@@ -1,0 +1,24 @@
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:materialIcons="using:Material.Icons.Avalonia">
+
+	<Style Selector="materialIcons|MaterialIcon.FolderIconStyle">
+		<Setter Property="Foreground" Value="{StaticResource FolderBrush}" />
+		<Setter Property="Height" Value="{StaticResource EntityKindIconSize}" />
+		<Setter Property="Kind" Value="{StaticResource FolderIconKind}" />
+		<Setter Property="Width" Value="{StaticResource EntityKindIconSize}" />
+	</Style>
+
+	<Style Selector="Rectangle.ColorSampleStyle">
+		<Setter Property="Height" Value="16.0" />
+		<Setter Property="Stroke" Value="Gainsboro" />
+		<Setter Property="StrokeThickness" Value="1.0" />
+		<Setter Property="Width" Value="32.0" />
+	</Style>
+
+	<Style Selector="Image.AppImageStyle">
+		<Setter Property="Height" Value="16.0" />
+		<Setter Property="Source" Value="/Assets/Logo.ico" />
+		<Setter Property="Width" Value="16.0" />
+	</Style>
+</Styles>

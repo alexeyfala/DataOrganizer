@@ -1,13 +1,18 @@
 using Autofac.Extras.Moq;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
+using DataOrganizer.Security.Helpers;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
@@ -74,6 +79,65 @@ internal sealed class YesNoCancelBoxViewTests
 		actual
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="YesNoCancelBoxViewModel.Text" />: a question with the mask of a hidden value shows the mask and names
+	/// it for UI Automation by words, keeping the rest of the question.
+	/// </summary>
+	[AvaloniaTest]
+	public void Text_Names_The_Mask_Of_A_Hidden_Value_By_Words()
+	{
+		// Arrange
+		const string prefix = "Delete «";
+
+		const string suffix = "»?";
+
+		string mask = SecretMask.Apply(RandomString.Create(10), isHidden: true)!;
+
+		string text = prefix + mask + suffix;
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		YesNoCancelBoxViewModel viewModel = mock.Create<YesNoCancelBoxViewModel>();
+
+		Window window = new()
+		{
+			Content = new YesNoCancelBoxView(viewModel)
+		};
+
+		window.Show();
+
+		// Act
+		viewModel.Text = text;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextBlock question = window
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == text);
+
+		string name = ControlAutomationPeer
+			.CreatePeerForElement(question)
+			.GetName();
+
+		window.Close();
+
+		name
+			.Should()
+			.StartWith(prefix)
+			.And
+			.EndWith(suffix)
+			.And
+			.NotContain(mask);
+
+		name.Length
+			.Should()
+			.BeGreaterThan(prefix.Length + suffix.Length);
 	}
 	#endregion
 }

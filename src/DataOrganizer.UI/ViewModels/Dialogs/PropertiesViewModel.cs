@@ -12,6 +12,11 @@ internal sealed partial class PropertiesViewModel
 {
 	#region Properties
 	/// <summary>
+	/// Text shown above the properties.
+	/// </summary>
+	public string Header { get; set; } = string.Empty;
+
+	/// <summary>
 	/// The list of properties.
 	/// </summary>
 	public ObservableCollection<PropertyDescription> Properties { get; } = [];

@@ -64,7 +64,7 @@ public sealed class FileLockChecker : IFileLockChecker
 		}
 		catch (IOException) when (!_platform.IsWindows)
 		{
-			// On Unix .NET maps FileShare.None to an advisory fcntl lock, so an IOException here means another process
+			// On Unix .NET maps FileShare.None to an advisory flock, so an IOException here means another process
 			// holds the lock. Most Unix apps set no such lock, so a holder may go unnoticed.
 			return true;
 		}

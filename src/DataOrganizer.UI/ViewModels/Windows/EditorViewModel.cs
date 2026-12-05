@@ -77,7 +77,7 @@ public sealed partial class EditorViewModel :
 {
 	#region Properties
 	/// <inheritdoc cref="IAutoLockService" />
-	public IAutoLockService AutoLock => _autoLock;
+	public IAutoLockService AutoLock { get; }
 
 	/// <summary>
 	/// The tabs of the files open in the editor.
@@ -351,7 +351,7 @@ public sealed partial class EditorViewModel :
 			_noteReader.ReadNote(dto),
 			dto.Name,
 			isSensitive: dto.EncryptionStatus != EncryptionStatus.None)
-			.ConfigureAwait(false);
+			.ConfigureAwait(true);
 
 		if (!result.IsConfirmed)
 		{
@@ -596,7 +596,7 @@ public sealed partial class EditorViewModel :
 		{
 			if (_copyHistory.ItemIds.Count == 0 || !await _confirmationPrompt
 				.RequestYesCancelAsync($"{Strings.Clear}?")
-				.ConfigureAwait(false))
+				.ConfigureAwait(true))
 			{
 				return;
 			}
@@ -607,7 +607,7 @@ public sealed partial class EditorViewModel :
 		{
 			if (ExecutingFiles.Count == 0 || !await _confirmationPrompt
 				.RequestYesCancelAsync($"{Strings.Clear}?")
-				.ConfigureAwait(false))
+				.ConfigureAwait(true))
 			{
 				return;
 			}
@@ -736,7 +736,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(false))
+		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(true))
 		{
 			return;
 		}
@@ -787,7 +787,7 @@ public sealed partial class EditorViewModel :
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } pair)
+			.ConfigureAwait(true) is not { } pair)
 		{
 			return;
 		}
@@ -930,7 +930,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		_dialogService.ShowProperties(GetPropertyDescriptions(dto));
+		_dialogService.ShowProperties(dto.Name, GetPropertyDescriptions(dto));
 	}
 
 	/// <summary>
@@ -971,9 +971,6 @@ public sealed partial class EditorViewModel :
 	#endregion
 
 	#region Data
-	/// <inheritdoc cref="IAutoLockService" />
-	private readonly IAutoLockService _autoLock;
-
 	/// <inheritdoc cref="IAutoLockControl" />
 	private readonly IAutoLockControl _autoLockControl;
 
@@ -1141,12 +1138,12 @@ public sealed partial class EditorViewModel :
 			exceptionHandler,
 			viewModelFactory)
 	{
+		AutoLock = autoLock;
+
 		EditingFiles = editingFiles;
 
 		// The search lives and ends with the window; the container would keep a disposable transient to the end of the app.
 		Search = new HierarchySearchViewModel(sessionHierarchy, timeProvider);
-
-		_autoLock = autoLock;
 
 		_autoLockControl = autoLockControl;
 
@@ -1215,6 +1212,8 @@ public sealed partial class EditorViewModel :
 				sessionTreeState))
 			.DisposeMany()
 			.Bind(out _nodes)
+			// DynamicData 9.5.0 misplaces the shown rows after a hidden row is inserted in the middle; the tree only
+			// appends, removes and clears.
 			.Filter(
 				Search.Changes,
 				static (filter, row) => filter.Shows(row.Model.Id))
@@ -1405,7 +1404,7 @@ public sealed partial class EditorViewModel :
 		[
 			.. Hierarchy
 				.GetFolders()
-				.Select(x => Nodes.FindNode(x))
+				.Select(Nodes.FindNode)
 				.OfType<ExplorerNodeViewModelBase>()
 				.Where(x => x.IsExpanded != isExpanded)
 		];
@@ -1542,7 +1541,7 @@ public sealed partial class EditorViewModel :
 		foreach (ExplorerNodeViewModelBase folder in Hierarchy
 			.GetFolders()
 			.Where(x => filter.ExpandedIds.Contains(x.Id))
-			.Select(x => Nodes.FindNode(x))
+			.Select(Nodes.FindNode)
 			.OfType<ExplorerNodeViewModelBase>())
 		{
 			folder.IsExpanded = true;

@@ -5,7 +5,7 @@ using System;
 namespace DataOrganizer.UI.Controls.Text;
 
 /// <summary>
-/// Automation peer of a <see cref="TextEditorBase" />: an edit control whose value is its text, unless the text is sensitive.
+/// Automation peer of a <see cref="TextEditorBase" />: an edit control whose value is its text.
 /// </summary>
 internal sealed class TextEditorAutomationPeer : ControlAutomationPeer, IValueProvider
 {
@@ -46,20 +46,6 @@ internal sealed class TextEditorAutomationPeer : ControlAutomationPeer, IValuePr
 
 	/// <inheritdoc />
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Edit;
-
-	/// <inheritdoc />
-	protected override object? GetProviderCore(Type providerType)
-	{
-		if (providerType != typeof(IValueProvider))
-		{
-			return base.GetProviderCore(providerType);
-		}
-
-		// Any process of the user can read a value, so a sensitive text has none.
-		return Editor.IsSensitive
-			? null
-			: base.GetProviderCore(providerType);
-	}
 
 	/// <inheritdoc />
 	protected override bool HasKeyboardFocusCore() => Editor.TextArea.IsFocused;

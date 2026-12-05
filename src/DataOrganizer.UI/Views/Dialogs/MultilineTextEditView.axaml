@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:clipboard="using:DataOrganizer.SystemIntegration.Clipboard.Interfaces"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
+	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:dialogs="using:DataOrganizer.UI.ViewModels.Dialogs"
 	xmlns:markup="using:DataOrganizer.UI.Markup"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
@@ -14,13 +15,13 @@
 	<Grid
 		ColumnDefinitions="*,Auto"
 		RowDefinitions="Auto,*,Auto">
-		<TextBlock
+		<controls:NamedTextBlock
 			Grid.Row="0"
 			Grid.Column="0"
 			Grid.ColumnSpan="2"
+			AutomationProperties.Name="{Binding Header, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 			Classes="HeaderTextBlockStyle"
-			Text="{Binding Header, Mode=OneWay}"
-			TextTrimming="CharacterEllipsis" />
+			Text="{Binding Header, Mode=OneWay}" />
 
 		<!--
 			The negative offset compensates the band the theme reserves above the text for a floating placeholder.
@@ -32,7 +33,7 @@
 			Margin="0.0,-10.0,0.0,0.0"
 			AcceptsReturn="True"
 			AcceptsTab="True"
-			AutomationProperties.Name="{Binding Header, Mode=OneWay}"
+			AutomationProperties.Name="{Binding Header, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
 			FontSize="14.0"
 			Text="{Binding Text, Mode=TwoWay}"
 			TextWrapping="Wrap">

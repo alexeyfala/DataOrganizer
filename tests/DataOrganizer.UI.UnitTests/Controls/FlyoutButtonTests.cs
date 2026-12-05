@@ -294,6 +294,66 @@ internal sealed class FlyoutButtonTests
 	}
 
 	/// <summary>
+	/// <see cref="FlyoutButton()" />: the button drops the margin that an element with spaced buttons gives its buttons,
+	/// so the rows of a menu opened from a toolbar stay together.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Clears_The_Margin_Of_Spaced_Buttons()
+	{
+		// Arrange
+		Border host = new()
+		{
+			Classes =
+			{
+				"SpacedButtonsStyle"
+			}
+		};
+
+		HeadlessWindow.Show(host);
+
+		// Act
+		FlyoutButton sut = new()
+		{
+			Header = "Item"
+		};
+
+		host.Child = sut;
+
+		// Assert
+		sut.Margin
+			.Should()
+			.Be(default(Thickness));
+	}
+
+	/// <summary>
+	/// <see cref="FlyoutButton()" />: the button takes the flat theme of the menu item style of the app, wherever it
+	/// stands.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Gives_The_Button_The_Theme_Of_A_Menu_Item()
+	{
+		// Arrange
+		Border host = new();
+
+		HeadlessWindow.Show(host);
+
+		object? flatTheme = host.FindResource("MaterialFlatButton");
+
+		// Act
+		FlyoutButton sut = new()
+		{
+			Header = "Item"
+		};
+
+		host.Child = sut;
+
+		// Assert
+		sut.Theme
+			.Should()
+			.BeSameAs(flatTheme);
+	}
+
+	/// <summary>
 	/// <see cref="FlyoutButton.Gesture" />: a button without a header shows the keys in its tip, after the tip text.
 	/// </summary>
 	[AvaloniaTest]

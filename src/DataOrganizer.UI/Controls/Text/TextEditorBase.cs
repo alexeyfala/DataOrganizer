@@ -9,6 +9,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Linq;
 using System.Reactive.Linq;
@@ -21,15 +22,6 @@ namespace DataOrganizer.UI.Controls.Text;
 internal abstract class TextEditorBase : TextEditor
 {
 	#region Properties
-	/// <summary>
-	/// <c>True</c> when the text must not appear outside the text area, as the text of an encrypted file.
-	/// </summary>
-	public bool IsSensitive
-	{
-		get => GetValue(IsSensitiveProperty);
-		set => SetValue(IsSensitiveProperty, value);
-	}
-
 	/// <summary>
 	/// Text area whose selected text the occurrences show; <c>null</c> for the own one.
 	/// </summary>
@@ -52,12 +44,6 @@ internal abstract class TextEditorBase : TextEditor
 	#endregion
 
 	#region Styled Properties
-	/// <summary>
-	/// Identifies the <see cref="IsSensitive" /> avalonia property.
-	/// </summary>
-	public static readonly StyledProperty<bool> IsSensitiveProperty = AvaloniaProperty
-		.Register<TextEditorBase, bool>(name: nameof(IsSensitive));
-
 	/// <summary>
 	/// Identifies the <see cref="OccurrenceSource" /> avalonia property.
 	/// </summary>
@@ -141,11 +127,18 @@ internal abstract class TextEditorBase : TextEditor
 	/// Sets up the font, the margins, the occurrence highlight, the scroll marks and the commands of the editor; the pauses
 	/// of the scroll marks run on <paramref name="timeProvider" />.
 	/// </summary>
-	protected TextEditorBase(TimeProvider timeProvider)
+	protected TextEditorBase(TimeProvider timeProvider) : base(new BoundedTextArea())
 	{
 		FontFamily = new FontFamily("Cascadia Code,Consolas,Menlo,Monospace");
 
 		HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+
+		// The scroll bars lie over the content, so a strip under each keeps them clear of the text.
+		Padding = new Thickness(
+			0.0,
+			0.0,
+			UiConstants.ScrollBarGutter,
+			UiConstants.ScrollBarGutter);
 
 		ShowLineNumbers = true;
 
@@ -160,6 +153,8 @@ internal abstract class TextEditorBase : TextEditor
 
 		Options.EnableEmailHyperlinks = false;
 
+		// A scroll to the end leaves the last line at the bottom of the view, not alone at its top. Without room below
+		// the text the engine would scroll past it, so the text area takes a text view that never does.
 		Options.AllowScrollBelowDocument = false;
 
 		// Without a background the gap before the text lets clicks through, and the caret cannot be put at the line start.
@@ -413,7 +408,7 @@ internal abstract class TextEditorBase : TextEditor
 			_ => throw new NotImplementedException()
 		};
 
-		if (value < MinFontSize || value > MaxFontSize)
+		if (value is < MinFontSize or > MaxFontSize)
 		{
 			return;
 		}

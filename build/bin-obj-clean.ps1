@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Deletes the bin and obj folders of every project in src and tests.
@@ -14,6 +13,7 @@
 .EXAMPLE
     pwsh build/bin-obj-clean.ps1
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
 param()
 

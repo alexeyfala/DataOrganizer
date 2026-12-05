@@ -319,49 +319,6 @@ internal sealed class ScrollMarkMarginTests
 	}
 
 	/// <summary>
-	/// <see cref="ScrollMarkMargin" />: for a sensitive text the tip shows the number of the line and none of its text.
-	/// </summary>
-	[AvaloniaTest]
-	public void Hover_Shows_Only_The_Line_Number_Of_A_Sensitive_Text()
-	{
-		// Arrange
-		TestTextEditor editor = new()
-		{
-			Document = new(string.Join('\n', Enumerable
-				.Range(1, 1000)
-				.Select(static x => x is 1 or 500 or 1000 ? "needle" : $"Line {x:D4}"))),
-			IsSensitive = true
-		};
-
-		Window window = HeadlessWindow.ShowInFluentTheme(editor);
-
-		ScrollMarkMargin sut = GetMargin(editor);
-
-		editor.Select(0, 6);
-
-		sut.UpdateMarks();
-
-		double row = GetRows(sut.Draw(), TextHighlight.MarkBrush.Color)[1];
-
-		// Act
-		window.MouseMove(sut.TranslatePoint(new(sut.Bounds.Width / 2.0, row), window) ?? default);
-
-		// Assert
-		GetTip(sut).Children
-			.Should()
-			.ContainSingle()
-			.Which
-			.Should()
-			.BeOfType<TextBlock>()
-			.Which
-			.Text
-			.Should()
-			.Contain("500")
-			.And
-			.NotContain("needle");
-	}
-
-	/// <summary>
 	/// <see cref="ScrollMarkMargin" />: the tip of the mark under the pointer shows the number of its line and the line
 	/// without its indentation, with the occurrence highlighted.
 	/// </summary>

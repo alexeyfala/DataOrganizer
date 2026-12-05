@@ -1372,7 +1372,7 @@ internal sealed class DatasetEditorViewTests
 
 	/// <summary>
 	/// <see cref="DatasetEditorView" />: a shown group, its header and its chevron are named for UI Automation as the field
-	/// of its header: by the name of the group, or by the neutral word while the dataset is encrypted.
+	/// of its header, by the name of the group, in an encrypted dataset too.
 	/// </summary>
 	[AvaloniaTest]
 	public void Loaded_Names_A_Group_As_Its_Header_Field([Values] bool isEncrypted)
@@ -1483,9 +1483,11 @@ internal sealed class DatasetEditorViewTests
 
 		name
 			.Should()
-			.NotBeNullOrEmpty()
-			.And
-			.Be(GetAutomationName(field));
+			.Be(groupName);
+
+		GetAutomationName(field)
+			.Should()
+			.Be(name);
 
 		GetAutomationName(header)
 			.Should()

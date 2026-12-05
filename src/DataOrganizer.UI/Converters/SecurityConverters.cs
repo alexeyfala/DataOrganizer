@@ -69,6 +69,12 @@ internal static class SecurityConverters
 		});
 
 	/// <summary>
+	/// Name of a shown text for UI Automation: the text, with words in place of the mask of a hidden value.
+	/// </summary>
+	public static FuncValueConverter<string?, string?> MaskAutomationName { get; } =
+		new(text => SecretMask.Replace(text, Strings.HiddenText));
+
+	/// <summary>
 	/// Text shown for a value: the mask while it is hidden, the value itself otherwise. Inputs: [Value, IsHidden].
 	/// </summary>
 	public static FuncMultiValueConverter<object?, string?> MaskedValue { get; } = new(GetMaskedValue);

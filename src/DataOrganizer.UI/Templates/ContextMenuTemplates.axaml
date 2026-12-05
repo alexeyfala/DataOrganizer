@@ -16,12 +16,9 @@
 	<DataTemplate
 		x:Key="KeyValueRecordContextMenuTemplate"
 		x:DataType="dataset:KeyValueRecord">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
-			<controls:SensitiveTextBlock
+		<StackPanel Orientation="Vertical">
+			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Text="{Binding Key, Mode=OneTime}" />
 
 			<controls:FlyoutButton
@@ -57,13 +54,11 @@
 	<DataTemplate
 		x:Key="ValueRecordContextMenuTemplate"
 		x:DataType="dataset:ValueRecord">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
-			<controls:SensitiveTextBlock
-				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}">
-				<controls:SensitiveTextBlock.Text>
+		<StackPanel Orientation="Vertical">
+			<controls:NamedTextBlock
+				AutomationProperties.Name="{Binding $self.Text, Mode=OneWay, Converter={x:Static converters:SecurityConverters.MaskAutomationName}}"
+				Classes="NameInFlyoutTextBlockStyle">
+				<controls:NamedTextBlock.Text>
 					<MultiBinding Converter="{x:Static converters:SecurityConverters.MaskedValue}">
 						<Binding
 							Mode="OneTime"
@@ -73,8 +68,8 @@
 							Mode="OneTime"
 							Path="IsHidden" />
 					</MultiBinding>
-				</controls:SensitiveTextBlock.Text>
-			</controls:SensitiveTextBlock>
+				</controls:NamedTextBlock.Text>
+			</controls:NamedTextBlock>
 
 			<controls:FlyoutButton
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditValueCommand}"
@@ -103,18 +98,9 @@
 	<DataTemplate
 		x:Key="RecordsGroupContextMenuTemplate"
 		x:DataType="dataset:RecordsGroup">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
-			<StackPanel.Styles>
-				<Style Selector="Separator">
-					<Setter Property="Theme" Value="{StaticResource MaterialSeparator}" />
-				</Style>
-			</StackPanel.Styles>
-
-			<controls:SensitiveTextBlock
+		<StackPanel Orientation="Vertical">
+			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
-				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Text="{Binding Name, Mode=OneTime}" />
 
 			<StackPanel Orientation="Horizontal">
@@ -258,9 +244,7 @@
 	<DataTemplate
 		x:Key="FolderInTreeViewContextMenuTemplate"
 		x:DataType="entities:FolderDto">
-		<StackPanel
-			Classes="FlatButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<ContentPresenter
 				Content="{Binding}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
@@ -354,9 +338,7 @@
 	<DataTemplate
 		x:Key="FileInTreeViewContextMenuTemplate"
 		x:DataType="entities:FileDto">
-		<StackPanel
-			Classes="FlatButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<ContentPresenter
 				Content="{Binding}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
@@ -476,9 +458,7 @@
 	<DataTemplate
 		x:Key="FileInListContextMenuTemplate"
 		x:DataType="entities:FileDto">
-		<StackPanel
-			Classes="FlatButtonsStyle BodyColorButtonsStyle"
-			Orientation="Vertical">
+		<StackPanel Orientation="Vertical">
 			<TextBlock
 				Classes="NameInFlyoutTextBlockStyle"
 				Text="{Binding Name, Mode=OneTime}" />
@@ -491,4 +471,75 @@
 				Icon="FileTree" />
 		</StackPanel>
 	</DataTemplate>
+
+	<!--  SelectableTextContextMenu  -->
+	<controls:LazyMenuFlyout
+		x:Key="SelectableTextContextMenu"
+		ReturnsFocus="True">
+		<controls:LazyMenuFlyout.MenuTemplate>
+			<DataTemplate>
+				<StackPanel Orientation="Vertical">
+					<controls:FlyoutButton
+						Command="{Binding $parent[SelectableTextBlock].Copy}"
+						Gesture="{OnPlatform Default='Ctrl+C',
+						                     macOS='⌘+C'}"
+						Header="{x:Static prop:Strings.Copy}"
+						Icon="ContentCopy"
+						IsEnabled="{Binding $parent[SelectableTextBlock].CanCopy, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[SelectableTextBlock].SelectAll}"
+						Gesture="{OnPlatform Default='Ctrl+A',
+						                     macOS='⌘+A'}"
+						Header="{x:Static prop:Strings.SelectAll}"
+						Icon="SelectAll" />
+				</StackPanel>
+			</DataTemplate>
+		</controls:LazyMenuFlyout.MenuTemplate>
+	</controls:LazyMenuFlyout>
+
+	<!--  TextInputContextMenu  -->
+	<controls:LazyMenuFlyout
+		x:Key="TextInputContextMenu"
+		ReturnsFocus="True">
+		<controls:LazyMenuFlyout.MenuTemplate>
+			<DataTemplate>
+				<StackPanel Orientation="Vertical">
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Cut}"
+						Gesture="{OnPlatform Default='Ctrl+X',
+						                     macOS='⌘+X'}"
+						Header="{x:Static prop:Strings.Cut}"
+						Icon="ContentCut"
+						IsEnabled="{Binding $parent[TextBox].CanCut, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Copy}"
+						Gesture="{OnPlatform Default='Ctrl+C',
+						                     macOS='⌘+C'}"
+						Header="{x:Static prop:Strings.Copy}"
+						Icon="ContentCopy"
+						IsEnabled="{Binding $parent[TextBox].CanCopy, Mode=OneWay}" />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].Paste}"
+						Gesture="{OnPlatform Default='Ctrl+V',
+						                     macOS='⌘+V'}"
+						Header="{x:Static prop:Strings.Paste}"
+						Icon="ContentPaste"
+						IsEnabled="{Binding $parent[TextBox].CanPaste, Mode=OneWay}" />
+
+					<Separator />
+
+					<controls:FlyoutButton
+						Command="{Binding $parent[TextBox].SelectAll}"
+						Gesture="{OnPlatform Default='Ctrl+A',
+						                     macOS='⌘+A'}"
+						Header="{x:Static prop:Strings.SelectAll}"
+						Icon="SelectAll"
+						IsEnabled="{Binding $parent[TextBox].Text, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+				</StackPanel>
+			</DataTemplate>
+		</controls:LazyMenuFlyout.MenuTemplate>
+	</controls:LazyMenuFlyout>
 </ResourceDictionary>

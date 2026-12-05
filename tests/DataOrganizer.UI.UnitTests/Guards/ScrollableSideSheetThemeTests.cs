@@ -38,7 +38,7 @@ internal sealed class ScrollableSideSheetThemeTests
 	/// <summary>
 	/// Path of the resource file of the theme within the application.
 	/// </summary>
-	private const string ThemePath = "/Styling/SideSheetControlTheme.axaml";
+	private const string ThemePath = "/Styling/Themes/SideSheetThemes.axaml";
 	#endregion
 
 	#region Methods

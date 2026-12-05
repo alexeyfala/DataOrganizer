@@ -21,6 +21,10 @@
 	<StackPanel
 		Orientation="Vertical"
 		Spacing="{StaticResource ElementSpacing}">
+		<TextBlock
+			Classes="HeaderTextBlockStyle"
+			Text="{Binding Header, Mode=OneWay}" />
+
 		<StackPanel
 			Classes="FlatButtonsStyle"
 			Orientation="Horizontal"

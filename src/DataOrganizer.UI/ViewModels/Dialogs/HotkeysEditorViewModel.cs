@@ -42,6 +42,12 @@ public sealed partial class HotkeysEditorViewModel :
 	public ObservableCollection<KeyStroke> Buffer { get; } = [];
 
 	/// <summary>
+	/// Text shown above the editor.
+	/// </summary>
+	[ObservableProperty]
+	public partial string? Header { get; set; }
+
+	/// <summary>
 	/// <c>True</c> when the user has saved the hotkeys.
 	/// </summary>
 	public bool IsSaved { get; private set; }

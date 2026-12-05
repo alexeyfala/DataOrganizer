@@ -206,6 +206,78 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.EditHotkeysAsync" />: the header of the editor ends with the name of the file, in quotes.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditHotkeysAsync_Heads_The_Editor_With_The_Name()
+	{
+		// Arrange
+		const string name = "file.txt";
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		HotkeysEditorViewModel viewModel = viewModelMock.Create<HotkeysEditorViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<HotkeysEditorViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<HotkeysEditorView>(Arg.Any<object[]>())
+				.Returns(new HotkeysEditorView(viewModel));
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		Task<EditingHotkeysResult> task = sut.EditHotkeysAsync(name, []);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string? header = viewModel.Header;
+
+		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		DialogHost.Close(DialogHostIdentifiers.Main);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		await task;
+
+		window.Close();
+
+		// Assert
+		header
+			.Should()
+			.EndWith(QuoteBuilder.Build(name));
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestKeyValueInputAsync" />: the dialog opens in the host named by the parameters, while
 	/// the main window has a host of its own.
 	/// </summary>
@@ -266,7 +338,8 @@ internal sealed class DialogServiceTests
 		_ = sut.RequestKeyValueInputAsync(new()
 		{
 			DefaultButtonText = "Rename",
-			DialogHostIdentifier = DialogHostIdentifiers.Notepad
+			DialogHostIdentifier = DialogHostIdentifiers.Notepad,
+			Header = "Rename"
 		});
 
 		Dispatcher
@@ -876,6 +949,76 @@ internal sealed class DialogServiceTests
 			.NotBeNullOrWhiteSpace()
 			.And
 			.NotContain(@"""");
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.ShowProperties" />: the header of the dialog ends with the name of the object, in quotes.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowProperties_Heads_The_Dialog_With_The_Name()
+	{
+		// Arrange
+		const string name = "Documents";
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		PropertiesViewModel viewModel = viewModelMock.Create<PropertiesViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<PropertiesViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<PropertiesView>(Arg.Any<object[]>())
+				.Returns(new PropertiesView(viewModel));
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.ShowProperties(name, []);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string header = viewModel.Header;
+
+		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		DialogHost.Close(DialogHostIdentifiers.Main);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Close();
+
+		// Assert
+		header
+			.Should()
+			.EndWith(QuoteBuilder.Build(name));
 	}
 
 	/// <summary>

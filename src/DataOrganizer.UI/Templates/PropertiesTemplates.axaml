@@ -8,10 +8,9 @@
 		x:Key="ObjectPropertyTemplate"
 		x:DataType="repositoryDto:PropertyDescription">
 		<Grid ColumnDefinitions="Auto,*,Auto">
-			<SelectableTextBlock Grid.Column="0">
-				<Run Text="{Binding Name, Mode=OneTime}" />
-				<Run Text=":" />
-			</SelectableTextBlock>
+			<SelectableTextBlock
+				Grid.Column="0"
+				Text="{Binding Name, Mode=OneTime, StringFormat='{}{0}:'}" />
 
 			<SelectableTextBlock
 				Grid.Column="2"

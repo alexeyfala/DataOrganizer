@@ -12,7 +12,7 @@
 		RowSpacing="{StaticResource ElementSpacing}">
 		<TextBlock
 			Classes="HeaderTextBlockStyle"
-			Text="{x:Static prop:Strings.Properties}" />
+			Text="{Binding Header, Mode=OneTime}" />
 
 		<ScrollViewer
 			Grid.Row="1"

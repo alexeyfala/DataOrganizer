@@ -95,7 +95,7 @@ internal sealed class DatasetRecordTreeTests
 		ObservableCollection<DatasetRecordBase> faulty = [third, fourth];
 
 		// Act
-		bool result = DatasetRecordTree.ApplyOrders([(sound, [second, first]), (faulty, [fourth])]);
+		bool result = DatasetRecordTree.ApplyOrders([new(sound, [second, first]), new(faulty, [fourth])]);
 
 		// Assert
 		result
@@ -109,6 +109,92 @@ internal sealed class DatasetRecordTreeTests
 		faulty
 			.Should()
 			.Equal(third, fourth);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordTree.ApplyOrders" />: a collection holds all its records at every change on the way to its
+	/// new order, so a failure in the middle loses none of them.
+	/// </summary>
+	[Test]
+	public void ApplyOrders_Keeps_Every_Record_In_The_Collection_While_It_Reorders()
+	{
+		// Arrange
+		ValueRecord first = new()
+		{
+			Value = "a"
+		};
+
+		ValueRecord second = new()
+		{
+			Value = "b"
+		};
+
+		ValueRecord third = new()
+		{
+			Value = "c"
+		};
+
+		ValueRecord fourth = new()
+		{
+			Value = "d"
+		};
+
+		ObservableCollection<DatasetRecordBase> records = [first, second, third, fourth];
+
+		List<string?[]> shown = [];
+
+		records.CollectionChanged += (_, _) => shown.Add([.. records.OfType<ValueRecord>().Select(static x => x.Value)]);
+
+		// Act
+		bool result = DatasetRecordTree.ApplyOrders([new(records, [fourth, third, second, first])]);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		records
+			.Should()
+			.Equal(fourth, third, second, first);
+
+		shown
+			.Should()
+			.NotBeEmpty()
+			.And
+			.AllSatisfy(static x => x.Should().BeEquivalentTo("a", "b", "c", "d"));
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordTree.ApplyOrders" />: a record already at its place in the new order is not moved, so the list
+	/// keeps its element.
+	/// </summary>
+	[Test]
+	public void ApplyOrders_Leaves_The_Records_At_Their_Place_Unmoved()
+	{
+		// Arrange
+		ValueRecord first = new();
+
+		ValueRecord second = new();
+
+		ValueRecord third = new();
+
+		ObservableCollection<DatasetRecordBase> records = [first, second, third];
+
+		List<(int From, int To)> moves = [];
+
+		records.CollectionChanged += (_, e) => moves.Add((e.OldStartingIndex, e.NewStartingIndex));
+
+		// Act
+		bool result = DatasetRecordTree.ApplyOrders([new(records, [first, third, second])]);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		moves
+			.Should()
+			.Equal((2, 1));
 	}
 
 	/// <summary>
@@ -790,43 +876,6 @@ internal sealed class DatasetRecordTreeTests
 		records
 			.Should()
 			.Equal(group, keyValue, value);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetRecordTree.Sort" />: the records of a group are rewritten before the collection that holds the
-	/// group, so the list of that collection lays out its groups at their final size.
-	/// </summary>
-	[Test]
-	public void Sort_Rewrites_The_Records_Of_Groups_Before_Their_Owner()
-	{
-		// Arrange
-		RecordsGroup inner = new()
-		{
-			Children = [new ValueRecord { Value = "b" }, new ValueRecord { Value = "a" }]
-		};
-
-		RecordsGroup outer = new()
-		{
-			Children = [new ValueRecord { Value = "d" }, inner]
-		};
-
-		ObservableCollection<DatasetRecordBase> records = [new ValueRecord { Value = "c" }, outer];
-
-		List<string> rewritten = [];
-
-		inner.Children.CollectionChanged += (_, _) => rewritten.Add(nameof(inner));
-
-		outer.Children.CollectionChanged += (_, _) => rewritten.Add(nameof(outer));
-
-		records.CollectionChanged += (_, _) => rewritten.Add(nameof(records));
-
-		// Act
-		DatasetRecordTree.Sort(records, ListSortDirection.Ascending);
-
-		// Assert
-		rewritten.Distinct()
-			.Should()
-			.Equal(nameof(inner), nameof(outer), nameof(records));
 	}
 
 	/// <summary>

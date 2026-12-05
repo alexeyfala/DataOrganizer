@@ -93,11 +93,11 @@ internal sealed class ContextMenuTemplatesTests
 
 	/// <summary>
 	/// <c>KeyValueRecordContextMenuTemplate</c>, <c>RecordsGroupContextMenuTemplate</c>,
-	/// <c>ValueRecordContextMenuTemplate</c>: the header of a menu of an encrypted dataset gives none of its text to UI
-	/// Automation, and the header of an open one gives it.
+	/// <c>ValueRecordContextMenuTemplate</c>: the header of a menu gives UI Automation the text it shows, in an encrypted
+	/// dataset too.
 	/// </summary>
 	[AvaloniaTest]
-	public void RecordContextMenuTemplates_Keep_The_Header_Of_An_Encrypted_Dataset_Out_Of_UI_Automation(
+	public void RecordContextMenuTemplates_Give_The_Shown_Header_To_UI_Automation(
 		[Values(KeyValueRecordTemplateKey, RecordsGroupTemplateKey, ValueRecordTemplateKey)] string templateKey,
 		[Values] bool isEncrypted)
 	{
@@ -146,7 +146,68 @@ internal sealed class ContextMenuTemplatesTests
 		names
 			.Count(x => x?.Contains(text) == true)
 			.Should()
-			.Be(isEncrypted ? 0 : 1);
+			.Be(1);
+	}
+
+	/// <summary>
+	/// <c>ValueRecordContextMenuTemplate</c>: the header of a hidden value gives UI Automation neither the value nor its
+	/// mask, but words in their place.
+	/// </summary>
+	[AvaloniaTest]
+	public void ValueRecordContextMenuTemplate_Names_A_Hidden_Value_By_Words()
+	{
+		// Arrange
+		string value = RandomString.Create(16);
+
+		string mask = SecretMask.Apply(value, isHidden: true)!;
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		ContentControl menu = new()
+		{
+			Content = new ValueRecord
+			{
+				IsHidden = true,
+				Value = value
+			},
+			ContentTemplate = (IDataTemplate)Application.Current!.FindResource(ValueRecordTemplateKey)!
+		};
+
+		Window window = new()
+		{
+			Content = new UserControl
+			{
+				Content = menu,
+				DataContext = viewModel
+			}
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBlock header = menu
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.First();
+
+		// Act
+		string name = ControlAutomationPeer
+			.CreatePeerForElement(header)
+			.GetName();
+
+		// Assert
+		name
+			.Should()
+			.NotBeNullOrEmpty()
+			.And
+			.NotContain(value)
+			.And
+			.NotContain(mask);
 	}
 
 	/// <summary>

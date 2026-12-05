@@ -4,11 +4,14 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using AwesomeAssertions;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
 using NSubstitute;
+using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 
@@ -63,6 +66,30 @@ internal sealed class PropertiesViewTests
 		dialogHostCloser
 			.Received(1)
 			.Close();
+	}
+
+	/// <summary>
+	/// <see cref="PropertiesViewModel.Header" />: the header shows above the properties.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Reaches_The_Header_Text()
+	{
+		// Arrange
+		const string header = "Header";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		PropertiesViewModel viewModel = mock.Create<PropertiesViewModel>();
+
+		viewModel.Header = header;
+
+		// Act
+		PropertiesView view = new(viewModel);
+
+		// Assert
+		view.GetLogicalDescendants().OfType<TextBlock>().Select(static x => x.Text)
+			.Should()
+			.Contain(header);
 	}
 	#endregion
 }

@@ -92,7 +92,7 @@ public sealed class FileHotkeyEditor : IFileHotkeyEditor
 		{
 			createdHotkeys = await _dbAccess
 				.ReplaceHotkeysAsync(dto.Id, newHotkeys, token)
-				.ConfigureAwait(false);
+				.ConfigureAwait(true);
 		}
 		catch (Exception ex)
 		{

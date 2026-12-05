@@ -24,6 +24,38 @@ internal sealed class LazyMenuFlyoutTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="LazyMenuFlyout.CreatePresenter" />: the card of an open menu takes the background of the menu style of the
+	/// app, wherever the menu opens.
+	/// </summary>
+	[AvaloniaTest]
+	public void CreatePresenter_Gives_The_Card_The_Background_Of_A_Menu()
+	{
+		// Arrange
+		LazyMenuFlyout sut = new()
+		{
+			MenuTemplate = new FuncDataTemplate<object>((_, _) => new TextBlock())
+		};
+
+		Border target = new();
+
+		HeadlessWindow.Show(target);
+
+		object? cardBrush = target.FindResource("MaterialCardBackgroundBrush");
+
+		// Act
+		sut.ShowAt(target);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		((Control)sut.Content!).FindLogicalAncestorOfType<FlyoutPresenter>()!.Background
+			.Should()
+			.BeSameAs(cardBrush);
+	}
+
+	/// <summary>
 	/// <see cref="LazyMenuFlyout.CreatePresenter" />: the presenter of an open menu shows to UI Automation as a menu
 	/// element.
 	/// </summary>
@@ -236,6 +268,55 @@ internal sealed class LazyMenuFlyoutTests
 		sut.Content
 			.Should()
 			.BeSameAs(content);
+	}
+
+	/// <summary>
+	/// <see cref="FlyoutBase.Hide" />: a menu with <see cref="LazyMenuFlyout.ReturnsFocus" /> gives the focus to its target,
+	/// not to the element that had it before the menu opened, as a right click leaves the focus where it was.
+	/// </summary>
+	[AvaloniaTest]
+	public void Hide_With_ReturnsFocus_Focuses_The_Target()
+	{
+		// Arrange
+		LazyMenuFlyout sut = new()
+		{
+			MenuTemplate = new FuncDataTemplate<object>((_, _) => new FlyoutButton()),
+			ReturnsFocus = true
+		};
+
+		Button focused = new();
+
+		TextBox target = new();
+
+		Window window = HeadlessWindow.Show(new StackPanel
+		{
+			Children =
+			{
+				focused,
+				target
+			},
+			Orientation = Orientation.Vertical
+		});
+
+		focused.Focus();
+
+		sut.ShowAt(target);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.Hide();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeSameAs(target);
 	}
 
 	/// <summary>

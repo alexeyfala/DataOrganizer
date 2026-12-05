@@ -12,14 +12,18 @@ using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Documents.Notes.Services;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Database;
 using DataOrganizer.TestSupport.Models;
+using DynamicData.Binding;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.Notes.Services;
@@ -31,6 +35,80 @@ namespace DataOrganizer.Documents.UnitTests.Notes.Services;
 internal sealed class NoteEditorTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="NoteEditor.EditAsync" />: a database that answers on another thread leaves the new note of the object to
+	/// the context of the caller.
+	/// </summary>
+	[Test]
+	public void EditAsync_Answered_On_Another_Thread_Applies_The_Note_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			byte[] encoded = RandomValues.CreateBytes(10);
+
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			INoteCipher noteCipher = Substitute.For<INoteCipher>();
+
+			noteCipher
+				.Encode(file, Arg.Any<string>())
+				.Returns(encoded);
+
+			dbAccess
+				.UpdateNoteAsync(file.Kind, file.Id, encoded, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(noteCipher);
+
+			// The date of the change comes from the clock.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		NoteEditor sut = mock.Create<NoteEditor>();
+
+		List<SynchronizationContext?> editedOn = [];
+
+		using IDisposable changes = file
+			.WhenValueChanged(static x => x.Note, notifyOnInitialValue: false)
+			.Subscribe(_ => editedOn.Add(SynchronizationContext.Current));
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.EditAsync(file, RandomString.Create(20));
+
+			Task
+				.Run(() => answer.SetResult(true))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		editedOn
+			.Should()
+			.Equal(context);
+	}
+
 	/// <summary>
 	/// <see cref="NoteEditor.EditAsync" />: blank text removes the note, in the database too.
 	/// </summary>

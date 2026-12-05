@@ -76,6 +76,7 @@ using NSubstitute.ExceptionExtensions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Reflection;
@@ -452,6 +453,70 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.ClearRightSideSheetCommand" />: the copy history is cleared on the UI thread when the
+	/// question is answered there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task ClearRightSideSheetCommand_Clears_The_Copy_History_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> clearedOnUiThread = [];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+			// The question is answered on the UI thread once the test closes it.
+			confirmationPrompt
+				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			builder.RegisterInstance(confirmationPrompt);
+
+			builder
+				.RegisterType<CopyHistory>()
+				.AsSelf()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		CopyHistory copyHistory = mock.Create<CopyHistory>();
+
+		copyHistory.Add(ItemDtoFactory.CreateFileDto(), showAtOnce: false);
+
+		sut
+			.ShowCopyHistoryCommand
+			.Execute(null);
+
+		INotifyCollectionChanged itemIds = copyHistory.ItemIds;
+
+		itemIds.CollectionChanged += (_, _) => clearedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task clearing = sut
+			.ClearRightSideSheetCommand
+			.ExecuteAsync(null);
+
+		answer.SetResult(true);
+
+		await clearing;
+
+		// Assert
+		clearedOnUiThread
+			.Should()
+			.Equal(true);
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.ClearRightSideSheetCommand" />: the copy history and the list that shows it are emptied
 	/// only when the clear is confirmed.
 	/// </summary>
@@ -531,6 +596,68 @@ internal sealed class EditorViewModelTests
 		copyHistoryList.Items.Count
 			.Should()
 			.Be(isConfirmed ? 0 : files.Length);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ClearRightSideSheetCommand" />: the files open in the operating system are closed on the
+	/// UI thread when the question is answered there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task ClearRightSideSheetCommand_Closes_The_Executing_Files_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> closedOnUiThread = [];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+			IExecutingFiles executingFiles = Substitute.For<IExecutingFiles>();
+
+			// The question is answered on the UI thread once the test closes it.
+			confirmationPrompt
+				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			executingFiles
+				.Files
+				.Returns(new ReadOnlyObservableCollection<FileDto>([ItemDtoFactory.CreateFileDto()]));
+
+			executingFiles
+				.When(x => x.Close(Arg.Any<FileDto>()))
+				.Do(_ => closedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+			builder.RegisterInstance(confirmationPrompt);
+
+			builder.RegisterInstance(executingFiles);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.ShowExecutingFilesCommand
+			.Execute(null);
+
+		// Act
+		Task clearing = sut
+			.ClearRightSideSheetCommand
+			.ExecuteAsync(null);
+
+		answer.SetResult(true);
+
+		await clearing;
+
+		// Assert
+		closedOnUiThread
+			.Should()
+			.Equal(true);
 	}
 
 	/// <summary>
@@ -1870,6 +1997,56 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.EditFileCommand" />: the tab of an encrypted file opens on the UI thread when its contents
+	/// are shown there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditFileCommand_Opens_The_Tab_On_The_UI_Thread()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Encrypted);
+
+		List<bool> openedOnUiThread = [];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IProtectionScenarios protectionScenarios = Substitute.For<IProtectionScenarios>();
+
+			// The password dialog answers on the UI thread once the test closes it.
+			protectionScenarios
+				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			builder.RegisterInstance(protectionScenarios);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut.EditingFiles.Items.CollectionChanged += (_, _) => openedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task editing = sut
+			.EditFileCommand
+			.ExecuteAsync(file);
+
+		answer.SetResult(true);
+
+		await editing;
+
+		// Assert
+		openedOnUiThread
+			.Should()
+			.Equal(true);
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.EditNote" />: the note of a protected object is declared sensitive to the dialog.
 	/// </summary>
 	[Test]
@@ -2017,6 +2194,65 @@ internal sealed class EditorViewModelTests
 			Arg.Any<ExplorerItemDtoBase>(),
 			Arg.Any<string>(),
 			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.EditNote" />: the note goes to the note editor on the UI thread when the dialog answers
+	/// there after the edit has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditNote_Stores_The_Note_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> storedOnUiThread = [];
+
+		TaskCompletionSource<TextInputResult> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			INoteEditor noteEditor = Substitute.For<INoteEditor>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestMultilineTextAsync(
+					Arg.Any<string>(),
+					Arg.Any<string>(),
+					Arg.Any<bool>(),
+					Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			noteEditor
+				.When(x => x.EditAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<string>(),
+					Arg.Any<CancellationToken>()))
+				.Do(_ => storedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(noteEditor);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		Task editing = sut.EditNote(ItemDtoFactory.CreateFileDto());
+
+		answer.SetResult(new TextInputResult(true, RandomString.Create(20)));
+
+		await editing;
+
+		// Assert
+		storedOnUiThread
+			.Should()
+			.Equal(true);
 	}
 
 	/// <summary>
@@ -5446,6 +5682,63 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.RenameCommand" />: the object is renamed on the UI thread when the dialog answers there
+	/// after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task RenameCommand_Renames_The_Object_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> renamedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			hierarchyEditor
+				.When(x => x.RenameAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<string>(),
+					Arg.Any<CancellationToken>()))
+				.Do(_ => renamedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		Task renaming = sut
+			.RenameCommand
+			.ExecuteAsync(ItemDtoFactory.CreateFileDto());
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+
+		await renaming;
+
+		// Assert
+		renamedOnUiThread
+			.Should()
+			.Equal(true);
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.ResetSelectedObject" />: SelectedNode is cleared and the row's IsSelected is reset.
 	/// </summary>
 	[Test]
@@ -6982,7 +7275,7 @@ internal sealed class EditorViewModelTests
 			_ = lazyHook.Value;
 
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(IsSaved: false, NewHotkeys: []));
 
 			hook
@@ -7025,7 +7318,7 @@ internal sealed class EditorViewModelTests
 		{
 			hook.StopTrackingAsync(Arg.Any<CancellationToken>());
 
-			hotkeysPrompt.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>());
+			hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 
 			hook.StartTrackingAsync(Arg.Any<CancellationToken>());
 		});
@@ -7056,7 +7349,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			hotkeysPrompt
-				.EditHotkeysAsync(Arg.Any<IEnumerable<KeyStroke>>())
+				.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>())
 				.Returns(new EditingHotkeysResult(isSaved, newHotkeys));
 
 			builder.RegisterInstance(hotkeysPrompt);
@@ -7083,7 +7376,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await hotkeysPrompt
 			.Received(1)
-			.EditHotkeysAsync(Arg.Is<IEnumerable<KeyStroke>>(x => x.SequenceEqual(current)));
+			.EditHotkeysAsync(Arg.Any<string>(), Arg.Is<IEnumerable<KeyStroke>>(x => x.SequenceEqual(current)));
 
 		await fileHotkeyEditor.Received(isSaved ? 1 : 0).OverwriteAsync(
 			dto,
@@ -7233,6 +7526,40 @@ internal sealed class EditorViewModelTests
 		isLoadedAtSelection
 			.Should()
 			.Equal(true);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShowPropertiesCommand" />: the properties dialog is headed by the name of the object.
+	/// </summary>
+	[Test]
+	public void ShowPropertiesCommand_Heads_The_Dialog_With_The_Name_Of_The_Object()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IDialogService dialogService = Substitute.For<IDialogService>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(dialogService);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut
+			.ShowPropertiesCommand
+			.Execute(file);
+
+		// Assert
+		dialogService
+			.Received(1)
+			.ShowProperties(file.Name, Arg.Any<IEnumerable<PropertyDescription>>());
 	}
 
 	/// <summary>

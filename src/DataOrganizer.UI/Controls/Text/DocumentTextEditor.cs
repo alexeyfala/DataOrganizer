@@ -42,8 +42,8 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// </summary>
 	public bool CanFold
 	{
-		get => _canFold;
-		private set => SetAndRaise(CanFoldProperty, ref _canFold, value);
+		get;
+		private set => SetAndRaise(CanFoldProperty, ref field, value);
 	}
 
 	/// <summary>
@@ -78,8 +78,8 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// </summary>
 	public DocumentStatus Status
 	{
-		get => _status;
-		private set => SetAndRaise(StatusProperty, ref _status, value);
+		get;
+		private set => SetAndRaise(StatusProperty, ref field, value);
 	}
 
 	/// <summary>
@@ -220,9 +220,6 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <inheritdoc cref="DocumentFoldingController" />
 	private readonly DocumentFoldingController _folding;
 
-	/// <inheritdoc cref="CanFold" />
-	private bool _canFold;
-
 	/// <summary>
 	/// Syntax highlighting of the text; <c>null</c> while the text is plain.
 	/// </summary>
@@ -242,9 +239,6 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// Bookmarked lines of a text replaced whole until the end of its change; <c>null</c> while no change replaces it.
 	/// </summary>
 	private int[]? _replacedTextBookmarks;
-
-	/// <inheritdoc cref="Status" />
-	private DocumentStatus _status;
 	#endregion
 
 	#region Constructors

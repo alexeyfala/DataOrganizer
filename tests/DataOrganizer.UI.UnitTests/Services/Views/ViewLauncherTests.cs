@@ -45,6 +45,7 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Services.Documents;
@@ -731,10 +732,10 @@ internal sealed class ViewLauncherTests
 			.UIThread
 			.RunJobs();
 
-		MenuItem exitItem = FindMenuItemThatClosesTheWindow(window, asksFirst: false);
+		FlyoutButton exitItem = FindMenuItemThatClosesTheWindow(window, asksFirst: false);
 
 		// Act
-		exitItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		exitItem.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
 		// Assert
 		sentCount
@@ -989,10 +990,10 @@ internal sealed class ViewLauncherTests
 			.UIThread
 			.RunJobs();
 
-		MenuItem restartItem = FindMenuItemThatClosesTheWindow(window, asksFirst: true);
+		FlyoutButton restartItem = FindMenuItemThatClosesTheWindow(window, asksFirst: true);
 
 		// Act
-		restartItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		restartItem.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
 		// Assert
 		sent
@@ -5927,7 +5928,7 @@ internal sealed class ViewLauncherTests
 	/// Returns the item of the side menu of an editor window that closes the window when clicked; <paramref name="asksFirst" />
 	/// picks the one that runs a command before.
 	/// </summary>
-	private static MenuItem FindMenuItemThatClosesTheWindow(EditorWindow window, bool asksFirst)
+	private static FlyoutButton FindMenuItemThatClosesTheWindow(EditorWindow window, bool asksFirst)
 	{
 		NavigationDrawer drawer = window
 			.GetLogicalDescendants()
@@ -5935,10 +5936,7 @@ internal sealed class ViewLauncherTests
 			.Single();
 
 		return ((Panel)drawer.LeftDrawerContent!).Children
-			.OfType<Menu>()
-			.Single()
-			.Items
-			.OfType<MenuItem>()
+			.OfType<FlyoutButton>()
 			.Single(x => Interaction
 				.GetBehaviors(x)
 				.OfType<EventTriggerBehavior>()

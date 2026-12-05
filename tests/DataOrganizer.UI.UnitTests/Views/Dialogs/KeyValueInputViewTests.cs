@@ -4,9 +4,12 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Security.Helpers;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
@@ -22,23 +25,102 @@ internal sealed class KeyValueInputViewTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="KeyValueInputViewModel.Header" />: a dialog without a header shows no header line.
+	/// <see cref="KeyValueInputViewModel.Header" />: a header too long for the dialog is cut with an ellipsis.
 	/// </summary>
 	[AvaloniaTest]
-	public void Header_Missing_Hides_The_Header_Text()
+	public void Header_Is_Cut_With_An_Ellipsis()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
 
 		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
 
-		// Act
+		viewModel.Header = "Header";
+
 		KeyValueInputView view = new(viewModel);
 
+		Window window = new()
+		{
+			Content = view
+		};
+
+		// Act
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
 		// Assert
-		view.HeaderText.IsVisible
+		TextTrimming trimming = view.HeaderText.TextTrimming;
+
+		window.Close();
+
+		trimming
 			.Should()
-			.BeFalse();
+			.Be(TextTrimming.CharacterEllipsis);
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Header" />: a header with the mask of a hidden value shows the mask and names it
+	/// for UI Automation by words, keeping the rest of the header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Header_Names_The_Mask_Of_A_Hidden_Value_By_Words()
+	{
+		// Arrange
+		const string prefix = "Edit «";
+
+		const string suffix = "»";
+
+		string mask = SecretMask.Apply(RandomString.Create(10), isHidden: true)!;
+
+		string header = prefix + mask + suffix;
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		KeyValueInputView view = new(viewModel);
+
+		Window window = new()
+		{
+			Content = view
+		};
+
+		window.Show();
+
+		// Act
+		viewModel.Header = header;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		string? shown = view.HeaderText.Text;
+
+		string name = ControlAutomationPeer
+			.CreatePeerForElement(view.HeaderText)
+			.GetName();
+
+		window.Close();
+
+		shown
+			.Should()
+			.Be(header);
+
+		name
+			.Should()
+			.StartWith(prefix)
+			.And
+			.EndWith(suffix)
+			.And
+			.NotContain(mask);
+
+		name.Length
+			.Should()
+			.BeGreaterThan(prefix.Length + suffix.Length);
 	}
 
 	/// <summary>
@@ -63,10 +145,6 @@ internal sealed class KeyValueInputViewTests
 		view.HeaderText.Text
 			.Should()
 			.Be(header);
-
-		view.HeaderText.IsVisible
-			.Should()
-			.BeTrue();
 	}
 
 	/// <summary>
@@ -174,28 +252,6 @@ internal sealed class KeyValueInputViewTests
 			.HaveCount(2)
 			.And
 			.OnlyContain(x => x.IsSensitive == isSensitive);
-	}
-
-	/// <summary>
-	/// <see cref="KeyValueInputViewModel.IsSensitive" />: the declaration hides the header from UI Automation too.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsSensitive_Reaches_The_Header_Text([Values] bool isSensitive)
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
-
-		KeyValueInputView view = new(viewModel);
-
-		// Act
-		viewModel.IsSensitive = isSensitive;
-
-		// Assert
-		view.HeaderText.IsSensitive
-			.Should()
-			.Be(isSensitive);
 	}
 	#endregion
 }

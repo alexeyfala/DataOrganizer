@@ -22,6 +22,15 @@ internal sealed class LazyMenuFlyout : Flyout
 		get => GetValue(MenuTemplateProperty);
 		set => SetValue(MenuTemplateProperty, value);
 	}
+
+	/// <summary>
+	/// <c>True</c> when the target takes the focus back once the menu closes, as a text box whose menu acted on it.
+	/// </summary>
+	public bool ReturnsFocus
+	{
+		get => GetValue(ReturnsFocusProperty);
+		set => SetValue(ReturnsFocusProperty, value);
+	}
 	#endregion
 
 	#region Styled Properties
@@ -30,6 +39,19 @@ internal sealed class LazyMenuFlyout : Flyout
 	/// </summary>
 	public static readonly StyledProperty<IDataTemplate?> MenuTemplateProperty = AvaloniaProperty
 		.Register<LazyMenuFlyout, IDataTemplate?>(name: nameof(MenuTemplate));
+
+	/// <summary>
+	/// Identifies the <see cref="ReturnsFocus" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<bool> ReturnsFocusProperty = AvaloniaProperty
+		.Register<LazyMenuFlyout, bool>(name: nameof(ReturnsFocus));
+	#endregion
+
+	#region Data
+	/// <summary>
+	/// Style class of the card of a menu, which gives every menu of the app its look.
+	/// </summary>
+	private const string MenuCardClass = "MenuCardStyle";
 	#endregion
 
 	#region Constructors
@@ -48,6 +70,11 @@ internal sealed class LazyMenuFlyout : Flyout
 	protected override Control CreatePresenter()
 	{
 		Control presenter = base.CreatePresenter();
+
+		// Every menu takes its look from one style, wherever it opens.
+		presenter
+			.Classes
+			.Add(MenuCardClass);
 
 		// Screen readers and UI Automation see one menu around its items, not loose buttons of the window.
 		AutomationProperties.SetAccessibilityView(presenter, AccessibilityView.Control);
@@ -68,11 +95,13 @@ internal sealed class LazyMenuFlyout : Flyout
 		base.OnClosed();
 
 		// A submenu takes the focus when it opens and gives it back to nobody, so the menu it came from would miss the next
-		// Esc; the button of that menu that opened the submenu gets the focus back.
-		if (Target?.FindLogicalAncestorOfType<FlyoutPresenter>() is not null)
+		// Esc; the button of that menu that opened the submenu gets the focus back, as does a target that asks for it.
+		if (Target is not { } target || (!ReturnsFocus && target.FindLogicalAncestorOfType<FlyoutPresenter>() is null))
 		{
-			Target.Focus();
+			return;
 		}
+
+		target.Focus();
 	}
 
 	/// <inheritdoc />

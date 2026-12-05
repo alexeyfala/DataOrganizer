@@ -265,6 +265,24 @@
   <data name="AddGroup" xml:space="preserve">
     <value>Add Group</value>
   </data>
+  <data name="AddGroupTo" xml:space="preserve">
+    <value>Add Group To</value>
+  </data>
+  <data name="AddGroupToGroup" xml:space="preserve">
+    <value>Add Group To Group</value>
+  </data>
+  <data name="AddKeyAndValueTo" xml:space="preserve">
+    <value>Add Key &amp; Value To</value>
+  </data>
+  <data name="AddKeyAndValueToGroup" xml:space="preserve">
+    <value>Add Key &amp; Value To Group</value>
+  </data>
+  <data name="AddValueTo" xml:space="preserve">
+    <value>Add Value To</value>
+  </data>
+  <data name="AddValueToGroup" xml:space="preserve">
+    <value>Add Value To Group</value>
+  </data>
   <data name="Key" xml:space="preserve">
     <value>Key</value>
   </data>

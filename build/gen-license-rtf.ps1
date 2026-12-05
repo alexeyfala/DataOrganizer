@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Generates src/Setup/LICENSE.rtf from the plain-text LICENSE (single source of truth).
@@ -24,6 +23,7 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-license-rtf.ps1
 #>
+#Requires -Version 5.1
 [CmdletBinding()]
 param(
     [string]$LicenseFile,

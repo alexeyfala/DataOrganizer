@@ -18,6 +18,11 @@ public static class RepositoryFiles
 	public const string BuildFolder = "build";
 
 	/// <summary>
+	/// Folder of the application project, relative to the source folder.
+	/// </summary>
+	public const string ProjectFolder = "DataOrganizer.UI";
+
+	/// <summary>
 	/// Solution file at the repository root.
 	/// </summary>
 	public const string SolutionFileName = "DataOrganizerApp.slnx";
@@ -160,7 +165,7 @@ public static class RepositoryFiles
 	/// </summary>
 	private static IEnumerable<string> EnumerateProjectFiles(string searchPattern)
 	{
-		string root = Path.Combine(LocateRoot(), SourceFolder, "DataOrganizer.UI");
+		string root = Path.Combine(LocateRoot(), SourceFolder, ProjectFolder);
 
 		return Directory
 			.EnumerateFiles(root, searchPattern, SearchOption.AllDirectories)

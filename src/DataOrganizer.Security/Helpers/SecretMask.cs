@@ -1,4 +1,5 @@
 using DataOrganizer.Shared.Constants;
+using System;
 using System.Linq;
 
 namespace DataOrganizer.Security.Helpers;
@@ -27,6 +28,17 @@ public static class SecretMask
 		}
 
 		return Mask;
+	}
+
+	/// <summary>
+	/// Returns <paramref name="text" /> with every mask in it replaced by <paramref name="replacement" />.
+	/// </summary>
+	public static string? Replace(string? text, string replacement)
+	{
+		return text?.Replace(
+			Mask,
+			replacement,
+			StringComparison.Ordinal);
 	}
 	#endregion
 }

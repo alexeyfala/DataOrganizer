@@ -49,6 +49,8 @@ public sealed class FolderNodeViewModel : ExplorerNodeViewModelBase
 				treeState))
 			.DisposeMany()
 			.Bind(out _children)
+			// DynamicData 9.5.0 misplaces the shown rows after a hidden row is inserted in the middle; the tree only
+			// appends, removes and clears.
 			.Filter(
 				filter,
 				static (state, row) => state.Shows(row.Model.Id))

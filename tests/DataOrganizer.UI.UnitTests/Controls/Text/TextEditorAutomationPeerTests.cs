@@ -36,30 +36,6 @@ internal sealed class TextEditorAutomationPeerTests
 	}
 
 	/// <summary>
-	/// <see cref="AutomationPeer.GetProvider{T}" />: the text of a sensitive editor is not given away as a value.
-	/// </summary>
-	[AvaloniaTest]
-	public void GetProvider_Of_A_Sensitive_Editor_Gives_No_Value()
-	{
-		// Arrange
-		ConsoleLogViewer editor = new()
-		{
-			Document = new TextDocument("secret"),
-			IsSensitive = true
-		};
-
-		AutomationPeer sut = ControlAutomationPeer.CreatePeerForElement(editor);
-
-		// Act
-		IValueProvider? provider = sut.GetProvider<IValueProvider>();
-
-		// Assert
-		provider
-			.Should()
-			.BeNull();
-	}
-
-	/// <summary>
 	/// <see cref="AutomationPeer.SetFocus" />: the focus goes to the text area, and the editor reports it.
 	/// </summary>
 	[AvaloniaTest]

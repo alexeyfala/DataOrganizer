@@ -37,6 +37,54 @@ internal sealed class TextEditorBaseTests
 
 	#region Methods
 	/// <summary>
+	/// <see cref="Caret.BringCaretToView(double)" />: a caret at the end of a long and wide document scrolls the text no
+	/// further than the end of its content.
+	/// </summary>
+	[AvaloniaTest]
+	public void BringCaretToView_Keeps_The_Offset_Within_The_Content()
+	{
+		// Arrange
+		TestTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 100, tail: new string('x', 300))
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		sut
+			.TextArea
+			.Caret
+			.Offset = sut.Document.TextLength;
+
+		// The view stands at the end, as under a selection dragged there: a scroll viewer that already shows the end
+		// no longer sends a clamped offset back to the text view.
+		sut.GetScrollViewer().Offset = new(double.PositiveInfinity, double.PositiveInfinity);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		IScrollable textView = sut
+			.TextArea
+			.TextView;
+
+		// Act
+		sut
+			.TextArea
+			.Caret
+			.BringCaretToView(5.0);
+
+		// Assert
+		// Read before the next layout pass: the arrange of the engine scrolls an offset past the content back, and the
+		// two keep a mouse selection held at the end of the text in an endless loop.
+		textView.Offset
+			.Should()
+			.Be(new Vector(
+				textView.Extent.Width - textView.Viewport.Width,
+				textView.Extent.Height - textView.Viewport.Height));
+	}
+
+	/// <summary>
 	/// <see cref="TextArea.Caret" />: a click in the gap between the line numbers and the text puts the caret
 	/// at the start of the line.
 	/// </summary>
@@ -73,6 +121,43 @@ internal sealed class TextEditorBaseTests
 		sut.TextArea.Caret.Offset
 			.Should()
 			.Be(sut.Document.GetLineByNumber(2).Offset);
+	}
+
+	/// <summary>
+	/// <see cref="TextEditorBase(System.TimeProvider)" />: the scroll bars, which lie over the content, keep clear of the
+	/// text.
+	/// </summary>
+	[AvaloniaTest]
+	public void Constructor_Keeps_The_Text_Clear_Of_The_Scroll_Bars()
+	{
+		// Arrange
+		TestTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 100, tail: new string('x', 300))
+		};
+
+		// Act
+		Window window = HeadlessWindow.ShowInFluentTheme(sut);
+
+		// Assert
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		Rect text = new(textView.TranslatePoint(default, window) ?? default, textView.Bounds.Size);
+
+		Rect[] scrollBars =
+		[
+			.. sut
+				.GetScrollViewer()
+				.GetVisualDescendants()
+				.OfType<ScrollBar>()
+				.Select(x => new Rect(x.TranslatePoint(default, window) ?? default, x.Bounds.Size))
+		];
+
+		scrollBars.Select(text.Intersects)
+			.Should()
+			.Equal(false, false);
 	}
 
 	/// <summary>

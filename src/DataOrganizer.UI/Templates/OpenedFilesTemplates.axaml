@@ -18,7 +18,6 @@
 		x:DataType="entities:FileDto">
 		<Grid
 			Background="Transparent"
-			Classes="CardFlyoutsStyle"
 			ColumnDefinitions="Auto,*,Auto">
 
 			<Interaction.Behaviors>

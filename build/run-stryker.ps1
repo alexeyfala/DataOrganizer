@@ -1,4 +1,3 @@
-#Requires -Version 5.1
 <#
 .SYNOPSIS
     Runs the Stryker mutation test of each project against its own test projects.
@@ -33,6 +32,7 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
 #>
+#Requires -Version 5.1
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string[]]$Project,

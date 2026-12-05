@@ -1,0 +1,61 @@
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:assists="using:Material.Styles.Assists"
+	xmlns:materialIcons="using:Material.Icons.Avalonia">
+
+	<!--  The buttons inside an element of this class take the flat look.  -->
+	<Style Selector=".FlatButtonsStyle Button">
+		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
+	</Style>
+
+	<!--  A disabled toggle button turns gray, as a disabled flat button does: Material's toggle themes keep its color.  -->
+	<Style Selector="ToggleButton.primary:disabled">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
+	</Style>
+
+	<!--  A disabled button, a toggle button as well, still shows its tip.  -->
+	<Style Selector=":is(Button)">
+		<Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+	</Style>
+
+	<!--  The buttons inside an element of this class keep apart.  -->
+	<Style Selector=".SpacedButtonsStyle Button">
+		<Setter Property="Margin" Value="6.0,0.0" />
+	</Style>
+
+	<Style Selector="ToggleSwitch.CompactToggleSwitchStyle">
+		<Setter Property="assists:SelectionControlAssist.Size" Value="28.0" />
+	</Style>
+
+	<Style Selector="ToggleSwitch.PinToggleSwitchStyle">
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<!--  Material paints the track black, which the dark theme swallows.  -->
+		<Setter Property="assists:ToggleSwitchAssist.SwitchTrackOffBackground" Value="{StaticResource MaterialBodyBrush}" />
+
+		<!--  The knob is filled with the brush the icon would inherit, so both icons take the opposite one.  -->
+		<Setter Property="OffContent">
+			<Template>
+				<materialIcons:MaterialIcon
+					Width="{StaticResource ToggleSwitchIconSize}"
+					Height="{StaticResource ToggleSwitchIconSize}"
+					Foreground="{StaticResource MaterialPaperBrush}"
+					Kind="PinOutline" />
+			</Template>
+		</Setter>
+
+		<Setter Property="OnContent">
+			<Template>
+				<materialIcons:MaterialIcon
+					Width="{StaticResource ToggleSwitchIconSize}"
+					Height="{StaticResource ToggleSwitchIconSize}"
+					Foreground="{StaticResource LightForegroundBrush}"
+					Kind="Pin" />
+			</Template>
+		</Setter>
+
+		<!--  Material hides the presenter of "OnContent" and never brings it back.  -->
+		<Style Selector="^:checked /template/ ContentPresenter#OnContentPresenter">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+	</Style>
+</Styles>

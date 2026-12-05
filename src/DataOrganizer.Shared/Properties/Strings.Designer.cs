@@ -79,11 +79,47 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add Group To.
+        /// </summary>
+        public static string AddGroupTo {
+            get {
+                return ResourceManager.GetString("AddGroupTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Group To Group.
+        /// </summary>
+        public static string AddGroupToGroup {
+            get {
+                return ResourceManager.GetString("AddGroupToGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add Key &amp; Value.
         /// </summary>
         public static string AddKeyAndValue {
             get {
                 return ResourceManager.GetString("AddKeyAndValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Key &amp; Value To.
+        /// </summary>
+        public static string AddKeyAndValueTo {
+            get {
+                return ResourceManager.GetString("AddKeyAndValueTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Key &amp; Value To Group.
+        /// </summary>
+        public static string AddKeyAndValueToGroup {
+            get {
+                return ResourceManager.GetString("AddKeyAndValueToGroup", resourceCulture);
             }
         }
         
@@ -120,6 +156,24 @@ namespace DataOrganizer.Shared.Properties {
         public static string AddValue {
             get {
                 return ResourceManager.GetString("AddValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Value To.
+        /// </summary>
+        public static string AddValueTo {
+            get {
+                return ResourceManager.GetString("AddValueTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Value To Group.
+        /// </summary>
+        public static string AddValueToGroup {
+            get {
+                return ResourceManager.GetString("AddValueToGroup", resourceCulture);
             }
         }
         

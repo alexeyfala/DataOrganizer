@@ -65,8 +65,8 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
-	/// Text to display: equals <see cref="Text" /> normally, or a bullet-character mask
-	/// of the same length when <see cref="IsHidden" /> is <c>True</c>.
+	/// Text to display: equals <see cref="Text" /> normally, or the mask of <see cref="SecretMask" /> while
+	/// <see cref="IsHidden" /> is <c>True</c>.
 	/// </summary>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public string? DisplayText
@@ -133,8 +133,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
-	/// <c>True</c> when the content is sensitive: the tooltip is suppressed (in addition to the hidden
-	/// state) and clipboard copies are flagged so clipboard history / cloud sync skip them.
+	/// <c>True</c> when the content is sensitive: a copy of it, and of its note, carries the clipboard sensitivity markers.
 	/// </summary>
 	public bool IsSensitive
 	{

@@ -72,53 +72,6 @@ internal sealed class FileLockCheckerTests
 	}
 
 	/// <summary>
-	/// <see cref="FileLockChecker.IsLocked" />: a holder that shares the file locks it only on Windows, where no exclusive
-	/// open passes another handle.
-	/// </summary>
-	[Test]
-	public void IsLocked_Follows_A_Sharing_Holder_On_Windows_Only()
-	{
-		// Arrange
-		MockFileSystem files = new();
-
-		files
-			.File
-			.WriteAllBytes(FilePath, [1]);
-
-		using FileSystemStream holder = files
-			.File
-			.Open(
-				FilePath,
-				FileMode.Open,
-				FileAccess.Read,
-				FileShare.ReadWrite);
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IPlatform platform = Substitute.For<IPlatform>();
-
-			platform
-				.IsWindows
-				.Returns(OperatingSystem.IsWindows());
-
-			builder.RegisterInstance<IFileSystem>(files);
-
-			builder.RegisterInstance(platform);
-		});
-
-		FileLockChecker sut = mock.Create<FileLockChecker>();
-
-		// Act
-		bool result = sut.IsLocked(FilePath);
-
-		// Assert
-		// Unix sees only an exclusive lock of the holder.
-		result
-			.Should()
-			.Be(OperatingSystem.IsWindows());
-	}
-
-	/// <summary>
 	/// <see cref="FileLockChecker.IsLocked" />: a file nobody holds is free.
 	/// </summary>
 	[Test]
@@ -175,6 +128,52 @@ internal sealed class FileLockCheckerTests
 				FileMode.Open,
 				FileAccess.ReadWrite,
 				FileShare.None);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IPlatform platform = Substitute.For<IPlatform>();
+
+			platform
+				.IsWindows
+				.Returns(OperatingSystem.IsWindows());
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder.RegisterInstance(platform);
+		});
+
+		FileLockChecker sut = mock.Create<FileLockChecker>();
+
+		// Act
+		bool result = sut.IsLocked(FilePath);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="FileLockChecker.IsLocked" />: a holder that shares the file locks it too, as Windows refuses an
+	/// exclusive open next to any handle and .NET on Unix holds a shared advisory lock for it.
+	/// </summary>
+	[Test]
+	public void IsLocked_Is_True_While_A_Holder_Shares_The_File()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.File
+			.WriteAllBytes(FilePath, [1]);
+
+		using FileSystemStream holder = files
+			.File
+			.Open(
+				FilePath,
+				FileMode.Open,
+				FileAccess.Read,
+				FileShare.ReadWrite);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

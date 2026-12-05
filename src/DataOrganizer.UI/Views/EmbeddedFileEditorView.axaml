@@ -20,7 +20,6 @@
 		EncodingName="{Binding Editor.EncodingName, Mode=OneWay}"
 		FindUnreadableEncodingsCommand="{Binding Editor.FindUnreadableEncodingsCommand, Mode=OneWay}"
 		IsReadOnly="{Binding !IsEditingEnabled, Mode=OneWay}"
-		IsSensitive="{Binding IsEncrypted, Mode=OneWay}"
 		IsSplit="{Binding Editor.IsSplit, Mode=TwoWay}"
 		ShowEndOfLine="{Binding Editor.ShowEndOfLine, Mode=TwoWay}"
 		ShowSpaces="{Binding Editor.ShowSpaces, Mode=TwoWay}"

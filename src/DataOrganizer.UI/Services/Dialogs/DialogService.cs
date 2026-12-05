@@ -79,9 +79,11 @@ public sealed class DialogService :
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<EditingHotkeysResult> EditHotkeysAsync(IEnumerable<KeyStroke> initialHotkeys)
+	public async Task<EditingHotkeysResult> EditHotkeysAsync(string name, IEnumerable<KeyStroke> initialHotkeys)
 	{
 		HotkeysEditorViewModel viewModel = _viewFactory.CreateViewModel<HotkeysEditorViewModel>();
+
+		viewModel.Header = ObjectHeaderBuilder.Build(Strings.Hotkeys, name);
 
 		viewModel
 			.Buffer
@@ -302,9 +304,11 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public void ShowProperties(IEnumerable<PropertyDescription> properties)
+	public void ShowProperties(string name, IEnumerable<PropertyDescription> properties)
 	{
 		PropertiesViewModel viewModel = _viewFactory.CreateViewModel<PropertiesViewModel>();
+
+		viewModel.Header = ObjectHeaderBuilder.Build(Strings.Properties, name);
 
 		viewModel
 			.Properties

@@ -309,6 +309,125 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the group is added on the UI thread when the dialog answers
+	/// there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddGroupCommand_Adds_The_Group_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Records.CollectionChanged += (_, _) => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task adding = sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+
+		await adding;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog is headed by where the group goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddKeyValueAsync" />: adds a key-value record to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
@@ -433,6 +552,69 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the record is added on the UI thread when the dialog
+	/// answers there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddKeyValueCommand_Adds_The_Record_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Records.CollectionChanged += (_, _) => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task adding = sut
+			.AddKeyValueCommand
+			.ExecuteAsync(null);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+
+		await adding;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the text entered into an encrypted dataset is declared sensitive to the dialog.
 	/// </summary>
 	[Test]
@@ -456,6 +638,62 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted),
 			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the dialog is headed by where the record goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddKeyValueCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddKeyValueCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddKeyValueCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
 	}
 
 	/// <summary>
@@ -604,6 +842,125 @@ internal sealed class DatasetEditorViewModelTests
 			.IsHidden
 			.Should()
 			.Be(isEncrypted);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the record is added on the UI thread when the dialog answers
+	/// there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddValueCommand_Adds_The_Record_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Records.CollectionChanged += (_, _) => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task adding = sut
+			.AddValueCommand
+			.ExecuteAsync(null);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+
+		await adding;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the dialog is headed by where the record goes, the dataset or
+	/// a group of the same name, each in words of its own.
+	/// </summary>
+	[Test]
+	public async Task AddValueCommand_Heads_The_Dialog_With_The_Dataset_Or_The_Group()
+	{
+		// Arrange
+		const string name = "Name";
+
+		List<string> headers = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(x =>
+				{
+					headers.Add(x.Arg<KeyValueInputParameters>().Header);
+
+					return Task.FromResult<KeyValueInput?>(null);
+				});
+
+			builder.RegisterInstance(textInputPrompt);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: name));
+
+		RecordsGroup group = new()
+		{
+			Name = name
+		};
+
+		// Act
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(null);
+
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		headers
+			.Should()
+			.HaveCount(2)
+			.And
+			.AllSatisfy(static x => x.Should().EndWith(QuoteBuilder.Build(name)))
+			.And
+			.OnlyHaveUniqueItems();
 	}
 
 	/// <summary>
@@ -1641,6 +1998,70 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteGroupCommand" />: the question names the group by its name.
+	/// </summary>
+	[Test]
+	public async Task DeleteGroupCommand_Asks_About_The_Group_By_Its_Name()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		RecordsGroup group = new()
+		{
+			Name = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.DeleteGroupCommand
+			.ExecuteAsync(group);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(group.Name), StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteKeyValueRecordCommand" />: the question names the record by its key, never by
+	/// its hidden value.
+	/// </summary>
+	[Test]
+	public async Task DeleteKeyValueRecordCommand_Asks_About_The_Record_By_Its_Key()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			IsHidden = true,
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.DeleteKeyValueRecordCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
+				&& !x.Contains(record.Value!, StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteRecordAsync" />: removes the given record from the collection and persists the change.
 	/// </summary>
 	[Test]
@@ -1755,6 +2176,114 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the question about a hidden value shows its mask,
+	/// never the value.
+	/// </summary>
+	[Test]
+	public async Task DeleteValueRecordCommand_Asks_About_A_Hidden_Value_By_Its_Mask()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		string value = RandomString.Create(10);
+
+		string mask = SecretMask.Apply(value, isHidden: true)!;
+
+		ValueRecord record = new()
+		{
+			IsHidden = true,
+			Value = value
+		};
+
+		// Act
+		await sut
+			.DeleteValueRecordCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Is<string>(x => x.Contains(mask, StringComparison.Ordinal) && !x.Contains(value, StringComparison.Ordinal)),
+			Arg.Any<string>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the record is deleted on the UI thread when the
+	/// question is answered there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task DeleteValueRecordCommand_Deletes_The_Record_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			confirmationPrompt
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(confirmationPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		ValueRecord record = new()
+		{
+			Value = RandomString.Create(10)
+		};
+
+		sut
+			.Records
+			.Add(record);
+
+		sut.Records.CollectionChanged += (_, _) => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task deleting = sut
+			.DeleteValueRecordCommand
+			.ExecuteAsync(record);
+
+		answer.SetResult(true);
+
+		await deleting;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.EditKeyValueAsync" />: updates the record's key and value, persisting only when the values actually changed.
 	/// </summary>
 	[Test]
@@ -1846,6 +2375,110 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x!.IsSensitive == isEncrypted),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditKeyValueCommand" />: the record is changed on the UI thread when the dialog
+	/// answers there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditKeyValueCommand_Edits_The_Record_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		using IDisposable changes = record
+			.WhenValueChanged(static x => x.Value, notifyOnInitialValue: false)
+			.Subscribe(_ => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+		// Act
+		Task editing = sut
+			.EditKeyValueCommand
+			.ExecuteAsync(record);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+
+		await editing;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditKeyValueCommand" />: the dialog is headed by the key of the record, never by its
+	/// hidden value.
+	/// </summary>
+	[Test]
+	public async Task EditKeyValueCommand_Heads_The_Dialog_With_The_Key()
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			IsHidden = true,
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		// Act
+		await sut
+			.EditKeyValueCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
+				&& !x.Header.Contains(record.Value!, StringComparison.Ordinal)),
 			Arg.Any<CancellationToken>());
 	}
 
@@ -1976,6 +2609,77 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: the note is changed on the UI thread when the dialog answers
+	/// there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditNoteCommand_Edits_The_Note_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<TextInputResult> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestMultilineTextAsync(
+					Arg.Any<string>(),
+					Arg.Any<string>(),
+					Arg.Any<bool>(),
+					Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		ValueRecord record = new();
+
+		using IDisposable changes = record
+			.WhenValueChanged(static x => x.Note, notifyOnInitialValue: false)
+			.Subscribe(_ => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+		// Act
+		Task editing = sut
+			.EditNoteCommand
+			.ExecuteAsync(record);
+
+		answer.SetResult(new TextInputResult(true, RandomString.Create(10)));
+
+		await editing;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: the note dialog of a group is headed by its name.
 	/// </summary>
 	[Test]
@@ -2063,11 +2767,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: a record without a name is left without a header,
-	/// its value never becomes one.
+	/// <see cref="DatasetEditorViewModel.EditNoteCommand" />: the note dialog of a value record is headed by the text the
+	/// record shows: its value, or the mask of a hidden one.
 	/// </summary>
 	[Test]
-	public async Task EditNoteCommand_Leaves_A_Value_Record_Without_A_Header()
+	public async Task EditNoteCommand_Heads_The_Dialog_Of_A_Value_Record_With_Its_Shown_Text([Values] bool isHidden)
 	{
 		// Arrange
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
@@ -2087,10 +2791,17 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
+		string value = RandomString.Create(10);
+
+		string header = isHidden
+			? SecretMask.Apply(value, isHidden: true)!
+			: value;
+
 		ValueRecord record = new()
 		{
+			IsHidden = isHidden,
 			Note = RandomString.Create(10),
-			Value = RandomString.Create(10)
+			Value = value
 		};
 
 		// Act
@@ -2101,7 +2812,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			record.Note,
-			null,
+			header,
 			Arg.Any<bool>(),
 			Arg.Any<CancellationToken>());
 	}
@@ -2159,6 +2870,112 @@ internal sealed class DatasetEditorViewModelTests
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditValueCommand" />: the record is changed on the UI thread when the dialog
+	/// answers there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditValueCommand_Edits_The_Record_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		ValueRecord record = new()
+		{
+			Value = RandomString.Create(10)
+		};
+
+		using IDisposable changes = record
+			.WhenValueChanged(static x => x.Value, notifyOnInitialValue: false)
+			.Subscribe(_ => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+		// Act
+		Task editing = sut
+			.EditValueCommand
+			.ExecuteAsync(record);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+
+		await editing;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditValueCommand" />: the dialog about a hidden value is headed by its mask, never by
+	/// the value.
+	/// </summary>
+	[Test]
+	public async Task EditValueCommand_Heads_The_Dialog_Of_A_Hidden_Value_With_Its_Mask()
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		string value = RandomString.Create(10);
+
+		string mask = SecretMask.Apply(value, isHidden: true)!;
+
+		ValueRecord record = new()
+		{
+			IsHidden = true,
+			Value = value
+		};
+
+		// Act
+		await sut
+			.EditValueCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(mask), StringComparison.Ordinal)
+				&& !x.Header.Contains(value, StringComparison.Ordinal)),
+			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>
@@ -3361,8 +4178,78 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
 			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.RenameGroupCommand" />: the group is renamed on the UI thread when the dialog
+	/// answers there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task RenameGroupCommand_Renames_The_Group_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		RecordsGroup group = new()
+		{
+			Name = RandomString.Create(10)
+		};
+
+		using IDisposable changes = group
+			.WhenValueChanged(static x => x.Name, notifyOnInitialValue: false)
+			.Subscribe(_ => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
+
+		// Act
+		Task renaming = sut
+			.RenameGroupCommand
+			.ExecuteAsync(group);
+
+		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+
+		await renaming;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
 	}
 
 	/// <summary>
@@ -3604,6 +4491,73 @@ internal sealed class DatasetEditorViewModelTests
 			.Select(static x => x.Value)
 			.Should()
 			.Equal(expected);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.SortAscendingDescendingCommand" />: the list is sorted on the UI thread when the
+	/// question is answered there after the command has started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task SortAscendingDescendingCommand_Sorts_The_List_On_The_UI_Thread()
+	{
+		// Arrange
+		List<bool> changedOnUiThread = [];
+
+		TaskCompletionSource<bool> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			// The dialog answers on the UI thread once the test closes it.
+			confirmationPrompt
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(confirmationPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut
+			.Records
+			.AddRange([.. CreateGroup("B", "A").Children]);
+
+		sut.Records.CollectionChanged += (_, _) => changedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+		// Act
+		Task sorting = sut
+			.SortAscendingDescendingCommand
+			.ExecuteAsync(ListSortDirection.Ascending);
+
+		answer.SetResult(true);
+
+		await sorting;
+
+		// Assert
+		changedOnUiThread
+			.Should()
+			.NotBeEmpty()
+			.And
+			.OnlyContain(static x => x);
 	}
 
 	/// <summary>

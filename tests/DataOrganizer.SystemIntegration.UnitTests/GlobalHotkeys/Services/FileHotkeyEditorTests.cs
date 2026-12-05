@@ -6,6 +6,7 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Enums;
@@ -18,6 +19,8 @@ using MapsterMapper;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
@@ -29,6 +32,70 @@ namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
 internal sealed class FileHotkeyEditorTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="FileHotkeyEditor.OverwriteAsync" />: a database that answers on another thread leaves the new hotkeys of
+	/// the file to the context of the caller.
+	/// </summary>
+	[Test]
+	public void OverwriteAsync_Answered_On_Another_Thread_Rewrites_The_Hotkeys_Through_The_Context_Of_The_Caller()
+	{
+		// Arrange
+		FileDto dto = ItemDtoFactory.CreateFileDto();
+
+		dto
+			.Hotkeys
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(2));
+
+		TaskCompletionSource<HotkeyEntity[]> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			dbAccess
+				.ReplaceHotkeysAsync(dto.Id, Arg.Any<KeyStroke[]>(), Arg.Any<CancellationToken>())
+				.Returns(answer.Task);
+
+			// A substitute maps the empty result into an empty list, where a Moq fake gives null.
+			builder.RegisterInstance(Substitute.For<IMapper>());
+
+			builder.RegisterInstance(dbAccess);
+		});
+
+		FileHotkeyEditor sut = mock.Create<FileHotkeyEditor>();
+
+		List<SynchronizationContext?> rewrittenOn = [];
+
+		dto.Hotkeys.CollectionChanged += (_, _) => rewrittenOn.Add(SynchronizationContext.Current);
+
+		QueueingSynchronizationContext context = new();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// Act
+			_ = sut.OverwriteAsync(dto, [.. KeyStrokeFactory.CreateKeyStrokes(3)], []);
+
+			Task
+				.Run(() => answer.SetResult([]))
+				.Wait();
+
+			context.RunPosted();
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+
+		// Assert
+		rewrittenOn
+			.Should()
+			.Equal(context);
+	}
+
 	/// <summary>
 	/// <see cref="FileHotkeyEditor.OverwriteAsync" />: an empty sequence clears the file's hotkeys, deletes them in the database, and returns EmptySequence.
 	/// </summary>

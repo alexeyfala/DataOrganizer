@@ -115,12 +115,16 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		if (!DatasetRecordTree.Move(Records, move.Record, move.Target, move.Index))
+		if (!DatasetRecordTree.Move(
+			Records,
+			move.Record,
+			move.Target,
+			move.Index))
 		{
 			return Task.CompletedTask;
 		}
 
-		_dispatcher.Post(() => move.Record.PulseHighlight(), UiPriority.Background);
+		_dispatcher.Post(move.Record.PulseHighlight, UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
@@ -135,14 +139,18 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddGroup,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddGroupTo,
+				Strings.AddGroupToGroup,
+				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Name
 		};
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -158,7 +166,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddKeyAndValue,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddKeyAndValueTo,
+				Strings.AddKeyAndValueToGroup,
+				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Key,
 			MaskValueInput = IsEncrypted,
@@ -167,7 +179,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -186,15 +198,19 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		KeyValueInputParameters parameters = new()
 		{
-			DefaultButtonText = Strings.AddValue,
+			DefaultButtonText = Strings.Save,
+			Header = GetAddHeader(
+				Strings.AddValueTo,
+				Strings.AddValueToGroup,
+				group),
 			IsSensitive = IsEncrypted,
-			KeyHint = Strings.Name,
+			KeyHint = Strings.Value,
 			MaskKeyInput = IsEncrypted
 		};
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -242,7 +258,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(group, group.Name);
+		return DeleteRecordAsync(group, DatasetRecordNames.GetShownName(group));
 	}
 
 	/// <summary>
@@ -256,7 +272,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(record, record.Key);
+		return DeleteRecordAsync(record, DatasetRecordNames.GetShownName(record));
 	}
 
 	/// <summary>
@@ -270,7 +286,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return DeleteRecordAsync(record, record.Value);
+		return DeleteRecordAsync(record, DatasetRecordNames.GetShownName(record));
 	}
 
 	/// <summary>
@@ -287,6 +303,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
+			Header = BuildRecordHeader(Strings.Edit, record),
 			IsSensitive = IsEncrypted,
 			Key = record.Key,
 			KeyHint = Strings.Key,
@@ -297,7 +314,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -319,19 +336,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		// The value of a record never becomes a header: it is masked when IsHidden is set.
-		string? header = record switch
-		{
-			RecordsGroup group => group.Name,
-			KeyValueRecord keyValue => keyValue.Key,
-			ValueRecord => null
-		};
-
 		TextInputResult result = await _textInputPrompt.RequestMultilineTextAsync(
 			record.Note,
-			header,
+			DatasetRecordNames.GetShownName(record),
 			isSensitive: IsEncrypted)
-			.ConfigureAwait(false);
+			.ConfigureAwait(true);
 
 		if (!result.IsConfirmed)
 		{
@@ -355,15 +364,16 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
+			Header = BuildRecordHeader(Strings.Edit, record),
 			IsSensitive = IsEncrypted,
 			Key = record.Value,
-			KeyHint = Strings.Edit,
+			KeyHint = Strings.Value,
 			MaskKeyInput = record.IsHidden
 		};
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -409,7 +419,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		KeyValueInputParameters parameters = new()
 		{
 			DefaultButtonText = Strings.Save,
-			Header = ObjectHeaderBuilder.Build(Strings.Rename, group.Name ?? string.Empty),
+			Header = BuildRecordHeader(Strings.Rename, group),
 			IsSensitive = IsEncrypted,
 			Key = group.Name,
 			KeyHint = Strings.Name
@@ -417,7 +427,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (await _textInputPrompt
 			.RequestKeyValueInputAsync(parameters)
-			.ConfigureAwait(false) is not { } result)
+			.ConfigureAwait(true) is not { } result)
 		{
 			return;
 		}
@@ -780,6 +790,15 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 	#region Helpers
 	/// <summary>
+	/// Composes the header of a dialog that acts on <paramref name="record" />: <paramref name="action" /> with the name the
+	/// record shows.
+	/// </summary>
+	private static string BuildRecordHeader(string action, DatasetRecordBase record)
+	{
+		return ObjectHeaderBuilder.Build(action, DatasetRecordNames.GetShownName(record) ?? string.Empty);
+	}
+
+	/// <summary>
 	/// <c>True</c> when <see cref="RecordsGroup" /> has child objects.
 	/// </summary>
 	private static bool HasChildren(RecordsGroup? group) => group?.Children.Count > 0;
@@ -809,7 +828,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		if (!await _confirmationPrompt
 			.RequestYesNoAsync(question)
-			.ConfigureAwait(false))
+			.ConfigureAwait(true))
 		{
 			return;
 		}
@@ -825,12 +844,26 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		if (!await _confirmationPrompt
 			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?", token: token)
-			.ConfigureAwait(false))
+			.ConfigureAwait(true))
 		{
 			return;
 		}
 
 		await DeleteRecordAsync(record, token).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// Composes the header of a dialog that adds a record: <paramref name="toDataset" /> with the name of the dataset, or
+	/// <paramref name="toGroup" /> with the name of <paramref name="group" />.
+	/// </summary>
+	private string GetAddHeader(
+		string toDataset,
+		string toGroup,
+		RecordsGroup? group)
+	{
+		return group is null
+			? ObjectHeaderBuilder.Build(toDataset, FileName ?? string.Empty)
+			: BuildRecordHeader(toGroup, group);
 	}
 
 	/// <summary>

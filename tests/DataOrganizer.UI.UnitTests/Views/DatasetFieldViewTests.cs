@@ -2,11 +2,15 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Security.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Views;
 using NSubstitute;
 using System.Linq;
@@ -115,17 +119,19 @@ internal sealed class DatasetFieldViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetFieldView.DisplayText" />: the field is named for UI Automation by what it shows, the text or its
-	/// mask.
+	/// <see cref="DatasetFieldView.DisplayText" />: the field is named for UI Automation by the text it shows, a sensitive
+	/// one too.
 	/// </summary>
 	[AvaloniaTest]
-	public void DisplayText_Names_The_Field_For_UI_Automation([Values] bool isHidden)
+	public void DisplayText_Names_The_Field_For_UI_Automation([Values] bool isSensitive)
 	{
 		// Arrange
+		string text = RandomString.Create(16);
+
 		DatasetFieldView sut = new()
 		{
-			IsHidden = isHidden,
-			Text = RandomString.Create(16)
+			IsSensitive = isSensitive,
+			Text = text
 		};
 
 		Window window = new()
@@ -147,9 +153,7 @@ internal sealed class DatasetFieldViewTests
 		// Assert
 		name
 			.Should()
-			.NotBeNullOrEmpty()
-			.And
-			.Be(sut.DisplayText);
+			.Be(text);
 	}
 
 	/// <summary>
@@ -257,20 +261,22 @@ internal sealed class DatasetFieldViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetFieldView.IsSensitive" />: no element inside a sensitive field gives its text to UI Automation, a
-	/// plain text or a link.
+	/// <see cref="DatasetFieldView.IsHidden" />: neither the field nor an element inside gives UI Automation a hidden value
+	/// or its mask, a plain text or a link.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsSensitive_Keeps_The_Text_Out_Of_The_Elements_Inside([Values] bool isHyperlink)
+	public void IsHidden_Keeps_The_Value_And_The_Mask_Out_Of_The_Elements_Inside([Values] bool isHyperlink)
 	{
 		// Arrange
 		string text = isHyperlink
 			? $"https://example.com/{RandomString.Create(16)}"
 			: RandomString.Create(16);
 
+		string mask = SecretMask.Apply(text, isHidden: true)!;
+
 		DatasetFieldView sut = new()
 		{
-			IsSensitive = true,
+			IsHidden = true,
 			Text = text
 		};
 
@@ -291,38 +297,38 @@ internal sealed class DatasetFieldViewTests
 			.. sut
 				.GetVisualDescendants()
 				.OfType<Control>()
+				.Prepend(sut)
 				.Select(static x => ControlAutomationPeer
 					.CreatePeerForElement(x)
 					.GetName())
 		];
 
-		// Assert (the text shows on the screen).
+		// Assert (the mask shows on the screen).
 		sut.DisplayText
 			.Should()
-			.Be(text);
+			.Be(mask);
 
 		names
 			.Should()
-			.NotContain(x => x != null && x.Contains(text));
+			.NotContain(x => x != null && (x.Contains(text) || x.Contains(mask)));
 	}
 
 	/// <summary>
-	/// <see cref="DatasetFieldView.IsSensitive" />: a sensitive field carries none of its text in the name for UI Automation,
-	/// and every sensitive field gets the same one.
+	/// <see cref="DatasetFieldView.IsHidden" />: every hidden field is named for UI Automation by the same words.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsSensitive_Keeps_The_Text_Out_Of_The_Name()
+	public void IsHidden_Names_Every_Hidden_Field_Alike()
 	{
 		// Arrange
 		DatasetFieldView first = new()
 		{
-			IsSensitive = true,
+			IsHidden = true,
 			Text = RandomString.Create(16)
 		};
 
 		DatasetFieldView second = new()
 		{
-			IsSensitive = true,
+			IsHidden = true,
 			Text = RandomString.Create(16)
 		};
 
@@ -358,11 +364,106 @@ internal sealed class DatasetFieldViewTests
 			.Should()
 			.NotBeNullOrEmpty()
 			.And
-			.NotContain(first.Text!);
+			.NotContain(first.Text!)
+			.And
+			.NotBe(first.DisplayText);
 
 		secondName
 			.Should()
 			.Be(firstName);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.IsHidden" />: the tooltip of a trimmed text is off only for a hidden value, in a sensitive
+	/// field too.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsHidden_Turns_The_Tooltip_Off([Values] bool isHidden, [Values] bool isSensitive)
+	{
+		// Arrange
+		DatasetFieldView sut = new()
+		{
+			IsHidden = isHidden,
+			IsSensitive = isSensitive,
+			Text = RandomString.Create(16)
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		// Act
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert (the plain text and the text of the link, which is not shown, each have the tooltip).
+		bool[] isEnabled =
+		[
+			.. sut
+				.GetLogicalDescendants()
+				.OfType<TextBlock>()
+				.SelectMany(static x => Interaction
+					.GetBehaviors(x)
+					.OfType<TextBlockAutoToolTipBehavior>())
+				.Select(static x => x.IsEnabled)
+		];
+
+		isEnabled
+			.Should()
+			.HaveCount(2)
+			.And
+			.OnlyContain(x => x == !isHidden);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.IsSensitive" />: a sensitive field gives UI Automation the text it shows, a plain text or
+	/// a link.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsSensitive_Gives_The_Shown_Text_To_The_Elements_Inside([Values] bool isHyperlink)
+	{
+		// Arrange
+		string text = isHyperlink
+			? $"https://example.com/{RandomString.Create(16)}"
+			: RandomString.Create(16);
+
+		DatasetFieldView sut = new()
+		{
+			IsSensitive = true,
+			Text = text
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		string?[] names =
+		[
+			.. sut
+				.GetVisualDescendants()
+				.OfType<TextBlock>()
+				.Where(static x => x.IsEffectivelyVisible)
+				.Select(static x => ControlAutomationPeer
+					.CreatePeerForElement(x)
+					.GetName())
+		];
+
+		// Assert
+		names
+			.Should()
+			.Contain(text);
 	}
 
 	/// <summary>

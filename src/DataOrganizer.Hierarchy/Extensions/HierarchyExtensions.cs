@@ -289,7 +289,7 @@ public static class HierarchyExtensions
 
 		foreach (ExplorerItemDtoBase item in items)
 		{
-			if (item.Kind == EntityKind.File || item.Kind == EntityKind.Dataset)
+			if (item.Kind is EntityKind.File or EntityKind.Dataset)
 			{
 				files++;
 			}

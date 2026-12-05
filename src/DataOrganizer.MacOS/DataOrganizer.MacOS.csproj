@@ -5,7 +5,7 @@
 		<ApplicationIcon>$(AppIconPath)</ApplicationIcon>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$(AppVersion)</ApplicationVersion>
-		<!-- Replaces CFBundleDisplayName of Info.plist; the .app bundle takes this name too. -->
+		<!-- The .app folder takes this name, so it stays the one-word AppName of the recipe paths; users see AppDisplayName from InfoPlist.strings. -->
 		<ApplicationTitle>$(AppName)</ApplicationTitle>
 		<AssemblyName>$(AppName)</AssemblyName>
 		<NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
@@ -35,20 +35,22 @@
 
 	<!--
 		Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the build
-		machine. The installers and the portable archive take their names from it.
+		machine. The installers and the portable archive take their names from it. Debug, like Release, has no RID folder
+		in its output path, so the app lies in one place on any Mac.
 	-->
 	<PropertyGroup>
 		<_MacArch Condition="'$(Configuration)' == 'Release'">universal</_MacArch>
 		<_MacArch Condition="'$(Configuration)' != 'Release'">$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_MacArch>
 		<RuntimeIdentifiers Condition="'$(_MacArch)' == 'universal'">osx-x64;osx-arm64</RuntimeIdentifiers>
 		<RuntimeIdentifier Condition="'$(_MacArch)' != 'universal'">osx-$(_MacArch)</RuntimeIdentifier>
+		<AppendRuntimeIdentifierToOutputPath Condition="'$(_MacArch)' != 'universal'">false</AppendRuntimeIdentifierToOutputPath>
 		<MacInstallerName>$(OutputBaseName)-osx-$(_MacArch)$(_DebugSuffix)</MacInstallerName>
 		<MacPortableName>$(OutputBaseName)-osx-$(_MacArch)-portable$(_DebugSuffix)</MacPortableName>
 	</PropertyGroup>
 
 	<!--
-		The localized names of the bundle, from AppDisplayName: the menu bar shows CFBundleName,
-		Finder, the Dock and Spotlight show CFBundleDisplayName.
+		The names users see, from AppDisplayName, which LSHasLocalizedDisplayName of Info.plist turns on: the menu bar shows
+		CFBundleName, Finder, the Dock and Spotlight show CFBundleDisplayName.
 	-->
 	<PropertyGroup>
 		<CollectBundleResourcesDependsOn>$(CollectBundleResourcesDependsOn);WriteInfoPlistStrings</CollectBundleResourcesDependsOn>

@@ -12,10 +12,15 @@
 	x:DataType="dialogs:SettingsViewModel">
 
 	<Grid
-		RowDefinitions="Auto,*,Auto"
+		RowDefinitions="Auto,Auto,*,Auto"
 		RowSpacing="{StaticResource ElementSpacing}">
-		<StackPanel
+		<TextBlock
 			Grid.Row="0"
+			Classes="HeaderTextBlockStyle"
+			Text="{x:Static prop:Strings.Settings}" />
+
+		<StackPanel
+			Grid.Row="1"
 			HorizontalAlignment="Left"
 			Classes="FlatButtonsStyle"
 			Orientation="Horizontal"
@@ -43,7 +48,7 @@
 		</StackPanel>
 
 		<Grid
-			Grid.Row="1"
+			Grid.Row="2"
 			ColumnDefinitions="Auto,*"
 			ColumnSpacing="{StaticResource ElementSpacing}">
 			<Grid.Styles>
@@ -146,7 +151,7 @@
 
 		<!--  Shown instead of closing the dialog while there are unsaved changes.  -->
 		<Border
-			Grid.Row="2"
+			Grid.Row="3"
 			Padding="{StaticResource DialogIndent}"
 			BorderBrush="{StaticResource MaterialDividerBrush}"
 			BorderThickness="1.0"

@@ -9,6 +9,6 @@ public interface INamed
 	/// <summary>
 	/// Name.
 	/// </summary>
-	public string Name { get; }
+	string Name { get; }
 	#endregion
 }

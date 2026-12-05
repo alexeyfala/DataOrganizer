@@ -8,6 +8,7 @@ using DataOrganizer.Security.Enums;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.Shared.Threading.Interfaces;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,9 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
 	private readonly IDbAccess _dbAccess;
+
+	/// <inheritdoc cref="IDispatcherAccessor" />
+	private readonly IDispatcherAccessor _dispatcher;
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -40,11 +44,14 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 	/// </summary>
 	public EncryptedContentWriter(
 		IDbAccess dbAccess,
+		IDispatcherAccessor dispatcher,
 		ILogger logger,
 		INotificationService notification,
 		TimeProvider timeProvider)
 	{
 		_dbAccess = dbAccess;
+
+		_dispatcher = dispatcher;
 
 		_logger = logger;
 
@@ -84,19 +91,9 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 				.UpdateProtectionAsync(update, token)
 				.ConfigureAwait(false);
 
-			ExplorerItemDtoBase[] objects =
-			[
-				.. parameters.Folder.WithSubfolders(),
-				.. parameters.Files
-			];
-
-			objects.ForEach(x => x.EncryptionStatus = parameters.NewStatus);
-
-			ApplyNotes(objects, parameters.Notes);
-
-			parameters
-				.Folder
-				.EncryptedDek = parameters.EncryptedDek;
+			await _dispatcher
+				.PostAsync(() => ApplyChanges(parameters))
+				.ConfigureAwait(false);
 
 			return UpdateDatabaseOutcome.Saved;
 		}
@@ -117,6 +114,26 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Gives the folder, its subfolders and the files their new status, notes and wrapped key.
+	/// </summary>
+	private static void ApplyChanges(UpdateDatabaseParameters parameters)
+	{
+		ExplorerItemDtoBase[] objects =
+		[
+			.. parameters.Folder.WithSubfolders(),
+			.. parameters.Files
+		];
+
+		objects.ForEach(x => x.EncryptionStatus = parameters.NewStatus);
+
+		ApplyNotes(objects, parameters.Notes);
+
+		parameters
+			.Folder
+			.EncryptedDek = parameters.EncryptedDek;
+	}
+
 	/// <summary>
 	/// Applies the processed notes to the objects, wiping the replaced buffers.
 	/// </summary>

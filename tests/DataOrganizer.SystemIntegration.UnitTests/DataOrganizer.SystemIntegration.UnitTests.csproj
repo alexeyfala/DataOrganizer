@@ -15,6 +15,7 @@
 	<!-- Test helpers kept in the test projects of their layers and compiled here from the same files. -->
 	<ItemGroup>
 		<Compile Include="..\DataOrganizer.Hierarchy.UnitTests\TestHelpers\Factories\ItemDtoFactory.cs" Link="TestHelpers\Factories\ItemDtoFactory.cs" />
+		<Compile Include="..\DataOrganizer.Hierarchy.UnitTests\TestHelpers\Fakes\QueueingSynchronizationContext.cs" Link="TestHelpers\Fakes\QueueingSynchronizationContext.cs" />
 		<Compile Include="..\DataOrganizer.Infrastructure.UnitTests\Settings\TestHelpers\Factories\SettingsFactory.cs" Link="Settings\TestHelpers\Factories\SettingsFactory.cs" />
 		<Compile Include="..\DataOrganizer.Security.UnitTests\TestHelpers\Factories\Argon2SettingsFactory.cs" Link="TestHelpers\Factories\Argon2SettingsFactory.cs" />
 		<Compile Include="..\DataOrganizer.Security.UnitTests\TestHelpers\Factories\SecretFactory.cs" Link="TestHelpers\Factories\SecretFactory.cs" />
