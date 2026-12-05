@@ -688,7 +688,9 @@ internal sealed class SampleHierarchy
 	{
 		while (true)
 		{
-			string extension = _faker.Random.String2(ExtensionLength, ExtensionAlphabet);
+			string extension = _faker
+				.Random
+				.String2(ExtensionLength, ExtensionAlphabet);
 
 			string name = $"File {number}.{extension}";
 

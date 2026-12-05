@@ -10,8 +10,7 @@
 - Roslynator: every rule is a warning, except the hidden ones listed as `silent`; another hidden rule that fires is
   fixed in the code or added to that list.
 - StyleCop: every rule is a warning; its subsection also sets the options of the rules.
-- Banned API: a call to an API listed in a `BannedSymbols.txt` is a warning (RS0030), with no exception in the code.
-  The list in the root holds the bans of every project, `src/BannedSymbols.txt` those of the application.
+- Banned API: a call to a banned API is a warning, with no exception in the code.
 
 ## Report
 

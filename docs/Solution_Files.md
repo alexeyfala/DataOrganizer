@@ -75,6 +75,8 @@
   - ⚙️ [`BannedSymbols.txt`](../src/BannedSymbols.txt) — the API the application does not call, on top of the list of every project.
   - ⚙️ [`Directory.Build.props`](../src/Directory.Build.props) — settings shared by the projects of the application.
 - 📁 **`tests/`** — the test projects.
+  - ⚙️ [`BannedSymbols.txt`](../tests/BannedSymbols.txt) — the API no test calls, on top of the list of every project.
+  - ⚙️ [`BannedSymbols.UnitTests.txt`](../tests/BannedSymbols.UnitTests.txt) — the API no unit test calls: the disk.
   - ⚙️ [`Directory.Build.props`](../tests/Directory.Build.props) — packages and settings shared by the test projects.
 
 **Project files** — not part of the tree above.

@@ -119,6 +119,8 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
+    <File Path="tests/BannedSymbols.txt" />
+    <File Path="tests/BannedSymbols.UnitTests.txt" />
     <File Path="tests/Directory.Build.props" />
     <Project Path="tests/DataOrganizer.Database.IntegrationTests/DataOrganizer.Database.IntegrationTests.csproj" />
     <Project Path="tests/DataOrganizer.Database.UnitTests/DataOrganizer.Database.UnitTests.csproj" />

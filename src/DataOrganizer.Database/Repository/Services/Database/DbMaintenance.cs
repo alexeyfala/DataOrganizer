@@ -149,7 +149,10 @@ public sealed class DbMaintenance : IDbMaintenance
 	/// <summary>
 	/// Executes a statement that returns nothing.
 	/// </summary>
-	private static async Task ExecuteAsync(DbConnection connection, string sql, CancellationToken token)
+	private static async Task ExecuteAsync(
+		DbConnection connection,
+		string sql,
+		CancellationToken token)
 	{
 		await using DbCommand command = connection.CreateCommand();
 
@@ -163,7 +166,10 @@ public sealed class DbMaintenance : IDbMaintenance
 	/// <summary>
 	/// Reads the single number a pragma reports.
 	/// </summary>
-	private static async Task<long> ReadNumberAsync(DbConnection connection, string sql, CancellationToken token)
+	private static async Task<long> ReadNumberAsync(
+		DbConnection connection,
+		string sql,
+		CancellationToken token)
 	{
 		await using DbCommand command = connection.CreateCommand();
 

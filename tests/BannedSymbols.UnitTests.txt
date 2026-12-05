@@ -1,0 +1,23 @@
+// API that no unit test calls, on top of the lists of every project and of the tests: work with files runs on a mock file system.
+M:System.IO.DirectoryInfo.#ctor(System.String);Use the mock file system
+M:System.IO.FileInfo.#ctor(System.String);Use the mock file system
+M:System.IO.Path.GetTempFileName;Use the mock file system
+M:System.IO.Path.GetTempPath;Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.Boolean);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.IO.FileStreamOptions);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.Text.Encoding);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.Text.Encoding,System.Boolean);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.Text.Encoding,System.Boolean,System.IO.FileStreamOptions);Use the mock file system
+M:System.IO.StreamReader.#ctor(System.String,System.Text.Encoding,System.Boolean,System.Int32);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String,System.Boolean);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String,System.Boolean,System.Text.Encoding);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String,System.Boolean,System.Text.Encoding,System.Int32);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String,System.IO.FileStreamOptions);Use the mock file system
+M:System.IO.StreamWriter.#ctor(System.String,System.Text.Encoding,System.IO.FileStreamOptions);Use the mock file system
+T:System.IO.Directory;Use the mock file system
+T:System.IO.DriveInfo;Use the mock file system
+T:System.IO.File;Use the mock file system
+T:System.IO.FileStream;Use the mock file system
+T:System.IO.FileSystemWatcher;Use the mock file system

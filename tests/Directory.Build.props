@@ -24,4 +24,14 @@
 	<ItemGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
 		<Using Include="NUnit.Framework" />
 	</ItemGroup>
+
+	<!-- API the tests do not call, on top of the list of every project. -->
+	<ItemGroup>
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
+	</ItemGroup>
+
+	<!-- API a unit test does not call: it keeps off the disk. -->
+	<ItemGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests'))">
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.UnitTests.txt" Visible="false" />
+	</ItemGroup>
 </Project>
