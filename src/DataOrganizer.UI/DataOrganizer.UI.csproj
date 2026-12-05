@@ -12,14 +12,14 @@
 		<PackageReference Include="Mapster.DependencyInjection" />
 		<PackageReference Include="Material.Avalonia" />
 		<PackageReference Include="Material.Icons.Avalonia" />
-		<!-- Raised above the version TextMate asks for, whose native library breaks the build for Intel Macs. -->
-		<PackageReference Include="Onigwrap" />
 		<PackageReference Include="ProItemsRepeater" />
 		<PackageReference Include="Serilog.Enrichers.Demystifier" />
 		<PackageReference Include="Serilog.Exceptions" />
 		<PackageReference Include="Serilog.Sinks.Async" />
 		<PackageReference Include="Serilog.Sinks.FileEx" />
 		<PackageReference Include="Testably.Abstractions" />
+		<!-- Raised above the version TextMate asks for, as the older grammar of XML colors only the end of a comment. -->
+		<PackageReference Include="TextMateSharp.Grammars" />
 		<PackageReference Include="Xaml.Behaviors" />
 	</ItemGroup>
 
