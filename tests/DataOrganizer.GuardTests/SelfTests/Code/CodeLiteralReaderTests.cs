@@ -1,9 +1,9 @@
 using AwesomeAssertions;
-using DataOrganizer.GuardTests.TestHelpers;
-using DataOrganizer.GuardTests.TestHelpers.Dto;
+using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using System.Linq;
 
-namespace DataOrganizer.GuardTests.SelfTests;
+namespace DataOrganizer.GuardTests.SelfTests.Code;
 
 /// <summary>
 /// Tests of <see cref="CodeLiteralReader" /> type.

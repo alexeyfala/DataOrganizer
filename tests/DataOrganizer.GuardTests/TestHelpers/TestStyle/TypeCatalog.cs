@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle;
 
 /// <summary>
 /// The types of the application and of the libraries it loads, found by the names a source writes.

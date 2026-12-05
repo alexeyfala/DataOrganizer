@@ -1,4 +1,4 @@
-namespace DataOrganizer.GuardTests.TestHelpers.Dto;
+namespace DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 
 /// <summary>
 /// An interpolated string of a C# source: its place, the pieces of its text and the code of its holes.

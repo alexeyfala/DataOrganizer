@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace DataOrganizer.GuardTests.TestHelpers.Dto;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 
 /// <summary>
 /// The declarations of the types of the test sources.

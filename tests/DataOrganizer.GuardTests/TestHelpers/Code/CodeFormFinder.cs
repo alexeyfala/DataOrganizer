@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
 /// Finds in source files the forms of code a guard rules out.

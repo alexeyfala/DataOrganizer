@@ -1,9 +1,9 @@
-using DataOrganizer.GuardTests.TestHelpers.Dto;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
 /// Reads the comments and literals of a C# source, the interpolated strings with their text and their holes.

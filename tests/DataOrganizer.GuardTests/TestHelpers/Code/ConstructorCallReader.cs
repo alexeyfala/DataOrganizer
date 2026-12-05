@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
 /// Reads from the compiled code of an assembly the classes it builds with <c>new</c>.

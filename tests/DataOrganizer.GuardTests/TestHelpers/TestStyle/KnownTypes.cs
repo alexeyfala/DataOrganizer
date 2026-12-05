@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle;
 
 /// <summary>
 /// The types a guard knows by name: those of the application by reflection and those of the tests by their source.

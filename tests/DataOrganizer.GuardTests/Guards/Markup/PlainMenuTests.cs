@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using AwesomeAssertions;
-using DataOrganizer.GuardTests.TestHelpers;
+using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
 using DataOrganizer.UI;
 using System;

@@ -1,11 +1,12 @@
-using DataOrganizer.GuardTests.TestHelpers.Dto;
+using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 using DataOrganizer.TestSupport.Guards;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle;
 
 /// <summary>
 /// The types the test projects declare, read from their source: what their constructors take, what they implement and

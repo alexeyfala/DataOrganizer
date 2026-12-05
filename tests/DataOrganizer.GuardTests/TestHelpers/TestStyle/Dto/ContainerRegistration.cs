@@ -1,4 +1,4 @@
-namespace DataOrganizer.GuardTests.TestHelpers.Dto;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 
 /// <summary>
 /// A registration a test makes in its container, as its source writes it.

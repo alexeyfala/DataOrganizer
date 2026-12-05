@@ -1,4 +1,4 @@
-namespace DataOrganizer.GuardTests.TestHelpers.Dto;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 
 /// <summary>
 /// A method of a class in a test file, as its source writes it without comments and literals.

@@ -1,8 +1,9 @@
-using DataOrganizer.GuardTests.TestHelpers.Dto;
+using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle;
 
 /// <summary>
 /// Reads from the source of a test file the methods of its classes.

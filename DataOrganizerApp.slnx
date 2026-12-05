@@ -31,6 +31,7 @@
     <File Path="docs/Development/Debugging_Tests.md" />
     <File Path="docs/Development/Development_Setup.md" />
     <File Path="docs/Development/MacOS_Intel_Build.md" />
+    <File Path="docs/Development/Markup_Formatting.md" />
     <File Path="docs/Development/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/docs/Images/">

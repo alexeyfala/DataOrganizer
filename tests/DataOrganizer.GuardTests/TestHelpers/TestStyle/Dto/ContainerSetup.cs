@@ -1,4 +1,4 @@
-namespace DataOrganizer.GuardTests.TestHelpers.Dto;
+namespace DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 
 /// <summary>
 /// A container a test sets up with <c>AutoMock.GetLoose</c>: its registrations, the statements of its setup and the types

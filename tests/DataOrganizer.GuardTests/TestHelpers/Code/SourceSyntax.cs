@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DataOrganizer.GuardTests.TestHelpers;
+namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
 /// The syntax trees of the hand-written C# files of the application and of the tests.
