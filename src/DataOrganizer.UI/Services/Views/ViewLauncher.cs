@@ -180,14 +180,15 @@ public class ViewLauncher :
 	/// <inheritdoc />
 	public void ShowMainWindow()
 	{
-		Window window = _windowSettings.Read<WindowKind>() switch
+		if (_windowSettings.Read<WindowKind>() == WindowKind.Favorites)
 		{
-			WindowKind.Editor => CreateEditorWindow(),
-			WindowKind.Favorites => CreateFavoritesWindow(),
-			_ => throw new NotImplementedException()
-		};
+			CreateFavoritesWindow().Show();
 
-		window.Show();
+			return;
+		}
+
+		// An unknown value from a damaged file opens the editor, as a missing file does.
+		CreateEditorWindow().Show();
 	}
 
 	/// <inheritdoc />
