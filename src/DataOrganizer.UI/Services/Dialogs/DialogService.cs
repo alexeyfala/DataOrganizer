@@ -26,6 +26,7 @@ using DialogHostAvalonia;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -292,7 +293,7 @@ public sealed class DialogService :
 				{ IsFolderSelected: true } => EntityKind.Folder,
 				{ IsFileSelected: true } => EntityKind.File,
 				{ IsDatasetSelected: true } => EntityKind.Dataset,
-				_ => throw new NotImplementedException()
+				_ => throw new UnreachableException()
 			};
 
 			return new(viewModel.Name, kind);

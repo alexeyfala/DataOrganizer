@@ -107,7 +107,7 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 				break;
 
 			default:
-				throw new NotImplementedException();
+				throw new ArgumentOutOfRangeException(nameof(variant));
 		}
 
 		return GetResultAsync(

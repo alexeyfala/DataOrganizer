@@ -321,7 +321,7 @@ public static class DatasetRecordTree
 		{
 			ListSortDirection.Ascending => [.. byKind.ThenBy(static x => GetSortKey(x).Text)],
 			ListSortDirection.Descending => [.. byKind.ThenByDescending(static x => GetSortKey(x).Text)],
-			_ => throw new NotImplementedException()
+			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		};
 	}
 

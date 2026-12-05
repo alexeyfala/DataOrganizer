@@ -35,7 +35,7 @@ internal static class DispatcherExtensions
 			}
 
 			// A plain await comes back to the UI thread, where the jobs run.
-			await Task.Delay(millisecondsDelay);
+			await Task.Delay(TimeSpan.FromMilliseconds(millisecondsDelay), TimeProvider.System);
 		}
 	}
 	#endregion

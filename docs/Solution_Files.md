@@ -57,6 +57,7 @@
   - ⚙️ [`.editorconfig`](../.editorconfig) — code style and naming rules.
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
   - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository.
+  - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
   - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
   - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
@@ -70,6 +71,9 @@
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.
   - ⚙️ [`stryker-config.json`](../stryker-config.json) — shared settings of the mutation runs.
   - ⚖️ [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) — third-party licences; generated, never edited by hand.
+- 📁 **`src/`** — the projects of the application.
+  - ⚙️ [`BannedSymbols.txt`](../src/BannedSymbols.txt) — the API the application does not call, on top of the list of every project.
+  - ⚙️ [`Directory.Build.props`](../src/Directory.Build.props) — settings shared by the projects of the application.
 - 📁 **`tests/`** — the test projects.
   - ⚙️ [`Directory.Build.props`](../tests/Directory.Build.props) — packages and settings shared by the test projects.
 

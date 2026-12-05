@@ -55,7 +55,7 @@ public static class PlatformInfo
 
 		return OperatingSystem.IsMacOS()
 			? "open"
-			: throw new NotImplementedException();
+			: throw new PlatformNotSupportedException();
 	}
 	#endregion
 }

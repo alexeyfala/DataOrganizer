@@ -655,7 +655,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		TextTransform.RemoveLeadingWhitespace => AvaloniaEditCommands.RemoveLeadingWhitespace,
 		TextTransform.RemoveTrailingWhitespace => AvaloniaEditCommands.RemoveTrailingWhitespace,
 		TextTransform.UpperCase => AvaloniaEditCommands.ConvertToUppercase,
-		_ => throw new NotImplementedException()
+		_ => throw new ArgumentOutOfRangeException(nameof(transform))
 	};
 
 	/// <summary>

@@ -53,6 +53,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
@@ -1491,7 +1492,7 @@ public sealed partial class EditorViewModel :
 				EntityKind.Folder => Strings.Folder,
 				EntityKind.File => Strings.File,
 				EntityKind.Dataset => Strings.Dataset,
-				_ => throw new NotImplementedException()
+				_ => throw new UnreachableException()
 			});
 
 		yield return new(Strings.Name, dto.Name);

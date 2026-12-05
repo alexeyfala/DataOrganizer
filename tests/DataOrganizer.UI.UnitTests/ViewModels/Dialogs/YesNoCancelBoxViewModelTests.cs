@@ -90,7 +90,7 @@ internal sealed class YesNoCancelBoxViewModelTests
 					break;
 
 				default:
-					throw new NotImplementedException();
+					throw new ArgumentOutOfRangeException(nameof(expected));
 			}
 		});
 

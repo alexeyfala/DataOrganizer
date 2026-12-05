@@ -1343,7 +1343,7 @@ internal sealed class KeyboardInputHookTests
 
 		await sut.StopTrackingAsync();
 
-		using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2));
+		using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2), TimeProvider.System);
 
 		// Act
 		Func<Task> stopAgain = () => sut.StopTrackingAsync(timeout.Token);

@@ -823,7 +823,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		{
 			ListSortDirection.Ascending => Strings.SortAscending,
 			ListSortDirection.Descending => Strings.SortDescending,
-			_ => throw new NotImplementedException()
+			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		}, "?");
 
 		if (!await _confirmationPrompt
