@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -328,6 +329,46 @@ internal sealed class SyntaxFoldingTests
 		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
 			.Should()
 			.Equal((0, textArea.Document.TextLength));
+	}
+
+	/// <summary>
+	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: only a left click on a marker of the margin
+	/// folds its block; the other buttons leave the block as it is.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(MouseButton.Left, true)]
+	[TestCase(MouseButton.Middle, false)]
+	[TestCase(MouseButton.Right, false)]
+	public void Constructor_Gives_A_Margin_That_Folds_Only_On_A_Left_Click(MouseButton button, bool expected)
+	{
+		// Arrange
+		TextArea textArea = new()
+		{
+			Document = new(SiblingText)
+		};
+
+		using SyntaxFolding sut = new(
+			textArea,
+			Language,
+			Rules);
+
+		Window window = HeadlessWindow.ShowInFluentTheme(textArea);
+
+		Control marker = textArea
+			.LeftMargins
+			.OfType<FoldingMargin>()
+			.Single()
+			.GetVisualChildren()
+			.OfType<Control>()
+			.First();
+
+		// Act
+		window.Click(window.CenterOf(marker), button);
+
+		// Assert
+		GetFoldings(textArea)[0].IsFolded
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>

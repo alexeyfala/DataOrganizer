@@ -115,6 +115,12 @@ internal sealed class SyntaxFolding : IDisposable
 		// The margin of the engine keeps every marker it has ever shown.
 		_leftMargins[_leftMargins.IndexOf(installedMargin)] = _margin;
 
+		// The engine folds a block on a press of its marker with any button, of which only the left one gets through.
+		_margin.AddHandler(
+			InputElement.PointerPressedEvent,
+			Margin_PointerPressed,
+			RoutingStrategies.Tunnel);
+
 		// The engine unfolds a block on any press of its box, of which only a double click gets through.
 		_textView.AddHandler(
 			InputElement.PointerPressedEvent,
@@ -127,6 +133,20 @@ internal sealed class SyntaxFolding : IDisposable
 	#endregion
 
 	#region Event Handlers
+	/// <summary>
+	/// <see cref="InputElement.PointerPressedEvent" /> handler of the margin, which leaves the folding of a block to the
+	/// left button, as in AvalonEdit.
+	/// </summary>
+	private void Margin_PointerPressed(object? sender, PointerPressedEventArgs e)
+	{
+		if (e.GetCurrentPoint(_margin).Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonPressed)
+		{
+			return;
+		}
+
+		e.Handled = true;
+	}
+
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the text view, which leaves the unfolding of a block to a
 	/// double click on its box, as in Visual Studio.
@@ -155,6 +175,10 @@ internal sealed class SyntaxFolding : IDisposable
 		_textView.RemoveHandler(
 			InputElement.PointerPressedEvent,
 			TextView_PointerPressed);
+
+		_margin.RemoveHandler(
+			InputElement.PointerPressedEvent,
+			Margin_PointerPressed);
 
 		FoldingManager.Uninstall(_manager);
 
