@@ -50,11 +50,11 @@ $findingLine = '^\s*(?<origin>.+?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:[-,]\d
 .SYNOPSIS
     Runs a dotnet command and returns its output and its error stream as lines.
 #>
-function Invoke-Dotnet {
+function Invoke-Dotnet([string[]]$Arguments) {
     # dotnet format writes its findings to the error stream, which must not stop the script.
     $ErrorActionPreference = 'Continue'
 
-    dotnet @args 2>&1 | ForEach-Object { "$_" }
+    dotnet @Arguments 2>&1 | ForEach-Object { "$_" }
 }
 
 <#
@@ -143,11 +143,13 @@ function Merge-SimilarMessage([object[]]$Items) {
 
         $words = @($templates | ForEach-Object { , ($_ -split ' ') })
         $count = $words[0].Count
-        $varying = @(for ($i = 0; $i -lt $count; $i++) {
-            if (@($words | ForEach-Object { $_[$i] } | Sort-Object -Unique).Count -gt 1) {
-                $i
+        $varying = @(
+            for ($i = 0; $i -lt $count; $i++) {
+                if (@($words | ForEach-Object { $_[$i] } | Sort-Object -Unique).Count -gt 1) {
+                    $i
+                }
             }
-        })
+        )
 
         # Messages that differ in more than a third of their words stay apart.
         if ($varying.Count * 3 -gt $count) {
@@ -158,24 +160,25 @@ function Merge-SimilarMessage([object[]]$Items) {
             $names = [System.Collections.Generic.Queue[string]]::new([string[]]@($item.Names))
             $own = $item.Template -split ' '
 
-            $text = @(for ($i = 0; $i -lt $count; $i++) {
-                $word = $own[$i]
-                $isName = $word.Contains($hiddenName)
+            $text = @(
+                for ($i = 0; $i -lt $count; $i++) {
+                    $word = $own[$i]
+                    $isName = $word.Contains($hiddenName)
 
-                # The names the template hides come back in their order.
-                while ($word.Contains($hiddenName)) {
-                    $at = $word.IndexOf($hiddenName)
-                    $word = $word.Substring(0, $at) + $names.Dequeue() + $word.Substring($at + $hiddenName.Length)
-                }
+                    # The names the template hides come back in their order.
+                    while ($word.Contains($hiddenName)) {
+                        $at = $word.IndexOf($hiddenName)
+                        $word = $word.Substring(0, $at) + $names.Dequeue() + $word.Substring($at + $hiddenName.Length)
+                    }
 
-                # A varying word becomes a name; one that is a name already stays as it is.
-                if ($varying -contains $i -and -not $isName -and $word -match '^(?<core>.*?)(?<tail>[.,;:)]*)$') {
-                    "'$($Matches.core)'$($Matches.tail)"
+                    # A varying word becomes a name; one that is a name already stays as it is.
+                    if ($varying -contains $i -and -not $isName -and $word -match '^(?<core>.*?)(?<tail>[.,;:)]*)$') {
+                        "'$($Matches.core)'$($Matches.tail)"
+                    } else {
+                        $word
+                    }
                 }
-                else {
-                    $word
-                }
-            }) -join ' '
+            ) -join ' '
 
             $item.Text = $text
             $item.Names = @([regex]::Matches($text, $messageName) | ForEach-Object Value)
@@ -200,26 +203,29 @@ function Format-Finding([object[]]$Items) {
             $first = $places[0]
 
             # Positions of the names that differ between the findings of this kind of message.
-            $varying = @(for ($i = 0; $i -lt $first.Names.Count; $i++) {
-                if (@($places | ForEach-Object { $_.Names[$i] } | Sort-Object -Unique).Count -gt 1) {
-                    $i
+            $varying = @(
+                for ($i = 0; $i -lt $first.Names.Count; $i++) {
+                    if (@($places | ForEach-Object { $_.Names[$i] } | Sort-Object -Unique).Count -gt 1) {
+                        $i
+                    }
                 }
-            })
+            )
 
             $counter = @{ Index = -1 }
 
-            $message = [regex]::Replace($first.Text, $messageName, {
+            $hideVarying = {
                 param($match)
 
                 $counter.Index++
 
                 if ($varying -contains $counter.Index) { $hiddenName } else { $match.Value }
-            })
+            }
+
+            $message = [regex]::Replace($first.Text, $messageName, $hideVarying)
 
             if ($kinds.Count -eq 1) {
                 "$ruleLine  $message"
-            }
-            else {
+            } else {
                 if ($ruleLine) {
                     $ruleLine
                     $ruleLine = $null
@@ -262,7 +268,7 @@ try {
         [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
         $env:DOTNET_CLI_FORCE_UTF8_ENCODING = 'true'
 
-        $build = @(Invoke-Dotnet build $solution --no-incremental -v q --nologo)
+        $build = @(Invoke-Dotnet -Arguments 'build', $solution, '--no-incremental', '-v', 'q', '--nologo')
         $buildFailed = $LASTEXITCODE -ne 0
 
         if (-not $buildFailed) {
@@ -271,11 +277,12 @@ try {
             $env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = 'true'
 
             # Without --verify-no-changes, dotnet format would apply the fixes of the rules.
-            $format = @(Invoke-Dotnet format analyzers $solution --verify-no-changes --severity info --no-restore) +
-                @(Invoke-Dotnet format style $solution --verify-no-changes --severity info --no-restore)
+            $check = '--verify-no-changes', '--severity', 'info', '--no-restore'
+
+            $format = @(Invoke-Dotnet -Arguments (@('format', 'analyzers', $solution) + $check))
+            $format += @(Invoke-Dotnet -Arguments (@('format', 'style', $solution) + $check))
         }
-    }
-    finally {
+    } finally {
         # The report goes out in the encoding of the console, the one a calling PowerShell reads it in.
         [Console]::OutputEncoding = $consoleEncoding
         $env:DOTNET_CLI_FORCE_UTF8_ENCODING = $forceUtf8
@@ -302,8 +309,7 @@ try {
     "Findings  ($($findings.Count))"
 
     Format-Finding $findings
-}
-finally {
+} finally {
     $env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = $invariantGlobalization
     $env:DOTNET_CLI_UI_LANGUAGE = $uiLanguage
     Pop-Location

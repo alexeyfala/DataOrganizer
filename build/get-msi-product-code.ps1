@@ -28,10 +28,10 @@ function Invoke-Member($target, [string]$name, [System.Reflection.BindingFlags]$
 
 $installer = New-Object -ComObject WindowsInstaller.Installer
 # Mode 0 opens the database read-only.
-$database = Invoke-Member $installer 'OpenDatabase' 'InvokeMethod' @((Resolve-Path -LiteralPath $MsiFile).ProviderPath, 0)
-$view = Invoke-Member $database 'OpenView' 'InvokeMethod' @('SELECT `Value` FROM `Property` WHERE `Property` = ''ProductCode''')
-Invoke-Member $view 'Execute' 'InvokeMethod' $null
-$record = Invoke-Member $view 'Fetch' 'InvokeMethod' $null
+$database = Invoke-Member -target $installer -name 'OpenDatabase' -kind 'InvokeMethod' -arguments @((Resolve-Path -LiteralPath $MsiFile).ProviderPath, 0)
+$view = Invoke-Member -target $database -name 'OpenView' -kind 'InvokeMethod' -arguments @('SELECT `Value` FROM `Property` WHERE `Property` = ''ProductCode''')
+Invoke-Member -target $view -name 'Execute' -kind 'InvokeMethod' -arguments $null
+$record = Invoke-Member -target $view -name 'Fetch' -kind 'InvokeMethod' -arguments $null
 if (-not $record) { throw "$MsiFile has no ProductCode." }
 
-Invoke-Member $record 'StringData' 'GetProperty' @([int]1)
+Invoke-Member -target $record -name 'StringData' -kind 'GetProperty' -arguments @([int]1)

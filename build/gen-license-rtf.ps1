@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 
 if (-not $LicenseFile) { $LicenseFile = Join-Path $repoRoot 'LICENSE' }
-if (-not $OutputFile)  { $OutputFile  = Join-Path $repoRoot 'src\Setup\LICENSE.rtf' }
+if (-not $OutputFile) { $OutputFile = Join-Path $repoRoot 'src\Setup\LICENSE.rtf' }
 
 if (-not (Test-Path $LicenseFile)) {
     throw "License source not found at $LicenseFile."
@@ -55,7 +55,7 @@ function ConvertTo-RtfLine([string]$line) {
                 if ($code -gt 127) {
                     # RTF \uN takes a signed 16-bit value; '?' is the ANSI fallback char.
                     $signed = if ($code -gt 32767) { $code - 65536 } else { $code }
-                    [void]$sb.Append("\u$signed?")
+                    [void]$sb.Append("\u${signed}?")
                 } else {
                     [void]$sb.Append($ch)
                 }

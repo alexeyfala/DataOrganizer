@@ -44,7 +44,7 @@ $repoRoot = Split-Path $PSScriptRoot -Parent
 $configFile = Join-Path $repoRoot 'stryker-config.json'
 
 # --- Pair each project with its own test projects --------------------------------
-function Get-TestProjects([string]$name) {
+function Get-TestProject([string]$name) {
     foreach ($suffix in 'UnitTests', 'IntegrationTests') {
         $testProject = Join-Path $repoRoot "tests\$name.$suffix\$name.$suffix.csproj"
         if (Test-Path $testProject) {
@@ -58,7 +58,7 @@ function Test-IsReferenced([string]$name, [string[]]$testProjects) {
     $null -ne ($testProjects | Where-Object { (Get-Content $_ -Raw) -match $reference } | Select-Object -First 1)
 }
 
-function Test-HasViews([string]$folder) {
+function Test-HasView([string]$folder) {
     $views = Get-ChildItem $folder -Recurse -File -Filter *.axaml |
         Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
         Select-Object -First 1
@@ -72,7 +72,7 @@ foreach ($folder in Get-ChildItem (Join-Path $repoRoot 'src') -Directory) {
     if (-not (Test-Path (Join-Path $folder.FullName "$($folder.Name).csproj"))) {
         continue
     }
-    $testProjects = @(Get-TestProjects $folder.Name)
+    $testProjects = @(Get-TestProject $folder.Name)
     if ($testProjects.Count -eq 0) {
         continue
     }
@@ -80,7 +80,7 @@ foreach ($folder in Get-ChildItem (Join-Path $repoRoot 'src') -Directory) {
         $unreferenced += $folder.Name
         continue
     }
-    if (Test-HasViews $folder.FullName) {
+    if (Test-HasView $folder.FullName) {
         $withViews += $folder.Name
         continue
     }
@@ -147,7 +147,7 @@ function Get-Score([hashtable]$counts) {
 
 # --- Methods dropped in safe mode, from the console output of a run ---------------
 # A compile error that Stryker cannot pin on one mutant drops every mutant of its method.
-function Get-DroppedMethods([object[]]$output) {
+function Get-DroppedMethod([object[]]$output) {
     $file = $null
     foreach ($line in $output) {
         if ("$line" -match 'An unidentified mutation in (.+?) resulted in a compile error') {
@@ -191,11 +191,11 @@ function Write-JoinedReport([object[]]$reports, [string]$htmlTemplateFile, [stri
         }
     }
     $joined = [ordered]@{
-        files         = $files
-        projectRoot   = $repoRoot
+        files = $files
+        projectRoot = $repoRoot
         schemaVersion = $reports[0].schemaVersion
-        testFiles     = $testFiles
-        thresholds    = $reports[0].thresholds
+        testFiles = $testFiles
+        thresholds = $reports[0].thresholds
     }
     # ConvertTo-Json escapes < and >, so no source text can close the script element.
     $json = $joined | ConvertTo-Json -Depth 20 -Compress
@@ -241,17 +241,17 @@ foreach ($pair in $pairs) {
         $withoutFlips[$status] = $report.Counts[$status] - $report.Flips[$status]
     }
     $results += [pscustomobject][ordered]@{
-        Project         = $pair.Name
-        Mutants         = ($report.Counts.Values | Measure-Object -Sum).Sum
-        Killed          = [int]$report.Counts['Killed']
-        Survived        = [int]$report.Counts['Survived']
-        NoCoverage      = [int]$report.Counts['NoCoverage']
-        Timeout         = [int]$report.Counts['Timeout']
-        CompileError    = [int]$report.Counts['CompileError']
-        Score           = Get-Score $report.Counts
+        Project = $pair.Name
+        Mutants = ($report.Counts.Values | Measure-Object -Sum).Sum
+        Killed = [int]$report.Counts['Killed']
+        Survived = [int]$report.Counts['Survived']
+        NoCoverage = [int]$report.Counts['NoCoverage']
+        Timeout = [int]$report.Counts['Timeout']
+        CompileError = [int]$report.Counts['CompileError']
+        Score = Get-Score $report.Counts
         'Without flips' = Get-Score $withoutFlips
     }
-    $dropped += Get-DroppedMethods $output | Select-Object -Unique | ForEach-Object { "$($pair.Name) - $_" }
+    $dropped += Get-DroppedMethod $output | Select-Object -Unique | ForEach-Object { "$($pair.Name) - $_" }
 }
 
 # --- Summary ------------------------------------------------------------------------
@@ -262,7 +262,7 @@ if ($dropped) {
 }
 if ($reports) {
     $htmlTemplateFile = Join-Path $runFolder "$($results[0].Project)\reports\mutation-report.html"
-    Write-JoinedReport $reports $htmlTemplateFile $runFolder
+    Write-JoinedReport -reports $reports -htmlTemplateFile $htmlTemplateFile -folder $runFolder
     Write-Host "Report of all projects: $(Join-Path $runFolder 'mutation-report.html')"
 }
 if ($failed) {

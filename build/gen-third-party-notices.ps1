@@ -90,11 +90,11 @@ $fastExpressionCompilerVersion = "6.0.0"
 # --- Overrides for packages whose .nuspec does not carry an SPDX expression -----
 # Keyed by lowercase package id. Verified manually against the package/repository.
 $licenseOverrides = @{
-    'avalonia.angle.windows.natives' = 'BSD-3-Clause'   # ANGLE, file-based license
-    'bogus'                          = 'MIT'            # file-based LICENSE (MIT)
-    'interop.uiautomationclient'     = 'MIT'            # file-based LICENSE.txt (MIT)
-    'proitemsrepeater'               = 'MIT'            # package omits license; author publishes under MIT
-    'sqlite'                         = 'blessing'       # file-based LICENSE.txt (SQLite is public domain)
+    'avalonia.angle.windows.natives' = 'BSD-3-Clause' # ANGLE, file-based license
+    'bogus' = 'MIT' # file-based LICENSE (MIT)
+    'interop.uiautomationclient' = 'MIT' # file-based LICENSE.txt (MIT)
+    'proitemsrepeater' = 'MIT' # package omits license; author publishes under MIT
+    'sqlite' = 'blessing' # file-based LICENSE.txt (SQLite is public domain)
 }
 
 # --- Embedded full license texts (reused across all matching components) ---------
@@ -202,11 +202,11 @@ if ($appLicense -eq 'Apache-2.0') {
 
 # License body lookup: SPDX -> descriptive line + full/reference text.
 $licenseBodies = @{
-    'MIT'          = @{ Title = 'MIT License (MIT)';           Body = "The above components are licensed under the MIT License. Copyright is held by`r`nthe respective authors and contributors of each component. The MIT License`r`ntext is reproduced below:`r`n`r`n$mitText" }
-    'Apache-2.0'   = @{ Title = 'Apache License, Version 2.0 (Apache-2.0)'; Body = $apacheRef }
+    'MIT' = @{ Title = 'MIT License (MIT)'; Body = "The above components are licensed under the MIT License. Copyright is held by`r`nthe respective authors and contributors of each component. The MIT License`r`ntext is reproduced below:`r`n`r`n$mitText" }
+    'Apache-2.0' = @{ Title = 'Apache License, Version 2.0 (Apache-2.0)'; Body = $apacheRef }
     'BSD-3-Clause' = @{ Title = 'BSD 3-Clause License (BSD-3-Clause)'; Body = "The above components are licensed under the BSD 3-Clause License:`r`n`r`n$bsd3Text" }
-    'ISC'          = @{ Title = 'ISC License (ISC)';           Body = "The above components are licensed under the ISC License:`r`n`r`n$iscText" }
-    'blessing'     = @{ Title = 'SQLite Blessing (blessing)';  Body = "The above components are in the public domain; the SQLite authors disclaim`r`ncopyright to the source code:`r`n`r`n    https://sqlite.org/copyright.html" }
+    'ISC' = @{ Title = 'ISC License (ISC)'; Body = "The above components are licensed under the ISC License:`r`n`r`n$iscText" }
+    'blessing' = @{ Title = 'SQLite Blessing (blessing)'; Body = "The above components are in the public domain; the SQLite authors disclaim`r`ncopyright to the source code:`r`n`r`n    https://sqlite.org/copyright.html" }
 }
 
 # --- Read the resolved package set from the assets file(s) -----------------------
@@ -221,11 +221,13 @@ foreach ($af in $AssetsFile) {
     foreach ($pf in $assets.packageFolders.PSObject.Properties.Name) { $pkgFolders += $pf }
 
     # A reference with PrivateAssets (an analyzer) carries suppressParent and stays out of the application.
-    $privateIds = @(foreach ($framework in $assets.project.frameworks.PSObject.Properties.Value) {
-        foreach ($dep in $framework.dependencies.PSObject.Properties) {
-            if ($dep.Value.suppressParent) { $dep.Name }
+    $privateIds = @(
+        foreach ($framework in $assets.project.frameworks.PSObject.Properties.Value) {
+            foreach ($dep in $framework.dependencies.PSObject.Properties) {
+                if ($dep.Value.suppressParent) { $dep.Name }
+            }
         }
-    })
+    )
 
     foreach ($target in $assets.targets.PSObject.Properties.Value) {
         foreach ($lib in $target.PSObject.Properties) {
@@ -290,11 +292,11 @@ if ($grammarsPackage) {
             $license = "$($registration.license)"
             if ($license -eq 'Apache2') { $license = 'Apache-2.0' }
             [pscustomobject]@{
-                Name    = if ($git) { $git.name } else { $other.name }
+                Name = if ($git) { $git.name } else { $other.name }
                 Version = "$($registration.version)"
                 License = $license
-                Url     = if ($git) { $git.repositoryUrl } else { $other.downloadUrl }
-                Detail  = if ($registration.licenseDetail) { $registration.licenseDetail -join "`r`n" } else { '' }
+                Url = if ($git) { $git.repositoryUrl } else { $other.downloadUrl }
+                Detail = if ($registration.licenseDetail) { $registration.licenseDetail -join "`r`n" } else { '' }
             }
         }
     }
