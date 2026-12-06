@@ -499,16 +499,6 @@ dotnet_diagnostic.CA2100.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
 
 # Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
-# Stage 2: twins of rules that are on, until a check shows what each catches of its own.
-dotnet_diagnostic.CA1003.severity = none
-dotnet_diagnostic.CA1012.severity = none
-dotnet_diagnostic.CA1032.severity = none
-dotnet_diagnostic.CA1052.severity = none
-dotnet_diagnostic.CA1802.severity = none
-dotnet_diagnostic.CA1820.severity = none
-dotnet_diagnostic.CA1823.severity = none
-dotnet_diagnostic.CA1849.severity = none
-dotnet_diagnostic.CA2008.severity = none
 # Stage 3: await using without ConfigureAwait, a disposable field left undisposed.
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA2213.severity = none
@@ -543,13 +533,14 @@ dotnet_diagnostic.RCS1217.severity = silent
 dotnet_diagnostic.RCS1238.severity = silent
 
 # Rules whose every case a rule that stays on reports too: RCS1001, RCS1003 (IDE0011, SA1503, SA1519),
-# RCS1032 (IDE0047, SA1119), RCS1037 (IDE0055, SA1028), RCS1039 (SA1411), RCS1234 (CA1069), RCS1244 (IDE0034),
-# RCS1263 (SA1612, SA1620, CS1572, CS1711).
+# RCS1032 (IDE0047, SA1119), RCS1037 (IDE0055, SA1028), RCS1039 (SA1411), RCS1156 (CA1820), RCS1234 (CA1069),
+# RCS1244 (IDE0034), RCS1263 (SA1612, SA1620, CS1572, CS1711).
 dotnet_diagnostic.RCS1001.severity = none
 dotnet_diagnostic.RCS1003.severity = none
 dotnet_diagnostic.RCS1032.severity = none
 dotnet_diagnostic.RCS1037.severity = none
 dotnet_diagnostic.RCS1039.severity = none
+dotnet_diagnostic.RCS1156.severity = none
 dotnet_diagnostic.RCS1234.severity = none
 dotnet_diagnostic.RCS1244.severity = none
 dotnet_diagnostic.RCS1263.severity = none
