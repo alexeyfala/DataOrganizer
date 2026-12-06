@@ -70,12 +70,11 @@
 	</PropertyGroup>
 
 	<!--
-		Runs the .NET analyzers in the Recommended mode, which reports more of their rules as warnings, and every
-		security rule; .editorconfig switches off a rule that does not fit.
+		Runs every rule of the .NET analyzers as a warning; .editorconfig switches off a rule that does not fit, with
+		its reason.
 	-->
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-		<AnalysisMode>Recommended</AnalysisMode>
-		<AnalysisModeSecurity>All</AnalysisModeSecurity>
+		<AnalysisMode>All</AnalysisMode>
 	</PropertyGroup>
 
 	<!--

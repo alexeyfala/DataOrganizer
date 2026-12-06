@@ -393,25 +393,102 @@ dotnet_diagnostic.IDE0065.severity = none
 
 # .NET analyzers
 
+# The All mode (Directory.Build.props) makes every rule a warning; the rules below are off for the reasons given, or on
+# beyond the mode.
+
 # CA1001 (owner of a disposable field is not IDisposable): behaviors and controls release such fields when they leave
 # the tree, and a helper is released by the type that owns it.
 dotnet_diagnostic.CA1001.severity = none
 
-# CA1051, CA1711, CA1716 (protected fields, reserved name suffixes, keywords of other languages): design rules for
-# libraries; the application has no outside consumers.
-dotnet_diagnostic.CA1051.severity = none
-dotnet_diagnostic.CA1711.severity = none
-dotnet_diagnostic.CA1716.severity = none
+# CA1008, CA1028 (enum without a zero value, enum not on Int32): the numbers of these enums are data: the settings keep
+# the colors of the theme under the numbers of Material design, and the byte of ContentPurpose marks the domain of
+# a ciphertext.
+dotnet_diagnostic.CA1008.severity = none
+dotnet_diagnostic.CA1028.severity = none
 
-# CA1307 (comparison of strings without StringComparison): on, beyond the Recommended mode; a comparison of strings
-# names its kind.
-dotnet_diagnostic.CA1307.severity = warning
+# Design rules for libraries; the application has no outside consumers: CA1019 (accessors for the arguments of an
+# attribute), CA1030 (events instead of methods), CA1033 (interface methods callable by heirs), CA1034 (visible nested
+# types), CA1043 (indexer by an integer or a string), CA1044 (write-only property), CA1046 (equality operator on
+# a reference type), CA1051 (protected fields), CA1055 (URI returned as a string), CA1058 (base types not to extend),
+# CA1064 (public exceptions), CA1700 (enum value named Reserved), CA1711 (reserved name suffixes), CA1713 (events named
+# Before or After), CA1716 (keywords of other languages), CA1721 (property named like a Get method), CA1724 (type named
+# like a namespace), CA2225 (named alternates of operators), CA2226 (symmetric operators), CA2235 (serializable fields),
+# CA2237 (SerializableAttribute on an ISerializable type).
+dotnet_diagnostic.CA1019.severity = none
+dotnet_diagnostic.CA1030.severity = none
+dotnet_diagnostic.CA1033.severity = none
+dotnet_diagnostic.CA1034.severity = none
+dotnet_diagnostic.CA1043.severity = none
+dotnet_diagnostic.CA1044.severity = none
+dotnet_diagnostic.CA1046.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1055.severity = none
+dotnet_diagnostic.CA1058.severity = none
+dotnet_diagnostic.CA1064.severity = none
+dotnet_diagnostic.CA1700.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1713.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1721.severity = none
+dotnet_diagnostic.CA1724.severity = none
+dotnet_diagnostic.CA2225.severity = none
+dotnet_diagnostic.CA2226.severity = none
+dotnet_diagnostic.CA2235.severity = none
+dotnet_diagnostic.CA2237.severity = none
+
+# CA1024 (method that could be a property): a method that walks the parents step by step stays a method.
+dotnet_diagnostic.CA1024.severity = none
+
+# CA1031 (catch of every exception): where a failure must not stop the application, it catches every exception on
+# purpose and logs it.
+dotnet_diagnostic.CA1031.severity = none
+
+# CA1054, CA1056, CA2234 (address as a string instead of Uri): the addresses are text: a constant of the update check,
+# the release link of the update feed, and a copied text of the clipboard, which need not parse as a Uri.
+dotnet_diagnostic.CA1054.severity = none
+dotnet_diagnostic.CA1056.severity = none
+dotnet_diagnostic.CA2234.severity = none
+
+# CA1062 (argument of a public method not checked for null): the nullable warnings are errors, so the compiler rejects
+# a null that the type of a parameter does not allow.
+dotnet_diagnostic.CA1062.severity = none
+
+# CA1063 (Dispose(bool) pattern): the disposable base of the view models has no finalizer and no native resources; it
+# disposes once and gives heirs a hook instead of Dispose(bool).
+dotnet_diagnostic.CA1063.severity = none
+
+# CA1308 (ToLowerInvariant instead of ToUpperInvariant): lower case makes text, such as a file extension, not a key for
+# a comparison.
+dotnet_diagnostic.CA1308.severity = none
+
+# CA1505 (maintainability index too low): on, beyond the All mode.
+dotnet_diagnostic.CA1505.severity = warning
+
+# CA1506 (coupling between classes): stays off, as outside the All mode; the composition root, the view model of the
+# editor and the tests couple many types by design.
+dotnet_diagnostic.CA1506.severity = none
+
+# CA1508 (dead conditional code): its flow analysis loses values that a property pattern or an earlier pass of a loop
+# sets; every case it found was false.
+dotnet_diagnostic.CA1508.severity = none
 
 # CA1715 (prefixes I and T): repeats the naming rules above (IDE1006), which also cover the members that are not public.
 dotnet_diagnostic.CA1715.severity = none
 
+# CA1815 (struct without Equals and ==): it asks for equality members on every public struct, whether or not anything
+# compares it: code nobody would call.
+dotnet_diagnostic.CA1815.severity = none
+
+# CA1819 (property returns an array): the DTOs hold arrays on purpose: the encryption wipes the plain text in them in
+# place, and EF Core stores byte arrays without a converter.
+dotnet_diagnostic.CA1819.severity = none
+
 # CA1863 (cache a CompositeFormat): pays off on hot paths only, and a cached localized format would keep its culture.
 dotnet_diagnostic.CA1863.severity = none
+
+# CA2025 (disposable passed to a task not awaited before disposal): the task is awaited later, by a rollback or by the
+# test, before the object is disposed; every case it found was false.
+dotnet_diagnostic.CA2025.severity = none
 
 # CA2100 (SQL text from a variable): the SQL texts of the code are constants, and data reaches the database as
 # parameters of EF Core.
@@ -420,6 +497,30 @@ dotnet_diagnostic.CA2100.severity = none
 # SYSLIB1096 (COM interfaces through [GeneratedComInterface]): the application stays on built-in COM,
 # which its late-bound calls to the Windows shell need, so the switch would gain nothing.
 dotnet_diagnostic.SYSLIB1096.severity = none
+
+# Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
+# Stage 2: twins of rules that are on, until a check shows what each catches of its own.
+dotnet_diagnostic.CA1003.severity = none
+dotnet_diagnostic.CA1012.severity = none
+dotnet_diagnostic.CA1032.severity = none
+dotnet_diagnostic.CA1052.severity = none
+dotnet_diagnostic.CA1802.severity = none
+dotnet_diagnostic.CA1820.severity = none
+dotnet_diagnostic.CA1823.severity = none
+dotnet_diagnostic.CA1849.severity = none
+dotnet_diagnostic.CA2008.severity = none
+# Stage 3: await using without ConfigureAwait, a disposable field left undisposed.
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA2213.severity = none
+# Stage 4: a disposable object lost without Dispose.
+dotnet_diagnostic.CA2000.severity = none
+# Stage 5: a sequence enumerated twice.
+dotnet_diagnostic.CA1851.severity = none
+# Stage 6: public types of an executable.
+dotnet_diagnostic.CA1515.severity = none
+# Stage 7: collection properties with a setter, List<T> in public members.
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA2227.severity = none
 
 # Roslynator
 
@@ -580,16 +681,25 @@ dotnet_diagnostic.VSTHRD202.severity = none
 # Tests
 [tests/**.cs]
 
+# CA1812 (internal class never instantiated): the container creates the doubles and the subjects of a test through
+# reflection, and a message type of a test may serve only as a type argument.
+dotnet_diagnostic.CA1812.severity = none
+
+# CA1849, VSTHRD103 (blocking call in an async method): the synchronous members a test calls complete at once: the mock
+# file system, a SQLite connection, the cancellation of a token source.
+dotnet_diagnostic.CA1849.severity = none
+dotnet_diagnostic.VSTHRD103.severity = none
+
+# CA2007 (await without ConfigureAwait): a test continues on its own context, the dispatcher of Avalonia in the headless
+# tests and the context of NUnit in the others.
+dotnet_diagnostic.CA2007.severity = none
+
 # SA1402 (one type per file): a small helper type of a fixture may stay in its file.
 dotnet_diagnostic.SA1402.severity = none
 
 # VSTHRD002 (synchronous wait): a test completes work on the thread pool and waits for it, then runs the posted
 # continuations on its own context.
 dotnet_diagnostic.VSTHRD002.severity = none
-
-# VSTHRD103 (blocking call in an async method): the synchronous members a test calls complete at once: the mock file
-# system, a SQLite connection, the cancellation of a token source.
-dotnet_diagnostic.VSTHRD103.severity = none
 
 # VSTHRD200 (Async suffix): a test is named after the member it exercises and its scenario.
 dotnet_diagnostic.VSTHRD200.severity = none
