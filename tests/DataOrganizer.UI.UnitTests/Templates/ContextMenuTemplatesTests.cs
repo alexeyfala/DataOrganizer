@@ -144,7 +144,7 @@ internal sealed class ContextMenuTemplatesTests
 
 		// Assert
 		names
-			.Count(x => x?.Contains(text) == true)
+			.Count(x => x?.Contains(text, StringComparison.Ordinal) == true)
 			.Should()
 			.Be(1);
 	}

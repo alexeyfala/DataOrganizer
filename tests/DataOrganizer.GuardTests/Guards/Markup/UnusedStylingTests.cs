@@ -83,7 +83,7 @@ internal sealed partial class UnusedStylingTests
 		[
 			.. markup.SelectMany(file => MarkupResourceKeys
 				.ReadDeclared(file.Document)
-				.Where(x => !x.Value.StartsWith('{') && !used.Contains(x.Value))
+				.Where(x => !x.Value.StartsWith('{', StringComparison.Ordinal) && !used.Contains(x.Value))
 				.Select(x => Describe(file.FilePath, x, x.Value)))
 		];
 

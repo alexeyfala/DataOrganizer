@@ -30,12 +30,12 @@ public static partial class StringExtensions
 	{
 		const char quote = '"';
 
-		if (!value.StartsWith(quote))
+		if (!value.StartsWith(quote, StringComparison.Ordinal))
 		{
 			value = quote + value;
 		}
 
-		if (!value.EndsWith(quote))
+		if (!value.EndsWith(quote, StringComparison.Ordinal))
 		{
 			value += quote;
 		}

@@ -23,8 +23,8 @@ public static class PasswordPolicy
 		const char space = ' ';
 
 		bool isAccepted = !string.IsNullOrWhiteSpace(password)
-			&& !password.StartsWith(space)
-			&& !password.EndsWith(space);
+			&& !password.StartsWith(space, StringComparison.Ordinal)
+			&& !password.EndsWith(space, StringComparison.Ordinal);
 
 		bool isConfirmed = string.Equals(
 			password,

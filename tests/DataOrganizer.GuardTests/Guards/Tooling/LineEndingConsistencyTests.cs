@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -55,7 +56,7 @@ internal sealed partial class LineEndingConsistencyTests
 
 		foreach (string line in ReadLines(".editorconfig"))
 		{
-			if (line.StartsWith('['))
+			if (line.StartsWith('[', StringComparison.Ordinal))
 			{
 				Match header = SectionRegex().Match(line);
 

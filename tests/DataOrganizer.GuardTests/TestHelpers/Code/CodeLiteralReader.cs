@@ -60,7 +60,7 @@ internal static class CodeLiteralReader
 	private static int? FindCharacterEnd(string text, int index)
 	{
 		int end = index + 1 < text.Length && text[index + 1] == '\\'
-			? text.IndexOf('\'', Math.Min(index + 3, text.Length))
+			? text.IndexOf('\'', Math.Min(index + 3, text.Length), StringComparison.Ordinal)
 			: index + 2;
 
 		return end > index && end < text.Length && text[end] == '\'' ? end : null;
@@ -169,7 +169,7 @@ internal static class CodeLiteralReader
 
 		ReadCodeAt(text, ref index, code, strings, isHole: true);
 
-		int close = text.IndexOf('}', index);
+		int close = text.IndexOf('}', index, StringComparison.Ordinal);
 
 		index = close < 0 ? text.Length : close + Math.Min(CountRun(text, close, '}'), braces);
 
@@ -184,7 +184,7 @@ internal static class CodeLiteralReader
 	{
 		int start = index;
 
-		index = text.IndexOf('"', start);
+		index = text.IndexOf('"', start, StringComparison.Ordinal);
 
 		ReadOnlySpan<char> prefix = text.AsSpan(start, index - start);
 

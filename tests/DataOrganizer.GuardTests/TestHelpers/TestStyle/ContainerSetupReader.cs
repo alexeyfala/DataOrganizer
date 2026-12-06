@@ -262,7 +262,7 @@ internal static partial class ContainerSetupReader
 	{
 		string body = lambda[(lambda.IndexOf("=>", StringComparison.Ordinal) + 2)..^1].Trim();
 
-		return body.StartsWith('{')
+		return body.StartsWith('{', StringComparison.Ordinal)
 			? CodeText.SplitStatements(body[1..CodeText.FindClosing(body, 0)])
 			: [body];
 	}

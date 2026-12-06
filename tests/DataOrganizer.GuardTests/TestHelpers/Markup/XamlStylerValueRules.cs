@@ -55,7 +55,7 @@ internal static partial class XamlStylerValueRules
 	{
 		string content = comment.Value;
 
-		if (content.Contains('<') && content.Contains('>'))
+		if (content.Contains('<', StringComparison.Ordinal) && content.Contains('>', StringComparison.Ordinal))
 		{
 			yield break;
 		}
@@ -66,7 +66,7 @@ internal static partial class XamlStylerValueRules
 		{
 			_ when content.Contains("#region", StringComparison.Ordinal) || content.Contains("#endregion", StringComparison.Ordinal)
 				=> [$"{indentation}<!--{content.Trim()}-->"],
-			_ when content.Contains('\n') =>
+			_ when content.Contains('\n', StringComparison.Ordinal) =>
 			[
 				$"{indentation}<!--",
 				.. content
@@ -107,7 +107,7 @@ internal static partial class XamlStylerValueRules
 			yield break;
 		}
 
-		if (value.Contains('\n') || value.Contains('\t'))
+		if (value.Contains('\n', StringComparison.Ordinal) || value.Contains('\t', StringComparison.Ordinal))
 		{
 			yield return new(attribute.Line, $"{attribute.Name} with its value on one line");
 		}

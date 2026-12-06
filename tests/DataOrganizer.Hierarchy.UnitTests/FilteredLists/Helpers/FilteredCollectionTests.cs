@@ -132,7 +132,7 @@ internal sealed class FilteredCollectionTests
 
 		using FilteredCollection<FileDto> sut = new(
 			Substitute.For<IDispatcherAccessor>(),
-			Observable.Return<Func<FileDto, bool>>(static x => x.Name.StartsWith('x')),
+			Observable.Return<Func<FileDto, bool>>(static x => x.Name.StartsWith('x', StringComparison.Ordinal)),
 			static x => x.Name);
 
 		sut.AddRange(items);

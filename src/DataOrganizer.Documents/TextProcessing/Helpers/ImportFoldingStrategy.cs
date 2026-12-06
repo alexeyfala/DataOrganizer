@@ -199,7 +199,7 @@ public sealed class ImportFoldingStrategy : ILineFoldingStrategy
 				break;
 			}
 
-			if (Quotes.Contains(character))
+			if (Quotes.Contains(character, StringComparison.Ordinal))
 			{
 				int end = FindQuoteEnd(line, index);
 
@@ -211,11 +211,11 @@ public sealed class ImportFoldingStrategy : ILineFoldingStrategy
 
 				index = end;
 			}
-			else if (OpeningBrackets.Contains(character))
+			else if (OpeningBrackets.Contains(character, StringComparison.Ordinal))
 			{
 				depth++;
 			}
-			else if (ClosingBrackets.Contains(character))
+			else if (ClosingBrackets.Contains(character, StringComparison.Ordinal))
 			{
 				depth--;
 			}

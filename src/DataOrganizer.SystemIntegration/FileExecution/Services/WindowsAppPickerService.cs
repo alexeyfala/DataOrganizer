@@ -132,14 +132,14 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	{
 		string trimmed = command.Trim();
 
-		if (trimmed.StartsWith('"'))
+		if (trimmed.StartsWith('"', StringComparison.Ordinal))
 		{
-			int end = trimmed.IndexOf('"', 1);
+			int end = trimmed.IndexOf('"', 1, StringComparison.Ordinal);
 
 			return end < 0 ? null : trimmed[1..end];
 		}
 
-		int space = trimmed.IndexOf(' ');
+		int space = trimmed.IndexOf(' ', StringComparison.Ordinal);
 
 		return space < 0 ? trimmed : trimmed[..space];
 	}
@@ -161,7 +161,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 			return subkeyName;
 		}
 
-		if (!friendly.StartsWith('@'))
+		if (!friendly.StartsWith('@', StringComparison.Ordinal))
 		{
 			return friendly;
 		}

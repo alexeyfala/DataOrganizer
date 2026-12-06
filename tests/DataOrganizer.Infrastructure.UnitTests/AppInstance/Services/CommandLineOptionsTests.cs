@@ -94,15 +94,15 @@ internal sealed class CommandLineOptionsTests
 			.Should()
 			.Be("Available command line arguments:");
 
-		arguments.Select(static x => x[..x.IndexOf(':')])
+		arguments.Select(static x => x[..x.IndexOf(':', StringComparison.Ordinal)])
 			.Should()
 			.Equal("--console", "--debug", "--help");
 
-		arguments.Select(static x => x.Length - x[(x.IndexOf(':') + 1)..].TrimStart().Length)
+		arguments.Select(static x => x.Length - x[(x.IndexOf(':', StringComparison.Ordinal) + 1)..].TrimStart().Length)
 			.Should()
-			.AllBeEquivalentTo(arguments[0].IndexOf(':') + 2);
+			.AllBeEquivalentTo(arguments[0].IndexOf(':', StringComparison.Ordinal) + 2);
 
-		arguments.Select(static x => x[(x.IndexOf(':') + 1)..].Trim())
+		arguments.Select(static x => x[(x.IndexOf(':', StringComparison.Ordinal) + 1)..].Trim())
 			.Should()
 			.OnlyHaveUniqueItems()
 			.And

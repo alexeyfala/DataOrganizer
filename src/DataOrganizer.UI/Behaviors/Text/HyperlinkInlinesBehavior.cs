@@ -95,7 +95,7 @@ internal sealed partial class HyperlinkInlinesBehavior : Behavior<TextBlock>
 	/// </summary>
 	private static string TrimTrailingPunctuation(string url)
 	{
-		while (url.Length > 0 && UrlTrailingTrim.Contains(url[^1]))
+		while (url.Length > 0 && UrlTrailingTrim.Contains(url[^1], StringComparison.Ordinal))
 		{
 			url = url[..^1];
 		}

@@ -191,9 +191,9 @@ internal sealed partial class ContainerSetupStyleTests
 	/// </summary>
 	private static bool IsIfOfRegistrations(string statement, Regex registration)
 	{
-		string rest = statement[(CodeText.FindClosing(statement, statement.IndexOf('(')) + 1)..].TrimStart();
+		string rest = statement[(CodeText.FindClosing(statement, statement.IndexOf('(', StringComparison.Ordinal)) + 1)..].TrimStart();
 
-		int end = rest.StartsWith('{') ? CodeText.FindClosing(rest, 0) : CodeText.FindStatementEnd(rest, 0);
+		int end = rest.StartsWith('{', StringComparison.Ordinal) ? CodeText.FindClosing(rest, 0) : CodeText.FindStatementEnd(rest, 0);
 
 		string alternative = rest[(end + 1)..].Trim();
 
@@ -214,7 +214,7 @@ internal sealed partial class ContainerSetupStyleTests
 			return true;
 		}
 
-		if (statement.StartsWith('{'))
+		if (statement.StartsWith('{', StringComparison.Ordinal))
 		{
 			return CodeText
 				.SplitStatements(statement[1..CodeText.FindClosing(statement, 0)])

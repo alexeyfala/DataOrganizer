@@ -18,7 +18,7 @@ internal static class MarkupSourceReader
 	/// </summary>
 	public static string GetLinePrefix(string text, int index)
 	{
-		int lineStart = index == 0 ? 0 : text.LastIndexOf('\n', index - 1) + 1;
+		int lineStart = index == 0 ? 0 : text.LastIndexOf('\n', index - 1, StringComparison.Ordinal) + 1;
 
 		return text[lineStart..index];
 	}
@@ -42,7 +42,7 @@ internal static class MarkupSourceReader
 			yield return reader.NodeType switch
 			{
 				XmlNodeType.Element => ReadElement(reader, text, lineStarts, line, position),
-				XmlNodeType.EndElement => CreateNode(reader, line, position - 2, text.IndexOf('>', position) + 1),
+				XmlNodeType.EndElement => CreateNode(reader, line, position - 2, text.IndexOf('>', position, StringComparison.Ordinal) + 1),
 				XmlNodeType.Comment => CreateNode(reader, line, position - 4, text.IndexOf("-->", position, StringComparison.Ordinal) + 3),
 				XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace => CreateNode(
 					reader,
@@ -80,7 +80,7 @@ internal static class MarkupSourceReader
 	/// </summary>
 	private static int FindTextEnd(string text, int position)
 	{
-		int next = text.IndexOf('<', position);
+		int next = text.IndexOf('<', position, StringComparison.Ordinal);
 
 		return next < 0 ? text.Length : next;
 	}
@@ -105,7 +105,7 @@ internal static class MarkupSourceReader
 
 			attributes.Add(new()
 			{
-				End = text.IndexOf(text[quote], quote + 1) + 1,
+				End = text.IndexOf(text[quote], quote + 1, StringComparison.Ordinal) + 1,
 				Line = lineInfo.LineNumber,
 				Name = reader.Name,
 				Offset = offset,
@@ -122,7 +122,7 @@ internal static class MarkupSourceReader
 		{
 			Attributes = [.. attributes],
 			Depth = depth,
-			End = text.IndexOf('>', afterAttributes) + 1,
+			End = text.IndexOf('>', afterAttributes, StringComparison.Ordinal) + 1,
 			IsEmptyElement = isEmpty,
 			Kind = XmlNodeType.Element,
 			Line = line,

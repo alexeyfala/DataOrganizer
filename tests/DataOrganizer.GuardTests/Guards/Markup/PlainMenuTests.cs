@@ -111,7 +111,7 @@ internal sealed class PlainMenuTests
 		return ReadProperties(element).Any(property => property.Split('.') switch
 		{
 			[var name] => name == ContextMenuPropertyName,
-			[var owner, var name] => typeNames.Contains(owner[(owner.IndexOf(':') + 1)..]) || name == ContextMenuPropertyName,
+			[var owner, var name] => typeNames.Contains(owner[(owner.IndexOf(':', StringComparison.Ordinal) + 1)..]) || name == ContextMenuPropertyName,
 			_ => false
 		});
 	}

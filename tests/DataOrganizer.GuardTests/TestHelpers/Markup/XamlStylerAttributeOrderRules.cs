@@ -1,4 +1,5 @@
 using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
@@ -105,8 +106,8 @@ internal static class XamlStylerAttributeOrderRules
 		return pattern switch
 		{
 			"*" or "*:*" => -2,
-			_ when pattern.Contains('*') => -1,
-			_ when pattern.Contains('?') => 0,
+			_ when pattern.Contains('*', StringComparison.Ordinal) => -1,
+			_ when pattern.Contains('?', StringComparison.Ordinal) => 0,
 			_ => 1
 		};
 	}

@@ -380,7 +380,7 @@ internal sealed partial class AutomationNameMarkupTests
 	/// </summary>
 	private static bool IsTextTip(string? value)
 	{
-		return value is not null && (!value.StartsWith('{') || value.StartsWith("{x:Static ", StringComparison.Ordinal));
+		return value is not null && (!value.StartsWith('{', StringComparison.Ordinal) || value.StartsWith("{x:Static ", StringComparison.Ordinal));
 	}
 
 	/// <summary>
@@ -399,7 +399,10 @@ internal sealed partial class AutomationNameMarkupTests
 	/// <summary>
 	/// Returns the name of a property without the prefix of its namespace, such as <c>TextFieldAssist.Label</c>.
 	/// </summary>
-	private static string LocalName(string? property) => property?[(property.IndexOf(':') + 1)..] ?? string.Empty;
+	private static string LocalName(string? property)
+	{
+		return property?[(property.IndexOf(':', StringComparison.Ordinal) + 1)..] ?? string.Empty;
+	}
 
 	/// <summary>
 	/// Whether the element shows text: <c>true</c> for text, <c>false</c> for an icon, a glyph or a panel, and
@@ -436,7 +439,7 @@ internal sealed partial class AutomationNameMarkupTests
 
 		XElement[] children = [.. element
 			.Elements()
-			.Where(child => !child.Name.LocalName.Contains('.'))];
+			.Where(child => !child.Name.LocalName.Contains('.', StringComparison.Ordinal))];
 
 		if (children.Length > 0)
 		{

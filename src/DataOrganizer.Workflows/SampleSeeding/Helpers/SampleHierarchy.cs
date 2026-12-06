@@ -583,7 +583,7 @@ internal sealed class SampleHierarchy
 				return folder;
 			}
 
-			int separator = path.LastIndexOf('/');
+			int separator = path.LastIndexOf('/', StringComparison.Ordinal);
 
 			folder = AddFolder(
 				separator < 0 ? root : GetOrAddFolder(path[..separator]),

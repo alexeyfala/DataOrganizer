@@ -37,7 +37,7 @@ public sealed class LogCallbackSink : ILogEventSink
 			message += ex.ToStringDemystified() + Environment.NewLine;
 		}
 
-		LogCallback(message.Replace(@"\""", @""""));
+		LogCallback(message.Replace(@"\""", @"""", StringComparison.Ordinal));
 	}
 	#endregion
 }
