@@ -9,6 +9,7 @@
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
   - 💻 [`get-msi-product-code.ps1`](../build/get-msi-product-code.ps1) — the ProductCode of the `.msi`, for the bundle.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
+  - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
   - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
   - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.
   - 💻 [`update-dotnet-runtime.ps1`](../build/update-dotnet-runtime.ps1) — pins the bundle to the latest .NET runtime patch.

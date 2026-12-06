@@ -42,10 +42,14 @@ if (-not (Test-Path $LicenseFile)) {
     throw "License source not found at $LicenseFile."
 }
 
-# Escape one line for RTF: backslash/braces, and non-ASCII as \uN unicode runs.
-function ConvertTo-RtfLine([string]$line) {
+
+function ConvertTo-RtfLine ([string]$Line) {
+    <#
+    .SYNOPSIS
+        Escapes one line for RTF: backslash and braces, and non-ASCII as \uN unicode runs.
+    #>
     $sb = New-Object System.Text.StringBuilder
-    foreach ($ch in $line.ToCharArray()) {
+    foreach ($ch in $Line.ToCharArray()) {
         $code = [int][char]$ch
         switch ($ch) {
             '\' { [void]$sb.Append('\\') }
@@ -65,11 +69,12 @@ function ConvertTo-RtfLine([string]$line) {
     $sb.ToString()
 }
 
+
 $lines = [System.IO.File]::ReadAllText($LicenseFile) -split "`r`n|`r|`n"
 # Drop a single trailing empty line produced by a final newline.
 if ($lines.Count -gt 0 -and $lines[-1] -eq '') { $lines = $lines[0..($lines.Count - 2)] }
 
-$fs = $FontSizePt * 2   # RTF \fs is in half-points
+$fs = $FontSizePt * 2  # RTF \fs is in half-points
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.Append("{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fmodern\fcharset0 $FontName;}}`r`n")
 [void]$sb.Append("\fs$fs`r`n")

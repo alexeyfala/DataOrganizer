@@ -12,7 +12,7 @@
 - StyleCop: every rule is a warning; its subsection also sets the options of the rules.
 - Banned API: a call to a banned API is a warning, with no exception in the code.
 - Threading (VSTHRD): the rules keep their default levels.
-- PowerShell scripts of `build` (PSScriptAnalyzer): the default rules and the formatting rules, see
+- PowerShell scripts of `build` (PSScriptAnalyzer): the default rules, the formatting rules and own rules, see
   [PSScriptAnalyzer.md](PSScriptAnalyzer.md).
 
 ## Report

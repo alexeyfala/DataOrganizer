@@ -1,5 +1,9 @@
-# Settings of PSScriptAnalyzer for the scripts of build: the default rules and the formatting rules.
+# Settings of PSScriptAnalyzer for the scripts of build: the default rules, the formatting rules and own rules.
 @{
+    # Own rules check what the built-in ones do not; PSScriptAnalyzer looks for the module from the current folder.
+    CustomRulePath = @('build\PSScriptAnalyzerRules.psm1')
+    IncludeDefaultRules = $true
+
     # PSAvoidUsingWriteHost: the scripts run by hand and show their progress on the console.
     ExcludeRules = @('PSAvoidUsingWriteHost')
 
@@ -36,6 +40,15 @@
             IgnoreAssignmentOperatorInsideHashTable = $false
         }
         PSUseCorrectCasing = @{
+            Enable = $true
+        }
+
+        # Help for every function, not only for exported ones; a string with nothing to expand in single quotes.
+        PSProvideCommentHelp = @{
+            Enable = $true
+            ExportedOnly = $false
+        }
+        PSAvoidUsingDoubleQuotesForConstantString = @{
             Enable = $true
         }
     }

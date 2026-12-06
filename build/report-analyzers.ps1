@@ -46,22 +46,24 @@ $messageName = "(?<=^|[\s(])'[^']+'(?=[\s.,;:)]|$)|(?<=\s)(?:\w+\.)+\w+(?=\.?$)"
 # The origin is a file or a tool, as CSC; the place, the subcategory, the id and the project may be missing.
 $findingLine = '^\s*(?<origin>.+?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:[-,]\d+)*\))? ?: (?:\S+ )?(?<level>info|warning|error) (?<id>\w*): (?<text>.+?)(?: \(https?://\S+\))?(?: \[(?<project>[^\[\]]+?)(?:::[^\]]*)?\])?$'
 
-<#
-.SYNOPSIS
-    Runs a dotnet command and returns its output and its error stream as lines.
-#>
-function Invoke-Dotnet([string[]]$Arguments) {
+
+function Invoke-Dotnet ([string[]]$Arguments) {
+    <#
+    .SYNOPSIS
+        Runs a dotnet command and returns its output and its error stream as lines.
+    #>
     # dotnet format writes its findings to the error stream, which must not stop the script.
     $ErrorActionPreference = 'Continue'
 
     dotnet @Arguments 2>&1 | ForEach-Object { "$_" }
 }
 
-<#
-.SYNOPSIS
-    Makes a finding: its place, its rule with the level, and its message with the names in it.
-#>
-function ConvertTo-Finding([string]$Key, [string]$Rule, [string]$File, [int]$Line, [string]$Text) {
+
+function ConvertTo-Finding ([string]$Key, [string]$Rule, [string]$File, [int]$Line, [string]$Text) {
+    <#
+    .SYNOPSIS
+        Makes a finding: its place, its rule with the level, and its message with the names in it.
+    #>
     # A place that is no path on the disk, as a tool or a file of a source generator, stays as printed.
     if (Test-Path -LiteralPath $File) {
         $File = Resolve-Path -Relative -LiteralPath $File
@@ -73,19 +75,20 @@ function ConvertTo-Finding([string]$Key, [string]$Rule, [string]$File, [int]$Lin
         File = $File
         Line = $Line
         Text = $Text
-        Names = @([regex]::Matches($Text, $messageName) | ForEach-Object Value)
-        Template = [regex]::Replace($Text, $messageName, $hiddenName)
+        Names = @([regex]::Matches($Text, $script:messageName) | ForEach-Object Value)
+        Template = [regex]::Replace($Text, $script:messageName, $script:hiddenName)
     }
 }
 
-<#
-.SYNOPSIS
-    Turns the output of the build and of dotnet format into findings; a finding that both report comes once.
-#>
-function ConvertFrom-DotnetOutput([string[]]$Lines) {
+
+function ConvertFrom-DotnetOutput ([string[]]$Lines) {
+    <#
+    .SYNOPSIS
+        Turns the output of the build and of dotnet format into findings; a finding that both report comes once.
+    #>
     $Lines |
         ForEach-Object {
-            if ($_ -match $findingLine) {
+            if ($_ -match $script:findingLine) {
                 $where = $Matches.origin
 
                 # A finding with no line and no file stands at its project, when the line names one.
@@ -107,11 +110,12 @@ function ConvertFrom-DotnetOutput([string[]]$Lines) {
         Sort-Object Key -Unique
 }
 
-<#
-.SYNOPSIS
-    Turns the records of PSScriptAnalyzer into findings; a message that spans lines becomes one line.
-#>
-function ConvertFrom-ScriptAnalyzerRecord([object[]]$Records) {
+
+function ConvertFrom-ScriptAnalyzerRecord ([object[]]$Records) {
+    <#
+    .SYNOPSIS
+        Turns the records of PSScriptAnalyzer into findings; a message that spans lines becomes one line.
+    #>
     $Records |
         ForEach-Object {
             $level = switch ($_.Severity) { 'Information' { 'info' } 'Warning' { 'warning' } default { 'error' } }
@@ -129,11 +133,12 @@ function ConvertFrom-ScriptAnalyzerRecord([object[]]$Records) {
         }
 }
 
-<#
-.SYNOPSIS
-    Makes the messages of one rule that differ in a few words one kind: each such word becomes a name in quotes.
-#>
-function Merge-SimilarMessage([object[]]$Items) {
+
+function Merge-SimilarMessage ([object[]]$Items) {
+    <#
+    .SYNOPSIS
+        Makes the messages of one rule that differ in a few words one kind: each such word becomes a name in quotes.
+    #>
     foreach ($cluster in $Items | Group-Object Rule, { ($_.Template -split ' ').Count }) {
         $templates = @($cluster.Group | ForEach-Object Template | Sort-Object -Unique)
 
@@ -163,12 +168,12 @@ function Merge-SimilarMessage([object[]]$Items) {
             $text = @(
                 for ($i = 0; $i -lt $count; $i++) {
                     $word = $own[$i]
-                    $isName = $word.Contains($hiddenName)
+                    $isName = $word.Contains($script:hiddenName)
 
                     # The names the template hides come back in their order.
-                    while ($word.Contains($hiddenName)) {
-                        $at = $word.IndexOf($hiddenName)
-                        $word = $word.Substring(0, $at) + $names.Dequeue() + $word.Substring($at + $hiddenName.Length)
+                    while ($word.Contains($script:hiddenName)) {
+                        $at = $word.IndexOf($script:hiddenName)
+                        $word = $word.Substring(0, $at) + $names.Dequeue() + $word.Substring($at + $script:hiddenName.Length)
                     }
 
                     # A varying word becomes a name; one that is a name already stays as it is.
@@ -181,17 +186,18 @@ function Merge-SimilarMessage([object[]]$Items) {
             ) -join ' '
 
             $item.Text = $text
-            $item.Names = @([regex]::Matches($text, $messageName) | ForEach-Object Value)
-            $item.Template = [regex]::Replace($text, $messageName, $hiddenName)
+            $item.Names = @([regex]::Matches($text, $script:messageName) | ForEach-Object Value)
+            $item.Template = [regex]::Replace($text, $script:messageName, $script:hiddenName)
         }
     }
 }
 
-<#
-.SYNOPSIS
-    Lists the findings by rule: the level, the number and the message of each rule once, then its places.
-#>
-function Format-Finding([object[]]$Items) {
+
+function Format-Finding ([object[]]$Items) {
+    <#
+    .SYNOPSIS
+        Lists the findings by rule: the level, the number and the message of each rule once, then its places.
+    #>
     foreach ($rule in $Items | Group-Object Rule | Sort-Object Name) {
         $kinds = @($rule.Group | Group-Object Template | Sort-Object Count -Descending)
         $ruleLine = "$($rule.Name)  ($($rule.Count))"
@@ -214,14 +220,14 @@ function Format-Finding([object[]]$Items) {
             $counter = @{ Index = -1 }
 
             $hideVarying = {
-                param($match)
+                param($Match)
 
                 $counter.Index++
 
-                if ($varying -contains $counter.Index) { $hiddenName } else { $match.Value }
+                if ($varying -contains $counter.Index) { $script:hiddenName } else { $Match.Value }
             }
 
-            $message = [regex]::Replace($first.Text, $messageName, $hideVarying)
+            $message = [regex]::Replace($first.Text, $script:messageName, $hideVarying)
 
             if ($kinds.Count -eq 1) {
                 "$ruleLine  $message"
@@ -243,6 +249,7 @@ function Format-Finding([object[]]$Items) {
         }
     }
 }
+
 
 # Without the module the scripts go unchecked, and the report would claim findings it never looked for.
 if (-not (Get-Module -ListAvailable -FullyQualifiedName $scriptAnalyzer)) {
