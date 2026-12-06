@@ -7532,7 +7532,7 @@ internal sealed class EditorViewModelTests
 	/// <see cref="EditorViewModel.ShowPropertiesCommand" />: the properties dialog is headed by the name of the object.
 	/// </summary>
 	[Test]
-	public void ShowPropertiesCommand_Heads_The_Dialog_With_The_Name_Of_The_Object()
+	public async Task ShowPropertiesCommand_Heads_The_Dialog_With_The_Name_Of_The_Object()
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -7552,14 +7552,14 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		sut
+		await sut
 			.ShowPropertiesCommand
-			.Execute(file);
+			.ExecuteAsync(file);
 
 		// Assert
-		dialogService
+		await dialogService
 			.Received(1)
-			.ShowProperties(file.Name, Arg.Any<IEnumerable<PropertyDescription>>());
+			.ShowPropertiesAsync(file.Name, Arg.Any<IEnumerable<PropertyDescription>>());
 	}
 
 	/// <summary>

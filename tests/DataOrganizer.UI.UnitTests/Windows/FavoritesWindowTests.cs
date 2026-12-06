@@ -14,9 +14,11 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
@@ -120,6 +122,13 @@ internal sealed class FavoritesWindowTests
 			builder
 				.RegisterType<ScopeViewFactory>()
 				.AsImplementedInterfaces();
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
@@ -405,6 +414,13 @@ internal sealed class FavoritesWindowTests
 			builder
 				.RegisterType<ScopeViewFactory>()
 				.AsImplementedInterfaces();
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();

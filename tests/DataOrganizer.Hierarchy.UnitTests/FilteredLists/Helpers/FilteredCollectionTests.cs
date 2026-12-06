@@ -3,6 +3,9 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.FilteredLists.Helpers;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Fakes;
+using DataOrganizer.Shared.Threading.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
+using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -69,7 +72,7 @@ internal sealed class FilteredCollectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FilteredCollection{TModel}(IObservable{Func{TModel, bool}}, System.Linq.Expressions.Expression{Func{TModel, object}})" />:
+	/// <see cref="FilteredCollection{TModel}(IDispatcherAccessor, IObservable{Func{TModel, bool}}, System.Linq.Expressions.Expression{Func{TModel, object}})" />:
 	/// the changes reach the visible list through the context of the thread that made the collection.
 	/// </summary>
 	[Test]
@@ -82,7 +85,9 @@ internal sealed class FilteredCollectionTests
 
 		try
 		{
-			using FilteredCollection<FileDto> sut = new(Observable.Return<Func<FileDto, bool>>(static _ => true));
+			using FilteredCollection<FileDto> sut = new(
+				Substitute.For<IDispatcherAccessor>(),
+				Observable.Return<Func<FileDto, bool>>(static _ => true));
 
 			// Act
 			sut.AddRange(ItemDtoFactory.CreateFileDtos(3));
@@ -110,7 +115,7 @@ internal sealed class FilteredCollectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FilteredCollection{TModel}(IObservable{Func{TModel, bool}}, System.Linq.Expressions.Expression{Func{TModel, object}})" />:
+	/// <see cref="FilteredCollection{TModel}(IDispatcherAccessor, IObservable{Func{TModel, bool}}, System.Linq.Expressions.Expression{Func{TModel, object}})" />:
 	/// an item whose watched property changes is filtered again.
 	/// </summary>
 	[Test]
@@ -126,6 +131,7 @@ internal sealed class FilteredCollectionTests
 		items[1].Name = "y";
 
 		using FilteredCollection<FileDto> sut = new(
+			Substitute.For<IDispatcherAccessor>(),
 			Observable.Return<Func<FileDto, bool>>(static x => x.Name.StartsWith('x')),
 			static x => x.Name);
 
@@ -291,7 +297,9 @@ internal sealed class FilteredCollectionTests
 
 		FileDto inserted = ItemDtoFactory.CreateFileDto();
 
-		using FilteredCollection<FileDto> sut = new(Observable.Return<Func<FileDto, bool>>(x => x != items[0]));
+		using FilteredCollection<FileDto> sut = new(
+			Substitute.For<IDispatcherAccessor>(),
+			Observable.Return<Func<FileDto, bool>>(x => x != items[0]));
 
 		sut.AddRange(items);
 
@@ -305,65 +313,36 @@ internal sealed class FilteredCollectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FilteredCollection{TModel}.PostToUi" />: the action runs inline when no synchronization context is set.
+	/// <see cref="FilteredCollection{TModel}.PostToUi" />: the action is posted to the UI thread at the lowest priority,
+	/// behind the updates of the list, and not run at once.
 	/// </summary>
 	[Test]
-	public void PostToUi_Executes_Action_Inline_When_No_Context()
+	public void PostToUi_Posts_The_Action_At_The_Lowest_Priority()
 	{
 		// Arrange
 		SynchronizationContext.SetSynchronizationContext(null);
 
-		using FilteredCollection<FileDto> sut = CreateSut();
+		IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+		using FilteredCollection<FileDto> sut = new(
+			dispatcher,
+			Observable.Return<Func<FileDto, bool>>(static _ => true));
 
 		bool executed = false;
 
+		void Execute() => executed = true;
+
 		// Act
-		sut.PostToUi(() => executed = true);
+		sut.PostToUi(Execute);
 
 		// Assert
 		executed
 			.Should()
-			.BeTrue();
-	}
+			.BeFalse();
 
-	/// <summary>
-	/// <see cref="FilteredCollection{TModel}.PostToUi" />: with a context the action is posted to it rather than run at once.
-	/// </summary>
-	[Test]
-	public void PostToUi_Posts_The_Action_To_The_Context()
-	{
-		// Arrange
-		QueueingSynchronizationContext context = new();
-
-		SynchronizationContext.SetSynchronizationContext(context);
-
-		try
-		{
-			using FilteredCollection<FileDto> sut = new(Observable.Return<Func<FileDto, bool>>(static _ => true));
-
-			bool executed = false;
-
-			// Act
-			sut.PostToUi(() => executed = true);
-
-			// Assert
-			bool isExecutedAtOnce = executed;
-
-			context.RunPosted();
-
-			isExecutedAtOnce
-				.Should()
-				.BeFalse();
-
-			executed
-				.Should()
-				.BeTrue();
-		}
-		finally
-		{
-			// No context is left behind for the next test on this thread.
-			SynchronizationContext.SetSynchronizationContext(null);
-		}
+		dispatcher
+			.Received(1)
+			.Post(Execute, UiPriority.Background);
 	}
 
 	/// <summary>
@@ -518,7 +497,7 @@ internal sealed class FilteredCollectionTests
 
 		using BehaviorSubject<Func<FileDto, bool>> filter = new(static _ => true);
 
-		using FilteredCollection<FileDto> sut = new(filter);
+		using FilteredCollection<FileDto> sut = new(Substitute.For<IDispatcherAccessor>(), filter);
 
 		FileDto[] items = [.. ItemDtoFactory.CreateFileDtos(3)];
 
@@ -561,7 +540,7 @@ internal sealed class FilteredCollectionTests
 
 		IObservable<Func<FileDto, bool>> filter = Observable.Return<Func<FileDto, bool>>(_ => true);
 
-		return new FilteredCollection<FileDto>(filter);
+		return new FilteredCollection<FileDto>(Substitute.For<IDispatcherAccessor>(), filter);
 	}
 	#endregion
 }

@@ -19,9 +19,9 @@ public interface IDialogService
 	Task<EntityCreationResult?> ShowEntityCreationAsync(string? folderName, CancellationToken token = default);
 
 	/// <summary>
-	/// Shows a properties dialog headed by the name of its object.
+	/// Shows a properties dialog headed by the name of its object; the task ends when the dialog closes.
 	/// </summary>
-	void ShowProperties(string name, IEnumerable<PropertyDescription> properties);
+	Task ShowPropertiesAsync(string name, IEnumerable<PropertyDescription> properties);
 
 	/// <summary>
 	/// Shows application settings.

@@ -420,21 +420,21 @@ internal sealed class DbAccessTests
 		await sut.ClearDatabaseAsync();
 
 		// Assert
-		dbContextService
+		await dbContextService
 			.Received(1)
-			.EnsureDeleted();
+			.EnsureDeletedAsync(Arg.Any<CancellationToken>());
 
 		if (useMigrations)
 		{
-			dbContextService
+			await dbContextService
 				.Received(1)
-				.Migrate();
+				.MigrateAsync(Arg.Any<CancellationToken>());
 		}
 		else
 		{
-			dbContextService
-				.Received()
-				.EnsureCreated();
+			await dbContextService
+				.Received(1)
+				.EnsureCreatedAsync(Arg.Any<CancellationToken>());
 		}
 	}
 

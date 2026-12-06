@@ -11,6 +11,8 @@ using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -33,7 +35,7 @@ internal sealed class CopyHistoryViewModelTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="CopyHistoryViewModel(IContentCopier, ICopyHistory, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
+	/// <see cref="CopyHistoryViewModel(IContentCopier, ICopyHistory, IDispatcherAccessor, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
 	/// the list shows the files of the copy history that the tree holds, in the order of the history, with the chosen one
 	/// selected.
 	/// </summary>
@@ -66,6 +68,11 @@ internal sealed class CopyHistoryViewModelTests
 			builder
 				.RegisterInstance(session)
 				.AsImplementedInterfaces();
+
+			// The chosen file is selected by an action posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		SynchronizationContext.SetSynchronizationContext(null);

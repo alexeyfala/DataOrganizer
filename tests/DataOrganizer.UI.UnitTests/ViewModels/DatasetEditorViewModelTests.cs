@@ -26,6 +26,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
+using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -3721,6 +3722,84 @@ internal sealed class DatasetEditorViewModelTests
 		reported
 			.Should()
 			.Be(time.GetLocalNow().LocalDateTime);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.MoveRecord" />: a highlight that fails does not stop the save of the moved records;
+	/// its failure comes out after the save.
+	/// </summary>
+	[Test]
+	public async Task MoveRecord_Saves_The_Records_When_The_Highlight_Fails()
+	{
+		// Arrange
+		ValueRecord first = new();
+
+		ValueRecord second = new();
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			dispatcher
+				.PostAsync(Arg.Any<Action>(), Arg.Any<UiPriority>())
+				.Returns(Task.FromException(new InvalidOperationException()));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(dispatcher);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		await sut.ContainerLoaded();
+
+		sut
+			.Records
+			.AddRange([first, second]);
+
+		DatasetRecordMove move = new()
+		{
+			Index = 2,
+			Record = first,
+			Target = sut.Records
+		};
+
+		// Act
+		Func<Task> act = () => sut
+			.MoveRecordCommand
+			.ExecuteAsync(move);
+
+		// Assert
+		await act
+			.Should()
+			.ThrowAsync<InvalidOperationException>();
+
+		await dbAccess.Received(1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+
+		await dispatcher
+			.Received(1)
+			.PostAsync(Arg.Any<Action>(), UiPriority.Background);
 	}
 
 	/// <summary>

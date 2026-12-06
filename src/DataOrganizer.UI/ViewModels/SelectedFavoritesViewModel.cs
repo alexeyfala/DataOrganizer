@@ -8,6 +8,7 @@ using DataOrganizer.Hierarchy.FilteredLists.Extensions;
 using DataOrganizer.Hierarchy.FilteredLists.Helpers;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Helpers.Views;
 using System;
@@ -193,6 +194,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	/// </summary>
 	public SelectedFavoritesViewModel(
 		IContentCopier contentCopier,
+		IDispatcherAccessor dispatcher,
 		IMessenger messenger,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider) : base(
@@ -201,12 +203,14 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 			exceptionHandler)
 	{
 		_categoriesFilter = new(
+			dispatcher,
 			this.FilterPredicate(
 				x => x.CategorySearch,
 				timeProvider),
 			autoRefreshOn: x => x.Name);
 
 		_favoritesFilter = new(
+			dispatcher,
 			this.FilterPredicate(
 				x => x.FavoriteSearch,
 				timeProvider),

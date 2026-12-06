@@ -924,14 +924,14 @@ public sealed partial class EditorViewModel :
 	/// Shows a properties view.
 	/// </summary>
 	[RelayCommand]
-	private void ShowProperties(ExplorerItemDtoBase? dto)
+	private Task ShowPropertiesAsync(ExplorerItemDtoBase? dto)
 	{
 		if (dto is null)
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
-		_dialogService.ShowProperties(dto.Name, GetPropertyDescriptions(dto));
+		return _dialogService.ShowPropertiesAsync(dto.Name, GetPropertyDescriptions(dto));
 	}
 
 	/// <summary>

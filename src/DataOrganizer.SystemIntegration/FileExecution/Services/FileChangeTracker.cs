@@ -229,7 +229,9 @@ public class FileChangeTracker : IFileChangeTracker
 		}
 		finally
 		{
-			fileStream.Dispose();
+			await fileStream
+				.DisposeAsync()
+				.ConfigureAwait(false);
 		}
 
 		return currentHash;

@@ -215,16 +215,11 @@ public sealed class DbAccess :
 			.LockAsync(token)
 			.ConfigureAwait(false);
 
-		_dbContextService.EnsureDeleted();
+		await _dbContextService
+			.EnsureDeletedAsync(token)
+			.ConfigureAwait(false);
 
-		if (_dbContextService.HasMigrations())
-		{
-			_dbContextService.Migrate();
-		}
-		else
-		{
-			_dbContextService.EnsureCreated();
-		}
+		await UpdateSchemaAsync(token).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -660,7 +655,9 @@ public sealed class DbAccess :
 		// Stryker disable all : the closed connection and the pool flags show only under pool load
 		if (connection.State != ConnectionState.Closed)
 		{
-			connection.Close();
+			await connection
+				.CloseAsync()
+				.ConfigureAwait(false);
 		}
 
 		CopyDatabaseParameters parameters = new()
@@ -1136,9 +1133,7 @@ public sealed class DbAccess :
 	{
 		try
 		{
-			await (_dbContextService.HasMigrations()
-				? _dbContextService.MigrateAsync(token)
-				: _dbContextService.EnsureCreatedAsync(token)).ConfigureAwait(false);
+			await UpdateSchemaAsync(token).ConfigureAwait(false);
 
 			return DbConnectionStatus.Connected;
 		}
@@ -1207,6 +1202,16 @@ public sealed class DbAccess :
 		return IsFolder(kind)
 			? UpdateFolderAsync(id, folderSetter, token)
 			: UpdateFileAsync(id, fileSetter, token);
+	}
+
+	/// <summary>
+	/// Brings the schema to the model: applies the migrations when the model has any, else creates the database.
+	/// </summary>
+	private Task UpdateSchemaAsync(CancellationToken token)
+	{
+		return _dbContextService.HasMigrations()
+			? _dbContextService.MigrateAsync(token)
+			: _dbContextService.EnsureCreatedAsync(token);
 	}
 	#endregion
 }

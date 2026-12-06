@@ -63,14 +63,6 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public void EnsureCreated()
-	{
-		_dbContext
-			.Database
-			.EnsureCreated();
-	}
-
-	/// <inheritdoc />
 	public Task EnsureCreatedAsync(CancellationToken token = default)
 	{
 		return _dbContext
@@ -79,11 +71,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public void EnsureDeleted()
+	public Task EnsureDeletedAsync(CancellationToken token = default)
 	{
-		_dbContext
+		return _dbContext
 			.Database
-			.EnsureDeleted();
+			.EnsureDeletedAsync(token);
 	}
 
 	/// <inheritdoc />
@@ -152,14 +144,6 @@ public sealed class DbContextService : IDbContextService, IDisposable
 			.GetService<IMigrationsAssembly>()
 			.Migrations
 			.Count > 0;
-	}
-
-	/// <inheritdoc />
-	public void Migrate()
-	{
-		_dbContext
-			.Database
-			.Migrate();
 	}
 
 	/// <inheritdoc />

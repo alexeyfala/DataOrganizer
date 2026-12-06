@@ -23,14 +23,11 @@ public interface IDbContextService
 	/// </summary>
 	void ClearTracking();
 
-	/// <inheritdoc cref="DatabaseFacade.EnsureCreated" />
-	void EnsureCreated();
-
 	/// <inheritdoc cref="DatabaseFacade.EnsureCreatedAsync" />
 	Task EnsureCreatedAsync(CancellationToken token = default);
 
-	/// <inheritdoc cref="DatabaseFacade.EnsureDeleted" />
-	void EnsureDeleted();
+	/// <inheritdoc cref="DatabaseFacade.EnsureDeletedAsync" />
+	Task EnsureDeletedAsync(CancellationToken token = default);
 
 	/// <summary>
 	/// Runs the action inside a single database transaction and commits it; a failure rolls back
@@ -61,9 +58,6 @@ public interface IDbContextService
 	/// Determines whether the context's configured migrations assembly contains any migrations.
 	/// </summary>
 	bool HasMigrations();
-
-	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.Migrate(DatabaseFacade)" />
-	void Migrate();
 
 	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.MigrateAsync(DatabaseFacade, CancellationToken)" />
 	Task MigrateAsync(CancellationToken token = default);

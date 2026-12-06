@@ -107,12 +107,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Moves a dragged record to the place it is dropped at, highlights it and saves the records.
 	/// </summary>
 	[RelayCommand]
-	internal Task MoveRecord(DatasetRecordMove? move)
+	internal async Task MoveRecord(DatasetRecordMove? move)
 	{
 		// The drop target runs the command without asking "CanExecute", so the rule is checked here.
 		if (move is null || !IsEditingEnabled)
 		{
-			return Task.CompletedTask;
+			return;
 		}
 
 		if (!DatasetRecordTree.Move(
@@ -121,14 +121,17 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			move.Target,
 			move.Index))
 		{
-			return Task.CompletedTask;
+			return;
 		}
 
-		_dispatcher.Post(move.Record.PulseHighlight, UiPriority.Background);
+		// The save does not wait for the highlight, and a failure of the highlight comes out after the save.
+		Task highlight = _dispatcher.PostAsync(move.Record.PulseHighlight, UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
-		return SaveContentsAsync(FileContentsChange.Edit);
+		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
+
+		await highlight.ConfigureAwait(false);
 	}
 
 	/// <summary>
