@@ -23,6 +23,7 @@
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
+    - 📄 [`PSScriptAnalyzer.md`](Development/PSScriptAnalyzer.md) — installing PSScriptAnalyzer and checking the scripts with it.
     - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📁 **`Images/`**
     - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
@@ -66,6 +67,7 @@
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
+  - ⚙️ [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) — the rules of PSScriptAnalyzer for the scripts.
   - 📄 [`README.md`](../README.md) — the repository front page.
   - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution: it leaves out the AvaloniaEdit texts, which have no neutral file here.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.

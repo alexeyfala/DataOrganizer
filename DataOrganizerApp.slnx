@@ -32,6 +32,7 @@
     <File Path="docs/Development/Development_Setup.md" />
     <File Path="docs/Development/MacOS_Intel_Build.md" />
     <File Path="docs/Development/Markup_Formatting.md" />
+    <File Path="docs/Development/PSScriptAnalyzer.md" />
     <File Path="docs/Development/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/docs/Images/">
@@ -62,6 +63,7 @@
     <File Path="LICENSE" />
     <File Path="NOTICE" />
     <File Path="nuget.config" />
+    <File Path="PSScriptAnalyzerSettings.psd1" />
     <File Path="README.md" />
     <File Path="ResXManager.config.xml" />
     <File Path="Settings.XamlStyler" />
