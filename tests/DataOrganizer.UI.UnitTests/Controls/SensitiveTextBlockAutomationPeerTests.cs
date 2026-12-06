@@ -171,7 +171,7 @@ internal sealed class SensitiveTextBlockAutomationPeerTests
 			.Should()
 			.Be(sut.GetName());
 
-		(change.NewValue as string == text)
+		((change.NewValue as string) == text)
 			.Should()
 			.Be(!isSensitive);
 	}
