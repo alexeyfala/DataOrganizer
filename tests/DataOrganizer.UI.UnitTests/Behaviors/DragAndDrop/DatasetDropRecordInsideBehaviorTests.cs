@@ -1017,7 +1017,7 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DatasetEditorViewModel dataset = mock.Create<DatasetEditorViewModel>();
 
-		await dataset.ContainerLoaded();
+		await dataset.ContainerLoadedAsync();
 
 		dataset
 			.Records

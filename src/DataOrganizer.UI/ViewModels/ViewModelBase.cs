@@ -71,7 +71,7 @@ public abstract partial class ViewModelBase : ObservableDisposableBase
 	/// Opens the custom clipboard history overlay.
 	/// </summary>
 	[RelayCommand]
-	private Task ShowCustomClipboard() => _secondaryWindowLauncher.ShowClipboardLogWindowAsync();
+	private Task ShowCustomClipboardAsync() => _secondaryWindowLauncher.ShowClipboardLogWindowAsync();
 
 	/// <summary>
 	/// Activates the open notepad or opens a new one.

@@ -75,241 +75,6 @@ internal sealed class DatasetEditorViewModelTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddGroupAsync" />: adds a group to the parent group (expanding it) or to the root records and persists the change.
-	/// </summary>
-	[Test]
-	public async Task AddGroupAsync_Adds_Group([Values] bool addToGroup)
-	{
-		// Arrange
-		string name = RandomString.Create(10);
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		RecordsGroup? group = null;
-
-		if (addToGroup)
-		{
-			group = new()
-			{
-				IsExpanded = false
-			};
-		}
-
-		// Act
-		await sut.AddGroupAsync(name, group);
-
-		// Assert
-		if (addToGroup && group is not null)
-		{
-			group.Children
-				.Should()
-				.Contain(x => x is RecordsGroup);
-
-			group
-				.IsExpanded
-				.Should()
-				.BeTrue();
-		}
-		else
-		{
-			sut.Records
-				.Should()
-				.Contain(x => x is RecordsGroup);
-		}
-
-		await dbAccess.Received(1).UpdateFileContentsAsync(
-			Arg.Any<Guid>(),
-			Arg.Any<byte[]>(),
-			Arg.Any<DateTime?>());
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddGroupAsync" />: an edit of the records reports the date of change it is written
-	/// with.
-	/// </summary>
-	[Test]
-	public async Task AddGroupAsync_Reports_The_Date_Of_Change()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.UpdateFileContentsAsync(default, default!, default, default)
-				.ReturnsForAnyArgs(true);
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder.RegisterInstance<TimeProvider>(time);
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		DateTime? reported = null;
-
-		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
-
-		// Act
-		await sut.AddGroupAsync(RandomString.Create(10), null);
-
-		// Assert
-		reported
-			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddGroupAsync" />: the records of a protected dataset are saved encrypted under its
-	/// keeper.
-	/// </summary>
-	[Test]
-	public async Task AddGroupAsync_Saves_The_Records_Encrypted_Under_The_Keeper()
-	{
-		// Arrange
-		byte[] contents = RandomValues.CreateBytes(10);
-
-		Guid keeperId = Guid.NewGuid();
-
-		IContentCipher contentCipher = Substitute.For<IContentCipher>();
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(contents);
-
-			contentCipher
-				.TryEncrypt(Arg.Any<Guid>(), Arg.Any<ContentIdentity>(), Arg.Any<byte[]>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(contentCipher);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: keeperId));
-
-		// Act
-		await sut.AddGroupAsync(RandomString.Create(10), null);
-
-		// Assert
-		contentCipher
-			.Received(1)
-			.TryEncrypt(keeperId, ContentIdentity.Contents, contents);
-
-		await dbAccess.Received(1).UpdateFileContentsAsync(
-			Arg.Any<Guid>(),
-			Arg.Any<byte[]>(),
-			Arg.Any<DateTime?>());
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddGroupAsync" />: records the keeper refuses to encrypt are not written.
-	/// </summary>
-	[Test]
-	public async Task AddGroupAsync_Writes_Nothing_When_The_Encryption_Is_Refused()
-	{
-		// Arrange
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			IContentCipher contentCipher = Substitute.For<IContentCipher>();
-
-			// The cipher swallows the failure and answers with a refusal.
-			contentCipher
-				.TryEncrypt(Arg.Any<Guid>(), Arg.Any<ContentIdentity>(), Arg.Any<byte[]>())
-				.Returns((byte[]?)null);
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(contentCipher);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
-
-		// Act
-		await sut.AddGroupAsync(RandomString.Create(10), null);
-
-		// Assert
-		await dbAccess
-			.DidNotReceiveWithAnyArgs()
-			.UpdateFileContentsAsync(default, default!, default, default);
-	}
-
-	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the group is added on the UI thread when the dialog answers
 	/// there after the command has started.
 	/// </summary>
@@ -429,15 +194,13 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddKeyValueAsync" />: adds a key-value record to the parent group (expanding it) or to the root records and persists the change.
+	/// <see cref="DatasetEditorViewModel.AddGroupCoreAsync" />: adds a group to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
-	public async Task AddKeyValueAsync_Adds_Key_And_Value_Record([Values] bool addToGroup)
+	public async Task AddGroupCoreAsync_Adds_Group([Values] bool addToGroup)
 	{
 		// Arrange
-		string key = RandomString.Create(10);
-
-		string value = key;
+		string name = RandomString.Create(10);
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -475,14 +238,14 @@ internal sealed class DatasetEditorViewModelTests
 		}
 
 		// Act
-		await sut.AddKeyValueAsync(key, value, group);
+		await sut.AddGroupCoreAsync(name, group);
 
 		// Assert
 		if (addToGroup && group is not null)
 		{
 			group.Children
 				.Should()
-				.Contain(x => x is KeyValueRecord);
+				.Contain(x => x is RecordsGroup);
 
 			group
 				.IsExpanded
@@ -493,7 +256,7 @@ internal sealed class DatasetEditorViewModelTests
 		{
 			sut.Records
 				.Should()
-				.Contain(x => x is KeyValueRecord);
+				.Contain(x => x is RecordsGroup);
 		}
 
 		await dbAccess.Received(1).UpdateFileContentsAsync(
@@ -503,13 +266,14 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddKeyValueAsync" />: a new record is hidden by default only when the dataset is encrypted.
+	/// <see cref="DatasetEditorViewModel.AddGroupCoreAsync" />: an edit of the records reports the date of change it is written
+	/// with.
 	/// </summary>
 	[Test]
-	public async Task AddKeyValueAsync_Hides_New_Record_When_Encrypted([Values] bool isEncrypted)
+	public async Task AddGroupCoreAsync_Reports_The_Date_Of_Change()
 	{
 		// Arrange
-		string text = RandomString.Create(10);
+		FakeTimeProvider time = new();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -519,9 +283,71 @@ internal sealed class DatasetEditorViewModelTests
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
 				.Returns(RandomValues.CreateBytes(10));
 
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			dbAccess
+				.UpdateFileContentsAsync(default, default!, default, default)
+				.ReturnsForAnyArgs(true);
+
 			builder.RegisterInstance(serializer);
 
-			builder.RegisterInstance(Substitute.For<IDbAccess>());
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder.RegisterInstance<TimeProvider>(time);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		DateTime? reported = null;
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
+
+		// Act
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
+
+		// Assert
+		reported
+			.Should()
+			.Be(time.GetLocalNow().LocalDateTime);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCoreAsync" />: the records of a protected dataset are saved encrypted under its
+	/// keeper.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCoreAsync_Saves_The_Records_Encrypted_Under_The_Keeper()
+	{
+		// Arrange
+		byte[] contents = RandomValues.CreateBytes(10);
+
+		Guid keeperId = Guid.NewGuid();
+
+		IContentCipher contentCipher = Substitute.For<IContentCipher>();
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(contents);
+
+			contentCipher
+				.TryEncrypt(Arg.Any<Guid>(), Arg.Any<ContentIdentity>(), Arg.Any<byte[]>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(contentCipher);
+
+			builder.RegisterInstance(dbAccess);
 
 			builder
 				.RegisterType<FileContentsWriter>()
@@ -534,22 +360,72 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: keeperId));
 
 		// Act
-		await sut.AddKeyValueAsync(text, text, group: null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		// Assert
-		sut.Records
-			.Should()
-			.ContainSingle()
-			.Which
-			.Should()
-			.BeOfType<KeyValueRecord>()
-			.Which
-			.IsHidden
-			.Should()
-			.Be(isEncrypted);
+		contentCipher
+			.Received(1)
+			.TryEncrypt(keeperId, ContentIdentity.Contents, contents);
+
+		await dbAccess.Received(1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCoreAsync" />: records the keeper refuses to encrypt are not written.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCoreAsync_Writes_Nothing_When_The_Encryption_Is_Refused()
+	{
+		// Arrange
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			IContentCipher contentCipher = Substitute.For<IContentCipher>();
+
+			// The cipher swallows the failure and answers with a refusal.
+			contentCipher
+				.TryEncrypt(Arg.Any<Guid>(), Arg.Any<ContentIdentity>(), Arg.Any<byte[]>())
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(contentCipher);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
+
+		// Act
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
+
+		// Assert
+		await dbAccess
+			.DidNotReceiveWithAnyArgs()
+			.UpdateFileContentsAsync(default, default!, default, default);
 	}
 
 	/// <summary>
@@ -724,13 +600,15 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddValueAsync" />: adds a value record to the parent group (expanding it) or to the root records and persists the change.
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCoreAsync" />: adds a key-value record to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
-	public async Task AddValueAsync_Adds_Value_Record([Values] bool addToGroup)
+	public async Task AddKeyValueCoreAsync_Adds_Key_And_Value_Record([Values] bool addToGroup)
 	{
 		// Arrange
-		string value = RandomString.Create(10);
+		string key = RandomString.Create(10);
+
+		string value = key;
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -768,14 +646,14 @@ internal sealed class DatasetEditorViewModelTests
 		}
 
 		// Act
-		await sut.AddValueAsync(value, group);
+		await sut.AddKeyValueCoreAsync(key, value, group);
 
 		// Assert
 		if (addToGroup && group is not null)
 		{
 			group.Children
 				.Should()
-				.Contain(x => x is ValueRecord);
+				.Contain(x => x is KeyValueRecord);
 
 			group
 				.IsExpanded
@@ -786,7 +664,7 @@ internal sealed class DatasetEditorViewModelTests
 		{
 			sut.Records
 				.Should()
-				.Contain(x => x is ValueRecord);
+				.Contain(x => x is KeyValueRecord);
 		}
 
 		await dbAccess.Received(1).UpdateFileContentsAsync(
@@ -796,10 +674,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddValueAsync" />: a new record is hidden by default only when the dataset is encrypted.
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCoreAsync" />: a new record is hidden by default only when the dataset is encrypted.
 	/// </summary>
 	[Test]
-	public async Task AddValueAsync_Hides_New_Record_When_Encrypted([Values] bool isEncrypted)
+	public async Task AddKeyValueCoreAsync_Hides_New_Record_When_Encrypted([Values] bool isEncrypted)
 	{
 		// Arrange
 		string text = RandomString.Create(10);
@@ -830,7 +708,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
 
 		// Act
-		await sut.AddValueAsync(text, group: null);
+		await sut.AddKeyValueCoreAsync(text, text, group: null);
 
 		// Assert
 		sut.Records
@@ -838,7 +716,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ContainSingle()
 			.Which
 			.Should()
-			.BeOfType<ValueRecord>()
+			.BeOfType<KeyValueRecord>()
 			.Which
 			.IsHidden
 			.Should()
@@ -991,10 +869,132 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: deserializes the file contents and populates the records, marking the view model initialized.
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: adds a value record to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Adds_Records()
+	public async Task AddValueCoreAsync_Adds_Value_Record([Values] bool addToGroup)
+	{
+		// Arrange
+		string value = RandomString.Create(10);
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		RecordsGroup? group = null;
+
+		if (addToGroup)
+		{
+			group = new()
+			{
+				IsExpanded = false
+			};
+		}
+
+		// Act
+		await sut.AddValueCoreAsync(value, group);
+
+		// Assert
+		if (addToGroup && group is not null)
+		{
+			group.Children
+				.Should()
+				.Contain(x => x is ValueRecord);
+
+			group
+				.IsExpanded
+				.Should()
+				.BeTrue();
+		}
+		else
+		{
+			sut.Records
+				.Should()
+				.Contain(x => x is ValueRecord);
+		}
+
+		await dbAccess.Received(1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a new record is hidden by default only when the dataset is encrypted.
+	/// </summary>
+	[Test]
+	public async Task AddValueCoreAsync_Hides_New_Record_When_Encrypted([Values] bool isEncrypted)
+	{
+		// Arrange
+		string text = RandomString.Create(10);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut.AddValueCoreAsync(text, group: null);
+
+		// Assert
+		sut.Records
+			.Should()
+			.ContainSingle()
+			.Which
+			.Should()
+			.BeOfType<ValueRecord>()
+			.Which
+			.IsHidden
+			.Should()
+			.Be(isEncrypted);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: deserializes the file contents and populates the records, marking the view model initialized.
+	/// </summary>
+	[Test]
+	public async Task ContainerLoadedAsync_Adds_Records()
 	{
 		// Arrange
 		DatasetRecordBase[] records = [.. new SampleRecords().CreateRandomRecords()];
@@ -1035,7 +1035,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsInitialized
@@ -1048,11 +1048,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the records of a protected dataset come from its contents
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the records of a protected dataset come from its contents
 	/// opened with the session key of its keeper.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Adds_The_Decrypted_Records()
+	public async Task ContainerLoadedAsync_Adds_The_Decrypted_Records()
 	{
 		// Arrange
 		DatasetRecordBase[] records = [.. new SampleRecords().CreateRandomRecords()];
@@ -1109,7 +1109,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: keeperId));
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.Records
@@ -1118,11 +1118,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: contents that fail their check close the editor for
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: contents that fail their check close the editor for
 	/// changes, and the loading still ends.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Closes_The_Editor_When_The_Contents_Are_Damaged()
+	public async Task ContainerLoadedAsync_Closes_The_Editor_When_The_Contents_Are_Damaged()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1153,7 +1153,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -1166,11 +1166,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: contents the session key does not open close the editor for
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: contents the session key does not open close the editor for
 	/// changes before any record is read, and the loading still ends.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Closes_The_Editor_When_The_Decryption_Fails()
+	public async Task ContainerLoadedAsync_Closes_The_Editor_When_The_Decryption_Fails()
 	{
 		// Arrange
 		IJsonSerializer jsonSerializer = Substitute.For<IJsonSerializer>();
@@ -1216,7 +1216,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -1233,11 +1233,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: a read the database could not answer closes
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: a read the database could not answer closes
 	/// the editor for changes, and the loading still ends.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Closes_The_Editor_When_The_Read_Fails()
+	public async Task ContainerLoadedAsync_Closes_The_Editor_When_The_Read_Fails()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1262,7 +1262,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -1275,11 +1275,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: contents read but not holding records close the editor for
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: contents read but not holding records close the editor for
 	/// changes, and the loading still ends.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Closes_The_Editor_When_The_Records_Cannot_Be_Read()
+	public async Task ContainerLoadedAsync_Closes_The_Editor_When_The_Records_Cannot_Be_Read()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1314,7 +1314,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -1327,11 +1327,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: contents that could not be read close every command that
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: contents that could not be read close every command that
 	/// changes the records.
 	/// </summary>
 	[TestCaseSource(nameof(EditCommands))]
-	public async Task ContainerLoaded_Disables_The_Edit_Commands_When_The_Read_Fails(Func<DatasetEditorViewModel, ICommand> command)
+	public async Task ContainerLoadedAsync_Disables_The_Edit_Commands_When_The_Read_Fails(Func<DatasetEditorViewModel, ICommand> command)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1356,7 +1356,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		command(sut).CanExecute(null)
@@ -1365,11 +1365,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: a dataset without records has no place to come back to, so its
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: a dataset without records has no place to come back to, so its
 	/// stored state is left unread.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Does_Not_Read_The_Stored_State_Without_Records()
+	public async Task ContainerLoadedAsync_Does_Not_Read_The_Stored_State_Without_Records()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1386,7 +1386,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		await dbAccess
@@ -1395,11 +1395,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the state read with the records is neither reported to the file
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the state read with the records is neither reported to the file
 	/// nor saved again.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Does_Not_Save_The_Stored_State_Back()
+	public async Task ContainerLoadedAsync_Does_Not_Save_The_Stored_State_Back()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1454,7 +1454,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		reported
@@ -1467,11 +1467,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: once the contents are loaded, every command that changes the
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: once the contents are loaded, every command that changes the
 	/// records can run.
 	/// </summary>
 	[TestCaseSource(nameof(EditCommands))]
-	public async Task ContainerLoaded_Enables_The_Edit_Commands(Func<DatasetEditorViewModel, ICommand> command)
+	public async Task ContainerLoadedAsync_Enables_The_Edit_Commands(Func<DatasetEditorViewModel, ICommand> command)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
@@ -1479,7 +1479,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		command(sut).CanExecute(null)
@@ -1488,11 +1488,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: a stored state that cannot be read leaves no place to come back
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: a stored state that cannot be read leaves no place to come back
 	/// to, and the editor stays open.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Leaves_The_View_State_Unset_For_A_Damaged_Stored_State()
+	public async Task ContainerLoadedAsync_Leaves_The_View_State_Unset_For_A_Damaged_Stored_State()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1536,7 +1536,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.ViewState
@@ -1549,10 +1549,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the records are read once, however often the view loads.
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the records are read once, however often the view loads.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Reads_The_Records_Once()
+	public async Task ContainerLoadedAsync_Reads_The_Records_Once()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1586,10 +1586,10 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		await dbAccess
@@ -1602,10 +1602,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the place stored for the dataset comes with its records.
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the place stored for the dataset comes with its records.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Reads_The_Stored_State()
+	public async Task ContainerLoadedAsync_Reads_The_Stored_State()
 	{
 		// Arrange
 		DatasetEditorState state = new()
@@ -1656,7 +1656,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.ViewState
@@ -1665,11 +1665,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: a stored state that cannot be read is replaced by a new one, as
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: a stored state that cannot be read is replaced by a new one, as
 	/// in the file editor, and in the read-only mode it stays as it is.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Replaces_An_Unreadable_State([Values] bool isReadOnly)
+	public async Task ContainerLoadedAsync_Replaces_An_Unreadable_State([Values] bool isReadOnly)
 	{
 		// Arrange
 		IEditorStateStore editorStateStore = Substitute.For<IEditorStateStore>();
@@ -1715,7 +1715,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		await editorStateStore
@@ -1728,11 +1728,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the stored state, which reaches the view through a binding, is
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the stored state, which reaches the view through a binding, is
 	/// set on the UI thread even when the store answers on another thread.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task ContainerLoaded_Sets_The_View_State_On_The_UI_Thread()
+	public async Task ContainerLoadedAsync_Sets_The_View_State_On_The_UI_Thread()
 	{
 		// Arrange
 		bool? isUiThread = null;
@@ -1792,7 +1792,7 @@ internal sealed class DatasetEditorViewModelTests
 			.Subscribe(_ => isUiThread = Dispatcher.UIThread.CheckAccess());
 
 		// Act
-		Task loading = sut.ContainerLoaded();
+		Task loading = sut.ContainerLoadedAsync();
 
 		answer.SetResult();
 
@@ -1805,10 +1805,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: does not attempt deserialization when the file contents are empty, but still marks the view model initialized.
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: does not attempt deserialization when the file contents are empty, but still marks the view model initialized.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Skips_Empty_Contents_But_Marks_Initialized()
+	public async Task ContainerLoadedAsync_Skips_Empty_Contents_But_Marks_Initialized()
 	{
 		// Arrange
 		IJsonSerializer jsonSerializer = Substitute.For<IJsonSerializer>();
@@ -1818,7 +1818,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.IsInitialized
@@ -1831,11 +1831,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the editor starts from the state it is given, which the file
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the editor starts from the state it is given, which the file
 	/// keeps from an earlier editor, and leaves the stored one unread.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Starts_From_The_Given_State()
+	public async Task ContainerLoadedAsync_Starts_From_The_Given_State()
 	{
 		// Arrange
 		DatasetEditorState state = new()
@@ -1882,7 +1882,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(initialEditorState: new SystemTextJsonSerializer().Serialize(state)));
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.ViewState
@@ -1895,11 +1895,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ContainerLoaded" />: the contents read for the records are wiped once they are
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the contents read for the records are wiped once they are
 	/// loaded.
 	/// </summary>
 	[Test]
-	public async Task ContainerLoaded_Wipes_The_Contents_It_Read()
+	public async Task ContainerLoadedAsync_Wipes_The_Contents_It_Read()
 	{
 		// Arrange
 		byte[] contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount));
@@ -1930,7 +1930,7 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Assert
 		sut.Records
@@ -2285,69 +2285,6 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditKeyValueAsync" />: updates the record's key and value, persisting only when the values actually changed.
-	/// </summary>
-	[Test]
-	public async Task EditKeyValueAsync_Edits_Record([Values] bool isSameValue)
-	{
-		// Arrange
-		string key = RandomString.Create(10);
-
-		string value = RandomString.Create(10);
-
-		KeyValueRecord target = new();
-
-		if (isSameValue)
-		{
-			target.Key = key;
-
-			target.Value = value;
-		}
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		// Act
-		await sut.EditKeyValueAsync(target, key, value);
-
-		// Assert
-		target.Key
-			.Should()
-			.Be(key);
-
-		target.Value
-			.Should()
-			.Be(value);
-
-		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
-			Arg.Any<Guid>(),
-			Arg.Any<byte[]>(),
-			Arg.Any<DateTime?>());
-	}
-
-	/// <summary>
 	/// <see cref="DatasetEditorViewModel.EditKeyValueCommand" />: the text edited in an encrypted dataset is declared sensitive to the dialog.
 	/// </summary>
 	[Test]
@@ -2515,15 +2452,24 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditNoteAsync" />: updates the record's note and persists the change.
+	/// <see cref="DatasetEditorViewModel.EditKeyValueCoreAsync" />: updates the record's key and value, persisting only when the values actually changed.
 	/// </summary>
 	[Test]
-	public async Task EditNoteAsync_Edits_Note_Of_Record()
+	public async Task EditKeyValueCoreAsync_Edits_Record([Values] bool isSameValue)
 	{
 		// Arrange
-		string note = RandomString.Create(10);
+		string key = RandomString.Create(10);
 
-		ValueRecord target = new();
+		string value = RandomString.Create(10);
+
+		KeyValueRecord target = new();
+
+		if (isSameValue)
+		{
+			target.Key = key;
+
+			target.Value = value;
+		}
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -2551,14 +2497,18 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.EditNoteAsync(target, note);
+		await sut.EditKeyValueCoreAsync(target, key, value);
 
 		// Assert
-		target.Note
+		target.Key
 			.Should()
-			.Be(note);
+			.Be(key);
 
-		await dbAccess.Received(1).UpdateFileContentsAsync(
+		target.Value
+			.Should()
+			.Be(value);
+
+		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
@@ -2819,20 +2769,15 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditValueAsync" />: updates the record's value, persisting only when the value actually changed.
+	/// <see cref="DatasetEditorViewModel.EditNoteCoreAsync" />: updates the record's note and persists the change.
 	/// </summary>
 	[Test]
-	public async Task EditValueAsync_Edits_Record([Values] bool isSameValue)
+	public async Task EditNoteCoreAsync_Edits_Note_Of_Record()
 	{
 		// Arrange
-		string value = RandomString.Create(10);
+		string note = RandomString.Create(10);
 
 		ValueRecord target = new();
-
-		if (isSameValue)
-		{
-			target.Value = value;
-		}
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -2860,14 +2805,14 @@ internal sealed class DatasetEditorViewModelTests
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		// Act
-		await sut.EditValueAsync(target, value);
+		await sut.EditNoteCoreAsync(target, note);
 
 		// Assert
-		target.Value
+		target.Note
 			.Should()
-			.Be(value);
+			.Be(note);
 
-		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
+		await dbAccess.Received(1).UpdateFileContentsAsync(
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
@@ -3010,11 +2955,66 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ExpandCollapseAsync" />: an edit whose save failed goes with the next save, which
+	/// <see cref="DatasetEditorViewModel.EditValueCoreAsync" />: updates the record's value, persisting only when the value actually changed.
+	/// </summary>
+	[Test]
+	public async Task EditValueCoreAsync_Edits_Record([Values] bool isSameValue)
+	{
+		// Arrange
+		string value = RandomString.Create(10);
+
+		ValueRecord target = new();
+
+		if (isSameValue)
+		{
+			target.Value = value;
+		}
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		// Act
+		await sut.EditValueCoreAsync(target, value);
+
+		// Assert
+		target.Value
+			.Should()
+			.Be(value);
+
+		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.ExpandCollapseCoreAsync" />: an edit whose save failed goes with the next save, which
 	/// then writes the date of change of the edit.
 	/// </summary>
 	[Test]
-	public async Task ExpandCollapseAsync_Dates_An_Edit_Whose_Save_Failed()
+	public async Task ExpandCollapseCoreAsync_Dates_An_Edit_Whose_Save_Failed()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -3058,10 +3058,10 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
 		// The new group starts expanded.
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		// Act
-		await sut.ExpandCollapseAsync(null, false);
+		await sut.ExpandCollapseCoreAsync(null, false);
 
 		// Assert
 		reported
@@ -3070,11 +3070,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ExpandCollapseAsync" />: expanded groups are saved as a change of view, which keeps
+	/// <see cref="DatasetEditorViewModel.ExpandCollapseCoreAsync" />: expanded groups are saved as a change of view, which keeps
 	/// the date of change of the dataset.
 	/// </summary>
 	[Test]
-	public async Task ExpandCollapseAsync_Keeps_The_Date_Of_Change()
+	public async Task ExpandCollapseCoreAsync_Keeps_The_Date_Of_Change()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -3123,7 +3123,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
 		// Act
-		await sut.ExpandCollapseAsync(null, true);
+		await sut.ExpandCollapseCoreAsync(null, true);
 
 		// Assert
 		reported
@@ -3136,10 +3136,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ExpandCollapseAsync" />: sets the expanded state of all groups, in a group or at the root, and persists it.
+	/// <see cref="DatasetEditorViewModel.ExpandCollapseCoreAsync" />: sets the expanded state of all groups, in a group or at the root, and persists it.
 	/// </summary>
 	[Test]
-	public async Task ExpandCollapseAsync_Sets_The_Expanded_State(
+	public async Task ExpandCollapseCoreAsync_Sets_The_Expanded_State(
 		[Values] bool expand,
 		[Values] bool inGroup)
 	{
@@ -3184,7 +3184,7 @@ internal sealed class DatasetEditorViewModelTests
 		target.AddRange(groups);
 
 		// Act
-		await sut.ExpandCollapseAsync(group, expand);
+		await sut.ExpandCollapseCoreAsync(group, expand);
 
 		// Assert
 		target
@@ -3227,11 +3227,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.IsHiddenChanged" />: a value shown or hidden is saved as a change of view, which
+	/// <see cref="DatasetEditorViewModel.IsHiddenChangedAsync" />: a value shown or hidden is saved as a change of view, which
 	/// keeps the date of change of the dataset.
 	/// </summary>
 	[Test]
-	public async Task IsHiddenChanged_Keeps_The_Date_Of_Change()
+	public async Task IsHiddenChangedAsync_Keeps_The_Date_Of_Change()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -3269,7 +3269,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
 		// Act
-		await sut.IsHiddenChanged();
+		await sut.IsHiddenChangedAsync();
 
 		// Assert
 		reported
@@ -3282,10 +3282,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.IsHiddenChanged" />: persists the content only when not read-only.
+	/// <see cref="DatasetEditorViewModel.IsHiddenChangedAsync" />: persists the content only when not read-only.
 	/// </summary>
 	[Test]
-	public async Task IsHiddenChanged_Persists_Only_When_Editable([Values] bool isReadOnly)
+	public async Task IsHiddenChangedAsync_Persists_Only_When_Editable([Values] bool isReadOnly)
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -3312,7 +3312,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		await sut.IsHiddenChanged();
+		await sut.IsHiddenChangedAsync();
 
 		// Assert
 		await dbAccess.Received(isReadOnly ? 0 : 1).UpdateFileContentsAsync(
@@ -3368,10 +3368,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: a record dropped before the contents are loaded stays where it is.
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a record dropped before the contents are loaded stays where it is.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Does_Nothing_Before_The_Contents_Are_Loaded()
+	public async Task MoveRecordAsync_Does_Nothing_Before_The_Contents_Are_Loaded()
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3403,7 +3403,7 @@ internal sealed class DatasetEditorViewModelTests
 		};
 
 		// Act
-		await sut.MoveRecord(move);
+		await sut.MoveRecordAsync(move);
 
 		// Assert
 		sut.Records
@@ -3416,11 +3416,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: a record dropped into records that could not be read stays where it
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a record dropped into records that could not be read stays where it
 	/// is.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Does_Nothing_When_The_Contents_Are_Unavailable()
+	public async Task MoveRecordAsync_Does_Nothing_When_The_Contents_Are_Unavailable()
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3455,7 +3455,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut
 			.Records
@@ -3473,7 +3473,7 @@ internal sealed class DatasetEditorViewModelTests
 		};
 
 		// Act
-		await sut.MoveRecord(move);
+		await sut.MoveRecordAsync(move);
 
 		// Assert
 		sut.Records
@@ -3486,11 +3486,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: a record dropped onto its own edge stays where it is, so nothing is
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a record dropped onto its own edge stays where it is, so nothing is
 	/// saved or pulsed.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Leaves_A_Record_At_Its_Own_Edge()
+	public async Task MoveRecordAsync_Leaves_A_Record_At_Its_Own_Edge()
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3532,7 +3532,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut
 			.Records
@@ -3553,7 +3553,7 @@ internal sealed class DatasetEditorViewModelTests
 		};
 
 		// Act
-		await sut.MoveRecord(move);
+		await sut.MoveRecordAsync(move);
 
 		// Assert
 		changes
@@ -3570,11 +3570,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: moves the dropped record, saves the records and pulses the record,
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: moves the dropped record, saves the records and pulses the record,
 	/// doing none of it when the dataset is read-only.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Moves_Saves_And_Highlights_Only_When_Editable([Values] bool isReadOnly)
+	public async Task MoveRecordAsync_Moves_Saves_And_Highlights_Only_When_Editable([Values] bool isReadOnly)
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3614,7 +3614,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut.IsReadOnly = isReadOnly;
 
@@ -3658,11 +3658,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: moved records are an edit, which reports the date of change it is
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: moved records are an edit, which reports the date of change it is
 	/// written with.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Reports_The_Date_Of_Change()
+	public async Task MoveRecordAsync_Reports_The_Date_Of_Change()
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3698,7 +3698,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut
 			.Records
@@ -3716,7 +3716,7 @@ internal sealed class DatasetEditorViewModelTests
 		};
 
 		// Act
-		await sut.MoveRecord(move);
+		await sut.MoveRecordAsync(move);
 
 		// Assert
 		reported
@@ -3725,11 +3725,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecord" />: a highlight that fails does not stop the save of the moved records;
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a highlight that fails does not stop the save of the moved records;
 	/// its failure comes out after the save.
 	/// </summary>
 	[Test]
-	public async Task MoveRecord_Saves_The_Records_When_The_Highlight_Fails()
+	public async Task MoveRecordAsync_Saves_The_Records_When_The_Highlight_Fails()
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3769,7 +3769,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut
 			.Records
@@ -3837,7 +3837,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		FlushEditorsMessage flush = new();
 
@@ -3893,7 +3893,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		sut.IsReadOnly = true;
 
@@ -3960,7 +3960,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
-		await sut.IsHiddenChanged();
+		await sut.IsHiddenChangedAsync();
 
 		FlushEditorsMessage flush = new();
 
@@ -4016,7 +4016,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		FlushEditorsMessage flush = new();
 
@@ -4072,7 +4072,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		FlushEditorsMessage flush = new();
 
@@ -4131,7 +4131,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.AddGroupAsync(RandomString.Create(10), null);
+		await sut.AddGroupCoreAsync(RandomString.Create(10), null);
 
 		FlushEditorsMessage flush = new();
 
@@ -4148,61 +4148,6 @@ internal sealed class DatasetEditorViewModelTests
 		await dbAccess
 			.ReceivedWithAnyArgs(2)
 			.UpdateFileContentsAsync(default, default!, default, default);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorViewModel.RenameGroupAsync" />: updates the group's name, persisting only when the name actually changed.
-	/// </summary>
-	[Test]
-	public async Task RenameGroupAsync_Renames_Group([Values] bool isSameValue)
-	{
-		// Arrange
-		string name = RandomString.Create(10);
-
-		RecordsGroup group = new();
-
-		if (isSameValue)
-		{
-			group.Name = name;
-		}
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(dbAccess);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		// Act
-		await sut.RenameGroupAsync(group, name);
-
-		// Assert
-		group.Name
-			.Should()
-			.Be(name);
-
-		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
-			Arg.Any<Guid>(),
-			Arg.Any<byte[]>(),
-			Arg.Any<DateTime?>());
 	}
 
 	/// <summary>
@@ -4332,11 +4277,66 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ShowHideAsync" />: hidden values are saved as a change of view, which keeps the date
+	/// <see cref="DatasetEditorViewModel.RenameGroupCoreAsync" />: updates the group's name, persisting only when the name actually changed.
+	/// </summary>
+	[Test]
+	public async Task RenameGroupCoreAsync_Renames_Group([Values] bool isSameValue)
+	{
+		// Arrange
+		string name = RandomString.Create(10);
+
+		RecordsGroup group = new();
+
+		if (isSameValue)
+		{
+			group.Name = name;
+		}
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		// Act
+		await sut.RenameGroupCoreAsync(group, name);
+
+		// Assert
+		group.Name
+			.Should()
+			.Be(name);
+
+		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.ShowHideCoreAsync" />: hidden values are saved as a change of view, which keeps the date
 	/// of change of the dataset.
 	/// </summary>
 	[Test]
-	public async Task ShowHideAsync_Keeps_The_Date_Of_Change()
+	public async Task ShowHideCoreAsync_Keeps_The_Date_Of_Change()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -4378,7 +4378,7 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
 		// Act
-		await sut.ShowHideAsync(null, true);
+		await sut.ShowHideCoreAsync(null, true);
 
 		// Assert
 		reported
@@ -4391,10 +4391,10 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.ShowHideAsync" />: sets the hidden state of all records, in a group or at the root, and persists it.
+	/// <see cref="DatasetEditorViewModel.ShowHideCoreAsync" />: sets the hidden state of all records, in a group or at the root, and persists it.
 	/// </summary>
 	[Test]
-	public async Task ShowHideAsync_Sets_The_Hidden_State(
+	public async Task ShowHideCoreAsync_Sets_The_Hidden_State(
 		[Values] bool hide,
 		[Values] bool inGroup)
 	{
@@ -4440,7 +4440,7 @@ internal sealed class DatasetEditorViewModelTests
 		target.AddRange(records);
 
 		// Act
-		await sut.ShowHideAsync(group, hide);
+		await sut.ShowHideCoreAsync(group, hide);
 
 		// Assert
 		target
@@ -4894,7 +4894,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		DatasetEditorState saved = new()
 		{
@@ -4952,7 +4952,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut.Dispose();
 
@@ -5060,7 +5060,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Act
 		sut.ViewState = new DatasetEditorState
@@ -5114,7 +5114,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		sut.IsReadOnly = true;
 
@@ -5171,7 +5171,7 @@ internal sealed class DatasetEditorViewModelTests
 			fileId: Guid.NewGuid(),
 			setEditorStateCallback: x => reported = x));
 
-		await sut.ContainerLoaded();
+		await sut.ContainerLoadedAsync();
 
 		// Act
 		sut.ViewState = state;

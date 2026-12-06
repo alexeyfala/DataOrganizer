@@ -80,7 +80,7 @@ internal sealed class EditorWindowTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="EditorViewModel.AddAsync" />: an object added to a checked folder by an editor that answers on another
+	/// <see cref="EditorViewModel.AddCoreAsync" />: an object added to a checked folder by an editor that answers on another
 	/// thread shows the folder checked in part.
 	/// </summary>
 	[AvaloniaTest]
@@ -164,7 +164,7 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		Task<ExplorerItemDtoBase?> adding = viewModel.AddAsync(
+		Task<ExplorerItemDtoBase?> adding = viewModel.AddCoreAsync(
 			RandomString.Create(10),
 			EntityKind.File,
 			folder);
@@ -190,7 +190,7 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.AddAsync" />: the folder an object is added to is shown expanded and saved so.
+	/// <see cref="EditorViewModel.AddCoreAsync" />: the folder an object is added to is shown expanded and saved so.
 	/// </summary>
 	[AvaloniaTest]
 	public async Task AddAsync_Expands_The_Folder_Of_The_Object_Added()
@@ -245,7 +245,7 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		await viewModel.AddAsync(
+		await viewModel.AddCoreAsync(
 			RandomString.Create(10),
 			EntityKind.File,
 			folder);
@@ -1194,7 +1194,7 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: a checked object deleted by a scenario that answers on another thread
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: a checked object deleted by a scenario that answers on another thread
 	/// shows its folder with the unchecked rest unchecked.
 	/// </summary>
 	[AvaloniaTest]
@@ -1269,7 +1269,7 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		Task<bool> deleting = viewModel.DeleteAsync(checkedFile);
+		Task<bool> deleting = viewModel.DeleteCoreAsync(checkedFile);
 
 		await Task.Run(() => answer.SetResult(true));
 

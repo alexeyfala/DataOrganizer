@@ -95,7 +95,7 @@ public sealed partial class ClipboardLogViewModel :
 	/// Clears the history list. Disabled while it is empty.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanClear))]
-	private Task Clear() => _clipboardLog.ClearAllAsync();
+	private Task ClearAsync() => _clipboardLog.ClearAllAsync();
 
 	/// <summary>
 	/// Opens the URL carried by <paramref name="entry" /> in the OS-default browser via shell-execute.
@@ -122,7 +122,7 @@ public sealed partial class ClipboardLogViewModel :
 	/// Removes <paramref name="entry" /> from the history.
 	/// </summary>
 	[RelayCommand]
-	private Task RemoveEntry(ClipboardLogEntryBase? entry)
+	private Task RemoveEntryAsync(ClipboardLogEntryBase? entry)
 	{
 		if (entry is null)
 		{
@@ -136,7 +136,7 @@ public sealed partial class ClipboardLogViewModel :
 	/// Restores <paramref name="entry" /> back into the system clipboard.
 	/// </summary>
 	[RelayCommand(AllowConcurrentExecutions = true)]
-	private Task RestoreEntry(ClipboardLogEntryBase? entry)
+	private Task RestoreEntryAsync(ClipboardLogEntryBase? entry)
 	{
 		return entry is null
 			? Task.CompletedTask

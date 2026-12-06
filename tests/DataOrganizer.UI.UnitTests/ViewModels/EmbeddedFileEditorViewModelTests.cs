@@ -159,7 +159,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = "Hello, world";
 
@@ -189,11 +189,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the stored state reaches the bound properties
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the stored state reaches the bound properties
 	/// on the UI thread, also when the database answers from another thread.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Applies_The_Stored_State_On_The_UI_Thread()
+	public async Task EditorLoadedAsync_Applies_The_Stored_State_On_The_UI_Thread()
 	{
 		// Arrange
 		TaskCompletionSource<string?> stateRead = new();
@@ -250,7 +250,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			WordWrap = true
 		});
 
-		Task loading = sut.EditorLoaded();
+		Task loading = sut.EditorLoadedAsync();
 
 		// Act
 		await Task.Run(() => stateRead.SetResult(json));
@@ -264,11 +264,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: contents that fail their check close the editor for
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: contents that fail their check close the editor for
 	/// changes, and the loading still ends.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Closes_The_Editor_When_The_Contents_Are_Damaged()
+	public async Task EditorLoadedAsync_Closes_The_Editor_When_The_Contents_Are_Damaged()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -303,7 +303,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -320,12 +320,12 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: contents that are not text close the editor for changes,
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: contents that are not text close the editor for changes,
 	/// since saving them back as text would rewrite the file, and the loading still ends.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCaseSource(nameof(NonTextContents))]
-	public async Task EditorLoaded_Closes_The_Editor_When_The_Contents_Are_Not_Text(byte[] contents)
+	public async Task EditorLoadedAsync_Closes_The_Editor_When_The_Contents_Are_Not_Text(byte[] contents)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -360,7 +360,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -377,11 +377,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: contents the session key does not open close the editor
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: contents the session key does not open close the editor
 	/// for changes before its state is read, and the loading still ends.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Closes_The_Editor_When_The_Decryption_Fails()
+	public async Task EditorLoadedAsync_Closes_The_Editor_When_The_Decryption_Fails()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -431,7 +431,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -448,11 +448,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a read the database could not answer closes
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a read the database could not answer closes
 	/// the editor for changes, and the loading still ends.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Closes_The_Editor_When_The_Read_Fails()
+	public async Task EditorLoadedAsync_Closes_The_Editor_When_The_Read_Fails()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -481,7 +481,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -498,11 +498,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a failure after the contents are read, here of the read of
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a failure after the contents are read, here of the read of
 	/// the stored state, closes the editor for changes, and the loading still ends.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Closes_The_Editor_When_The_State_Cannot_Be_Read()
+	public async Task EditorLoadedAsync_Closes_The_Editor_When_The_State_Cannot_Be_Read()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -527,7 +527,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -540,11 +540,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the text of the file fills the document the editor starts
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the text of the file fills the document the editor starts
 	/// with, which the view already shows.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Fills_The_Document_It_Starts_With()
+	public async Task EditorLoadedAsync_Fills_The_Document_It_Starts_With()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -584,7 +584,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			.AsTextDocument();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		document.Text
@@ -593,11 +593,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: in read-only mode a stored state that cannot be read stays as
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: in read-only mode a stored state that cannot be read stays as
 	/// it is.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Keeps_An_Unreadable_State_In_The_Read_Only_Mode()
+	public async Task EditorLoadedAsync_Keeps_An_Unreadable_State_In_The_Read_Only_Mode()
 	{
 		// Arrange
 		IEditorStateStore editorStateStore = Substitute.For<IEditorStateStore>();
@@ -625,7 +625,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.IsReadOnly = true;
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		await editorStateStore
@@ -634,11 +634,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: an edit made in the read-only mode stays unsaved after
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: an edit made in the read-only mode stays unsaved after
 	/// the pause in typing too.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Leaves_An_Edit_Made_In_Read_Only_Mode_Unsaved()
+	public async Task EditorLoadedAsync_Leaves_An_Edit_Made_In_Read_Only_Mode_Unsaved()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -670,7 +670,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Receive(new EditorReadOnlyModeChangedMessage(true));
 
@@ -688,10 +688,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the loaded text is not an edit, so there is nothing to undo.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the loaded text is not an edit, so there is nothing to undo.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Leaves_Nothing_To_Undo()
+	public async Task EditorLoadedAsync_Leaves_Nothing_To_Undo()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -726,7 +726,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.AsTextDocument().UndoStack.CanUndo
@@ -735,10 +735,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: loads the file contents into the document and applies the stored editor state (font size, word wrap).
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: loads the file contents into the document and applies the stored editor state (font size, word wrap).
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Loads_Text_Into_Document()
+	public async Task EditorLoadedAsync_Loads_Text_Into_Document()
 	{
 		// Arrange
 		byte[] contents = TextDefaults
@@ -805,7 +805,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsInitialized
@@ -826,11 +826,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the contents of a protected file reach the document opened
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the contents of a protected file reach the document opened
 	/// with the session key of its keeper.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Loads_The_Decrypted_Text()
+	public async Task EditorLoadedAsync_Loads_The_Decrypted_Text()
 	{
 		// Arrange
 		string text = RandomString.Create(10);
@@ -881,7 +881,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: keeperId));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -890,7 +890,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: names the encoding of the file, telling apart a file
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: names the encoding of the file, telling apart a file
 	/// that starts with a byte order mark.
 	/// </summary>
 	[AvaloniaTest]
@@ -900,7 +900,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	[TestCase(new byte[] { 0xFE, 0xFF, 0x00, 0x41 }, "UTF-16 BE BOM")]
 	[TestCase(new byte[] { 0x41, 0x00 }, "UTF-16 LE")]
 	[TestCase(new byte[] { 0x00, 0x41 }, "UTF-16 BE")]
-	public async Task EditorLoaded_Names_The_Encoding(byte[] contents, string expected)
+	public async Task EditorLoadedAsync_Names_The_Encoding(byte[] contents, string expected)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -935,7 +935,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.EncodingName
@@ -944,10 +944,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: contents read successfully open the document for editing.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: contents read successfully open the document for editing.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Opens_The_Document_For_Editing()
+	public async Task EditorLoadedAsync_Opens_The_Document_For_Editing()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -960,7 +960,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.IsEditingEnabled
 			.Should()
@@ -968,11 +968,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: once the file is loaded, each edit puts the save off until
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: once the file is loaded, each edit puts the save off until
 	/// typing pauses, and the text saved then is the latest one.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Puts_A_Save_Off_While_Typing_Goes_On()
+	public async Task EditorLoadedAsync_Puts_A_Save_Off_While_Typing_Goes_On()
 	{
 		// Arrange
 		List<string> saved = [];
@@ -1015,7 +1015,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = "Hello, world";
 
@@ -1048,11 +1048,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a state stored by an earlier build reaches every property
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a state stored by an earlier build reaches every property
 	/// and is not written over.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Reads_A_State_Recorded_By_An_Earlier_Build()
+	public async Task EditorLoadedAsync_Reads_A_State_Recorded_By_An_Earlier_Build()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1085,7 +1085,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.FontSize
@@ -1141,11 +1141,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a state saved before its optional fields appeared
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a state saved before its optional fields appeared
 	/// is read as it is and not written over.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Reads_A_State_Without_The_Optional_Fields()
+	public async Task EditorLoadedAsync_Reads_A_State_Without_The_Optional_Fields()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1194,7 +1194,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.FontSize
@@ -1207,11 +1207,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a file that is not UTF-8 opens for editing in the fallback
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a file that is not UTF-8 opens for editing in the fallback
 	/// code page.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Reads_A_Text_That_Is_Not_UTF8_In_The_Fallback()
+	public async Task EditorLoadedAsync_Reads_A_Text_That_Is_Not_UTF8_In_The_Fallback()
 	{
 		// Arrange
 		byte[] contents = [0xC0, 0xC1, 0xC2];
@@ -1248,7 +1248,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -1261,10 +1261,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the contents are read once, however often the view loads.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the contents are read once, however often the view loads.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Reads_The_Contents_Once()
+	public async Task EditorLoadedAsync_Reads_The_Contents_Once()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1298,10 +1298,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		await dbAccess
@@ -1310,14 +1310,14 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a file in UTF-16 or UTF-32 is read by its byte order mark,
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a file in UTF-16 or UTF-32 is read by its byte order mark,
 	/// which stays out of the text.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase(new byte[] { 0xFF, 0xFE, 0x48, 0x00, 0x69, 0x00 })]
 	[TestCase(new byte[] { 0xFE, 0xFF, 0x00, 0x48, 0x00, 0x69 })]
 	[TestCase(new byte[] { 0xFF, 0xFE, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x69, 0x00, 0x00, 0x00 })]
-	public async Task EditorLoaded_Reads_The_Text_In_Its_Unicode_Encoding(byte[] contents)
+	public async Task EditorLoadedAsync_Reads_The_Text_In_Its_Unicode_Encoding(byte[] contents)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1352,7 +1352,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -1361,11 +1361,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the text is read in the encoding chosen for the file, while
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the text is read in the encoding chosen for the file, while
 	/// the default stays the one found from the contents.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Reads_The_Text_In_The_Stored_Encoding()
+	public async Task EditorLoadedAsync_Reads_The_Text_In_The_Stored_Encoding()
 	{
 		// Arrange
 		const string text = "Привет, мир";
@@ -1419,7 +1419,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -1436,11 +1436,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a stored state that cannot be read is replaced with the state
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a stored state that cannot be read is replaced with the state
 	/// the editor starts with.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Replaces_An_Unreadable_State()
+	public async Task EditorLoadedAsync_Replaces_An_Unreadable_State()
 	{
 		// Arrange
 		Guid fileId = Guid.NewGuid();
@@ -1470,7 +1470,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		string expected = new SystemTextJsonSerializer().Serialize(
@@ -1490,10 +1490,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the stored bookmarks become part of the view state.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the stored bookmarks become part of the view state.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Restores_The_Bookmarks()
+	public async Task EditorLoadedAsync_Restores_The_Bookmarks()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1528,7 +1528,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is no state.
@@ -1543,7 +1543,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: a stored language is restored, none keeps the language
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a stored language is restored, none keeps the language
 	/// of the extension, and a language without a grammar leaves the text plain.
 	/// </summary>
 	[AvaloniaTest]
@@ -1551,7 +1551,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	[TestCase("bat", "bat")]
 	[TestCase(FileEditorState.PlainTextLanguage, null)]
 	[TestCase("unknown", null)]
-	public async Task EditorLoaded_Restores_The_Chosen_Syntax_Language(string? stored, string? expected)
+	public async Task EditorLoadedAsync_Restores_The_Chosen_Syntax_Language(string? stored, string? expected)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1592,7 +1592,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: "script.ps1"));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.SyntaxLanguage
@@ -1601,11 +1601,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the stored folded or unfolded blocks become part of the view
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the stored folded or unfolded blocks become part of the view
 	/// state.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Restores_The_Folded_Blocks([Values] bool isMostlyFolded)
+	public async Task EditorLoadedAsync_Restores_The_Folded_Blocks([Values] bool isMostlyFolded)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1641,7 +1641,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		DocumentViewState? view = sut
@@ -1662,14 +1662,14 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: each stored switch of invisible characters
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: each stored switch of invisible characters
 	/// reaches its own property.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase(true, false, false)]
 	[TestCase(false, true, false)]
 	[TestCase(false, false, true)]
-	public async Task EditorLoaded_Restores_The_Invisible_Character_Switches(
+	public async Task EditorLoadedAsync_Restores_The_Invisible_Character_Switches(
 		bool showEndOfLine,
 		bool showSpaces,
 		bool showTabs)
@@ -1714,7 +1714,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.ShowEndOfLine
@@ -1731,11 +1731,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the split the file keeps for the session comes back,
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the split the file keeps for the session comes back,
 	/// also without a stored editor state.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Restores_The_Split()
+	public async Task EditorLoadedAsync_Restores_The_Split()
 	{
 		// Arrange
 		Guid fileId = Guid.NewGuid();
@@ -1764,7 +1764,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.IsSplit
@@ -1777,11 +1777,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the stored caret, selection and scroll position
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the stored caret, selection and scroll position
 	/// become the view state.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Restores_The_View_State()
+	public async Task EditorLoadedAsync_Restores_The_View_State()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1825,7 +1825,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.ViewState
@@ -1849,11 +1849,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: once the file is loaded, an edit is saved after a pause in
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: once the file is loaded, an edit is saved after a pause in
 	/// typing, not at once.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Saves_An_Edit_After_A_Pause_In_Typing()
+	public async Task EditorLoadedAsync_Saves_An_Edit_After_A_Pause_In_Typing()
 	{
 		// Arrange
 		byte[]? saved = null;
@@ -1902,7 +1902,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.Document.AsTextDocument().Text = "Hello, world";
@@ -1930,11 +1930,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the editor starts from the state it is given, which the file
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the editor starts from the state it is given, which the file
 	/// keeps from an earlier editor, and leaves the stored one unread.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Starts_From_The_Given_State()
+	public async Task EditorLoadedAsync_Starts_From_The_Given_State()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1965,7 +1965,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			})));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.WordWrap
@@ -1978,11 +1978,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the byte order mark stays out of the text, so it neither
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the byte order mark stays out of the text, so it neither
 	/// counts as a character nor shifts the first line.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Takes_The_Byte_Order_Mark_Off_The_Text()
+	public async Task EditorLoadedAsync_Takes_The_Byte_Order_Mark_Off_The_Text()
 	{
 		// Arrange
 		string text = RandomString.Create(10);
@@ -2019,7 +2019,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -2028,13 +2028,13 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the extension of the file name gives the language
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the extension of the file name gives the language
 	/// that the text takes by default.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase("script.ps1", "powershell")]
 	[TestCase("notes.txt", null)]
-	public async Task EditorLoaded_Takes_The_Default_Syntax_Language_From_The_File_Name(string fileName, string? expected)
+	public async Task EditorLoadedAsync_Takes_The_Default_Syntax_Language_From_The_File_Name(string fileName, string? expected)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -2053,7 +2053,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: fileName));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.DefaultSyntaxLanguage
@@ -2062,11 +2062,11 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: an encoding chosen for the file that cannot read its contents
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: an encoding chosen for the file that cannot read its contents
 	/// gives way to the one found from them: here UTF-16 for an odd number of bytes.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Takes_The_Found_Encoding_When_The_Stored_One_Cannot_Read()
+	public async Task EditorLoadedAsync_Takes_The_Found_Encoding_When_The_Stored_One_Cannot_Read()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -2118,7 +2118,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document.Text
@@ -2131,13 +2131,13 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the extension of the file name gives the language of the text.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the extension of the file name gives the language of the text.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase("script.ps1", "powershell")]
 	[TestCase("notes.txt", null)]
 	[TestCase(null, null)]
-	public async Task EditorLoaded_Takes_The_Syntax_Language_From_The_File_Name(string? fileName, string? expected)
+	public async Task EditorLoadedAsync_Takes_The_Syntax_Language_From_The_File_Name(string? fileName, string? expected)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -2156,7 +2156,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: fileName));
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.SyntaxLanguage
@@ -2165,10 +2165,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.EditorLoaded" />: the contents read for the text are wiped once it is loaded.
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the contents read for the text are wiped once it is loaded.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditorLoaded_Wipes_The_Contents_It_Read()
+	public async Task EditorLoadedAsync_Wipes_The_Contents_It_Read()
 	{
 		// Arrange
 		byte[] contents = TextDefaults
@@ -2201,7 +2201,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
 		// Act
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Assert
 		sut.IsContentUnavailable
@@ -2271,7 +2271,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = "Привет";
 
@@ -2356,7 +2356,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.Encoding = "cp866";
@@ -2425,7 +2425,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		TextDocument document = sut
 			.Editor
@@ -2511,7 +2511,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.Encoding = Encoding
@@ -2584,7 +2584,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = "Hello, world";
 
@@ -2637,7 +2637,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.Encoding = "cp866";
@@ -2701,7 +2701,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.Encoding = Encoding
@@ -2758,7 +2758,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.FontSize += 2.0;
@@ -2809,7 +2809,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.FontSize = 20.0;
@@ -2869,7 +2869,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		string expected = new SystemTextJsonSerializer().Serialize(
 			new FileEditorState
@@ -3025,7 +3025,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3089,7 +3089,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3140,7 +3140,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3194,7 +3194,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Receive(new EditorReadOnlyModeChangedMessage(true));
 
@@ -3253,7 +3253,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3342,7 +3342,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text += "😀";
 
@@ -3425,7 +3425,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		FlushEditorsMessage flush = new();
 
@@ -3505,7 +3505,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		FlushEditorsMessage flush = new();
 
@@ -3570,7 +3570,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3660,7 +3660,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		string text = sut
 			.Editor
@@ -3747,7 +3747,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = "first";
 
@@ -3857,7 +3857,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = text;
 
@@ -3919,7 +3919,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -3998,7 +3998,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = text;
 
@@ -4093,7 +4093,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text += "x";
 
@@ -4150,7 +4150,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -4222,7 +4222,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		Task loading = sut.EditorLoaded();
+		Task loading = sut.EditorLoadedAsync();
 
 		FlushEditorsMessage flush = new();
 
@@ -4292,7 +4292,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = RandomString.Create(10);
 
@@ -4359,7 +4359,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: Guid.NewGuid()));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.Document.AsTextDocument().Text = text;
 
@@ -4408,7 +4408,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Receive(new EditorReadOnlyModeChangedMessage(true));
@@ -4532,7 +4532,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			fileName: fileName,
 			setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.SyntaxLanguage = "bat";
 
@@ -4581,7 +4581,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			fileName: fileName,
 			setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.SyntaxLanguage = chosen;
@@ -4624,7 +4624,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Editor.ViewState = new DocumentViewState
 		{
@@ -4701,7 +4701,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.IsReadOnly = true;
 
@@ -4760,7 +4760,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			keeperId: Guid.NewGuid(),
 			setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.ViewState = new DocumentViewState
@@ -4828,7 +4828,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		sut.Dispose();
 
@@ -4880,7 +4880,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.ViewState = new DocumentViewState
@@ -4941,7 +4941,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			fileId: fileId,
 			setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		string expected = new SystemTextJsonSerializer().Serialize(
 			new FileEditorState
@@ -5014,7 +5014,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setEditorStateCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.ViewState = new DocumentViewState
@@ -5089,7 +5089,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(setUpdatedAtCallback: x => reported = x));
 
-		await sut.EditorLoaded();
+		await sut.EditorLoadedAsync();
 
 		// Act
 		sut.Editor.WordWrap = !sut.Editor.WordWrap;

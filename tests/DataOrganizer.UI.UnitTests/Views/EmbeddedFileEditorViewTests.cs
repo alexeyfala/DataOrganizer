@@ -111,7 +111,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Act
 		using EmbeddedFileEditorView sut = new(viewModel);
@@ -144,7 +144,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: PowerShellFileName));
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Act
 		using EmbeddedFileEditorView sut = new(viewModel);
@@ -203,7 +203,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: PowerShellFileName));
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		EmbeddedFileEditorView sut = new(viewModel);
 
@@ -262,7 +262,7 @@ internal sealed class EmbeddedFileEditorViewTests
 		using EmbeddedFileEditorView sut = new(viewModel);
 
 		// Act
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Assert
 		sut.Editor.Document!.Text
@@ -314,7 +314,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorView sut = new(viewModel);
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		TextDocument document = sut
 			.Editor
@@ -458,7 +458,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		using EmbeddedFileEditorView sut = new(viewModel);
 
@@ -540,7 +540,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		using EmbeddedFileEditorView sut = new(viewModel);
 
@@ -626,7 +626,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		viewModel.Editor.Document.AsTextDocument().Text += "😀";
 
@@ -699,7 +699,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Act
 		using EmbeddedFileEditorView sut = new(viewModel);
@@ -749,7 +749,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		using EmbeddedFileEditorView sut = new(viewModel);
 
@@ -863,7 +863,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		viewModel.IsReadOnly = isReadOnly;
 
@@ -1176,7 +1176,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: PowerShellFileName));
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		using EmbeddedFileEditorView sut = new(viewModel);
 
@@ -1215,7 +1215,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileName: PowerShellFileName));
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Act
 		using EmbeddedFileEditorView sut = new(viewModel);

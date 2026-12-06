@@ -279,7 +279,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// Copies <see cref="Text" /> value to system clipboard.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasText))]
-	private async Task CopyToClipboard()
+	private async Task CopyToClipboardAsync()
 	{
 		if (string.IsNullOrWhiteSpace(Text) || ClipboardWriter is not { } writer)
 		{

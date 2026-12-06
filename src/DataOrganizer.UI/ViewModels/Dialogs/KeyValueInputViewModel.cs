@@ -86,13 +86,13 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// Closes the dialog and discards the input.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(false);
+	private Task CancelAsync() => SetResultAsync(false);
 
 	/// <summary>
 	/// Closes the dialog and keeps the input.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanConfirm))]
-	private Task Confirm() => SetResultAsync(true);
+	private Task ConfirmAsync() => SetResultAsync(true);
 	#endregion
 
 	#region Constructors

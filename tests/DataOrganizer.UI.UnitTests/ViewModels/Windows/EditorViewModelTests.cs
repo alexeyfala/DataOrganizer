@@ -101,11 +101,46 @@ internal sealed class EditorViewModelTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="EditorViewModel.AddAsync" />: the search is cleared once an object is added, and kept when nothing is
+	/// <see cref="EditorViewModel.AddCommand" />: the dialog is headed by the folder the object goes to, or by the main
+	/// list when the command is given no folder.
+	/// </summary>
+	[Test]
+	public async Task AddCommand_Heads_The_Dialog_With_The_Target_Folder([Values] bool toFolder)
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IDialogService dialogService = Substitute.For<IDialogService>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(dialogService);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		await sut
+			.AddCommand
+			.ExecuteAsync(toFolder ? folder : null);
+
+		// Assert
+		await dialogService
+			.Received(1)
+			.ShowEntityCreationAsync(toFolder ? folder.Name : null, Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.AddCoreAsync" />: the search is cleared once an object is added, and kept when nothing is
 	/// added.
 	/// </summary>
 	[Test]
-	public async Task AddAsync_Clears_The_Search_Once_The_Object_Is_Added([Values] bool isAdded)
+	public async Task AddCoreAsync_Clears_The_Search_Once_The_Object_Is_Added([Values] bool isAdded)
 	{
 		// Arrange
 		SynchronizationContext.SetSynchronizationContext(null);
@@ -142,7 +177,7 @@ internal sealed class EditorViewModelTests
 		time.Advance(PastThePause);
 
 		// Act
-		_ = await sut.AddAsync(
+		_ = await sut.AddCoreAsync(
 			"name",
 			EntityKind.File,
 			parent: null);
@@ -154,10 +189,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.AddAsync" />: delegates to the hierarchy editor and, on success, refreshes the object count.
+	/// <see cref="EditorViewModel.AddCoreAsync" />: delegates to the hierarchy editor and, on success, refreshes the object count.
 	/// </summary>
 	[Test]
-	public async Task AddAsync_Delegates_To_Hierarchy_Editor(
+	public async Task AddCoreAsync_Delegates_To_Hierarchy_Editor(
 		[Values] EntityKind type,
 		[Values] bool hasParent)
 	{
@@ -192,7 +227,7 @@ internal sealed class EditorViewModelTests
 		string name = RandomString.Create(10);
 
 		// Act
-		ExplorerItemDtoBase? entity = await sut.AddAsync(name, type, parent);
+		ExplorerItemDtoBase? entity = await sut.AddCoreAsync(name, type, parent);
 
 		// Assert
 		entity
@@ -212,11 +247,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.AddAsync" />: the checks of the folder are brought in line with what it holds once an
+	/// <see cref="EditorViewModel.AddCoreAsync" />: the checks of the folder are brought in line with what it holds once an
 	/// object is added to it.
 	/// </summary>
 	[Test]
-	public async Task AddAsync_Refreshes_The_Checks_Of_The_Folder([Values] bool isAdded)
+	public async Task AddCoreAsync_Refreshes_The_Checks_Of_The_Folder([Values] bool isAdded)
 	{
 		// Arrange
 		FolderDto parent = ItemDtoFactory.CreateFolderDto();
@@ -249,7 +284,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		_ = await sut.AddAsync(
+		_ = await sut.AddCoreAsync(
 			"name",
 			EntityKind.File,
 			parent);
@@ -261,45 +296,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.AddCommand" />: the dialog is headed by the folder the object goes to, or by the main
-	/// list when the command is given no folder.
+	/// <see cref="EditorViewModel.ChangePasswordAsync" />: open files are closed and the folder password is changed.
 	/// </summary>
 	[Test]
-	public async Task AddCommand_Heads_The_Dialog_With_The_Target_Folder([Values] bool toFolder)
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IDialogService dialogService = Substitute.For<IDialogService>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(dialogService);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		// Act
-		await sut
-			.AddCommand
-			.ExecuteAsync(toFolder ? folder : null);
-
-		// Assert
-		await dialogService
-			.Received(1)
-			.ShowEntityCreationAsync(toFolder ? folder.Name : null, Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.ChangePassword" />: open files are closed and the folder password is changed.
-	/// </summary>
-	[Test]
-	public async Task ChangePassword_Closes_Open_Files_And_Changes_The_Password()
+	public async Task ChangePasswordAsync_Closes_Open_Files_And_Changes_The_Password()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -361,7 +361,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ChangePassword(folder);
+		await sut.ChangePasswordAsync(folder);
 
 		// Assert
 		editingFiles
@@ -959,10 +959,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.DecryptFolder" />: open files are closed and the folder is decrypted.
+	/// <see cref="EditorViewModel.DecryptFolderAsync" />: open files are closed and the folder is decrypted.
 	/// </summary>
 	[Test]
-	public async Task DecryptFolder_Closes_Open_Files_And_Decrypts_The_Folder()
+	public async Task DecryptFolderAsync_Closes_Open_Files_And_Decrypts_The_Folder()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -1024,7 +1024,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.DecryptFolder(folder);
+		await sut.DecryptFolderAsync(folder);
 
 		// Assert
 		editingFiles
@@ -1084,494 +1084,6 @@ internal sealed class EditorViewModelTests
 		return sut
 			.DecryptFolderCommand
 			.CanExecute(folder);
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: on success the deleted file is closed and removed from executing files.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Closes_File_On_Success()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto(isExecuting: true);
-
-		IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
-
-			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			hierarchyEditor
-				.DeleteAsync(
-					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder.RegisterInstance(hierarchyEditor);
-
-			builder.RegisterInstance(engine);
-
-			builder
-				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
-				.SingleInstance();
-
-			builder
-				.RegisterType<OpenFilesCloser>()
-				.As<IOpenFilesCloser>();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-
-			builder
-				.RegisterType<DeletionScenario>()
-				.As<IDeletionScenario>();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		await mock
-			.Create<IExecutingFiles>()
-			.ExecuteAsync(new ExecuteFileParameters
-			{
-				Contents = [],
-				File = file,
-				IsReadOnly = false
-			});
-
-		// Act
-		bool result = await sut.DeleteAsync(file);
-
-		// Assert
-		result
-			.Should()
-			.BeTrue();
-
-		sut.ExecutingFiles
-			.Should()
-			.NotContain(file);
-
-		file.IsExecuting
-			.Should()
-			.BeFalse();
-
-		await hierarchyEditor.Received(1).DeleteAsync(
-			file,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: every file of a deleted folder's subtree is closed in the editor and in the
-	/// operating system.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Closes_The_Files_Of_A_Deleted_Folder()
-	{
-		// Arrange
-		FileDto editingFile = ItemDtoFactory.CreateFileDto(isEditing: true);
-
-		FileDto executingFile = ItemDtoFactory.CreateFileDto(isExecuting: true);
-
-		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
-
-		subfolder
-			.Children
-			.Add(editingFile);
-
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		folder
-			.Children
-			.Add(executingFile);
-
-		folder
-			.Children
-			.Add(subfolder);
-
-		IExecutionEngine executionEngine = Substitute.For<IExecutionEngine>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			executionEngine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
-
-			hierarchyEditor
-				.DeleteAsync(
-					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder.RegisterInstance(hierarchyEditor);
-
-			builder.RegisterInstance(executionEngine);
-
-			builder
-				.RegisterType<WeakReferenceMessenger>()
-				.As<IMessenger>()
-				.SingleInstance();
-
-			builder
-				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
-				.SingleInstance();
-
-			builder
-				.RegisterType<OpenFilesCloser>()
-				.As<IOpenFilesCloser>();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-
-			builder
-				.RegisterType<DeletionScenario>()
-				.As<IDeletionScenario>();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		await mock
-			.Create<IExecutingFiles>()
-			.ExecuteAsync(new ExecuteFileParameters
-			{
-				Contents = [],
-				File = executingFile,
-				IsReadOnly = false
-			});
-
-		// Act
-		bool result = await sut.DeleteAsync(folder);
-
-		// Assert
-		result
-			.Should()
-			.BeTrue();
-
-		editingFile.IsEditing
-			.Should()
-			.BeFalse();
-
-		executingFile.IsExecuting
-			.Should()
-			.BeFalse();
-
-		sut.ExecutingFiles
-			.Should()
-			.NotContain(executingFile);
-
-		await executionEngine
-			.Received(1)
-			.CloseAsync(executingFile.Id, Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: a deletion counts the objects of the tree again.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Counts_The_Objects_Again()
-	{
-		// Arrange
-		FileDto deleted = ItemDtoFactory.CreateFileDto();
-
-		FileDto kept = ItemDtoFactory.CreateFileDto();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
-
-			// The editor takes the object out of the tree, as the real one does.
-			hierarchyEditor
-				.DeleteAsync(
-					deleted,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(x => Task.FromResult(x
-					.ArgAt<Collection<ExplorerItemDtoBase>>(1)
-					.Remove(deleted)));
-
-			WorkSession session = new();
-
-			session
-				.Hierarchy
-				.AddRange([deleted, kept]);
-
-			builder.RegisterInstance(hierarchyEditor);
-
-			builder
-				.RegisterInstance(session)
-				.AsImplementedInterfaces();
-
-			builder
-				.RegisterType<DeletionScenario>()
-				.As<IDeletionScenario>();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		// Act
-		await sut.DeleteAsync(deleted);
-
-		// Assert
-		sut.HierarchySummary
-			.Should()
-			.Be(new ExplorerItemDtoBase[] { kept }.GetCount().AsString());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: when the editor reports failure the file is left open.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Keeps_File_When_Editor_Fails()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto(isExecuting: true);
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
-
-			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
-
-			hierarchyEditor
-				.DeleteAsync(
-					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(false);
-
-			builder.RegisterInstance(hierarchyEditor);
-
-			builder.RegisterInstance(engine);
-
-			builder
-				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
-				.SingleInstance();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-
-			builder
-				.RegisterType<DeletionScenario>()
-				.As<IDeletionScenario>();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		await mock
-			.Create<IExecutingFiles>()
-			.ExecuteAsync(new ExecuteFileParameters
-			{
-				Contents = [],
-				File = file,
-				IsReadOnly = false
-			});
-
-		// Act
-		bool result = await sut.DeleteAsync(file);
-
-		// Assert
-		result
-			.Should()
-			.BeFalse();
-
-		sut.ExecutingFiles
-			.Should()
-			.Contain(file);
-
-		file.IsExecuting
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: the checks of the folder are brought in line with what it holds once an
-	/// object of it is deleted.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Refreshes_The_Checks_Of_The_Folder([Values] bool isDeleted)
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		FolderDto parent = ItemDtoFactory.CreateFolderDto(children: [file]);
-
-		ICheckMarks checkMarks = Substitute.For<ICheckMarks>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDeletionScenario deletion = Substitute.For<IDeletionScenario>();
-
-			deletion
-				.DeleteAsync(
-					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(isDeleted);
-
-			builder.RegisterInstance(checkMarks);
-
-			builder.RegisterInstance(deletion);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		// Act
-		_ = await sut.DeleteAsync(file);
-
-		// Assert
-		checkMarks
-			.Received(isDeleted ? 1 : 0)
-			.Refresh(parent);
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: a deletion refreshes the command that hides everything, as the deleted
-	/// object may be the last one shown.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Refreshes_The_Hide_All_Command()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		bool isRefreshed = false;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDeletionScenario deletion = Substitute.For<IDeletionScenario>();
-
-			deletion
-				.DeleteAsync(
-					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			builder.RegisterInstance(deletion);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut.HideAllFileContentsCommand.CanExecuteChanged += (_, _) => isRefreshed = true;
-
-		// Act
-		_ = await sut.DeleteAsync(file);
-
-		// Assert
-		isRefreshed
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.DeleteAsync" />: every file of a deleted folder's subtree leaves the copy history.
-	/// </summary>
-	[Test]
-	public async Task DeleteAsync_Removes_The_Files_Of_A_Deleted_Folder_From_The_Copy_History()
-	{
-		// Arrange
-		FileDto nestedFile = ItemDtoFactory.CreateFileDto();
-
-		FileDto keptFile = ItemDtoFactory.CreateFileDto();
-
-		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
-
-		subfolder
-			.Children
-			.Add(nestedFile);
-
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		folder
-			.Children
-			.Add(subfolder);
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
-
-			hierarchyEditor
-				.DeleteAsync(
-					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
-				.Returns(true);
-
-			builder.RegisterInstance(hierarchyEditor);
-
-			builder
-				.RegisterType<CopyHistory>()
-				.AsSelf()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-
-			builder
-				.RegisterType<DeletionScenario>()
-				.As<IDeletionScenario>();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		CopyHistory copyHistory = mock.Create<CopyHistory>();
-
-		copyHistory.Add(nestedFile, showAtOnce: false);
-
-		copyHistory.Add(keptFile, showAtOnce: false);
-
-		// Act
-		bool result = await sut.DeleteAsync(folder);
-
-		// Assert
-		result
-			.Should()
-			.BeTrue();
-
-		copyHistory.ItemIds
-			.Should()
-			.Equal(keptFile.Id);
 	}
 
 	/// <summary>
@@ -1923,6 +1435,494 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: on success the deleted file is closed and removed from executing files.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Closes_File_On_Success()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(isExecuting: true);
+
+		IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
+
+			engine
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			hierarchyEditor
+				.DeleteAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder.RegisterInstance(engine);
+
+			builder
+				.RegisterType<ExecutingFiles>()
+				.As<IExecutingFiles>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<OpenFilesCloser>()
+				.As<IOpenFilesCloser>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<DeletionScenario>()
+				.As<IDeletionScenario>();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		await mock
+			.Create<IExecutingFiles>()
+			.ExecuteAsync(new ExecuteFileParameters
+			{
+				Contents = [],
+				File = file,
+				IsReadOnly = false
+			});
+
+		// Act
+		bool result = await sut.DeleteCoreAsync(file);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		sut.ExecutingFiles
+			.Should()
+			.NotContain(file);
+
+		file.IsExecuting
+			.Should()
+			.BeFalse();
+
+		await hierarchyEditor.Received(1).DeleteAsync(
+			file,
+			sut.Hierarchy,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: every file of a deleted folder's subtree is closed in the editor and in the
+	/// operating system.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Closes_The_Files_Of_A_Deleted_Folder()
+	{
+		// Arrange
+		FileDto editingFile = ItemDtoFactory.CreateFileDto(isEditing: true);
+
+		FileDto executingFile = ItemDtoFactory.CreateFileDto(isExecuting: true);
+
+		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
+
+		subfolder
+			.Children
+			.Add(editingFile);
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		folder
+			.Children
+			.Add(executingFile);
+
+		folder
+			.Children
+			.Add(subfolder);
+
+		IExecutionEngine executionEngine = Substitute.For<IExecutionEngine>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			executionEngine
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			hierarchyEditor
+				.DeleteAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder.RegisterInstance(executionEngine);
+
+			builder
+				.RegisterType<WeakReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ExecutingFiles>()
+				.As<IExecutingFiles>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<OpenFilesCloser>()
+				.As<IOpenFilesCloser>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<DeletionScenario>()
+				.As<IDeletionScenario>();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		await mock
+			.Create<IExecutingFiles>()
+			.ExecuteAsync(new ExecuteFileParameters
+			{
+				Contents = [],
+				File = executingFile,
+				IsReadOnly = false
+			});
+
+		// Act
+		bool result = await sut.DeleteCoreAsync(folder);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		editingFile.IsEditing
+			.Should()
+			.BeFalse();
+
+		executingFile.IsExecuting
+			.Should()
+			.BeFalse();
+
+		sut.ExecutingFiles
+			.Should()
+			.NotContain(executingFile);
+
+		await executionEngine
+			.Received(1)
+			.CloseAsync(executingFile.Id, Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: a deletion counts the objects of the tree again.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Counts_The_Objects_Again()
+	{
+		// Arrange
+		FileDto deleted = ItemDtoFactory.CreateFileDto();
+
+		FileDto kept = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			// The editor takes the object out of the tree, as the real one does.
+			hierarchyEditor
+				.DeleteAsync(
+					deleted,
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(x => Task.FromResult(x
+					.ArgAt<Collection<ExplorerItemDtoBase>>(1)
+					.Remove(deleted)));
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.AddRange([deleted, kept]);
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<DeletionScenario>()
+				.As<IDeletionScenario>();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		await sut.DeleteCoreAsync(deleted);
+
+		// Assert
+		sut.HierarchySummary
+			.Should()
+			.Be(new ExplorerItemDtoBase[] { kept }.GetCount().AsString());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: when the editor reports failure the file is left open.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Keeps_File_When_Editor_Fails()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(isExecuting: true);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
+
+			engine
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			hierarchyEditor
+				.DeleteAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(false);
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder.RegisterInstance(engine);
+
+			builder
+				.RegisterType<ExecutingFiles>()
+				.As<IExecutingFiles>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<DeletionScenario>()
+				.As<IDeletionScenario>();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		await mock
+			.Create<IExecutingFiles>()
+			.ExecuteAsync(new ExecuteFileParameters
+			{
+				Contents = [],
+				File = file,
+				IsReadOnly = false
+			});
+
+		// Act
+		bool result = await sut.DeleteCoreAsync(file);
+
+		// Assert
+		result
+			.Should()
+			.BeFalse();
+
+		sut.ExecutingFiles
+			.Should()
+			.Contain(file);
+
+		file.IsExecuting
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: the checks of the folder are brought in line with what it holds once an
+	/// object of it is deleted.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Refreshes_The_Checks_Of_The_Folder([Values] bool isDeleted)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		FolderDto parent = ItemDtoFactory.CreateFolderDto(children: [file]);
+
+		ICheckMarks checkMarks = Substitute.For<ICheckMarks>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDeletionScenario deletion = Substitute.For<IDeletionScenario>();
+
+			deletion
+				.DeleteAsync(
+					file,
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(isDeleted);
+
+			builder.RegisterInstance(checkMarks);
+
+			builder.RegisterInstance(deletion);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		_ = await sut.DeleteCoreAsync(file);
+
+		// Assert
+		checkMarks
+			.Received(isDeleted ? 1 : 0)
+			.Refresh(parent);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: a deletion refreshes the command that hides everything, as the deleted
+	/// object may be the last one shown.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Refreshes_The_Hide_All_Command()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		bool isRefreshed = false;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDeletionScenario deletion = Substitute.For<IDeletionScenario>();
+
+			deletion
+				.DeleteAsync(
+					file,
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			builder.RegisterInstance(deletion);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut.HideAllFileContentsCommand.CanExecuteChanged += (_, _) => isRefreshed = true;
+
+		// Act
+		_ = await sut.DeleteCoreAsync(file);
+
+		// Assert
+		isRefreshed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.DeleteCoreAsync" />: every file of a deleted folder's subtree leaves the copy history.
+	/// </summary>
+	[Test]
+	public async Task DeleteCoreAsync_Removes_The_Files_Of_A_Deleted_Folder_From_The_Copy_History()
+	{
+		// Arrange
+		FileDto nestedFile = ItemDtoFactory.CreateFileDto();
+
+		FileDto keptFile = ItemDtoFactory.CreateFileDto();
+
+		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
+
+		subfolder
+			.Children
+			.Add(nestedFile);
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		folder
+			.Children
+			.Add(subfolder);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			hierarchyEditor
+				.DeleteAsync(
+					Arg.Any<ExplorerItemDtoBase>(),
+					Arg.Any<Collection<ExplorerItemDtoBase>>(),
+					Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder
+				.RegisterType<CopyHistory>()
+				.AsSelf()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<DeletionScenario>()
+				.As<IDeletionScenario>();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		CopyHistory copyHistory = mock.Create<CopyHistory>();
+
+		copyHistory.Add(nestedFile, showAtOnce: false);
+
+		copyHistory.Add(keptFile, showAtOnce: false);
+
+		// Act
+		bool result = await sut.DeleteCoreAsync(folder);
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		copyHistory.ItemIds
+			.Should()
+			.Equal(keptFile.Id);
+	}
+
+	/// <summary>
 	/// <see cref="ObservableDisposableBase.Dispose" />: the editor disposes the rows of its tree.
 	/// </summary>
 	[Test]
@@ -2047,10 +2047,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EditNote" />: the note of a protected object is declared sensitive to the dialog.
+	/// <see cref="EditorViewModel.EditNoteAsync" />: the note of a protected object is declared sensitive to the dialog.
 	/// </summary>
 	[Test]
-	public async Task EditNote_Declares_The_Note_Of_A_Protected_Object_Sensitive([Values] EncryptionStatus encryptionStatus)
+	public async Task EditNoteAsync_Declares_The_Note_Of_A_Protected_Object_Sensitive([Values] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);
@@ -2078,7 +2078,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.EditNote(file);
+		await sut.EditNoteAsync(file);
 
 		// Assert
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
@@ -2089,10 +2089,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EditNote" />: the note of the dialog is stored through the note editor.
+	/// <see cref="EditorViewModel.EditNoteAsync" />: the note of the dialog is stored through the note editor.
 	/// </summary>
 	[Test]
-	public async Task EditNote_Delegates_To_Note_Editor()
+	public async Task EditNoteAsync_Delegates_To_Note_Editor()
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -2136,7 +2136,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.EditNote(file);
+		await sut.EditNoteAsync(file);
 
 		// Assert
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
@@ -2152,10 +2152,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EditNote" />: a cancelled dialog leaves the note untouched.
+	/// <see cref="EditorViewModel.EditNoteAsync" />: a cancelled dialog leaves the note untouched.
 	/// </summary>
 	[Test]
-	public async Task EditNote_Keeps_Note_When_Dialog_Is_Cancelled()
+	public async Task EditNoteAsync_Keeps_Note_When_Dialog_Is_Cancelled()
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -2187,7 +2187,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.EditNote(file);
+		await sut.EditNoteAsync(file);
 
 		// Assert
 		await noteEditor.DidNotReceive().EditAsync(
@@ -2197,11 +2197,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EditNote" />: the note goes to the note editor on the UI thread when the dialog answers
+	/// <see cref="EditorViewModel.EditNoteAsync" />: the note goes to the note editor on the UI thread when the dialog answers
 	/// there after the edit has started.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task EditNote_Stores_The_Note_On_The_UI_Thread()
+	public async Task EditNoteAsync_Stores_The_Note_On_The_UI_Thread()
 	{
 		// Arrange
 		List<bool> storedOnUiThread = [];
@@ -2243,7 +2243,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		Task editing = sut.EditNote(ItemDtoFactory.CreateFileDto());
+		Task editing = sut.EditNoteAsync(ItemDtoFactory.CreateFileDto());
 
 		answer.SetResult(new TextInputResult(true, RandomString.Create(20)));
 
@@ -2310,10 +2310,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EncryptFolder" />: open files are closed and the folder is encrypted.
+	/// <see cref="EditorViewModel.EncryptFolderAsync" />: open files are closed and the folder is encrypted.
 	/// </summary>
 	[Test]
-	public async Task EncryptFolder_Closes_Open_Files_And_Encrypts_The_Folder()
+	public async Task EncryptFolderAsync_Closes_Open_Files_And_Encrypts_The_Folder()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -2375,7 +2375,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.EncryptFolder(folder);
+		await sut.EncryptFolderAsync(folder);
 
 		// Assert
 		editingFiles
@@ -2392,10 +2392,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.EncryptFolder" />: a folder without files is not encrypted.
+	/// <see cref="EditorViewModel.EncryptFolderAsync" />: a folder without files is not encrypted.
 	/// </summary>
 	[Test]
-	public async Task EncryptFolder_Does_Nothing_If_Missing_Files()
+	public async Task EncryptFolderAsync_Does_Nothing_If_Missing_Files()
 	{
 		// Arrange
 		IFolderProtection folderProtection = Substitute.For<IFolderProtection>();
@@ -2421,7 +2421,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.EncryptFolder(ItemDtoFactory.CreateFolderDto());
+		await sut.EncryptFolderAsync(ItemDtoFactory.CreateFolderDto());
 
 		// Assert
 		await folderProtection
@@ -2487,10 +2487,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: contents are not loaded when the file is already executing.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: contents are not loaded when the file is already executing.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Does_Not_Load_Contents_Of_An_Already_Executing_File()
+	public async Task ExecuteFileAsync_Does_Not_Load_Contents_Of_An_Already_Executing_File()
 	{
 		// Arrange
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -2533,7 +2533,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateFileDto());
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateFileDto());
 
 		// Assert
 		await dbAccess
@@ -2542,11 +2542,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a protected file whose contents stay hidden, as the password was not given,
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a protected file whose contents stay hidden, as the password was not given,
 	/// is neither read nor run.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Does_Not_Run_A_Locked_File_Left_Closed()
+	public async Task ExecuteFileAsync_Does_Not_Run_A_Locked_File_Left_Closed()
 	{
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Encrypted);
@@ -2587,7 +2587,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(dto);
+		await sut.ExecuteFileAsync(dto);
 
 		// Assert
 		await protectionScenarios
@@ -2600,10 +2600,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: contents that fail their check are not run.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: contents that fail their check are not run.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Does_Not_Run_Damaged_Contents()
+	public async Task ExecuteFileAsync_Does_Not_Run_Damaged_Contents()
 	{
 		// Arrange
 		IExecutionEngine engine = Substitute.For<IExecutionEngine>();
@@ -2652,7 +2652,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateFileDto());
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateFileDto());
 
 		// Assert
 		await engine
@@ -2661,10 +2661,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: contents the session key does not open are not run.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: contents the session key does not open are not run.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Does_Not_Run_When_The_Decryption_Fails()
+	public async Task ExecuteFileAsync_Does_Not_Run_When_The_Decryption_Fails()
 	{
 		// Arrange
 		FolderDto keeper = ItemDtoFactory.CreateFolderDto();
@@ -2738,7 +2738,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(dto);
+		await sut.ExecuteFileAsync(dto);
 
 		// Assert
 		await engine
@@ -2747,10 +2747,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a read the database could not answer is not run.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a read the database could not answer is not run.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Does_Not_Run_When_The_Read_Fails()
+	public async Task ExecuteFileAsync_Does_Not_Run_When_The_Read_Fails()
 	{
 		// Arrange
 		IExecutionEngine engine = Substitute.For<IExecutionEngine>();
@@ -2793,7 +2793,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateFileDto());
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateFileDto());
 
 		// Assert
 		await engine
@@ -2802,11 +2802,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a read the database could not answer goes to the reporter of database
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a read the database could not answer goes to the reporter of database
 	/// failures, as in the editors.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Hands_A_Failed_Read_To_The_Failure_Reporter()
+	public async Task ExecuteFileAsync_Hands_A_Failed_Read_To_The_Failure_Reporter()
 	{
 		// Arrange
 		InvalidOperationException failure = new();
@@ -2846,7 +2846,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateFileDto());
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateFileDto());
 
 		// Assert
 		failureReporter
@@ -2855,10 +2855,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: the file is marked executing, added to executing files, and executed by the engine.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: the file is marked executing, added to executing files, and executed by the engine.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Marks_The_File_Executing_And_Runs_It()
+	public async Task ExecuteFileAsync_Marks_The_File_Executing_And_Runs_It()
 	{
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto();
@@ -2891,7 +2891,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(dto);
+		await sut.ExecuteFileAsync(dto);
 
 		// Assert
 		dto.IsExecuting
@@ -2908,11 +2908,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a protected file runs with its contents opened by the session key of its
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a protected file runs with its contents opened by the session key of its
 	/// keeper, and the run keeps the keeper for the changes.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Runs_A_Decrypted_File_With_Its_Opened_Contents()
+	public async Task ExecuteFileAsync_Runs_A_Decrypted_File_With_Its_Opened_Contents()
 	{
 		// Arrange
 		FolderDto keeper = ItemDtoFactory.CreateFolderDto();
@@ -2996,7 +2996,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(dto);
+		await sut.ExecuteFileAsync(dto);
 
 		// Assert
 		parameters!.Contents
@@ -3009,11 +3009,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a file that is not protected runs with its stored contents and without a
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a file that is not protected runs with its stored contents and without a
 	/// key, even under a keeper.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Runs_A_File_That_Is_Not_Protected_Without_A_Key()
+	public async Task ExecuteFileAsync_Runs_A_File_That_Is_Not_Protected_Without_A_Key()
 	{
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto();
@@ -3074,7 +3074,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(dto);
+		await sut.ExecuteFileAsync(dto);
 
 		// Assert
 		parameters!.Contents
@@ -3087,10 +3087,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: a file that may run a program or a script runs only once the user agrees.
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: a file that may run a program or a script runs only once the user agrees.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Runs_An_Executable_Only_When_Confirmed([Values] bool isConfirmed)
+	public async Task ExecuteFileAsync_Runs_An_Executable_Only_When_Confirmed([Values] bool isConfirmed)
 	{
 		// Arrange
 		IExecutionEngine engine = Substitute.For<IExecutionEngine>();
@@ -3129,7 +3129,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateNamedFileDto("setup.exe"));
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateNamedFileDto("setup.exe"));
 
 		// Assert
 		await engine
@@ -3138,11 +3138,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ExecuteFile" />: the file runs in the read-only mode of the editor, which keeps its changes
+	/// <see cref="EditorViewModel.ExecuteFileAsync" />: the file runs in the read-only mode of the editor, which keeps its changes
 	/// out of the database.
 	/// </summary>
 	[Test]
-	public async Task ExecuteFile_Runs_The_File_In_The_Read_Only_Mode([Values] bool isReadOnly)
+	public async Task ExecuteFileAsync_Runs_The_File_In_The_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
 		ExecuteFileParameters? parameters = null;
@@ -3177,7 +3177,7 @@ internal sealed class EditorViewModelTests
 		sut.IsReadOnly = isReadOnly;
 
 		// Act
-		await sut.ExecuteFile(ItemDtoFactory.CreateFileDto());
+		await sut.ExecuteFileAsync(ItemDtoFactory.CreateFileDto());
 
 		// Assert
 		parameters!.IsReadOnly
@@ -3354,10 +3354,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideAllFileContents" />: all open files are closed and their contents re-encrypted.
+	/// <see cref="EditorViewModel.HideAllFileContentsAsync" />: all open files are closed and their contents re-encrypted.
 	/// </summary>
 	[Test]
-	public async Task HideAllFileContents_Closes_Open_Files_And_Hides_All_Contents()
+	public async Task HideAllFileContentsAsync_Closes_Open_Files_And_Hides_All_Contents()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -3419,7 +3419,7 @@ internal sealed class EditorViewModelTests
 			.AddRange(editingFiles.Concat(executingFiles));
 
 		// Act
-		await sut.HideAllFileContents();
+		await sut.HideAllFileContentsAsync();
 
 		// Assert
 		editingFiles
@@ -3437,11 +3437,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideAllFileContents" />: a file open with contents that are not protected stays open, and
+	/// <see cref="EditorViewModel.HideAllFileContentsAsync" />: a file open with contents that are not protected stays open, and
 	/// nobody is asked to close it.
 	/// </summary>
 	[Test]
-	public async Task HideAllFileContents_Leaves_An_Open_Plain_File_Open()
+	public async Task HideAllFileContentsAsync_Leaves_An_Open_Plain_File_Open()
 	{
 		// Arrange
 		FileDto plain = ItemDtoFactory.CreateFileDto(isEditing: true);
@@ -3478,7 +3478,7 @@ internal sealed class EditorViewModelTests
 			.Add(plain);
 
 		// Act
-		await sut.HideAllFileContents();
+		await sut.HideAllFileContentsAsync();
 
 		// Assert
 		plain.IsEditing
@@ -3491,10 +3491,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideAllFileContents" />: hidden contents refresh the command that hides everything.
+	/// <see cref="EditorViewModel.HideAllFileContentsAsync" />: hidden contents refresh the command that hides everything.
 	/// </summary>
 	[Test]
-	public async Task HideAllFileContents_Refreshes_The_Hide_All_Command()
+	public async Task HideAllFileContentsAsync_Refreshes_The_Hide_All_Command()
 	{
 		// Arrange
 		bool isRefreshed = false;
@@ -3520,7 +3520,7 @@ internal sealed class EditorViewModelTests
 		sut.HideAllFileContentsCommand.CanExecuteChanged += (_, _) => isRefreshed = true;
 
 		// Act
-		await sut.HideAllFileContents();
+		await sut.HideAllFileContentsAsync();
 
 		// Assert
 		isRefreshed
@@ -3529,10 +3529,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideAllFileContents" />: hidden contents leave the auto-lock nothing to wait for.
+	/// <see cref="EditorViewModel.HideAllFileContentsAsync" />: hidden contents leave the auto-lock nothing to wait for.
 	/// </summary>
 	[Test]
-	public async Task HideAllFileContents_Tells_The_Auto_Lock()
+	public async Task HideAllFileContentsAsync_Tells_The_Auto_Lock()
 	{
 		// Arrange
 		IAutoLockControl autoLockControl = Substitute.For<IAutoLockControl>();
@@ -3563,7 +3563,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.HideAllFileContents();
+		await sut.HideAllFileContentsAsync();
 
 		// Assert
 		autoLockControl
@@ -3572,10 +3572,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideFileContents" />: the file is closed and its contents marked encrypted.
+	/// <see cref="EditorViewModel.HideFileContentsAsync" />: the file is closed and its contents marked encrypted.
 	/// </summary>
 	[Test]
-	public async Task HideFileContents_Closes_The_File_And_Hides_Its_Contents([Values] bool isEditing)
+	public async Task HideFileContentsAsync_Closes_The_File_And_Hides_Its_Contents([Values] bool isEditing)
 	{
 		// Arrange
 		FileDto file = isEditing
@@ -3627,7 +3627,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.HideFileContents(file);
+		await sut.HideFileContentsAsync(file);
 
 		// Assert
 		// Marking the object and dropping the key belongs to the encryption service.
@@ -3645,10 +3645,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.HideFolderContents" />: the folder's open files are closed and its contents hidden.
+	/// <see cref="EditorViewModel.HideFolderContentsAsync" />: the folder's open files are closed and its contents hidden.
 	/// </summary>
 	[Test]
-	public async Task HideFolderContents_Closes_Open_Files_And_Hides_The_Contents()
+	public async Task HideFolderContentsAsync_Closes_Open_Files_And_Hides_The_Contents()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -3710,7 +3710,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.HideFolderContents(folder);
+		await sut.HideFolderContentsAsync(folder);
 
 		// Assert
 		editingFiles
@@ -3830,10 +3830,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import that replaces leaves only the imported objects in the tree.
+	/// <see cref="EditorViewModel.ImportAsync" />: an import that replaces leaves only the imported objects in the tree.
 	/// </summary>
 	[Test]
-	public async Task Import_Clears_The_Hierarchy_On_Replacement()
+	public async Task ImportAsync_Clears_The_Hierarchy_On_Replacement()
 	{
 		// Arrange
 		FolderDto imported = ItemDtoFactory.CreateFolderDto();
@@ -3871,7 +3871,7 @@ internal sealed class EditorViewModelTests
 			.Add(ItemDtoFactory.CreateFolderDto());
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.Hierarchy
@@ -3880,11 +3880,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: the search is cleared once objects are imported, and kept when the import
+	/// <see cref="EditorViewModel.ImportAsync" />: the search is cleared once objects are imported, and kept when the import
 	/// ends without them.
 	/// </summary>
 	[Test]
-	public async Task Import_Clears_The_Search_Once_Imported([Values] bool isImported)
+	public async Task ImportAsync_Clears_The_Search_Once_Imported([Values] bool isImported)
 	{
 		// Arrange
 		SynchronizationContext.SetSynchronizationContext(null);
@@ -3920,7 +3920,7 @@ internal sealed class EditorViewModelTests
 		time.Advance(PastThePause);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.Search.Query
@@ -3929,10 +3929,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: the open files are closed before the import starts.
+	/// <see cref="EditorViewModel.ImportAsync" />: the open files are closed before the import starts.
 	/// </summary>
 	[Test]
-	public async Task Import_Closes_The_Open_Files_First()
+	public async Task ImportAsync_Closes_The_Open_Files_First()
 	{
 		// Arrange
 		FileDto opened = ItemDtoFactory.CreateFileDto(isEditing: true);
@@ -3973,7 +3973,7 @@ internal sealed class EditorViewModelTests
 			.Add(opened);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		opened.IsEditing
@@ -3982,11 +3982,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import that replaces the tree closes the right side sheet, and one that
+	/// <see cref="EditorViewModel.ImportAsync" />: an import that replaces the tree closes the right side sheet, and one that
 	/// appends leaves it open.
 	/// </summary>
 	[Test]
-	public async Task Import_Closes_The_Right_Side_Sheet_Only_On_Replacement([Values] bool isReplacement)
+	public async Task ImportAsync_Closes_The_Right_Side_Sheet_Only_On_Replacement([Values] bool isReplacement)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -4020,7 +4020,7 @@ internal sealed class EditorViewModelTests
 		sut.IsRightSideSheetOpened = true;
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.IsRightSideSheetOpened
@@ -4029,10 +4029,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import counts the objects of the tree again.
+	/// <see cref="EditorViewModel.ImportAsync" />: an import counts the objects of the tree again.
 	/// </summary>
 	[Test]
-	public async Task Import_Counts_The_Objects_Again()
+	public async Task ImportAsync_Counts_The_Objects_Again()
 	{
 		// Arrange
 		FileDto imported = ItemDtoFactory.CreateFileDto();
@@ -4066,7 +4066,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.HierarchySummary
@@ -4075,11 +4075,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import that replaces forgets the expanded and selected objects of the tree
+	/// <see cref="EditorViewModel.ImportAsync" />: an import that replaces forgets the expanded and selected objects of the tree
 	/// replaced, also for an object read back with the same identifier.
 	/// </summary>
 	[Test]
-	public async Task Import_Forgets_The_Tree_State_On_Replacement()
+	public async Task ImportAsync_Forgets_The_Tree_State_On_Replacement()
 	{
 		// Arrange
 		FolderDto replaced = ItemDtoFactory.CreateFolderDto();
@@ -4124,7 +4124,7 @@ internal sealed class EditorViewModelTests
 			.Add(replaced);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		ExplorerNodeViewModelBase row = sut
@@ -4143,10 +4143,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: a refusal to close the open files leaves the import unstarted.
+	/// <see cref="EditorViewModel.ImportAsync" />: a refusal to close the open files leaves the import unstarted.
 	/// </summary>
 	[Test]
-	public async Task Import_Imports_Nothing_When_The_Open_Files_Stay_Open()
+	public async Task ImportAsync_Imports_Nothing_When_The_Open_Files_Stay_Open()
 	{
 		// Arrange
 		FileDto opened = ItemDtoFactory.CreateFileDto(isEditing: true);
@@ -4187,7 +4187,7 @@ internal sealed class EditorViewModelTests
 			.Add(opened);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		opened.IsEditing
@@ -4200,10 +4200,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import that appends puts the imported objects after those in the tree.
+	/// <see cref="EditorViewModel.ImportAsync" />: an import that appends puts the imported objects after those in the tree.
 	/// </summary>
 	[Test]
-	public async Task Import_Keeps_The_Hierarchy_On_Appending()
+	public async Task ImportAsync_Keeps_The_Hierarchy_On_Appending()
 	{
 		// Arrange
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
@@ -4243,7 +4243,7 @@ internal sealed class EditorViewModelTests
 			.Add(folder);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.Hierarchy
@@ -4252,10 +4252,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: a failed import leaves the tree as it is.
+	/// <see cref="EditorViewModel.ImportAsync" />: a failed import leaves the tree as it is.
 	/// </summary>
 	[Test]
-	public async Task Import_Keeps_The_Hierarchy_When_The_Import_Fails()
+	public async Task ImportAsync_Keeps_The_Hierarchy_When_The_Import_Fails()
 	{
 		// Arrange
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
@@ -4288,7 +4288,7 @@ internal sealed class EditorViewModelTests
 			.Add(folder);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		sut.Hierarchy
@@ -4297,10 +4297,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: the current hierarchy is passed to the data exchange service for import.
+	/// <see cref="EditorViewModel.ImportAsync" />: the current hierarchy is passed to the data exchange service for import.
 	/// </summary>
 	[Test]
-	public async Task Import_Passes_The_Hierarchy_To_The_Data_Exchange()
+	public async Task ImportAsync_Passes_The_Hierarchy_To_The_Data_Exchange()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -4350,7 +4350,7 @@ internal sealed class EditorViewModelTests
 			.AddRange(executingFiles);
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		await dataExchange
@@ -4359,11 +4359,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: an import that replaces the tree refreshes the command that hides everything,
+	/// <see cref="EditorViewModel.ImportAsync" />: an import that replaces the tree refreshes the command that hides everything,
 	/// as the replaced objects may have been shown.
 	/// </summary>
 	[Test]
-	public async Task Import_Refreshes_The_Hide_All_Command_On_Replacement()
+	public async Task ImportAsync_Refreshes_The_Hide_All_Command_On_Replacement()
 	{
 		// Arrange
 		bool isRefreshed = false;
@@ -4391,7 +4391,7 @@ internal sealed class EditorViewModelTests
 		sut.HideAllFileContentsCommand.CanExecuteChanged += (_, _) => isRefreshed = true;
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		isRefreshed
@@ -4400,11 +4400,11 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Import" />: the rows of the imported objects show them expanded and selected as they were
+	/// <see cref="EditorViewModel.ImportAsync" />: the rows of the imported objects show them expanded and selected as they were
 	/// stored, and that is not saved once more.
 	/// </summary>
 	[Test]
-	public async Task Import_Shows_The_Imported_Objects_As_They_Were_Stored()
+	public async Task ImportAsync_Shows_The_Imported_Objects_As_They_Were_Stored()
 	{
 		// Arrange
 		FolderDto expanded = ItemDtoFactory.CreateFolderDto();
@@ -4450,7 +4450,7 @@ internal sealed class EditorViewModelTests
 		sut.IsWindowShown = true;
 
 		// Act
-		await sut.Import();
+		await sut.ImportAsync();
 
 		// Assert
 		bool[] states =
@@ -6766,10 +6766,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.SetFavorite" />: the IsFavorite flag is toggled and the change is delegated to the property writer.
+	/// <see cref="EditorViewModel.SetFavoriteAsync" />: the IsFavorite flag is toggled and the change is delegated to the property writer.
 	/// </summary>
 	[Test]
-	public async Task SetFavorite_Toggles_And_Delegates_To_Property_Writer([Values] bool initialValue)
+	public async Task SetFavoriteAsync_Toggles_And_Delegates_To_Property_Writer([Values] bool initialValue)
 	{
 		// Arrange
 		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
@@ -6786,7 +6786,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>(TypedParameter.From(propertyWriter));
 
 		// Act
-		await sut.SetFavorite(dto);
+		await sut.SetFavoriteAsync(dto);
 
 		// Assert
 		dto.IsFavorite
@@ -7134,10 +7134,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ShowFolderContents" />: open files are closed and the folder's contents are shown.
+	/// <see cref="EditorViewModel.ShowFolderContentsAsync" />: open files are closed and the folder's contents are shown.
 	/// </summary>
 	[Test]
-	public async Task ShowFolderContents_Closes_Open_Files_And_Shows_The_Contents()
+	public async Task ShowFolderContentsAsync_Closes_Open_Files_And_Shows_The_Contents()
 	{
 		// Arrange
 		FileDto[] editingFiles = [.. ItemDtoFactory.CreateFileDtos(
@@ -7199,7 +7199,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ShowFolderContents(folder);
+		await sut.ShowFolderContentsAsync(folder);
 
 		// Assert
 		editingFiles
@@ -7216,10 +7216,10 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.ShowFolderContents" />: a folder without files shows nothing.
+	/// <see cref="EditorViewModel.ShowFolderContentsAsync" />: a folder without files shows nothing.
 	/// </summary>
 	[Test]
-	public async Task ShowFolderContents_Does_Nothing_If_Missing_Files()
+	public async Task ShowFolderContentsAsync_Does_Nothing_If_Missing_Files()
 	{
 		// Arrange
 		IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
@@ -7245,7 +7245,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		await sut.ShowFolderContents(ItemDtoFactory.CreateFolderDto());
+		await sut.ShowFolderContentsAsync(ItemDtoFactory.CreateFolderDto());
 
 		// Assert
 		await contentVisibility

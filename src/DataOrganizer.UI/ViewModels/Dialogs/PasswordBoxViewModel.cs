@@ -74,13 +74,13 @@ public sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
 	/// Closes the dialog and accepts the password.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanApply))]
-	private Task Apply() => SetResultAsync(true);
+	private Task ApplyAsync() => SetResultAsync(true);
 
 	/// <summary>
 	/// Closes the dialog without a password.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(false);
+	private Task CancelAsync() => SetResultAsync(false);
 	#endregion
 
 	#region Data

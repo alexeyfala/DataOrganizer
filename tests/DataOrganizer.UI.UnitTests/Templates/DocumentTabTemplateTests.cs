@@ -248,7 +248,7 @@ internal sealed class DocumentTabTemplateTests
 
 		sut.Build(file);
 
-		await first.EditorLoaded();
+		await first.EditorLoadedAsync();
 
 		first.Editor.SplitShare = 0.25;
 
@@ -259,7 +259,7 @@ internal sealed class DocumentTabTemplateTests
 		// Act
 		sut.Build(file);
 
-		await second.EditorLoaded();
+		await second.EditorLoadedAsync();
 
 		// Assert
 		second.Editor.IsSplit
@@ -323,7 +323,7 @@ internal sealed class DocumentTabTemplateTests
 		// Act
 		sut.Build(file);
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Assert
 		view
@@ -444,7 +444,7 @@ internal sealed class DocumentTabTemplateTests
 
 		sut.Build(file);
 
-		await viewModel.EditorLoaded();
+		await viewModel.EditorLoadedAsync();
 
 		// Act
 		sut.Remove(file);

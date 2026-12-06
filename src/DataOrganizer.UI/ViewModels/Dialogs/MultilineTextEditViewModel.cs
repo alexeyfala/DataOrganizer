@@ -36,13 +36,13 @@ public sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewM
 	/// Closes the dialog and discards the edit.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(false);
+	private Task CancelAsync() => SetResultAsync(false);
 
 	/// <summary>
 	/// Closes the dialog and keeps the edit.
 	/// </summary>
 	[RelayCommand]
-	private Task Save() => SetResultAsync(true);
+	private Task SaveAsync() => SetResultAsync(true);
 	#endregion
 
 	#region Constructors

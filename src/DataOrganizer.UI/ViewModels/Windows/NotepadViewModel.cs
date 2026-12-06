@@ -108,7 +108,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// Closes a tab, after a question when it has text; the last one gives way to a new tab.
 	/// </summary>
 	[RelayCommand]
-	private async Task CloseTab(NotepadTabViewModel? tab)
+	private async Task CloseTabAsync(NotepadTabViewModel? tab)
 	{
 		if (tab is null)
 		{
@@ -131,7 +131,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// Closes a group of tabs at once, after one question when any of them has text; a refusal closes none of them.
 	/// </summary>
 	[RelayCommand]
-	private async Task CloseTabs(IEnumerable? items)
+	private async Task CloseTabsAsync(IEnumerable? items)
 	{
 		if (items is null)
 		{
@@ -162,7 +162,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// Gives a tab the name entered in a dialog of the notepad.
 	/// </summary>
 	[RelayCommand]
-	private async Task RenameTab(NotepadTabViewModel? tab)
+	private async Task RenameTabAsync(NotepadTabViewModel? tab)
 	{
 		if (tab is null)
 		{
