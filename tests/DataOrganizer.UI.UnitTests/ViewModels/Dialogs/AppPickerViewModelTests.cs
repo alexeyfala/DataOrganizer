@@ -30,7 +30,7 @@ internal sealed class AppPickerViewModelTests
 		{
 			IFileSystemPicker picker = Substitute.For<IFileSystemPicker>();
 
-			picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
+			_ = picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
 
 			builder.RegisterInstance(picker);
 		});

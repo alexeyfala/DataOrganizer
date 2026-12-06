@@ -6,6 +6,7 @@ using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
 using NSubstitute;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Security;
 
@@ -20,7 +21,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: ordinary text keeps the built-in copy.
 	/// </summary>
 	[AvaloniaTest]
-	public void Copy_Leaves_An_Ordinary_Control_Alone()
+	public async Task Copy_Leaves_An_Ordinary_Control_Alone()
 	{
 		// Arrange
 		string text = RandomString.Create(16);
@@ -52,7 +53,7 @@ internal sealed class SensitiveCopyBehaviorTests
 			.Should()
 			.BeFalse();
 
-		writer
+		await writer
 			.DidNotReceive()
 			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
 	}
@@ -61,7 +62,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: without a selection there is nothing to write.
 	/// </summary>
 	[AvaloniaTest]
-	public void Copy_Leaves_An_Unselected_Text_Alone()
+	public async Task Copy_Leaves_An_Unselected_Text_Alone()
 	{
 		// Arrange
 		string text = RandomString.Create(16);
@@ -95,7 +96,7 @@ internal sealed class SensitiveCopyBehaviorTests
 			.Should()
 			.BeFalse();
 
-		writer
+		await writer
 			.DidNotReceive()
 			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
 	}
@@ -104,7 +105,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: the copy of a text block is written with the markers.
 	/// </summary>
 	[AvaloniaTest]
-	public void Copy_Writes_The_Selection_Of_A_Text_Block()
+	public async Task Copy_Writes_The_Selection_Of_A_Text_Block()
 	{
 		// Arrange
 		string text = RandomString.Create(16);
@@ -130,7 +131,7 @@ internal sealed class SensitiveCopyBehaviorTests
 		textBlock.Copy();
 
 		// Assert
-		writer
+		await writer
 			.Received(1)
 			.WriteTextAsync(text, isSensitive: true);
 	}
@@ -139,7 +140,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: the copy of a text box is written with the markers.
 	/// </summary>
 	[AvaloniaTest]
-	public void Copy_Writes_The_Selection_Of_A_Text_Box()
+	public async Task Copy_Writes_The_Selection_Of_A_Text_Box()
 	{
 		// Arrange
 		string text = RandomString.Create(16);
@@ -171,7 +172,7 @@ internal sealed class SensitiveCopyBehaviorTests
 			.Should()
 			.BeTrue();
 
-		writer
+		await writer
 			.Received(1)
 			.WriteTextAsync(text, isSensitive: true);
 	}
@@ -180,7 +181,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: the cut writes the selection and removes it.
 	/// </summary>
 	[AvaloniaTest]
-	public void Cut_Removes_The_Written_Selection()
+	public async Task Cut_Removes_The_Written_Selection()
 	{
 		// Arrange
 		const string text = "abcdef";
@@ -218,7 +219,7 @@ internal sealed class SensitiveCopyBehaviorTests
 			.Should()
 			.Be("def");
 
-		writer
+		await writer
 			.Received(1)
 			.WriteTextAsync("abc", isSensitive: true);
 	}
@@ -227,7 +228,7 @@ internal sealed class SensitiveCopyBehaviorTests
 	/// <see cref="SensitiveCopyBehavior.OnDetaching" />: a detached behavior leaves the control as it found it.
 	/// </summary>
 	[AvaloniaTest]
-	public void Detaching_Stops_The_Interception()
+	public async Task Detaching_Stops_The_Interception()
 	{
 		// Arrange
 		string text = RandomString.Create(16);
@@ -261,7 +262,7 @@ internal sealed class SensitiveCopyBehaviorTests
 			.Should()
 			.BeFalse();
 
-		writer
+		await writer
 			.DidNotReceive()
 			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
 	}

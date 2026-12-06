@@ -1149,7 +1149,7 @@ internal sealed class EditorWindowTests
 	/// <see cref="EditorViewModel.CopyNameCommand" />: the name of an object goes to the clipboard as an ordinary text.
 	/// </summary>
 	[AvaloniaTest]
-	public void CopyNameCommand_Writes_The_Name_To_The_Clipboard()
+	public async Task CopyNameCommand_Writes_The_Name_To_The_Clipboard()
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -1188,7 +1188,7 @@ internal sealed class EditorWindowTests
 		sut.Close();
 
 		// Assert
-		clipboardWriter
+		await clipboardWriter
 			.Received(1)
 			.WriteTextAsync(file.Name, false);
 	}

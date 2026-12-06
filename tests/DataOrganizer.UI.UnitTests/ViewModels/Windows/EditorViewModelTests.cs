@@ -7316,11 +7316,11 @@ internal sealed class EditorViewModelTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			hook.StopTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StopTrackingAsync(Arg.Any<CancellationToken>());
 
-			hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
+			_ = hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 
-			hook.StartTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StartTrackingAsync(Arg.Any<CancellationToken>());
 		});
 	}
 

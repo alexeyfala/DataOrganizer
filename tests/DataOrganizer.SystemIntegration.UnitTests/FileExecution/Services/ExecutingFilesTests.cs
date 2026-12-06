@@ -202,7 +202,7 @@ internal sealed class ExecutingFilesTests
 	/// nothing.
 	/// </summary>
 	[Test]
-	public void Receive_CloseExecutingFile_Closes_Nothing_For_A_File_That_Does_Not_Run()
+	public async Task Receive_CloseExecutingFile_Closes_Nothing_For_A_File_That_Does_Not_Run()
 	{
 		// Arrange
 		IExecutionEngine engine = Substitute.For<IExecutionEngine>();
@@ -226,7 +226,7 @@ internal sealed class ExecutingFilesTests
 		messenger.Send(new CloseExecutingFileMessage(Guid.NewGuid()));
 
 		// Assert
-		engine
+		await engine
 			.DidNotReceiveWithAnyArgs()
 			.CloseAsync(default);
 	}
