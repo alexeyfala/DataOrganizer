@@ -33,6 +33,7 @@
 		<PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
 		<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
 		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
 		<PackageVersion Include="NSec.Cryptography" Version="26.4.0" />
 		<PackageVersion Include="NSubstitute" Version="6.2.0" />
 		<PackageVersion Include="NUnit" Version="5.0.0" />

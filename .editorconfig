@@ -398,6 +398,10 @@ dotnet_diagnostic.CA1051.severity = none
 dotnet_diagnostic.CA1711.severity = none
 dotnet_diagnostic.CA1716.severity = none
 
+# CA1307 (comparison of strings without StringComparison): on, beyond the Recommended mode; a comparison of strings
+# names its kind.
+dotnet_diagnostic.CA1307.severity = warning
+
 # CA1863 (cache a CompositeFormat): pays off on hot paths only, and a cached localized format would keep its culture.
 dotnet_diagnostic.CA1863.severity = none
 
@@ -524,11 +528,41 @@ dotnet_diagnostic.SA1633.severity = none
 # says what it does.
 dotnet_diagnostic.SA1642.severity = none
 
+# Threading analyzers (VSTHRD)
+
+# The rules keep their default levels. The rules below are off because the design of the application decides
+# otherwise.
+
+# VSTHRD003 (awaiting a task started elsewhere): it guards against deadlocks of JoinableTaskFactory, which the
+# application does not use; the code awaits the tasks of its own loops and completion sources.
+dotnet_diagnostic.VSTHRD003.severity = none
+
+# VSTHRD116 (ThreadStatic on an instance field): repeats CA2259.
+dotnet_diagnostic.VSTHRD116.severity = none
+
+# VSTHRD117 (ThreadStatic field set by an initializer): repeats CA2019.
+dotnet_diagnostic.VSTHRD117.severity = none
+
+# VSTHRD202 (return the task instead of awaiting it): async and await keep the exceptions and the using blocks of the
+# method.
+dotnet_diagnostic.VSTHRD202.severity = none
+
 # Tests
 [tests/**.cs]
 
 # SA1402 (one type per file): a small helper type of a fixture may stay in its file.
 dotnet_diagnostic.SA1402.severity = none
+
+# VSTHRD002 (synchronous wait): a test completes work on the thread pool and waits for it, then runs the posted
+# continuations on its own context.
+dotnet_diagnostic.VSTHRD002.severity = none
+
+# VSTHRD103 (blocking call in an async method): the synchronous members a test calls complete at once: the mock file
+# system, a SQLite connection, the cancellation of a token source.
+dotnet_diagnostic.VSTHRD103.severity = none
+
+# VSTHRD200 (Async suffix): a test is named after the member it exercises and its scenario.
+dotnet_diagnostic.VSTHRD200.severity = none
 
 # EF Core migrations
 [src/DataOrganizer.Database.Migrations/Migrations/**.cs]

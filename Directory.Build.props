@@ -112,5 +112,16 @@
 		</PackageReference>
 		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
 	</ItemGroup>
+
+	<!--
+		Threading analyzers of Visual Studio for every C# project: they report async void, unobserved tasks and blocking
+		calls; .editorconfig sets their levels. Like Roslynator, they run only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
 	<!--#endregion-->
 </Project>
