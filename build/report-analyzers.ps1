@@ -5,14 +5,16 @@
 .DESCRIPTION
     Rebuilds the solution and runs dotnet format for analyzers and code style without changing the code: the build
     gives the warnings, dotnet format the info hints and the style rules the build skips. A finding both report
-    appears once; the messages are in English, so the two tools agree.
+    appears once; the messages are in English, so the two tools agree. PSScriptAnalyzer checks the scripts of build
+    with the settings in PSScriptAnalyzerSettings.psd1.
 
     The report opens with the number of findings. Each rule shows its level, count and message once; a name that
     differs between the findings, or a word that differs between messages alike in two thirds of their words, stands
     as three dots and is listed at each place. A rule with several kinds of message counts each kind. A finding
     with no line is listed at its file, or at its project when it has no file, such as a rule on the assembly.
 
-    A failed build prints Build failed and its errors, each once, and exits with code 1.
+    A failed build prints Build failed and its errors, each once, and exits with code 1; so does a machine without the
+    version of PSScriptAnalyzer the report asks for, after naming the instructions that install it.
 
     Pairs with docs/Development/Code_Analysis.md.
 
@@ -29,7 +31,12 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $solution = Join-Path $repoRoot 'DataOrganizerApp.slnx'
+$scriptFolder = Join-Path $repoRoot 'build'
+$scriptSettings = Join-Path $repoRoot 'PSScriptAnalyzerSettings.psd1'
 $hiddenName = "'...'"
+
+# The version of PSScriptAnalyzer the report asks for; docs/Development/PSScriptAnalyzer.md installs the same one.
+$scriptAnalyzer = @{ ModuleName = 'PSScriptAnalyzer'; RequiredVersion = '1.25.0' }
 
 # A name in a message: one in quotes, where the apostrophe inside a word, as in "user's", opens none; or a full name
 # with dots that ends the message, as CA1707 writes a type name.
@@ -52,9 +59,30 @@ function Invoke-Dotnet {
 
 <#
 .SYNOPSIS
+    Makes a finding: its place, its rule with the level, and its message with the names in it.
+#>
+function ConvertTo-Finding([string]$Key, [string]$Rule, [string]$File, [int]$Line, [string]$Text) {
+    # A place that is no path on the disk, as a tool or a file of a source generator, stays as printed.
+    if (Test-Path -LiteralPath $File) {
+        $File = Resolve-Path -Relative -LiteralPath $File
+    }
+
+    [pscustomobject]@{
+        Key = $Key
+        Rule = $Rule
+        File = $File
+        Line = $Line
+        Text = $Text
+        Names = @([regex]::Matches($Text, $messageName) | ForEach-Object Value)
+        Template = [regex]::Replace($Text, $messageName, $hiddenName)
+    }
+}
+
+<#
+.SYNOPSIS
     Turns the output of the build and of dotnet format into findings; a finding that both report comes once.
 #>
-function ConvertTo-Finding([string[]]$Lines) {
+function ConvertFrom-DotnetOutput([string[]]$Lines) {
     $Lines |
         ForEach-Object {
             if ($_ -match $findingLine) {
@@ -65,23 +93,40 @@ function ConvertTo-Finding([string[]]$Lines) {
                     $where = $Matches.project
                 }
 
-                # A place that is no path on the disk, as a tool or a file of a source generator, stays as printed.
-                if (Test-Path -LiteralPath $where) {
-                    $where = Resolve-Path -Relative -LiteralPath $where
-                }
-
-                [pscustomobject]@{
+                $finding = @{
                     Key = "$where|$($Matches.line)|$($Matches.column)|$($Matches.id)|$($Matches.text)"
                     Rule = "$($Matches.id)  $($Matches.level)".Trim()
                     File = $where
                     Line = [int]$Matches.line
                     Text = $Matches.text
-                    Names = @([regex]::Matches($Matches.text, $messageName) | ForEach-Object Value)
-                    Template = [regex]::Replace($Matches.text, $messageName, $hiddenName)
                 }
+
+                ConvertTo-Finding @finding
             }
         } |
         Sort-Object Key -Unique
+}
+
+<#
+.SYNOPSIS
+    Turns the records of PSScriptAnalyzer into findings; a message that spans lines becomes one line.
+#>
+function ConvertFrom-ScriptAnalyzerRecord([object[]]$Records) {
+    $Records |
+        ForEach-Object {
+            $level = switch ($_.Severity) { 'Information' { 'info' } 'Warning' { 'warning' } default { 'error' } }
+            $text = ($_.Message -replace '\s+', ' ').Trim()
+
+            $finding = @{
+                Key = "$($_.ScriptPath)|$($_.Line)|$($_.Column)|$($_.RuleName)|$text"
+                Rule = "$($_.RuleName)  $level"
+                File = $_.ScriptPath
+                Line = $_.Line
+                Text = $text
+            }
+
+            ConvertTo-Finding @finding
+        }
 }
 
 <#
@@ -193,6 +238,15 @@ function Format-Finding([object[]]$Items) {
     }
 }
 
+# Without the module the scripts go unchecked, and the report would claim findings it never looked for.
+if (-not (Get-Module -ListAvailable -FullyQualifiedName $scriptAnalyzer)) {
+    "PSScriptAnalyzer $($scriptAnalyzer.RequiredVersion) is not installed: see docs\Development\PSScriptAnalyzer.md"
+
+    exit 1
+}
+
+Import-Module -FullyQualifiedName $scriptAnalyzer
+
 Push-Location $repoRoot
 
 $consoleEncoding = [Console]::OutputEncoding
@@ -239,7 +293,9 @@ try {
         exit 1
     }
 
-    $findings = @(ConvertTo-Finding ($build + $format))
+    $records = @(Invoke-ScriptAnalyzer -Path $scriptFolder -Recurse -Settings $scriptSettings)
+
+    $findings = @(ConvertFrom-DotnetOutput ($build + $format)) + @(ConvertFrom-ScriptAnalyzerRecord $records)
 
     Merge-SimilarMessage $findings
 

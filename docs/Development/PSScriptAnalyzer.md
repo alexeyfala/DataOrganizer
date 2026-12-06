@@ -1,7 +1,8 @@
 ﻿# PSScriptAnalyzer
 
-PSScriptAnalyzer checks the PowerShell scripts of `build`. It runs in Windows PowerShell 5.1, the shell of the
-scripts; the commands below start it from any shell, from the repository root.
+PSScriptAnalyzer checks the PowerShell scripts of `build`; the analyzer report of
+[Code_Analysis.md](Code_Analysis.md) lists its findings with the others. It runs in Windows PowerShell 5.1, the shell
+of the scripts; the commands below start it from any shell, from the repository root.
 
 ## Install
 
@@ -31,8 +32,17 @@ No output means no findings.
 
 ## Rules
 
-The default rules apply. A rule that does not fit is switched off in `ExcludeRules` of the settings, with a comment
-giving the reason.
+The default rules apply, and the formatting rules in the style of the scripts: an opening brace on the line of its
+statement, `} else {`, four spaces, single spaces with no alignment. The indentation rule counts every bracket opened
+on a line, so a block that opens inside brackets starts on a line of its own, a script block passed to a method goes
+into a variable first, and a long sum is built with `+=`.
+
+A rule that does not fit is switched off in `ExcludeRules` of the settings, with a comment giving the reason.
+
+## Version
+
+The install recipe and the report name the same version; a guard test keeps them equal. To move to another version,
+change both and run the install recipe.
 
 ## Editors
 

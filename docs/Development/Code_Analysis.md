@@ -12,12 +12,15 @@
 - StyleCop: every rule is a warning; its subsection also sets the options of the rules.
 - Banned API: a call to a banned API is a warning, with no exception in the code.
 - Threading (VSTHRD): the rules keep their default levels.
+- PowerShell scripts of `build` (PSScriptAnalyzer): the default rules and the formatting rules, see
+  [PSScriptAnalyzer.md](PSScriptAnalyzer.md).
 
 ## Report
 
 All findings, hints included, grouped by rule; the code is not changed. The report runs on Windows only, where every
 project of the solution builds; its findings do not depend on the machine. The recipes run from the root of the
-repository; a saved report goes to `Analyzers`, ignored by git.
+repository; a saved report goes to `Analyzers`, ignored by git. The report needs PSScriptAnalyzer, installed by
+[PSScriptAnalyzer.md](PSScriptAnalyzer.md).
 
 To the screen:
 
