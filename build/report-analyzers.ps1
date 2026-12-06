@@ -9,7 +9,8 @@
 
     The report opens with the number of findings. Each rule shows its level, count and message once; a name that
     differs between the findings, or a word that differs between messages alike in two thirds of their words, stands
-    as three dots and is listed at each place. A rule with several kinds of message counts each kind.
+    as three dots and is listed at each place. A rule with several kinds of message counts each kind. A finding
+    with no line is listed at its file, or at its project when it has no file, such as a rule on the assembly.
 
     A failed build prints Build failed and its errors, each once, and exits with code 1.
 
@@ -34,11 +35,9 @@ $hiddenName = "'...'"
 # with dots that ends the message, as CA1707 writes a type name.
 $messageName = "(?<=^|[\s(])'[^']+'(?=[\s.,;:)]|$)|(?<=\s)(?:\w+\.)+\w+(?=\.?$)"
 
-# file(line,column): level id: text (help link) [project]
-$findingLine = '^\s*(?<file>.+?)\((?<line>\d+),(?<column>\d+)\): (?<level>info|warning|error) (?<id>\w+): (?<text>.+?)(?: \(https?://\S+\))? \[[^\[]+\]$'
-
-# An error of the build, after the file or the tool that reports it; matched case-sensitively.
-$buildError = ': error '
+# origin(place): subcategory level id: text (help link) [project::target framework] - a finding as MSBuild prints it.
+# The origin is a file or a tool, as CSC; the place, the subcategory, the id and the project may be missing.
+$findingLine = '^\s*(?<origin>.+?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:[-,]\d+)*\))? ?: (?:\S+ )?(?<level>info|warning|error) (?<id>\w*): (?<text>.+?)(?: \(https?://\S+\))?(?: \[(?<project>[^\[\]]+?)(?:::[^\]]*)?\])?$'
 
 <#
 .SYNOPSIS
@@ -59,10 +58,22 @@ function ConvertTo-Finding([string[]]$Lines) {
     $Lines |
         ForEach-Object {
             if ($_ -match $findingLine) {
+                $where = $Matches.origin
+
+                # A finding with no line and no file stands at its project, when the line names one.
+                if (-not $Matches.line -and $Matches.project -and -not (Test-Path -LiteralPath $where -PathType Leaf)) {
+                    $where = $Matches.project
+                }
+
+                # A place that is no path on the disk, as a tool or a file of a source generator, stays as printed.
+                if (Test-Path -LiteralPath $where) {
+                    $where = Resolve-Path -Relative -LiteralPath $where
+                }
+
                 [pscustomobject]@{
-                    Key = "$($Matches.file)|$($Matches.line)|$($Matches.column)|$($Matches.id)"
-                    Rule = "$($Matches.id)  $($Matches.level)"
-                    File = Resolve-Path -Relative $Matches.file
+                    Key = "$where|$($Matches.line)|$($Matches.column)|$($Matches.id)|$($Matches.text)"
+                    Rule = "$($Matches.id)  $($Matches.level)".Trim()
+                    File = $where
                     Line = [int]$Matches.line
                     Text = $Matches.text
                     Names = @([regex]::Matches($Matches.text, $messageName) | ForEach-Object Value)
@@ -174,8 +185,9 @@ function Format-Finding([object[]]$Items) {
 
             foreach ($place in $places) {
                 $names = ($varying | ForEach-Object { $place.Names[$_] }) -join ', '
+                $where = if ($place.Line) { "$($place.File):$($place.Line)" } else { $place.File }
 
-                if ($names) { "    $($place.File):$($place.Line)  $names" } else { "    $($place.File):$($place.Line)" }
+                if ($names) { "    $where  $names" } else { "    $where" }
             }
         }
     }
@@ -219,7 +231,10 @@ try {
     if ($buildFailed) {
         'Build failed'
 
-        $build | Where-Object { $_ -cmatch $buildError } | ForEach-Object Trim | Select-Object -Unique
+        $build |
+            Where-Object { $_ -match $findingLine -and $Matches.level -eq 'error' } |
+            ForEach-Object Trim |
+            Select-Object -Unique
 
         exit 1
     }
