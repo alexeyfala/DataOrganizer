@@ -53,8 +53,8 @@
 
 	<!--#region Code Analysis-->
 	<!--
-		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005)
-		and a public member without a summary; the published application leaves it out.
+		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005) and to check the
+		documentation comments (StyleCop and the compiler); the published application leaves it out.
 	-->
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

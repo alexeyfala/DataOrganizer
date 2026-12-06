@@ -14,6 +14,9 @@
 - Threading (VSTHRD): the rules keep their default levels.
 - PowerShell scripts of `build` (PSScriptAnalyzer): the default rules, the formatting rules and own rules, see
   [PSScriptAnalyzer.md](PSScriptAnalyzer.md).
+- A rule is off when a rule of another analyzer that stays on reports every case it reports; where each of two rules
+  catches cases of its own, both stay on and such a defect is reported twice. The compiler warnings stay on: they
+  also check generated code.
 
 ## Report
 
