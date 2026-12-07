@@ -485,16 +485,25 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// Smoothly scrolls the list to the end (<paramref name="toEnd" /> <c>True</c>) or to the top, stopping the scroll back
 	/// to <see cref="ViewState" /> if it runs.
 	/// </summary>
-	private Task ScrollToEdgeAsync(bool toEnd, CancellationToken token)
+	private async Task ScrollToEdgeAsync(bool toEnd, CancellationToken token)
 	{
 		if (AssociatedObject is not { } scrollViewer)
 		{
-			return Task.CompletedTask;
+			return;
 		}
 
-		_scrollBack?.Cancel();
+		if (_scrollBack is { } scrollBack)
+		{
+			await scrollBack
+				.CancelAsync()
+				.ConfigureAwait(true);
+		}
 
-		return SmoothScrollAsync(scrollViewer, toEnd, TimeProvider, token);
+		await SmoothScrollAsync(
+			scrollViewer,
+			toEnd,
+			TimeProvider,
+			token).ConfigureAwait(true);
 	}
 
 	/// <summary>
