@@ -78,6 +78,13 @@
 	</PropertyGroup>
 
 	<!--
+		Thresholds of the code metrics rules of the .NET analyzers, such as CA1502, for every C# project.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Visible="false" />
+	</ItemGroup>
+
+	<!--
 		Roslynator analyzers for every C# project; .editorconfig sets their levels. They run only at
 		build time, so the published application and its third-party notices leave them out.
 	-->

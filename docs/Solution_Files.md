@@ -60,6 +60,7 @@
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
   - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository.
   - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
+  - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules, such as the cyclomatic complexity of a method.
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
   - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
   - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
