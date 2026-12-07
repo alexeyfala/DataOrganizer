@@ -293,37 +293,41 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// </summary>
 	private async Task StartDragAsync()
 	{
-		if (_triggerEvent is not { } triggerEvent || CreateDataTransfer() is not { } data)
+		if (_triggerEvent is not { } triggerEvent)
 		{
 			return;
 		}
 
-		using (data)
+		using DataTransfer? data = CreateDataTransfer();
+
+		if (data is null)
 		{
-			try
-			{
-				DragDropEffects result = await DragDrop
-					.DoDragDropAsync(triggerEvent, data, DragDropEffects.Copy | DragDropEffects.Move)
-					.ConfigureAwait(true);
+			return;
+		}
 
-				if (result.HasFlag(DragDropEffects.Copy))
-				{
-					(AssociatedObject as IHighlightable)?.PulseHighlight();
-				}
-			}
-			catch (Exception ex)
-			{
-				// A failed drag must not crash the app; the gesture is simply abandoned.
-				Trace.WriteLine(ex);
-			}
-			finally
-			{
-				Reset();
+		try
+		{
+			DragDropEffects result = await DragDrop
+				.DoDragDropAsync(triggerEvent, data, DragDropEffects.Copy | DragDropEffects.Move)
+				.ConfigureAwait(true);
 
-				WeakReferenceMessenger
-					.Default
-					.Send(new DatasetRecordDragEndedMessage());
+			if (result.HasFlag(DragDropEffects.Copy))
+			{
+				(AssociatedObject as IHighlightable)?.PulseHighlight();
 			}
+		}
+		catch (Exception ex)
+		{
+			// A failed drag must not crash the app; the gesture is simply abandoned.
+			Trace.WriteLine(ex);
+		}
+		finally
+		{
+			Reset();
+
+			WeakReferenceMessenger
+				.Default
+				.Send(new DatasetRecordDragEndedMessage());
 		}
 	}
 	#endregion

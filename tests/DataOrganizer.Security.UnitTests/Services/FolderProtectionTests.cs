@@ -1201,7 +1201,7 @@ internal sealed class FolderProtectionTests
 
 		MockFileSystem fileSystem = new();
 
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(fileEraser, fileSystem);
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(fileEraser, fileSystem);
 
 		FolderDto folder = ItemDtoFactory.CreateFolderDto();
 

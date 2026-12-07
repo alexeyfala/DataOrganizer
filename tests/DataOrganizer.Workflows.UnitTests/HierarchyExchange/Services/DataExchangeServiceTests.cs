@@ -2247,7 +2247,7 @@ internal sealed class DataExchangeServiceTests
 	public async Task ImportDataAsync_Restores_The_Backup_For_A_File_Of_Another_Type()
 	{
 		// Arrange
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
 
 		IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
 
@@ -2309,7 +2309,7 @@ internal sealed class DataExchangeServiceTests
 		// Arrange
 		string filePath = RandomValues.CreateFileName(10, KnownFileExtensions.Sqlite);
 
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
 
 		IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
 

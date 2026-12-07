@@ -486,6 +486,11 @@ dotnet_diagnostic.CA1819.severity = none
 # CA1863 (cache a CompositeFormat): pays off on hot paths only, and a cached localized format would keep its culture.
 dotnet_diagnostic.CA1863.severity = none
 
+# CA2000 (disposable object lost without Dispose): an object passed to a method or a constructor goes to the one that
+# takes it, as with DisposeWith, a composite disposable and the clipboard.
+dotnet_code_quality.CA2000.dispose_ownership_transfer_at_method_call = true
+dotnet_code_quality.CA2000.dispose_ownership_transfer_at_constructor = true
+
 # CA2025 (disposable passed to a task not awaited before disposal): the task is awaited later, by a rollback or by the
 # test, before the object is disposed; every case it found was false.
 dotnet_diagnostic.CA2025.severity = none
@@ -499,8 +504,6 @@ dotnet_diagnostic.CA2100.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
 
 # Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
-# Stage 4: a disposable object lost without Dispose.
-dotnet_diagnostic.CA2000.severity = none
 # Stage 5: a sequence enumerated twice.
 dotnet_diagnostic.CA1851.severity = none
 # Stage 6: public types of an executable.

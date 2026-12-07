@@ -1709,7 +1709,7 @@ internal sealed class DocumentEditorViewTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor other = new()
+		using DocumentTextEditor other = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 100)
 		};

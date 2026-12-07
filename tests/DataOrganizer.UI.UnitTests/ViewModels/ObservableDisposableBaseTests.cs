@@ -40,7 +40,7 @@ internal sealed class ObservableDisposableBaseTests
 	public void Dispose_Is_Idempotent()
 	{
 		// Arrange
-		Sut sut = new();
+		using Sut sut = new();
 
 		// Act
 		Action act = () =>

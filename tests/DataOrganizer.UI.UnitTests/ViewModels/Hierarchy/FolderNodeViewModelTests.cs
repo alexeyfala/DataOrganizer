@@ -236,7 +236,7 @@ internal sealed class FolderNodeViewModelTests
 			.Children
 			.Add(second);
 
-		BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
+		using BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -293,7 +293,7 @@ internal sealed class FolderNodeViewModelTests
 			.Children
 			.Add(shown);
 
-		BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
+		using BehaviorSubject<HierarchyFilter> filter = new(HierarchyFilter.None);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

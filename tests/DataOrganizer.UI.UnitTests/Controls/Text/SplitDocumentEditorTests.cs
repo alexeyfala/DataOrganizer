@@ -262,7 +262,7 @@ internal sealed class SplitDocumentEditorTests
 	public void ActiveEditor_Starts_With_The_Upper_Half()
 	{
 		// Act
-		SplitDocumentEditor sut = new();
+		using SplitDocumentEditor sut = new();
 
 		// Assert
 		sut.ActiveEditor.Name
@@ -832,7 +832,7 @@ internal sealed class SplitDocumentEditorTests
 	public void IsSplit_Off_Leaves_The_Lower_Half_To_Its_Own_Selection()
 	{
 		// Arrange
-		SplitDocumentEditor sut = new()
+		using SplitDocumentEditor sut = new()
 		{
 			IsSplit = true
 		};

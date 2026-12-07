@@ -32,7 +32,7 @@ internal sealed class GlobalHookRunnerTests
 	public void Dispose_Disposes_Hook()
 	{
 		// Arrange
-		TestGlobalHook hook = new();
+		using TestGlobalHook hook = new();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IGlobalHook>(hook));
 
@@ -271,7 +271,7 @@ internal sealed class GlobalHookRunnerTests
 	public async Task StartAsync_Sends_A_Released_Key_As_A_Message()
 	{
 		// Arrange
-		TestGlobalHook hook = new();
+		using TestGlobalHook hook = new();
 
 		WeakReferenceMessenger messenger = new();
 
