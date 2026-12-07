@@ -8,8 +8,11 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.Hierarchy.FilteredLists.Dto;
 using DataOrganizer.UI.Behaviors.DragAndDrop;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using System.Collections.Generic;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.DragAndDrop;
 
@@ -45,7 +48,7 @@ internal sealed class ItemDragBehaviorTests
 	public void Pointer_Capture_Lost_Ends_The_Gesture()
 	{
 		// Arrange
-		ItemsControl list = CreateList(out Border row);
+		ItemsControl list = CreateList(out Border[] rows);
 
 		Window window = HeadlessWindow.Show(list);
 
@@ -64,9 +67,36 @@ internal sealed class ItemDragBehaviorTests
 		window.MouseMove(Start + Far, RawInputModifiers.LeftMouseButton);
 
 		// Assert
-		row.RenderTransform!.Value.M32
+		rows[0].RenderTransform!.Value.M32
 			.Should()
 			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="ItemDragBehavior" />: a row dragged past the middle of its neighbour moves the neighbour aside by its
+	/// height, up for a drag down and down for a drag up.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(0, 20.0, -RowHeight)]
+	[TestCase(2, -20.0, RowHeight)]
+	public void Pointer_Move_Past_The_Middle_Of_A_Neighbour_Moves_It_Aside(int dragged, double offset, double expected)
+	{
+		// Arrange
+		ItemsControl list = CreateList(out Border[] rows);
+
+		Window window = HeadlessWindow.Show(list);
+
+		Point start = new(10.0, (dragged * RowHeight) + 10.0);
+
+		window.MouseDown(start, MouseButton.Left);
+
+		// Act
+		window.MouseMove(start + new Vector(0.0, offset), RawInputModifiers.LeftMouseButton);
+
+		// Assert
+		rows[1].RenderTransform!.Value.M32
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>
@@ -76,7 +106,7 @@ internal sealed class ItemDragBehaviorTests
 	public void Pointer_Move_With_The_Left_Button_Carries_The_Row()
 	{
 		// Arrange
-		ItemsControl list = CreateList(out Border row);
+		ItemsControl list = CreateList(out Border[] rows);
 
 		Window window = HeadlessWindow.Show(list);
 
@@ -86,35 +116,77 @@ internal sealed class ItemDragBehaviorTests
 		window.MouseMove(Start + Far, RawInputModifiers.LeftMouseButton);
 
 		// Assert
-		row.RenderTransform!.Value.M32
+		rows[0].RenderTransform!.Value.M32
 			.Should()
 			.Be(Far.Y);
+	}
+
+	/// <summary>
+	/// <see cref="ItemDragBehavior" />: the release of a row dragged past the middle of its neighbour reports the move of
+	/// the row to the place of the neighbour.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(0, 20.0)]
+	[TestCase(2, -20.0)]
+	public void Pointer_Release_After_A_Move_Past_A_Neighbour_Reports_The_Move(int dragged, double offset)
+	{
+		// Arrange
+		List<IndexMove> moves = [];
+
+		ItemsControl list = CreateList(out _, new RelayCommand<IndexMove>(moves.Add));
+
+		Window window = HeadlessWindow.Show(list);
+
+		Point start = new(10.0, (dragged * RowHeight) + 10.0);
+
+		Point end = start + new Vector(0.0, offset);
+
+		window.MouseDown(start, MouseButton.Left);
+
+		window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+
+		// Act
+		window.MouseUp(end, MouseButton.Left);
+
+		// Assert
+		moves
+			.Should()
+			.Equal(new IndexMove
+			{
+				DraggedIndex = dragged,
+				TargetIndex = 1
+			});
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Creates a list of three rows, the first of them with the behavior, and returns it with that row.
+	/// Creates a list of three rows, each with the behavior that reports its moves to <paramref name="command" />, and
+	/// returns it with the rows.
 	/// </summary>
-	private static ItemsControl CreateList(out Border first)
+	private static ItemsControl CreateList(out Border[] rows, IRelayCommand? command = null)
 	{
-		first = CreateRow();
+		rows = [CreateRow(), CreateRow(), CreateRow()];
 
-		Interaction
-			.GetBehaviors(first)
-			.Add(new ItemDragBehavior
-			{
-				Orientation = Orientation.Vertical
-			});
+		foreach (Border row in rows)
+		{
+			Interaction
+				.GetBehaviors(row)
+				.Add(new ItemDragBehavior
+				{
+					ItemDraggedCommand = command,
+					Orientation = Orientation.Vertical
+				});
+		}
 
 		return new()
 		{
 			HorizontalAlignment = HorizontalAlignment.Left,
 			Items =
 			{
-				first,
-				CreateRow(),
-				CreateRow()
+				rows[0],
+				rows[1],
+				rows[2]
 			},
 			VerticalAlignment = VerticalAlignment.Top,
 			Width = 100.0

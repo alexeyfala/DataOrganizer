@@ -461,6 +461,9 @@ dotnet_diagnostic.CA1063.severity = none
 # a comparison.
 dotnet_diagnostic.CA1308.severity = none
 
+# CA1502 (cyclomatic complexity above 25): on, beyond the All mode.
+dotnet_diagnostic.CA1502.severity = warning
+
 # CA1505 (maintainability index too low): on, beyond the All mode.
 dotnet_diagnostic.CA1505.severity = warning
 

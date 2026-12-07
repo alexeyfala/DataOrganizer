@@ -86,6 +86,21 @@ internal static class CodeLiteralReader
 	}
 
 	/// <summary>
+	/// Tells whether the character at an index closes a string literal of the given kind.
+	/// </summary>
+	private static bool IsStringEnd(
+		string text,
+		int index,
+		bool isRaw,
+		bool isVerbatim,
+		int delimiter)
+	{
+		char next = index + 1 < text.Length ? text[index + 1] : '\0';
+
+		return text[index] == '"' && (isRaw ? CountRun(text, index, '"') >= delimiter : !(isVerbatim && next == '"'));
+	}
+
+	/// <summary>
 	/// Tells whether a string literal starts at an index: a quote, alone or after its <c>$</c> and <c>@</c> prefix.
 	/// </summary>
 	private static bool IsStringStart(string text, int index)
@@ -214,7 +229,7 @@ internal static class CodeLiteralReader
 
 			char next = index + 1 < text.Length ? text[index + 1] : '\0';
 
-			if (current == '"' && (isRaw ? CountRun(text, index, '"') >= delimiter : !(isVerbatim && next == '"')))
+			if (IsStringEnd(text, index, isRaw, isVerbatim, delimiter))
 			{
 				index += delimiter;
 
@@ -243,22 +258,8 @@ internal static class CodeLiteralReader
 				continue;
 			}
 
-			if (!isRaw && (current == '"' || (isInterpolated && current is '{' or '}' && next == current)))
+			if (!isRaw && TryReadEscape(text, ref index, piece, isVerbatim, isInterpolated))
 			{
-				// A doubled quote of a verbatim string or a doubled brace of an interpolated one
-				piece.Append(current);
-
-				index += 2;
-
-				continue;
-			}
-
-			if (!isRaw && !isVerbatim && current == '\\' && index + 1 < text.Length)
-			{
-				piece.Append(next == '"' ? "\"" : $"\\{next}");
-
-				index += 2;
-
 				continue;
 			}
 
@@ -291,6 +292,43 @@ internal static class CodeLiteralReader
 				.Append(hole)
 				.Append("} ");
 		}
+	}
+
+	/// <summary>
+	/// Reads into the text of a non-raw string the doubled quote or brace, or the escape, that stands at an index;
+	/// <c>false</c> when none stands there.
+	/// </summary>
+	private static bool TryReadEscape(
+		string text,
+		ref int index,
+		StringBuilder piece,
+		bool isVerbatim,
+		bool isInterpolated)
+	{
+		char current = text[index];
+
+		char next = index + 1 < text.Length ? text[index + 1] : '\0';
+
+		if (current == '"' || (isInterpolated && current is '{' or '}' && next == current))
+		{
+			// A doubled quote of a verbatim string or a doubled brace of an interpolated one
+			piece.Append(current);
+
+			index += 2;
+
+			return true;
+		}
+
+		if (!isVerbatim && current == '\\' && index + 1 < text.Length)
+		{
+			piece.Append(next == '"' ? "\"" : $"\\{next}");
+
+			index += 2;
+
+			return true;
+		}
+
+		return false;
 	}
 	#endregion
 }
