@@ -15,11 +15,6 @@ internal sealed partial class TimerResolutionSetUp
 	/// Step of the timer asked for the test run, in milliseconds.
 	/// </summary>
 	private const uint TimerStep = 1;
-
-	/// <summary>
-	/// Library of the multimedia timer functions of Windows.
-	/// </summary>
-	private const string WinmmDll = "winmm.dll";
 	#endregion
 
 	#region Methods
@@ -34,7 +29,7 @@ internal sealed partial class TimerResolutionSetUp
 			return;
 		}
 
-		_ = TimeBeginPeriod(TimerStep);
+		_ = NativeMethods.TimeBeginPeriod(TimerStep);
 	}
 
 	/// <summary>
@@ -48,21 +43,36 @@ internal sealed partial class TimerResolutionSetUp
 			return;
 		}
 
-		_ = TimeEndPeriod(TimerStep);
+		_ = NativeMethods.TimeEndPeriod(TimerStep);
 	}
 	#endregion
 
-	#region Native
+	#region Nested Types
 	/// <summary>
-	/// Asks for a timer step of <paramref name="period" /> milliseconds for this process.
+	/// Native functions of the multimedia timer of Windows.
 	/// </summary>
-	[LibraryImport(WinmmDll, EntryPoint = "timeBeginPeriod")]
-	private static partial uint TimeBeginPeriod(uint period);
+	private static partial class NativeMethods
+	{
+		#region Data
+		/// <summary>
+		/// Library of the multimedia timer functions of Windows.
+		/// </summary>
+		private const string WinmmDll = "winmm.dll";
+		#endregion
 
-	/// <summary>
-	/// Gives back a timer step of <paramref name="period" /> milliseconds asked before.
-	/// </summary>
-	[LibraryImport(WinmmDll, EntryPoint = "timeEndPeriod")]
-	private static partial uint TimeEndPeriod(uint period);
+		#region Methods
+		/// <summary>
+		/// Asks for a timer step of <paramref name="period" /> milliseconds for this process.
+		/// </summary>
+		[LibraryImport(WinmmDll, EntryPoint = "timeBeginPeriod")]
+		internal static partial uint TimeBeginPeriod(uint period);
+
+		/// <summary>
+		/// Gives back a timer step of <paramref name="period" /> milliseconds asked before.
+		/// </summary>
+		[LibraryImport(WinmmDll, EntryPoint = "timeEndPeriod")]
+		internal static partial uint TimeEndPeriod(uint period);
+		#endregion
+	}
 	#endregion
 }

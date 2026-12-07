@@ -63,11 +63,6 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 	private const string FileManager1Service = "org.freedesktop.FileManager1";
 
 	/// <summary>
-	/// Name of the X11 client library.
-	/// </summary>
-	private const string LibX11 = "libX11.so.6";
-
-	/// <summary>
 	/// EWMH <c>_NET_ACTIVE_WINDOW</c> source indicator: pager / external tool.
 	/// </summary>
 	private const long NetActiveWindowSourcePager = 2;
@@ -167,7 +162,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 				return false;
 			}
 
-			display = XOpenDisplay(IntPtr.Zero);
+			display = NativeMethods.XOpenDisplay(IntPtr.Zero);
 
 			if (display == IntPtr.Zero)
 			{
@@ -175,17 +170,17 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 				return false;
 			}
 
-			IntPtr root = XDefaultRootWindow(display);
+			IntPtr root = NativeMethods.XDefaultRootWindow(display);
 
-			IntPtr atomClientList = XInternAtom(display, "_NET_CLIENT_LIST", false);
+			IntPtr atomClientList = NativeMethods.XInternAtom(display, "_NET_CLIENT_LIST", false);
 
-			IntPtr atomActiveWindow = XInternAtom(display, "_NET_ACTIVE_WINDOW", false);
+			IntPtr atomActiveWindow = NativeMethods.XInternAtom(display, "_NET_ACTIVE_WINDOW", false);
 
-			IntPtr atomNetWmName = XInternAtom(display, "_NET_WM_NAME", false);
+			IntPtr atomNetWmName = NativeMethods.XInternAtom(display, "_NET_WM_NAME", false);
 
-			IntPtr atomNetWmPid = XInternAtom(display, "_NET_WM_PID", false);
+			IntPtr atomNetWmPid = NativeMethods.XInternAtom(display, "_NET_WM_PID", false);
 
-			IntPtr atomUtf8 = XInternAtom(display, "UTF8_STRING", false);
+			IntPtr atomUtf8 = NativeMethods.XInternAtom(display, "UTF8_STRING", false);
 
 			// _NET_CLIENT_LIST holds all top-level windows known to the EWMH-compliant window manager.
 			if (ReadProperty(
@@ -238,7 +233,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 					window,
 					atomActiveWindow))
 				{
-					_ = XFlush(display);
+					_ = NativeMethods.XFlush(display);
 
 					return true;
 				}
@@ -252,7 +247,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 			{
 				try
 				{
-					_ = XCloseDisplay(display);
+					_ = NativeMethods.XCloseDisplay(display);
 				}
 				catch
 				{
@@ -467,7 +462,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 
 		try
 		{
-			int status = XGetWindowProperty(
+			int status = NativeMethods.XGetWindowProperty(
 				display,
 				window,
 				property,
@@ -495,7 +490,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 		{
 			if (dataPointer != IntPtr.Zero)
 			{
-				_ = XFree(dataPointer);
+				_ = NativeMethods.XFree(dataPointer);
 			}
 		}
 	}
@@ -511,7 +506,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 		IntPtr window,
 		IntPtr atomActiveWindow)
 	{
-		XClientMessageEvent clientMessage = new()
+		NativeMethods.XClientMessageEvent clientMessage = new()
 		{
 			type = ClientMessage,
 			serial = IntPtr.Zero,
@@ -527,14 +522,14 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 			data4 = IntPtr.Zero
 		};
 
-		int status = XSendEvent(
+		int status = NativeMethods.XSendEvent(
 			display,
 			root,
 			false,
 			new IntPtr(EventMask),
 			ref clientMessage);
 
-		_ = XRaiseWindow(display, window);
+		_ = NativeMethods.XRaiseWindow(display, window);
 
 		return status != 0;
 	}
@@ -558,146 +553,163 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 	}
 	#endregion
 
-	#region Native
+	#region Nested Types
 	/// <summary>
-	/// Closes the connection to the X server.
+	/// Native functions of the X11 client library, with their types.
 	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XCloseDisplay(IntPtr display);
-
-	/// <summary>
-	/// Returns the root window of the default screen.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial IntPtr XDefaultRootWindow(IntPtr display);
-
-	/// <summary>
-	/// Sends the buffered requests to the X server.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XFlush(IntPtr display);
-
-	/// <summary>
-	/// Frees data that Xlib allocated.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XFree(IntPtr data);
-
-	/// <summary>
-	/// Reads the type, format and data of a window property.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XGetWindowProperty(
-		IntPtr display,
-		IntPtr window,
-		IntPtr property,
-		IntPtr longOffset,
-		IntPtr longLength,
-		[MarshalAs(UnmanagedType.Bool)] bool delete,
-		IntPtr reqType,
-		out IntPtr actualType,
-		out int actualFormat,
-		out IntPtr nitems,
-		out IntPtr bytesAfter,
-		out IntPtr prop);
-
-	/// <summary>
-	/// Returns the atom of the given name.
-	/// </summary>
-	[LibraryImport(LibX11, StringMarshalling = StringMarshalling.Custom, StringMarshallingCustomType = typeof(AnsiStringMarshaller))]
-	private static partial IntPtr XInternAtom(
-		IntPtr display,
-		string atomName,
-		[MarshalAs(UnmanagedType.Bool)] bool onlyIfExists);
-
-	/// <summary>
-	/// Opens a connection to the X server.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial IntPtr XOpenDisplay(IntPtr displayName);
-
-	/// <summary>
-	/// Raises the window to the top of the stack.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XRaiseWindow(IntPtr display, IntPtr window);
-
-	/// <summary>
-	/// Sends an event to the window.
-	/// </summary>
-	[LibraryImport(LibX11)]
-	private static partial int XSendEvent(
-		IntPtr display,
-		IntPtr window,
-		[MarshalAs(UnmanagedType.Bool)] bool propagate,
-		IntPtr eventMask,
-		ref XClientMessageEvent eventSend);
-
-	/// <summary>
-	/// X11 <c>XClientMessageEvent</c> structure with its data as five longs.
-	/// </summary>
-	[StructLayout(LayoutKind.Sequential)]
-	private struct XClientMessageEvent
+	private static partial class NativeMethods
 	{
+		#region Data
 		/// <summary>
-		/// Type of the event.
+		/// Name of the X11 client library.
 		/// </summary>
-		public int type;
+		private const string LibX11 = "libX11.so.6";
+		#endregion
+
+		#region Methods
+		/// <summary>
+		/// Closes the connection to the X server.
+		/// </summary>
+		[LibraryImport(LibX11)]
+		internal static partial int XCloseDisplay(IntPtr display);
 
 		/// <summary>
-		/// Number of the last request the server processed.
+		/// Returns the root window of the default screen.
 		/// </summary>
-		public IntPtr serial;
+		[LibraryImport(LibX11)]
+		internal static partial IntPtr XDefaultRootWindow(IntPtr display);
 
 		/// <summary>
-		/// Whether the event came from a <c>SendEvent</c> request.
+		/// Sends the buffered requests to the X server.
 		/// </summary>
-		public int send_event;
+		[LibraryImport(LibX11)]
+		internal static partial int XFlush(IntPtr display);
 
 		/// <summary>
-		/// Display the event was read from.
+		/// Frees data that Xlib allocated.
 		/// </summary>
-		public IntPtr display;
+		[LibraryImport(LibX11)]
+		internal static partial int XFree(IntPtr data);
 
 		/// <summary>
-		/// Window the event is about.
+		/// Reads the type, format and data of a window property.
 		/// </summary>
-		public IntPtr window;
+		[LibraryImport(LibX11)]
+		internal static partial int XGetWindowProperty(
+			IntPtr display,
+			IntPtr window,
+			IntPtr property,
+			IntPtr longOffset,
+			IntPtr longLength,
+			[MarshalAs(UnmanagedType.Bool)] bool delete,
+			IntPtr reqType,
+			out IntPtr actualType,
+			out int actualFormat,
+			out IntPtr nitems,
+			out IntPtr bytesAfter,
+			out IntPtr prop);
 
 		/// <summary>
-		/// Atom that tells how to read the data.
+		/// Returns the atom of the given name.
 		/// </summary>
-		public IntPtr message_type;
+		[LibraryImport(LibX11, StringMarshalling = StringMarshalling.Custom, StringMarshallingCustomType = typeof(AnsiStringMarshaller))]
+		internal static partial IntPtr XInternAtom(
+			IntPtr display,
+			string atomName,
+			[MarshalAs(UnmanagedType.Bool)] bool onlyIfExists);
 
 		/// <summary>
-		/// Size in bits of each data item.
+		/// Opens a connection to the X server.
 		/// </summary>
-		public int format;
+		[LibraryImport(LibX11)]
+		internal static partial IntPtr XOpenDisplay(IntPtr displayName);
 
 		/// <summary>
-		/// First data item.
+		/// Raises the window to the top of the stack.
 		/// </summary>
-		public IntPtr data0;
+		[LibraryImport(LibX11)]
+		internal static partial int XRaiseWindow(IntPtr display, IntPtr window);
 
 		/// <summary>
-		/// Second data item.
+		/// Sends an event to the window.
 		/// </summary>
-		public IntPtr data1;
+		[LibraryImport(LibX11)]
+		internal static partial int XSendEvent(
+			IntPtr display,
+			IntPtr window,
+			[MarshalAs(UnmanagedType.Bool)] bool propagate,
+			IntPtr eventMask,
+			ref XClientMessageEvent eventSend);
+		#endregion
 
+		#region Nested Types
 		/// <summary>
-		/// Third data item.
+		/// X11 <c>XClientMessageEvent</c> structure with its data as five longs.
 		/// </summary>
-		public IntPtr data2;
+		[StructLayout(LayoutKind.Sequential)]
+		internal struct XClientMessageEvent
+		{
+			/// <summary>
+			/// Type of the event.
+			/// </summary>
+			public int type;
 
-		/// <summary>
-		/// Fourth data item.
-		/// </summary>
-		public IntPtr data3;
+			/// <summary>
+			/// Number of the last request the server processed.
+			/// </summary>
+			public IntPtr serial;
 
-		/// <summary>
-		/// Fifth data item.
-		/// </summary>
-		public IntPtr data4;
+			/// <summary>
+			/// Whether the event came from a <c>SendEvent</c> request.
+			/// </summary>
+			public int send_event;
+
+			/// <summary>
+			/// Display the event was read from.
+			/// </summary>
+			public IntPtr display;
+
+			/// <summary>
+			/// Window the event is about.
+			/// </summary>
+			public IntPtr window;
+
+			/// <summary>
+			/// Atom that tells how to read the data.
+			/// </summary>
+			public IntPtr message_type;
+
+			/// <summary>
+			/// Size in bits of each data item.
+			/// </summary>
+			public int format;
+
+			/// <summary>
+			/// First data item.
+			/// </summary>
+			public IntPtr data0;
+
+			/// <summary>
+			/// Second data item.
+			/// </summary>
+			public IntPtr data1;
+
+			/// <summary>
+			/// Third data item.
+			/// </summary>
+			public IntPtr data2;
+
+			/// <summary>
+			/// Fourth data item.
+			/// </summary>
+			public IntPtr data3;
+
+			/// <summary>
+			/// Fifth data item.
+			/// </summary>
+			public IntPtr data4;
+		}
+		#endregion
 	}
 	#endregion
 }

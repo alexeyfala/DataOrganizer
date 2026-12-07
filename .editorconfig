@@ -449,6 +449,9 @@ dotnet_diagnostic.CA1054.severity = none
 dotnet_diagnostic.CA1056.severity = none
 dotnet_diagnostic.CA2234.severity = none
 
+# CA1060 (P/Invoke outside a class named NativeMethods): on, beyond the All mode.
+dotnet_diagnostic.CA1060.severity = warning
+
 # CA1062 (argument of a public method not checked for null): the nullable warnings are errors, so the compiler rejects
 # a null that the type of a parameter does not allow.
 dotnet_diagnostic.CA1062.severity = none
