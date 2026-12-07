@@ -11,6 +11,6 @@ public sealed class PersistedFilesEntry : PersistedClipboardEntryBase
 	/// <summary>
 	/// Captured file / folder items.
 	/// </summary>
-	public List<PersistedFileSystemEntry> Files { get; set; } = [];
+	public IReadOnlyList<PersistedFileSystemEntry> Files { get; init; } = [];
 	#endregion
 }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Xml.Serialization;
 
 namespace DataOrganizer.Database.Entities.Models;
@@ -23,7 +23,7 @@ public sealed class FileEntity : ExplorerItemBase
 	/// <summary>
 	/// Hotkeys used to copy content to the clipboard.
 	/// </summary>
-	public List<HotkeyEntity> Hotkeys { get; init; } = [];
+	public Collection<HotkeyEntity> Hotkeys { get; init; } = [];
 
 	/// <summary>
 	/// <c>True</c> when the file is marked as a favorite.

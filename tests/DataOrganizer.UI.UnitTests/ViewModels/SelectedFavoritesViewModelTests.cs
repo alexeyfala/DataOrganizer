@@ -8,6 +8,7 @@ using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;

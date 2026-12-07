@@ -11,6 +11,7 @@ using DataOrganizer.Workflows.SampleSeeding.Dto;
 using SharpHook.Data;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
@@ -305,7 +306,7 @@ internal sealed class SampleHierarchy
 	/// <summary>
 	/// Returns the stored keys of the hotkey of a file, in the order they are pressed.
 	/// </summary>
-	private static List<HotkeyEntity> CreateHotkeyEntities(KeyStroke[] hotkey, Guid ownerId) => [.. hotkey.Select((x, index) => new HotkeyEntity
+	private static Collection<HotkeyEntity> CreateHotkeyEntities(KeyStroke[] hotkey, Guid ownerId) => [.. hotkey.Select((x, index) => new HotkeyEntity
 	{
 		Code = x.Code,
 		Id = Guid.NewGuid(),

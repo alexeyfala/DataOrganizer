@@ -3,6 +3,7 @@ using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace DataOrganizer.Hierarchy.Favorites.Helpers;
@@ -28,7 +29,7 @@ public static class FavoriteCategories
 	/// <summary>
 	/// Returns a category per folder that holds favorite files, numbered in the order of the walk of the tree.
 	/// </summary>
-	public static List<FavoriteCategory> Gather(IEnumerable<ExplorerItemDtoBase> hierarchy)
+	public static IReadOnlyList<FavoriteCategory> Gather(IEnumerable<ExplorerItemDtoBase> hierarchy)
 	{
 		List<FavoriteCategory> categories = [];
 
@@ -44,7 +45,7 @@ public static class FavoriteCategories
 	/// </summary>
 	private static void Gather(IEnumerable<ExplorerItemDtoBase> hierarchy, List<FavoriteCategory> categories)
 	{
-		List<FileDto> files = [.. hierarchy
+		Collection<FileDto> files = [.. hierarchy
 			.OfType<FileDto>()
 			.Where(x => x.IsFavorite)];
 

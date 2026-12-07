@@ -300,9 +300,13 @@ public sealed partial class FavoritesViewModel :
 
 		FavoritesSettings.SelectedCategoryId = favoritesSettings.SelectedCategoryId;
 
-		FavoritesSettings.SelectedPairs = favoritesSettings.SelectedPairs;
+		FavoritesSettings
+			.SelectedPairs
+			.ClearAddRange(favoritesSettings.SelectedPairs);
 
-		FavoritesSettings.OrderedCategoryIds = favoritesSettings.OrderedCategoryIds;
+		FavoritesSettings
+			.OrderedCategoryIds
+			.ClearAddRange(favoritesSettings.OrderedCategoryIds);
 	}
 
 	/// <inheritdoc />

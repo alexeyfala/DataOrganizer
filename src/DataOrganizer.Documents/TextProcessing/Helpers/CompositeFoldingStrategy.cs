@@ -33,7 +33,7 @@ public sealed class CompositeFoldingStrategy
 	/// Returns the blocks of a text sorted by their start: those of the ways, joined with the blocks found in the text
 	/// before, such as those of a parser, which come before those of the ways.
 	/// </summary>
-	public List<TextFolding> CreateNewFoldings(string text, IEnumerable<TextFolding> foundBlocks)
+	public IReadOnlyList<TextFolding> CreateNewFoldings(string text, IEnumerable<TextFolding> foundBlocks)
 	{
 		using FoldingText lines = new(text);
 

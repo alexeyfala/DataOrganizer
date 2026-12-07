@@ -13,9 +13,9 @@ public sealed class CopyHistoryViewSettings
 	/// Identifiers of the files kept in the copy history.
 	/// </summary>
 	/// <remarks>
-	/// Don't remove the "set;" accessor, it's required for deserialization.
+	/// Don't remove the "init;" accessor, it's required for deserialization.
 	/// </remarks>
-	public ObservableCollection<Guid> ItemIds { get; set; } = [];
+	public ObservableCollection<Guid> ItemIds { get; init; } = [];
 
 	/// <summary>
 	/// The selected item identifier in <see cref="ItemIds" />.

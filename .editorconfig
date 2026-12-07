@@ -503,11 +503,6 @@ dotnet_diagnostic.CA2100.severity = none
 # which its late-bound calls to the Windows shell need, so the switch would gain nothing.
 dotnet_diagnostic.SYSLIB1096.severity = none
 
-# Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
-# Stage 7: collection properties with a setter, List<T> in public members.
-dotnet_diagnostic.CA1002.severity = none
-dotnet_diagnostic.CA2227.severity = none
-
 # Roslynator
 
 # Every rule the package enables is a warning, so the build reports it.
