@@ -499,9 +499,6 @@ dotnet_diagnostic.CA2100.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
 
 # Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
-# Stage 3: await using without ConfigureAwait, a disposable field left undisposed.
-dotnet_diagnostic.CA2007.severity = none
-dotnet_diagnostic.CA2213.severity = none
 # Stage 4: a disposable object lost without Dispose.
 dotnet_diagnostic.CA2000.severity = none
 # Stage 5: a sequence enumerated twice.
