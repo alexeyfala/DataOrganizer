@@ -335,6 +335,37 @@ internal sealed class EnumerableExtensionsTests
 			.Should()
 			.Equal(b, a);
 	}
+
+	/// <summary>
+	/// <see cref="EnumerableExtensions.OrderBySequenceKeepSource{T, TOrdered}" />: the source is read once.
+	/// </summary>
+	[Test]
+	public void OrderBySequenceKeepSource_Reads_The_Source_Once()
+	{
+		// Arrange
+		int reads = 0;
+
+		int[] ordered = [2];
+
+		IEnumerable<Item> ReadSource()
+		{
+			reads++;
+
+			yield return new(1, "a");
+
+			yield return new(2, "b");
+		}
+
+		// Act
+		_ = ReadSource()
+			.OrderBySequenceKeepSource(ordered, x => x.Id)
+			.ToArray();
+
+		// Assert
+		reads
+			.Should()
+			.Be(1);
+	}
 	#endregion
 
 	#region Nested Types
