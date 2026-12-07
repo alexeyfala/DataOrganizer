@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build the setups of embedded editors.
 /// </summary>
-public static class EmbeddedEditorSetupFactory
+internal static class EmbeddedEditorSetupFactory
 {
 	#region Methods
 	/// <summary>

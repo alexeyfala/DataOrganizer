@@ -10,7 +10,7 @@ namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Fa
 /// <summary>
 /// Factory methods that build hotkey objects filled with random values.
 /// </summary>
-public static class HotkeyFactory
+internal static class HotkeyFactory
 {
 	#region Methods
 	/// <summary>

@@ -10,7 +10,7 @@ namespace DataOrganizer.Infrastructure.UnitTests.AppUpdates.TestHelpers.Fakes;
 /// <summary>
 /// <see cref="HttpMessageHandler" /> answering requests from the test instead of the network.
 /// </summary>
-public sealed class StubHttpMessageHandler : HttpMessageHandler
+internal sealed class StubHttpMessageHandler : HttpMessageHandler
 {
 	#region Properties
 	/// <summary>

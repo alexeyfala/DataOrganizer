@@ -8,7 +8,7 @@ namespace Setup.CustomActions.Helpers;
 /// <summary>
 /// Finds the installs of the product in the other installation context, which a major upgrade cannot replace.
 /// </summary>
-public static class OtherScopeInstallFinder
+internal static class OtherScopeInstallFinder
 {
 	#region Data
 	/// <summary>

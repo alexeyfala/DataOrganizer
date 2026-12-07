@@ -8,7 +8,7 @@ namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factor
 /// <summary>
 /// Factory methods that build clipboard journal entries.
 /// </summary>
-public static class ClipboardEntryFactory
+internal static class ClipboardEntryFactory
 {
 	#region Methods
 	/// <summary>

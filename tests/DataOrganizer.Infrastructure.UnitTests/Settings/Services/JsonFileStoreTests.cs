@@ -195,7 +195,7 @@ internal sealed class JsonFileStoreTests
 /// <summary>
 /// Sample value kept in a Json file.
 /// </summary>
-public sealed class JsonSample
+internal sealed class JsonSample
 {
 	/// <summary>
 	/// Name kept in the sample.

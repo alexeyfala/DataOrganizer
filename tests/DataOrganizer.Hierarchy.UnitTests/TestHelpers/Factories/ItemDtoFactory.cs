@@ -10,7 +10,7 @@ namespace DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build explorer item transfer objects filled with random values.
 /// </summary>
-public static class ItemDtoFactory
+internal static class ItemDtoFactory
 {
 	#region Methods
 	/// <summary>

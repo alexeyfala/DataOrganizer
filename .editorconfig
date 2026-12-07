@@ -504,8 +504,6 @@ dotnet_diagnostic.CA2100.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
 
 # Temporary: rules of the All mode that stay off until their stage of the analyzer work turns them on.
-# Stage 6: public types of an executable.
-dotnet_diagnostic.CA1515.severity = none
 # Stage 7: collection properties with a setter, List<T> in public members.
 dotnet_diagnostic.CA1002.severity = none
 dotnet_diagnostic.CA2227.severity = none
