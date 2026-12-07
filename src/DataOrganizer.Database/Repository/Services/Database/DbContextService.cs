@@ -83,16 +83,19 @@ public sealed class DbContextService : IDbContextService, IDisposable
 		Func<CancellationToken, Task> action,
 		CancellationToken token = default)
 	{
-		await using IDbContextTransaction transaction = await _dbContext
+		IDbContextTransaction transaction = await _dbContext
 			.Database
 			.BeginTransactionAsync(token)
 			.ConfigureAwait(false);
 
-		await action(token).ConfigureAwait(false);
+		await using (transaction.ConfigureAwait(false))
+		{
+			await action(token).ConfigureAwait(false);
 
-		await transaction
-			.CommitAsync(token)
-			.ConfigureAwait(false);
+			await transaction
+				.CommitAsync(token)
+				.ConfigureAwait(false);
+		}
 	}
 
 	/// <inheritdoc />

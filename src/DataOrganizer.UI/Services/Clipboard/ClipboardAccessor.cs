@@ -221,31 +221,34 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	{
 		try
 		{
-			await using MemoryStream stream = new(png);
+			MemoryStream stream = new(png);
 
-			// Do NOT dispose: ownership passes to the clipboard (delayed rendering) — disposing
-			// here yields an empty paste. GC reclaims it once clipboard ownership changes.
-			Bitmap bitmap = new(stream);
-
-			DataTransferItem item = new();
-
-			item.SetBitmap(bitmap);
-
-			if (isRestored)
+			await using (stream.ConfigureAwait(false))
 			{
-				ClipboardRestoreMarker.Attach(item);
+				// Do NOT dispose: ownership passes to the clipboard (delayed rendering) — disposing
+				// here yields an empty paste. GC reclaims it once clipboard ownership changes.
+				Bitmap bitmap = new(stream);
+
+				DataTransferItem item = new();
+
+				item.SetBitmap(bitmap);
+
+				if (isRestored)
+				{
+					ClipboardRestoreMarker.Attach(item);
+				}
+
+				// Do NOT dispose: ownership of the DataTransfer passes to the clipboard (delayed rendering).
+				DataTransfer transfer = new();
+
+				transfer.Add(item);
+
+				await _clipboard
+					.SetDataAsync(transfer)
+					.ConfigureAwait(false);
+
+				return true;
 			}
-
-			// Do NOT dispose: ownership of the DataTransfer passes to the clipboard (delayed rendering).
-			DataTransfer transfer = new();
-
-			transfer.Add(item);
-
-			await _clipboard
-				.SetDataAsync(transfer)
-				.ConfigureAwait(false);
-
-			return true;
 		}
 		catch (Exception ex)
 		{
@@ -398,11 +401,14 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 
 		try
 		{
-			await using MemoryStream output = new();
+			MemoryStream output = new();
 
-			bitmap.Save(output, PngBitmapEncoderOptions.Default);
+			await using (output.ConfigureAwait(false))
+			{
+				bitmap.Save(output, PngBitmapEncoderOptions.Default);
 
-			return output.ToArray();
+				return output.ToArray();
+			}
 		}
 		catch (Exception ex)
 		{

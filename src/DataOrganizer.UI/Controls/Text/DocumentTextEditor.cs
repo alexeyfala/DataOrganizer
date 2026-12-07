@@ -813,16 +813,11 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// </summary>
 	private void RemoveHighlighting()
 	{
-		if (_highlighting is not { } highlighting)
-		{
-			return;
-		}
+		_highlighting?.Dispose();
 
 		_highlighting = null;
 
 		_highlightingScope = null;
-
-		highlighting.Dispose();
 	}
 
 	/// <summary>

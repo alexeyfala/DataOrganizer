@@ -375,7 +375,9 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 				.ContainsRestoreMarkerAsync()
 				.ConfigureAwait(false);
 
-			if (await _clipboard.TryReadFilesAsync() is { Count: > 0 } fileSystemEntries)
+			if (await _clipboard
+				.TryReadFilesAsync()
+				.ConfigureAwait(false) is { Count: > 0 } fileSystemEntries)
 			{
 				byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
 
@@ -386,7 +388,9 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 				return;
 			}
 
-			if (await _clipboard.TryReadImagePngAsync() is { Length: > 0 } png)
+			if (await _clipboard
+				.TryReadImagePngAsync()
+				.ConfigureAwait(false) is { Length: > 0 } png)
 			{
 				byte[] hash = SHA256.HashData(png);
 
@@ -397,7 +401,9 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 				return;
 			}
 
-			if (await _clipboard.TryReadTextAsync() is { Length: > 0 } text)
+			if (await _clipboard
+				.TryReadTextAsync()
+				.ConfigureAwait(false) is { Length: > 0 } text)
 			{
 				// Read companion formats up front so the hash reflects them: the same text copied as
 				// plain (Notepad) vs formatted (Word) is genuinely different and must not be deduped.

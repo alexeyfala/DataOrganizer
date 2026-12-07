@@ -154,13 +154,16 @@ public sealed class DbMaintenance : IDbMaintenance
 		string sql,
 		CancellationToken token)
 	{
-		await using DbCommand command = connection.CreateCommand();
+		DbCommand command = connection.CreateCommand();
 
-		command.CommandText = sql;
+		await using (command.ConfigureAwait(false))
+		{
+			command.CommandText = sql;
 
-		await command
-			.ExecuteNonQueryAsync(token)
-			.ConfigureAwait(false);
+			await command
+				.ExecuteNonQueryAsync(token)
+				.ConfigureAwait(false);
+		}
 	}
 
 	/// <summary>
@@ -171,15 +174,18 @@ public sealed class DbMaintenance : IDbMaintenance
 		string sql,
 		CancellationToken token)
 	{
-		await using DbCommand command = connection.CreateCommand();
+		DbCommand command = connection.CreateCommand();
 
-		command.CommandText = sql;
+		await using (command.ConfigureAwait(false))
+		{
+			command.CommandText = sql;
 
-		object? value = await command
-			.ExecuteScalarAsync(token)
-			.ConfigureAwait(false);
+			object? value = await command
+				.ExecuteScalarAsync(token)
+				.ConfigureAwait(false);
 
-		return value is long number ? number : 0L;
+			return value is long number ? number : 0L;
+		}
 	}
 	#endregion
 }

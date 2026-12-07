@@ -195,16 +195,19 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	{
 		response.EnsureSuccessStatusCode();
 
-		await using Stream stream = await response
+		Stream stream = await response
 			.Content
 			.ReadAsStreamAsync(token)
 			.ConfigureAwait(false);
 
-		GitHubRelease[]? releases = await _jsonSerializer
-			.DeserializeAsync<GitHubRelease[]>(stream, token)
-			.ConfigureAwait(false);
+		await using (stream.ConfigureAwait(false))
+		{
+			GitHubRelease[]? releases = await _jsonSerializer
+				.DeserializeAsync<GitHubRelease[]>(stream, token)
+				.ConfigureAwait(false);
 
-		return releases?.FirstOrDefault(static x => !x.Draft);
+			return releases?.FirstOrDefault(static x => !x.Draft);
+		}
 	}
 
 	/// <summary>
