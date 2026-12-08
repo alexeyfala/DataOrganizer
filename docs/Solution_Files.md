@@ -58,7 +58,7 @@
     - ⚙️ [`tasks.json`](../.vscode/tasks.json) — build tasks.
   - ⚙️ [`.editorconfig`](../.editorconfig) — code style and naming rules.
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
-  - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository.
+  - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository, after the [`VisualStudio.gitignore`](https://github.com/github/gitignore/blob/main/VisualStudio.gitignore) template.
   - ⚙️ [`.globalconfig`](../.globalconfig) — levels of the analyzer rules whose findings lie outside the C# files.
   - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
   - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules, such as the cyclomatic complexity of a method.
