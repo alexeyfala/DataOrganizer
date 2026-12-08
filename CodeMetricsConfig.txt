@@ -1,3 +1,7 @@
 # Thresholds of the code metrics rules of the .NET analyzers, one line "Rule(optional kind): value" each.
+
 # CA1502 (cyclomatic complexity): a method above the value is reported; 25 is the default of the analyzer.
 CA1502: 25
+
+# CA1505 (maintainability index): a type or member below the value is reported; 10 is the default of the analyzer.
+CA1505: 10
