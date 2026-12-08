@@ -59,6 +59,7 @@
   - ⚙️ [`.editorconfig`](../.editorconfig) — code style and naming rules.
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
   - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository.
+  - ⚙️ [`.globalconfig`](../.globalconfig) — levels of the analyzer rules whose findings lie outside the C# files.
   - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
   - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules, such as the cyclomatic complexity of a method.
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.

@@ -1,0 +1,8 @@
+# Levels of the rules whose findings lie outside the C# files, where the sections of .editorconfig do not reach.
+is_global = true
+
+# CA1509 (invalid entry in CodeMetricsConfig.txt): such an entry switches every code metrics rule off.
+dotnet_diagnostic.CA1509.severity = warning
+
+# ROS0003 (a Roslynator rule that is on lacks its required option): such a rule reports nothing.
+dotnet_diagnostic.ROS0003.severity = warning
