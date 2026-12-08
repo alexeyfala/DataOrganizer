@@ -545,15 +545,51 @@ dotnet_diagnostic.RCS1263.severity = none
 # Flag values of enums use the shift operator (RCS1254 needs this option).
 roslynator_enum_flag_value_style = shift_operator
 
+# The rules below are off in the package and on here, as the code follows them; each option sets the form they keep.
+
+# RCS1050 (parentheses of an object creation with an initializer): omitted.
+dotnet_diagnostic.RCS1050.severity = warning
+roslynator_object_creation_parentheses_style = omit
+
+# RCS1051 (parentheses around the condition of a conditional expression): omitted.
+dotnet_diagnostic.RCS1051.severity = warning
+roslynator_conditional_operator_condition_parentheses_style = omit
+
+# RCS1096 (check of an enum flag): the HasFlag method.
+dotnet_diagnostic.RCS1096.severity = warning
+roslynator_enum_has_flag_style = method
+
+# RCS1248 (null check): the is null pattern.
+dotnet_diagnostic.RCS1248.severity = warning
+roslynator_null_check_style = pattern_matching
+
+# RCS1252 (infinite loop): while (true).
+dotnet_diagnostic.RCS1252.severity = warning
+roslynator_infinite_loop_style = while
+
+# RCS1253 (layout of a documentation summary): the text on lines of its own.
+dotnet_diagnostic.RCS1253.severity = warning
+roslynator_doc_comment_summary_style = multi_line
+
+# RCS1260 (trailing comma in an initializer, an enum or a switch expression): omitted.
+dotnet_diagnostic.RCS1260.severity = warning
+roslynator_trailing_comma_style = omit
+
 # StyleCop
 
-# Every rule the package enables is a warning. The rules below are off because the style of the solution decides
-# otherwise.
+# Every rule the package enables is a warning, and SX1412 is on beyond them. The rules further below are off because
+# the style of the solution decides otherwise.
 
 # Private members and fields need documentation too (SA1600). The rules take the placement and the order of the usings
 # from csharp_using_directive_placement and dotnet_sort_system_directives_first above.
 stylecop.documentation.documentPrivateElements = true
 stylecop.documentation.documentPrivateFields = true
+
+# One type per file (SA1402) holds for every kind of type, not for classes only.
+stylecop.maintainability.topLevelTypes = class, interface, struct, delegate, enum
+
+# SX1412 (UTF-8 without a byte order mark): on, the encoding of every C# file.
+dotnet_diagnostic.SX1412.severity = warning
 
 # SA1027 (tabs and spaces): it also reports the spaces inside raw strings, which are data.
 dotnet_diagnostic.SA1027.severity = none

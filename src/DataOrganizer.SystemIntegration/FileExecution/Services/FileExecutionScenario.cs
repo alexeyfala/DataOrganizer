@@ -119,7 +119,7 @@ public sealed class FileExecutionScenario : IFileExecutionScenario
 			Contents = contents,
 			File = file,
 			IsReadOnly = isReadOnly,
-			KeeperId = keeperId,
+			KeeperId = keeperId
 		};
 
 		await _executingFiles

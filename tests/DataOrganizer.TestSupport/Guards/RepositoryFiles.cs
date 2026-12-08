@@ -75,7 +75,7 @@ public static class RepositoryFiles
 			(root, SearchOption.TopDirectoryOnly),
 			(Path.Combine(root, BuildFolder), SearchOption.AllDirectories),
 			(Path.Combine(root, SourceFolder), SearchOption.AllDirectories),
-			(Path.Combine(root, TestsFolder), SearchOption.AllDirectories),
+			(Path.Combine(root, TestsFolder), SearchOption.AllDirectories)
 		];
 
 		return places

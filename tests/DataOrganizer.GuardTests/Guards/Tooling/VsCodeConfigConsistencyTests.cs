@@ -189,7 +189,7 @@ internal sealed class VsCodeConfigConsistencyTests
 		JsonDocumentOptions options = new()
 		{
 			CommentHandling = JsonCommentHandling.Skip,
-			AllowTrailingCommas = true,
+			AllowTrailingCommas = true
 		};
 
 		return JsonDocument.Parse(ReadVsCodeFileText(fileName), options);

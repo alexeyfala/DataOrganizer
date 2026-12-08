@@ -89,7 +89,7 @@ public static class EnumerableExtensions
 		ParallelOptions options = new()
 		{
 			CancellationToken = token,
-			MaxDegreeOfParallelism = maxDegreeOfParallelism,
+			MaxDegreeOfParallelism = maxDegreeOfParallelism
 		};
 
 		return Parallel.ForEachAsync(sequence.AsNotNull(), options, (item, _) =>

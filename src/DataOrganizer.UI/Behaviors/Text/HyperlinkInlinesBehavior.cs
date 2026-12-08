@@ -141,8 +141,8 @@ internal sealed partial class HyperlinkInlinesBehavior : Behavior<TextBlock>
 						{
 							Content = url,
 							NavigateUri = uri,
-							Padding = new Thickness(0.0),
-						},
+							Padding = new Thickness(0.0)
+						}
 					});
 				}
 				else

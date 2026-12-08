@@ -30,7 +30,7 @@ internal sealed class XmlWhitespaceTests
 		"*.wxi",
 		"*.wxl",
 		"*.wxs",
-		"*.xml",
+		"*.xml"
 	];
 	#endregion
 

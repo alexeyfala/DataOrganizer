@@ -831,7 +831,7 @@ internal sealed class KeyboardInputHookTests
 
 		const EventMask mask = EventMask.LeftCtrl;
 
-		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke()
+		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke
 		{
 			Code = code,
 			Mask = mask
@@ -1035,7 +1035,7 @@ internal sealed class KeyboardInputHookTests
 
 		const EventMask mask = EventMask.LeftCtrl;
 
-		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke()
+		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke
 		{
 			Code = code,
 			Mask = mask

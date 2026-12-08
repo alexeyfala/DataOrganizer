@@ -29,7 +29,7 @@ internal sealed class TopicOrderTests
 		new object[] { "DataOrganizer.Security", Array.Empty<string>() },
 		new object[] { "DataOrganizer.Shared", new[] { "Threading" } },
 		new object[] { "DataOrganizer.SystemIntegration", new[] { "Clipboard", "FileExecution", "GlobalHotkeys" } },
-		new object[] { "DataOrganizer.Workflows", new[] { "AppLifecycle", "HierarchyExchange", "HierarchyScenarios", "SampleSeeding" } },
+		new object[] { "DataOrganizer.Workflows", new[] { "AppLifecycle", "HierarchyExchange", "HierarchyScenarios", "SampleSeeding" } }
 	];
 	#endregion
 

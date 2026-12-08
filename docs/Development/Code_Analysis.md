@@ -6,9 +6,11 @@
   their own sections. A rule that does not fit is switched off there with a reason, never suppressed in the code.
 - .NET analyzers: every rule is a warning (`AnalysisMode` `All` in `Directory.Build.props`).
 - Code style (IDE) and NUnit style: every rule is a warning through the category `Style`.
-- Roslynator: every rule is a warning, except the hidden ones listed as `silent`; another hidden rule that fires is
-  fixed in the code or added to that list.
-- StyleCop: every rule is a warning; its subsection also sets the options of the rules.
+- Roslynator: every rule the package enables is a warning, except the hidden ones listed as `silent`; a rule the
+  package leaves off is on only where its subsection turns it on, with the option of its form. Another hidden rule
+  that fires is fixed in the code or added to that list.
+- StyleCop: every rule the package enables is a warning; its subsection turns on others and sets the options of the
+  rules.
 - Banned API: a call to a banned API is a warning, with no exception in the code.
 - Threading (VSTHRD): the rules keep their default levels.
 - PowerShell scripts of `build` (PSScriptAnalyzer): the default rules, the formatting rules and own rules, see

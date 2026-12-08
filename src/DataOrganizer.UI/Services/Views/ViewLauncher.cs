@@ -419,7 +419,7 @@ public class ViewLauncher :
 				KeepOpen = window.ViewModel.KeepOpen,
 				Size = window.Placement.Size,
 				X = window.Placement.Position.X,
-				Y = window.Placement.Position.Y,
+				Y = window.Placement.Position.Y
 			};
 
 			_windowSettings.Write(settings);

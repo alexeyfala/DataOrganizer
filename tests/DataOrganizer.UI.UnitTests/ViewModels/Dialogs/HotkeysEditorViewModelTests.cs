@@ -125,7 +125,7 @@ internal sealed class HotkeysEditorViewModelTests
 
 		HotkeysEditorViewModel sut = mock.Create<HotkeysEditorViewModel>();
 
-		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke()
+		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke
 		{
 			Code = KeyCode.VcA,
 			Mask = EventMask.LeftCtrl
