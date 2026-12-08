@@ -26,6 +26,10 @@ foreach ($group in 'src', 'tests') {
         foreach ($output in 'bin', 'obj') {
             $path = Join-Path $project.FullName $output
             if (Test-Path -LiteralPath $path) {
+                # Windows PowerShell 5.1 deletes paths over 260 characters only in the \\?\ form of a drive path.
+                if ($path -match '^[a-z]:\\') {
+                    $path = '\\?\' + $path
+                }
                 Remove-Item -LiteralPath $path -Recurse -Force
                 $deleted++
             }
