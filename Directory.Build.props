@@ -129,5 +129,16 @@
 			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
+
+	<!--
+		SharpSource analyzers for every C# project: patterns of bugs, such as a collection changed while a loop walks it;
+		.editorconfig sets their levels. Like Roslynator, they run only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="SharpSource">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
 	<!--#endregion-->
 </Project>

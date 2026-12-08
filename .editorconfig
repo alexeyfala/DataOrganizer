@@ -333,7 +333,9 @@ dotnet_naming_style.begins_with_underscore.capitalization = camel_case
 
 #### Rule severities ####
 
+###############################################################################
 # Code style (IDE)
+###############################################################################
 
 # Every code style rule is a warning, so the build reports it; the category also holds the style rules of NUnit.
 dotnet_analyzer_diagnostic.category-Style.severity = warning
@@ -391,7 +393,9 @@ dotnet_diagnostic.IDE0033.severity = none
 dotnet_diagnostic.IDE0054.severity = none
 dotnet_diagnostic.IDE0065.severity = none
 
+###############################################################################
 # .NET analyzers
+###############################################################################
 
 # The All mode (Directory.Build.props) makes every rule a warning; the rules below are off for the reasons given, or on
 # beyond the mode.
@@ -509,7 +513,9 @@ dotnet_diagnostic.CA2100.severity = none
 # which its late-bound calls to the Windows shell need, so the switch would gain nothing.
 dotnet_diagnostic.SYSLIB1096.severity = none
 
+###############################################################################
 # Roslynator
+###############################################################################
 
 # Every rule the package enables is a warning, so the build reports it.
 dotnet_analyzer_diagnostic.category-roslynator.severity = warning
@@ -576,7 +582,9 @@ roslynator_doc_comment_summary_style = multi_line
 dotnet_diagnostic.RCS1260.severity = warning
 roslynator_trailing_comma_style = omit
 
+###############################################################################
 # StyleCop
+###############################################################################
 
 # Every rule the package enables is a warning, and SX1412 is on beyond them. The rules further below are off because
 # the style of the solution decides otherwise.
@@ -684,7 +692,9 @@ dotnet_diagnostic.SA1400.severity = none
 dotnet_diagnostic.SA1408.severity = none
 dotnet_diagnostic.SA1520.severity = none
 
+###############################################################################
 # Threading analyzers (VSTHRD)
+###############################################################################
 
 # The rules keep their default levels. The rules below are off because the design of the application decides
 # otherwise.
@@ -703,6 +713,104 @@ dotnet_diagnostic.VSTHRD117.severity = none
 # method.
 dotnet_diagnostic.VSTHRD202.severity = none
 
+###############################################################################
+# SharpSource
+###############################################################################
+
+# The rules keep the levels of the package. The rules below are off: a rule that stays on reports their cases, or the
+# code has no use for them.
+
+# Rules whose every case a rule that stays on reports too: SS001 (VSTHRD100), SS007 (RCS1191, RCS1157), SS013 (CA2200,
+# RCS1044), SS020 (NUnit1026), SS021 (NUnit1028), SS032 (RS0030), SS033, SS034, SS035 (CA1849, VSTHRD103, VSTHRD002,
+# which the tests switch off on purpose), SS042 (CA2259), SS044 (RCS1203), SS048 (CA2002), SS052 (CA2019),
+# SS059 (RCS1261), SS060 (CA1836, CA1860).
+dotnet_diagnostic.SS001.severity = none
+dotnet_diagnostic.SS007.severity = none
+dotnet_diagnostic.SS013.severity = none
+dotnet_diagnostic.SS020.severity = none
+dotnet_diagnostic.SS021.severity = none
+dotnet_diagnostic.SS032.severity = none
+dotnet_diagnostic.SS033.severity = none
+dotnet_diagnostic.SS034.severity = none
+dotnet_diagnostic.SS035.severity = none
+dotnet_diagnostic.SS042.severity = none
+dotnet_diagnostic.SS044.severity = none
+dotnet_diagnostic.SS048.severity = none
+dotnet_diagnostic.SS052.severity = none
+dotnet_diagnostic.SS059.severity = none
+dotnet_diagnostic.SS060.severity = none
+
+# Rules that a rule that stays on mostly repeats; they add only forms the code does not write: SS005 (CS0659;
+# GetHashCode without Equals), SS006 (CS8597; throw null!), SS010 (SA1129; new Guid() { }), SS014 (CA2241; an own
+# method with a format parameter), SS022, SS023, SS024, SS025, SS026, SS027, SS028, SS029, SS030 (CA1065, CA2219;
+# a throw in a nested function, from Dispose(bool), or an InvalidOperationException from a getter), SS047 (RCS1077;
+# a query expression), SS049 (CA1862; a pattern such as is "x").
+dotnet_diagnostic.SS005.severity = none
+dotnet_diagnostic.SS006.severity = none
+dotnet_diagnostic.SS010.severity = none
+dotnet_diagnostic.SS014.severity = none
+dotnet_diagnostic.SS022.severity = none
+dotnet_diagnostic.SS023.severity = none
+dotnet_diagnostic.SS024.severity = none
+dotnet_diagnostic.SS025.severity = none
+dotnet_diagnostic.SS026.severity = none
+dotnet_diagnostic.SS027.severity = none
+dotnet_diagnostic.SS028.severity = none
+dotnet_diagnostic.SS029.severity = none
+dotnet_diagnostic.SS030.severity = none
+dotnet_diagnostic.SS047.severity = none
+dotnet_diagnostic.SS049.severity = none
+
+# Rules for libraries the application does not use: SS038, SS043, SS056 (ASP.NET Core), SS054 (Newtonsoft.Json),
+# SS062 (Activity of System.Diagnostics), SS065 (Microsoft.Extensions.Logging), SS067 (StackExchange.Redis).
+dotnet_diagnostic.SS038.severity = none
+dotnet_diagnostic.SS043.severity = none
+dotnet_diagnostic.SS054.severity = none
+dotnet_diagnostic.SS056.severity = none
+dotnet_diagnostic.SS062.severity = none
+dotnet_diagnostic.SS065.severity = none
+dotnet_diagnostic.SS067.severity = none
+
+# SS002 (DateTime.Now): the application reads the local time from the TimeProvider, src bans DateTime.Now, and the
+# factories of the tests follow the local time.
+dotnet_diagnostic.SS002.severity = none
+
+# SS003 (division of an integer by an integer): the code divides integers on purpose, such as to round up.
+dotnet_diagnostic.SS003.severity = none
+
+# SS004 (Equals and GetHashCode of a type looked up in a collection): the DTOs are compared by reference.
+dotnet_diagnostic.SS004.severity = none
+
+# SS008, SS012 (GetHashCode of a mutable member, an operator that calls itself): the code writes neither, the equality
+# members come from Generator.Equals.
+dotnet_diagnostic.SS008.severity = none
+dotnet_diagnostic.SS012.severity = none
+
+# SS018, SS019 (every value of an enum, a default label): a switch names the values it handles; a switch over a closed
+# hierarchy is complete without a discard arm, which would switch off the completeness check of the compiler.
+dotnet_diagnostic.SS018.severity = none
+dotnet_diagnostic.SS019.severity = none
+
+# SS036, SS039 (explicit values of an enum, a member None of value 0): as with CA1008, the numbers of an enum matter
+# only where they are stored.
+dotnet_diagnostic.SS036.severity = none
+dotnet_diagnostic.SS039.severity = none
+
+# SS046 (stackalloc of an unchecked length): the stack buffers have constant lengths or the fixed key size of the
+# algorithm, which the rule takes for unchecked.
+dotnet_diagnostic.SS046.severity = none
+
+# SS058 (string concatenated in a loop): it takes any += of a string in a loop for an accumulation, such as a comma
+# added once to each line.
+dotnet_diagnostic.SS058.severity = none
+
+# SS061 (ImmutableArray created by new): the code uses no ImmutableArray.
+dotnet_diagnostic.SS061.severity = none
+
+# SS066 (disposable field not disposed): it misses DisposeWith, the dispose hook of the view models and
+# Interlocked.Exchange, and asks to dispose tasks and fields the type does not own.
+dotnet_diagnostic.SS066.severity = none
+
 # Tests
 [tests/**.cs]
 
@@ -718,6 +826,10 @@ dotnet_diagnostic.VSTHRD103.severity = none
 # CA2007 (await without ConfigureAwait): a test continues on its own context, the dispatcher of Avalonia in the headless
 # tests and the context of NUnit in the others.
 dotnet_diagnostic.CA2007.severity = none
+
+# NUnit1028 (public method of a fixture that is not a test): a warning, beyond the hint of the package; SharpSource's
+# SS021 repeats it and stays off.
+dotnet_diagnostic.NUnit1028.severity = warning
 
 # SA1402 (one type per file): a small helper type of a fixture may stay in its file.
 dotnet_diagnostic.SA1402.severity = none

@@ -11,6 +11,8 @@
 - StyleCop: every rule the package enables is a warning; its subsection sets the options of the rules.
 - Banned API: a call to a banned API is a warning, with no exception in the code.
 - Threading (VSTHRD): the rules keep their default levels.
+- SharpSource: the rules keep the levels of the package; its subsection switches off those that do not fit, with
+  reasons.
 - PowerShell scripts of `build` (PSScriptAnalyzer): the default rules, the formatting rules and own rules, see
   [PSScriptAnalyzer.md](PSScriptAnalyzer.md).
 - A rule is off when a rule of another analyzer that stays on reports every case it reports; where each of two rules
