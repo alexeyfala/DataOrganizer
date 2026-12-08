@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Views;
 
 /// <inheritdoc cref="IConsoleWindowHost" />
-internal sealed class ConsoleWindowHost : IConsoleWindowHost
+internal sealed class ConsoleWindowHost : IConsoleWindowHost, IDisposable
 {
 	#region Data
 	/// <inheritdoc cref="IAppEnvironment" />
@@ -118,5 +118,8 @@ internal sealed class ConsoleWindowHost : IConsoleWindowHost
 
 		return source.Task;
 	}
+
+	/// <inheritdoc />
+	public void Dispose() => _viewModel.Dispose();
 	#endregion
 }

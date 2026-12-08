@@ -26,6 +26,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -37,6 +38,11 @@ namespace DataOrganizer.UI.ViewModels;
 public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 {
 	#region Properties
+	/// <summary>
+	/// Records to highlight where the view shows them.
+	/// </summary>
+	public IObservable<DatasetRecordBase> HighlightSignal => _highlightSignal;
+
 	/// <summary>
 	/// The records of the dataset being edited.
 	/// </summary>
@@ -125,7 +131,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		}
 
 		// The save does not wait for the highlight, and a failure of the highlight comes out after the save.
-		Task highlight = _dispatcher.PostAsync(move.Record.PulseHighlight, UiPriority.Background);
+		Task highlight = _dispatcher.PostAsync(() => _highlightSignal.OnNext(move.Record), UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
@@ -247,7 +253,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		record.PulseHighlight();
+		_highlightSignal.OnNext(record);
 	}
 
 	/// <summary>
@@ -479,6 +485,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
 
+	/// <summary>
+	/// Records to highlight where the view shows them.
+	/// </summary>
+	private readonly Subject<DatasetRecordBase> _highlightSignal = new();
+
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
 
@@ -525,6 +536,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		_dispatcher = dispatcher;
 
 		_textInputPrompt = textInputPrompt;
+
+		_disposables.Add(_highlightSignal);
 	}
 	#endregion
 

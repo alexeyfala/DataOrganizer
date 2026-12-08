@@ -1246,8 +1246,15 @@ public sealed partial class EditorViewModel :
 			.Subscribe(OnHierarchyCountChanged)
 			.DisposeWith(_disposables);
 
-		// The search goes last, after the rows that follow its filter.
+		// The search goes after the rows that follow its filter.
 		Search.DisposeWith(_disposables);
+
+		// The signals go last, after everything that raises them.
+		_disposables.Add(_highlightSignal);
+
+		_disposables.Add(_scrollSignal);
+
+		_disposables.Add(_showSignal);
 
 		UpdateHierarchySummary();
 	}

@@ -808,7 +808,8 @@ dotnet_diagnostic.SS058.severity = none
 dotnet_diagnostic.SS061.severity = none
 
 # SS066 (disposable field not disposed): it misses DisposeWith, the dispose hook of the view models and
-# Interlocked.Exchange, and asks to dispose tasks and fields the type does not own.
+# Interlocked.Exchange, and asks to dispose tasks and fields the type does not own; a guard test of the architecture
+# checks the release instead.
 dotnet_diagnostic.SS066.severity = none
 
 # Tests

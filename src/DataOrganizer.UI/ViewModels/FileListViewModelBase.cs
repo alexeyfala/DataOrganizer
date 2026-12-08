@@ -74,6 +74,8 @@ public abstract partial class FileListViewModelBase : ObservableDisposableBase
 		_exceptionHandler = exceptionHandler;
 
 		_messenger = messenger;
+
+		_disposables.Add(_highlightSignal);
 	}
 	#endregion
 

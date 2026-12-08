@@ -1997,6 +1997,44 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the editor releases the signals that highlight a row, scroll to it
+	/// and show it, so no view can subscribe to them any more.
+	/// </summary>
+	[Test]
+	public void Dispose_Releases_The_Signals_Of_The_Tree()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		System.Action subscribeToHighlight = () => sut.HighlightSignal.Subscribe(static _ => { });
+
+		System.Action subscribeToScroll = () => sut.ScrollSignal.Subscribe(static _ => { });
+
+		System.Action subscribeToShow = () => sut.ShowSignal.Subscribe(static _ => { });
+
+		subscribeToHighlight
+			.Should()
+			.Throw<ObjectDisposedException>();
+
+		subscribeToScroll
+			.Should()
+			.Throw<ObjectDisposedException>();
+
+		subscribeToShow
+			.Should()
+			.Throw<ObjectDisposedException>();
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.EditFileCommand" />: the tab of an encrypted file opens on the UI thread when its contents
 	/// are shown there after the command has started.
 	/// </summary>

@@ -350,6 +350,45 @@ internal sealed class CopyHistoryViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the list releases the signal that highlights a copied file, so no
+	/// view can subscribe to it any more.
+	/// </summary>
+	[Test]
+	public void Dispose_Releases_The_Highlight_Signal()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ICopyHistory copyHistory = Substitute.For<ICopyHistory>();
+
+			copyHistory
+				.ItemIds
+				.Returns(new ReadOnlyObservableCollection<Guid>([]));
+
+			builder.RegisterInstance(copyHistory);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		SynchronizationContext.SetSynchronizationContext(null);
+
+		CopyHistoryViewModel sut = mock.Create<CopyHistoryViewModel>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		Action subscribe = () => sut.HighlightSignal.Subscribe(static _ => { });
+
+		subscribe
+			.Should()
+			.Throw<ObjectDisposedException>();
+	}
+
+	/// <summary>
 	/// <see cref="ObservableDisposableBase.Dispose" />: a disposed list no longer follows the copy history.
 	/// </summary>
 	[Test]

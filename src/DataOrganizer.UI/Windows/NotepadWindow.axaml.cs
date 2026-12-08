@@ -1,5 +1,4 @@
 using DataOrganizer.UI.ViewModels.Windows;
-using System;
 
 namespace DataOrganizer.UI.Windows;
 
@@ -31,16 +30,5 @@ public sealed partial class NotepadWindow : AppWindowBase
 	/// Initializes a new instance of the <see cref="NotepadWindow" /> class.
 	/// </summary>
 	public NotepadWindow(NotepadViewModel viewModel) : this() => DataContext = ViewModel = viewModel;
-	#endregion
-
-	#region Methods
-	/// <inheritdoc />
-	protected override void OnClosed(EventArgs e)
-	{
-		base.OnClosed(e);
-
-		// The tabs end with the window, and the views kept for them go with it.
-		Tabs.ForgetViews();
-	}
 	#endregion
 }

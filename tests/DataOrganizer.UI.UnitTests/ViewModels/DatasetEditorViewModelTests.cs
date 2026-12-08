@@ -1999,6 +1999,49 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.CopyKeyValueToClipboardCommand" />: the copied record is highlighted, and no other.
+	/// </summary>
+	[Test]
+	public async Task CopyKeyValueToClipboardCommand_Highlights_The_Copied_Record()
+	{
+		// Arrange
+		KeyValueRecord record = new()
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		List<DatasetRecordBase> highlighted = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardTextWriter clipboardWriter = Substitute.For<IClipboardTextWriter>();
+
+			clipboardWriter
+				.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>())
+				.Returns(true);
+
+			builder.RegisterInstance(clipboardWriter);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		using IDisposable subscription = sut
+			.HighlightSignal
+			.Subscribe(highlighted.Add);
+
+		// Act
+		await sut
+			.CopyKeyValueToClipboardCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		highlighted
+			.Should()
+			.Equal(record);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteGroupCommand" />: the question names the group by its name.
 	/// </summary>
 	[Test]
@@ -2282,6 +2325,29 @@ internal sealed class DatasetEditorViewModelTests
 			.NotBeEmpty()
 			.And
 			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the editor releases the signal that highlights a record, so no view
+	/// can subscribe to it any more.
+	/// </summary>
+	[Test]
+	public void Dispose_Releases_The_Highlight_Signal()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		Action subscribe = () => sut.HighlightSignal.Subscribe(static _ => { });
+
+		subscribe
+			.Should()
+			.Throw<ObjectDisposedException>();
 	}
 
 	/// <summary>
@@ -3378,7 +3444,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		ValueRecord second = new();
 
-		bool highlighted = false;
+		List<DatasetRecordBase> highlighted = [];
 
 		// A move that got through would pulse the record at once.
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
@@ -3391,9 +3457,9 @@ internal sealed class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second]);
 
-		using IDisposable subscription = first
+		using IDisposable subscription = sut
 			.HighlightSignal
-			.Subscribe(_ => highlighted = true);
+			.Subscribe(highlighted.Add);
 
 		DatasetRecordMove move = new()
 		{
@@ -3412,7 +3478,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		highlighted
 			.Should()
-			.BeFalse();
+			.BeEmpty();
 	}
 
 	/// <summary>
@@ -3427,7 +3493,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		ValueRecord second = new();
 
-		bool highlighted = false;
+		List<DatasetRecordBase> highlighted = [];
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -3461,9 +3527,9 @@ internal sealed class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second]);
 
-		using IDisposable subscription = first
+		using IDisposable subscription = sut
 			.HighlightSignal
-			.Subscribe(_ => highlighted = true);
+			.Subscribe(highlighted.Add);
 
 		DatasetRecordMove move = new()
 		{
@@ -3482,7 +3548,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		highlighted
 			.Should()
-			.BeFalse();
+			.BeEmpty();
 	}
 
 	/// <summary>
@@ -3501,7 +3567,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		int changes = 0;
 
-		bool highlighted = false;
+		List<DatasetRecordBase> highlighted = [];
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -3540,9 +3606,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.Records.CollectionChanged += (_, _) => changes++;
 
-		using IDisposable subscription = second
+		using IDisposable subscription = sut
 			.HighlightSignal
-			.Subscribe(_ => highlighted = true);
+			.Subscribe(highlighted.Add);
 
 		// The slot right after the first record is where the second one already is.
 		DatasetRecordMove move = new()
@@ -3562,7 +3628,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		highlighted
 			.Should()
-			.BeFalse();
+			.BeEmpty();
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
@@ -3583,7 +3649,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		ValueRecord third = new();
 
-		bool highlighted = false;
+		List<DatasetRecordBase> highlighted = [];
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -3622,9 +3688,9 @@ internal sealed class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second, third]);
 
-		using IDisposable subscription = first
+		using IDisposable subscription = sut
 			.HighlightSignal
-			.Subscribe(_ => highlighted = true);
+			.Subscribe(highlighted.Add);
 
 		DatasetRecordMove move = new()
 		{
@@ -3636,6 +3702,8 @@ internal sealed class DatasetEditorViewModelTests
 		DatasetRecordBase[] expected = isReadOnly
 			? [first, second, third]
 			: [second, third, first];
+
+		DatasetRecordBase[] expectedHighlighted = isReadOnly ? [] : [first];
 
 		// Act
 		await sut
@@ -3654,7 +3722,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		highlighted
 			.Should()
-			.Be(!isReadOnly);
+			.Equal(expectedHighlighted);
 	}
 
 	/// <summary>
