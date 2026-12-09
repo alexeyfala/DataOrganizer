@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using DataOrganizer.Security.Helpers;
-using System.Linq;
 
 namespace DataOrganizer.Security.UnitTests.Helpers;
 
@@ -49,10 +48,9 @@ internal sealed class StringWiperTests
 		using PinnedSecret _ = StringWiper.CaptureAndWipe(source);
 
 		// Assert
-		source
-			.All(c => c == '\0')
+		source.ToCharArray()
 			.Should()
-			.BeTrue();
+			.OnlyContain(c => c == '\0');
 	}
 
 	/// <summary>
@@ -87,10 +85,9 @@ internal sealed class StringWiperTests
 		StringWiper.Wipe(source);
 
 		// Assert
-		source
-			.All(c => c == '\0')
+		source.ToCharArray()
 			.Should()
-			.BeTrue();
+			.OnlyContain(c => c == '\0');
 	}
 
 	/// <summary>
@@ -109,10 +106,9 @@ internal sealed class StringWiperTests
 		StringWiper.Wipe(copy);
 
 		// Assert
-		copy
-			.All(c => c == '\0')
+		copy.ToCharArray()
 			.Should()
-			.BeTrue();
+			.OnlyContain(c => c == '\0');
 
 		interned
 			.Should()

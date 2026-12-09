@@ -959,7 +959,7 @@ internal sealed class EditorWindowTests
 		// The failure names the elements: in an optimized build the message can quote another assertion.
 		items.Where(x => x.IsVisible != AppInfo.IsDebug).Select(x => x.Name)
 			.Should()
-			.BeEmpty();
+			.HaveCount(0);
 	}
 
 	/// <summary>
