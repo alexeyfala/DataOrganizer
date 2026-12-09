@@ -82,7 +82,7 @@ internal sealed class StrykerIgnoreMethodsConsistencyTests
 			return new Regex($@"\bnew\s+{ToNameRegex(pattern[..^ConstructorSuffix.Length])}\s*\(", RegexOptions.IgnoreCase);
 		}
 
-		string start = pattern.StartsWith('.') ? @"\?" : @"(?<!\w)";
+		string start = pattern.StartsWith('.', StringComparison.Ordinal) ? @"\?" : @"(?<!\w)";
 
 		return new Regex($@"{start}{ToNameRegex(pattern)}\s*(?:<[^<>()]*>)?\s*\(", RegexOptions.IgnoreCase);
 	}

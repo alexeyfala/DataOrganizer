@@ -53,6 +53,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
@@ -310,7 +311,7 @@ public sealed partial class EditorViewModel :
 	/// Changes the password of a folder.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanChangePassword))]
-	internal Task ChangePassword(FolderDto? dto)
+	internal Task ChangePasswordAsync(FolderDto? dto)
 	{
 		if (dto is null)
 		{
@@ -324,7 +325,7 @@ public sealed partial class EditorViewModel :
 	/// Decrypts the files in a folder.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanDecryptFolder))]
-	internal Task DecryptFolder(FolderDto? dto)
+	internal Task DecryptFolderAsync(FolderDto? dto)
 	{
 		if (dto is null)
 		{
@@ -338,7 +339,7 @@ public sealed partial class EditorViewModel :
 	/// Displays the note editing dialog box.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanEditNote))]
-	internal async Task EditNote(ExplorerItemDtoBase? dto)
+	internal async Task EditNoteAsync(ExplorerItemDtoBase? dto)
 	{
 		if (dto is null)
 		{
@@ -367,7 +368,7 @@ public sealed partial class EditorViewModel :
 	/// Encrypts the files in a folder.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanEncryptFolder))]
-	internal Task EncryptFolder(FolderDto? dto)
+	internal Task EncryptFolderAsync(FolderDto? dto)
 	{
 		if (dto is null)
 		{
@@ -381,7 +382,7 @@ public sealed partial class EditorViewModel :
 	/// Executes the file in the operating system.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanBeEditedOrExecuted))]
-	internal async Task ExecuteFile(FileDto? dto)
+	internal async Task ExecuteFileAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
@@ -395,7 +396,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(true))
+		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsCoreAsync(dto).ConfigureAwait(true))
 		{
 			return;
 		}
@@ -409,7 +410,7 @@ public sealed partial class EditorViewModel :
 	/// Hides all file contents.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanHideAllFileContents))]
-	internal async Task HideAllFileContents()
+	internal async Task HideAllFileContentsAsync()
 	{
 		if (!await _protectionScenarios
 			.HideAllContentsAsync()
@@ -425,7 +426,7 @@ public sealed partial class EditorViewModel :
 	/// Hides file contents.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanHideFileContents))]
-	internal async Task HideFileContents(FileDto? dto)
+	internal async Task HideFileContentsAsync(FileDto? dto)
 	{
 		if (dto is null || !await _protectionScenarios
 			.HideFileContentsAsync(dto)
@@ -439,7 +440,7 @@ public sealed partial class EditorViewModel :
 
 	/// <inheritdoc cref="IProtectionScenarios.HideFolderContentsAsync" />
 	[RelayCommand(CanExecute = nameof(CanHideFolderContents))]
-	internal async Task HideFolderContents(FolderDto? dto)
+	internal async Task HideFolderContentsAsync(FolderDto? dto)
 	{
 		if (dto is null || !await _protectionScenarios
 			.HideFolderContentsAsync(dto)
@@ -455,7 +456,7 @@ public sealed partial class EditorViewModel :
 	/// Imports data.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanImport))]
-	internal async Task Import()
+	internal async Task ImportAsync()
 	{
 		if (await _import
 			.ImportAsync(Hierarchy)
@@ -506,7 +507,7 @@ public sealed partial class EditorViewModel :
 	/// Sets <see cref="FileDto.IsFavorite" /> value.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSetFavorite))]
-	internal async Task SetFavorite(FileDto? dto)
+	internal async Task SetFavoriteAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
@@ -548,7 +549,7 @@ public sealed partial class EditorViewModel :
 	/// Shows the file contents in a folder.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanShowFolderContents))]
-	internal async Task ShowFolderContents(FolderDto? dto)
+	internal async Task ShowFolderContentsAsync(FolderDto? dto)
 	{
 		if (dto is null || !await _protectionScenarios
 			.ShowFolderContentsAsync(dto)
@@ -564,7 +565,7 @@ public sealed partial class EditorViewModel :
 	/// Displays the add object dialog box.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanAdd))]
-	private async Task Add(FolderDto? parent)
+	private async Task AddAsync(FolderDto? parent)
 	{
 		_logger.LogInformation("Adding an object using a dialog");
 
@@ -575,7 +576,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		await AddAsync(
+		await AddCoreAsync(
 			result.Name,
 			result.Type,
 			parent).ConfigureAwait(false);
@@ -585,7 +586,7 @@ public sealed partial class EditorViewModel :
 	/// Clears current right side sheet content.
 	/// </summary>
 	[RelayCommand]
-	private async Task ClearRightSideSheet()
+	private async Task ClearRightSideSheetAsync()
 	{
 		if (RightSideSheetContent == RightSideSheetContentKind.None)
 		{
@@ -642,11 +643,11 @@ public sealed partial class EditorViewModel :
 	/// Collapses all folders in <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
 	[RelayCommand]
-	private Task CollapseAllFolders() => ExpandCollapseAllFoldersAsync(false);
+	private Task CollapseAllFoldersAsync() => ExpandCollapseAllFoldersAsync(false);
 
 	/// <inheritdoc cref="IContentCopier.CopyAsync" />
 	[RelayCommand(CanExecute = nameof(CanCopyContent))]
-	private async Task CopyContentByContextMenu(FileDto? dto)
+	private async Task CopyContentByContextMenuAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
@@ -690,7 +691,7 @@ public sealed partial class EditorViewModel :
 	/// Displays the delete object dialog box.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanDelete))]
-	private async Task Delete(ExplorerItemDtoBase? dto)
+	private async Task DeleteAsync(ExplorerItemDtoBase? dto)
 	{
 		// In the multiple selection mode the toolbar deletes the checked objects; the menu of a row deletes its row.
 		if (dto is null && IsMultipleSelection)
@@ -724,19 +725,19 @@ public sealed partial class EditorViewModel :
 		}
 
 		// The open files are closed next.
-		await DeleteAsync(toBeDeleted).ConfigureAwait(false);
+		await DeleteCoreAsync(toBeDeleted).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc cref="EditingFilesViewModel.OpenInEditor" />
 	[RelayCommand(CanExecute = nameof(CanBeEditedOrExecuted))]
-	private async Task EditFile(FileDto? dto)
+	private async Task EditFileAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
 			return;
 		}
 
-		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsAsync(dto).ConfigureAwait(true))
+		if (dto.EncryptionStatus == EncryptionStatus.Encrypted && !await ShowFileContentsCoreAsync(dto).ConfigureAwait(true))
 		{
 			return;
 		}
@@ -748,13 +749,13 @@ public sealed partial class EditorViewModel :
 	/// Expands all folders in <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
 	[RelayCommand]
-	private Task ExpandAllFolders() => ExpandCollapseAllFoldersAsync(true);
+	private Task ExpandAllFoldersAsync() => ExpandCollapseAllFoldersAsync(true);
 
 	/// <summary>
 	/// Exports the checked objects, or every object when none is checked.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanExport))]
-	private Task Export()
+	private Task ExportAsync()
 	{
 		// The folders on the way go along: an encrypted file needs the key its folder keeps.
 		IReadOnlySet<Guid> ids = _checkMarks.GetCheckedWithParents(Hierarchy);
@@ -768,7 +769,7 @@ public sealed partial class EditorViewModel :
 	/// Displays the rename object dialog box.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanRename))]
-	private async Task Rename(ExplorerItemDtoBase? dto)
+	private async Task RenameAsync(ExplorerItemDtoBase? dto)
 	{
 		if (dto is null)
 		{
@@ -807,7 +808,7 @@ public sealed partial class EditorViewModel :
 	/// Adds entries made up for trying the clipboard history to it.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSeedClipboardHistory))]
-	private Task SeedClipboardHistory()
+	private Task SeedClipboardHistoryAsync()
 	{
 		IsLeftDrawerOpened = false;
 
@@ -818,13 +819,13 @@ public sealed partial class EditorViewModel :
 	/// Adds a run of many sample objects with large contents to the database and the tree.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSeedSamples))]
-	private Task SeedLargeSamples() => SeedAsync(_seeding.SeedLargeSamplesAsync);
+	private Task SeedLargeSamplesAsync() => SeedAsync(_seeding.SeedLargeSamplesAsync);
 
 	/// <summary>
 	/// Adds a run of sample objects to the database and the tree.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSeedSamples))]
-	private Task SeedSamples() => SeedAsync(_seeding.SeedSamplesAsync);
+	private Task SeedSamplesAsync() => SeedAsync(_seeding.SeedSamplesAsync);
 
 	/// <summary>
 	/// Selects a row of the tree.
@@ -891,21 +892,21 @@ public sealed partial class EditorViewModel :
 
 	/// <inheritdoc cref="IProtectionScenarios.ShowFileContentsAsync" />
 	[RelayCommand(CanExecute = nameof(CanShowFileContents))]
-	private Task ShowFileContents(FileDto? dto)
+	private Task ShowFileContentsAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
 			return Task.CompletedTask;
 		}
 
-		return ShowFileContentsAsync(dto);
+		return ShowFileContentsCoreAsync(dto);
 	}
 
 	/// <summary>
 	/// Displays the hotkey editor.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanShowHotkeysEditor))]
-	private Task ShowHotkeysEditor(FileDto? dto)
+	private Task ShowHotkeysEditorAsync(FileDto? dto)
 	{
 		if (dto is null)
 		{
@@ -923,21 +924,21 @@ public sealed partial class EditorViewModel :
 	/// Shows a properties view.
 	/// </summary>
 	[RelayCommand]
-	private void ShowProperties(ExplorerItemDtoBase? dto)
+	private Task ShowPropertiesAsync(ExplorerItemDtoBase? dto)
 	{
 		if (dto is null)
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
-		_dialogService.ShowProperties(dto.Name, GetPropertyDescriptions(dto));
+		return _dialogService.ShowPropertiesAsync(dto.Name, GetPropertyDescriptions(dto));
 	}
 
 	/// <summary>
 	/// Shows application settings.
 	/// </summary>
 	[RelayCommand]
-	private async Task ShowSettings()
+	private async Task ShowSettingsAsync()
 	{
 		IsLeftDrawerOpened = false;
 
@@ -1245,8 +1246,15 @@ public sealed partial class EditorViewModel :
 			.Subscribe(OnHierarchyCountChanged)
 			.DisposeWith(_disposables);
 
-		// The search goes last, after the rows that follow its filter.
+		// The search goes after the rows that follow its filter.
 		Search.DisposeWith(_disposables);
+
+		// The signals go last, after everything that raises them.
+		_disposables.Add(_highlightSignal);
+
+		_disposables.Add(_scrollSignal);
+
+		_disposables.Add(_showSignal);
 
 		UpdateHierarchySummary();
 	}
@@ -1324,7 +1332,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Adds <see cref="ExplorerItemBase" /> to the database and <see cref="ExplorerItemDtoBase" /> to the <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
-	internal async Task<ExplorerItemDtoBase?> AddAsync(
+	internal async Task<ExplorerItemDtoBase?> AddCoreAsync(
 		string name,
 		EntityKind kind,
 		FolderDto? parent,
@@ -1360,7 +1368,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Deletes an object from the database and from <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
-	internal async Task<bool> DeleteAsync(
+	internal async Task<bool> DeleteCoreAsync(
 		ExplorerItemDtoBase dto,
 		CancellationToken token = default)
 	{
@@ -1491,7 +1499,7 @@ public sealed partial class EditorViewModel :
 				EntityKind.Folder => Strings.Folder,
 				EntityKind.File => Strings.File,
 				EntityKind.Dataset => Strings.Dataset,
-				_ => throw new NotImplementedException()
+				_ => throw new UnreachableException()
 			});
 
 		yield return new(Strings.Name, dto.Name);
@@ -1919,7 +1927,7 @@ public sealed partial class EditorViewModel :
 	}
 
 	/// <inheritdoc cref="IProtectionScenarios.ShowFileContentsAsync" />
-	private async Task<bool> ShowFileContentsAsync(FileDto dto)
+	private async Task<bool> ShowFileContentsCoreAsync(FileDto dto)
 	{
 		if (!await _protectionScenarios
 			.ShowFileContentsAsync(dto)

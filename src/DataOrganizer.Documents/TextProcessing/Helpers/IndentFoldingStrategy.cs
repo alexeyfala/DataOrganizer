@@ -146,7 +146,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 			int indent = GetIndent(opening, _tabSize);
 
 			if (content is [var bracket]
-				&& OpeningBrackets.Contains(bracket)
+				&& OpeningBrackets.Contains(bracket, StringComparison.Ordinal)
 				&& FindHead(text, start, indent) is { } head)
 			{
 				start = head;
@@ -328,7 +328,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 
 		ReadOnlySpan<char> content = line.Trim();
 
-		int bracketIndex = OpeningBrackets.IndexOf(opening.Trim()[^1]);
+		int bracketIndex = OpeningBrackets.IndexOf(opening.Trim()[^1], StringComparison.Ordinal);
 
 		// A marked block ends at its end marker, and the line after it belongs to the blocks around it.
 		return (bracketIndex >= 0 && IsClosingLine(content, ClosingBrackets[bracketIndex]))

@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build editors of a text.
 /// </summary>
-public static class DocumentEditorFactory
+internal static class DocumentEditorFactory
 {
 	#region Methods
 	/// <summary>

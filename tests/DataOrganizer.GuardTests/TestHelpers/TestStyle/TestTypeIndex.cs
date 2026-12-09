@@ -154,7 +154,7 @@ internal static partial class TestTypeIndex
 			.Replace(parameter.Split('=')[0], " ")
 			.Trim();
 
-		int space = text.LastIndexOf(' ');
+		int space = text.LastIndexOf(' ', StringComparison.Ordinal);
 
 		return space <= 0 ? null : TypeCatalog.Normalize(text[..space]);
 	}

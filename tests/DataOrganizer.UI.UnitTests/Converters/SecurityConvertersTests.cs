@@ -156,7 +156,7 @@ internal sealed class SecurityConvertersTests
 			.Should()
 			.Be(SecretMask.Apply(value, isHidden));
 
-		(result as string == value)
+		((result as string) == value)
 			.Should()
 			.Be(!isHidden);
 	}

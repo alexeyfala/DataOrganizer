@@ -7,7 +7,7 @@ namespace Setup.CustomActions.Helpers;
 /// <summary>
 /// Carries the feature states of an installed version over to the package being installed.
 /// </summary>
-public static class FeatureStateMigration
+internal static class FeatureStateMigration
 {
 	#region Methods
 	/// <summary>

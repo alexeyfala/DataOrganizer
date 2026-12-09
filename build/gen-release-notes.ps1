@@ -39,20 +39,27 @@ if (-not (Test-Path $propsFile)) {
     throw "Directory.Build.props not found at $propsFile; cannot determine application identity."
 }
 [xml]$props = Get-Content $propsFile -Raw
-function Get-PropsValue([string]$name) {
-    $node = @($props.Project.PropertyGroup.$name) | Where-Object { $_ } | Select-Object -First 1
+
+
+function Get-PropsValue ([string]$Name) {
+    <#
+    .SYNOPSIS
+        Reads a property of Directory.Build.props, empty when the file has none.
+    #>
+    $node = @($script:props.Project.PropertyGroup.$Name) | Where-Object { $_ } | Select-Object -First 1
     ("$node").Trim()
 }
+
 
 if (-not $Version) {
     $Version = Get-PropsValue 'AppVersion'
     if (-not $Version) {
-        throw "No <AppVersion> property found in Directory.Build.props; cannot determine the release version."
+        throw 'No <AppVersion> property found in Directory.Build.props; cannot determine the release version.'
     }
 }
 $appName = Get-PropsValue 'AppDisplayName'
 if (-not $appName) {
-    throw "No <AppDisplayName> property found in Directory.Build.props; cannot determine the application name."
+    throw 'No <AppDisplayName> property found in Directory.Build.props; cannot determine the application name.'
 }
 
 if (-not $TemplateFile) {
@@ -96,5 +103,5 @@ if (Get-Command Set-Clipboard -ErrorAction SilentlyContinue) {
 # --- Console summary ------------------------------------------------------------
 $clipNote = if ($copied) { '  (copied to clipboard)' } else { '' }
 Write-Host "Wrote $OutputFile$clipNote" -ForegroundColor Green
-Write-Host ("Tag:   v{0}" -f $Version)
-Write-Host ("Title: {0} {1}" -f $appName, $Version)
+Write-Host ('Tag:   v{0}' -f $Version)
+Write-Host ('Title: {0} {1}' -f $appName, $Version)

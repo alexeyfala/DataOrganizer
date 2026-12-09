@@ -274,6 +274,27 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <inheritdoc />
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+
+		// Back in the tree, the control follows the removals of its tabs again.
+		FollowRemovals(ItemsSource as INotifyCollectionChanged);
+	}
+
+	/// <inheritdoc />
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnDetachedFromVisualTree(e);
+
+		// The tabs end with the window, and the views kept for them go with it;
+		// so the control lets the collection of its tabs go.
+		ForgetViews();
+
+		_itemsSubscription.Disposable = null;
+	}
+
+	/// <inheritdoc />
 	protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
 	{
 		base.OnPointerCaptureLost(e);

@@ -42,7 +42,6 @@ internal sealed class DatasetRecordFormatCompatibilityTests
 				CreateRecords(),
 				options => options
 					.PreferringRuntimeMemberTypes()
-					.Excluding(x => x.Name == nameof(DatasetRecordBase.HighlightSignal))
 					.WithStrictOrdering());
 	}
 

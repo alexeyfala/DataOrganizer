@@ -11,6 +11,7 @@ using DataOrganizer.Workflows.SampleSeeding.Dto;
 using SharpHook.Data;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
@@ -113,11 +114,6 @@ internal sealed class SampleHierarchy
 	private const string RandomFolderName = "Random";
 
 	/// <summary>
-	/// Seed of the made-up extensions, which keeps them the same from run to run.
-	/// </summary>
-	private const int RandomSeed = 20260930;
-
-	/// <summary>
 	/// Number of nested levels of groups in the records of a dataset.
 	/// </summary>
 	private const int RecordLevels = 3;
@@ -189,7 +185,7 @@ internal sealed class SampleHierarchy
 	private readonly byte[] _datasetContents;
 
 	/// <summary>
-	/// Source of the made-up values of the texts.
+	/// Source of the made-up values of the texts and extensions.
 	/// </summary>
 	private readonly Faker _faker = SampleFaker.Create();
 
@@ -212,11 +208,6 @@ internal sealed class SampleHierarchy
 	/// Contents of every file of the random branch.
 	/// </summary>
 	private readonly byte[] _plainContents;
-
-	/// <summary>
-	/// Source of the made-up extensions.
-	/// </summary>
-	private readonly Random _random = new(RandomSeed);
 
 	/// <summary>
 	/// Source of the records of the datasets.
@@ -315,7 +306,7 @@ internal sealed class SampleHierarchy
 	/// <summary>
 	/// Returns the stored keys of the hotkey of a file, in the order they are pressed.
 	/// </summary>
-	private static List<HotkeyEntity> CreateHotkeyEntities(KeyStroke[] hotkey, Guid ownerId) => [.. hotkey.Select((x, index) => new HotkeyEntity
+	private static Collection<HotkeyEntity> CreateHotkeyEntities(KeyStroke[] hotkey, Guid ownerId) => [.. hotkey.Select((x, index) => new HotkeyEntity
 	{
 		Code = x.Code,
 		Id = Guid.NewGuid(),
@@ -593,7 +584,7 @@ internal sealed class SampleHierarchy
 				return folder;
 			}
 
-			int separator = path.LastIndexOf('/');
+			int separator = path.LastIndexOf('/', StringComparison.Ordinal);
 
 			folder = AddFolder(
 				separator < 0 ? root : GetOrAddFolder(path[..separator]),
@@ -698,7 +689,9 @@ internal sealed class SampleHierarchy
 	{
 		while (true)
 		{
-			string extension = new(_random.GetItems<char>(ExtensionAlphabet, ExtensionLength));
+			string extension = _faker
+				.Random
+				.String2(ExtensionLength, ExtensionAlphabet);
 
 			string name = $"File {number}.{extension}";
 

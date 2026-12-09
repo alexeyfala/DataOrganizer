@@ -11,6 +11,8 @@ using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -33,7 +35,7 @@ internal sealed class CopyHistoryViewModelTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="CopyHistoryViewModel(IContentCopier, ICopyHistory, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
+	/// <see cref="CopyHistoryViewModel(IContentCopier, ICopyHistory, IDispatcherAccessor, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
 	/// the list shows the files of the copy history that the tree holds, in the order of the history, with the chosen one
 	/// selected.
 	/// </summary>
@@ -66,6 +68,11 @@ internal sealed class CopyHistoryViewModelTests
 			builder
 				.RegisterInstance(session)
 				.AsImplementedInterfaces();
+
+			// The chosen file is selected by an action posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
 		});
 
 		SynchronizationContext.SetSynchronizationContext(null);
@@ -340,6 +347,45 @@ internal sealed class CopyHistoryViewModelTests
 		copyHistory.SelectedItemId
 			.Should()
 			.Be(files[1].Id);
+	}
+
+	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the list releases the signal that highlights a copied file, so no
+	/// view can subscribe to it any more.
+	/// </summary>
+	[Test]
+	public void Dispose_Releases_The_Highlight_Signal()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ICopyHistory copyHistory = Substitute.For<ICopyHistory>();
+
+			copyHistory
+				.ItemIds
+				.Returns(new ReadOnlyObservableCollection<Guid>([]));
+
+			builder.RegisterInstance(copyHistory);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		SynchronizationContext.SetSynchronizationContext(null);
+
+		CopyHistoryViewModel sut = mock.Create<CopyHistoryViewModel>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		Action subscribe = () => sut.HighlightSignal.Subscribe(static _ => { });
+
+		subscribe
+			.Should()
+			.Throw<ObjectDisposedException>();
 	}
 
 	/// <summary>

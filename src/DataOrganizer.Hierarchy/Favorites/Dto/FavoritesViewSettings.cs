@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 
 namespace DataOrganizer.Hierarchy.Favorites.Dto;
@@ -14,7 +14,7 @@ public sealed class FavoritesViewSettings
 	/// A sequence of <see cref="FavoriteCategory" />.
 	/// </summary>
 	[JsonIgnore]
-	public List<FavoriteCategory> Categories { get; } = [];
+	public Collection<FavoriteCategory> Categories { get; } = [];
 
 	/// <summary>
 	/// Navigation column width.
@@ -24,7 +24,7 @@ public sealed class FavoritesViewSettings
 	/// <summary>
 	/// Ordered identifiers of categories.
 	/// </summary>
-	public List<Guid> OrderedCategoryIds { get; set; } = [];
+	public Collection<Guid> OrderedCategoryIds { get; init; } = [];
 
 	/// <summary>
 	/// Selected category identifier.
@@ -34,6 +34,6 @@ public sealed class FavoritesViewSettings
 	/// <summary>
 	/// A sequence of <see cref="FavoriteSelection" />.
 	/// </summary>
-	public List<FavoriteSelection> SelectedPairs { get; set; } = [];
+	public Collection<FavoriteSelection> SelectedPairs { get; init; } = [];
 	#endregion
 }

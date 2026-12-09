@@ -59,9 +59,12 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
 - Keep the members of a type in the order that the Reorganize command (Ctrl+M, Z) of
   [CodeMaid](https://marketplace.visualstudio.com/items?itemName=SteveCadwallader.CodeMaidVS2022) gives with its
   default settings, with one blank line between them; guard tests and StyleCop check both.
-- The build runs the .NET, NUnit, [Roslynator](https://github.com/dotnet/roslynator) and
-  [StyleCop](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) analyzers; a change adds no warning. [`docs/Development/Code_Analysis.md`](../docs/Development/Code_Analysis.md) shows how to list the
-  findings and change the level of a rule.
+- The build runs the .NET, NUnit, [Roslynator](https://github.com/dotnet/roslynator),
+  [StyleCop](https://github.com/DotNetAnalyzers/StyleCopAnalyzers),
+  [SharpSource](https://github.com/Vannevelj/SharpSource), [threading](https://github.com/microsoft/vs-threading) and
+  [banned API](https://github.com/dotnet/roslyn) analyzers; a change adds no warning.
+  [`docs/Development/Code_Analysis.md`](../docs/Development/Code_Analysis.md) shows how to list the findings and change
+  the level of a rule.
 - Write source-code comments in **English**.
 - Match the patterns already used in the surrounding code (naming, structure,
   MVVM conventions).
@@ -71,9 +74,10 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
   `IProcessRunner` and `IProcessFinder`, not through `Process`. Test code that works with files
   on the `MockFileSystem` of Testably.
 - Keep changes focused; unrelated changes belong in separate pull requests.
-- Adding a non-code file — a config, a document, a packaging input? Describe it in
-  [`docs/Solution_Files.md`](../docs/Solution_Files.md); a guard test fails the run when a file
-  from the solution or from `docs/` is missing there.
+- Adding a non-code file — a config, a document, a packaging input? Add it to the solution
+  [`DataOrganizerApp.slnx`](../DataOrganizerApp.slnx): the guard tests take the files of the
+  repository from it. Describe it in [`docs/Solution_Files.md`](../docs/Solution_Files.md); a guard
+  test fails the run when a file from the solution or from `docs/` is missing there.
 
 ## Pull Request Process
 

@@ -36,16 +36,20 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 
 if (-not $LicenseFile) { $LicenseFile = Join-Path $repoRoot 'LICENSE' }
-if (-not $OutputFile)  { $OutputFile  = Join-Path $repoRoot 'src\Setup\LICENSE.rtf' }
+if (-not $OutputFile) { $OutputFile = Join-Path $repoRoot 'src\Setup\LICENSE.rtf' }
 
 if (-not (Test-Path $LicenseFile)) {
     throw "License source not found at $LicenseFile."
 }
 
-# Escape one line for RTF: backslash/braces, and non-ASCII as \uN unicode runs.
-function ConvertTo-RtfLine([string]$line) {
+
+function ConvertTo-RtfLine ([string]$Line) {
+    <#
+    .SYNOPSIS
+        Escapes one line for RTF: backslash and braces, and non-ASCII as \uN unicode runs.
+    #>
     $sb = New-Object System.Text.StringBuilder
-    foreach ($ch in $line.ToCharArray()) {
+    foreach ($ch in $Line.ToCharArray()) {
         $code = [int][char]$ch
         switch ($ch) {
             '\' { [void]$sb.Append('\\') }
@@ -55,7 +59,7 @@ function ConvertTo-RtfLine([string]$line) {
                 if ($code -gt 127) {
                     # RTF \uN takes a signed 16-bit value; '?' is the ANSI fallback char.
                     $signed = if ($code -gt 32767) { $code - 65536 } else { $code }
-                    [void]$sb.Append("\u$signed?")
+                    [void]$sb.Append("\u${signed}?")
                 } else {
                     [void]$sb.Append($ch)
                 }
@@ -65,11 +69,12 @@ function ConvertTo-RtfLine([string]$line) {
     $sb.ToString()
 }
 
+
 $lines = [System.IO.File]::ReadAllText($LicenseFile) -split "`r`n|`r|`n"
 # Drop a single trailing empty line produced by a final newline.
 if ($lines.Count -gt 0 -and $lines[-1] -eq '') { $lines = $lines[0..($lines.Count - 2)] }
 
-$fs = $FontSizePt * 2   # RTF \fs is in half-points
+$fs = $FontSizePt * 2  # RTF \fs is in half-points
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.Append("{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fmodern\fcharset0 $FontName;}}`r`n")
 [void]$sb.Append("\fs$fs`r`n")

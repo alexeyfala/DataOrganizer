@@ -109,7 +109,7 @@ internal sealed class ClipboardLogTemplatesTests
 
 		// The entry and its text block.
 		names
-			.Count(x => x?.Contains(secret) == true)
+			.Count(x => x?.Contains(secret, StringComparison.Ordinal) == true)
 			.Should()
 			.Be(isRevealed ? 2 : 0);
 	}

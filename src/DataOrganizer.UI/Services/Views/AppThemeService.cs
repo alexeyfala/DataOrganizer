@@ -81,7 +81,7 @@ public sealed class AppThemeService : IAppThemeService
 				ThemeMode.Inherit => ThemeVariant.Default,
 				ThemeMode.Light => ThemeVariant.Light,
 				ThemeMode.Dark => ThemeVariant.Dark,
-				_ => throw new NotImplementedException()
+				_ => throw new ArgumentOutOfRangeException(nameof(mode))
 			};
 		}
 

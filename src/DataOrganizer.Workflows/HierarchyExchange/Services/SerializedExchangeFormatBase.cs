@@ -85,15 +85,15 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 		ExplorerItemBase[]? entities;
 
 		// Stryker disable once Bitwise : equivalent: the options only tune the reading, the bytes stay the same
-		await using (Stream stream = _fileSystem
-			.FileStream
-			.New(
-				filePath,
-				FileMode.Open,
-				FileAccess.Read,
-				FileShare.Read,
-				SequentialBufferSize,
-				FileOptions.Asynchronous | FileOptions.SequentialScan))
+		Stream stream = _fileSystem.FileStream.New(
+			filePath,
+			FileMode.Open,
+			FileAccess.Read,
+			FileShare.Read,
+			SequentialBufferSize,
+			FileOptions.Asynchronous | FileOptions.SequentialScan);
+
+		await using (stream.ConfigureAwait(false))
 		{
 			entities = await ReadDocumentAsync(stream, token).ConfigureAwait(false);
 		}
@@ -140,20 +140,21 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 
 		// Streaming serialization: the document goes directly to the file without being
 		// materialized as a string in memory.
-		await using Stream stream = _fileSystem
-			.FileStream
-			.New(
-				filePath,
-				FileMode.Create,
-				FileAccess.Write,
-				FileShare.None,
-				SequentialBufferSize,
-				FileOptions.Asynchronous);
+		Stream stream = _fileSystem.FileStream.New(
+			filePath,
+			FileMode.Create,
+			FileAccess.Write,
+			FileShare.None,
+			SequentialBufferSize,
+			FileOptions.Asynchronous);
 
-		await WriteDocumentAsync(
-			stream,
-			[.. folders.Concat<ExplorerItemBase>(files).Where(isExported)],
-			token).ConfigureAwait(false);
+		await using (stream.ConfigureAwait(false))
+		{
+			await WriteDocumentAsync(
+				stream,
+				[.. folders.Concat<ExplorerItemBase>(files).Where(isExported)],
+				token).ConfigureAwait(false);
+		}
 	}
 	#endregion
 }

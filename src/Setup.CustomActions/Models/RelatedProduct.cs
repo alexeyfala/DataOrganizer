@@ -6,7 +6,7 @@ namespace Setup.CustomActions.Models;
 /// <summary>
 /// An installed product that shares an upgrade code with the package being installed.
 /// </summary>
-public sealed record RelatedProduct
+internal sealed record RelatedProduct
 {
 	#region Properties
 	/// <summary>

@@ -3975,6 +3975,69 @@ internal sealed class ViewLauncherTests
 	}
 
 	/// <summary>
+	/// <see cref="ViewLauncher.ShowMainWindow" />: the editor window is shown when the saved main window is a value the
+	/// application does not know.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowMainWindow_Shows_The_Editor_For_An_Unknown_Saved_Window()
+	{
+		// Arrange
+		EditorWindow? editorWindow = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			using AutoMock windowMock = AutoMock.GetLoose(windowBuilder => windowBuilder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance());
+
+			EditorViewModel viewModel = windowMock.Create<EditorViewModel>();
+
+			editorWindow = windowMock.Create<EditorWindow>(TypedParameter.From(viewModel));
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+			// A number past the enumeration, which a damaged or hand-edited file gives.
+			jsonFileStore
+				.Read<WindowKind>(Arg.Any<string>())
+				.Returns((WindowKind)2);
+
+			viewFactory
+				.CreateViewModel<EditorViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateWindow<EditorWindow>(Arg.Any<object[]>())
+				.Returns(editorWindow);
+
+			builder.RegisterInstance(viewFactory);
+
+			builder.RegisterInstance(jsonFileStore);
+
+			builder
+				.RegisterType<WindowSettingsStore>()
+				.As<IWindowSettingsStore>();
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		// Act
+		sut.ShowMainWindow();
+
+		bool isShown = editorWindow!.IsVisible;
+
+		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
+		editorWindow.Close();
+
+		// Assert
+		isShown
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ViewLauncher.ShowMainWindow" />: the editor window is shown when no main window was saved.
 	/// </summary>
 	[AvaloniaTest]

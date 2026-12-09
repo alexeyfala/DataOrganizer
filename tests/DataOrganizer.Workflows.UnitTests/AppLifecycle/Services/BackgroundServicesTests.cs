@@ -229,7 +229,7 @@ internal sealed class BackgroundServicesTests
 	/// <see cref="BackgroundServices.ResumeHotkeyTracking" />: the tracking stays off when the settings turn it off.
 	/// </summary>
 	[Test]
-	public void ResumeHotkeyTracking_Leaves_The_Tracking_Off_When_It_Is_Off()
+	public async Task ResumeHotkeyTracking_Leaves_The_Tracking_Off_When_It_Is_Off()
 	{
 		// Arrange
 		IKeyboardInputHook hook = Substitute.For<IKeyboardInputHook>();
@@ -253,7 +253,7 @@ internal sealed class BackgroundServicesTests
 		sut.ResumeHotkeyTracking();
 
 		// Assert
-		hook
+		await hook
 			.DidNotReceiveWithAnyArgs()
 			.StartTrackingAsync();
 	}
@@ -262,7 +262,7 @@ internal sealed class BackgroundServicesTests
 	/// <see cref="BackgroundServices.ResumeHotkeyTracking" />: the tracking starts again when the settings turn it on.
 	/// </summary>
 	[Test]
-	public void ResumeHotkeyTracking_Starts_The_Tracking_When_It_Is_On()
+	public async Task ResumeHotkeyTracking_Starts_The_Tracking_When_It_Is_On()
 	{
 		// Arrange
 		IKeyboardInputHook hook = Substitute.For<IKeyboardInputHook>();
@@ -286,7 +286,7 @@ internal sealed class BackgroundServicesTests
 		sut.ResumeHotkeyTracking();
 
 		// Assert
-		hook
+		await hook
 			.Received(1)
 			.StartTrackingAsync(Arg.Any<CancellationToken>());
 	}
@@ -295,7 +295,7 @@ internal sealed class BackgroundServicesTests
 	/// <see cref="BackgroundServices.Start" />: the hotkey tracking starts with the token of the start.
 	/// </summary>
 	[Test]
-	public void Start_Hands_Its_Token_To_The_Hotkey_Tracking()
+	public async Task Start_Hands_Its_Token_To_The_Hotkey_Tracking()
 	{
 		// Arrange
 		using CancellationTokenSource cancellation = new();
@@ -321,7 +321,7 @@ internal sealed class BackgroundServicesTests
 		sut.Start(cancellation.Token);
 
 		// Assert
-		hook
+		await hook
 			.Received(1)
 			.StartTrackingAsync(cancellation.Token);
 	}
@@ -330,7 +330,7 @@ internal sealed class BackgroundServicesTests
 	/// <see cref="BackgroundServices.Start" />: the hotkey tracking stays off when the settings turn it off.
 	/// </summary>
 	[Test]
-	public void Start_Leaves_The_Hotkey_Tracking_Off_When_It_Is_Off()
+	public async Task Start_Leaves_The_Hotkey_Tracking_Off_When_It_Is_Off()
 	{
 		// Arrange
 		IKeyboardInputHook hook = Substitute.For<IKeyboardInputHook>();
@@ -354,7 +354,7 @@ internal sealed class BackgroundServicesTests
 		sut.Start();
 
 		// Assert
-		hook
+		await hook
 			.DidNotReceiveWithAnyArgs()
 			.StartTrackingAsync();
 	}

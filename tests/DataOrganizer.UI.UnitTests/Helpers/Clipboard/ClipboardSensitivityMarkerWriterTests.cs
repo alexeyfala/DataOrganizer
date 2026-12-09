@@ -66,7 +66,7 @@ internal sealed class ClipboardSensitivityMarkerWriterTests
 
 		item.SetText(RandomString.Create(16));
 
-		DataTransfer transfer = new();
+		using DataTransfer transfer = new();
 
 		transfer.Add(item);
 

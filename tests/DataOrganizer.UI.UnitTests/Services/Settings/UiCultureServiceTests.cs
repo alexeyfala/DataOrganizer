@@ -79,7 +79,7 @@ internal sealed class UiCultureServiceTests
 			.Select(static x => (string)x.Key)
 			.Where(x => texts.GetString(x, SR.Culture) == texts.GetString(x, CultureInfo.InvariantCulture))
 			.Should()
-			.BeEmpty();
+			.HaveCount(0);
 	}
 
 	/// <summary>

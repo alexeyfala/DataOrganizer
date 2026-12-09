@@ -82,7 +82,7 @@ public sealed class DispatcherAccessor : IDispatcherAccessor
 	{
 		UiPriority.Default => default,
 		UiPriority.Background => DispatcherPriority.Background,
-		_ => throw new NotImplementedException()
+		_ => throw new ArgumentOutOfRangeException(nameof(priority))
 	};
 	#endregion
 }

@@ -32,7 +32,6 @@ internal sealed partial class RegionOrderTests
 		"Event Handlers",
 		"Methods",
 		"Helpers",
-		"Native",
 		"Nested Types"
 	];
 	#endregion

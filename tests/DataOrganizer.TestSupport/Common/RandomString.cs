@@ -1,5 +1,4 @@
-using System;
-using System.Linq;
+using System.Security.Cryptography;
 
 namespace DataOrganizer.TestSupport.Common;
 
@@ -16,11 +15,7 @@ public static class RandomString
 	{
 		const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-		char[] characters = [.. Enumerable
-			.Repeat(alphabet, length)
-			.Select(x => x[Random.Shared.Next(x.Length)])];
-
-		return new string(characters);
+		return RandomNumberGenerator.GetString(alphabet, length);
 	}
 	#endregion
 }

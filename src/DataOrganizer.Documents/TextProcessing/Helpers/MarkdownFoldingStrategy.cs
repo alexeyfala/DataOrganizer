@@ -249,7 +249,7 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 	private static bool IsFence(ReadOnlySpan<char> mark)
 	{
 		return mark is [var character, ..]
-			&& FenceCharacters.Contains(character)
+			&& FenceCharacters.Contains(character, StringComparison.Ordinal)
 			&& CountLeading(mark, character) >= MinFenceLength;
 	}
 

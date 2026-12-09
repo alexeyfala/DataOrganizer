@@ -1,6 +1,8 @@
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Enumeration;
 using System.Linq;
 using System.Xml.Linq;
 
@@ -12,11 +14,6 @@ namespace DataOrganizer.TestSupport.Guards;
 public static class RepositoryFiles
 {
 	#region Data
-	/// <summary>
-	/// Folder of the build scripts and packaging files, relative to the repository root.
-	/// </summary>
-	public const string BuildFolder = "build";
-
 	/// <summary>
 	/// Folder of the application project, relative to the source folder.
 	/// </summary>
@@ -63,26 +60,44 @@ public static class RepositoryFiles
 	}
 
 	/// <summary>
-	/// Reads every file that matches one of the patterns at the repository root and in the build, source and tests
-	/// folders, the build output left out, each paired with its repository-relative path written with forward slashes.
+	/// Reads every file of the solution whose name matches one of the patterns, each paired with its repository-relative
+	/// path written with forward slashes.
 	/// </summary>
 	public static IEnumerable<(string FilePath, string Text)> EnumerateRepositoryFiles(params string[] patterns)
 	{
 		string root = LocateRoot();
 
-		(string Folder, SearchOption Option)[] places =
-		[
-			(root, SearchOption.TopDirectoryOnly),
-			(Path.Combine(root, BuildFolder), SearchOption.AllDirectories),
-			(Path.Combine(root, SourceFolder), SearchOption.AllDirectories),
-			(Path.Combine(root, TestsFolder), SearchOption.AllDirectories),
-		];
+		return EnumerateSolutionFiles()
+			.Where(path => patterns.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(path))))
+			.Select(path => (FilePath: path, Text: File.ReadAllText(Path.Combine(root, path))));
+	}
 
-		return places
-			.SelectMany(place => patterns.SelectMany(pattern => Directory.EnumerateFiles(place.Folder, pattern, place.Option)))
+	/// <summary>
+	/// Lists the files of the solution: the solution file, the files it names and every file in the folders of its
+	/// projects, the build output left out, as repository-relative paths written with forward slashes.
+	/// </summary>
+	public static IEnumerable<string> EnumerateSolutionFiles()
+	{
+		string root = LocateRoot();
+
+		XDocument solution = XDocument.Load(Path.Combine(root, SolutionFileName));
+
+		IEnumerable<string> namedFiles = solution
+			.Descendants("File")
+			.Select(static x => x.Attribute("Path")!.Value);
+
+		IEnumerable<string> projectFiles = solution
+			.Descendants("Project")
+			.Select(static x => Path.GetDirectoryName(x.Attribute("Path")!.Value)!)
+			.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories))
 			.Select(path => Path.GetRelativePath(root, path))
 			.Where(static x => !IsBuildOutput(x))
-			.Select(x => (FilePath: x.Replace(Path.DirectorySeparatorChar, '/'), Text: File.ReadAllText(Path.Combine(root, x))));
+			.Select(static x => x.Replace(Path.DirectorySeparatorChar, '/'));
+
+		return namedFiles
+			.Prepend(SolutionFileName)
+			.Concat(projectFiles)
+			.Distinct(StringComparer.Ordinal);
 	}
 
 	/// <summary>

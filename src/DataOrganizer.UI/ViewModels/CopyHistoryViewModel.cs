@@ -6,6 +6,7 @@ using DataOrganizer.Hierarchy.FilteredLists.Extensions;
 using DataOrganizer.Hierarchy.FilteredLists.Helpers;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using System;
@@ -91,6 +92,7 @@ public sealed partial class CopyHistoryViewModel :
 	public CopyHistoryViewModel(
 		IContentCopier contentCopier,
 		ICopyHistory copyHistory,
+		IDispatcherAccessor dispatcher,
 		IMessenger messenger,
 		ISessionHierarchy sessionHierarchy,
 		ITaskExceptionHandler exceptionHandler,
@@ -104,6 +106,7 @@ public sealed partial class CopyHistoryViewModel :
 		_messenger = messenger;
 
 		_filter = new(
+			dispatcher,
 			this.FilterPredicate(
 				x => x.HistorySearch,
 				timeProvider),

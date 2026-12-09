@@ -26,6 +26,7 @@ using DialogHostAvalonia;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -121,7 +122,7 @@ public sealed class DialogService :
 			.Candidates
 			.AddRange(candidates);
 
-		Task dialogClosed = ShowDialog<AppPickerView>(viewModel);
+		Task dialogClosed = ShowDialogAsync<AppPickerView>(viewModel);
 
 		return await viewModel
 			.GetResultAsync(dialogClosed, token)
@@ -139,7 +140,7 @@ public sealed class DialogService :
 
 		viewModel.DialogHostIdentifier = parameters.DialogHostIdentifier;
 
-		Task dialogClosed = ShowDialog<KeyValueInputView>(viewModel, parameters.DialogHostIdentifier);
+		Task dialogClosed = ShowDialogAsync<KeyValueInputView>(viewModel, parameters.DialogHostIdentifier);
 
 		if (!await viewModel
 			.GetResultAsync(dialogClosed, token)
@@ -166,7 +167,7 @@ public sealed class DialogService :
 
 		viewModel.Text = text;
 
-		Task dialogClosed = ShowDialog<MultilineTextEditView>(viewModel);
+		Task dialogClosed = ShowDialogAsync<MultilineTextEditView>(viewModel);
 
 		if (!await viewModel
 			.GetResultAsync(dialogClosed, token)
@@ -188,9 +189,7 @@ public sealed class DialogService :
 	{
 		_logger.LogInformation("Show password box");
 
-		TaskCompletionSource<PinnedSecret> source = new();
-
-		_dispatcher.Post(async () =>
+		return _dispatcher.PostAsync(async () =>
 		{
 			try
 			{
@@ -214,20 +213,18 @@ public sealed class DialogService :
 					.GetResultAsync(dialogClosed, token)
 					.ConfigureAwait(true);
 
-				source.SetResult(CapturePasswordAndScrub(
+				return CapturePasswordAndScrub(
 					view.PasswordInput,
 					confirmed,
-					view.ConfirmationInput));
+					view.ConfirmationInput);
 			}
 			catch (Exception ex)
 			{
 				_logger.LogException(ex);
 
-				source.SetException(ex);
+				throw;
 			}
 		});
-
-		return source.Task;
 	}
 
 	/// <inheritdoc />
@@ -260,7 +257,7 @@ public sealed class DialogService :
 
 		viewModel.Header = Strings.ImportList;
 
-		Task dialogClosed = ShowDialog<ImportListSelectorView>(viewModel);
+		Task dialogClosed = ShowDialogAsync<ImportListSelectorView>(viewModel);
 
 		return viewModel.GetResultAsync(dialogClosed, token);
 	}
@@ -276,7 +273,7 @@ public sealed class DialogService :
 			? Strings.AddToMainList
 			: ObjectHeaderBuilder.Build(Strings.AddToFolder, folderName);
 
-		Task dialogClosed = ShowDialog<EntityCreationView>(viewModel);
+		Task dialogClosed = ShowDialogAsync<EntityCreationView>(viewModel);
 
 		try
 		{
@@ -292,7 +289,7 @@ public sealed class DialogService :
 				{ IsFolderSelected: true } => EntityKind.Folder,
 				{ IsFileSelected: true } => EntityKind.File,
 				{ IsDatasetSelected: true } => EntityKind.Dataset,
-				_ => throw new NotImplementedException()
+				_ => throw new UnreachableException()
 			};
 
 			return new(viewModel.Name, kind);
@@ -304,7 +301,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public void ShowProperties(string name, IEnumerable<PropertyDescription> properties)
+	public Task ShowPropertiesAsync(string name, IEnumerable<PropertyDescription> properties)
 	{
 		PropertiesViewModel viewModel = _viewFactory.CreateViewModel<PropertiesViewModel>();
 
@@ -314,7 +311,7 @@ public sealed class DialogService :
 			.Properties
 			.AddRange(properties);
 
-		ShowDialog<PropertiesView>(viewModel);
+		return ShowDialogAsync<PropertiesView>(viewModel);
 	}
 
 	/// <inheritdoc />
@@ -401,7 +398,7 @@ public sealed class DialogService :
 
 		viewModel.DialogHostIdentifier = dialogHostIdentifier;
 
-		Task dialogClosed = ShowDialog<YesNoCancelBoxView>(viewModel, dialogHostIdentifier);
+		Task dialogClosed = ShowDialogAsync<YesNoCancelBoxView>(viewModel, dialogHostIdentifier);
 
 		YesNoCancelAnswer result = await viewModel
 			.GetResultAsync(dialogClosed, buttons, token)
@@ -413,7 +410,7 @@ public sealed class DialogService :
 	/// <summary>
 	/// Shows the view of a view model in a dialog host; the task ends with the result of the dialog when it closes.
 	/// </summary>
-	private Task<object?> ShowDialog<TView>(object viewModel, string dialogHostIdentifier = DialogHostIdentifiers.Main)
+	private Task<object?> ShowDialogAsync<TView>(object viewModel, string dialogHostIdentifier = DialogHostIdentifiers.Main)
 		where TView : UserControl
 	{
 		return DialogHost.Show(

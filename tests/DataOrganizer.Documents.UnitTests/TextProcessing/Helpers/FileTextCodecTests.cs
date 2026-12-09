@@ -7,6 +7,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.ExceptionServices;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
@@ -771,10 +772,8 @@ internal sealed class FileTextCodecTests
 	/// </summary>
 	private static byte[][] SampleContents()
 	{
-		// A fixed seed, so that a failure repeats.
-		byte[] random = new byte[4096];
-
-		new Random(1).NextBytes(random);
+		// The same noise on every run, so that a failure repeats.
+		byte[] random = [.. Enumerable.Range(0, 64).SelectMany(static x => SHA512.HashData(BitConverter.GetBytes(x)))];
 
 		return
 		[

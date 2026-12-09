@@ -43,27 +43,43 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $configFile = Join-Path $repoRoot 'stryker-config.json'
 
+
 # --- Pair each project with its own test projects --------------------------------
-function Get-TestProjects([string]$name) {
+function Get-TestProject ([string]$Name) {
+    <#
+    .SYNOPSIS
+        Lists the test projects of a project: X.UnitTests and X.IntegrationTests, whichever exist.
+    #>
     foreach ($suffix in 'UnitTests', 'IntegrationTests') {
-        $testProject = Join-Path $repoRoot "tests\$name.$suffix\$name.$suffix.csproj"
+        $testProject = Join-Path $script:repoRoot "tests\$Name.$suffix\$Name.$suffix.csproj"
         if (Test-Path $testProject) {
             $testProject
         }
     }
 }
 
-function Test-IsReferenced([string]$name, [string[]]$testProjects) {
-    $reference = [regex]::Escape("$name\$name.csproj")
-    $null -ne ($testProjects | Where-Object { (Get-Content $_ -Raw) -match $reference } | Select-Object -First 1)
+
+function Test-IsReferenced ([string]$Name, [string[]]$TestProjects) {
+    <#
+    .SYNOPSIS
+        Tells whether a test project references the project instead of compiling its files.
+    #>
+    $reference = [regex]::Escape("$Name\$Name.csproj")
+    $null -ne ($TestProjects | Where-Object { (Get-Content $_ -Raw) -match $reference } | Select-Object -First 1)
 }
 
-function Test-HasViews([string]$folder) {
-    $views = Get-ChildItem $folder -Recurse -File -Filter *.axaml |
+
+function Test-HasView ([string]$Folder) {
+    <#
+    .SYNOPSIS
+        Tells whether a project has Avalonia views outside its bin and obj folders.
+    #>
+    $views = Get-ChildItem $Folder -Recurse -File -Filter *.axaml |
         Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
         Select-Object -First 1
     $null -ne $views
 }
+
 
 $pairs = @()
 $withViews = @()
@@ -72,7 +88,7 @@ foreach ($folder in Get-ChildItem (Join-Path $repoRoot 'src') -Directory) {
     if (-not (Test-Path (Join-Path $folder.FullName "$($folder.Name).csproj"))) {
         continue
     }
-    $testProjects = @(Get-TestProjects $folder.Name)
+    $testProjects = @(Get-TestProject $folder.Name)
     if ($testProjects.Count -eq 0) {
         continue
     }
@@ -80,7 +96,7 @@ foreach ($folder in Get-ChildItem (Join-Path $repoRoot 'src') -Directory) {
         $unreferenced += $folder.Name
         continue
     }
-    if (Test-HasViews $folder.FullName) {
+    if (Test-HasView $folder.FullName) {
         $withViews += $folder.Name
         continue
     }
@@ -111,17 +127,28 @@ if ($Project) {
     }
 }
 
+
 # --- Read a report: the counts by status and the flips of the ConfigureAwait flag --
-# A flip of ConfigureAwait(false) to (true) changes nothing a test can see, so the second
-# score and the joined report leave the flips out.
-function Test-IsFlip($mutant, [string[]]$lines) {
-    $line = $lines[$mutant.location.start.line - 1]
-    $before = $line.Substring(0, [Math]::Min($mutant.location.start.column - 1, $line.Length))
-    $mutant.mutatorName -like '*Boolean*' -and $before.TrimEnd().EndsWith('ConfigureAwait(')
+function Test-IsFlip ($Mutant, [string[]]$Lines) {
+    <#
+    .SYNOPSIS
+        Tells whether a mutant flips the flag of ConfigureAwait.
+    .DESCRIPTION
+        A flip of ConfigureAwait(false) to (true) changes nothing a test can see, so the second score and the joined
+        report leave the flips out.
+    #>
+    $line = $Lines[$Mutant.location.start.line - 1]
+    $before = $line.Substring(0, [Math]::Min($Mutant.location.start.column - 1, $line.Length))
+    $Mutant.mutatorName -like '*Boolean*' -and $before.TrimEnd().EndsWith('ConfigureAwait(')
 }
 
-function Read-Report([string]$reportFile) {
-    $report = Get-Content $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json
+
+function Read-Report ([string]$ReportFile) {
+    <#
+    .SYNOPSIS
+        Reads a report of Stryker: its data and the counts of its mutants and of the flips among them, by status.
+    #>
+    $report = Get-Content $ReportFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $counts = @{}
     $flips = @{}
     foreach ($file in $report.files.PSObject.Properties) {
@@ -136,20 +163,32 @@ function Read-Report([string]$reportFile) {
     [pscustomobject]@{ Data = $report; Counts = $counts; Flips = $flips }
 }
 
-function Get-Score([hashtable]$counts) {
-    $detected = [int]$counts['Killed'] + [int]$counts['Timeout']
-    $valid = $detected + [int]$counts['Survived'] + [int]$counts['NoCoverage']
+
+function Get-Score ([hashtable]$Counts) {
+    <#
+    .SYNOPSIS
+        Gives the share of the detected mutants among the valid ones, or a dash when there are none.
+    #>
+    $detected = [int]$Counts['Killed'] + [int]$Counts['Timeout']
+    $valid = $detected + [int]$Counts['Survived'] + [int]$Counts['NoCoverage']
     if ($valid -eq 0) {
-        return '-'
+        '-'
+    } else {
+        '{0:N1} %' -f (100 * $detected / $valid)
     }
-    '{0:N1} %' -f (100 * $detected / $valid)
 }
 
+
 # --- Methods dropped in safe mode, from the console output of a run ---------------
-# A compile error that Stryker cannot pin on one mutant drops every mutant of its method.
-function Get-DroppedMethods([object[]]$output) {
+function Get-DroppedMethod ([object[]]$Output) {
+    <#
+    .SYNOPSIS
+        Lists the methods that a run dropped in safe mode, from its console output.
+    .DESCRIPTION
+        A compile error that Stryker cannot pin on one mutant drops every mutant of its method.
+    #>
     $file = $null
-    foreach ($line in $output) {
+    foreach ($line in $Output) {
         if ("$line" -match 'An unidentified mutation in (.+?) resulted in a compile error') {
             $file = Split-Path $Matches[1] -Leaf
         } elseif ("$line" -match 'Safe Mode! Stryker will remove all mutations in (\S+)') {
@@ -158,11 +197,17 @@ function Get-DroppedMethods([object[]]$output) {
     }
 }
 
+
 # --- One report of all projects -------------------------------------------------------
-# The html of Stryker carries its report as "app.report = <json>;", so the html of one
-# project with the files of all projects shows them as folders of one tree.
-function Write-JoinedReport([object[]]$reports, [string]$htmlTemplateFile, [string]$folder) {
-    $template = Get-Content $htmlTemplateFile -Raw -Encoding UTF8
+function Write-JoinedReport ([object[]]$Reports, [string]$HtmlTemplateFile, [string]$Folder) {
+    <#
+    .SYNOPSIS
+        Writes one report of all projects, as json and as html.
+    .DESCRIPTION
+        The html of Stryker carries its report as "app.report = <json>;", so the html of one project with the files of
+        all projects shows them as folders of one tree.
+    #>
+    $template = Get-Content $HtmlTemplateFile -Raw -Encoding UTF8
     $marker = 'app.report = '
     $start = $template.IndexOf($marker)
     $end = $template.LastIndexOf(';', [Math]::Max(0, $template.LastIndexOf('function updateTheme')))
@@ -173,7 +218,7 @@ function Write-JoinedReport([object[]]$reports, [string]$htmlTemplateFile, [stri
 
     $files = [ordered]@{}
     $testFiles = [ordered]@{}
-    foreach ($report in $reports) {
+    foreach ($report in $Reports) {
         foreach ($file in $report.files.PSObject.Properties) {
             $lines = $file.Value.source -split "`n"
             foreach ($mutant in $file.Value.mutants) {
@@ -191,19 +236,20 @@ function Write-JoinedReport([object[]]$reports, [string]$htmlTemplateFile, [stri
         }
     }
     $joined = [ordered]@{
-        files         = $files
-        projectRoot   = $repoRoot
-        schemaVersion = $reports[0].schemaVersion
-        testFiles     = $testFiles
-        thresholds    = $reports[0].thresholds
+        files = $files
+        projectRoot = $script:repoRoot
+        schemaVersion = $Reports[0].schemaVersion
+        testFiles = $testFiles
+        thresholds = $Reports[0].thresholds
     }
     # ConvertTo-Json escapes < and >, so no source text can close the script element.
     $json = $joined | ConvertTo-Json -Depth 20 -Compress
     $utf8 = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText((Join-Path $folder 'mutation-report.json'), $json, $utf8)
+    [System.IO.File]::WriteAllText((Join-Path $Folder 'mutation-report.json'), $json, $utf8)
     $html = $template.Substring(0, $start + $marker.Length) + $json + $template.Substring($end)
-    [System.IO.File]::WriteAllText((Join-Path $folder 'mutation-report.html'), $html, $utf8)
+    [System.IO.File]::WriteAllText((Join-Path $Folder 'mutation-report.html'), $html, $utf8)
 }
+
 
 # --- Run ----------------------------------------------------------------------------
 $runFolder = Join-Path $repoRoot ('StrykerOutput\' + (Get-Date -Format 'yyyy-MM-dd.HH-mm-ss'))
@@ -241,17 +287,17 @@ foreach ($pair in $pairs) {
         $withoutFlips[$status] = $report.Counts[$status] - $report.Flips[$status]
     }
     $results += [pscustomobject][ordered]@{
-        Project         = $pair.Name
-        Mutants         = ($report.Counts.Values | Measure-Object -Sum).Sum
-        Killed          = [int]$report.Counts['Killed']
-        Survived        = [int]$report.Counts['Survived']
-        NoCoverage      = [int]$report.Counts['NoCoverage']
-        Timeout         = [int]$report.Counts['Timeout']
-        CompileError    = [int]$report.Counts['CompileError']
-        Score           = Get-Score $report.Counts
+        Project = $pair.Name
+        Mutants = ($report.Counts.Values | Measure-Object -Sum).Sum
+        Killed = [int]$report.Counts['Killed']
+        Survived = [int]$report.Counts['Survived']
+        NoCoverage = [int]$report.Counts['NoCoverage']
+        Timeout = [int]$report.Counts['Timeout']
+        CompileError = [int]$report.Counts['CompileError']
+        Score = Get-Score $report.Counts
         'Without flips' = Get-Score $withoutFlips
     }
-    $dropped += Get-DroppedMethods $output | Select-Object -Unique | ForEach-Object { "$($pair.Name) - $_" }
+    $dropped += Get-DroppedMethod $output | Select-Object -Unique | ForEach-Object { "$($pair.Name) - $_" }
 }
 
 # --- Summary ------------------------------------------------------------------------
@@ -262,7 +308,7 @@ if ($dropped) {
 }
 if ($reports) {
     $htmlTemplateFile = Join-Path $runFolder "$($results[0].Project)\reports\mutation-report.html"
-    Write-JoinedReport $reports $htmlTemplateFile $runFolder
+    Write-JoinedReport -Reports $reports -HtmlTemplateFile $htmlTemplateFile -Folder $runFolder
     Write-Host "Report of all projects: $(Join-Path $runFolder 'mutation-report.html')"
 }
 if ($failed) {

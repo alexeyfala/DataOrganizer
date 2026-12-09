@@ -30,6 +30,14 @@
 		<DevelopmentDependencyAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</DevelopmentDependencyAssets>
 	</PropertyGroup>
 
+	<!-- P/Invoke looks for a native library in System32, never in the working folder or on PATH. -->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AssemblyAttribute Include="System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute">
+			<_Parameter1>System.Runtime.InteropServices.DllImportSearchPath.System32</_Parameter1>
+			<_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+		</AssemblyAttribute>
+	</ItemGroup>
+
 	<!--
 		Assembly metadata shown on the file's Details tab in Windows Explorer
 		(Authors and PackageLicenseExpression apply to NuGet packages only).
@@ -45,8 +53,8 @@
 
 	<!--#region Code Analysis-->
 	<!--
-		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005)
-		and a public member without a summary; the published application leaves it out.
+		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005) and to check the
+		documentation comments (StyleCop and the compiler); the published application leaves it out.
 	-->
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -62,12 +70,19 @@
 	</PropertyGroup>
 
 	<!--
-		Runs the .NET analyzers in the Recommended mode, which reports more of their rules as warnings;
-		.editorconfig switches off a rule that does not fit.
+		Runs every rule of the .NET analyzers as a warning; .editorconfig switches off a rule that does not fit, with
+		its reason.
 	-->
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-		<AnalysisMode>Recommended</AnalysisMode>
+		<AnalysisMode>All</AnalysisMode>
 	</PropertyGroup>
+
+	<!--
+		Thresholds of the code metrics rules of the .NET analyzers, such as CA1502, for every C# project.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Visible="false" />
+	</ItemGroup>
 
 	<!--
 		Roslynator analyzers for every C# project; .editorconfig sets their levels. They run only at
@@ -86,6 +101,41 @@
 	-->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="StyleCop.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<!--
+		Banned API analyzer for every C# project: it reports a call to an API that a BannedSymbols.txt lists. The list
+		beside this file holds the bans of every project; the lists beside the Directory.Build.props of src and tests add
+		the bans of their folder. Like Roslynator, it runs only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
+	</ItemGroup>
+
+	<!--
+		Threading analyzers of Visual Studio for every C# project: they report async void, unobserved tasks and blocking
+		calls; .editorconfig sets their levels. Like Roslynator, they run only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<!--
+		SharpSource analyzers for every C# project: patterns of bugs, such as a collection changed while a loop walks it;
+		.editorconfig sets their levels. Like Roslynator, they run only at build time.
+	-->
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<PackageReference Include="SharpSource">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>$(DevelopmentDependencyAssets)</IncludeAssets>
 		</PackageReference>

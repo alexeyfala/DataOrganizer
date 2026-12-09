@@ -992,7 +992,7 @@ internal static partial class SampleDocuments
 	private static string QuoteCsv(string value)
 	{
 		return value.AsSpan().ContainsAny(CsvQuotedCharacters)
-			? $"\"{value.Replace("\"", "\"\"")}\""
+			? $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\""
 			: value;
 	}
 
@@ -1004,6 +1004,6 @@ internal static partial class SampleDocuments
 	/// <summary>
 	/// Returns a text literal of SQL.
 	/// </summary>
-	private static string QuoteSql(string value) => $"'{value.Replace("'", "''")}'";
+	private static string QuoteSql(string value) => $"'{value.Replace("'", "''", StringComparison.Ordinal)}'";
 	#endregion
 }

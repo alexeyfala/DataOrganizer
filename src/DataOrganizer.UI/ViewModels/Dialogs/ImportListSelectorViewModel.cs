@@ -38,7 +38,7 @@ internal sealed partial class ImportListSelectorViewModel : AsyncResultViewModel
 	/// Closes the dialog with the selected import mode.
 	/// </summary>
 	[RelayCommand]
-	private Task Apply()
+	private Task ApplyAsync()
 	{
 		if (Replace)
 		{
@@ -57,7 +57,7 @@ internal sealed partial class ImportListSelectorViewModel : AsyncResultViewModel
 	/// Closes the dialog without importing.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(ImportMode.None);
+	private Task CancelAsync() => SetResultAsync(ImportMode.None);
 	#endregion
 
 	#region Constructors

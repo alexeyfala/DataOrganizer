@@ -1,3 +1,5 @@
+using DataOrganizer.Shared.Threading.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DynamicData;
 using System;
 using System.Collections.Generic;
@@ -41,6 +43,9 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	/// <inheritdoc cref="SynchronizationContext" />
 	private readonly SynchronizationContext? _context;
 
+	/// <inheritdoc cref="IDispatcherAccessor" />
+	private readonly IDispatcherAccessor _dispatcher;
+
 	/// <inheritdoc cref="SourceList{T}" />
 	private readonly SourceList<TModel> _source = new();
 
@@ -69,6 +74,7 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	/// <summary>
 	/// Creates a new <see cref="FilteredCollection{TModel}"/>.
 	/// </summary>
+	/// <param name="dispatcher">Dispatcher of the UI thread, which runs the actions of <see cref="PostToUi" />.</param>
 	/// <param name="filterPredicate">Stream of predicates that drive the filter.</param>
 	/// <param name="autoRefreshOn">
 	/// Optional property accessor that scopes <c>AutoRefresh</c> — the filter is re-evaluated only when this
@@ -76,9 +82,12 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	/// tracking; property changes on existing items then have no effect until the predicate itself changes.
 	/// </param>
 	public FilteredCollection(
+		IDispatcherAccessor dispatcher,
 		IObservable<Func<TModel, bool>> filterPredicate,
 		Expression<Func<TModel, object?>>? autoRefreshOn = null)
 	{
+		_dispatcher = dispatcher;
+
 		_context = SynchronizationContext.Current;
 
 		IObservable<IChangeSet<TModel>> observable = _source.Connect();
@@ -159,20 +168,10 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	}
 
 	/// <summary>
-	/// Posts <paramref name="action"/> to the captured <see cref="SynchronizationContext"/> so it runs after
-	/// any pending updates already queued on the UI thread. Runs synchronously if no context was captured.
+	/// Posts <paramref name="action"/> to the UI thread at the lowest priority, so it runs after the updates of the list
+	/// queued there already.
 	/// </summary>
-	public void PostToUi(Action action)
-	{
-		if (_context is { } context)
-		{
-			context.Post(_ => action(), null);
-		}
-		else
-		{
-			action();
-		}
-	}
+	public void PostToUi(Action action) => _dispatcher.Post(action, UiPriority.Background);
 
 	/// <inheritdoc cref="SourceListEditConvenienceEx.Remove" />
 	public bool Remove(TModel item) => _source.Remove(item);

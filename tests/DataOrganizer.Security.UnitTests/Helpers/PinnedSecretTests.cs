@@ -80,7 +80,7 @@ internal sealed class PinnedSecretTests
 	public void Dispose_Is_Idempotent()
 	{
 		// Arrange
-		PinnedSecret sut = new(3);
+		using PinnedSecret sut = new(3);
 
 		// Act
 		Action act = () =>

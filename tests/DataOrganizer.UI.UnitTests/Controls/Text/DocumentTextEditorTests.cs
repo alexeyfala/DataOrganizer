@@ -151,12 +151,12 @@ internal sealed class DocumentTextEditorTests
 		// Arrange
 		TextDocument document = new("One\nTwo\nThree");
 
-		DocumentTextEditor other = new()
+		using DocumentTextEditor other = new()
 		{
 			Document = document
 		};
 
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = document
 		};
@@ -201,7 +201,7 @@ internal sealed class DocumentTextEditorTests
 	public void ClearBookmarksCommand_Needs_A_Bookmark([Values] bool hasBookmark)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
@@ -231,7 +231,7 @@ internal sealed class DocumentTextEditorTests
 	public void ClearBookmarksCommand_Removes_Every_Bookmark()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
@@ -266,7 +266,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Brings_Every_Line_Break_To_The_Style(LineEnding lineEnding, string expected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("A\r\rB\n\nC")
 		};
@@ -290,7 +290,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Follows_An_Edit_At_Once()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First")
 		};
@@ -317,7 +317,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Is_Denied_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond"),
 			IsReadOnly = isReadOnly
@@ -341,7 +341,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Is_Undone_In_One_Step()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\r\nSecond\nThird")
 		};
@@ -371,7 +371,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Needs_Another_Style(LineEnding lineEnding, bool expected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond")
 		};
@@ -395,7 +395,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Needs_Line_Breaks([Values] bool hasLineBreaks)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new(hasLineBreaks ? "First\nSecond" : "First")
 		};
@@ -419,7 +419,7 @@ internal sealed class DocumentTextEditorTests
 	public void ConvertLineEndingsCommand_Updates_The_Status_At_Once()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\r\nSecond\nThird")
 		};
@@ -442,7 +442,7 @@ internal sealed class DocumentTextEditorTests
 	public void CutCommand_Is_Denied_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text"),
 			IsReadOnly = isReadOnly
@@ -468,7 +468,7 @@ internal sealed class DocumentTextEditorTests
 	public void CutCommand_Needs_A_Selection([Values] bool isSelected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -622,7 +622,7 @@ internal sealed class DocumentTextEditorTests
 		// Arrange
 		TextDocument document = new("One\nTwo\nThree");
 
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = document
 		};
@@ -720,7 +720,7 @@ internal sealed class DocumentTextEditorTests
 	public void Document_Keeps_The_Bookmarked_Lines_Of_A_Text_Replaced_Whole(string newText, int[] expected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("One\nTwo\nThree\nFour")
 		};
@@ -935,7 +935,7 @@ internal sealed class DocumentTextEditorTests
 	public void Document_Resets_The_Bookmarks()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("One\nTwo\nThree")
 		};
@@ -965,7 +965,7 @@ internal sealed class DocumentTextEditorTests
 	public void Document_Sends_No_Bookmark_Change_For_A_Text_Without_Bookmarks_Replaced_Whole()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("One\nTwo")
 		};
@@ -1479,7 +1479,7 @@ internal sealed class DocumentTextEditorTests
 	public void IsReadOnly_Keeps_The_Undo_History()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -1596,7 +1596,7 @@ internal sealed class DocumentTextEditorTests
 	public void NextBookmarkCommand_Moves_The_Caret_To_The_Start_Of_The_Next_Bookmarked_Line()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
 		};
@@ -1633,7 +1633,7 @@ internal sealed class DocumentTextEditorTests
 	public void NextBookmarkCommand_Needs_A_Bookmark([Values] bool hasBookmark)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
@@ -1705,7 +1705,7 @@ internal sealed class DocumentTextEditorTests
 	public void PasteCommand_Is_Denied_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text"),
 			IsReadOnly = isReadOnly
@@ -2541,7 +2541,7 @@ internal sealed class DocumentTextEditorTests
 	public void PreviousBookmarkCommand_Moves_The_Caret_To_The_Start_Of_The_Previous_Bookmarked_Line()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
 		};
@@ -2578,7 +2578,7 @@ internal sealed class DocumentTextEditorTests
 	public void PreviousBookmarkCommand_Needs_A_Bookmark([Values] bool hasBookmark)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
@@ -2650,7 +2650,7 @@ internal sealed class DocumentTextEditorTests
 	public void RedoCommand_Is_Denied_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -2684,7 +2684,7 @@ internal sealed class DocumentTextEditorTests
 	public void RedoCommand_Needs_An_Undone_Edit([Values] bool isUndone)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -2764,7 +2764,7 @@ internal sealed class DocumentTextEditorTests
 	public void SetView_Leaves_An_Editor_Without_A_View_As_It_Is()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond")
 		};
@@ -2795,7 +2795,7 @@ internal sealed class DocumentTextEditorTests
 	public void ShowEndOfLine_Sets_The_Engine_Option([Values] bool isShown)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			ShowEndOfLine = !isShown
 		};
@@ -2816,7 +2816,7 @@ internal sealed class DocumentTextEditorTests
 	public void ShowSpaces_Sets_The_Engine_Option([Values] bool isShown)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			ShowSpaces = !isShown
 		};
@@ -2837,7 +2837,7 @@ internal sealed class DocumentTextEditorTests
 	public void ShowTabs_Sets_The_Engine_Option([Values] bool isShown)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			ShowTabs = !isShown
 		};
@@ -2858,7 +2858,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Counts_The_Characters_After_An_Edit()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond")
 		};
@@ -2907,7 +2907,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Counts_The_Lines_After_An_Edit()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond")
 		};
@@ -2930,7 +2930,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Counts_The_Selected_Characters()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -2951,7 +2951,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Counts_The_Selected_Lines()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond\nThird")
 		};
@@ -2973,7 +2973,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Follows_A_New_Document()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\r\nSecond\r\nThird")
 		};
@@ -3006,7 +3006,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Follows_The_Caret()
 	{
 		// Arrange, Act
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond"),
 			CaretOffset = 9
@@ -3033,7 +3033,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Follows_The_Caret_After_An_Edit_Before_It()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\nSecond"),
 			CaretOffset = 8
@@ -3060,7 +3060,7 @@ internal sealed class DocumentTextEditorTests
 		// Arrange
 		TextDocument leftBehind = new("First");
 
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = leftBehind
 		};
@@ -3092,7 +3092,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Reports_The_Line_Ending(string text, LineEnding expected)
 	{
 		// Arrange, Act
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new(text)
 		};
@@ -3112,7 +3112,7 @@ internal sealed class DocumentTextEditorTests
 	public void Status_Reports_The_Line_Ending_Of_A_Text_Replaced_Whole_At_Once([Values(null, "", "Old")] string? oldText)
 	{
 		// Arrange
-		DocumentTextEditor sut = new();
+		using DocumentTextEditor sut = new();
 
 		if (oldText is not null)
 		{
@@ -3463,7 +3463,7 @@ internal sealed class DocumentTextEditorTests
 	public void TextView_Opens_Its_Tips_Without_The_Tooltip_Service()
 	{
 		// Arrange, Act
-		DocumentTextEditor sut = new();
+		using DocumentTextEditor sut = new();
 
 		// Assert
 		ToolTip.GetServiceEnabled(sut.TextArea.TextView)
@@ -3521,7 +3521,7 @@ internal sealed class DocumentTextEditorTests
 	public void ToggleBookmarkCommand_Toggles_The_Bookmark_Of_The_Caret_Line([Values] bool isBookmarked)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = TextDocumentFactory.CreateDocument(lineCount: 3)
 		};
@@ -3845,7 +3845,7 @@ internal sealed class DocumentTextEditorTests
 	public void TransformCommand_Changes_The_Case_Of_The_Selection(TextTransform transform, string expected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("one tWo three")
 		};
@@ -3871,7 +3871,7 @@ internal sealed class DocumentTextEditorTests
 	public void TransformCommand_Converts_Words_In_Capitals_To_Title_Case()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("ПРИВЕТ МИР")
 		};
@@ -3900,7 +3900,7 @@ internal sealed class DocumentTextEditorTests
 			TextTransform.LeadingSpacesToTabs)] TextTransform transform)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -3923,7 +3923,7 @@ internal sealed class DocumentTextEditorTests
 	public void TransformCommand_Is_Denied_In_Read_Only_Mode([Values] TextTransform transform, [Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text"),
 			IsReadOnly = isReadOnly
@@ -3957,7 +3957,7 @@ internal sealed class DocumentTextEditorTests
 		[Values] bool isSelected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -3986,7 +3986,7 @@ internal sealed class DocumentTextEditorTests
 	public void TransformCommand_Removes_Leading_Whitespace_Of_The_Selected_Lines()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("  one\n\ttwo\n  three")
 		};
@@ -4064,7 +4064,7 @@ internal sealed class DocumentTextEditorTests
 		string expected)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new(text)
 		};
@@ -4087,7 +4087,7 @@ internal sealed class DocumentTextEditorTests
 	public void UndoCommand_Is_Denied_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -4116,7 +4116,7 @@ internal sealed class DocumentTextEditorTests
 	public void UndoCommand_Keeps_The_Text_In_Read_Only_Mode([Values] bool isReadOnly)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -4145,7 +4145,7 @@ internal sealed class DocumentTextEditorTests
 	public void UndoCommand_Needs_An_Edit([Values] bool isEdited)
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("Some text")
 		};
@@ -4348,7 +4348,7 @@ internal sealed class DocumentTextEditorTests
 	public void UpdateLineEnding_Follows_An_Edit()
 	{
 		// Arrange
-		DocumentTextEditor sut = new()
+		using DocumentTextEditor sut = new()
 		{
 			Document = new("First\r\nSecond")
 		};

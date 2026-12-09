@@ -80,7 +80,7 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 	{
 		List<IExecutingFileProcess> holders = [];
 
-		foreach (RM_PROCESS_INFO entry in QueryHolders(filePath))
+		foreach (NativeMethods.RM_PROCESS_INFO entry in QueryHolders(filePath))
 		{
 			int processId = entry
 				.Process
@@ -125,11 +125,11 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 	/// Asks the Restart Manager which processes use <paramref name="filePath" />; empty when it cannot tell.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Asks the Windows Restart Manager, runs only on Windows")]
-	private unsafe RM_PROCESS_INFO[] QueryHolders(string filePath)
+	private unsafe NativeMethods.RM_PROCESS_INFO[] QueryHolders(string filePath)
 	{
 		char* sessionKey = stackalloc char[SessionKeyLength];
 
-		int result = RmStartSession(out uint session, 0, sessionKey);
+		int result = NativeMethods.RmStartSession(out uint session, 0, sessionKey);
 
 		if (result != ErrorSuccess)
 		{
@@ -140,7 +140,7 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 
 		try
 		{
-			result = RmRegisterResources(session, 1, [filePath], 0, 0, 0, 0);
+			result = NativeMethods.RmRegisterResources(session, 1, [filePath], 0, 0, 0, 0);
 
 			if (result != ErrorSuccess)
 			{
@@ -149,15 +149,15 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 				return [];
 			}
 
-			RM_PROCESS_INFO[] entries = [];
+			NativeMethods.RM_PROCESS_INFO[] entries = [];
 
 			for (int attempt = 0; attempt < MaxListAttempts; attempt++)
 			{
 				uint count = (uint)entries.Length;
 
-				fixed (RM_PROCESS_INFO* buffer = entries)
+				fixed (NativeMethods.RM_PROCESS_INFO* buffer = entries)
 				{
-					result = RmGetList(session, out uint needed, ref count, buffer, out _);
+					result = NativeMethods.RmGetList(session, out uint needed, ref count, buffer, out _);
 
 					if (result == ErrorSuccess)
 					{
@@ -171,7 +171,7 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 						return [];
 					}
 
-					entries = new RM_PROCESS_INFO[needed];
+					entries = new NativeMethods.RM_PROCESS_INFO[needed];
 				}
 			}
 
@@ -181,115 +181,123 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 		}
 		finally
 		{
-			_ = RmEndSession(session);
+			_ = NativeMethods.RmEndSession(session);
 		}
 	}
 	#endregion
 
-	#region Native
-	/// <summary>
-	/// Ends a session of the Restart Manager.
-	/// </summary>
-	[LibraryImport("rstrtmgr.dll")]
-	private static partial int RmEndSession(uint dwSessionHandle);
-
-	/// <summary>
-	/// Lists the processes that use the resources registered with the session.
-	/// </summary>
-	[LibraryImport("rstrtmgr.dll")]
-	private static unsafe partial int RmGetList(
-		uint dwSessionHandle,
-		out uint pnProcInfoNeeded,
-		ref uint pnProcInfo,
-		RM_PROCESS_INFO* rgAffectedApps,
-		out uint lpdwRebootReasons);
-
-	/// <summary>
-	/// Registers files, processes and services as resources of the session.
-	/// </summary>
-	[LibraryImport("rstrtmgr.dll", StringMarshalling = StringMarshalling.Utf16)]
-	private static partial int RmRegisterResources(
-		uint dwSessionHandle,
-		uint nFiles,
-		[In] string[] rgsFileNames,
-		uint nApplications,
-		nint rgApplications,
-		uint nServices,
-		nint rgsServiceNames);
-
-	/// <summary>
-	/// Starts a new session of the Restart Manager.
-	/// </summary>
-	[LibraryImport("rstrtmgr.dll")]
-	private static unsafe partial int RmStartSession(
-		out uint pSessionHandle,
-		int dwSessionFlags,
-		char* strSessionKey);
-	#endregion
-
 	#region Nested Types
 	/// <summary>
-	/// Blittable mirror of the native <c>RM_PROCESS_INFO</c> struct; string fields use <c>fixed char[N]</c> buffers.
+	/// Native functions of the Restart Manager of Windows, with their types.
 	/// </summary>
-	[StructLayout(LayoutKind.Sequential)]
-	private unsafe struct RM_PROCESS_INFO
+	private static partial class NativeMethods
 	{
+		#region Methods
 		/// <summary>
-		/// Id and start time of the process.
+		/// Ends a session of the Restart Manager.
 		/// </summary>
-		public RM_UNIQUE_PROCESS Process;
+		[LibraryImport("rstrtmgr.dll")]
+		internal static partial int RmEndSession(uint dwSessionHandle);
 
 		/// <summary>
-		/// Display name of the application.
+		/// Lists the processes that use the resources registered with the session.
 		/// </summary>
-		public fixed char strAppName[256];
+		[LibraryImport("rstrtmgr.dll")]
+		internal static unsafe partial int RmGetList(
+			uint dwSessionHandle,
+			out uint pnProcInfoNeeded,
+			ref uint pnProcInfo,
+			RM_PROCESS_INFO* rgAffectedApps,
+			out uint lpdwRebootReasons);
 
 		/// <summary>
-		/// Short name of the service, when the process is a service.
+		/// Registers files, processes and services as resources of the session.
 		/// </summary>
-		public fixed char strServiceShortName[64];
+		[LibraryImport("rstrtmgr.dll", StringMarshalling = StringMarshalling.Utf16)]
+		internal static partial int RmRegisterResources(
+			uint dwSessionHandle,
+			uint nFiles,
+			[In] string[] rgsFileNames,
+			uint nApplications,
+			nint rgApplications,
+			uint nServices,
+			nint rgsServiceNames);
 
 		/// <summary>
-		/// Kind of the application, such as a window application, a service or Explorer.
+		/// Starts a new session of the Restart Manager.
 		/// </summary>
-		public int ApplicationType;
+		[LibraryImport("rstrtmgr.dll")]
+		internal static unsafe partial int RmStartSession(
+			out uint pSessionHandle,
+			int dwSessionFlags,
+			char* strSessionKey);
+		#endregion
+
+		#region Nested Types
+		/// <summary>
+		/// Blittable mirror of the native <c>RM_PROCESS_INFO</c> struct; string fields use <c>fixed char[N]</c> buffers.
+		/// </summary>
+		[StructLayout(LayoutKind.Sequential)]
+		internal unsafe struct RM_PROCESS_INFO
+		{
+			/// <summary>
+			/// Id and start time of the process.
+			/// </summary>
+			public RM_UNIQUE_PROCESS Process;
+
+			/// <summary>
+			/// Display name of the application.
+			/// </summary>
+			public fixed char strAppName[256];
+
+			/// <summary>
+			/// Short name of the service, when the process is a service.
+			/// </summary>
+			public fixed char strServiceShortName[64];
+
+			/// <summary>
+			/// Kind of the application, such as a window application, a service or Explorer.
+			/// </summary>
+			public int ApplicationType;
+
+			/// <summary>
+			/// Status of the application as flags.
+			/// </summary>
+			public int AppStatus;
+
+			/// <summary>
+			/// Id of the Terminal Services session the process runs in.
+			/// </summary>
+			public int TSSessionId;
+
+			/// <summary>
+			/// Whether the Restart Manager can restart the application.
+			/// </summary>
+			public int bRestartable;
+		}
 
 		/// <summary>
-		/// Status of the application as flags.
+		/// Blittable mirror of the native <c>RM_UNIQUE_PROCESS</c> struct; the start time is a <c>FILETIME</c> in two halves.
 		/// </summary>
-		public int AppStatus;
+		[StructLayout(LayoutKind.Sequential)]
+		internal struct RM_UNIQUE_PROCESS
+		{
+			/// <summary>
+			/// Id of the process.
+			/// </summary>
+			public int dwProcessId;
 
-		/// <summary>
-		/// Id of the Terminal Services session the process runs in.
-		/// </summary>
-		public int TSSessionId;
+			/// <summary>
+			/// Low half of the start time of the process.
+			/// </summary>
+			public uint ProcessStartTimeLow;
 
-		/// <summary>
-		/// Whether the Restart Manager can restart the application.
-		/// </summary>
-		public int bRestartable;
-	}
-
-	/// <summary>
-	/// Blittable mirror of the native <c>RM_UNIQUE_PROCESS</c> struct; the start time is a <c>FILETIME</c> in two halves.
-	/// </summary>
-	[StructLayout(LayoutKind.Sequential)]
-	private struct RM_UNIQUE_PROCESS
-	{
-		/// <summary>
-		/// Id of the process.
-		/// </summary>
-		public int dwProcessId;
-
-		/// <summary>
-		/// Low half of the start time of the process.
-		/// </summary>
-		public uint ProcessStartTimeLow;
-
-		/// <summary>
-		/// High half of the start time of the process.
-		/// </summary>
-		public uint ProcessStartTimeHigh;
+			/// <summary>
+			/// High half of the start time of the process.
+			/// </summary>
+			public uint ProcessStartTimeHigh;
+		}
+		#endregion
 	}
 	#endregion
 }

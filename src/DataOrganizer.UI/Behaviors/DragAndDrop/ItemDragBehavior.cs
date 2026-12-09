@@ -161,146 +161,34 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 
 		Point position = e.GetPosition(_itemsControl);
 
-		double delta = Orientation == Orientation.Horizontal
-			? position.X - _start.X
-			: position.Y - _start.Y;
-
-		if (!_dragStarted)
+		if (!_dragStarted && !HasPassedThreshold(position))
 		{
-			Point diff = _start - position;
-
-			if (Orientation == Orientation.Horizontal)
-			{
-				if (Math.Abs(diff.X) > HorizontalDragThreshold)
-				{
-					_dragStarted = true;
-				}
-				else
-				{
-					return;
-				}
-			}
-			else
-			{
-				if (Math.Abs(diff.Y) > VerticalDragThreshold)
-				{
-					_dragStarted = true;
-				}
-				else
-				{
-					return;
-				}
-			}
+			return;
 		}
 
-		if (Orientation == Orientation.Horizontal)
-		{
-			SetTranslateTransform(_draggedContainer, delta, 0.0);
-		}
-		else
-		{
-			SetTranslateTransform(_draggedContainer, 0.0, delta);
-		}
+		_dragStarted = true;
+
+		double delta = GetCoordinate(position) - GetCoordinate(_start);
+
+		Translate(_draggedContainer, delta);
 
 		_draggedIndex = _itemsControl.IndexFromContainer(_draggedContainer);
 
 		_targetIndex = -1;
 
-		double draggedStart = Orientation == Orientation.Horizontal
-			? _draggedContainer.Bounds.X
-			: _draggedContainer.Bounds.Y;
-
-		double draggedDeltaStart = Orientation == Orientation.Horizontal
-			? _draggedContainer.Bounds.X + delta
-			: _draggedContainer.Bounds.Y + delta;
-
-		double draggedDeltaEnd = Orientation == Orientation.Horizontal
-			? _draggedContainer.Bounds.X + delta + _draggedContainer.Bounds.Width
-			: _draggedContainer.Bounds.Y + delta + _draggedContainer.Bounds.Height;
-
 		for (int i = 0; i < items.Count; i++)
 		{
-			Control? targetContainer = _itemsControl.ContainerFromIndex(i);
-
-			if (targetContainer?.RenderTransform is null || ReferenceEquals(targetContainer, _draggedContainer))
+			if (_itemsControl.ContainerFromIndex(i) is not { RenderTransform: not null } neighbour
+				|| ReferenceEquals(neighbour, _draggedContainer))
 			{
 				continue;
 			}
 
-			Rect targetBounds = targetContainer.Bounds;
-
-			double targetStart = Orientation == Orientation.Horizontal
-				? targetBounds.X
-				: targetBounds.Y;
-
-			double targetMid = Orientation == Orientation.Horizontal
-				? targetBounds.X + (targetBounds.Width / 2.0)
-				: targetBounds.Y + (targetBounds.Height / 2.0);
-
-			int targetIndex = _itemsControl.IndexFromContainer(targetContainer);
-
-			if (targetStart > draggedStart && draggedDeltaEnd >= targetMid)
-			{
-				if (Orientation == Orientation.Horizontal)
-				{
-					SetTranslateTransform(
-						targetContainer,
-						-_draggedContainer.Bounds.Width,
-						0.0);
-				}
-				else
-				{
-					SetTranslateTransform(
-						targetContainer,
-						0.0,
-						-_draggedContainer.Bounds.Height);
-				}
-
-				_targetIndex = _targetIndex == -1
-					? targetIndex
-					: targetIndex > _targetIndex
-						? targetIndex
-						: _targetIndex;
-			}
-			else if (targetStart < draggedStart && draggedDeltaStart <= targetMid)
-			{
-				if (Orientation == Orientation.Horizontal)
-				{
-					SetTranslateTransform(
-						targetContainer,
-						_draggedContainer.Bounds.Width,
-						0.0);
-				}
-				else
-				{
-					SetTranslateTransform(
-						targetContainer,
-						0.0,
-						_draggedContainer.Bounds.Height);
-				}
-
-				_targetIndex = _targetIndex == -1 ? targetIndex
-					: targetIndex < _targetIndex
-						? targetIndex
-						: _targetIndex;
-			}
-			else
-			{
-				if (Orientation == Orientation.Horizontal)
-				{
-					SetTranslateTransform(
-						targetContainer,
-						0.0,
-						0.0);
-				}
-				else
-				{
-					SetTranslateTransform(
-						targetContainer,
-						0.0,
-						0.0);
-				}
-			}
+			ShiftNeighbour(
+				_itemsControl,
+				neighbour,
+				_draggedContainer.Bounds,
+				delta);
 		}
 	}
 
@@ -477,6 +365,34 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	}
 
 	/// <summary>
+	/// Coordinate of <paramref name="point" /> along <see cref="Orientation" />.
+	/// </summary>
+	private double GetCoordinate(Point point) => Orientation == Orientation.Horizontal ? point.X : point.Y;
+
+	/// <summary>
+	/// Length of <paramref name="bounds" /> along <see cref="Orientation" />.
+	/// </summary>
+	private double GetLength(Rect bounds) => Orientation == Orientation.Horizontal ? bounds.Width : bounds.Height;
+
+	/// <summary>
+	/// Start of <paramref name="bounds" /> along <see cref="Orientation" />.
+	/// </summary>
+	private double GetStart(Rect bounds) => Orientation == Orientation.Horizontal ? bounds.X : bounds.Y;
+
+	/// <summary>
+	/// <c>True</c> when the pointer at <paramref name="position" /> has moved from the press past the threshold of
+	/// <see cref="Orientation" />.
+	/// </summary>
+	private bool HasPassedThreshold(Point position)
+	{
+		Point diff = _start - position;
+
+		return Orientation == Orientation.Horizontal
+			? Math.Abs(diff.X) > HorizontalDragThreshold
+			: Math.Abs(diff.Y) > VerticalDragThreshold;
+	}
+
+	/// <summary>
 	/// Ends the drag: puts the items back in place and reports the move of the dragged item.
 	/// </summary>
 	private void Released()
@@ -532,6 +448,57 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 		_itemsControl = null;
 
 		_draggedContainer = null;
+	}
+
+	/// <summary>
+	/// Moves <paramref name="neighbour" /> aside once the dragged item has passed its middle, else back to its place, and
+	/// keeps the index where the dragged item would land.
+	/// </summary>
+	private void ShiftNeighbour(
+		ItemsControl itemsControl,
+		Control neighbour,
+		Rect draggedBounds,
+		double delta)
+	{
+		double draggedStart = GetStart(draggedBounds);
+
+		double draggedLength = GetLength(draggedBounds);
+
+		double neighbourStart = GetStart(neighbour.Bounds);
+
+		double neighbourMiddle = neighbourStart + (GetLength(neighbour.Bounds) / 2.0);
+
+		int index = itemsControl.IndexFromContainer(neighbour);
+
+		if (neighbourStart > draggedStart && draggedStart + delta + draggedLength >= neighbourMiddle)
+		{
+			Translate(neighbour, -draggedLength);
+
+			_targetIndex = Math.Max(_targetIndex, index);
+		}
+		else if (neighbourStart < draggedStart && draggedStart + delta <= neighbourMiddle)
+		{
+			Translate(neighbour, draggedLength);
+
+			_targetIndex = _targetIndex == -1 ? index : Math.Min(_targetIndex, index);
+		}
+		else
+		{
+			Translate(neighbour, 0.0);
+		}
+	}
+
+	/// <summary>
+	/// Shifts the rendered <paramref name="control" /> by <paramref name="offset" /> along <see cref="Orientation" />.
+	/// </summary>
+	private void Translate(Control control, double offset)
+	{
+		bool isHorizontal = Orientation == Orientation.Horizontal;
+
+		SetTranslateTransform(
+			control,
+			isHorizontal ? offset : 0.0,
+			isHorizontal ? 0.0 : offset);
 	}
 	#endregion
 }

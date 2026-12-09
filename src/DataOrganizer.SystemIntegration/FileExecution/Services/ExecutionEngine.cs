@@ -315,54 +315,55 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 				return false;
 			}
 
-			await using AsyncRollbackScope scope = new(_logger);
+			AsyncRollbackScope scope = new(_logger);
 
-			await PrepareSandboxAsync(
-				directoryPath,
-				filePath,
-				parameters,
-				scope,
-				token).ConfigureAwait(false);
-
-			IExecutingFileProcess? process = StartFileProcess(
-				app,
-				filePath,
-				parameters.File.Id);
-
-			scope.OnRollback(() => KillAndReleaseProcess(process, parameters.File.Id));
-
-			(CancellationTokenSource cancellation, Task trackerTask) = StartChangeTracker(
-				parameters,
-				fileName,
-				filePath,
-				scope,
-				token);
-
-			ExecutingFileInfo info = new()
+			await using (scope.ConfigureAwait(false))
 			{
-				Cancellation = cancellation,
-				DirectoryPath = directoryPath,
-				FilePath = filePath,
-				Process = process,
-				TrackerTask = trackerTask
-			};
+				await PrepareSandboxAsync(
+					directoryPath,
+					filePath,
+					parameters,
+					scope,
+					token).ConfigureAwait(false);
 
-			// The check above ran under the same lock, so no other call has added the file since.
-			_executingFiles[parameters.File.Id] = info;
+				IExecutingFileProcess? process = StartFileProcess(
+					app,
+					filePath,
+					parameters.File.Id);
 
-			if (IsDisposed())
-			{
-				_executingFiles.TryRemove(parameters.File.Id, out _);
+				scope.OnRollback(() => KillAndReleaseProcess(process, parameters.File.Id));
 
-				return false;
+				(CancellationTokenSource cancellation, Task trackerTask) = StartChangeTracker(
+					parameters,
+					fileName,
+					filePath,
+					scope,
+					token);
+
+				// The check above ran under the same lock, so no other call has added the file since.
+				_executingFiles[parameters.File.Id] = new()
+				{
+					Cancellation = cancellation,
+					DirectoryPath = directoryPath,
+					FilePath = filePath,
+					Process = process,
+					TrackerTask = trackerTask
+				};
+
+				if (IsDisposed())
+				{
+					_executingFiles.TryRemove(parameters.File.Id, out _);
+
+					return false;
+				}
+
+				scope.Commit();
+
+				_logger.LogInformation(
+					$@"The file ""{parameters.File.Id}"" is opened{(parameters.IsReadOnly ? " in read-only mode" : string.Empty)}{(process is null ? string.Empty : $" by process {process.Id}")}");
+
+				return true;
 			}
-
-			scope.Commit();
-
-			_logger.LogInformation(
-				$@"The file ""{parameters.File.Id}"" is opened{(parameters.IsReadOnly ? " in read-only mode" : string.Empty)}{(process is null ? string.Empty : $" by process {process.Id}")}");
-
-			return true;
 		}
 		catch (Exception ex)
 		{

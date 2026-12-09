@@ -105,7 +105,7 @@ internal sealed partial class LocalizedTextQuotesTests
 	{
 		return Enumerable
 			.Range(0, value.Holes.Length)
-			.Any(x => value.Texts[x].EndsWith('"') || value.Texts[x + 1].StartsWith('"'));
+			.Any(x => value.Texts[x].EndsWith('"', StringComparison.Ordinal) || value.Texts[x + 1].StartsWith('"', StringComparison.Ordinal));
 	}
 
 	/// <summary>

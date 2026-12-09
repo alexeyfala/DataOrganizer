@@ -62,13 +62,13 @@ public sealed partial class EntityCreationViewModel : BooleanAsyncResultViewMode
 	/// Closes the dialog without creating anything.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(false);
+	private Task CancelAsync() => SetResultAsync(false);
 
 	/// <summary>
 	/// Closes the dialog and confirms the creation.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSave))]
-	private Task Save() => SetResultAsync(true);
+	private Task SaveAsync() => SetResultAsync(true);
 	#endregion
 
 	#region Data

@@ -137,7 +137,7 @@ internal sealed class NotepadTextsTests
 	public void Follow_Reports_A_Failed_Write_Once()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -223,7 +223,7 @@ internal sealed class NotepadTextsTests
 	public void Follow_Reports_A_Failure_After_A_Write_That_Succeeded()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -311,7 +311,7 @@ internal sealed class NotepadTextsTests
 	public void Follow_Reports_Nothing_For_A_Write_That_Succeeded()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -395,7 +395,7 @@ internal sealed class NotepadTextsTests
 	public void Follow_Writes_The_Text_When_Typing_Pauses()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -471,7 +471,7 @@ internal sealed class NotepadTextsTests
 	public void Forget_Drops_The_Pending_Write()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		ITypingPause typingPause = Substitute.For<ITypingPause>();
 
@@ -527,7 +527,7 @@ internal sealed class NotepadTextsTests
 	public void Forget_Forgets_The_Failed_Write()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -619,7 +619,7 @@ internal sealed class NotepadTextsTests
 	public void Forget_Stops_Writing_The_Text()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -668,7 +668,7 @@ internal sealed class NotepadTextsTests
 	public void Load_Does_Not_Follow_A_Text_That_Cannot_Be_Read()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -730,7 +730,7 @@ internal sealed class NotepadTextsTests
 		// Arrange
 		DocumentCodec codec = new();
 
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -809,7 +809,7 @@ internal sealed class NotepadTextsTests
 	public void Load_Keeps_The_Encoding_Of_A_Utf8_Text_With_A_Lone_Surrogate()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -979,7 +979,7 @@ internal sealed class NotepadTextsTests
 	public void Load_Puts_The_Write_Off_Until_Typing_Pauses()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		INotepadStore store = Substitute.For<INotepadStore>();
 
@@ -1124,7 +1124,7 @@ internal sealed class NotepadTextsTests
 	public void Load_Refreshes_The_Encoding_Before_Writing_A_Text_In_Utf8()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -1208,7 +1208,7 @@ internal sealed class NotepadTextsTests
 	public void Load_Writes_A_Text_That_Its_Encoding_Cannot_Hold_In_Utf8()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -1290,7 +1290,7 @@ internal sealed class NotepadTextsTests
 		// Arrange
 		byte[] expected = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("Changed")];
 
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		Action? write = null;
 
@@ -1369,7 +1369,7 @@ internal sealed class NotepadTextsTests
 	public void WritePending_Writes_The_Texts_Waiting_For_A_Pause()
 	{
 		// Arrange
-		Subject<Unit> changes = new();
+		using Subject<Unit> changes = new();
 
 		ITypingPause typingPause = Substitute.For<ITypingPause>();
 

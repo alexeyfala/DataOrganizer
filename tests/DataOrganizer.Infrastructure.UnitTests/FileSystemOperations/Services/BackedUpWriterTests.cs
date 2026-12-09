@@ -36,7 +36,7 @@ internal sealed class BackedUpWriterTests
 
 		MockFileSystem files = new();
 
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(fileEraser, files);
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(fileEraser, files);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -148,7 +148,7 @@ internal sealed class BackedUpWriterTests
 	public async Task WriteAsync_Rolls_Back_A_Failed_Write([Values] bool doesWriteThrow)
 	{
 		// Arrange
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
 
 		IDbBackupService backupService = Substitute.For<IDbBackupService>();
 

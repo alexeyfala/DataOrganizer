@@ -9,7 +9,7 @@ namespace DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build favorites transfer objects filled with random values.
 /// </summary>
-public static class FavoriteFactory
+internal static class FavoriteFactory
 {
 	#region Methods
 	/// <summary>

@@ -51,19 +51,19 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 	/// Handles "Cancel" button pressed.
 	/// </summary>
 	[RelayCommand]
-	private Task CancelButtonPressed() => SetResultAsync(YesNoCancelAnswer.Cancel);
+	private Task CancelButtonPressedAsync() => SetResultAsync(YesNoCancelAnswer.Cancel);
 
 	/// <summary>
 	/// Handles "No" button pressed.
 	/// </summary>
 	[RelayCommand]
-	private Task NoButtonPressed() => SetResultAsync(YesNoCancelAnswer.No);
+	private Task NoButtonPressedAsync() => SetResultAsync(YesNoCancelAnswer.No);
 
 	/// <summary>
 	/// Handles "Yes" button pressed.
 	/// </summary>
 	[RelayCommand]
-	private Task YesButtonPressed() => SetResultAsync(YesNoCancelAnswer.Yes);
+	private Task YesButtonPressedAsync() => SetResultAsync(YesNoCancelAnswer.Yes);
 	#endregion
 
 	#region Constructors
@@ -107,7 +107,7 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 				break;
 
 			default:
-				throw new NotImplementedException();
+				throw new ArgumentOutOfRangeException(nameof(variant));
 		}
 
 		return GetResultAsync(

@@ -6,7 +6,7 @@ namespace Setup.CustomActions.Models;
 /// <summary>
 /// A row of the Upgrade table: the versions of one upgrade code and the property that collects the products found.
 /// </summary>
-public sealed record UpgradeRule
+internal sealed record UpgradeRule
 {
 	#region Properties
 	/// <summary>

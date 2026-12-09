@@ -83,7 +83,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 			EntityKind.Folder => "folder",
 			EntityKind.File => "file",
 			EntityKind.Dataset => "dataset",
-			_ => throw new NotImplementedException()
+			_ => throw new ArgumentOutOfRangeException(nameof(kind))
 		}} to the database.");
 
 		AddEntityParameters parameters = new()

@@ -655,7 +655,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		TextTransform.RemoveLeadingWhitespace => AvaloniaEditCommands.RemoveLeadingWhitespace,
 		TextTransform.RemoveTrailingWhitespace => AvaloniaEditCommands.RemoveTrailingWhitespace,
 		TextTransform.UpperCase => AvaloniaEditCommands.ConvertToUppercase,
-		_ => throw new NotImplementedException()
+		_ => throw new ArgumentOutOfRangeException(nameof(transform))
 	};
 
 	/// <summary>
@@ -813,16 +813,11 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// </summary>
 	private void RemoveHighlighting()
 	{
-		if (_highlighting is not { } highlighting)
-		{
-			return;
-		}
+		_highlighting?.Dispose();
 
 		_highlighting = null;
 
 		_highlightingScope = null;
-
-		highlighting.Dispose();
 	}
 
 	/// <summary>

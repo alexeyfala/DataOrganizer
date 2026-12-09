@@ -6,7 +6,8 @@
 # Shell scripts run on Linux, where a CR at the line end breaks them.
 *.sh text eol=lf
 
-# The files .editorconfig writes with CRLF come out with CRLF on every system, or the build reports each line (IDE0055).
+# The files .editorconfig writes with CRLF come out with CRLF on every system; otherwise the build reports each line of
+# C# (IDE0055).
 *.axaml text eol=crlf
 *.config text eol=crlf
 *.cs text eol=crlf
@@ -14,6 +15,9 @@
 *.manifest text eol=crlf
 *.plist text eol=crlf
 *.props text eol=crlf
+*.ps1 text eol=crlf
+*.psd1 text eol=crlf
+*.psm1 text eol=crlf
 *.targets text eol=crlf
 *.wixproj text eol=crlf
 *.wxi text eol=crlf

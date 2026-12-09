@@ -60,7 +60,7 @@ internal static class CodeLiteralReader
 	private static int? FindCharacterEnd(string text, int index)
 	{
 		int end = index + 1 < text.Length && text[index + 1] == '\\'
-			? text.IndexOf('\'', Math.Min(index + 3, text.Length))
+			? text.IndexOf('\'', Math.Min(index + 3, text.Length), StringComparison.Ordinal)
 			: index + 2;
 
 		return end > index && end < text.Length && text[end] == '\'' ? end : null;
@@ -83,6 +83,21 @@ internal static class CodeLiteralReader
 		int close = text.IndexOf("*/", index + 2, StringComparison.Ordinal);
 
 		return close < 0 ? text.Length : close + 2;
+	}
+
+	/// <summary>
+	/// Tells whether the character at an index closes a string literal of the given kind.
+	/// </summary>
+	private static bool IsStringEnd(
+		string text,
+		int index,
+		bool isRaw,
+		bool isVerbatim,
+		int delimiter)
+	{
+		char next = index + 1 < text.Length ? text[index + 1] : '\0';
+
+		return text[index] == '"' && (isRaw ? CountRun(text, index, '"') >= delimiter : !(isVerbatim && next == '"'));
 	}
 
 	/// <summary>
@@ -169,7 +184,7 @@ internal static class CodeLiteralReader
 
 		ReadCodeAt(text, ref index, code, strings, isHole: true);
 
-		int close = text.IndexOf('}', index);
+		int close = text.IndexOf('}', index, StringComparison.Ordinal);
 
 		index = close < 0 ? text.Length : close + Math.Min(CountRun(text, close, '}'), braces);
 
@@ -184,7 +199,7 @@ internal static class CodeLiteralReader
 	{
 		int start = index;
 
-		index = text.IndexOf('"', start);
+		index = text.IndexOf('"', start, StringComparison.Ordinal);
 
 		ReadOnlySpan<char> prefix = text.AsSpan(start, index - start);
 
@@ -214,7 +229,7 @@ internal static class CodeLiteralReader
 
 			char next = index + 1 < text.Length ? text[index + 1] : '\0';
 
-			if (current == '"' && (isRaw ? CountRun(text, index, '"') >= delimiter : !(isVerbatim && next == '"')))
+			if (IsStringEnd(text, index, isRaw, isVerbatim, delimiter))
 			{
 				index += delimiter;
 
@@ -243,22 +258,8 @@ internal static class CodeLiteralReader
 				continue;
 			}
 
-			if (!isRaw && (current == '"' || (isInterpolated && current is '{' or '}' && next == current)))
+			if (!isRaw && TryReadEscape(text, ref index, piece, isVerbatim, isInterpolated))
 			{
-				// A doubled quote of a verbatim string or a doubled brace of an interpolated one
-				piece.Append(current);
-
-				index += 2;
-
-				continue;
-			}
-
-			if (!isRaw && !isVerbatim && current == '\\' && index + 1 < text.Length)
-			{
-				piece.Append(next == '"' ? "\"" : $"\\{next}");
-
-				index += 2;
-
 				continue;
 			}
 
@@ -291,6 +292,43 @@ internal static class CodeLiteralReader
 				.Append(hole)
 				.Append("} ");
 		}
+	}
+
+	/// <summary>
+	/// Reads into the text of a non-raw string the doubled quote or brace, or the escape, that stands at an index;
+	/// <c>false</c> when none stands there.
+	/// </summary>
+	private static bool TryReadEscape(
+		string text,
+		ref int index,
+		StringBuilder piece,
+		bool isVerbatim,
+		bool isInterpolated)
+	{
+		char current = text[index];
+
+		char next = index + 1 < text.Length ? text[index + 1] : '\0';
+
+		if (current == '"' || (isInterpolated && current is '{' or '}' && next == current))
+		{
+			// A doubled quote of a verbatim string or a doubled brace of an interpolated one
+			piece.Append(current);
+
+			index += 2;
+
+			return true;
+		}
+
+		if (!isVerbatim && current == '\\' && index + 1 < text.Length)
+		{
+			piece.Append(next == '"' ? "\"" : $"\\{next}");
+
+			index += 2;
+
+			return true;
+		}
+
+		return false;
 	}
 	#endregion
 }

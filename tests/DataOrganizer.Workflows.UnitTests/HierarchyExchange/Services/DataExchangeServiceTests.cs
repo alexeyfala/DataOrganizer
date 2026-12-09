@@ -897,7 +897,7 @@ internal sealed class DataExchangeServiceTests
 		{
 			IFileSystemPicker picker = Substitute.For<IFileSystemPicker>();
 
-			picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
+			_ = picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
 
 			builder.RegisterInstance(picker);
 		});
@@ -1845,7 +1845,7 @@ internal sealed class DataExchangeServiceTests
 		{
 			IFileSystemPicker picker = Substitute.For<IFileSystemPicker>();
 
-			picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
+			_ = picker.SelectFilesAsync(Arg.Do<FileOpenParameters>(x => parameters = x));
 
 			builder.RegisterInstance(picker);
 
@@ -2149,13 +2149,13 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			dbImporter.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			_ = dbImporter.ClearDatabaseAsync(Arg.Any<CancellationToken>());
 
-			dbAccess.AddFoldersAsync(
+			_ = dbAccess.AddFoldersAsync(
 				Arg.Is<IEnumerable<FolderEntity>>(x => x.SequenceEqual(folders)),
 				Arg.Any<CancellationToken>());
 
-			dbAccess.AddFilesAsync(
+			_ = dbAccess.AddFilesAsync(
 				Arg.Is<IEnumerable<FileEntity>>(x => x.SequenceEqual(files)),
 				Arg.Any<CancellationToken>());
 		});
@@ -2247,7 +2247,7 @@ internal sealed class DataExchangeServiceTests
 	public async Task ImportDataAsync_Restores_The_Backup_For_A_File_Of_Another_Type()
 	{
 		// Arrange
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
 
 		IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
 
@@ -2309,7 +2309,7 @@ internal sealed class DataExchangeServiceTests
 		// Arrange
 		string filePath = RandomValues.CreateFileName(10, KnownFileExtensions.Sqlite);
 
-		DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
+		using DatabaseBackup backup = DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>());
 
 		IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
 
@@ -2367,9 +2367,9 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			dbBackupService.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
 
-			dbBackupService.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
 		});
 	}
 	#endregion

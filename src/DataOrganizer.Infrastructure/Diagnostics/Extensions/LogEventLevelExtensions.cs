@@ -19,7 +19,7 @@ public static class LogEventLevelExtensions
 		LogEventLevel.Warning => "[WRN]",
 		LogEventLevel.Error => "[ERR]",
 		LogEventLevel.Fatal => "[FTL]",
-		_ => string.Empty,
+		_ => string.Empty
 	};
 	#endregion
 }

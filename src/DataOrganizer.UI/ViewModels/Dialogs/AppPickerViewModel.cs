@@ -43,7 +43,7 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 	/// dialog closes with that selection.
 	/// </summary>
 	[RelayCommand]
-	private async Task Browse()
+	private async Task BrowseAsync()
 	{
 		FileOpenParameters parameters = new()
 		{
@@ -81,13 +81,13 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 	/// Cancels the dialog without choosing.
 	/// </summary>
 	[RelayCommand]
-	private Task Cancel() => SetResultAsync(null);
+	private Task CancelAsync() => SetResultAsync(null);
 
 	/// <summary>
 	/// Confirms the selected application and closes the dialog.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanOpen))]
-	private Task Open() => SetResultAsync(SelectedApp);
+	private Task OpenAsync() => SetResultAsync(SelectedApp);
 	#endregion
 
 	#region Data

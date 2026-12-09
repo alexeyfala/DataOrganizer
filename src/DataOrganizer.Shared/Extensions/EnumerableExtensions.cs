@@ -89,7 +89,7 @@ public static class EnumerableExtensions
 		ParallelOptions options = new()
 		{
 			CancellationToken = token,
-			MaxDegreeOfParallelism = maxDegreeOfParallelism,
+			MaxDegreeOfParallelism = maxDegreeOfParallelism
 		};
 
 		return Parallel.ForEachAsync(sequence.AsNotNull(), options, (item, _) =>
@@ -155,7 +155,9 @@ public static class EnumerableExtensions
 		IEnumerable<TOrdered> ordered,
 		Func<T, TOrdered> keySelector)
 	{
-		ILookup<TOrdered, T> lookup = source.ToLookup(keySelector, x => x);
+		T[] items = [.. source];
+
+		ILookup<TOrdered, T> lookup = items.ToLookup(keySelector, x => x);
 
 		HashSet<TOrdered> included = [];
 
@@ -175,7 +177,7 @@ public static class EnumerableExtensions
 			}
 		}
 
-		foreach (T item in source)
+		foreach (T item in items)
 		{
 			if (!included.Contains(keySelector(item)))
 			{

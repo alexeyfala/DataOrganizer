@@ -32,6 +32,19 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		""";
 
 	/// <summary>
+	/// Settings of the copy history as an earlier build wrote them.
+	/// </summary>
+	private const string RecordedCopyHistorySettings = """
+		{
+		  "ItemIds": [
+		    "89385883-64dd-486b-a08f-45cef8fc6b4a",
+		    "968751c7-fdf6-49fb-8259-ad2fb23eccf7"
+		  ],
+		  "SelectedItemId": "968751c7-fdf6-49fb-8259-ad2fb23eccf7"
+		}
+		""";
+
+	/// <summary>
 	/// Settings of the editor window as an earlier build wrote them.
 	/// </summary>
 	private const string RecordedEditorSettings = """
@@ -95,6 +108,35 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 				X = 120,
 				Y = 80
 			});
+	}
+
+	/// <summary>
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the copy history that an earlier
+	/// build wrote are read whole, the files in their order.
+	/// </summary>
+	[Test]
+	public void Deserialize_Reads_The_Copy_History_Settings_Of_An_Earlier_Build()
+	{
+		// Arrange
+		SystemTextJsonSerializer sut = new();
+
+		// Act
+		CopyHistoryViewSettings? result = sut.Deserialize<CopyHistoryViewSettings>(RecordedCopyHistorySettings);
+
+		// Assert
+		result
+			.Should()
+			.BeEquivalentTo(
+				new CopyHistoryViewSettings
+				{
+					ItemIds =
+					[
+						new("89385883-64dd-486b-a08f-45cef8fc6b4a"),
+						new("968751c7-fdf6-49fb-8259-ad2fb23eccf7")
+					],
+					SelectedItemId = new("968751c7-fdf6-49fb-8259-ad2fb23eccf7")
+				},
+				static x => x.WithStrictOrdering());
 	}
 
 	/// <summary>

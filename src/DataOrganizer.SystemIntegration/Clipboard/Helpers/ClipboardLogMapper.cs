@@ -21,13 +21,10 @@ internal static class ClipboardLogMapper
 	/// </summary>
 	public static PersistedClipboardLog ToPersisted(IEnumerable<ClipboardLogEntryBase> entries)
 	{
-		PersistedClipboardLog history = new();
-
-		history
-			.Entries
-			.AddRange(entries.Select(ToPersistedEntry));
-
-		return history;
+		return new()
+		{
+			Entries = [.. entries.Select(ToPersistedEntry)]
+		};
 	}
 	#endregion
 

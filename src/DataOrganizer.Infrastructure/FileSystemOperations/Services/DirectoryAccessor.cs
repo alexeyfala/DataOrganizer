@@ -74,7 +74,7 @@ public sealed class DirectoryAccessor : IDirectoryAccessor
 			{
 				OperatingSystemKind.Windows or OperatingSystemKind.Linux => ResolveAppFile(),
 				OperatingSystemKind.MacOS => ResolveMacOSBundle(_appProcess.BaseDirectory),
-				_ => throw new NotImplementedException()
+				_ => throw new PlatformNotSupportedException()
 			};
 
 			if (!string.IsNullOrEmpty(appTarget))

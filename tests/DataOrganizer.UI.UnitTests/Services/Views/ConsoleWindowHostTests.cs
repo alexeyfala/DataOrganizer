@@ -571,5 +571,41 @@ internal sealed class ConsoleWindowHostTests
 			Arg.Is<ConsoleWindowSettings>(x => x.WindowState == WindowShowState.Maximized),
 			Arg.Any<string>());
 	}
+
+	/// <summary>
+	/// <see cref="ConsoleWindowHost.Dispose" />: the host releases the view model of the console, which the factory leaves
+	/// to its caller.
+	/// </summary>
+	[AvaloniaTest]
+	public void Dispose_Releases_The_View_Model_Of_The_Console()
+	{
+		// Arrange
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder => builder
+			.RegisterType<ConsoleLog>()
+			.As<IConsoleLog>());
+
+		ConsoleViewModel viewModel = viewModelMock.Create<ConsoleViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<ConsoleViewModel>()
+				.Returns(viewModel);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		ConsoleWindowHost sut = mock.Create<ConsoleWindowHost>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		viewModel.IsDisposed
+			.Should()
+			.BeTrue();
+	}
 	#endregion
 }

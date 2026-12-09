@@ -405,7 +405,7 @@ internal abstract class TextEditorBase : TextEditor
 		{
 			SpinDirection.Increase => FontSize + FontSizeStep,
 			SpinDirection.Decrease => FontSize - FontSizeStep,
-			_ => throw new NotImplementedException()
+			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		};
 
 		if (value is < MinFontSize or > MaxFontSize)

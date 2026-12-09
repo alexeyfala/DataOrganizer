@@ -448,7 +448,7 @@ internal sealed class ClipboardAccessorTests
 				.TryGetFileFromPathAsync(FilePath)
 				.Returns(file);
 
-			clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
+			_ = clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
 
 			builder.RegisterInstance(clipboard);
 
@@ -536,7 +536,7 @@ internal sealed class ClipboardAccessorTests
 				.TryGetFileFromPathAsync(FilePath)
 				.Returns(file);
 
-			clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
+			_ = clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
 
 			builder.RegisterInstance(clipboard);
 
@@ -598,7 +598,7 @@ internal sealed class ClipboardAccessorTests
 				.TryGetFileFromPathAsync(missingPath)
 				.Returns((IStorageFile?)null);
 
-			clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
+			_ = clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
 
 			builder.RegisterInstance(clipboard);
 
@@ -798,7 +798,7 @@ internal sealed class ClipboardAccessorTests
 		{
 			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
 
-			clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
+			_ = clipboard.SetDataAsync(Arg.Do<DataTransfer>(x => placed = x));
 
 			builder.RegisterInstance(clipboard);
 		});

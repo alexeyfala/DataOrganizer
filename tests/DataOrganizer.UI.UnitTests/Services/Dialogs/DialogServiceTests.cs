@@ -434,58 +434,37 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="DialogService.RequestPasswordAsync" />: posts the work to the dispatcher and returns a task that is still pending.
+	/// <see cref="DialogService.RequestPasswordAsync" />: the dialog is left to the UI thread; nothing of it is built on the
+	/// calling one.
 	/// </summary>
 	[Test]
-	public void RequestPasswordAsync_Posts_Work_To_Dispatcher_And_Returns_Pending_Task()
+	public async Task RequestPasswordAsync_Leaves_The_Dialog_To_The_UI_Thread()
 	{
 		// Arrange
 		IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(dispatcher));
+		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(dispatcher);
+
+			builder.RegisterInstance(viewFactory);
+		});
 
 		DialogService sut = mock.Create<DialogService>();
 
 		// Act
-		Task<PinnedSecret> task = sut.RequestPasswordAsync("header");
+		_ = sut.RequestPasswordAsync("header");
 
 		// Assert
-		task.IsCompleted
-			.Should()
-			.BeFalse();
-
-		dispatcher
+		await dispatcher
 			.Received(1)
-			.Post(Arg.Any<Action>(), Arg.Any<UiPriority>());
-	}
+			.PostAsync(Arg.Any<Func<Task<PinnedSecret>>>(), Arg.Any<UiPriority>());
 
-	/// <summary>
-	/// <see cref="DialogService.RequestPasswordAsync" />: each call returns an independent task instance.
-	/// </summary>
-	/// <remarks>
-	/// Guards against a regression where the underlying <see cref="TaskCompletionSource{TResult}" />
-	/// is hoisted from a local variable to a shared field. In that case every caller would await the
-	/// same <see cref="Task{TResult}" /> instance, and the second invocation in a session would throw
-	/// <see cref="InvalidOperationException" /> on <c>SetResult</c> (a <see cref="TaskCompletionSource{TResult}" />
-	/// can transition to a final state only once). Each call must produce an independent task.
-	/// </remarks>
-	[Test]
-	public void RequestPasswordAsync_Returns_Different_Task_Per_Call()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		DialogService sut = mock.Create<DialogService>();
-
-		// Act
-		Task<PinnedSecret> first = sut.RequestPasswordAsync("h1");
-
-		Task<PinnedSecret> second = sut.RequestPasswordAsync("h2");
-
-		// Assert
-		first
-			.Should()
-			.NotBeSameAs(second);
+		viewFactory
+			.DidNotReceive()
+			.CreateViewModel<PasswordBoxViewModel>();
 	}
 
 	/// <summary>
@@ -952,10 +931,10 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="DialogService.ShowProperties" />: the header of the dialog ends with the name of the object, in quotes.
+	/// <see cref="DialogService.ShowPropertiesAsync" />: the header of the dialog ends with the name of the object, in quotes.
 	/// </summary>
 	[AvaloniaTest]
-	public void ShowProperties_Heads_The_Dialog_With_The_Name()
+	public async Task ShowPropertiesAsync_Heads_The_Dialog_With_The_Name()
 	{
 		// Arrange
 		const string name = "Documents";
@@ -998,7 +977,7 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		// Act
-		sut.ShowProperties(name, []);
+		Task task = sut.ShowPropertiesAsync(name, []);
 
 		Dispatcher
 			.UIThread
@@ -1012,6 +991,8 @@ internal sealed class DialogServiceTests
 		Dispatcher
 			.UIThread
 			.RunJobs();
+
+		await task;
 
 		window.Close();
 

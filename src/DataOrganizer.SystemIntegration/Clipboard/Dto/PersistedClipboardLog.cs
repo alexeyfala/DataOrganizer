@@ -11,7 +11,7 @@ public sealed class PersistedClipboardLog
 	/// <summary>
 	/// Log entries, newest first.
 	/// </summary>
-	public List<PersistedClipboardEntryBase> Entries { get; set; } = [];
+	public IReadOnlyList<PersistedClipboardEntryBase> Entries { get; init; } = [];
 
 	/// <summary>
 	/// Payload schema version (see <see cref="CurrentVersion" />).

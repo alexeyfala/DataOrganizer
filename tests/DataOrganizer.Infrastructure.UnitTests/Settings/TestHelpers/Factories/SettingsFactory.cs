@@ -6,7 +6,7 @@ namespace DataOrganizer.Infrastructure.UnitTests.Settings.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build application settings.
 /// </summary>
-public static class SettingsFactory
+internal static class SettingsFactory
 {
 	#region Methods
 	/// <summary>

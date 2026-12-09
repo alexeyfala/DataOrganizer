@@ -8,6 +8,9 @@ using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.TestSupport.Common;
@@ -46,7 +49,15 @@ internal sealed class SelectedFavoritesViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance<TimeProvider>(time);
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		// Without a context the filter applies the search on this thread, as the pause ends.
 		SynchronizationContext.SetSynchronizationContext(null);
@@ -165,7 +176,13 @@ internal sealed class SelectedFavoritesViewModelTests
 	public void Dispose_Clears_Properties()
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		SynchronizationContext.SetSynchronizationContext(null);
 
@@ -232,7 +249,15 @@ internal sealed class SelectedFavoritesViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance<TimeProvider>(time);
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		// Without a context the filter applies the search on this thread, as the pause ends.
 		SynchronizationContext.SetSynchronizationContext(null);
@@ -313,7 +338,13 @@ internal sealed class SelectedFavoritesViewModelTests
 	public void Initialize_Initializes_Properties()
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		SynchronizationContext.SetSynchronizationContext(null);
 

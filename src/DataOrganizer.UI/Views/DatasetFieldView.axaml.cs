@@ -12,7 +12,6 @@ using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces;
 using System;
 using System.ComponentModel;
-using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -76,9 +75,10 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
-	/// Signal source that fires a one-shot highlight animation of <see cref="AreaBrush" />.
+	/// Signal of the records to highlight; a one-shot animation of <see cref="AreaBrush" /> plays for the record of the
+	/// view.
 	/// </summary>
-	public IObservable<Unit>? HighlightSignal
+	public IObservable<object>? HighlightSignal
 	{
 		get => GetValue(HighlightSignalProperty);
 		set => SetValue(HighlightSignalProperty, value);
@@ -210,8 +210,8 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// <summary>
 	/// Identifies the <see cref="HighlightSignal" /> avalonia property.
 	/// </summary>
-	public static readonly StyledProperty<IObservable<Unit>?> HighlightSignalProperty = AvaloniaProperty
-		.Register<DatasetFieldView, IObservable<Unit>?>(name: nameof(HighlightSignal));
+	public static readonly StyledProperty<IObservable<object>?> HighlightSignalProperty = AvaloniaProperty
+		.Register<DatasetFieldView, IObservable<object>?>(name: nameof(HighlightSignal));
 
 	/// <summary>
 	/// Identifies the <see cref="IsColor" /> avalonia property.
@@ -279,7 +279,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// Copies <see cref="Text" /> value to system clipboard.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasText))]
-	private async Task CopyToClipboard()
+	private async Task CopyToClipboardAsync()
 	{
 		if (string.IsNullOrWhiteSpace(Text) || ClipboardWriter is not { } writer)
 		{
@@ -310,7 +310,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// <summary>
 	/// <see cref="HighlightSignal" /> <see cref="IObserver{T}.OnNext" /> handler.
 	/// </summary>
-	private void HighlightSignal_OnNext(Unit signal) => _ = BrushAnimations.ApplyHighlightAnimationAsync(() => AreaBrush);
+	private void HighlightSignal_OnNext(object record) => _ = BrushAnimations.ApplyHighlightAnimationAsync(() => AreaBrush);
 
 	/// <summary>
 	/// <see cref="IsHiddenProperty" /> changed handler.
@@ -364,8 +364,9 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 
 		this
 			.GetObservable(HighlightSignalProperty)
-			.Select(static x => x ?? Observable.Never<Unit>())
+			.Select(static x => x ?? Observable.Never<object>())
 			.Switch()
+			.Where(x => ReferenceEquals(x, DataContext))
 			.Subscribe(HighlightSignal_OnNext)
 			.DisposeWith(_disposables);
 

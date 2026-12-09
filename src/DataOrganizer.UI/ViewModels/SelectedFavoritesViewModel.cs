@@ -8,6 +8,7 @@ using DataOrganizer.Hierarchy.FilteredLists.Extensions;
 using DataOrganizer.Hierarchy.FilteredLists.Helpers;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Helpers.Views;
 using System;
@@ -62,7 +63,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	public partial double NavigationColumnWidth { get; set; }
 
 	/// <inheritdoc cref="FavoritesViewSettings.OrderedCategoryIds" />
-	public List<Guid> OrderedCategoryIds { get; } = [];
+	public IReadOnlyList<Guid> OrderedCategoryIds => _orderedCategoryIds;
 
 	/// <summary>
 	/// The selected object in the <see cref="Categories" />.
@@ -77,7 +78,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	public partial FileDto? SelectedFavorite { get; set; }
 
 	/// <inheritdoc cref="FavoritesViewSettings.SelectedPairs" />
-	public List<FavoriteSelection> SelectedPairs { get; } = [];
+	public IReadOnlyList<FavoriteSelection> SelectedPairs => _selectedPairs;
 	#endregion
 
 	#region Partial
@@ -141,7 +142,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 
 		_categoriesFilter.PostToUi(() => SelectedCategory = selected);
 
-		OrderedCategoryIds.ClearAddRange(_categoriesFilter.SelectFromSource(x => x.Id));
+		_orderedCategoryIds.ClearAddRange(_categoriesFilter.SelectFromSource(x => x.Id));
 	}
 
 	/// <summary>
@@ -176,6 +177,12 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	/// </summary>
 	private readonly FilteredCollection<FileDto> _favoritesFilter;
 
+	/// <inheritdoc cref="OrderedCategoryIds" />
+	private readonly List<Guid> _orderedCategoryIds = [];
+
+	/// <inheritdoc cref="SelectedPairs" />
+	private readonly List<FavoriteSelection> _selectedPairs = [];
+
 	/// <summary>
 	/// Previous <see cref="SelectedCategory" /> value.
 	/// </summary>
@@ -193,6 +200,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	/// </summary>
 	public SelectedFavoritesViewModel(
 		IContentCopier contentCopier,
+		IDispatcherAccessor dispatcher,
 		IMessenger messenger,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider) : base(
@@ -201,12 +209,14 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 			exceptionHandler)
 	{
 		_categoriesFilter = new(
+			dispatcher,
 			this.FilterPredicate(
 				x => x.CategorySearch,
 				timeProvider),
 			autoRefreshOn: x => x.Name);
 
 		_favoritesFilter = new(
+			dispatcher,
 			this.FilterPredicate(
 				x => x.FavoriteSearch,
 				timeProvider),
@@ -247,11 +257,11 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 
 		FavoriteCategory[] ordered = [.. categories.OrderBySequenceKeepSource(kept, x => x.Id)];
 
-		OrderedCategoryIds.AddRange(kept);
+		_orderedCategoryIds.AddRange(kept);
 
 		_categoriesFilter.AddRange(ordered);
 
-		SelectedPairs.AddRange(selectedPairs);
+		_selectedPairs.AddRange(selectedPairs);
 
 		_categoriesFilter.PostToUi(() => SelectedCategory = ordered.FirstOrDefault(x => x.Id == selectedCategoryId));
 	}
@@ -269,13 +279,13 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 
 		_previousSelectedFavorite = null;
 
-		OrderedCategoryIds.Clear();
+		_orderedCategoryIds.Clear();
 
 		SelectedCategory = null;
 
 		SelectedFavorite = null;
 
-		SelectedPairs.Clear();
+		_selectedPairs.Clear();
 	}
 
 	/// <inheritdoc />
@@ -299,7 +309,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 		}
 		else
 		{
-			SelectedPairs.Add(new()
+			_selectedPairs.Add(new()
 			{
 				CategoryId = category.Id,
 				FavoriteId = favoriteId

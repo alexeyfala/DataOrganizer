@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 /// <summary>
 /// Factory methods that build records of a dataset.
 /// </summary>
-public static class DatasetRecordFactory
+internal static class DatasetRecordFactory
 {
 	#region Methods
 	/// <summary>

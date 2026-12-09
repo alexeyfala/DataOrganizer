@@ -33,13 +33,16 @@ public static class SqlitePragmas
 	/// <inheritdoc cref="Apply" />
 	public static async Task ApplyAsync(DbConnection connection, CancellationToken token = default)
 	{
-		await using DbCommand command = connection.CreateCommand();
+		DbCommand command = connection.CreateCommand();
 
-		command.CommandText = Statements;
+		await using (command.ConfigureAwait(false))
+		{
+			command.CommandText = Statements;
 
-		await command
-			.ExecuteNonQueryAsync(token)
-			.ConfigureAwait(false);
+			await command
+				.ExecuteNonQueryAsync(token)
+				.ConfigureAwait(false);
+		}
 	}
 
 	/// <summary>

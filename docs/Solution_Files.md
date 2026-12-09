@@ -9,6 +9,7 @@
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
   - 💻 [`get-msi-product-code.ps1`](../build/get-msi-product-code.ps1) — the ProductCode of the `.msi`, for the bundle.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
+  - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
   - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
   - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.
   - 💻 [`update-dotnet-runtime.ps1`](../build/update-dotnet-runtime.ps1) — pins the bundle to the latest .NET runtime patch.
@@ -23,6 +24,7 @@
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
+    - 📄 [`PSScriptAnalyzer.md`](Development/PSScriptAnalyzer.md) — installing PSScriptAnalyzer and checking the scripts with it.
     - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📁 **`Images/`**
     - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
@@ -56,7 +58,10 @@
     - ⚙️ [`tasks.json`](../.vscode/tasks.json) — build tasks.
   - ⚙️ [`.editorconfig`](../.editorconfig) — code style and naming rules.
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
-  - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository.
+  - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository, after the [`VisualStudio.gitignore`](https://github.com/github/gitignore/blob/main/VisualStudio.gitignore) template.
+  - ⚙️ [`.globalconfig`](../.globalconfig) — levels of the analyzer rules whose findings lie outside the C# files.
+  - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
+  - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules, such as the cyclomatic complexity of a method.
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
   - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
   - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
@@ -65,12 +70,18 @@
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
+  - ⚙️ [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) — the rules of PSScriptAnalyzer for the scripts.
   - 📄 [`README.md`](../README.md) — the repository front page.
   - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution: it leaves out the AvaloniaEdit texts, which have no neutral file here.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.
   - ⚙️ [`stryker-config.json`](../stryker-config.json) — shared settings of the mutation runs.
   - ⚖️ [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) — third-party licences; generated, never edited by hand.
+- 📁 **`src/`** — the projects of the application.
+  - ⚙️ [`BannedSymbols.txt`](../src/BannedSymbols.txt) — the API the application does not call, on top of the list of every project.
+  - ⚙️ [`Directory.Build.props`](../src/Directory.Build.props) — settings shared by the projects of the application.
 - 📁 **`tests/`** — the test projects.
+  - ⚙️ [`BannedSymbols.txt`](../tests/BannedSymbols.txt) — the API no test calls, on top of the list of every project.
+  - ⚙️ [`BannedSymbols.UnitTests.txt`](../tests/BannedSymbols.UnitTests.txt) — the API no unit test calls: the disk.
   - ⚙️ [`Directory.Build.props`](../tests/Directory.Build.props) — packages and settings shared by the test projects.
 
 **Project files** — not part of the tree above.

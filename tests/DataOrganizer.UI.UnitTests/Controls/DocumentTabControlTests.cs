@@ -1140,6 +1140,105 @@ internal sealed class DocumentTabControlTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentTabControl.OnAttachedToVisualTree" />: back in the window, the tabs follow the removals of their
+	/// items again, and a removed item gives up its view.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnAttachedToVisualTree_Follows_The_Removals_Again()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first", "second"];
+
+		IDataTemplate template = Substitute.For<IDataTemplate, IViewCache>();
+
+		template
+			.Match(Arg.Any<object?>())
+			.Returns(true);
+
+		template
+			.Build(Arg.Any<object?>())
+			.Returns(_ => new Border());
+
+		DocumentTabControl sut = new()
+		{
+			ContentTemplate = template,
+			ItemsSource = items
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = sut;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Leaving the window forgot the views of both tabs.
+		((IViewCache)template).ClearReceivedCalls();
+
+		// Act
+		items.Remove("first");
+
+		// Assert
+		((IViewCache)template)
+			.Received(1)
+			.Remove("first");
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTabControl.OnDetachedFromVisualTree" />: out of the window, the tabs forget the views of their
+	/// items once and let the collection go, so a removal afterwards leaves the cache alone.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnDetachedFromVisualTree_Forgets_The_Views_Once()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first", "second"];
+
+		IDataTemplate template = Substitute.For<IDataTemplate, IViewCache>();
+
+		template
+			.Match(Arg.Any<object?>())
+			.Returns(true);
+
+		template
+			.Build(Arg.Any<object?>())
+			.Returns(_ => new Border());
+
+		DocumentTabControl sut = new()
+		{
+			ContentTemplate = template,
+			ItemsSource = items
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		// Act
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		items.Remove("first");
+
+		// Assert
+		((IViewCache)template)
+			.Received(1)
+			.Remove("first");
+
+		((IViewCache)template)
+			.Received(1)
+			.Remove("second");
+	}
+
+	/// <summary>
 	/// <see cref="DocumentTabControl.PreviousItem" />: a selection keeps the item it leaves.
 	/// </summary>
 	[AvaloniaTest]

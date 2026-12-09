@@ -21,17 +21,24 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# Windows PowerShell reaches the members of the Windows Installer automation objects only through InvokeMember.
-function Invoke-Member($target, [string]$name, [System.Reflection.BindingFlags]$kind, [object[]]$arguments) {
-    $target.GetType().InvokeMember($name, $kind, $null, $target, $arguments)
+
+function Invoke-Member ($Target, [string]$Name, [System.Reflection.BindingFlags]$Kind, [object[]]$Arguments) {
+    <#
+    .SYNOPSIS
+        Calls a member of a Windows Installer automation object.
+    .DESCRIPTION
+        Windows PowerShell reaches the members of these objects only through InvokeMember.
+    #>
+    $Target.GetType().InvokeMember($Name, $Kind, $null, $Target, $Arguments)
 }
+
 
 $installer = New-Object -ComObject WindowsInstaller.Installer
 # Mode 0 opens the database read-only.
-$database = Invoke-Member $installer 'OpenDatabase' 'InvokeMethod' @((Resolve-Path -LiteralPath $MsiFile).ProviderPath, 0)
-$view = Invoke-Member $database 'OpenView' 'InvokeMethod' @('SELECT `Value` FROM `Property` WHERE `Property` = ''ProductCode''')
-Invoke-Member $view 'Execute' 'InvokeMethod' $null
-$record = Invoke-Member $view 'Fetch' 'InvokeMethod' $null
+$database = Invoke-Member -Target $installer -Name 'OpenDatabase' -Kind 'InvokeMethod' -Arguments @((Resolve-Path -LiteralPath $MsiFile).ProviderPath, 0)
+$view = Invoke-Member -Target $database -Name 'OpenView' -Kind 'InvokeMethod' -Arguments @('SELECT `Value` FROM `Property` WHERE `Property` = ''ProductCode''')
+Invoke-Member -Target $view -Name 'Execute' -Kind 'InvokeMethod' -Arguments $null
+$record = Invoke-Member -Target $view -Name 'Fetch' -Kind 'InvokeMethod' -Arguments $null
 if (-not $record) { throw "$MsiFile has no ProductCode." }
 
-Invoke-Member $record 'StringData' 'GetProperty' @([int]1)
+Invoke-Member -Target $record -Name 'StringData' -Kind 'GetProperty' -Arguments @([int]1)

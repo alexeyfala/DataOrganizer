@@ -145,9 +145,9 @@ internal sealed class ImportScenarioTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			openFilesCloser.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>());
+			_ = openFilesCloser.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>());
 
-			dataExchange.ImportDataAsync(hierarchy);
+			_ = dataExchange.ImportDataAsync(hierarchy);
 		});
 	}
 

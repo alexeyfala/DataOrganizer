@@ -7,7 +7,7 @@ namespace DataOrganizer.Desktop;
 /// <summary>
 /// Entry point of the application on Windows and Linux.
 /// </summary>
-public static class Program
+internal static class Program
 {
 	#region Methods
 	// Initialization code. Don't use any Avalonia, third-party APIs or any

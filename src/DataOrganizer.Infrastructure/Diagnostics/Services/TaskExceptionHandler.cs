@@ -1,6 +1,7 @@
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using Serilog;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.Diagnostics.Services;
@@ -24,7 +25,7 @@ public class TaskExceptionHandler : ITaskExceptionHandler
 	/// <inheritdoc />
 	public void Watch(Task task)
 	{
-		task.ContinueWith(x =>
+		_ = task.ContinueWith(x =>
 		{
 			// Stryker disable once Block,Statement : a faulted task always carries its exception
 			if (x.Exception is null)
@@ -33,7 +34,7 @@ public class TaskExceptionHandler : ITaskExceptionHandler
 			}
 
 			_logger.LogException(x.Exception);
-		}, TaskContinuationOptions.OnlyOnFaulted);
+		}, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 	}
 	#endregion
 }

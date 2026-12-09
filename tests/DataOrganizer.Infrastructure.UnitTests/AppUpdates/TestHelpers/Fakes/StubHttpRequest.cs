@@ -6,7 +6,7 @@ namespace DataOrganizer.Infrastructure.UnitTests.AppUpdates.TestHelpers.Fakes;
 /// <summary>
 /// Data of a request received by <see cref="StubHttpMessageHandler" />.
 /// </summary>
-public sealed class StubHttpRequest
+internal sealed class StubHttpRequest
 {
 	#region Properties
 	/// <summary>

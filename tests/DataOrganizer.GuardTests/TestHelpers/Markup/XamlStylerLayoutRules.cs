@@ -96,7 +96,7 @@ internal static class XamlStylerLayoutRules
 
 				case XmlNodeType.Text:
 					current.HasSingleLineText = true;
-					current.HasMultiLineText |= node.Value.Contains('\n');
+					current.HasMultiLineText |= node.Value.Contains('\n', StringComparison.Ordinal);
 					current.Texts.Add(node);
 					break;
 
@@ -249,7 +249,7 @@ internal static class XamlStylerLayoutRules
 	/// </summary>
 	private static IEnumerable<MarkupViolation> CheckWhitespace(string text, MarkupNode whitespace, OpenElement parent)
 	{
-		bool hasLineEnd = whitespace.Value.Contains('\n');
+		bool hasLineEnd = whitespace.Value.Contains('\n', StringComparison.Ordinal);
 
 		if (hasLineEnd)
 		{

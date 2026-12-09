@@ -8,7 +8,7 @@ namespace DataOrganizer.MacOS;
 /// <summary>
 /// Entry point of the application on macOS.
 /// </summary>
-public static class Program
+internal static class Program
 {
 	#region Methods
 	// Initialization code. Don't use any Avalonia, third-party APIs or any

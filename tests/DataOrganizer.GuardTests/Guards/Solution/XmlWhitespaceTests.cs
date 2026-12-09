@@ -30,7 +30,7 @@ internal sealed class XmlWhitespaceTests
 		"*.wxi",
 		"*.wxl",
 		"*.wxs",
-		"*.xml",
+		"*.xml"
 	];
 	#endregion
 
@@ -42,7 +42,7 @@ internal sealed class XmlWhitespaceTests
 	public void Lines_Are_Indented_With_Tabs_Only()
 	{
 		// Act
-		string[] violations = [.. FindLines(static line => line.TrimStart('\t').StartsWith(' '))];
+		string[] violations = [.. FindLines(static line => line.TrimStart('\t').StartsWith(' ', StringComparison.Ordinal))];
 
 		// Assert
 		violations
@@ -57,7 +57,7 @@ internal sealed class XmlWhitespaceTests
 	public void Lines_End_Without_Whitespace()
 	{
 		// Act
-		string[] violations = [.. FindLines(static line => line.EndsWith(' ') || line.EndsWith('\t'))];
+		string[] violations = [.. FindLines(static line => line.EndsWith(' ', StringComparison.Ordinal) || line.EndsWith('\t', StringComparison.Ordinal))];
 
 		// Assert
 		violations

@@ -7,7 +7,7 @@ namespace Setup.CustomActions.Helpers;
 /// <summary>
 /// The list of product codes in the value of a property, as FindRelatedProducts writes it.
 /// </summary>
-public static class ProductCodeList
+internal static class ProductCodeList
 {
 	#region Data
 	/// <summary>

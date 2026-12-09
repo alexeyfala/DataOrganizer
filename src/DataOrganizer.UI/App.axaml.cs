@@ -494,7 +494,7 @@ public sealed class App : Application
 
 		File.AppendAllText(
 			filePath,
-			$"[{DateTime.Now}] {ex.Message} → {SerilogExtensions.GetSourceInfo()}" + Environment.NewLine);
+			$"[{TimeProvider.System.GetLocalNow().DateTime}] {ex.Message} → {SerilogExtensions.GetSourceInfo()}" + Environment.NewLine);
 
 		Process.Start(new ProcessStartInfo
 		{

@@ -145,7 +145,7 @@ internal sealed partial class AppTests
 	/// the services it uses log through that logger.
 	/// </summary>
 	[AvaloniaTest]
-	public void RegisterServices_Builds_The_Logger_That_Writes_Into_The_Console()
+	public async Task RegisterServices_Builds_The_Logger_That_Writes_Into_The_Console()
 	{
 		// Arrange
 		ServiceCollection services = [];
@@ -157,15 +157,18 @@ internal sealed partial class AppTests
 		// The environment of the test keeps the folders of the application untouched.
 		services.AddSingleton(Substitute.For<IAppEnvironment>());
 
-		using ServiceProvider provider = services.BuildServiceProvider();
+		await using ServiceProvider provider = services.BuildServiceProvider();
 
 		// Act
 		Task<ILogger> task = Task.Run(() => provider.GetRequiredService<ILogger>());
 
 		// Assert
-		task.Wait(TimeSpan.FromSeconds(10))
+		// The limit only guards against a hang of the logger that logs through itself.
+		Func<Task> wait = () => task.WaitAsync(TimeSpan.FromSeconds(10));
+
+		await wait
 			.Should()
-			.BeTrue();
+			.NotThrowAsync();
 	}
 
 	/// <summary>

@@ -31,7 +31,7 @@ public static class LineEndingExtensions
 		LineEnding.Cr => "\r",
 		LineEnding.CrLf => "\r\n",
 		LineEnding.Lf => "\n",
-		_ => throw new NotImplementedException()
+		_ => throw new ArgumentOutOfRangeException(nameof(lineEnding))
 	};
 	#endregion
 }

@@ -1,4 +1,4 @@
-# Remove the line below if you want to inherit .editorconfig settings from higher directories
+# The root of the settings: no .editorconfig in a folder above the repository applies
 root = true
 
 # All files
@@ -16,6 +16,18 @@ indent_size = 4
 tab_width = 4
 end_of_line = crlf
 insert_final_newline = true
+
+# PowerShell scripts — spaces, as PSScriptAnalyzer checks them; the UTF-8 of all files, a byte order mark only for
+# a script with text beyond ASCII, which Windows PowerShell would read in the ANSI code page otherwise
+[*.{ps1,psd1,psm1}]
+indent_style = space
+indent_size = 4
+end_of_line = crlf
+insert_final_newline = true
+
+# Shell scripts — LF, as a CR at the line end breaks them on Linux
+[*.sh]
+end_of_line = lf
 
 # C# files
 [*.cs]
@@ -35,7 +47,6 @@ dotnet_search_reference_assemblies = true
 # Organize usings
 dotnet_separate_import_directive_groups = false
 dotnet_sort_system_directives_first = false
-file_header_template = unset
 
 # this. and Me. preferences
 dotnet_style_qualification_for_event = false
@@ -263,19 +274,16 @@ dotnet_naming_rule.locals_should_be_camel_case.style = camel_case
 # Symbol specifications
 
 dotnet_naming_symbols.interfaces.applicable_kinds = interface
-dotnet_naming_symbols.interfaces.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
-dotnet_naming_symbols.interfaces.required_modifiers =
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
 
 dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
 dotnet_naming_symbols.type_parameters.applicable_accessibilities = *
-dotnet_naming_symbols.type_parameters.required_modifiers =
 
 dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, delegate
-dotnet_naming_symbols.types.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
-dotnet_naming_symbols.types.required_modifiers =
+dotnet_naming_symbols.types.applicable_accessibilities = *
 
 dotnet_naming_symbols.constants.applicable_kinds = field
-dotnet_naming_symbols.constants.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
+dotnet_naming_symbols.constants.applicable_accessibilities = *
 dotnet_naming_symbols.constants.required_modifiers = const
 
 dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
@@ -286,64 +294,48 @@ dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readon
 # and their native spelling survives.
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private, protected, private_protected
-dotnet_naming_symbols.private_fields.required_modifiers =
 
 dotnet_naming_symbols.non_field_members.applicable_kinds = property, event, method
-dotnet_naming_symbols.non_field_members.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
-dotnet_naming_symbols.non_field_members.required_modifiers =
+dotnet_naming_symbols.non_field_members.applicable_accessibilities = *
 
 dotnet_naming_symbols.local_functions.applicable_kinds = local_function
 dotnet_naming_symbols.local_functions.applicable_accessibilities = *
-dotnet_naming_symbols.local_functions.required_modifiers =
 
 dotnet_naming_symbols.parameters.applicable_kinds = parameter
 dotnet_naming_symbols.parameters.applicable_accessibilities = *
-dotnet_naming_symbols.parameters.required_modifiers =
 
 dotnet_naming_symbols.locals.applicable_kinds = local
 dotnet_naming_symbols.locals.applicable_accessibilities = *
-dotnet_naming_symbols.locals.required_modifiers =
 
 # Naming styles
 
-dotnet_naming_style.pascal_case.required_prefix =
-dotnet_naming_style.pascal_case.required_suffix =
-dotnet_naming_style.pascal_case.word_separator =
 dotnet_naming_style.pascal_case.capitalization = pascal_case
 
-dotnet_naming_style.camel_case.required_prefix =
-dotnet_naming_style.camel_case.required_suffix =
-dotnet_naming_style.camel_case.word_separator =
 dotnet_naming_style.camel_case.capitalization = camel_case
 
 dotnet_naming_style.begins_with_i.required_prefix = I
-dotnet_naming_style.begins_with_i.required_suffix =
-dotnet_naming_style.begins_with_i.word_separator =
 dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
 dotnet_naming_style.begins_with_t.required_prefix = T
-dotnet_naming_style.begins_with_t.required_suffix =
-dotnet_naming_style.begins_with_t.word_separator =
 dotnet_naming_style.begins_with_t.capitalization = pascal_case
 
 dotnet_naming_style.begins_with_underscore.required_prefix = _
-dotnet_naming_style.begins_with_underscore.required_suffix =
-dotnet_naming_style.begins_with_underscore.word_separator =
 dotnet_naming_style.begins_with_underscore.capitalization = camel_case
 
 #### Rule severities ####
 
+###############################################################################
 # Code style (IDE)
+###############################################################################
 
 # Every code style rule is a warning, so the build reports it; the category also holds the style rules of NUnit.
 dotnet_analyzer_diagnostic.category-Style.severity = warning
 
 # The rules below are off, hints included: the code does not follow them, and their hints would fill the editor.
 
-# IDE0004, IDE0048, IDE0370 (redundant cast, parentheses for clarity, unnecessary !): a cast, parentheses or a !
-# the compiler does not need may still tell the reader a type or an order.
+# IDE0004, IDE0370 (redundant cast, unnecessary !): a cast or a ! the compiler does not need may still tell the reader
+# a type.
 dotnet_diagnostic.IDE0004.severity = none
-dotnet_diagnostic.IDE0048.severity = none
 dotnet_diagnostic.IDE0370.severity = none
 
 # IDE0010, IDE0072 (populate switch): a switch names the values it handles and leaves the rest to its default arm.
@@ -365,47 +357,142 @@ dotnet_diagnostic.IDE0058.severity = none
 # JSON002 (probable JSON string): such strings in the tests are data of the cases, one of them broken on purpose.
 dotnet_diagnostic.JSON002.severity = none
 
-# IDE0001, IDE0002 (simplify names): Visual Studio and dotnet format report them;
-# the build does not, even with EnforceCodeStyleInBuild.
+# IDE0033, IDE0054, IDE0065 (tuple item by position, compound assignment, using inside a namespace): SA1142, RCS1058
+# and SA1200 report every such case and more, and stay on.
+dotnet_diagnostic.IDE0033.severity = none
+dotnet_diagnostic.IDE0054.severity = none
+dotnet_diagnostic.IDE0065.severity = none
+
+# The rules below keep a warning line of their own: the build never reports them, even with EnforceCodeStyleInBuild;
+# only Visual Studio and dotnet format check them.
+
+# IDE0001, IDE0002 (simplify names)
 dotnet_diagnostic.IDE0001.severity = warning
 dotnet_diagnostic.IDE0002.severity = warning
 
-# IDE0005 (orphaned using): the build reports it only with this severity and the XML documentation written.
-dotnet_diagnostic.IDE0005.severity = warning
-
-# IDE0051, IDE0052 (unused private members)
-dotnet_diagnostic.IDE0051.severity = warning
-dotnet_diagnostic.IDE0052.severity = warning
-
-# IDE0059 (unused value assignment)
-dotnet_diagnostic.IDE0059.severity = warning
-
-# IDE0060 (unused parameter)
-dotnet_diagnostic.IDE0060.severity = warning
-
-# IDE1006 (naming rules above): the build reports a naming rule only when this diagnostic is enabled.
-dotnet_diagnostic.IDE1006.severity = warning
-
+###############################################################################
 # .NET analyzers
+###############################################################################
+
+# The All mode (Directory.Build.props) makes every rule a warning; the rules below are off for the reasons given, or on
+# beyond the mode.
 
 # CA1001 (owner of a disposable field is not IDisposable): behaviors and controls release such fields when they leave
 # the tree, and a helper is released by the type that owns it.
 dotnet_diagnostic.CA1001.severity = none
 
-# CA1051, CA1711, CA1716 (protected fields, reserved name suffixes, keywords of other languages): design rules for
-# libraries; the application has no outside consumers.
+# CA1008, CA1028 (enum without a zero value, enum not on Int32): the numbers of these enums are data: the settings keep
+# the colors of the theme under the numbers of Material design, and the byte of ContentPurpose marks the domain of
+# a ciphertext.
+dotnet_diagnostic.CA1008.severity = none
+dotnet_diagnostic.CA1028.severity = none
+
+# Design rules for libraries; the application has no outside consumers: CA1019 (accessors for the arguments of an
+# attribute), CA1030 (events instead of methods), CA1033 (interface methods callable by heirs), CA1034 (visible nested
+# types), CA1043 (indexer by an integer or a string), CA1044 (write-only property), CA1046 (equality operator on
+# a reference type), CA1051 (protected fields), CA1055 (URI returned as a string), CA1058 (base types not to extend),
+# CA1064 (public exceptions), CA1700 (enum value named Reserved), CA1711 (reserved name suffixes), CA1713 (events named
+# Before or After), CA1716 (keywords of other languages), CA1721 (property named like a Get method), CA1724 (type named
+# like a namespace), CA2225 (named alternates of operators), CA2226 (symmetric operators), CA2235 (serializable fields),
+# CA2237 (SerializableAttribute on an ISerializable type).
+dotnet_diagnostic.CA1019.severity = none
+dotnet_diagnostic.CA1030.severity = none
+dotnet_diagnostic.CA1033.severity = none
+dotnet_diagnostic.CA1034.severity = none
+dotnet_diagnostic.CA1043.severity = none
+dotnet_diagnostic.CA1044.severity = none
+dotnet_diagnostic.CA1046.severity = none
 dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1055.severity = none
+dotnet_diagnostic.CA1058.severity = none
+dotnet_diagnostic.CA1064.severity = none
+dotnet_diagnostic.CA1700.severity = none
 dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1713.severity = none
 dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1721.severity = none
+dotnet_diagnostic.CA1724.severity = none
+dotnet_diagnostic.CA2225.severity = none
+dotnet_diagnostic.CA2226.severity = none
+dotnet_diagnostic.CA2235.severity = none
+dotnet_diagnostic.CA2237.severity = none
+
+# CA1024 (method that could be a property): a method that walks the parents step by step stays a method.
+dotnet_diagnostic.CA1024.severity = none
+
+# CA1031 (catch of every exception): where a failure must not stop the application, it catches every exception on
+# purpose and logs it.
+dotnet_diagnostic.CA1031.severity = none
+
+# CA1054, CA1056, CA2234 (address as a string instead of Uri): the addresses are text: a constant of the update check,
+# the release link of the update feed, and a copied text of the clipboard, which need not parse as a Uri.
+dotnet_diagnostic.CA1054.severity = none
+dotnet_diagnostic.CA1056.severity = none
+dotnet_diagnostic.CA2234.severity = none
+
+# CA1060 (P/Invoke outside a class named NativeMethods): on, beyond the All mode.
+dotnet_diagnostic.CA1060.severity = warning
+
+# CA1062 (argument of a public method not checked for null): the nullable warnings are errors, so the compiler rejects
+# a null that the type of a parameter does not allow.
+dotnet_diagnostic.CA1062.severity = none
+
+# CA1063 (Dispose(bool) pattern): the disposable base of the view models has no finalizer and no native resources; it
+# disposes once and gives heirs a hook instead of Dispose(bool).
+dotnet_diagnostic.CA1063.severity = none
+
+# CA1308 (ToLowerInvariant instead of ToUpperInvariant): lower case makes text, such as a file extension, not a key for
+# a comparison.
+dotnet_diagnostic.CA1308.severity = none
+
+# CA1502 (cyclomatic complexity above the threshold of CodeMetricsConfig.txt): on, beyond the All mode.
+dotnet_diagnostic.CA1502.severity = warning
+
+# CA1505 (maintainability index too low): on, beyond the All mode.
+dotnet_diagnostic.CA1505.severity = warning
+
+# CA1506 (coupling between classes): stays off, as outside the All mode; the composition root, the view model of the
+# editor and the tests couple many types by design.
+dotnet_diagnostic.CA1506.severity = none
+
+# CA1508 (dead conditional code): its flow analysis loses values that a property pattern or an earlier pass of a loop
+# sets; every case it found was false.
+dotnet_diagnostic.CA1508.severity = none
+
+# CA1715 (prefixes I and T): repeats the naming rules above (IDE1006), which also cover the members that are not public.
+dotnet_diagnostic.CA1715.severity = none
+
+# CA1815 (struct without Equals and ==): it asks for equality members on every public struct, whether or not anything
+# compares it: code nobody would call.
+dotnet_diagnostic.CA1815.severity = none
+
+# CA1819 (property returns an array): the DTOs hold arrays on purpose: the encryption wipes the plain text in them in
+# place, and EF Core stores byte arrays without a converter.
+dotnet_diagnostic.CA1819.severity = none
 
 # CA1863 (cache a CompositeFormat): pays off on hot paths only, and a cached localized format would keep its culture.
 dotnet_diagnostic.CA1863.severity = none
+
+# CA2000 (disposable object lost without Dispose): an object passed to a method or a constructor goes to the one that
+# takes it, as with DisposeWith, a composite disposable and the clipboard.
+dotnet_code_quality.CA2000.dispose_ownership_transfer_at_method_call = true
+dotnet_code_quality.CA2000.dispose_ownership_transfer_at_constructor = true
+
+# CA2025 (disposable passed to a task not awaited before disposal): the task is awaited later, by a rollback or by the
+# test, before the object is disposed; every case it found was false.
+dotnet_diagnostic.CA2025.severity = none
+
+# CA2100 (SQL text from a variable): the SQL texts of the code are constants, and data reaches the database as
+# parameters of EF Core.
+dotnet_diagnostic.CA2100.severity = none
 
 # SYSLIB1096 (COM interfaces through [GeneratedComInterface]): the application stays on built-in COM,
 # which its late-bound calls to the Windows shell need, so the switch would gain nothing.
 dotnet_diagnostic.SYSLIB1096.severity = none
 
+###############################################################################
 # Roslynator
+###############################################################################
 
 # Every rule the package enables is a warning, so the build reports it.
 dotnet_analyzer_diagnostic.category-roslynator.severity = warning
@@ -425,18 +512,70 @@ dotnet_diagnostic.RCS1201.severity = silent
 dotnet_diagnostic.RCS1217.severity = silent
 dotnet_diagnostic.RCS1238.severity = silent
 
+# Rules whose every case a rule that stays on reports too: RCS1001, RCS1003 (IDE0011, SA1503, SA1519),
+# RCS1032 (IDE0047, SA1119), RCS1037 (IDE0055, SA1028), RCS1039 (SA1411), RCS1156 (CA1820), RCS1234 (CA1069),
+# RCS1244 (IDE0034), RCS1263 (SA1612, SA1620, CS1572, CS1711).
+dotnet_diagnostic.RCS1001.severity = none
+dotnet_diagnostic.RCS1003.severity = none
+dotnet_diagnostic.RCS1032.severity = none
+dotnet_diagnostic.RCS1037.severity = none
+dotnet_diagnostic.RCS1039.severity = none
+dotnet_diagnostic.RCS1156.severity = none
+dotnet_diagnostic.RCS1234.severity = none
+dotnet_diagnostic.RCS1244.severity = none
+dotnet_diagnostic.RCS1263.severity = none
+
 # Flag values of enums use the shift operator (RCS1254 needs this option).
 roslynator_enum_flag_value_style = shift_operator
 
-# StyleCop
+# The rules below are off in the package and on here, as the code follows them; each option sets the form they keep.
+# ROS0003 in .globalconfig reports a rule left without its option.
 
-# Every rule the package enables is a warning. The rules below are off because the style of the solution decides
-# otherwise.
+# RCS1050 (parentheses of an object creation with an initializer): omitted.
+dotnet_diagnostic.RCS1050.severity = warning
+roslynator_object_creation_parentheses_style = omit
+
+# RCS1051 (parentheses around the condition of a conditional expression): omitted.
+dotnet_diagnostic.RCS1051.severity = warning
+roslynator_conditional_operator_condition_parentheses_style = omit
+
+# RCS1096 (check of an enum flag): the HasFlag method.
+dotnet_diagnostic.RCS1096.severity = warning
+roslynator_enum_has_flag_style = method
+
+# RCS1248 (null check): the is null pattern.
+dotnet_diagnostic.RCS1248.severity = warning
+roslynator_null_check_style = pattern_matching
+
+# RCS1252 (infinite loop): while (true).
+dotnet_diagnostic.RCS1252.severity = warning
+roslynator_infinite_loop_style = while
+
+# RCS1253 (layout of a documentation summary): the text on lines of its own.
+dotnet_diagnostic.RCS1253.severity = warning
+roslynator_doc_comment_summary_style = multi_line
+
+# RCS1260 (trailing comma in an initializer, an enum or a switch expression): omitted.
+dotnet_diagnostic.RCS1260.severity = warning
+roslynator_trailing_comma_style = omit
+
+###############################################################################
+# StyleCop
+###############################################################################
+
+# Every rule the package enables is a warning, and SX1412 is on beyond them. The rules further below are off because
+# the style of the solution decides otherwise.
 
 # Private members and fields need documentation too (SA1600). The rules take the placement and the order of the usings
 # from csharp_using_directive_placement and dotnet_sort_system_directives_first above.
 stylecop.documentation.documentPrivateElements = true
 stylecop.documentation.documentPrivateFields = true
+
+# One type per file (SA1402) holds for every kind of type, not for classes only.
+stylecop.maintainability.topLevelTypes = class, interface, struct, delegate, enum
+
+# SX1412 (UTF-8 without a byte order mark): on, the encoding of every C# file.
+dotnet_diagnostic.SX1412.severity = warning
 
 # SA1027 (tabs and spaces): it also reports the spaces inside raw strings, which are data.
 dotnet_diagnostic.SA1027.severity = none
@@ -520,11 +659,165 @@ dotnet_diagnostic.SA1633.severity = none
 # says what it does.
 dotnet_diagnostic.SA1642.severity = none
 
+# Rules whose every case a rule of the code style that stays on reports too: SA1006 (IDE0055), SA1302, SA1303, SA1314
+# (IDE1006), SA1400 (IDE0040), SA1408 (IDE0048), SA1520 (IDE0011).
+dotnet_diagnostic.SA1006.severity = none
+dotnet_diagnostic.SA1302.severity = none
+dotnet_diagnostic.SA1303.severity = none
+dotnet_diagnostic.SA1314.severity = none
+dotnet_diagnostic.SA1400.severity = none
+dotnet_diagnostic.SA1408.severity = none
+dotnet_diagnostic.SA1520.severity = none
+
+###############################################################################
+# Threading analyzers (VSTHRD)
+###############################################################################
+
+# The rules keep their default levels. The rules below are off because the design of the application decides
+# otherwise.
+
+# VSTHRD003 (awaiting a task started elsewhere): it guards against deadlocks of JoinableTaskFactory, which the
+# application does not use; the code awaits the tasks of its own loops and completion sources.
+dotnet_diagnostic.VSTHRD003.severity = none
+
+# VSTHRD116 (ThreadStatic on an instance field): repeats CA2259.
+dotnet_diagnostic.VSTHRD116.severity = none
+
+# VSTHRD117 (ThreadStatic field set by an initializer): repeats CA2019.
+dotnet_diagnostic.VSTHRD117.severity = none
+
+# VSTHRD202 (return the task instead of awaiting it): async and await keep the exceptions and the using blocks of the
+# method.
+dotnet_diagnostic.VSTHRD202.severity = none
+
+###############################################################################
+# SharpSource
+###############################################################################
+
+# The rules keep the levels of the package. The rules below are off: a rule that stays on reports their cases, or the
+# code has no use for them.
+
+# Rules whose every case a rule that stays on reports too: SS001 (VSTHRD100), SS007 (RCS1191, RCS1157), SS013 (CA2200,
+# RCS1044), SS020 (NUnit1026), SS021 (NUnit1028), SS032 (RS0030), SS033, SS034, SS035 (CA1849, VSTHRD103, VSTHRD002,
+# which the tests switch off on purpose), SS042 (CA2259), SS044 (RCS1203), SS048 (CA2002), SS052 (CA2019),
+# SS059 (RCS1261), SS060 (CA1836, CA1860).
+dotnet_diagnostic.SS001.severity = none
+dotnet_diagnostic.SS007.severity = none
+dotnet_diagnostic.SS013.severity = none
+dotnet_diagnostic.SS020.severity = none
+dotnet_diagnostic.SS021.severity = none
+dotnet_diagnostic.SS032.severity = none
+dotnet_diagnostic.SS033.severity = none
+dotnet_diagnostic.SS034.severity = none
+dotnet_diagnostic.SS035.severity = none
+dotnet_diagnostic.SS042.severity = none
+dotnet_diagnostic.SS044.severity = none
+dotnet_diagnostic.SS048.severity = none
+dotnet_diagnostic.SS052.severity = none
+dotnet_diagnostic.SS059.severity = none
+dotnet_diagnostic.SS060.severity = none
+
+# Rules that a rule that stays on mostly repeats; they add only forms the code does not write: SS005 (CS0659;
+# GetHashCode without Equals), SS006 (CS8597; throw null!), SS010 (SA1129; new Guid() { }), SS014 (CA2241; an own
+# method with a format parameter), SS022, SS023, SS024, SS025, SS026, SS027, SS028, SS029, SS030 (CA1065, CA2219;
+# a throw in a nested function, from Dispose(bool), or an InvalidOperationException from a getter), SS047 (RCS1077;
+# a query expression), SS049 (CA1862; a pattern such as is "x").
+dotnet_diagnostic.SS005.severity = none
+dotnet_diagnostic.SS006.severity = none
+dotnet_diagnostic.SS010.severity = none
+dotnet_diagnostic.SS014.severity = none
+dotnet_diagnostic.SS022.severity = none
+dotnet_diagnostic.SS023.severity = none
+dotnet_diagnostic.SS024.severity = none
+dotnet_diagnostic.SS025.severity = none
+dotnet_diagnostic.SS026.severity = none
+dotnet_diagnostic.SS027.severity = none
+dotnet_diagnostic.SS028.severity = none
+dotnet_diagnostic.SS029.severity = none
+dotnet_diagnostic.SS030.severity = none
+dotnet_diagnostic.SS047.severity = none
+dotnet_diagnostic.SS049.severity = none
+
+# Rules for libraries the application does not use: SS038, SS043, SS056 (ASP.NET Core), SS054 (Newtonsoft.Json),
+# SS062 (Activity of System.Diagnostics), SS065 (Microsoft.Extensions.Logging), SS067 (StackExchange.Redis).
+dotnet_diagnostic.SS038.severity = none
+dotnet_diagnostic.SS043.severity = none
+dotnet_diagnostic.SS054.severity = none
+dotnet_diagnostic.SS056.severity = none
+dotnet_diagnostic.SS062.severity = none
+dotnet_diagnostic.SS065.severity = none
+dotnet_diagnostic.SS067.severity = none
+
+# SS002 (DateTime.Now): the application reads the local time from the TimeProvider, src bans DateTime.Now, and the
+# factories of the tests follow the local time.
+dotnet_diagnostic.SS002.severity = none
+
+# SS003 (division of an integer by an integer): the code divides integers on purpose, such as to round up.
+dotnet_diagnostic.SS003.severity = none
+
+# SS004 (Equals and GetHashCode of a type looked up in a collection): the DTOs are compared by reference.
+dotnet_diagnostic.SS004.severity = none
+
+# SS008, SS012 (GetHashCode of a mutable member, an operator that calls itself): the code writes neither, the equality
+# members come from Generator.Equals.
+dotnet_diagnostic.SS008.severity = none
+dotnet_diagnostic.SS012.severity = none
+
+# SS018, SS019 (every value of an enum, a default label): a switch names the values it handles; a switch over a closed
+# hierarchy is complete without a discard arm, which would switch off the completeness check of the compiler.
+dotnet_diagnostic.SS018.severity = none
+dotnet_diagnostic.SS019.severity = none
+
+# SS036, SS039 (explicit values of an enum, a member None of value 0): as with CA1008, the numbers of an enum matter
+# only where they are stored.
+dotnet_diagnostic.SS036.severity = none
+dotnet_diagnostic.SS039.severity = none
+
+# SS046 (stackalloc of an unchecked length): the stack buffers have constant lengths or the fixed key size of the
+# algorithm, which the rule takes for unchecked.
+dotnet_diagnostic.SS046.severity = none
+
+# SS058 (string concatenated in a loop): it takes any += of a string in a loop for an accumulation, such as a comma
+# added once to each line.
+dotnet_diagnostic.SS058.severity = none
+
+# SS061 (ImmutableArray created by new): the code uses no ImmutableArray.
+dotnet_diagnostic.SS061.severity = none
+
+# SS066 (disposable field not disposed): it misses DisposeWith, the dispose hook of the view models and
+# Interlocked.Exchange, and asks to dispose tasks and fields the type does not own; a guard test of the architecture
+# checks the release instead.
+dotnet_diagnostic.SS066.severity = none
+
 # Tests
 [tests/**.cs]
 
+# CA1812 (internal class never instantiated): the container creates the doubles and the subjects of a test through
+# reflection, and a message type of a test may serve only as a type argument.
+dotnet_diagnostic.CA1812.severity = none
+
+# CA1849, VSTHRD103 (blocking call in an async method): the synchronous members a test calls complete at once: the mock
+# file system, a SQLite connection, the cancellation of a token source.
+dotnet_diagnostic.CA1849.severity = none
+dotnet_diagnostic.VSTHRD103.severity = none
+
+# CA2007 (await without ConfigureAwait): a test continues on its own context, the dispatcher of Avalonia in the headless
+# tests and the context of NUnit in the others.
+dotnet_diagnostic.CA2007.severity = none
+
+# NUnit1028 (public method of a fixture that is not a test): a warning, beyond the hint of the package; SharpSource's
+# SS021 repeats it and stays off.
+dotnet_diagnostic.NUnit1028.severity = warning
+
 # SA1402 (one type per file): a small helper type of a fixture may stay in its file.
 dotnet_diagnostic.SA1402.severity = none
+
+# VSTHRD002 (synchronous wait): a test completes work on the thread pool and waits for it, then runs the posted
+# continuations on its own context.
+dotnet_diagnostic.VSTHRD002.severity = none
+
+# VSTHRD200 (Async suffix): a test is named after the member it exercises and its scenario.
+dotnet_diagnostic.VSTHRD200.severity = none
 
 # EF Core migrations
 [src/DataOrganizer.Database.Migrations/Migrations/**.cs]

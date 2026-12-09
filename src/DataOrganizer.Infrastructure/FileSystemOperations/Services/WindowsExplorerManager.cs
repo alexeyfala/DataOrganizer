@@ -19,16 +19,6 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 public sealed partial class WindowsExplorerManager : IExplorerManager
 {
 	#region Data
-	/// <summary>
-	/// Name of the Windows kernel library.
-	/// </summary>
-	private const string Kernel32Dll = "kernel32.dll";
-
-	/// <summary>
-	/// Name of the Windows user interface library.
-	/// </summary>
-	private const string User32Dll = "user32.dll";
-
 	/// <inheritdoc cref="IProcessLauncher" />
 	private readonly IProcessLauncher _processLauncher;
 	#endregion
@@ -110,9 +100,9 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 					{
 						IntPtr hwnd = (int)window.HWND;
 
-						if (IsIconic(hwnd))
+						if (NativeMethods.IsIconic(hwnd))
 						{
-							ShowWindow(hwnd, SW_RESTORE);
+							NativeMethods.ShowWindow(hwnd, NativeMethods.SW_RESTORE);
 						}
 
 						ForceForeground(hwnd);
@@ -160,32 +150,32 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 	#region Helpers
 	/// <summary>
 	/// Brings the window to the front.
-	/// <see cref="SetForegroundWindow" /> only works if the calling thread is - foreground.
+	/// <see cref="NativeMethods.SetForegroundWindow" /> only works if the calling thread is - foreground.
 	/// Trick: temporarily bind your thread to the thread of the current foreground window.
 	/// </summary>
 	private static void ForceForeground(IntPtr hwnd)
 	{
-		IntPtr foreground = GetForegroundWindow();
+		IntPtr foreground = NativeMethods.GetForegroundWindow();
 
-		uint foregroundThread = GetWindowThreadProcessId(foreground, out _);
+		uint foregroundThread = NativeMethods.GetWindowThreadProcessId(foreground, out _);
 
-		uint currentThread = GetCurrentThreadId();
+		uint currentThread = NativeMethods.GetCurrentThreadId();
 
 		if (foregroundThread != currentThread)
 		{
-			AttachThreadInput(currentThread, foregroundThread, true);
+			NativeMethods.AttachThreadInput(currentThread, foregroundThread, true);
 
-			SetForegroundWindow(hwnd);
+			NativeMethods.SetForegroundWindow(hwnd);
 
-			ShowWindow(hwnd, SW_SHOW);
+			NativeMethods.ShowWindow(hwnd, NativeMethods.SW_SHOW);
 
-			AttachThreadInput(currentThread, foregroundThread, false);
+			NativeMethods.AttachThreadInput(currentThread, foregroundThread, false);
 		}
 		else
 		{
-			SetForegroundWindow(hwnd);
+			NativeMethods.SetForegroundWindow(hwnd);
 
-			ShowWindow(hwnd, SW_SHOW);
+			NativeMethods.ShowWindow(hwnd, NativeMethods.SW_SHOW);
 		}
 	}
 
@@ -214,7 +204,7 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 				return;
 			}
 
-			document.SelectItem(folderItem, SVSI_SELECT_ITEM);
+			document.SelectItem(folderItem, NativeMethods.SVSI_SELECT_ITEM);
 		}
 		catch
 		{
@@ -278,69 +268,89 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 	}
 	#endregion
 
-	#region Native
+	#region Nested Types
 	/// <summary>
-	/// Shell view flags that select an item, deselect the others, scroll it into view and focus it.
+	/// Native functions of Windows for windows and threads, with their constants.
 	/// </summary>
-	private const int SVSI_SELECT_ITEM = 0x001D;
+	private static partial class NativeMethods
+	{
+		#region Data
+		/// <summary>
+		/// Shell view flags that select an item, deselect the others, scroll it into view and focus it.
+		/// </summary>
+		internal const int SVSI_SELECT_ITEM = 0x001D;
 
-	/// <summary>
-	/// <c>ShowWindow</c> command that restores a minimized or maximized window.
-	/// </summary>
-	private const int SW_RESTORE = 9;
+		/// <summary>
+		/// <c>ShowWindow</c> command that restores a minimized or maximized window.
+		/// </summary>
+		internal const int SW_RESTORE = 9;
 
-	/// <summary>
-	/// <c>ShowWindow</c> command that shows a window in its current size and position.
-	/// </summary>
-	private const int SW_SHOW = 5;
+		/// <summary>
+		/// <c>ShowWindow</c> command that shows a window in its current size and position.
+		/// </summary>
+		internal const int SW_SHOW = 5;
 
-	/// <summary>
-	/// Attaches or detaches the input of one thread to that of another.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static partial bool AttachThreadInput(
-		uint idAttach,
-		uint idAttachTo,
-		[MarshalAs(UnmanagedType.Bool)] bool fAttach);
+		/// <summary>
+		/// Name of the Windows kernel library.
+		/// </summary>
+		private const string Kernel32Dll = "kernel32.dll";
 
-	/// <summary>
-	/// Returns the id of the calling thread.
-	/// </summary>
-	[LibraryImport(Kernel32Dll)]
-	private static partial uint GetCurrentThreadId();
+		/// <summary>
+		/// Name of the Windows user interface library.
+		/// </summary>
+		private const string User32Dll = "user32.dll";
+		#endregion
 
-	/// <summary>
-	/// Returns the handle of the foreground window.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	private static partial IntPtr GetForegroundWindow();
+		#region Methods
+		/// <summary>
+		/// Attaches or detaches the input of one thread to that of another.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static partial bool AttachThreadInput(
+			uint idAttach,
+			uint idAttachTo,
+			[MarshalAs(UnmanagedType.Bool)] bool fAttach);
 
-	/// <summary>
-	/// Returns the id of the thread that created the window and the id of its process.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	private static partial uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+		/// <summary>
+		/// Returns the id of the calling thread.
+		/// </summary>
+		[LibraryImport(Kernel32Dll)]
+		internal static partial uint GetCurrentThreadId();
 
-	/// <summary>
-	/// Tells whether the window is minimized.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static partial bool IsIconic(IntPtr hWnd);
+		/// <summary>
+		/// Returns the handle of the foreground window.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		internal static partial IntPtr GetForegroundWindow();
 
-	/// <summary>
-	/// Brings the window to the foreground and activates it.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static partial bool SetForegroundWindow(IntPtr hWnd);
+		/// <summary>
+		/// Returns the id of the thread that created the window and the id of its process.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		internal static partial uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
-	/// <summary>
-	/// Sets the show state of the window.
-	/// </summary>
-	[LibraryImport(User32Dll)]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static partial bool ShowWindow(IntPtr hWnd, int nCmdShow);
+		/// <summary>
+		/// Tells whether the window is minimized.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static partial bool IsIconic(IntPtr hWnd);
+
+		/// <summary>
+		/// Brings the window to the foreground and activates it.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static partial bool SetForegroundWindow(IntPtr hWnd);
+
+		/// <summary>
+		/// Sets the show state of the window.
+		/// </summary>
+		[LibraryImport(User32Dll)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static partial bool ShowWindow(IntPtr hWnd, int nCmdShow);
+		#endregion
+	}
 	#endregion
 }

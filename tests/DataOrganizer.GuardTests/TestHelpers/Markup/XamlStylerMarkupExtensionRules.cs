@@ -62,7 +62,7 @@ internal static class XamlStylerMarkupExtensionRules
 	/// </summary>
 	public static MarkupExtension? ParseValue(string value)
 	{
-		if (!value.Contains('{'))
+		if (!value.Contains('{', StringComparison.Ordinal))
 		{
 			return null;
 		}

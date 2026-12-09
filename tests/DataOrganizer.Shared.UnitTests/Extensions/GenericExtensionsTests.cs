@@ -301,7 +301,7 @@ internal sealed class GenericExtensionsTests
 	/// <summary>
 	/// Object with a writable property and a read-only one, which a copy passes over.
 	/// </summary>
-	public sealed class PartlyWritable
+	private sealed class PartlyWritable
 	{
 		/// <summary>
 		/// Writable name.
@@ -317,7 +317,7 @@ internal sealed class GenericExtensionsTests
 	/// <summary>
 	/// Target with a read-only Name property to verify skip behaviour.
 	/// </summary>
-	public sealed class ReadOnlyTarget
+	private sealed class ReadOnlyTarget
 	{
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ReadOnlyTarget" /> class.
@@ -333,7 +333,7 @@ internal sealed class GenericExtensionsTests
 	/// <summary>
 	/// Source/target with all-writable public properties of different types for cross-type copy tests.
 	/// </summary>
-	public sealed class Source
+	private sealed class Source
 	{
 		/// <summary>
 		/// Name, which <see cref="Target" /> has too.
@@ -354,7 +354,7 @@ internal sealed class GenericExtensionsTests
 	/// <summary>
 	/// Target with overlapping properties (Name, Number) and an own one (Comment).
 	/// </summary>
-	public sealed class Target
+	private sealed class Target
 	{
 		/// <summary>
 		/// Comment, which <see cref="Source" /> lacks.

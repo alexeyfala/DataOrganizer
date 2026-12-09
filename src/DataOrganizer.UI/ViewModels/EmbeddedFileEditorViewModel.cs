@@ -42,7 +42,7 @@ public sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMode
 	/// Reads the contents, the split and the stored editor state once.
 	/// </summary>
 	[RelayCommand]
-	internal async Task EditorLoaded()
+	internal async Task EditorLoadedAsync()
 	{
 		if (IsInitialized)
 		{

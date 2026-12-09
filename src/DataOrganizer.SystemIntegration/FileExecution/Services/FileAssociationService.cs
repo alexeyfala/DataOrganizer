@@ -21,9 +21,9 @@ public sealed partial class FileAssociationService : IFileAssociationService
 	public bool HasAssociatedApp(string fileExtension)
 	{
 		// A packaged app names no executable: the shell starts it through its DelegateExecute handler.
-		return QueryAssociation(AssocStr.Executable, fileExtension) is { } executablePath
+		return QueryAssociation(NativeMethods.AssocStr.Executable, fileExtension) is { } executablePath
 			? !executablePath.EndsWith("OpenWith.exe", StringComparison.OrdinalIgnoreCase)
-			: QueryAssociation(AssocStr.DelegateExecute, fileExtension) is not null;
+			: QueryAssociation(NativeMethods.AssocStr.DelegateExecute, fileExtension) is not null;
 	}
 	#endregion
 
@@ -32,12 +32,12 @@ public sealed partial class FileAssociationService : IFileAssociationService
 	/// Reads <paramref name="field" /> of the association of <paramref name="fileExtension" />; <c>null</c> when the type
 	/// has none, the "Unknown" type of Windows not counted.
 	/// </summary>
-	private static string? QueryAssociation(AssocStr field, string fileExtension)
+	private static string? QueryAssociation(NativeMethods.AssocStr field, string fileExtension)
 	{
 		uint length = 0;
 
-		uint result = AssocQueryString(
-			AssocF.InitIgnoreUnknown,
+		uint result = NativeMethods.AssocQueryString(
+			NativeMethods.AssocF.InitIgnoreUnknown,
 			field,
 			fileExtension,
 			null,
@@ -51,8 +51,8 @@ public sealed partial class FileAssociationService : IFileAssociationService
 
 		char[] buffer = new char[length];
 
-		result = AssocQueryString(
-			AssocF.InitIgnoreUnknown,
+		result = NativeMethods.AssocQueryString(
+			NativeMethods.AssocF.InitIgnoreUnknown,
 			field,
 			fileExtension,
 			null,
@@ -70,52 +70,60 @@ public sealed partial class FileAssociationService : IFileAssociationService
 	}
 	#endregion
 
-	#region Native
-	/// <summary>
-	/// Reads a string of a file association, such as the path of the program that opens the file type.
-	/// </summary>
-	[LibraryImport("Shlwapi.dll", EntryPoint = "AssocQueryStringW", StringMarshalling = StringMarshalling.Utf16)]
-	private static partial uint AssocQueryString(
-		AssocF flags,
-		AssocStr str,
-		string pszAssoc,
-		string? pszExtra,
-		[Out] char[]? pszOut,
-		ref uint pcchOut);
-	#endregion
-
 	#region Nested Types
 	/// <summary>
-	/// Options of an association query, <c>ASSOCF</c> of the Windows SDK.
+	/// Native functions of the Windows shell for file associations, with their types.
 	/// </summary>
-	[Flags]
-	private enum AssocF
+	private static partial class NativeMethods
 	{
+		#region Methods
 		/// <summary>
-		/// No options.
+		/// Reads a string of a file association, such as the path of the program that opens the file type.
 		/// </summary>
-		None = 0,
+		[LibraryImport("Shlwapi.dll", EntryPoint = "AssocQueryStringW", StringMarshalling = StringMarshalling.Utf16)]
+		internal static partial uint AssocQueryString(
+			AssocF flags,
+			AssocStr str,
+			string pszAssoc,
+			string? pszExtra,
+			[Out] char[]? pszOut,
+			ref uint pcchOut);
+		#endregion
+
+		#region Nested Types
+		/// <summary>
+		/// Options of an association query, <c>ASSOCF</c> of the Windows SDK.
+		/// </summary>
+		[Flags]
+		internal enum AssocF
+		{
+			/// <summary>
+			/// No options.
+			/// </summary>
+			None = 0,
+
+			/// <summary>
+			/// The "Unknown" type of a file without an association fails the query instead of answering with it.
+			/// </summary>
+			InitIgnoreUnknown = 1 << 10
+		}
 
 		/// <summary>
-		/// The "Unknown" type of a file without an association fails the query instead of answering with it.
+		/// Field of an association to read, <c>ASSOCSTR</c> of the Windows SDK.
 		/// </summary>
-		InitIgnoreUnknown = 1 << 10
-	}
+		internal enum AssocStr
+		{
+			/// <summary>
+			/// Executable of the open command.
+			/// </summary>
+			Executable = 2,
 
-	/// <summary>
-	/// Field of an association to read, <c>ASSOCSTR</c> of the Windows SDK.
-	/// </summary>
-	private enum AssocStr
-	{
-		/// <summary>
-		/// Executable of the open command.
-		/// </summary>
-		Executable = 2,
-
-		/// <summary>
-		/// Class of the COM object that runs the open command in place of an executable.
-		/// </summary>
-		DelegateExecute = 18
+			/// <summary>
+			/// Class of the COM object that runs the open command in place of an executable.
+			/// </summary>
+			DelegateExecute = 18
+		}
+		#endregion
 	}
 	#endregion
 }

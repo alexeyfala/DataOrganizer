@@ -95,7 +95,7 @@ internal sealed partial class HyperlinkInlinesBehavior : Behavior<TextBlock>
 	/// </summary>
 	private static string TrimTrailingPunctuation(string url)
 	{
-		while (url.Length > 0 && UrlTrailingTrim.Contains(url[^1]))
+		while (url.Length > 0 && UrlTrailingTrim.Contains(url[^1], StringComparison.Ordinal))
 		{
 			url = url[..^1];
 		}
@@ -141,8 +141,8 @@ internal sealed partial class HyperlinkInlinesBehavior : Behavior<TextBlock>
 						{
 							Content = url,
 							NavigateUri = uri,
-							Padding = new Thickness(0.0),
-						},
+							Padding = new Thickness(0.0)
+						}
 					});
 				}
 				else

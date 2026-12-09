@@ -185,7 +185,7 @@ internal sealed class AppControllerTests
 				.Directory
 				.CreateDirectory(appDataFolder);
 
-			sandbox.EraseAsync(Arg.Any<CancellationToken>());
+			_ = sandbox.EraseAsync(Arg.Any<CancellationToken>());
 
 			mainWindowLauncher.ShowMainWindow();
 		});
@@ -742,11 +742,11 @@ internal sealed class AppControllerTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			consoleWindowHost.ConfigureAndShowAsync();
+			_ = consoleWindowHost.ConfigureAndShowAsync();
 
 			startupInfo.Log();
 
-			startupData.LoadAsync(Arg.Any<CancellationToken>());
+			_ = startupData.LoadAsync(Arg.Any<CancellationToken>());
 		});
 	}
 
@@ -858,7 +858,7 @@ internal sealed class AppControllerTests
 		Received.InOrder(() =>
 		{
 			// AsTask uses the ValueTask of the call spec (CA2012)
-			((IAsyncDisposable)serviceProvider).DisposeAsync().AsTask();
+			_ = ((IAsyncDisposable)serviceProvider).DisposeAsync().AsTask();
 
 			processLauncher.StartProcess(Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>());
 
@@ -913,13 +913,13 @@ internal sealed class AppControllerTests
 
 		Received.InOrder(() =>
 		{
-			backgroundServices.StopAsync();
+			_ = backgroundServices.StopAsync();
 
-			secondaryWindowCloser.CloseSecondaryWindowsAsync();
+			_ = secondaryWindowCloser.CloseSecondaryWindowsAsync();
 
-			executingFiles.CloseAllAsync();
+			_ = executingFiles.CloseAllAsync();
 
-			sandbox.EraseAsync(Arg.Any<CancellationToken>());
+			_ = sandbox.EraseAsync(Arg.Any<CancellationToken>());
 
 			appShutdown.Shutdown();
 		});

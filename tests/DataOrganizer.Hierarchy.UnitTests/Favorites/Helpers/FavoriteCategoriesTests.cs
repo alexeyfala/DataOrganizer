@@ -57,7 +57,7 @@ internal sealed class FavoriteCategoriesTests
 			.Add(ItemDtoFactory.CreateFileDto());
 
 		// Act
-		List<FavoriteCategory> result = FavoriteCategories.Gather([empty, outer, rootFavorite]);
+		IReadOnlyList<FavoriteCategory> result = FavoriteCategories.Gather([empty, outer, rootFavorite]);
 
 		// Assert
 		result
@@ -87,7 +87,7 @@ internal sealed class FavoriteCategoriesTests
 		files[0].IsFavorite = files[2].IsFavorite = true;
 
 		// Act
-		List<FavoriteCategory> result = FavoriteCategories.Gather(files);
+		IReadOnlyList<FavoriteCategory> result = FavoriteCategories.Gather(files);
 
 		// Assert
 		result
@@ -106,7 +106,7 @@ internal sealed class FavoriteCategoriesTests
 	public void Gather_Without_Favorites_Is_Empty()
 	{
 		// Act
-		List<FavoriteCategory> result = FavoriteCategories.Gather([.. ItemDtoFactory.CreateFileDtos(2)]);
+		IReadOnlyList<FavoriteCategory> result = FavoriteCategories.Gather([.. ItemDtoFactory.CreateFileDtos(2)]);
 
 		// Assert
 		result

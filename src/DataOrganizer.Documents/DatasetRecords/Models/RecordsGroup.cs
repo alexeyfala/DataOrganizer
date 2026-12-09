@@ -13,7 +13,7 @@ public sealed partial class RecordsGroup : DatasetRecordBase
 	/// <summary>
 	/// Child records.
 	/// </summary>
-	public ObservableCollection<DatasetRecordBase> Children { get; set; } = [];
+	public ObservableCollection<DatasetRecordBase> Children { get; init; } = [];
 
 	/// <summary>
 	/// <c>True</c> when the group is expanded.

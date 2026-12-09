@@ -10,7 +10,7 @@ namespace Setup.CustomActions.Helpers;
 /// Matches installed products against the rows of the Upgrade table the way FindRelatedProducts and
 /// MigrateFeatureStates do.
 /// </summary>
-public static class RelatedProductMatcher
+internal static class RelatedProductMatcher
 {
 	#region Methods
 	/// <summary>

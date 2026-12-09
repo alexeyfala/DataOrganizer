@@ -123,7 +123,7 @@ internal sealed class TimeProviderSchedulerTests
 	public void Schedule_Disposed_After_The_Run_Disposes_What_The_Action_Returned()
 	{
 		// Arrange
-		BooleanDisposable returned = new();
+		using BooleanDisposable returned = new();
 
 		FakeTimeProvider time = new();
 

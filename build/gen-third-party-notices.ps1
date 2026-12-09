@@ -57,17 +57,25 @@ if (-not (Test-Path $propsFile)) {
     throw "Directory.Build.props not found at $propsFile; cannot determine application identity."
 }
 [xml]$props = Get-Content $propsFile -Raw
-function Get-PropsValue([string]$name) {
-    $node = @($props.Project.PropertyGroup.$name) | Where-Object { $_ } | Select-Object -First 1
+
+
+function Get-PropsValue ([string]$Name) {
+    <#
+    .SYNOPSIS
+        Reads a property of Directory.Build.props, empty when the file has none.
+    #>
+    $node = @($script:props.Project.PropertyGroup.$Name) | Where-Object { $_ } | Select-Object -First 1
     ("$node").Trim()
 }
+
+
 $appLicense = Get-PropsValue 'License'
 if (-not $appLicense) {
-    throw "No <License> property found in Directory.Build.props; cannot determine the application license."
+    throw 'No <License> property found in Directory.Build.props; cannot determine the application license.'
 }
 $appName = Get-PropsValue 'AppDisplayName'
 if (-not $appName) {
-    throw "No <AppDisplayName> property found in Directory.Build.props; cannot determine the application name."
+    throw 'No <AppDisplayName> property found in Directory.Build.props; cannot determine the application name.'
 }
 
 if (-not $AssetsFile) {
@@ -80,21 +88,21 @@ if (-not $OutputFile) {
 # --- The bundled components that are not NuGet packages -------------------------
 # libuiohook ships inside SharpHook, so its version is not in the dependency graph.
 # Update it together with the SharpHook package reference.
-$libuiohookVersion = "2.0.0"
+$libuiohookVersion = '2.0.0'
 
 # Oniguruma and FastExpressionCompiler are built into GregsEx.dll, as the notices file of
 # the GregsEx package (licenses/THIRD-PARTY-NOTICES.txt) lists them. Update them with GregsEx.
-$onigurumaVersion = "6.9.10"
-$fastExpressionCompilerVersion = "6.0.0"
+$onigurumaVersion = '6.9.10'
+$fastExpressionCompilerVersion = '6.0.0'
 
 # --- Overrides for packages whose .nuspec does not carry an SPDX expression -----
 # Keyed by lowercase package id. Verified manually against the package/repository.
 $licenseOverrides = @{
-    'avalonia.angle.windows.natives' = 'BSD-3-Clause'   # ANGLE, file-based license
-    'bogus'                          = 'MIT'            # file-based LICENSE (MIT)
-    'interop.uiautomationclient'     = 'MIT'            # file-based LICENSE.txt (MIT)
-    'proitemsrepeater'               = 'MIT'            # package omits license; author publishes under MIT
-    'sqlite'                         = 'blessing'       # file-based LICENSE.txt (SQLite is public domain)
+    'avalonia.angle.windows.natives' = 'BSD-3-Clause'  # ANGLE, file-based license
+    'bogus' = 'MIT'  # file-based LICENSE (MIT)
+    'interop.uiautomationclient' = 'MIT'  # file-based LICENSE.txt (MIT)
+    'proitemsrepeater' = 'MIT'  # package omits license; author publishes under MIT
+    'sqlite' = 'blessing'  # file-based LICENSE.txt (SQLite is public domain)
 }
 
 # --- Embedded full license texts (reused across all matching components) ---------
@@ -202,15 +210,15 @@ if ($appLicense -eq 'Apache-2.0') {
 
 # License body lookup: SPDX -> descriptive line + full/reference text.
 $licenseBodies = @{
-    'MIT'          = @{ Title = 'MIT License (MIT)';           Body = "The above components are licensed under the MIT License. Copyright is held by`r`nthe respective authors and contributors of each component. The MIT License`r`ntext is reproduced below:`r`n`r`n$mitText" }
-    'Apache-2.0'   = @{ Title = 'Apache License, Version 2.0 (Apache-2.0)'; Body = $apacheRef }
+    'MIT' = @{ Title = 'MIT License (MIT)'; Body = "The above components are licensed under the MIT License. Copyright is held by`r`nthe respective authors and contributors of each component. The MIT License`r`ntext is reproduced below:`r`n`r`n$mitText" }
+    'Apache-2.0' = @{ Title = 'Apache License, Version 2.0 (Apache-2.0)'; Body = $apacheRef }
     'BSD-3-Clause' = @{ Title = 'BSD 3-Clause License (BSD-3-Clause)'; Body = "The above components are licensed under the BSD 3-Clause License:`r`n`r`n$bsd3Text" }
-    'ISC'          = @{ Title = 'ISC License (ISC)';           Body = "The above components are licensed under the ISC License:`r`n`r`n$iscText" }
-    'blessing'     = @{ Title = 'SQLite Blessing (blessing)';  Body = "The above components are in the public domain; the SQLite authors disclaim`r`ncopyright to the source code:`r`n`r`n    https://sqlite.org/copyright.html" }
+    'ISC' = @{ Title = 'ISC License (ISC)'; Body = "The above components are licensed under the ISC License:`r`n`r`n$iscText" }
+    'blessing' = @{ Title = 'SQLite Blessing (blessing)'; Body = "The above components are in the public domain; the SQLite authors disclaim`r`ncopyright to the source code:`r`n`r`n    https://sqlite.org/copyright.html" }
 }
 
 # --- Read the resolved package set from the assets file(s) -----------------------
-$packages = @{}   # "id/version" -> [pscustomobject]
+$packages = @{}  # "id/version" -> [pscustomobject]
 $pkgFolders = @()
 
 foreach ($af in $AssetsFile) {
@@ -221,11 +229,13 @@ foreach ($af in $AssetsFile) {
     foreach ($pf in $assets.packageFolders.PSObject.Properties.Name) { $pkgFolders += $pf }
 
     # A reference with PrivateAssets (an analyzer) carries suppressParent and stays out of the application.
-    $privateIds = @(foreach ($framework in $assets.project.frameworks.PSObject.Properties.Value) {
-        foreach ($dep in $framework.dependencies.PSObject.Properties) {
-            if ($dep.Value.suppressParent) { $dep.Name }
+    $privateIds = @(
+        foreach ($framework in $assets.project.frameworks.PSObject.Properties.Value) {
+            foreach ($dep in $framework.dependencies.PSObject.Properties) {
+                if ($dep.Value.suppressParent) { $dep.Name }
+            }
         }
-    })
+    )
 
     foreach ($target in $assets.targets.PSObject.Properties.Value) {
         foreach ($lib in $target.PSObject.Properties) {
@@ -271,7 +281,7 @@ $grammars = @()
 if ($grammarsPackage) {
     $grammarsDll = $null
     foreach ($root in $pkgFolders) {
-        $libDir = Join-Path $root ("{0}\{1}\lib" -f $grammarsPackage.Id, $grammarsPackage.Version)
+        $libDir = Join-Path $root ('{0}\{1}\lib' -f $grammarsPackage.Id, $grammarsPackage.Version)
         if (-not (Test-Path $libDir)) { continue }
         $found = Get-ChildItem -Path $libDir -Filter 'TextMateSharp.Grammars.dll' -Recurse | Select-Object -First 1
         if ($found) { $grammarsDll = $found.FullName; break }
@@ -290,11 +300,11 @@ if ($grammarsPackage) {
             $license = "$($registration.license)"
             if ($license -eq 'Apache2') { $license = 'Apache-2.0' }
             [pscustomobject]@{
-                Name    = if ($git) { $git.name } else { $other.name }
+                Name = if ($git) { $git.name } else { $other.name }
                 Version = "$($registration.version)"
                 License = $license
-                Url     = if ($git) { $git.repositoryUrl } else { $other.downloadUrl }
-                Detail  = if ($registration.licenseDetail) { $registration.licenseDetail -join "`r`n" } else { '' }
+                Url = if ($git) { $git.repositoryUrl } else { $other.downloadUrl }
+                Detail = if ($registration.licenseDetail) { $registration.licenseDetail -join "`r`n" } else { '' }
             }
         }
     }
@@ -305,7 +315,16 @@ if ($grammarsPackage) {
 # --- Compose the file -----------------------------------------------------------
 $nl = "`r`n"
 $sb = New-Object System.Text.StringBuilder
-function Add-Line([string]$s = '') { [void]$sb.Append($s + $nl) }
+
+
+function Add-Line ([string]$Text = '') {
+    <#
+    .SYNOPSIS
+        Appends a line to the notices.
+    #>
+    [void]$script:sb.Append($Text + $script:nl)
+}
+
 
 Add-Line 'THIRD-PARTY SOFTWARE NOTICES AND INFORMATION'
 Add-Line '============================================'
@@ -323,20 +342,27 @@ Add-Line 'the other two into GregsEx. The section on the grammars is read from t
 Add-Line 'component manifests inside the TextMateSharp.Grammars package.'
 
 $section = 0
-function Add-Header([string]$title) {
+
+
+function Add-Header ([string]$Title) {
+    <#
+    .SYNOPSIS
+        Starts the next numbered section of the notices.
+    #>
     $script:section++
     Add-Line
     Add-Line '--------------------------------------------------------------------------'
-    Add-Line ("{0}. {1}" -f $script:section, $title)
+    Add-Line ('{0}. {1}' -f $script:section, $Title)
     Add-Line '--------------------------------------------------------------------------'
     Add-Line
 }
 
+
 # Section 1: manual LGPL (libuiohook)
 Add-Header 'GNU Lesser General Public License, version 3.0 or later (LGPL-3.0-or-later)'
-Add-Line ("  * libuiohook {0}" -f $libuiohookVersion)
+Add-Line ('  * libuiohook {0}' -f $libuiohookVersion)
 Add-Line '      Copyright (c) 2006-2023 Alexander Barker.'
-Add-Line ("      https://github.com/TolikPylypchuk/libuiohook/tree/{0}" -f $libuiohookVersion)
+Add-Line ('      https://github.com/TolikPylypchuk/libuiohook/tree/{0}' -f $libuiohookVersion)
 Add-Line
 Add-Line 'libuiohook is a native C library that provides the global keyboard/mouse'
 Add-Line 'hooks used by this application. It is distributed as a native binary bundled'
@@ -359,9 +385,9 @@ Add-Line 'listed above, which is the source of the binaries bundled with SharpHo
 
 # Section 2: manual BSD-2-Clause (Oniguruma, built into GregsEx)
 Add-Header 'BSD 2-Clause License (BSD-2-Clause)'
-Add-Line ("  * Oniguruma {0}" -f $onigurumaVersion)
+Add-Line ('  * Oniguruma {0}' -f $onigurumaVersion)
 Add-Line '      Copyright (c) 2002-2021 K.Kosako <kkosako0@gmail.com>'
-Add-Line ("      https://github.com/kkos/oniguruma/tree/v{0}" -f $onigurumaVersion)
+Add-Line ('      https://github.com/kkos/oniguruma/tree/v{0}' -f $onigurumaVersion)
 Add-Line
 Add-Line 'Oniguruma is a C library of regular expressions. The syntax highlighting runs'
 Add-Line 'on GregsEx, a managed implementation of the Oniguruma regular expressions,'
@@ -374,9 +400,9 @@ Add-Line $bsd2Text
 
 # Section 3: manual MIT (FastExpressionCompiler)
 Add-Header 'MIT License (MIT), built into GregsEx'
-Add-Line ("  * FastExpressionCompiler {0}" -f $fastExpressionCompilerVersion)
+Add-Line ('  * FastExpressionCompiler {0}' -f $fastExpressionCompilerVersion)
 Add-Line '      Copyright (c) 2016-2026 Maksim Volkau'
-Add-Line ("      https://github.com/dadhi/FastExpressionCompiler/tree/v{0}" -f $fastExpressionCompilerVersion)
+Add-Line ('      https://github.com/dadhi/FastExpressionCompiler/tree/v{0}' -f $fastExpressionCompilerVersion)
 Add-Line
 Add-Line 'FastExpressionCompiler compiles expression trees into delegates. GregsEx'
 Add-Line 'builds its source, delivered by the FastExpressionCompiler.Internal.src package,'
@@ -390,7 +416,7 @@ Add-Line $mitText
 # Section 4: the grammars of TextMateSharp.Grammars, read from its component manifests
 if ($grammars.Count -gt 0) {
     Add-Header 'Grammars and color themes bundled in TextMateSharp.Grammars'
-    Add-Line ("TextMateSharp.Grammars {0} bundles the TextMate grammars, language" -f $grammarsPackage.Version)
+    Add-Line ('TextMateSharp.Grammars {0} bundles the TextMate grammars, language' -f $grammarsPackage.Version)
     Add-Line 'configurations and color themes of Visual Studio Code (Copyright (c)'
     Add-Line 'Microsoft Corporation, MIT License) along with a few other open source color'
     Add-Line 'themes. The grammars come from the projects listed below, under the licenses'
@@ -400,13 +426,13 @@ if ($grammars.Count -gt 0) {
     Add-Line
     foreach ($g in $grammars) {
         $version = if ($g.Version -and $g.Version -ne '0.0.0') { " $($g.Version)" } else { '' }
-        Add-Line ("  * {0}{1} - {2} - {3}" -f $g.Name, $version, $g.License, "$($g.Url)".Trim().TrimEnd('/'))
+        Add-Line ('  * {0}{1} - {2} - {3}' -f $g.Name, $version, $g.License, "$($g.Url)".Trim().TrimEnd('/'))
     }
     foreach ($detail in ($grammars | Where-Object { $_.Detail } | Group-Object Detail)) {
         Add-Line
-        Add-Line ("License of {0}:" -f (($detail.Group | ForEach-Object { $_.Name }) -join ', '))
+        Add-Line ('License of {0}:' -f (($detail.Group | ForEach-Object { $_.Name }) -join ', '))
         Add-Line
-        foreach ($line in ($detail.Name -split "`r`n")) { Add-Line (("    " + $line).TrimEnd()) }
+        foreach ($line in ($detail.Name -split "`r`n")) { Add-Line (('    ' + $line).TrimEnd()) }
     }
 }
 
@@ -415,21 +441,27 @@ $order = @('Apache-2.0', 'MIT', 'BSD-3-Clause', 'ISC')
 $known = $components | Group-Object Spdx
 $emitted = @{}
 
-function Add-Group($spdx, $items) {
-    $meta = $licenseBodies[$spdx]
-    $title = if ($meta) { $meta.Title } else { $spdx }
+
+function Add-Group ($Spdx, $Items) {
+    <#
+    .SYNOPSIS
+        Writes the section of one license: its components and the text of the license.
+    #>
+    $meta = $script:licenseBodies[$Spdx]
+    $title = if ($meta) { $meta.Title } else { $Spdx }
     Add-Header $title
-    foreach ($c in ($items | Sort-Object Id)) {
-        Add-Line ("  * {0} {1} - Copyright (c) {2}" -f $c.Id, $c.Version, $c.Authors)
+    foreach ($c in ($Items | Sort-Object Id)) {
+        Add-Line ('  * {0} {1} - Copyright (c) {2}' -f $c.Id, $c.Version, $c.Authors)
     }
     Add-Line
     if ($meta) {
         Add-Line $meta.Body
     } else {
-        Add-Line "The above components are licensed under $spdx. Refer to each package or"
+        Add-Line "The above components are licensed under $Spdx. Refer to each package or"
         Add-Line 'its repository for the authoritative license text.'
     }
 }
+
 
 foreach ($spdx in $order) {
     $g = $known | Where-Object { $_.Name -eq $spdx }
@@ -467,11 +499,11 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # --- Console summary ------------------------------------------------------------
 Write-Host "Wrote $OutputFile" -ForegroundColor Green
-Write-Host ("Components: {0}" -f $components.Count)
+Write-Host ('Components: {0}' -f $components.Count)
 $components | Group-Object Spdx | Sort-Object Name | ForEach-Object {
-    Write-Host ("  {0,-16} {1}" -f $_.Name, $_.Count)
+    Write-Host ('  {0,-16} {1}' -f $_.Name, $_.Count)
 }
 if ($unknown) {
     Write-Host 'WARNING: packages with UNKNOWN license (add them to $licenseOverrides):' -ForegroundColor Yellow
-    $unknown.Group | ForEach-Object { Write-Host ("  {0} {1}" -f $_.Id, $_.Version) -ForegroundColor Yellow }
+    $unknown.Group | ForEach-Object { Write-Host ('  {0} {1}' -f $_.Id, $_.Version) -ForegroundColor Yellow }
 }

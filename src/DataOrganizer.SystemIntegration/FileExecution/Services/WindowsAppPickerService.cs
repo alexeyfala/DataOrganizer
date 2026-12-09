@@ -132,14 +132,14 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	{
 		string trimmed = command.Trim();
 
-		if (trimmed.StartsWith('"'))
+		if (trimmed.StartsWith('"', StringComparison.Ordinal))
 		{
-			int end = trimmed.IndexOf('"', 1);
+			int end = trimmed.IndexOf('"', 1, StringComparison.Ordinal);
 
 			return end < 0 ? null : trimmed[1..end];
 		}
 
-		int space = trimmed.IndexOf(' ');
+		int space = trimmed.IndexOf(' ', StringComparison.Ordinal);
 
 		return space < 0 ? trimmed : trimmed[..space];
 	}
@@ -161,14 +161,14 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 			return subkeyName;
 		}
 
-		if (!friendly.StartsWith('@'))
+		if (!friendly.StartsWith('@', StringComparison.Ordinal))
 		{
 			return friendly;
 		}
 
 		Span<char> buffer = stackalloc char[1024];
 
-		if (SHLoadIndirectString(
+		if (NativeMethods.SHLoadIndirectString(
 			friendly,
 			buffer,
 			buffer.Length,
@@ -258,13 +258,13 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
 	private static byte[]? TryLoadIcon(string appPath)
 	{
-		SHFILEINFO info = default;
+		NativeMethods.SHFILEINFO info = default;
 
-		IntPtr handle = SHGetFileInfo(
+		IntPtr handle = NativeMethods.SHGetFileInfo(
 			appPath,
 			0,
 			ref info,
-			(uint)Marshal.SizeOf<SHFILEINFO>(),
+			(uint)Marshal.SizeOf<NativeMethods.SHFILEINFO>(),
 			SHGFI_ICON | SHGFI_LARGEICON);
 
 		if (handle == IntPtr.Zero || info.hIcon == IntPtr.Zero)
@@ -290,7 +290,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 		}
 		finally
 		{
-			_ = DestroyIcon(info.hIcon);
+			_ = NativeMethods.DestroyIcon(info.hIcon);
 		}
 	}
 
@@ -393,13 +393,15 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	/// so a single broken registry record does not crash the picker.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	private AssociatedAppInfo[] EnumerateCandidates(string extension, AssocFilter filter = AssocFilter.None)
+	private AssociatedAppInfo[] EnumerateCandidates(
+		string extension,
+		NativeMethods.AssocFilter filter = NativeMethods.AssocFilter.None)
 	{
-		IEnumAssocHandlers? enumerator = null;
+		NativeMethods.IEnumAssocHandlers? enumerator = null;
 
 		try
 		{
-			int hr = SHAssocEnumHandlers(
+			int hr = NativeMethods.SHAssocEnumHandlers(
 				string.IsNullOrEmpty(extension) ? null : extension,
 				filter,
 				out enumerator);
@@ -413,11 +415,11 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 
 			List<AssociatedAppInfo> result = [];
 
-			IAssocHandler[] buffer = new IAssocHandler[1];
+			NativeMethods.IAssocHandler[] buffer = new NativeMethods.IAssocHandler[1];
 
 			while (enumerator.Next(1, buffer, out int fetched) == HResultOk && fetched == 1)
 			{
-				IAssocHandler handler = buffer[0];
+				NativeMethods.IAssocHandler handler = buffer[0];
 
 				try
 				{
@@ -448,11 +450,11 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	}
 
 	/// <summary>
-	/// Reads display name, executable path and icon from a single <see cref="IAssocHandler" />; <c>null</c> when the
-	/// handler names no program file to start, as a packaged app does by giving its display name instead.
+	/// Reads display name, executable path and icon from a single <see cref="NativeMethods.IAssocHandler" />; <c>null</c>
+	/// when the handler names no program file to start, as a packaged app does by giving its display name instead.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	private AssociatedAppInfo? TryBuildInfo(IAssocHandler handler)
+	private AssociatedAppInfo? TryBuildInfo(NativeMethods.IAssocHandler handler)
 	{
 		int hr = handler.GetName(out string? appPath);
 
@@ -486,179 +488,187 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	}
 	#endregion
 
-	#region Native
-	/// <summary>
-	/// Destroys an icon and frees the memory it takes.
-	/// </summary>
-	[LibraryImport("user32.dll")]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static partial bool DestroyIcon(IntPtr hIcon);
-
-	/// <summary>
-	/// Enumerates the handlers registered for a file type. Stays <c>[DllImport]</c>: only the
-	/// built-in marshaller builds the wrapper for an <c>out</c> parameter of a <c>[ComImport]</c>
-	/// interface, so <c>[LibraryImport]</c> needs <see cref="IAssocHandler" /> converted first.
-	/// </summary>
-	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-	private static extern int SHAssocEnumHandlers(
-		[MarshalAs(UnmanagedType.LPWStr)] string? pszExtra,
-		AssocFilter afFilter,
-		[MarshalAs(UnmanagedType.Interface)] out IEnumAssocHandlers? ppEnumHandler);
-
-	/// <summary>
-	/// Reads information about a file, such as its icon.
-	/// </summary>
-	[LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW", StringMarshalling = StringMarshalling.Utf16)]
-	private static partial IntPtr SHGetFileInfo(
-		string pszPath,
-		uint dwFileAttributes,
-		ref SHFILEINFO psfi,
-		uint cbFileInfo,
-		uint uFlags);
-
-	/// <summary>
-	/// Resolves an indirect string, such as a reference to a string resource, into its text.
-	/// </summary>
-	[LibraryImport("shlwapi.dll", EntryPoint = "SHLoadIndirectString", StringMarshalling = StringMarshalling.Utf16)]
-	private static partial int SHLoadIndirectString(
-		string pszSource,
-		Span<char> pszOutBuf,
-		int cchOutBuf,
-		IntPtr ppvReserved);
-	#endregion
-
 	#region Nested Types
 	/// <summary>
-	/// Filter flags for <see cref="SHAssocEnumHandlers" />.
+	/// Native functions of the Windows shell for the handlers and icons of files, with their types.
 	/// </summary>
-	private enum AssocFilter
+	private static partial class NativeMethods
 	{
+		#region Methods
 		/// <summary>
-		/// All handlers registered for the file type.
+		/// Destroys an icon and frees the memory it takes.
 		/// </summary>
-		None = 0,
+		[LibraryImport("user32.dll")]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		internal static partial bool DestroyIcon(IntPtr hIcon);
 
 		/// <summary>
-		/// Only the handlers recommended for the file type.
+		/// Enumerates the handlers registered for a file type. Stays <c>[DllImport]</c>: only the
+		/// built-in marshaller builds the wrapper for an <c>out</c> parameter of a <c>[ComImport]</c>
+		/// interface, so <c>[LibraryImport]</c> needs <see cref="IAssocHandler" /> converted first.
 		/// </summary>
-		Recommended = 1
-	}
-
-	/// <summary>
-	/// COM interface <c>IAssocHandler</c> — minimal binding (display name, executable
-	/// path; remaining methods are present only to preserve the v-table slot order).
-	/// </summary>
-	/// <remarks>
-	/// SYSLIB1096 proposes <c>[GeneratedComInterface]</c> here and on <see cref="IEnumAssocHandlers" />.
-	/// Both stay on built-in COM: the switch drags <see cref="SHAssocEnumHandlers" /> onto
-	/// <c>ComInterfaceMarshaller</c>, needs per-element marshalling for the array of
-	/// <see cref="IEnumAssocHandlers.Next" />, and replaces every <c>Marshal.ReleaseComObject</c>,
-	/// which ComWrappers objects reject. It pays off only once <c>WindowsExplorerManager</c>
-	/// leaves built-in COM too.
-	/// </remarks>
-	[ComImport]
-	[Guid("F04061AC-1659-4A3F-A954-775AA57FC083")]
-	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-	private interface IAssocHandler
-	{
-		/// <summary>
-		/// Returns the full path of the program file of the handler.
-		/// </summary>
-		[PreserveSig]
-		int GetName([MarshalAs(UnmanagedType.LPWStr)] out string? ppsz);
+		[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+		internal static extern int SHAssocEnumHandlers(
+			[MarshalAs(UnmanagedType.LPWStr)] string? pszExtra,
+			AssocFilter afFilter,
+			[MarshalAs(UnmanagedType.Interface)] out IEnumAssocHandlers? ppEnumHandler);
 
 		/// <summary>
-		/// Returns the display name of the handler.
+		/// Reads information about a file, such as its icon.
 		/// </summary>
-		[PreserveSig]
-		int GetUIName([MarshalAs(UnmanagedType.LPWStr)] out string? ppsz);
+		[LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW", StringMarshalling = StringMarshalling.Utf16)]
+		internal static partial IntPtr SHGetFileInfo(
+			string pszPath,
+			uint dwFileAttributes,
+			ref SHFILEINFO psfi,
+			uint cbFileInfo,
+			uint uFlags);
 
 		/// <summary>
-		/// Returns the path of the file that holds the icon of the handler and the index of the icon in it.
+		/// Resolves an indirect string, such as a reference to a string resource, into its text.
 		/// </summary>
-		[PreserveSig]
-		int GetIconLocation(
-			[MarshalAs(UnmanagedType.LPWStr)] out string? ppszPath,
-			out int pIndex);
+		[LibraryImport("shlwapi.dll", EntryPoint = "SHLoadIndirectString", StringMarshalling = StringMarshalling.Utf16)]
+		internal static partial int SHLoadIndirectString(
+			string pszSource,
+			Span<char> pszOutBuf,
+			int cchOutBuf,
+			IntPtr ppvReserved);
+		#endregion
+
+		#region Nested Types
+		/// <summary>
+		/// Filter flags for <see cref="SHAssocEnumHandlers" />.
+		/// </summary>
+		internal enum AssocFilter
+		{
+			/// <summary>
+			/// All handlers registered for the file type.
+			/// </summary>
+			None = 0,
+
+			/// <summary>
+			/// Only the handlers recommended for the file type.
+			/// </summary>
+			Recommended = 1
+		}
 
 		/// <summary>
-		/// Tells whether the handler is recommended for the file type.
+		/// COM interface <c>IAssocHandler</c> — minimal binding (display name, executable
+		/// path; remaining methods are present only to preserve the v-table slot order).
 		/// </summary>
-		[PreserveSig]
-		int IsRecommended();
+		/// <remarks>
+		/// SYSLIB1096 proposes <c>[GeneratedComInterface]</c> here and on <see cref="IEnumAssocHandlers" />.
+		/// Both stay on built-in COM: the switch drags <see cref="SHAssocEnumHandlers" /> onto
+		/// <c>ComInterfaceMarshaller</c>, needs per-element marshalling for the array of
+		/// <see cref="IEnumAssocHandlers.Next" />, and replaces every <c>Marshal.ReleaseComObject</c>,
+		/// which ComWrappers objects reject. It pays off only once <c>WindowsExplorerManager</c>
+		/// leaves built-in COM too.
+		/// </remarks>
+		[ComImport]
+		[Guid("F04061AC-1659-4A3F-A954-775AA57FC083")]
+		[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+		internal interface IAssocHandler
+		{
+			/// <summary>
+			/// Returns the full path of the program file of the handler.
+			/// </summary>
+			[PreserveSig]
+			int GetName([MarshalAs(UnmanagedType.LPWStr)] out string? ppsz);
+
+			/// <summary>
+			/// Returns the display name of the handler.
+			/// </summary>
+			[PreserveSig]
+			int GetUIName([MarshalAs(UnmanagedType.LPWStr)] out string? ppsz);
+
+			/// <summary>
+			/// Returns the path of the file that holds the icon of the handler and the index of the icon in it.
+			/// </summary>
+			[PreserveSig]
+			int GetIconLocation(
+				[MarshalAs(UnmanagedType.LPWStr)] out string? ppszPath,
+				out int pIndex);
+
+			/// <summary>
+			/// Tells whether the handler is recommended for the file type.
+			/// </summary>
+			[PreserveSig]
+			int IsRecommended();
+
+			/// <summary>
+			/// Makes the handler the default one for the file type.
+			/// </summary>
+			[PreserveSig]
+			int MakeDefault([MarshalAs(UnmanagedType.LPWStr)] string pszDescription);
+
+			/// <summary>
+			/// Opens the items of a data object with the handler.
+			/// </summary>
+			[PreserveSig]
+			int Invoke(IntPtr pdo);
+
+			/// <summary>
+			/// Creates an invoker that opens the items of a data object with the handler.
+			/// </summary>
+			[PreserveSig]
+			int CreateInvoker(IntPtr pdo, out IntPtr ppInvoker);
+		}
 
 		/// <summary>
-		/// Makes the handler the default one for the file type.
+		/// COM interface <c>IEnumAssocHandlers</c> — minimal binding (only the
+		/// <c>Next</c> method is used).
 		/// </summary>
-		[PreserveSig]
-		int MakeDefault([MarshalAs(UnmanagedType.LPWStr)] string pszDescription);
+		/// <remarks>
+		/// Stays on built-in COM for the reason spelled out in <see cref="IAssocHandler" />.
+		/// </remarks>
+		[ComImport]
+		[Guid("973810AE-9599-4B88-9E4D-6EE98C9552DA")]
+		[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+		internal interface IEnumAssocHandlers
+		{
+			/// <summary>
+			/// Fetches the next handlers of the enumeration.
+			/// </summary>
+			[PreserveSig]
+			int Next(
+				int celt,
+				[Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] IAssocHandler[] rgelt,
+				out int pceltFetched);
+		}
 
 		/// <summary>
-		/// Opens the items of a data object with the handler.
+		/// Blittable mirror of the native <c>SHFILEINFOW</c> struct; string fields use
+		/// <c>fixed char[N]</c> buffers.
 		/// </summary>
-		[PreserveSig]
-		int Invoke(IntPtr pdo);
+		[StructLayout(LayoutKind.Sequential)]
+		internal unsafe struct SHFILEINFO
+		{
+			/// <summary>
+			/// Handle of the icon of the file.
+			/// </summary>
+			public IntPtr hIcon;
 
-		/// <summary>
-		/// Creates an invoker that opens the items of a data object with the handler.
-		/// </summary>
-		[PreserveSig]
-		int CreateInvoker(IntPtr pdo, out IntPtr ppInvoker);
-	}
+			/// <summary>
+			/// Index of the icon in the system image list.
+			/// </summary>
+			public int iIcon;
 
-	/// <summary>
-	/// COM interface <c>IEnumAssocHandlers</c> — minimal binding (only the
-	/// <c>Next</c> method is used).
-	/// </summary>
-	/// <remarks>
-	/// Stays on built-in COM for the reason spelled out in <see cref="IAssocHandler" />.
-	/// </remarks>
-	[ComImport]
-	[Guid("973810AE-9599-4B88-9E4D-6EE98C9552DA")]
-	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-	private interface IEnumAssocHandlers
-	{
-		/// <summary>
-		/// Fetches the next handlers of the enumeration.
-		/// </summary>
-		[PreserveSig]
-		int Next(
-			int celt,
-			[Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] IAssocHandler[] rgelt,
-			out int pceltFetched);
-	}
+			/// <summary>
+			/// Attributes of the file.
+			/// </summary>
+			public uint dwAttributes;
 
-	/// <summary>
-	/// Blittable mirror of the native <c>SHFILEINFOW</c> struct; string fields use
-	/// <c>fixed char[N]</c> buffers.
-	/// </summary>
-	[StructLayout(LayoutKind.Sequential)]
-	private unsafe struct SHFILEINFO
-	{
-		/// <summary>
-		/// Handle of the icon of the file.
-		/// </summary>
-		public IntPtr hIcon;
+			/// <summary>
+			/// Display name of the file.
+			/// </summary>
+			public fixed char szDisplayName[260];
 
-		/// <summary>
-		/// Index of the icon in the system image list.
-		/// </summary>
-		public int iIcon;
-
-		/// <summary>
-		/// Attributes of the file.
-		/// </summary>
-		public uint dwAttributes;
-
-		/// <summary>
-		/// Display name of the file.
-		/// </summary>
-		public fixed char szDisplayName[260];
-
-		/// <summary>
-		/// Description of the type of the file.
-		/// </summary>
-		public fixed char szTypeName[80];
+			/// <summary>
+			/// Description of the type of the file.
+			/// </summary>
+			public fixed char szTypeName[80];
+		}
+		#endregion
 	}
 	#endregion
 }

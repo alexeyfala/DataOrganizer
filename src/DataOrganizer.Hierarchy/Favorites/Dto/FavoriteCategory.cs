@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Interfaces;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace DataOrganizer.Hierarchy.Favorites.Dto;
@@ -18,7 +18,7 @@ public sealed partial class FavoriteCategory : EntityDtoBase, INamed
 	/// <summary>
 	/// Child objects.
 	/// </summary>
-	public required List<FileDto> Children { get; init; }
+	public required Collection<FileDto> Children { get; init; }
 
 	/// <summary>
 	/// Encryption status of the folder the category stands for.

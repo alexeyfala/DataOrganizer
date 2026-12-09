@@ -26,6 +26,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -37,6 +38,11 @@ namespace DataOrganizer.UI.ViewModels;
 public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 {
 	#region Properties
+	/// <summary>
+	/// Records to highlight where the view shows them.
+	/// </summary>
+	public IObservable<DatasetRecordBase> HighlightSignal => _highlightSignal;
+
 	/// <summary>
 	/// The records of the dataset being edited.
 	/// </summary>
@@ -71,7 +77,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Reads the records and the stored view state once.
 	/// </summary>
 	[RelayCommand]
-	internal async Task ContainerLoaded()
+	internal async Task ContainerLoadedAsync()
 	{
 		if (IsInitialized)
 		{
@@ -90,7 +96,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Handles when the user has manually changed <see cref="ValueRecordBase.IsHidden" />.
 	/// </summary>
 	[RelayCommand]
-	internal Task IsHiddenChanged()
+	internal Task IsHiddenChangedAsync()
 	{
 		// Do not check "IsReadOnly" in "CanExecute", otherwise "ToggleButton" will not be enabled.
 		if (IsReadOnly)
@@ -107,12 +113,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Moves a dragged record to the place it is dropped at, highlights it and saves the records.
 	/// </summary>
 	[RelayCommand]
-	internal Task MoveRecord(DatasetRecordMove? move)
+	internal async Task MoveRecordAsync(DatasetRecordMove? move)
 	{
 		// The drop target runs the command without asking "CanExecute", so the rule is checked here.
 		if (move is null || !IsEditingEnabled)
 		{
-			return Task.CompletedTask;
+			return;
 		}
 
 		if (!DatasetRecordTree.Move(
@@ -121,21 +127,24 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			move.Target,
 			move.Index))
 		{
-			return Task.CompletedTask;
+			return;
 		}
 
-		_dispatcher.Post(move.Record.PulseHighlight, UiPriority.Background);
+		// The save does not wait for the highlight, and a failure of the highlight comes out after the save.
+		Task highlight = _dispatcher.PostAsync(() => _highlightSignal.OnNext(move.Record), UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
-		return SaveContentsAsync(FileContentsChange.Edit);
+		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
+
+		await highlight.ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Adds a <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task AddGroup(RecordsGroup? group)
+	private async Task AddGroupAsync(RecordsGroup? group)
 	{
 		KeyValueInputParameters parameters = new()
 		{
@@ -155,14 +164,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddGroupAsync(result.Key, group).ConfigureAwait(false);
+		await AddGroupCoreAsync(result.Key, group).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Adds a <see cref="KeyValueRecord" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task AddKeyValue(RecordsGroup? group)
+	private async Task AddKeyValueAsync(RecordsGroup? group)
 	{
 		KeyValueInputParameters parameters = new()
 		{
@@ -184,7 +193,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddKeyValueAsync(
+		await AddKeyValueCoreAsync(
 			result.Key,
 			result.Value,
 			group).ConfigureAwait(false);
@@ -194,7 +203,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Adds a <see cref="ValueRecord" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task AddValue(RecordsGroup? group)
+	private async Task AddValueAsync(RecordsGroup? group)
 	{
 		KeyValueInputParameters parameters = new()
 		{
@@ -215,20 +224,20 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddValueAsync(result.Key, group).ConfigureAwait(false);
+		await AddValueCoreAsync(result.Key, group).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Collapses all <see cref="RecordsGroup" /> in <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasGroups))]
-	private Task Collapse(RecordsGroup? group) => ExpandCollapseAsync(group, false);
+	private Task CollapseAsync(RecordsGroup? group) => ExpandCollapseCoreAsync(group, false);
 
 	/// <summary>
 	/// Copies <see cref="KeyValueRecord" /> key and value to system clipboard.
 	/// </summary>
 	[RelayCommand]
-	private async Task CopyKeyValueToClipboard(KeyValueRecord? record)
+	private async Task CopyKeyValueToClipboardAsync(KeyValueRecord? record)
 	{
 		if (record is null)
 		{
@@ -244,14 +253,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		record.PulseHighlight();
+		_highlightSignal.OnNext(record);
 	}
 
 	/// <summary>
 	/// Deletes a <see cref="RecordsGroup" /> from <see cref="Records" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private Task DeleteGroup(RecordsGroup? group)
+	private Task DeleteGroupAsync(RecordsGroup? group)
 	{
 		if (group is null)
 		{
@@ -265,7 +274,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Deletes a <see cref="KeyValueRecord" /> from <see cref="Records" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private Task DeleteKeyValueRecord(KeyValueRecord? record)
+	private Task DeleteKeyValueRecordAsync(KeyValueRecord? record)
 	{
 		if (record is null)
 		{
@@ -279,7 +288,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Deletes a <see cref="ValueRecord" /> from <see cref="Records" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private Task DeleteValueRecord(ValueRecord? record)
+	private Task DeleteValueRecordAsync(ValueRecord? record)
 	{
 		if (record is null)
 		{
@@ -293,7 +302,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Edits a <see cref="KeyValueRecord" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task EditKeyValue(KeyValueRecord? record)
+	private async Task EditKeyValueAsync(KeyValueRecord? record)
 	{
 		if (record is null)
 		{
@@ -319,7 +328,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await EditKeyValueAsync(
+		await EditKeyValueCoreAsync(
 			record,
 			result.Key,
 			result.Value).ConfigureAwait(false);
@@ -329,7 +338,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// Edits <see cref="DatasetRecordBase.Note" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task EditNote(DatasetRecordBase? record)
+	private async Task EditNoteAsync(DatasetRecordBase? record)
 	{
 		if (record is null)
 		{
@@ -347,14 +356,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await EditNoteAsync(record, result.Value).ConfigureAwait(false);
+		await EditNoteCoreAsync(record, result.Value).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Edits a <see cref="ValueRecord" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task EditValue(ValueRecord? record)
+	private async Task EditValueAsync(ValueRecord? record)
 	{
 		if (record is null)
 		{
@@ -378,38 +387,38 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await EditValueAsync(record, result.Key).ConfigureAwait(false);
+		await EditValueCoreAsync(record, result.Key).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Expands all <see cref="RecordsGroup" /> in <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasGroups))]
-	private Task Expand(RecordsGroup? group) => ExpandCollapseAsync(group, true);
+	private Task ExpandAsync(RecordsGroup? group) => ExpandCollapseCoreAsync(group, true);
 
 	/// <summary>
 	/// Expands or collapses all <see cref="RecordsGroup" /> in <see cref="Records" /> depending on <paramref name="expand"/> value.
 	/// </summary>
 	[RelayCommand]
-	private Task ExpandCollapse(bool expand) => ExpandCollapseAsync(null, expand);
+	private Task ExpandCollapseAsync(bool expand) => ExpandCollapseCoreAsync(null, expand);
 
 	/// <summary>
 	/// Saves the records as a change of the view once the user has expanded or collapsed a group.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private Task<bool> GroupExpandedCollapsedByUser() => SaveContentsAsync(FileContentsChange.View);
+	private Task<bool> GroupExpandedCollapsedByUserAsync() => SaveContentsAsync(FileContentsChange.View);
 
 	/// <summary>
 	/// Sets <see cref="ValueRecordBase.IsHidden" /> value to <c>True</c> to all records in <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasChildren))]
-	private Task Hide(RecordsGroup? group) => ShowHideAsync(group, true);
+	private Task HideAsync(RecordsGroup? group) => ShowHideCoreAsync(group, true);
 
 	/// <summary>
 	/// Renames a <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(IsEditingEnabled))]
-	private async Task RenameGroup(RecordsGroup? group)
+	private async Task RenameGroupAsync(RecordsGroup? group)
 	{
 		if (group is null)
 		{
@@ -432,38 +441,38 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await RenameGroupAsync(group, result.Key).ConfigureAwait(false);
+		await RenameGroupCoreAsync(group, result.Key).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Sets <see cref="ValueRecordBase.IsHidden" /> value to <c>False</c> to all records in <see cref="RecordsGroup" />.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasChildren))]
-	private Task Show(RecordsGroup? group) => ShowHideAsync(group, false);
+	private Task ShowAsync(RecordsGroup? group) => ShowHideCoreAsync(group, false);
 
 	/// <summary>
 	/// Sets <see cref="ValueRecordBase.IsHidden" /> value from <paramref name="hide"/> to all records in <see cref="Records" />.
 	/// </summary>
 	[RelayCommand]
-	private Task ShowHide(bool hide) => ShowHideAsync(null, hide);
+	private Task ShowHideAsync(bool hide) => ShowHideCoreAsync(null, hide);
 
 	/// <summary>
 	/// Sorts <see cref="RecordsGroup" /> child objects in <see cref="ListSortDirection.Ascending" /> order.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasChildren))]
-	private Task SortAscending(RecordsGroup? group) => ConfirmAndSortAsync(group, ListSortDirection.Ascending);
+	private Task SortAscendingAsync(RecordsGroup? group) => ConfirmAndSortAsync(group, ListSortDirection.Ascending);
 
 	/// <summary>
 	/// Sorts <see cref="Records" /> ascending or descending order.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasRecords))]
-	private Task SortAscendingDescending(ListSortDirection direction) => ConfirmAndSortAsync(null, direction);
+	private Task SortAscendingDescendingAsync(ListSortDirection direction) => ConfirmAndSortAsync(null, direction);
 
 	/// <summary>
 	/// Sorts <see cref="RecordsGroup" /> child objects in <see cref="ListSortDirection.Descending" /> order.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(HasChildren))]
-	private Task SortDescending(RecordsGroup? group) => ConfirmAndSortAsync(group, ListSortDirection.Descending);
+	private Task SortDescendingAsync(RecordsGroup? group) => ConfirmAndSortAsync(group, ListSortDirection.Descending);
 	#endregion
 
 	#region Data
@@ -475,6 +484,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
+
+	/// <summary>
+	/// Records to highlight where the view shows them.
+	/// </summary>
+	private readonly Subject<DatasetRecordBase> _highlightSignal = new();
 
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
@@ -522,12 +536,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		_dispatcher = dispatcher;
 
 		_textInputPrompt = textInputPrompt;
+
+		_disposables.Add(_highlightSignal);
 	}
 	#endregion
 
 	#region Methods
-	/// <inheritdoc cref="AddGroup" />
-	internal Task AddGroupAsync(
+	/// <inheritdoc cref="AddGroupAsync" />
+	internal Task AddGroupCoreAsync(
 		string name,
 		RecordsGroup? group,
 		CancellationToken token = default)
@@ -544,8 +560,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
-	/// <inheritdoc cref="AddKeyValue" />
-	internal Task AddKeyValueAsync(
+	/// <inheritdoc cref="AddKeyValueAsync" />
+	internal Task AddKeyValueCoreAsync(
 		string key,
 		string? value,
 		RecordsGroup? group,
@@ -565,8 +581,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
-	/// <inheritdoc cref="AddValue" />
-	internal Task AddValueAsync(
+	/// <inheritdoc cref="AddValueAsync" />
+	internal Task AddValueCoreAsync(
 		string value,
 		RecordsGroup? group,
 		CancellationToken token = default)
@@ -596,8 +612,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
-	/// <inheritdoc cref="EditKeyValue" />
-	internal Task EditKeyValueAsync(
+	/// <inheritdoc cref="EditKeyValueAsync" />
+	internal Task EditKeyValueCoreAsync(
 		KeyValueRecord target,
 		string key,
 		string? value,
@@ -619,8 +635,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
-	/// <inheritdoc cref="EditNote(DatasetRecordBase?)" />
-	internal Task EditNoteAsync(
+	/// <inheritdoc cref="EditNoteAsync(DatasetRecordBase?)" />
+	internal Task EditNoteCoreAsync(
 		DatasetRecordBase record,
 		string? note,
 		CancellationToken token = default)
@@ -632,8 +648,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
-	/// <inheritdoc cref="EditValue(ValueRecord?)" />
-	internal Task EditValueAsync(
+	/// <inheritdoc cref="EditValueAsync(ValueRecord?)" />
+	internal Task EditValueCoreAsync(
 		ValueRecord target,
 		string value,
 		CancellationToken token = default)
@@ -655,7 +671,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <summary>
 	/// Expands or collapses all <see cref="RecordsGroup" /> in <see cref="RecordsGroup.Children" /> or in <see cref="Records" /> depending on <paramref name="expand"/> value.
 	/// </summary>
-	internal async Task ExpandCollapseAsync(
+	internal async Task ExpandCollapseCoreAsync(
 		RecordsGroup? group,
 		bool expand,
 		CancellationToken token = default)
@@ -681,8 +697,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		await SaveContentsAsync(FileContentsChange.View, token).ConfigureAwait(false);
 	}
 
-	/// <inheritdoc cref="RenameGroup" />
-	internal Task RenameGroupAsync(
+	/// <inheritdoc cref="RenameGroupAsync" />
+	internal Task RenameGroupCoreAsync(
 		RecordsGroup group,
 		string name,
 		CancellationToken token = default)
@@ -704,7 +720,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <summary>
 	/// Sets <see cref="ValueRecordBase.IsHidden" /> value from <paramref name="hide"/> to all records in <see cref="RecordsGroup" /> or in <see cref="Records" />.
 	/// </summary>
-	internal Task ShowHideAsync(
+	internal Task ShowHideCoreAsync(
 		RecordsGroup? group,
 		bool hide,
 		CancellationToken token = default)
@@ -823,7 +839,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		{
 			ListSortDirection.Ascending => Strings.SortAscending,
 			ListSortDirection.Descending => Strings.SortDescending,
-			_ => throw new NotImplementedException()
+			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		}, "?");
 
 		if (!await _confirmationPrompt

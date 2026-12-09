@@ -110,7 +110,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 	/// <see cref="FilePreviewToolTipBehavior" />: a hover while the preview is still read starts no second reading.
 	/// </summary>
 	[AvaloniaTest]
-	public void Hover_Reads_Once_While_The_Preview_Is_Read()
+	public async Task Hover_Reads_Once_While_The_Preview_Is_Read()
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -170,7 +170,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		window.Close();
 
 		// Assert
-		reader
+		await reader
 			.Received(1)
 			.ReadPreviewAsync(file);
 	}
