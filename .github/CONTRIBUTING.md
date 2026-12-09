@@ -74,9 +74,10 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
   `IProcessRunner` and `IProcessFinder`, not through `Process`. Test code that works with files
   on the `MockFileSystem` of Testably.
 - Keep changes focused; unrelated changes belong in separate pull requests.
-- Adding a non-code file — a config, a document, a packaging input? Describe it in
-  [`docs/Solution_Files.md`](../docs/Solution_Files.md); a guard test fails the run when a file
-  from the solution or from `docs/` is missing there.
+- Adding a non-code file — a config, a document, a packaging input? Add it to the solution
+  [`DataOrganizerApp.slnx`](../DataOrganizerApp.slnx): the guard tests take the files of the
+  repository from it. Describe it in [`docs/Solution_Files.md`](../docs/Solution_Files.md); a guard
+  test fails the run when a file from the solution or from `docs/` is missing there.
 
 ## Pull Request Process
 
