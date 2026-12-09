@@ -65,7 +65,7 @@ public static class RepositoryFiles
 	/// </summary>
 	public static IEnumerable<(string FilePath, string Text)> EnumerateRepositoryFiles(params string[] patterns)
 	{
-		string root = LocateRoot();    
+		string root = LocateRoot();
 
 		return EnumerateSolutionFiles()
 			.Where(path => patterns.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(path))))
