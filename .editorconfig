@@ -16,11 +16,6 @@ indent_size = 4
 tab_width = 4
 end_of_line = crlf
 insert_final_newline = true
-trim_trailing_whitespace = true
-
-# Avalonia markup — XAML Styler puts a tab on the blank lines of a multi-line comment, and its guard tests expect it
-[*.axaml]
-trim_trailing_whitespace = false
 
 # PowerShell scripts — spaces, as PSScriptAnalyzer checks them; the UTF-8 of all files, a byte order mark only for
 # a script with text beyond ASCII, which Windows PowerShell would read in the ANSI code page otherwise
@@ -29,7 +24,6 @@ indent_style = space
 indent_size = 4
 end_of_line = crlf
 insert_final_newline = true
-trim_trailing_whitespace = true
 
 # Shell scripts — LF, as a CR at the line end breaks them on Linux
 [*.sh]
