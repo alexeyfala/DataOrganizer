@@ -16,17 +16,29 @@
     A failed build prints Build failed and its errors, each once, and exits with code 1; so does a machine without the
     version of PSScriptAnalyzer the report asks for, after naming the instructions that install it.
 
+    The Markdown report is meant for a file in the Analyzers folder at the root of the repository: its links to the
+    files of the findings climb one folder.
+
     Pairs with docs/Development/Code_Analysis.md.
+
+.PARAMETER Markdown
+    Writes the report as a Markdown table: a row for each kind of message of a rule, with its level, count and message,
+    and its places as links to their files.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 | Set-Content -Encoding utf8 report.txt
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 -Markdown | Set-Content -Encoding utf8 Analyzers\report.md
 #>
 #Requires -Version 5.1
 [CmdletBinding()]
-param()
+param(
+    [switch]$Markdown
+)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -46,6 +58,13 @@ $messageName = "(?<=^|[\s(])'[^']+'(?=[\s.,;:)]|$)|(?<=\s)(?:\w+\.)+\w+(?=\.?$)"
 # The origin is a file or a tool, as CSC; the place, the subcategory, the id and the project may be missing.
 $findingLine = '^\s*(?<origin>.+?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:[-,]\d+)*\))? ?: (?:\S+ )?(?<level>info|warning|error) (?<id>\w*): (?<text>.+?)(?: \(https?://\S+\))?(?: \[(?<project>[^\[\]]+?)(?:::[^\]]*)?\])?$'
 
+# The Markdown report lies in Analyzers, one folder below the root, where the places of the findings start.
+$markdownRoot = '../'
+
+# Signs that Markdown escapes: those of its syntax anywhere; any sign that starts a word, and a colon or a dash right
+# after the first letter of a word, as the preview of Visual Studio turns a word that starts as :) or -> into an emoji.
+$markdownSign = '[\\`*_\[\]<>|~&]|(?<=^|\s)[!-/:-@\[-`{-~]|(?<=(?:^|\s)[A-Za-z0-9])[:-]'
+
 
 function Invoke-Dotnet ([string[]]$Arguments) {
     <#
@@ -59,7 +78,7 @@ function Invoke-Dotnet ([string[]]$Arguments) {
 }
 
 
-function ConvertTo-Finding ([string]$Key, [string]$Rule, [string]$File, [int]$Line, [string]$Text) {
+function ConvertTo-Finding ([string]$Key, [string]$Id, [string]$Level, [string]$File, [int]$Line, [string]$Text) {
     <#
     .SYNOPSIS
         Makes a finding: its place, its rule with the level, and its message with the names in it.
@@ -71,7 +90,9 @@ function ConvertTo-Finding ([string]$Key, [string]$Rule, [string]$File, [int]$Li
 
     [pscustomobject]@{
         Key = $Key
-        Rule = $Rule
+        Id = $Id
+        Level = $Level
+        Rule = "$Id  $Level".Trim()
         File = $File
         Line = $Line
         Text = $Text
@@ -98,7 +119,8 @@ function ConvertFrom-DotnetOutput ([string[]]$Lines) {
 
                 $finding = @{
                     Key = "$where|$($Matches.line)|$($Matches.column)|$($Matches.id)|$($Matches.text)"
-                    Rule = "$($Matches.id)  $($Matches.level)".Trim()
+                    Id = $Matches.id
+                    Level = $Matches.level
                     File = $where
                     Line = [int]$Matches.line
                     Text = $Matches.text
@@ -123,7 +145,8 @@ function ConvertFrom-ScriptAnalyzerRecord ([object[]]$Records) {
 
             $finding = @{
                 Key = "$($_.ScriptPath)|$($_.Line)|$($_.Column)|$($_.RuleName)|$text"
-                Rule = "$($_.RuleName)  $level"
+                Id = $_.RuleName
+                Level = $level
                 File = $_.ScriptPath
                 Line = $_.Line
                 Text = $text
@@ -193,59 +216,191 @@ function Merge-SimilarMessage ([object[]]$Items) {
 }
 
 
-function Format-Finding ([object[]]$Items) {
+function Group-Finding ([object[]]$Items) {
+    <#
+    .SYNOPSIS
+        Groups the findings by rule, then by kind of message; the names that differ within a kind go to its places.
+    #>
+    foreach ($rule in $Items | Group-Object Rule | Sort-Object Name) {
+        $kinds = @(
+            foreach ($kind in $rule.Group | Group-Object Template | Sort-Object Count -Descending) {
+                $places = @($kind.Group | Sort-Object File, Line)
+                $first = $places[0]
+
+                # Positions of the names that differ between the findings of this kind of message.
+                $varying = @(
+                    for ($i = 0; $i -lt $first.Names.Count; $i++) {
+                        if (@($places | ForEach-Object { $_.Names[$i] } | Sort-Object -Unique).Count -gt 1) {
+                            $i
+                        }
+                    }
+                )
+
+                $counter = @{ Index = -1 }
+
+                $hideVarying = {
+                    param($Match)
+
+                    $counter.Index++
+
+                    if ($varying -contains $counter.Index) { $script:hiddenName } else { $Match.Value }
+                }
+
+                [pscustomobject]@{
+                    Message = [regex]::Replace($first.Text, $script:messageName, $hideVarying)
+                    Places = @(
+                        foreach ($place in $places) {
+                            [pscustomobject]@{
+                                File = $place.File
+                                Line = $place.Line
+                                Names = @($varying | ForEach-Object { $place.Names[$_] })
+                            }
+                        }
+                    )
+                }
+            }
+        )
+
+        [pscustomobject]@{
+            Id = $rule.Group[0].Id
+            Level = $rule.Group[0].Level
+            Rule = $rule.Name
+            Count = $rule.Count
+            Kinds = $kinds
+        }
+    }
+}
+
+
+function Format-Finding ([object[]]$Groups) {
     <#
     .SYNOPSIS
         Lists the findings by rule: the level, the number and the message of each rule once, then its places.
     #>
-    foreach ($rule in $Items | Group-Object Rule | Sort-Object Name) {
-        $kinds = @($rule.Group | Group-Object Template | Sort-Object Count -Descending)
-        $ruleLine = "$($rule.Name)  ($($rule.Count))"
+    foreach ($rule in $Groups) {
+        $ruleLine = "$($rule.Rule)  ($($rule.Count))"
 
         ''
 
-        foreach ($kind in $kinds) {
-            $places = @($kind.Group | Sort-Object File, Line)
-            $first = $places[0]
-
-            # Positions of the names that differ between the findings of this kind of message.
-            $varying = @(
-                for ($i = 0; $i -lt $first.Names.Count; $i++) {
-                    if (@($places | ForEach-Object { $_.Names[$i] } | Sort-Object -Unique).Count -gt 1) {
-                        $i
-                    }
-                }
-            )
-
-            $counter = @{ Index = -1 }
-
-            $hideVarying = {
-                param($Match)
-
-                $counter.Index++
-
-                if ($varying -contains $counter.Index) { $script:hiddenName } else { $Match.Value }
-            }
-
-            $message = [regex]::Replace($first.Text, $script:messageName, $hideVarying)
-
-            if ($kinds.Count -eq 1) {
-                "$ruleLine  $message"
+        foreach ($kind in $rule.Kinds) {
+            if ($rule.Kinds.Count -eq 1) {
+                "$ruleLine  $($kind.Message)"
             } else {
                 if ($ruleLine) {
                     $ruleLine
                     $ruleLine = $null
                 }
 
-                "  $message  ($($places.Count))"
+                "  $($kind.Message)  ($($kind.Places.Count))"
             }
 
-            foreach ($place in $places) {
-                $names = ($varying | ForEach-Object { $place.Names[$_] }) -join ', '
+            foreach ($place in $kind.Places) {
+                $names = $place.Names -join ', '
                 $where = if ($place.Line) { "$($place.File):$($place.Line)" } else { $place.File }
 
                 if ($names) { "    $where  $names" } else { "    $where" }
             }
+        }
+    }
+}
+
+
+function ConvertTo-MarkdownText ([string]$Text) {
+    <#
+    .SYNOPSIS
+        Escapes plain text for Markdown, so it shows as written.
+    #>
+    [regex]::Replace($Text, $script:markdownSign, '\$&')
+}
+
+
+function ConvertTo-MarkdownCode ([string]$Name) {
+    <#
+    .SYNOPSIS
+        Shows a name of a message as code, without its quotes.
+    #>
+    $code = $Name -replace "^'(.*)'$", '$1'
+
+    # The fence is longer than any run of backticks inside, as in the generic name List`1.
+    $longest = ([regex]::Matches($code, '`+') | ForEach-Object Length | Measure-Object -Maximum).Maximum
+    $fence = '`' * ($longest + 1)
+
+    if ($code.StartsWith('`') -or $code.EndsWith('`')) {
+        $code = " $code "
+    }
+
+    "$fence$code$fence"
+}
+
+
+function ConvertTo-MarkdownMessage ([string]$Text) {
+    <#
+    .SYNOPSIS
+        Turns a message into Markdown: its names as code, the rest as escaped text.
+    #>
+    $at = 0
+
+    $parts = foreach ($match in [regex]::Matches($Text, $script:messageName)) {
+        ConvertTo-MarkdownText $Text.Substring($at, $match.Index - $at)
+        ConvertTo-MarkdownCode $match.Value
+        $at = $match.Index + $match.Length
+    }
+
+    (@($parts) + (ConvertTo-MarkdownText $Text.Substring($at))) -join ''
+}
+
+
+function ConvertTo-MarkdownPlace ([string]$File, [int]$Line) {
+    <#
+    .SYNOPSIS
+        Makes a place a link to its file, with the line in its text; a place that is no file, such as a tool, or a
+        file on another drive stays as text.
+    #>
+    $path = $File -replace '^\.\\', '' -replace '\\', '/'
+    $text = ConvertTo-MarkdownText $(if ($Line) { "${path}:$Line" } else { $path })
+
+    if ([System.IO.Path]::IsPathRooted($File) -or -not (Test-Path -LiteralPath $File -PathType Leaf)) {
+        $text
+    } else {
+        $target = ($path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+
+        "[$text]($script:markdownRoot$target)"
+    }
+}
+
+
+function Format-FindingMarkdown ([int]$Count, [object[]]$Groups) {
+    <#
+    .SYNOPSIS
+        Writes the report as a Markdown table: a row for each kind of message of a rule, with its places as links.
+    #>
+    "# Findings ($Count)"
+
+    if ($Groups.Count) {
+        ''
+        '| Rule | Level | Count | Message | Places |'
+        '| --- | --- | ---: | --- | --- |'
+    }
+
+    foreach ($rule in $Groups) {
+        $id = ConvertTo-MarkdownText $(if ($rule.Id) { $rule.Id } else { $rule.Level })
+
+        foreach ($kind in $rule.Kinds) {
+            # One place a line, the names that differ after its link. The dash is an entity, as the report goes out in
+            # the encoding of the console, which may have no such sign.
+            $places = @(
+                foreach ($place in $kind.Places) {
+                    $where = ConvertTo-MarkdownPlace $place.File $place.Line
+
+                    if ($place.Names.Count) {
+                        "$where &mdash; $(($place.Names | ForEach-Object { ConvertTo-MarkdownCode $_ }) -join ', ')"
+                    } else {
+                        $where
+                    }
+                }
+            ) -join '<br>'
+
+            "| $id | $($rule.Level) | $($kind.Places.Count) | $(ConvertTo-MarkdownMessage $kind.Message) | $places |"
         }
     }
 }
@@ -297,12 +452,22 @@ try {
 
     # Without the build, dotnet format reports the code as if no reference loaded, so its findings say nothing.
     if ($buildFailed) {
-        'Build failed'
+        $errors = @($build | Where-Object { $_ -match $findingLine -and $Matches.level -eq 'error' })
 
-        $build |
-            Where-Object { $_ -match $findingLine -and $Matches.level -eq 'error' } |
-            ForEach-Object Trim |
-            Select-Object -Unique
+        if ($Markdown) {
+            '# Build failed'
+            ''
+
+            foreach ($finding in ConvertFrom-DotnetOutput $errors) {
+                $place = ConvertTo-MarkdownPlace $finding.File $finding.Line
+
+                "- $place $(ConvertTo-MarkdownText $finding.Id): $(ConvertTo-MarkdownMessage $finding.Text)"
+            }
+        } else {
+            'Build failed'
+
+            $errors | ForEach-Object Trim | Select-Object -Unique
+        }
 
         exit 1
     }
@@ -313,9 +478,15 @@ try {
 
     Merge-SimilarMessage $findings
 
-    "Findings  ($($findings.Count))"
+    $groups = @(Group-Finding $findings)
 
-    Format-Finding $findings
+    if ($Markdown) {
+        Format-FindingMarkdown -Count $findings.Count -Groups $groups
+    } else {
+        "Findings  ($($findings.Count))"
+
+        Format-Finding $groups
+    }
 } finally {
     $env:DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = $invariantGlobalization
     $env:DOTNET_CLI_UI_LANGUAGE = $uiLanguage

@@ -33,11 +33,21 @@ To the screen:
 powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
 ```
 
-To a file:
+To a text file:
 
 ```powershell
 New-Item -ItemType Directory -Force Analyzers | Out-Null
 $report = "Analyzers\report-$(Get-Date -Format yyyy-MM-dd_HH-mm).txt"
 powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 | Set-Content -Encoding utf8 $report
 explorer.exe "/select,$((Resolve-Path $report).Path)"
+```
+
+To a Markdown file in Visual Studio:
+
+```powershell
+New-Item -ItemType Directory -Force Analyzers | Out-Null
+$report = "Analyzers\report-$(Get-Date -Format yyyy-MM-dd_HH-mm).md"
+powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1 -Markdown | Set-Content -Encoding utf8 $report
+$devenv = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property productPath
+& $devenv /Edit (Resolve-Path $report).Path
 ```
