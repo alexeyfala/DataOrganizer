@@ -8,11 +8,6 @@
 		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
 	</Style>
 
-	<!--  A disabled toggle button turns gray, as a disabled flat button does: Material's toggle themes keep its color.  -->
-	<Style Selector="ToggleButton.primary:disabled">
-		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
-	</Style>
-
 	<!--  A disabled button, a toggle button as well, still shows its tip.  -->
 	<Style Selector=":is(Button)">
 		<Setter Property="ToolTip.ShowOnDisabled" Value="True" />
@@ -29,6 +24,8 @@
 
 	<Style Selector="ToggleSwitch.PinToggleSwitchStyle">
 		<Setter Property="VerticalAlignment" Value="Center" />
+		<!--  The switch has no caption, so the gap Material leaves before one would only widen it.  -->
+		<Setter Property="Padding" Value="0.0" />
 		<!--  Material paints the track black, which the dark theme swallows.  -->
 		<Setter Property="assists:ToggleSwitchAssist.SwitchTrackOffBackground" Value="{StaticResource MaterialBodyBrush}" />
 
@@ -52,10 +49,5 @@
 					Kind="Pin" />
 			</Template>
 		</Setter>
-
-		<!--  Material hides the presenter of "OnContent" and never brings it back.  -->
-		<Style Selector="^:checked /template/ ContentPresenter#OnContentPresenter">
-			<Setter Property="IsVisible" Value="True" />
-		</Style>
 	</Style>
 </Styles>
