@@ -26,6 +26,23 @@ dotnet --version
 
 Then quit VS Code, all its windows, and start it again: it keeps the environment it was started with.
 
+### Updating the SDK
+
+When `global.json` names a newer SDK, only the install script runs again: the profile already holds
+`DOTNET_ROOT` and `PATH`, and the lines above would add them twice. The older SDK stays next to the new one. The
+last command shows the SDK version of `global.json` when the install works.
+
+**Run these commands in the root folder of the repository:**
+
+```bash
+curl -fsSL -o /tmp/dotnet-install.sh https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh && \
+bash /tmp/dotnet-install.sh --jsonfile global.json && \
+rm /tmp/dotnet-install.sh
+dotnet --version
+```
+
+Then quit VS Code, all its windows, and start it again.
+
 ## macOS
 
 Install the SDK that `global.json` of the repository names, with Microsoft's install script, and the `macos`
@@ -49,3 +66,24 @@ dotnet --version
 ```
 
 Then quit VS Code with Cmd+Q and start it again: it keeps the environment it was started with.
+
+### Updating the SDK
+
+When `global.json` names a newer SDK, only the install script runs again: the profile already holds
+`DOTNET_ROOT` and `PATH`, and the lines above would add them twice. The older SDK stays next to the new one. An
+SDK of the same feature band, as `11.0.1xx`, keeps the installed `macos` workload, and `dotnet workload list`
+shows it; `dotnet workload install macos` there may bring a newer workload that asks for a newer Xcode. An SDK of
+a new band needs the workload installed again, as above. The last command shows the SDK version of `global.json`
+when the install works.
+
+**Run these commands in the root folder of the repository:**
+
+```bash
+curl -fsSL -o /tmp/dotnet-install.sh https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh && \
+bash /tmp/dotnet-install.sh --jsonfile global.json && \
+rm /tmp/dotnet-install.sh
+dotnet workload list
+dotnet --version
+```
+
+Then quit VS Code with Cmd+Q and start it again.

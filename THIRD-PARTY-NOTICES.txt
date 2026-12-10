@@ -632,28 +632,28 @@ License of vscode-swift:
   * Mapster 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
   * Mapster.Core 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
   * Mapster.DependencyInjection 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
-  * Material.Avalonia 3.22.0 - Copyright (c) Larymar,SKProCH,Appleneko2001
+  * Material.Avalonia 3.22.1 - Copyright (c) Larymar,SKProCH,Appleneko2001
   * Material.Icons 3.0.2 - Copyright (c) SKProCH
   * Material.Icons.Avalonia 3.0.2 - Copyright (c) SKProCH
   * MicroCom.Runtime 0.11.7 - Copyright (c) MicroCom.Runtime
   * Microsoft.Bcl.HashCode 6.0.0 - Copyright (c) Microsoft
-  * Microsoft.Data.Sqlite.Core 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore.Abstractions 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore.Analyzers 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore.Relational 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore.Sqlite 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.EntityFrameworkCore.Sqlite.Core 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Caching.Memory 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Configuration 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Configuration.Binder 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.DependencyInjection 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.DependencyModel 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Diagnostics 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Http 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Logging 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Extensions.Options.ConfigurationExtensions 11.0.0 - Copyright (c) Microsoft
-  * Microsoft.Win32.SystemEvents 11.0.0 - Copyright (c) Microsoft
+  * Microsoft.Data.Sqlite.Core 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore.Abstractions 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore.Analyzers 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore.Relational 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore.Sqlite 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.EntityFrameworkCore.Sqlite.Core 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Caching.Memory 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Configuration 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Configuration.Binder 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.DependencyInjection 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.DependencyModel 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Diagnostics 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Http 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Logging 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Extensions.Options.ConfigurationExtensions 11.0.1 - Copyright (c) Microsoft
+  * Microsoft.Win32.SystemEvents 11.0.1 - Copyright (c) Microsoft
   * NSec.Cryptography 26.4.0 - Copyright (c) Klaus Hartke
   * OSVersionExt.NetStd 3.0.1 - Copyright (c) Stefan Prugg
   * ProItemsRepeater 12.0.0 - Copyright (c) Wiesław Šoltés
@@ -664,7 +664,7 @@ License of vscode-swift:
   * SkiaSharp.NativeAssets.macOS 3.119.4 - Copyright (c) Microsoft
   * SkiaSharp.NativeAssets.WebAssembly 3.119.4 - Copyright (c) Microsoft
   * SkiaSharp.NativeAssets.Win32 3.119.4 - Copyright (c) Microsoft
-  * System.Drawing.Common 11.0.0 - Copyright (c) Microsoft
+  * System.Drawing.Common 11.0.1 - Copyright (c) Microsoft
   * System.Reactive 7.0.0 - Copyright (c) .NET Foundation and Contributors
   * Testably.Abstractions 11.1.0 - Copyright (c) Testably
   * Testably.Abstractions.FileSystem.Interface 11.1.0 - Copyright (c) Testably

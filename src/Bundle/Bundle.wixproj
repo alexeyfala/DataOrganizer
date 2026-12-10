@@ -4,10 +4,10 @@
 		<!-- Release and major version of the runtime the application targets. -->
 		<DotNetRelease>$([MSBuild]::GetTargetFrameworkVersion('$(AppTargetFramework)'))</DotNetRelease>
 		<DotNetMajorVersion>$([MSBuild]::GetTargetFrameworkVersion('$(AppTargetFramework)', 1))</DotNetMajorVersion>
-		<DotNetVersion>11.0.0</DotNetVersion>
+		<DotNetVersion>11.0.1</DotNetVersion>
 		<DotNetInstallerName>dotnet-runtime-$(DotNetVersion)-win-x64.exe</DotNetInstallerName>
 		<!-- SHA-512 of that installer, as Microsoft publishes it next to the download. -->
-		<DotNetInstallerSha512>748f5d9613c5de1b41d2eb65021c629671c23ee4e3bb5073131516387d6b5cea656cd22a605055da3a8df2b67704b0d1dd3d3ca8a9c4d8a0c22a63431c028a41</DotNetInstallerSha512>
+		<DotNetInstallerSha512>3aec039b6633efe439110dcf97d869262660b523322c381f5517ebaeb7ce2287486dc1b66c9233af9ab6ae51d662da3bda696cd93ad3cf64ec1da2139979b8c8</DotNetInstallerSha512>
 		<OutputName>$(MsiOutputName)-setup</OutputName>
 		<OutputPath>..\..\artifacts</OutputPath>
 		<OutputType>Bundle</OutputType>
