@@ -1,4 +1,5 @@
 using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.DbContexts;
 using DataOrganizer.Database.Repository.Dto;
@@ -949,9 +950,7 @@ public sealed class DbAccess :
 		AddEntityParameters parameters,
 		CancellationToken token)
 	{
-		DateTime now = _timeProvider
-			.GetLocalNow()
-			.LocalDateTime;
+		DateTime now = _timeProvider.GetEntityTimestamp();
 
 		FileEntity file = new()
 		{
@@ -979,9 +978,7 @@ public sealed class DbAccess :
 		AddEntityParameters parameters,
 		CancellationToken token)
 	{
-		DateTime now = _timeProvider
-			.GetLocalNow()
-			.LocalDateTime;
+		DateTime now = _timeProvider.GetEntityTimestamp();
 
 		FolderEntity folder = new()
 		{

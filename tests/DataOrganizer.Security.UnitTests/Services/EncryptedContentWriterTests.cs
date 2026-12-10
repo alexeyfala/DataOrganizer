@@ -279,6 +279,78 @@ internal sealed class EncryptedContentWriterTests
 	}
 
 	/// <summary>
+	/// <see cref="EncryptedContentWriter.UpdateDatabaseAsync" />: the objects of the tree that the database dates, the files
+	/// with new contents and the folders with new notes, get the same date; the rest keep theirs.
+	/// </summary>
+	[Test]
+	public async Task UpdateDatabaseAsync_Dates_The_Changed_Objects_Of_The_Tree()
+	{
+		// Arrange
+		DateTime before = new(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+
+		FolderDto notedFolder = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto unnotedFolder = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto keeper = ItemDtoFactory.CreateFolderDto(children: [notedFolder, unnotedFolder]);
+
+		FileDto changed = ItemDtoFactory.CreateFileDto();
+
+		FileDto unchanged = ItemDtoFactory.CreateFileDto();
+
+		ExplorerItemDtoBase[] objects = [keeper, notedFolder, unnotedFolder, changed, unchanged];
+
+		objects.ForEach(x => x.UpdatedAt = before);
+
+		UpdateDatabaseParameters parameters = new()
+		{
+			Contents =
+			[
+				new ValidatedContents
+				{
+					Contents = RandomValues.CreateBytes(10),
+					Id = changed.Id,
+					IsValid = true
+				}
+			],
+			EncryptedDek = RandomValues.CreateBytes(10),
+			Files = [changed, unchanged],
+			Folder = keeper,
+			NewStatus = EncryptionStatus.Encrypted,
+			Notes = [new NoteUpdate(notedFolder.Id, EntityKind.Folder, RandomValues.CreateBytes(10))]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		EncryptedContentWriter sut = mock.Create<EncryptedContentWriter>();
+
+		// Act
+		UpdateDatabaseOutcome result = await sut.UpdateDatabaseAsync(parameters);
+
+		// Assert
+		result
+			.Should()
+			.Be(UpdateDatabaseOutcome.Saved);
+
+		DateTime now = new(2026, 12, 10, 12, 0, 0);
+
+		objects.Select(x => x.UpdatedAt)
+			.Should()
+			.Equal(before, now, before, now, before);
+	}
+
+	/// <summary>
 	/// <see cref="EncryptedContentWriter.UpdateDatabaseAsync" />: the processed notes are persisted and applied to the objects.
 	/// </summary>
 	[Test]
@@ -546,10 +618,12 @@ internal sealed class EncryptedContentWriterTests
 			]
 		};
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			builder.RegisterInstance(database.Context);
 
 			builder.RegisterInstance<TimeProvider>(time);
@@ -591,9 +665,7 @@ internal sealed class EncryptedContentWriterTests
 			.Should()
 			.Be(UpdateDatabaseOutcome.Saved);
 
-		DateTime now = time
-			.GetLocalNow()
-			.LocalDateTime;
+		DateTime now = new(2026, 12, 10, 12, 0, 0);
 
 		FolderEntity[] folders = await dbAccess.GetAllFoldersAsync();
 

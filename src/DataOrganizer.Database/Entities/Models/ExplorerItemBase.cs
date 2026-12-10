@@ -25,7 +25,7 @@ public abstract class ExplorerItemBase : EntityBase
 {
 	#region Properties
 	/// <summary>
-	/// When the object was created.
+	/// When the object was created, in UTC.
 	/// </summary>
 	[JsonIgnore]
 	[XmlIgnore]
@@ -64,7 +64,7 @@ public abstract class ExplorerItemBase : EntityBase
 	public Guid? ParentId { get; set; }
 
 	/// <summary>
-	/// When the object was last changed.
+	/// When the object was last changed, in UTC.
 	/// </summary>
 	[JsonIgnore]
 	[XmlIgnore]

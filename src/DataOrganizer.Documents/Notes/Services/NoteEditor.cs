@@ -1,3 +1,4 @@
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
@@ -91,9 +92,7 @@ public sealed class NoteEditor : INoteEditor
 			return Fail(item);
 		}
 
-		DateTime updatedAt = _timeProvider
-			.GetLocalNow()
-			.LocalDateTime;
+		DateTime updatedAt = _timeProvider.GetEntityTimestamp();
 
 		bool isSaved;
 

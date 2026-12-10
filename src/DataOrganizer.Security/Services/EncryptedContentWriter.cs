@@ -1,3 +1,4 @@
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Exceptions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
@@ -82,9 +83,7 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 					.Notes
 					.Where(x => x.IsFolderNote())
 					.ToDictionary(x => x.Id, x => x.Note),
-				UpdatedAt = _timeProvider
-					.GetLocalNow()
-					.LocalDateTime
+				UpdatedAt = _timeProvider.GetEntityTimestamp()
 			};
 
 			await _dbAccess
@@ -92,7 +91,7 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 				.ConfigureAwait(false);
 
 			await _dispatcher
-				.PostAsync(() => ApplyChanges(parameters))
+				.PostAsync(() => ApplyChanges(parameters, update))
 				.ConfigureAwait(false);
 
 			return UpdateDatabaseOutcome.Saved;
@@ -115,9 +114,10 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 
 	#region Helpers
 	/// <summary>
-	/// Gives the folder, its subfolders and the files their new status, notes and wrapped key.
+	/// Gives the folder, its subfolders and the files their new status, notes, dates and wrapped key, as
+	/// <paramref name="update" /> wrote them to the database.
 	/// </summary>
-	private static void ApplyChanges(UpdateDatabaseParameters parameters)
+	private static void ApplyChanges(UpdateDatabaseParameters parameters, ProtectionUpdate update)
 	{
 		ExplorerItemDtoBase[] objects =
 		[
@@ -129,9 +129,21 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 
 		ApplyNotes(objects, parameters.Notes);
 
+		ApplyDates(objects, update);
+
 		parameters
 			.Folder
 			.EncryptedDek = parameters.EncryptedDek;
+	}
+
+	/// <summary>
+	/// Dates the objects whose rows the update dates: the files with new contents and the folders with new notes.
+	/// </summary>
+	private static void ApplyDates(ExplorerItemDtoBase[] objects, ProtectionUpdate update)
+	{
+		objects
+			.Where(x => update.Contents.ContainsKey(x.Id) || update.FolderNotes.ContainsKey(x.Id))
+			.ForEach(x => x.UpdatedAt = update.UpdatedAt);
 	}
 
 	/// <summary>

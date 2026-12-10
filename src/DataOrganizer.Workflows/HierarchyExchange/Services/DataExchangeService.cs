@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Extensions;
@@ -298,9 +299,7 @@ public sealed class DataExchangeService : IDataExchangeService
 			ImportedEntityRules.SetDates(
 				entities.Folders,
 				entities.Files,
-				_timeProvider
-					.GetLocalNow()
-					.LocalDateTime);
+				_timeProvider.GetEntityTimestamp());
 		}
 
 		ImportedEntityRules.RegenerateIds(entities.Folders, entities.Files);

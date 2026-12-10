@@ -3537,10 +3537,12 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	public async Task Receive_Flush_Reports_The_Date_Of_Change_Of_The_Edit()
 	{
 		// Arrange
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
@@ -3584,7 +3586,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Assert
 		reported
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>

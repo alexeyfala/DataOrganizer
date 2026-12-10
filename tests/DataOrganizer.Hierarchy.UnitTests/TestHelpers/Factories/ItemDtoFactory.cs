@@ -22,9 +22,10 @@ internal static class ItemDtoFactory
 		in bool isExecuting = false,
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
 		EntityKind kind = EntityKind.File,
-		string? editorState = null) => new()
+		string? editorState = null,
+		DateTime? createdAt = null) => new()
 		{
-			CreatedAt = DateTime.Now,
+			CreatedAt = createdAt ?? DateTime.Now,
 			EditorState = editorState,
 			EncryptionStatus = encryptionStatus,
 			Id = id == default ? Guid.NewGuid() : id,

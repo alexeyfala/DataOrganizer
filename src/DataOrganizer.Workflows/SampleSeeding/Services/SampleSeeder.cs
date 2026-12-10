@@ -1,3 +1,4 @@
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Enums;
@@ -80,7 +81,8 @@ public sealed class SampleSeeder : ISampleSeeder
 
 		SampleObjects samples = SampleHierarchy.Create(
 			rootIndex,
-			_timeProvider.GetLocalNow().LocalDateTime,
+			_timeProvider.GetEntityTimestamp(),
+			_timeProvider.GetLocalNow().DateTime,
 			takenHotkeys,
 			_syntaxRegistry);
 
@@ -125,7 +127,8 @@ public sealed class SampleSeeder : ISampleSeeder
 
 		ExplorerItemBase[] items = LargeSampleHierarchy.Create(
 			rootIndex,
-			_timeProvider.GetLocalNow().LocalDateTime);
+			_timeProvider.GetEntityTimestamp(),
+			_timeProvider.GetLocalNow().DateTime);
 
 		return await WriteAsync(items, token).ConfigureAwait(false);
 	}

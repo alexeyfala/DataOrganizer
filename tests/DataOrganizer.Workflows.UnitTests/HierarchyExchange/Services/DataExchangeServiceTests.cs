@@ -592,10 +592,12 @@ internal sealed class DataExchangeServiceTests
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			string importPath = RandomValues.CreateFileName(10, KnownFileExtensions.Xml);
 
 			IFileSystemPicker picker = Substitute.For<IFileSystemPicker>();
@@ -663,9 +665,9 @@ internal sealed class DataExchangeServiceTests
 
 		folders.Concat<ExplorerItemBase>(files)
 			.Should()
-			.AllSatisfy(x => x.CreatedAt.Should().Be(time.GetLocalNow().LocalDateTime))
+			.AllSatisfy(x => x.CreatedAt.Should().Be(new DateTime(2026, 12, 10, 12, 0, 0)))
 			.And
-			.AllSatisfy(x => x.UpdatedAt.Should().Be(time.GetLocalNow().LocalDateTime));
+			.AllSatisfy(x => x.UpdatedAt.Should().Be(new DateTime(2026, 12, 10, 12, 0, 0)));
 	}
 
 	/// <summary>
@@ -1111,10 +1113,12 @@ internal sealed class DataExchangeServiceTests
 		// Arrange
 		ExplorerItemBase[] entities = [.. EntityFactory.CreateFolders(2), .. EntityFactory.CreateFiles(2)];
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			string importPath = RandomValues.CreateFileName(10, KnownFileExtensions.Json);
 
 			IImportModePrompt importModePrompt = Substitute.For<IImportModePrompt>();
@@ -1176,9 +1180,9 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		entities
 			.Should()
-			.AllSatisfy(x => x.CreatedAt.Should().Be(time.GetLocalNow().LocalDateTime))
+			.AllSatisfy(x => x.CreatedAt.Should().Be(new DateTime(2026, 12, 10, 12, 0, 0)))
 			.And
-			.AllSatisfy(x => x.UpdatedAt.Should().Be(time.GetLocalNow().LocalDateTime));
+			.AllSatisfy(x => x.UpdatedAt.Should().Be(new DateTime(2026, 12, 10, 12, 0, 0)));
 	}
 
 	/// <summary>

@@ -53,9 +53,10 @@ public class SqliteDbContext : DbContext
 	/// <inheritdoc />
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
+		// SQLite keeps no time zone with a date, and the dates of the entities are in UTC.
 		ValueConverter<DateTime, DateTime> secondPrecisionConverter = new(
 			x => new DateTime(x.Ticks - (x.Ticks % TimeSpan.TicksPerSecond), x.Kind),
-			x => x);
+			x => DateTime.SpecifyKind(x, DateTimeKind.Utc));
 
 		#region Base
 		// With the TPC strategy SQLite cannot generate integer keys (it has no sequences or identity),

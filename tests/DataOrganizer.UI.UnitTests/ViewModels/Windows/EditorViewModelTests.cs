@@ -7581,6 +7581,11 @@ internal sealed class EditorViewModelTests
 		{
 			builder.RegisterInstance(dialogService);
 
+			// The command reads the local time zone of the clock, which the fake of the container has as null.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
 			builder
 				.RegisterType<WorkSession>()
 				.AsImplementedInterfaces()
@@ -7598,6 +7603,60 @@ internal sealed class EditorViewModelTests
 		await dialogService
 			.Received(1)
 			.ShowPropertiesAsync(file.Name, Arg.Any<IEnumerable<PropertyDescription>>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShowPropertiesCommand" />: the dates of the object are shown in the local time of the clock,
+	/// in the regional format of the system.
+	/// </summary>
+	[Test]
+	[SetCulture("en-GB")]
+	public async Task ShowPropertiesCommand_Shows_The_Dates_In_Local_Time()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(createdAt: new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc));
+
+		file.UpdatedAt = new DateTime(2026, 12, 10, 13, 0, 0, DateTimeKind.Utc);
+
+		List<PropertyDescription> shown = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			FakeTimeProvider time = new();
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
+			IDialogService dialogService = Substitute.For<IDialogService>();
+
+			dialogService
+				.ShowPropertiesAsync(Arg.Any<string>(), Arg.Do<IEnumerable<PropertyDescription>>(shown.AddRange))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(dialogService);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		await sut
+			.ShowPropertiesCommand
+			.ExecuteAsync(file);
+
+		// Assert
+		shown
+			.Should()
+			.HaveCount(4);
+
+		shown.Select(x => x.Value)
+			.Should()
+			.EndWith(["10/12/2026 21:00:00", "10/12/2026 22:00:00"]);
 	}
 
 	/// <summary>

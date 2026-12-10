@@ -187,15 +187,20 @@ internal sealed class DbAccessTests
 	}
 
 	/// <summary>
-	/// <see cref="DbAccess.AddEntityAsync" />: a new folder or file is created and updated at the current local time.
+	/// <see cref="DbAccess.AddEntityAsync" />: a new folder or file is created and updated at the current time in UTC.
 	/// </summary>
 	[Test]
 	public async Task AddEntityAsync_Stamps_The_Entity_With_The_Current_Time([Values] EntityKind type)
 	{
 		// Arrange
-		FakeTimeProvider time = new();
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
+			builder.RegisterInstance<TimeProvider>(time);
+		});
 
 		DbAccess sut = mock.Create<DbAccess>();
 
@@ -213,11 +218,11 @@ internal sealed class DbAccessTests
 		// Assert
 		entity.CreatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 
 		entity.UpdatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>
