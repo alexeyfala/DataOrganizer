@@ -270,7 +270,6 @@ public class ViewLauncher :
 
 		EditorWindowSettings? windowSettings = _windowSettings.Read<EditorWindowSettings>();
 
-		// The stored size, when there is one, replaces the default.
 		WindowPlacementHelper.SetDefaultSize(window);
 
 		WindowPlacementHelper.Restore(window, windowSettings, WindowPlacementHelper.SetDefaultLocation);
@@ -380,7 +379,6 @@ public class ViewLauncher :
 
 		window.Title = $"{_appEnvironment.GetAppInstanceName()} - {Strings.Notepad}";
 
-		// The stored size, when there is one, replaces the default.
 		WindowPlacementHelper.SetDefaultSize(window);
 
 		WindowPlacementHelper.Restore(

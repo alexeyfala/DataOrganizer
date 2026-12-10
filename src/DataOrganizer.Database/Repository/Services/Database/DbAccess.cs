@@ -1189,8 +1189,7 @@ public sealed class DbAccess :
 	}
 
 	/// <summary>
-	/// Writes to the folder or the file, whichever <paramref name="kind" /> keeps the object with; the caller passes one
-	/// setter for each.
+	/// Writes to the folder or the file, whichever <paramref name="kind" /> keeps the object with.
 	/// </summary>
 	private Task<bool> UpdateItemAsync(
 		EntityKind kind,

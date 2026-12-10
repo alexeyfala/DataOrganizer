@@ -3,14 +3,10 @@
     Pins the bundle to the latest .NET runtime patch of the target framework.
 
 .DESCRIPTION
-    Reads <AppTargetFramework> from Directory.Build.props, takes the latest runtime
-    patch of that .NET channel and the SHA-512 of its x64 Windows installer from
-    Microsoft's release metadata, and writes both into src/Bundle/Bundle.wixproj
-    (<DotNetVersion>, <DotNetInstallerSha512>). Changes nothing when the bundle
-    already pins that patch.
+    Writes the version of the patch and the SHA-512 of its x64 Windows installer into src/Bundle/Bundle.wixproj;
+    changes nothing when the bundle pins that patch already.
 
-    The next build of the bundle downloads the new installer into artifacts; the
-    installer of the previous patch stays there until it is deleted by hand.
+    Pairs with docs/Publishing/Publish.md.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
@@ -22,7 +18,6 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 
-# The .NET channel, read from the single source of truth in Directory.Build.props.
 [xml]$props = Get-Content (Join-Path $repoRoot 'Directory.Build.props') -Raw
 $framework = "$($props.SelectSingleNode('//AppTargetFramework').InnerText)".Trim()
 if ($framework -notmatch '^net(\d+\.\d+)$') {

@@ -23,12 +23,9 @@ internal partial class DatasetEditorView : UserControl
 
 	#region Event Handlers
 	/// <summary>
-	/// <see cref="RecyclingElementFactory.SelectTemplateKey" /> handler. Routes
-	/// each record to its own recycle pool by item type so that
-	/// <see cref="ItemsRepeater" /> never reassigns a pooled element built from
-	/// one template (e.g. <c>RecordsGroupTemplate</c>) to a record of a different
-	/// type — that cross-template recycling caused the "invisible elements"
-	/// glitch where bindings silently fail against a mismatched visual tree.
+	/// <see cref="RecyclingElementFactory.SelectTemplateKey" /> handler that gives each record type a recycle pool of its
+	/// own, so <see cref="ItemsRepeater" /> never reuses an element of one template for a record of another type: its
+	/// bindings would silently fail against the mismatched visual tree.
 	/// </summary>
 	private void OnSelectRecordTemplateKey(object? sender, SelectTemplateEventArgs e)
 	{

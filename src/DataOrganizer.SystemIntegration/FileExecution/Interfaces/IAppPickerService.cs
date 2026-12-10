@@ -12,9 +12,8 @@ public interface IAppPickerService
 {
 	#region Methods
 	/// <summary>
-	/// Builds an <see cref="AssociatedAppInfo" /> from a user-chosen executable path
-	/// (typically the result of a "Browse for another app" file picker). Returns
-	/// <c>null</c> when <paramref name="appPath" /> is empty.
+	/// Builds an <see cref="AssociatedAppInfo" /> from a user-chosen executable path; <c>null</c> when
+	/// <paramref name="appPath" /> is empty.
 	/// </summary>
 	AssociatedAppInfo? CreateFromPath(string appPath);
 

@@ -5,7 +5,7 @@ namespace DataOrganizer.Database.Repository.Enums;
 
 /// <summary>
 /// Optional (heavy) properties of <see cref="FileEntity" /> that can be opted into
-/// when loading entities from the database. Combine with bitwise OR.
+/// when loading entities from the database.
 /// </summary>
 [Flags]
 public enum OptionalFileProperties

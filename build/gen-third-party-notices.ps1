@@ -3,31 +3,12 @@
     Regenerates THIRD-PARTY-NOTICES.txt from the application's resolved NuGet graph.
 
 .DESCRIPTION
-    Reads the restored dependency graph of the distributed project (default:
-    DataOrganizer.Desktop) from its project.assets.json, looks up each package's
-    license and authors from the .nuspec files in the NuGet cache, groups the
-    components by license, and writes THIRD-PARTY-NOTICES.txt at the repository
-    root. Packages referenced with PrivateAssets, such as analyzers, are left out:
-    they never reach the application.
+    Reads the restored dependency graph of the distributed project from project.assets.json and the license and
+    authors of each package from the NuGet cache; packages referenced with PrivateAssets, such as analyzers, stay out.
+    The components built into other packages (libuiohook, Oniguruma, FastExpressionCompiler) and the grammars of
+    TextMateSharp.Grammars, which the graph does not list, get sections of their own.
 
-    The manual "libuiohook (LGPL)" section is always emitted first: libuiohook is
-    a native library bundled inside the SharpHook package and does not appear as a
-    NuGet package in the graph, so it cannot be discovered automatically. The manual
-    "Oniguruma (BSD-2-Clause)" and "FastExpressionCompiler (MIT)" sections follow for
-    the same reason: both are built into the assembly of the GregsEx package, Unicode
-    tables generated from Oniguruma and the source of FastExpressionCompiler.
-
-    The section on the grammars bundled in TextMateSharp.Grammars is read from the
-    component manifests (cgmanifest.json) that the package embeds next to each grammar.
-
-    Run this before a release (or whenever the set of dependencies changes).
-    Restore the project first (dotnet restore / build) so project.assets.json is
-    up to date.
-
-    Keep $libuiohookVersion in sync with the SharpHook package reference: libuiohook is
-    bundled inside SharpHook and its version cannot be read from the graph. Keep
-    $onigurumaVersion and $fastExpressionCompilerVersion in sync with the notices
-    file of the GregsEx package that TextMateSharp brings, in the same way.
+    Pairs with docs/Publishing/Publish.md.
 
 .PARAMETER AssetsFile
     One or more project.assets.json files to union. Defaults to the Desktop host.
@@ -51,7 +32,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 
-# Application identity, read from the single source of truth in Directory.Build.props.
 $propsFile = Join-Path $repoRoot 'Directory.Build.props'
 if (-not (Test-Path $propsFile)) {
     throw "Directory.Build.props not found at $propsFile; cannot determine application identity."
@@ -96,7 +76,7 @@ $onigurumaVersion = '6.9.10'
 $fastExpressionCompilerVersion = '6.0.0'
 
 # --- Overrides for packages whose .nuspec does not carry an SPDX expression -----
-# Keyed by lowercase package id. Verified manually against the package/repository.
+# Keyed by lowercase package id.
 $licenseOverrides = @{
     'avalonia.angle.windows.natives' = 'BSD-3-Clause'  # ANGLE, file-based license
     'bogus' = 'MIT'  # file-based LICENSE (MIT)
@@ -436,7 +416,7 @@ if ($grammars.Count -gt 0) {
     }
 }
 
-# Remaining sections: generated groups, in a stable, sensible order.
+# Remaining sections: the generated groups, in a stable order.
 $order = @('Apache-2.0', 'MIT', 'BSD-3-Clause', 'ISC')
 $known = $components | Group-Object Spdx
 $emitted = @{}

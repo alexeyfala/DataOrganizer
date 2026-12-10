@@ -3,8 +3,7 @@ using System.Xml.Serialization;
 namespace DataOrganizer.TestSupport.Dto;
 
 /// <summary>
-/// Sample DTO for serialization round-trip tests. Must be a public top-level type so
-/// <see cref="XmlSerializer" /> can reflect on it.
+/// Sample DTO: a public top-level type, so <see cref="XmlSerializer" /> can reflect on it.
 /// </summary>
 public sealed class XmlSample
 {

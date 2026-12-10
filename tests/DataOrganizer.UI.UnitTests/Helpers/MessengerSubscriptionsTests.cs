@@ -73,9 +73,8 @@ internal sealed class MessengerSubscriptionsTests
 	#endregion
 }
 
-// Recipient helper types are top-level so the CommunityToolkit messenger source generator
-// (IMessengerRegisterAllGenerator), which emits code referencing every IRecipient<T> type,
-// can access them — a private nested type would be inaccessible to the generated code.
+// The recipient types are top-level: the messenger source generator (IMessengerRegisterAllGenerator) emits code that
+// references every IRecipient<T> type and cannot reach a private nested one.
 
 /// <summary>
 /// Recipient subscribed to two message channels.

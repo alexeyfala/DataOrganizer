@@ -64,7 +64,6 @@ internal sealed class ConsoleWindowHost : IConsoleWindowHost, IDisposable
 
 		window.Title = $"{_appEnvironment.GetAppInstanceName()} - {Strings.Console} - {AppInfo.AppVersion}";
 
-		// The stored size, when there is one, replaces the default.
 		WindowPlacementHelper.SetDefaultSize(window);
 
 		ConsoleWindowSettings? storedSettings = _windowSettings.Read<ConsoleWindowSettings>();

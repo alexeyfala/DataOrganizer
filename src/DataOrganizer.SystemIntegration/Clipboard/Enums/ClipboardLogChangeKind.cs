@@ -1,8 +1,7 @@
 namespace DataOrganizer.SystemIntegration.Clipboard.Enums;
 
 /// <summary>
-/// Describes what happened to the in-memory clipboard log, so listeners (e.g. persistence)
-/// can react appropriately.
+/// What happened to the in-memory clipboard log.
 /// </summary>
 public enum ClipboardLogChangeKind
 {

@@ -13,10 +13,8 @@ public readonly struct DatasetEditorState
 	public required int TopRecordIndex { get; init; }
 
 	/// <summary>
-	/// Pixel offset within the record at <see cref="TopRecordIndex" /> — the
-	/// distance from that record's top edge to the viewport's top edge at the
-	/// moment of saving. Lets the restore step land on the same scroll position
-	/// even if the record has variable height.
+	/// Distance in pixels from the top edge of the record at <see cref="TopRecordIndex" /> to the top edge of the viewport,
+	/// so the scroll position comes back even when the records differ in height.
 	/// </summary>
 	public required double WithinRecordOffset { get; init; }
 	#endregion

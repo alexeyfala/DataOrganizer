@@ -50,7 +50,7 @@ against a database in any state:
 
 ## Apply migrations to a database manually (usually not needed)
 
-The application applies migrations on startup by itself. If needed:
+The application applies migrations on startup.
 
     dotnet ef database update
 
@@ -73,10 +73,10 @@ and `Options: MigrationsAssembly=DataOrganizer.Database.Migrations`.
 
 ## Check that the snapshot matches the model
 
-Useful as a sanity check / in CI — fails if the model changed but no migration was added:
+Fails when the model changed but no migration was added:
 
     dotnet ef migrations has-pending-model-changes
 
 ## Troubleshooting
 
-Append `--verbose` to any command above to see detailed diagnostic output when something fails.
+Append `--verbose` to any command above for detailed output.

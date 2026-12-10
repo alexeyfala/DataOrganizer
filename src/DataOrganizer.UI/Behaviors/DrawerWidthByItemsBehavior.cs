@@ -7,8 +7,6 @@ using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors;
 
-// Nuget: Material.Avalonia
-
 /// <summary>
 /// Gives the left drawer of a navigation drawer the width its content wants each time it opens, so that the widest
 /// visible item sets it.

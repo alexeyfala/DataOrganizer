@@ -2,7 +2,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Helpers;
 
 /// <summary>
 /// Clipboard format identifiers that password managers set to flag content as sensitive
-/// (so clipboard history / cloud sync skip it). Used both to detect and to re-emit markers.
+/// (so clipboard history / cloud sync skip it).
 /// </summary>
 public static class ClipboardSensitivityMarkers
 {

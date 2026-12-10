@@ -14,8 +14,7 @@ public sealed class SqliteDbContextFactory : IDesignTimeDbContextFactory<SqliteD
 	/// <inheritdoc />
 	public SqliteDbContext CreateDbContext(string[] args)
 	{
-		// The connection string is irrelevant for scaffolding migrations; it only has to be a
-		// valid SQLite source. MigrationsAssembly points EF Core at this project.
+		// The connection string is irrelevant for scaffolding migrations; it only has to be a valid SQLite source.
 		DbContextOptions<SqliteDbContext> options = new DbContextOptionsBuilder<SqliteDbContext>()
 			.UseSqlite("Data Source=design-time.db", x => x.MigrationsAssembly(SqliteDbContext.MigrationsAssemblyName))
 			.Options;

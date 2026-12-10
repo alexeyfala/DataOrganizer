@@ -72,7 +72,7 @@
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
   - ⚙️ [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) — the rules of PSScriptAnalyzer for the scripts.
   - 📄 [`README.md`](../README.md) — the repository front page.
-  - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution: it leaves out the AvaloniaEdit texts, which have no neutral file here.
+  - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.
   - ⚙️ [`stryker-config.json`](../stryker-config.json) — shared settings of the mutation runs.
   - ⚖️ [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) — third-party licences; generated, never edited by hand.

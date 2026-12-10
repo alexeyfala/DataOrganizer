@@ -152,7 +152,7 @@ internal sealed class ClipboardHistoryTests
 
 		sut.MarkRestored(restored, keepPosition: false);
 
-		// Act (the clipboard reads empty before it hands the restored content back).
+		// Act
 		sut.HandleClipboardCleared();
 
 		// Assert
@@ -183,7 +183,7 @@ internal sealed class ClipboardHistoryTests
 
 		sut.MarkRestored(restored, keepPosition: false);
 
-		// Act (something else is copied over the restored entry).
+		// Act
 		sut.HandleNewPayload([2], () => copied, isSensitive: false, isRestored: false);
 
 		// Assert
@@ -308,7 +308,7 @@ internal sealed class ClipboardHistoryTests
 
 		bool built = false;
 
-		// Act (same hash as the restored entry — nothing to re-baseline).
+		// Act
 		sut.HandleNewPayload([1], () =>
 		{
 			built = true;
@@ -424,7 +424,7 @@ internal sealed class ClipboardHistoryTests
 
 		sut.MarkRestored(restored, keepPosition: false);
 
-		// Act (a password manager puts its secret over the restored entry).
+		// Act
 		sut.HandleNewPayload([2], () => ClipboardEntryFactory.CreateTextEntry("secret", [2]), isSensitive: true, isRestored: false);
 
 		// Assert
@@ -625,7 +625,7 @@ internal sealed class ClipboardHistoryTests
 			.Entries
 			.Add(target);
 
-		// Act (the factory must not run — the entry already exists).
+		// Act
 		sut.HandleNewPayload([1], static () => throw new InvalidOperationException("Factory should not be invoked."), isSensitive: false, isRestored: false);
 
 		// Assert
@@ -663,7 +663,7 @@ internal sealed class ClipboardHistoryTests
 			.Entries
 			.Add(unpinned);
 
-		// Act (the factory must not run — the entry already exists).
+		// Act
 		sut.HandleNewPayload([1], static () => throw new InvalidOperationException("Factory should not be invoked."), isSensitive: false, isRestored: false);
 
 		// Assert
@@ -697,7 +697,7 @@ internal sealed class ClipboardHistoryTests
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
-		// Act (the factory must not run — the entry already exists).
+		// Act
 		sut.HandleNewPayload([1], static () => throw new InvalidOperationException("Factory should not be invoked."), isSensitive: false, isRestored: false);
 
 		// Assert
@@ -969,7 +969,7 @@ internal sealed class ClipboardHistoryTests
 			.Entries
 			.Add(current);
 
-		// Act (the saved copy of "a" is pinned).
+		// Act
 		sut.Merge([ClipboardEntryFactory.CreatePinnedTextEntry("a", [1])]);
 
 		// Assert
@@ -1134,7 +1134,7 @@ internal sealed class ClipboardHistoryTests
 			.Entries
 			.Add(b);
 
-		// Act (b becomes the second pinned entry).
+		// Act
 		sut.TogglePin(b);
 
 		// Assert

@@ -18,20 +18,7 @@
 			Id="Components">
 			<Component Guid="$(var.ProductComponentGUID)">
 
-				<!--
-					The file represented by this component.
-
-					The file's location is used as the key path.  If the key
-					path is not present, the component is considered as not
-					being installed; otherwise, if the key path is present, the
-					installer performs an upgrade, repair, or remove.
-
-					Note: During uninstall, the file is removed by the Windows
-					Installer.  In addition, the file's parent directories are
-					removed so long as the parent directories are empty.  There
-					is no need to explicitly remove the installation directory
-					in this case.
-				-->
+				<!-- Uninstall removes the file and the folders it leaves empty, so the install folder needs no RemoveFolder. -->
 				<File
 					Checksum="yes"
 					Id="AppExe"
@@ -53,9 +40,7 @@
 					Value="[APPLICATIONFOLDER]" />
 			</Component>
 
-			<!--
-				Include all other files and folders.
-			-->
+			<!-- All other published files; the executable and SQLite have components of their own. -->
 			<Files Include="!(bindpath.$(var.SourceProjectName))\Publish\**">
 				<Exclude Files="!(bindpath.$(var.SourceProjectName))\Publish\$(var.AppName).exe" />
 				<Exclude Files="!(bindpath.$(var.SourceProjectName))\Publish\e_sqlite3.dll" />
@@ -87,18 +72,7 @@
 					Target="[!AppExe]"
 					WorkingDirectory="APPLICATIONFOLDER" />
 
-				<!--
-					Define the key path for the parent component.  If the key
-					path is not present, the component is considered as not
-					being installed; otherwise, if the key path is present, the
-					installer performs an upgrade, repair, or remove.
-
-					Shortcuts require a registry-based key path; the
-					application's own path can be a key path but that key path
-					cannot be used with shortcuts.
-
-					Note: A key path must be unique across all components.
-				-->
+				<!-- Shortcuts need a key path in the registry, unique across all components. -->
 				<RegistryValue
 					Key="$(var.AppRegistryKey)"
 					KeyPath="yes"
@@ -109,9 +83,6 @@
 			</Component>
 
 			<Component Directory="DesktopFolder">
-				<!--
-					Desktop shortcut to run the program.
-				-->
 				<Shortcut
 					Advertise="no"
 					Description="!(loc.ShortcutDescription)"

@@ -257,8 +257,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	}
 
 	/// <summary>
-	/// Persists the pending changes of the editor. <c>False</c> when the contents could not be saved,
-	/// which keeps the caller from dropping the key.
+	/// Persists the pending changes of the editor; <c>false</c> when the contents could not be saved.
 	/// </summary>
 	protected virtual Task<bool> FlushAsync(CancellationToken token = default) => Task.FromResult(true);
 

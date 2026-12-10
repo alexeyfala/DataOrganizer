@@ -283,9 +283,8 @@ internal sealed class EmbeddedEditorViewModelBaseTests
 	#endregion
 }
 
-// TestEditor is a top-level internal type so the CommunityToolkit messenger source generator
-// (IMessengerRegisterAllGenerator), which emits a RegisterAll for every IRecipient<T> recipient,
-// can access it — a private nested type would be inaccessible to the generated code.
+// TestEditor is top-level: the messenger source generator (IMessengerRegisterAllGenerator) emits a RegisterAll for
+// every IRecipient<T> recipient and cannot reach a private nested one.
 
 /// <summary>
 /// Minimal concrete editor exposing the protected members under test.

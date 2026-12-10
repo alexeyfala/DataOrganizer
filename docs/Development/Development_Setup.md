@@ -29,8 +29,7 @@ Then quit VS Code, all its windows, and start it again: it keeps the environment
 ### Updating the SDK
 
 When `global.json` names a newer SDK, only the install script runs again: the profile already holds
-`DOTNET_ROOT` and `PATH`, and the lines above would add them twice. The older SDK stays next to the new one. The
-last command shows the SDK version of `global.json` when the install works.
+`DOTNET_ROOT` and `PATH`, and the lines above would add them twice. The older SDK stays next to the new one.
 
 **Run these commands in the root folder of the repository:**
 
@@ -76,9 +75,8 @@ When `global.json` names a newer SDK, only the install script runs again: the pr
 `DOTNET_ROOT` and `PATH`, and the lines above would add them twice. The older SDK stays next to the new one. An
 SDK of the same feature band, as `11.0.1xx`, keeps the installed `macos` workload, and `dotnet workload list`
 shows it; `dotnet workload install macos` there may bring a newer workload that asks for a newer Xcode. An SDK of
-a new band needs the workload installed again, as above. The line after the script renews `~/.dotnet/dotnet`, as
-in the first install; it also brings back a `dotnet` killed after an update without it. The last command shows
-the SDK version of `global.json` when the install works.
+a new band needs the workload installed again, as above. The line after the script also brings back a `dotnet`
+killed after an update without it.
 
 **Run these commands in the root folder of the repository:**
 

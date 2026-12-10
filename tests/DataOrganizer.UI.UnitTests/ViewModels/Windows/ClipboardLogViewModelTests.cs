@@ -85,7 +85,7 @@ internal sealed class ClipboardLogViewModelTests
 
 		ClipboardLogViewModel sut = mock.Create<ClipboardLogViewModel>();
 
-		// Act — show only text entries.
+		// Act
 		sut.ActiveFilter = ClipboardLogEntryFilter.Text;
 
 		// Assert — the URL and image are filtered out.
@@ -632,7 +632,7 @@ internal sealed class ClipboardLogViewModelTests
 
 	/// <summary>
 	/// <see cref="ClipboardLogViewModel" />: a new entry inserted below the pinned block keeps its
-	/// source position in <c>VisibleEntries</c> (regression: live inserts must not jump to the bottom).
+	/// source position in <c>VisibleEntries</c>.
 	/// </summary>
 	[Test]
 	public void VisibleEntries_New_Entry_Below_Pinned_Keeps_Source_Order()

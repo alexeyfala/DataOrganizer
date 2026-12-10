@@ -720,7 +720,7 @@ internal sealed class DatasetRecordTreeTests
 
 	/// <summary>
 	/// <see cref="DatasetRecordTree.Move" />: dropping a record onto its own slot leaves the order unchanged, raises no
-	/// collection notification (the guard behind the anti-scroll-jump fix) and reports no move.
+	/// collection notification and reports no move.
 	/// </summary>
 	[Test]
 	public void Move_Within_Collection_NoOp_Raises_No_Notification()

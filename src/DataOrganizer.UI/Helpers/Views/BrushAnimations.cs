@@ -38,7 +38,6 @@ internal static class BrushAnimations
 			Duration = TimeSpan.FromSeconds(duration)
 		};
 
-		// Start of the animation.
 		animation.Children.Add(new()
 		{
 			Cue = new(0.0),
@@ -52,7 +51,6 @@ internal static class BrushAnimations
 			}
 		});
 
-		// End of the animation.
 		animation.Children.Add(new()
 		{
 			Cue = new(1.0),

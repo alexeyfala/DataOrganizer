@@ -1,17 +1,15 @@
 ﻿# Publishing Recipes
 
-Cheat-sheet for producing Data Organizer builds on each platform.
-
 > **Before any Release / distributable build — regenerate third-party license notices.**
-> The notice set is platform-independent, so running this once per release is enough; commit the result.
-> Restore first so `project.assets.json` is current.
+> Once per release is enough: the notices do not depend on the platform. Restore first so `project.assets.json` is
+> current.
 >
 > ```powershell
 > dotnet restore
 > powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-third-party-notices.ps1
 > ```
 >
-> Review the console summary (watch for any `UNKNOWN` licenses) and commit the updated `THIRD-PARTY-NOTICES.txt`.
+> Check the console summary for `UNKNOWN` licenses and commit the updated `THIRD-PARTY-NOTICES.txt`.
 
 > **Every recipe builds from scratch.** Its first command, `build/bin-obj-clean.ps1`, deletes the `bin` and `obj`
 > folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe that
@@ -35,11 +33,10 @@ The bundle embeds the installer of the .NET Runtime, `dotnet-runtime-<version>-w
 takes the file from `artifacts\` and downloads it from Microsoft when it is not there. Either way the
 file must match the checksum of the project, or the build fails.
 
-For a new patch of the .NET the application targets, run this script in PowerShell opened at the
-repository root. It takes the latest patch of that .NET from Microsoft's release metadata and writes its
-version and the checksum of its x64 Windows installer into `src\Bundle\Bundle.wixproj`
-(`DotNetVersion`, `DotNetInstallerSha512`); when the bundle has that patch already, it changes nothing.
-Check the change in the diff and commit it:
+For a new patch of the .NET the application targets, run this script in PowerShell at the repository root. It
+writes the version of the latest patch and the checksum of its x64 Windows installer into
+`src\Bundle\Bundle.wixproj` (`DotNetVersion`, `DotNetInstallerSha512`), or changes nothing when the bundle has that
+patch already. Check the diff and commit it:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build\update-dotnet-runtime.ps1
@@ -51,7 +48,7 @@ The installer may also be put there by hand: the page of that .NET version at
 
 ### Portable — Release
 
-Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
+Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -79,9 +76,15 @@ explorer "/select,$(Resolve-Path ..\..\artifacts\$name.zip)"
 
 ## Linux
 
+An archive made on Windows carries no execute bit: make the unpacked file executable on Linux.
+
+```bash
+chmod +x DataOrganizer-*
+```
+
 ### Portable — Release
 
-Open a terminal in the `DataOrganizer.Desktop` project. Regenerate notices first:
+Open a terminal in the `DataOrganizer.Desktop` project.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
@@ -90,12 +93,6 @@ $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
 Remove-Item "../../artifacts/$name","../../artifacts/LICENSE","../../artifacts/NOTICE","../../artifacts/THIRD-PARTY-NOTICES.txt"
 explorer "/select,$(Resolve-Path ..\..\artifacts\$name.tar.gz)"
-```
-
-On Linux, make the unpacked file executable: an archive made on Windows carries no execute bit.
-
-```bash
-chmod +x DataOrganizer-*
 ```
 
 ### Portable — Debug
@@ -109,12 +106,6 @@ $name = (dotnet msbuild DataOrganizer.Desktop.csproj -getProperty:PortableName -
 tar -czf "../../artifacts/$name.tar.gz" -C ../../artifacts "$name" LICENSE NOTICE THIRD-PARTY-NOTICES.txt
 Remove-Item "../../artifacts/$name","../../artifacts/LICENSE","../../artifacts/NOTICE","../../artifacts/THIRD-PARTY-NOTICES.txt"
 explorer "/select,$(Resolve-Path ..\..\artifacts\$name.tar.gz)"
-```
-
-On Linux, make the unpacked file executable: an archive made on Windows carries no execute bit.
-
-```bash
-chmod +x DataOrganizer-*
 ```
 
 ### Native installers — `.deb` / `.rpm` / AppImage / Flatpak (PupNet)
@@ -155,7 +146,7 @@ pwsh --version
 
 ### `.dmg` — Release
 
-Open a terminal in macOS. Regenerate notices first:
+Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS && \
@@ -196,7 +187,7 @@ open -R "artifacts/$NAME.dmg"
 
 ### `.pkg` — Release
 
-Open a terminal in macOS. Regenerate notices first:
+Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS && \
@@ -224,7 +215,7 @@ open -R "../../artifacts/$NAME.pkg"
 
 ### Portable (`.zip`) — Release
 
-Open a terminal in macOS. Regenerate notices first:
+Open a terminal in macOS.
 
 ```bash
 cd src/DataOrganizer.MacOS && \

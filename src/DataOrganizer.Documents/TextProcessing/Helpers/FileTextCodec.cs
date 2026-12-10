@@ -73,7 +73,7 @@ public static class FileTextCodec
 
 	/// <summary>
 	/// Byte values that each encoding of <see cref="EncodingChoices" /> cannot read alone or would not write back the
-	/// same, by web name; found on first use.
+	/// same, by web name.
 	/// </summary>
 	private static readonly Lazy<FrozenDictionary<string, SearchValues<byte>>> UnreadableLoneBytes =
 		new(CreateUnreadableLoneBytes);

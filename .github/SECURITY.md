@@ -60,8 +60,8 @@ These are known and accepted; there is no need to report them.
   application data, written a moment after each pause in typing. Closing a tab erases its file, only as well
   as erasing allows.
 - **Record names are not encrypted.** Encryption covers contents and notes; everything else is plain text in
-  the database and in exported files — names, and also the editor state of every file opened in the built-in
-  editor, protected ones included: caret position, selection bounds and scroll offset. These say less than
+  the database and in exported files — names and the editor state of every file opened in the built-in editor,
+  protected ones included: caret position, selection bounds and scroll offset. These say less than
   the ciphertext, whose length is the exact length of the contents; the editor state only hints at how the
   text breaks into lines.
 - **Encrypted values are not bound to their record.** A value is tied to the key of its protected folder and
@@ -84,8 +84,7 @@ These are known and accepted; there is no need to report them.
   the application exits.
 - **Keys are pinned, not locked.** Key material sits in buffers the garbage collector never moves, so no stray
   copies are left, and each buffer is overwritten once no longer needed. The pages are not locked into memory:
-  the operating system may write them to the page file, hibernation writes all memory out, and a crash dump or
-  an attached debugger reads them as they are.
+  the page file, the hibernation file, a crash dump or an attached debugger can hold them as they are.
 - **Decrypted contents are not overwritten.** Wiping covers key material and the buffers that carry contents
   through encryption or decryption, not what the interface shows: a note, a dataset field or a clipboard
   history entry becomes an immutable string once displayed and lives until the garbage collector takes it.

@@ -77,16 +77,14 @@
 		<AnalysisMode>All</AnalysisMode>
 	</PropertyGroup>
 
-	<!--
-		Thresholds of the code metrics rules of the .NET analyzers, such as CA1502, for every C# project.
-	-->
+	<!-- Thresholds of the code metrics rules, such as CA1502. -->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Visible="false" />
 	</ItemGroup>
 
 	<!--
-		Roslynator analyzers for every C# project; .editorconfig sets their levels. They run only at
-		build time, so the published application and its third-party notices leave them out.
+		The analyzer packages below run only at build time, so the published application and its third-party notices
+		leave them out; .editorconfig sets the levels of their rules.
 	-->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="Roslynator.Analyzers">
@@ -95,10 +93,7 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<!--
-		StyleCop analyzers for every C# project; .editorconfig sets their levels and how their rules check.
-		Like Roslynator, they run only at build time.
-	-->
+	<!-- .editorconfig also sets how the StyleCop rules check. -->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="StyleCop.Analyzers">
 			<PrivateAssets>all</PrivateAssets>
@@ -107,9 +102,8 @@
 	</ItemGroup>
 
 	<!--
-		Banned API analyzer for every C# project: it reports a call to an API that a BannedSymbols.txt lists. The list
-		beside this file holds the bans of every project; the lists beside the Directory.Build.props of src and tests add
-		the bans of their folder. Like Roslynator, it runs only at build time.
+		Reports a call to an API that a BannedSymbols.txt lists: the list beside this file bans it in every project, the
+		lists beside the Directory.Build.props of src and tests in their folder.
 	-->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers">
@@ -119,10 +113,7 @@
 		<AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
 	</ItemGroup>
 
-	<!--
-		Threading analyzers of Visual Studio for every C# project: they report async void, unobserved tasks and blocking
-		calls; .editorconfig sets their levels. Like Roslynator, they run only at build time.
-	-->
+	<!-- Threading analyzers of Visual Studio: async void, unobserved tasks and blocking calls. -->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers">
 			<PrivateAssets>all</PrivateAssets>
@@ -130,10 +121,7 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<!--
-		SharpSource analyzers for every C# project: patterns of bugs, such as a collection changed while a loop walks it;
-		.editorconfig sets their levels. Like Roslynator, they run only at build time.
-	-->
+	<!-- SharpSource: patterns of bugs, such as a collection changed while a loop walks it. -->
 	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
 		<PackageReference Include="SharpSource">
 			<PrivateAssets>all</PrivateAssets>

@@ -3,19 +3,8 @@
     Runs the Stryker mutation test of each project against its own test projects.
 
 .DESCRIPTION
-    Pairs every project src/X/X.csproj of the repository with tests/X.UnitTests/X.UnitTests.csproj and
-    tests/X.IntegrationTests/X.IntegrationTests.csproj, whichever exist. A project without such a test
-    project is skipped, and so is a project with Avalonia views (*.axaml): Stryker cannot build it.
-    A project whose test projects compile its files instead of referencing it is skipped too:
-    Stryker mutates only a referenced project.
-
-    Each project runs from its own folder. From the repository root Stryker would find the solution
-    and take every test project that depends on the project, whatever the command line says.
-    The settings shared by all runs come from stryker-config.json.
-
-    The reports of each project land in StrykerOutput/<time>/<Project>/reports. At the end a table
-    shows the counts and the scores of each project, followed by the methods Stryker dropped in safe
-    mode, and StrykerOutput/<time>/mutation-report.html joins the reports of all projects in one.
+    Runs each project src/X with tests/X.UnitTests and tests/X.IntegrationTests, whichever exist, prints a table of
+    the scores and joins the reports in StrykerOutput/<time>/mutation-report.html.
 
     Pairs with docs/Development/Stryker_Mutation_Testing.md.
 

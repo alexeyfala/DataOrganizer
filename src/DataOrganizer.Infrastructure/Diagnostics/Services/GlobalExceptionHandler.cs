@@ -72,9 +72,8 @@ public sealed class GlobalExceptionHandler : IDisposable, IGlobalExceptionHandle
 
 		if (_platform.IsLinux && IsBenignDBusAccentColorFailure(e.Exception))
 		{
-			// Known Avalonia bug: DBusPlatformSettings reads the FreeDesktop appearance portal's
-			// accent color as a struct, but some portals return another
-			// variant type, so the fire-and-forget read faults. Theming is unaffected. Swallow.
+			// Known Avalonia bug: DBusPlatformSettings reads the FreeDesktop appearance portal's accent color as a struct,
+			// but some portals return another variant type, so the fire-and-forget read faults. Theming is unaffected.
 			_logger.LogDebug($"Suppressed unobserved DBus accent-color failure: {e.Exception.GetBaseException().Message}");
 
 			return;

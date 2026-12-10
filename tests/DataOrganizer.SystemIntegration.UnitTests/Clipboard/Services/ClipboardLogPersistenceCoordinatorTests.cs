@@ -371,14 +371,14 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 		await sut.DisposeAsync();
 
-		// Act (a change after dispose must not be handled).
+		// Act
 		messenger.Send(new ClipboardLogChangedMessage(ClipboardLogChangeKind.Updated));
 
 		time.Advance(SaveDebounce);
 
 		await Task.WhenAll([.. scheduled]);
 
-		// Assert (the single save is the dispose-time flush; the post-dispose change added none).
+		// Assert
 		await store
 			.Received(1)
 			.SaveAsync(Arg.Any<IReadOnlyList<ClipboardLogEntryBase>>(), Arg.Any<CancellationToken>());

@@ -47,8 +47,7 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 	private const long EventMask = (1L << 19) | (1L << 20);
 
 	/// <summary>
-	/// Freedesktop <c>org.freedesktop.FileManager1.ShowItems</c> method — opens a file manager
-	/// with the given items selected.
+	/// D-Bus method that opens a file manager with the given items selected.
 	/// </summary>
 	private const string FileManager1Method = "org.freedesktop.FileManager1.ShowItems";
 

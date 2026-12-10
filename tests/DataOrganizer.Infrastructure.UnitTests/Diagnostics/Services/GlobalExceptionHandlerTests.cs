@@ -155,7 +155,7 @@ internal sealed class GlobalExceptionHandlerTests
 
 		GlobalExceptionHandler sut = mock.Create<GlobalExceptionHandler>();
 
-		// Act: feed 5 unique exceptions to fill the deduplication set, then a repeat of the first.
+		// Act
 		for (int i = 1; i <= 5; i++)
 		{
 			sut.HandleException(new InvalidOperationException($"unique-{i}"));
@@ -171,7 +171,7 @@ internal sealed class GlobalExceptionHandlerTests
 			.ReceivedCalls()
 			.Count();
 
-		// Assert: after the set was reset, the previously seen "unique-1" must be logged again.
+		// Assert
 		afterReplay
 			.Should()
 			.BeGreaterThan(afterFiveUnique);

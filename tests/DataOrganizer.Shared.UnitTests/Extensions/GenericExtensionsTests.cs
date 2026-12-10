@@ -240,7 +240,7 @@ internal sealed class GenericExtensionsTests
 
 		ReadOnlyTarget target = new("initial");
 
-		// Act + Assert (should not throw, just skip the read-only property)
+		// Act, Assert
 		Action act = () => source.CopyPropertiesTo(target, nameof(Source.Name));
 
 		act

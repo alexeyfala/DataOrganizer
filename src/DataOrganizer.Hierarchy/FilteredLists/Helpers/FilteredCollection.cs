@@ -18,12 +18,10 @@ namespace DataOrganizer.Hierarchy.FilteredLists.Helpers;
 // https://www.reactiveui.net/docs/handbook/collections
 // https://github.com/reactivemarbles/DynamicData
 // https://habr.com/ru/articles/454074
-// Nuget: DynamicData
 
 /// <summary>
-/// Wraps a DynamicData <see cref="SourceList{T}"/> with a Filter/Bind pipeline, exposing a read-only
-/// projection driven by a caller-supplied predicate stream. Not thread-safe — created and used on the
-/// UI thread, with the captured <see cref="SynchronizationContext"/> marshalling notifications back to it.
+/// Read-only filtered view of a <see cref="SourceList{T}"/>, driven by a stream of predicates. Not thread-safe: created
+/// and used on the UI thread, whose captured <see cref="SynchronizationContext"/> takes the notifications back to it.
 /// </summary>
 public sealed class FilteredCollection<TModel> : IDisposable where TModel : INotifyPropertyChanged
 {
@@ -151,9 +149,8 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	public TModel? FirstOrDefaultFromSource(Func<TModel, bool> condition) => _source.Items.FirstOrDefault(condition);
 
 	/// <summary>
-	/// Inserts <paramref name="item"/> to land at <paramref name="destinationVisibleIndex"/> in the visible
-	/// list after a rebuild, anchoring on the item at that index so it works under a filter. No-op if already
-	/// present; triggers a full source rebuild (a Reset), so selection and scroll position are lost.
+	/// Inserts <paramref name="item"/> to land at <paramref name="destinationVisibleIndex"/> in the visible list, also
+	/// under a filter; no-op if already present. The rebuild (a Reset) loses selection and scroll position.
 	/// </summary>
 	public void InsertAndRebuild(TModel item, int destinationVisibleIndex)
 	{
@@ -177,9 +174,9 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 	public bool Remove(TModel item) => _source.Remove(item);
 
 	/// <summary>
-	/// Moves <paramref name="item"/> to land at <paramref name="destinationVisibleIndex"/> in the visible list,
-	/// anchoring on the item at that index so it works under a filter. No-op if absent or already at the target.
-	/// Rebuilds the source (a Reset), so selection and scroll are lost; <c>O(N)</c>, unsuited to huge collections.
+	/// Moves <paramref name="item"/> to land at <paramref name="destinationVisibleIndex"/> in the visible list, also
+	/// under a filter; no-op if absent or already at the target. The rebuild (a Reset) loses selection and scroll;
+	/// <c>O(N)</c>, unsuited to huge collections.
 	/// </summary>
 	public void Reorder(TModel item, int destinationVisibleIndex)
 	{

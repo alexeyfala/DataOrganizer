@@ -58,10 +58,8 @@ public class SqliteDbContext : DbContext
 			x => x);
 
 		#region Base
-		// SQLite does not support sequences or Identity seed/increment, and hence integer key value generation
-		// is not supported when using SQLite with the TPC strategy.
-		// However, client-side generation or globally unique keys - such as GUIDs - are supported
-		// on any database, including SQLite.
+		// With the TPC strategy SQLite cannot generate integer keys (it has no sequences or identity),
+		// so the keys are GUIDs, which work on any database.
 		modelBuilder
 			.Entity<ExplorerItemBase>()
 			.UseTpcMappingStrategy();

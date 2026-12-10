@@ -6,8 +6,8 @@ using System.Collections.Generic;
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Fakes;
 
 /// <summary>
-/// Test-only <see cref="ILineFoldingStrategy" /> that returns the blocks it was given for any text and keeps the texts
-/// it read, making the join of several ways observable in unit-test assertions.
+/// Fake <see cref="ILineFoldingStrategy" /> that returns the blocks it was given for any text and keeps the texts it
+/// read.
 /// </summary>
 internal sealed class FixedFoldingStrategy : ILineFoldingStrategy
 {

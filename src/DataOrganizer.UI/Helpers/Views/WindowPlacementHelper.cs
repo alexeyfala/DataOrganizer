@@ -95,7 +95,7 @@ internal static class WindowPlacementHelper
 			return;
 		}
 
-		// 16 device-independent pixels of padding from the screen edge.
+		// Padding from the screen edge.
 		const int marginDip = 16;
 
 		target.Position = GetLowerRightPosition(

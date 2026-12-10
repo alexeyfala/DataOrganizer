@@ -272,9 +272,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	}
 
 	/// <summary>
-	/// Shared step-loop for the <c>SmoothScrollAsync</c> overloads.
-	/// <paramref name="getRemainingDelta" /> returns signed pixels still to move
-	/// (positive scrolls down); <paramref name="token" /> stops the loop at once.
+	/// Scrolls <paramref name="scrollViewer" /> step by step until <paramref name="getRemainingDelta" />, the signed pixels
+	/// still to move (positive scrolls down), runs out; <paramref name="token" /> stops the loop at once.
 	/// </summary>
 	private static async Task StepOffsetUntilDoneAsync(
 		ScrollViewer scrollViewer,

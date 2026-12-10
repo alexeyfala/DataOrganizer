@@ -1215,7 +1215,7 @@ internal sealed class FolderProtectionTests
 				.UpdateDatabaseAsync(Arg.Any<UpdateDatabaseParameters>(), Arg.Any<CancellationToken>())
 				.Returns(UpdateDatabaseOutcome.Saved);
 
-			// The failing branch is the one that used to leave the copy behind.
+			// A failed update is the branch that could leave the copy behind.
 			if (isUpdateFailing)
 			{
 				contentWriter
