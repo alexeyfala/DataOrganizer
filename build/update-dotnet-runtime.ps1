@@ -41,7 +41,7 @@ if (-not $installer -or -not $installer.hash) {
 $hash = $installer.hash
 
 # --- Write both values into the bundle project ---------------------------------
-# ReadAllText drops the BOM and WriteAllText puts it back; line endings stay as they are.
+# The project is written back without a BOM, as the BOM guard requires; line endings stay as they are.
 $projectFile = Join-Path $repoRoot 'src\Bundle\Bundle.wixproj'
 $text = [System.IO.File]::ReadAllText($projectFile)
 $versionPattern = '(<DotNetVersion>)[^<]*(</DotNetVersion>)'
@@ -60,5 +60,5 @@ if ($oldVersion -eq $version -and $oldHash -eq $hash) {
 
 $text = [regex]::Replace($text, $versionPattern, '${1}' + $version + '${2}')
 $text = [regex]::Replace($text, $hashPattern, '${1}' + $hash + '${2}')
-[System.IO.File]::WriteAllText($projectFile, $text, (New-Object System.Text.UTF8Encoding($true)))
+[System.IO.File]::WriteAllText($projectFile, $text, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "The bundle now pins the .NET runtime $version (was $oldVersion)."
