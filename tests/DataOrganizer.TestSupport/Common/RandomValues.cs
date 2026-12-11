@@ -103,5 +103,25 @@ public static class RandomValues
 	/// Generates a random number between 10 and 100.
 	/// </summary>
 	public static int CreateIntFrom10To100() => CreateInt(10, 101);
+
+	/// <summary>
+	/// Generates a random moment in UTC from 2000 to 2030, in whole seconds as the database keeps dates.
+	/// </summary>
+	public static DateTime CreateUtcDateTime()
+	{
+		DateTime first = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+		DateTime last = new(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+		return first.AddSeconds(RandomNumberGenerator.GetInt32((int)(last - first).TotalSeconds));
+	}
+
+	/// <summary>
+	/// Generates a random moment from one second to a year after <paramref name="moment" />, in whole seconds.
+	/// </summary>
+	public static DateTime CreateUtcDateTimeAfter(DateTime moment)
+	{
+		return moment.AddSeconds(RandomNumberGenerator.GetInt32(1, (int)TimeSpan.FromDays(365.0).TotalSeconds));
+	}
 	#endregion
 }

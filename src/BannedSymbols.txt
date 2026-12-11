@@ -1,11 +1,15 @@
-// API that the application does not call, on top of the list of every project: the time comes from the TimeProvider.
+// API that the application does not call, on top of the list of every project: the time and its zone come from the TimeProvider.
+M:System.DateTime.ToLocalTime;Takes the zone of the machine: use TimeProvider.LocalTimeZone
+M:System.DateTime.ToUniversalTime;Takes the zone of the machine: use TimeProvider.LocalTimeZone
+M:System.DateTimeOffset.#ctor(System.DateTime);Takes the offset of the machine for a date that is not UTC: pass the offset
+M:System.DateTimeOffset.ToLocalTime;Takes the zone of the machine: use TimeProvider.LocalTimeZone
+M:System.DateTimeOffset.op_Implicit(System.DateTime)~System.DateTimeOffset;Takes the offset of the machine for a date that is not UTC: pass the offset
 M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan);Pass the TimeProvider
 M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Pass the TimeProvider
 M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan);Pass the TimeProvider
 M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Pass the TimeProvider
-P:System.DateTime.Now;Read the time from the TimeProvider
-P:System.DateTime.Today;Read the time from the TimeProvider
-P:System.DateTime.UtcNow;Read the time from the TimeProvider
-P:System.DateTimeOffset.Now;Read the time from the TimeProvider
-P:System.DateTimeOffset.UtcNow;Read the time from the TimeProvider
+M:System.TimeZoneInfo.ConvertTime(System.DateTime,System.TimeZoneInfo);Takes the zone of the machine for a date that is not UTC: use ConvertTimeFromUtc or ConvertTimeToUtc with TimeProvider.LocalTimeZone
+M:System.TimeZoneInfo.ConvertTimeToUtc(System.DateTime);Takes the zone of the machine: pass TimeProvider.LocalTimeZone
+P:System.DateTimeOffset.LocalDateTime;Takes the zone of the machine: use TimeProvider.GetLocalNow().DateTime or TimeProvider.LocalTimeZone
+P:System.TimeZoneInfo.Local;Use TimeProvider.LocalTimeZone
 T:System.Diagnostics.Stopwatch;Use TimeProvider.GetTimestamp and GetElapsedTime

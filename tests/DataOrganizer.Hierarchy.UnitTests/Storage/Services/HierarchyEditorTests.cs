@@ -820,7 +820,7 @@ internal sealed class HierarchyEditorTests
 
 		toBeRenamed.Name = newName;
 
-		DateTime updatedAt = DateTime.Now;
+		DateTime updatedAt = RandomValues.CreateUtcDateTime();
 
 		toBeRenamed.UpdatedAt = updatedAt;
 

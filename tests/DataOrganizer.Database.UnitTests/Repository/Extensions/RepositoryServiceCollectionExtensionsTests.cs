@@ -9,6 +9,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Serilog;
 using System;
@@ -39,7 +40,7 @@ internal sealed class RepositoryServiceCollectionExtensionsTests
 
 		services.AddSingleton(Substitute.For<ILogger>());
 
-		services.AddSingleton(TimeProvider.System);
+		services.AddSingleton<TimeProvider>(new FakeTimeProvider());
 
 		// Nothing opens the file: building the objects does not connect.
 		services.AddRepository(static _ => "DataOrganizer.sqlite");

@@ -139,7 +139,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -277,7 +280,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -412,7 +418,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -470,7 +479,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -606,7 +618,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -724,7 +739,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -932,7 +950,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -960,7 +981,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -1011,7 +1035,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(settingsStore);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -1085,7 +1112,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -1147,7 +1177,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			builder.RegisterInstance(store);
 
-			builder.RegisterInstance(TimeProvider.System);
+			// The debounced save waits on this clock, which never moves here.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()

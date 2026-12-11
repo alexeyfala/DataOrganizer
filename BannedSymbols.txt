@@ -13,6 +13,11 @@ M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Waits on the system clock
 M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Waits on the system clock
 M:System.Threading.Thread.Sleep(System.Int32);Waits on the system clock
 M:System.Threading.Thread.Sleep(System.TimeSpan);Waits on the system clock
+P:System.DateTime.Now;Read the time from the TimeProvider
+P:System.DateTime.Today;Read the time from the TimeProvider
+P:System.DateTime.UtcNow;Read the time from the TimeProvider
+P:System.DateTimeOffset.Now;Read the time from the TimeProvider
+P:System.DateTimeOffset.UtcNow;Read the time from the TimeProvider
 T:System.NotImplementedException;Throw an exception that names the cause, such as UnreachableException or ArgumentOutOfRangeException
 T:System.Threading.SpinWait;Busy wait on the system clock
 T:System.Threading.Timer;Use TimeProvider.CreateTimer
