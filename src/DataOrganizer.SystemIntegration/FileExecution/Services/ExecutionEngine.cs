@@ -176,9 +176,8 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			return;
 		}
 
-		// Drain in-flight ExecuteAsync / CloseAsync before iterating so the dictionary
-		// snapshot is stable. A 10-second cap keeps shutdown bounded if some operation
-		// is hung — in that case we log and continue in best-effort mode.
+		// Drain in-flight ExecuteAsync / CloseAsync before iterating so the dictionary snapshot is stable. The cap keeps
+		// shutdown bounded if some operation hangs; then the rest goes on best-effort after a log line.
 		using CancellationTokenSource timeoutSource = new(TimeSpan.FromSeconds(10), _timeProvider);
 
 		Task waiting = _semaphore.WaitAsync(timeoutSource.Token);
@@ -497,9 +496,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <summary>
-	/// Creates a linked <see cref="CancellationTokenSource" /> and starts the change
-	/// tracker for non-readonly files; registers stop+dispose rollback on
-	/// <paramref name="scope" />. Disposes the CTS if the start path throws.
+	/// Starts the change tracker of a file that is not read-only and registers its stop on <paramref name="scope" />.
 	/// </summary>
 	private (CancellationTokenSource Cancellation, Task TrackerTask) StartChangeTracker(
 		ExecuteFileParameters parameters,
@@ -585,10 +582,8 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <summary>
-	/// Cancels <paramref name="cancellation" />, waits up to 5 seconds for
-	/// <paramref name="trackerTask" /> to exit (honouring <paramref name="token" />),
-	/// then disposes <paramref name="cancellation" />.
-	/// <paramref name="fileId" /> is used only for the timeout warning message.
+	/// Cancels <paramref name="cancellation" />, waits a bounded time for <paramref name="trackerTask" /> to exit, then
+	/// disposes <paramref name="cancellation" />.
 	/// </summary>
 	private async Task StopTrackerAndDisposeCancellationAsync(
 		CancellationTokenSource cancellation,
@@ -674,8 +669,8 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <summary>
-	/// Waits up to ten seconds for another process to release <paramref name="filePath" />; a failed check only goes to
-	/// the log, so the folder is erased all the same.
+	/// Waits a bounded time for another process to release <paramref name="filePath" />; a failed check only goes to the
+	/// log, so the folder is erased all the same.
 	/// </summary>
 	private async Task WaitUntilReleasedAsync(string filePath, Guid fileId, CancellationToken token)
 	{

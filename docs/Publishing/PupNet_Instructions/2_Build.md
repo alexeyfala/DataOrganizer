@@ -6,8 +6,6 @@
 
 ## Linux package formats PupNet can build
 
-PupNet builds several Linux formats from the same config. Each is selected with the `-k` flag and has its own settings section in `app.pupnet.conf`.
-
 | `-k` | Output | Target | Conf section | One-time tooling (WSL) |
 |---|---|---|---|---|
 | `deb` | `.deb` | Debian / Ubuntu / Mint | `# DEBIAN OPTIONS` | — |
@@ -20,9 +18,9 @@ PupNet builds several Linux formats from the same config. Each is selected with 
 
 ## Build recipes
 
-All recipes run in **WSL (Ubuntu)**; copy each block whole. A block starts from scratch with `build/bin-obj-clean.ps1` (close Visual Studio first, as for every recipe of [Publish.md](../Publish.md)), builds from the repository root (`$DATAORG_REPO`) with the version of `Directory.Build.props`, removes the intermediate `Artifacts.*` folder and lists the result.
+Copy each block whole. Close Visual Studio first, as for every recipe of [Publish.md](../Publish.md).
 
-`[1]` in `--app-version "$(dataorg_ver)[1]"` is the package revision: bump it to re-package the same version. `--verbose` shows why a build fails; the first build of each kind downloads the runtime and the NuGet packages and takes longer.
+`[1]` in `--app-version "$(dataorg_ver)[1]"` is the package revision: bump it to re-package the same version. `--verbose` shows why a build fails; the first build of each kind takes longer.
 
 > **Debug:** add `-c Debug` to `pupnet` (it builds Release by default, whatever Visual Studio selects); the package gets `.Debug` in its `AppId` and installs beside the Release one.
 
@@ -109,7 +107,7 @@ ls -la artifacts/*.zip
 
 ## AppStream metainfo
 
-`build/app.metainfo.xml` describes the app for software centres (GNOME Software, KDE Discover) and Flathub; `app.pupnet.conf` links it by the line `MetaFile = app.metainfo.xml`. PupNet expands its `${...}` macros at build time, so validate the expanded file of a build, not the source. After a change to it, this block builds the Debian package, keeps the intermediate folder for the check, validates the file and then removes the folder:
+PupNet expands the `${...}` macros of `build/app.metainfo.xml` at build time, so validate the expanded file of a build, not the source. After a change to it:
 
 ```bash
 cd "$DATAORG_REPO" && \

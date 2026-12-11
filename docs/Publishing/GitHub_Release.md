@@ -1,12 +1,5 @@
 ﻿# GitHub Release — checklist & notes template
 
-How to cut a release on GitHub. Pairs with [Publish.md](Publish.md) (which
-produces the artifacts this step uploads). The release description is rendered
-from [release-notes.template.md](release-notes.template.md) by
-`build/gen-release-notes.ps1`.
-
----
-
 ## Checklist
 
 1\. Build the artifacts per [Publish.md](Publish.md) — one installer and one portable per platform, two installers on Windows (the `-setup.exe` and the `.msi`) — into `artifacts/`.
@@ -17,13 +10,7 @@ from [release-notes.template.md](release-notes.template.md) by
 powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-release-notes.ps1
 ```
 
-It reads `AppVersion` from `Directory.Build.props`, fills the `{version}` placeholders in the template, writes `artifacts/release-notes.md`, **copies the notes to the clipboard**, and prints the tag and title to paste:
-
-```
-Wrote artifacts/release-notes.md  (copied to clipboard)
-Tag:   v{version}
-Title: Data Organizer {version}
-```
+It writes `artifacts/release-notes.md`, **copies the notes to the clipboard** and prints the tag and title to paste.
 
 3\. Open **Releases → Create a new release** (`https://github.com/alexeyfala/DataOrganizer/releases/new`).
 
@@ -31,7 +18,7 @@ Title: Data Organizer {version}
 
 5\. **Release title:** the printed title (`Data Organizer {version}`).
 
-6\. Click **Generate release notes** first: GitHub fills **What's Changed** from the pull requests merged since the previous tag — their titles become the changelog — with the contributors and a Full Changelog link.
+6\. Click **Generate release notes** first: GitHub fills **What's Changed** from the titles of the pull requests merged since the previous tag.
 
 7\. **Paste the clipboard** (the rendered notes) at the top of the description, above the generated section, and replace the highlights comment with 2–4 plain-language highlights.
 

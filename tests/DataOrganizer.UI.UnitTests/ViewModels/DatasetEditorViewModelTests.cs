@@ -273,10 +273,12 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddGroupCoreAsync_Reports_The_Date_Of_Change()
 	{
 		// Arrange
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
@@ -312,7 +314,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		reported
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>
@@ -3083,10 +3085,12 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task ExpandCollapseCoreAsync_Dates_An_Edit_Whose_Save_Failed()
 	{
 		// Arrange
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
@@ -3132,7 +3136,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		reported
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>
@@ -3737,10 +3741,12 @@ internal sealed class DatasetEditorViewModelTests
 
 		ValueRecord second = new();
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
@@ -3789,7 +3795,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		reported
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>
@@ -4764,10 +4770,12 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task SortAsync_Reports_The_Date_Of_Change()
 	{
 		// Arrange
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
@@ -4803,7 +4811,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		reported
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>

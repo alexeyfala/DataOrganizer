@@ -5,6 +5,8 @@ using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
+using DataOrganizer.Infrastructure.Settings.Dto;
+using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using System;
@@ -27,7 +29,7 @@ public sealed partial class ConsoleViewModel : ObservableDisposableBase
 
 	/// <inheritdoc cref="FileEditorState.FontSize" />
 	[ObservableProperty]
-	public partial double FontSize { get; set; } = 14.0;
+	public partial double FontSize { get; set; }
 
 	/// <summary>
 	/// Indicates that recording should be paused.
@@ -99,14 +101,16 @@ public sealed partial class ConsoleViewModel : ObservableDisposableBase
 
 	#region Constructors
 	/// <summary>
-	/// Shows the text of the log and reads its records, the earlier ones first.
+	/// Starts from the stored font size and word wrap, or from the defaults, shows the text of the log and reads its
+	/// records, the earlier ones first.
 	/// </summary>
 	public ConsoleViewModel(
 		IAppEnvironment appEnvironment,
 		IConsoleLog consoleLog,
 		IDirectoryAccessor directoryAccessor,
 		IDispatcherAccessor dispatcher,
-		ILogText logText)
+		ILogText logText,
+		IWindowSettingsStore windowSettings)
 	{
 		_appEnvironment = appEnvironment;
 
@@ -117,6 +121,13 @@ public sealed partial class ConsoleViewModel : ObservableDisposableBase
 		_dispatcher = dispatcher;
 
 		Document = logText;
+
+		// The window binds the model as it is created, so the model starts from its stored view or from the defaults.
+		ConsoleWindowSettings settings = windowSettings.Read<ConsoleWindowSettings>() ?? new();
+
+		FontSize = settings.FontSize;
+
+		WordWrap = settings.WordWrap;
 
 		// The records written before the console existed come with the first read. The pause is checked on the UI
 		// thread, which owns the document and sets the pause, so a record posted just before a pause waits with the

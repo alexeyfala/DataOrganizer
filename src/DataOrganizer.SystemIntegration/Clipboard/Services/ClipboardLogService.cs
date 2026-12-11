@@ -73,8 +73,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	private bool _isDisposed;
 
 	/// <summary>
-	/// Guards the service against a double start. The loop sets this to
-	/// <c>False</c> in its finally block once it exits.
+	/// Guards the service against a double start.
 	/// </summary>
 	private bool _isLoopRunning;
 

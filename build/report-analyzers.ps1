@@ -3,27 +3,15 @@
     Lists the findings of every analyzer of the solution, grouped by rule.
 
 .DESCRIPTION
-    Rebuilds the solution and runs dotnet format for analyzers and code style without changing the code: the build
-    gives the warnings, dotnet format the info hints and the style rules the build skips. A finding both report
-    appears once; the messages are in English, so the two tools agree. PSScriptAnalyzer checks the scripts of build
-    with the settings in PSScriptAnalyzerSettings.psd1.
-
-    The report opens with the number of findings. Each rule shows its level, count and message once; a name that
-    differs between the findings, or a word that differs between messages alike in two thirds of their words, stands
-    as three dots and is listed at each place. A rule with several kinds of message counts each kind. A finding
-    with no line is listed at its file, or at its project when it has no file, such as a rule on the assembly.
-
-    A failed build prints Build failed and its errors, each once, and exits with code 1; so does a machine without the
-    version of PSScriptAnalyzer the report asks for, after naming the instructions that install it.
-
-    The Markdown report is meant for a file in the Analyzers folder at the root of the repository: its links to the
-    files of the findings climb one folder.
+    Rebuilds the solution and runs dotnet format and PSScriptAnalyzer without changing the code; a finding that two
+    tools report appears once. A failed build, or a machine without the version of PSScriptAnalyzer the report asks
+    for, ends the script with exit code 1.
 
     Pairs with docs/Development/Code_Analysis.md.
 
 .PARAMETER Markdown
-    Writes the report as a Markdown table: a row for each kind of message of a rule, with its level, count and message,
-    and its places as links to their files.
+    Writes the report as a Markdown table whose links to the places work from the Analyzers folder at the root of the
+    repository.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\report-analyzers.ps1
@@ -472,7 +460,11 @@ try {
         exit 1
     }
 
-    $records = @(Invoke-ScriptAnalyzer -Path $scriptFolder -Recurse -Settings $scriptSettings)
+    # PSUseCorrectCasing runs apart: next to the other rules it reads command metadata from parallel threads and fails
+    # at random with a NullReferenceException (https://github.com/PowerShell/PSScriptAnalyzer/issues/1867).
+    $analysis = @{ Path = $scriptFolder; Recurse = $true; Settings = $scriptSettings }
+    $records = @(Invoke-ScriptAnalyzer @analysis -ExcludeRule PSUseCorrectCasing)
+    $records += @(Invoke-ScriptAnalyzer @analysis -IncludeRule PSUseCorrectCasing)
 
     $findings = @(ConvertFrom-DotnetOutput ($build + $format)) + @(ConvertFrom-ScriptAnalyzerRecord $records)
 

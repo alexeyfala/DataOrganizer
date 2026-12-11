@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.TestSupport.Guards;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Text.RegularExpressions;
 namespace DataOrganizer.GuardTests.Guards.Tooling;
 
 /// <summary>
-/// Guards that .gitattributes checks out with CRLF the files .editorconfig writes with CRLF.
+/// Guards that .gitattributes checks the files out with the line endings .editorconfig writes them with.
 /// </summary>
 [Guard]
 [TestFixture]
@@ -16,19 +17,20 @@ internal sealed partial class LineEndingConsistencyTests
 {
 	#region Methods
 	/// <summary>
-	/// The extensions .gitattributes marks text eol=crlf are those of the .editorconfig sections with end_of_line = crlf.
+	/// The file patterns .gitattributes sets a line ending for, with their line endings, are those of the .editorconfig
+	/// sections that set end_of_line.
 	/// </summary>
 	[Test]
-	public void GitAttributes_Crlf_Extensions_Match_EditorConfig()
+	public void GitAttributes_Line_Endings_Match_EditorConfig()
 	{
 		// Arrange
-		IEnumerable<string> expected = ReadEditorConfigCrlfExtensions();
+		Dictionary<string, string> expected = ReadEditorConfigLineEndings();
 
 		// Act
-		IEnumerable<string> extensions = ReadGitAttributesCrlfExtensions();
+		Dictionary<string, string> lineEndings = GitAttributes.ReadLineEndings();
 
 		// Assert
-		extensions
+		lineEndings
 			.Should()
 			.BeEquivalentTo(expected);
 	}
@@ -36,73 +38,54 @@ internal sealed partial class LineEndingConsistencyTests
 
 	#region Helpers
 	/// <summary>
-	/// Matches a line of .gitattributes that checks the files of one extension out with CRLF.
+	/// Matches the header of an .editorconfig section for several extensions, such as [*.{cs,csproj}].
 	/// </summary>
-	[GeneratedRegex(@"^\*\.(?<extension>\w+)\s+text\s+eol=crlf$")]
-	private static partial Regex CrlfAttributeRegex();
+	[GeneratedRegex(@"^\[\*\.\{(?<extensions>[\w,]+)\}\]$")]
+	private static partial Regex BraceSectionRegex();
 
 	/// <summary>
-	/// Matches a line of .editorconfig that sets CRLF line endings.
+	/// Matches a line of .editorconfig that sets the line ending.
 	/// </summary>
-	[GeneratedRegex(@"^end_of_line\s*=\s*crlf$")]
-	private static partial Regex CrlfEndOfLineRegex();
+	[GeneratedRegex(@"^end_of_line\s*=\s*(?<eol>crlf|lf)$")]
+	private static partial Regex EndOfLineRegex();
 
 	/// <summary>
-	/// Returns the extensions of the .editorconfig sections that set CRLF line endings.
+	/// Returns the file patterns of an .editorconfig section header: "*.cs" and "*.csproj" for [*.{cs,csproj}], "*" for [*].
 	/// </summary>
-	private static IEnumerable<string> ReadEditorConfigCrlfExtensions()
+	private static string[] ExpandSection(string header)
 	{
-		string[] section = [];
+		Match braces = BraceSectionRegex().Match(header);
 
-		foreach (string line in ReadLines(".editorconfig"))
+		return braces.Success
+			? [.. braces.Groups["extensions"].Value.Split(',').Select(static x => $"*.{x}")]
+			: [header.Trim('[', ']')];
+	}
+
+	/// <summary>
+	/// Returns the line ending of each file pattern whose .editorconfig section sets one.
+	/// </summary>
+	private static Dictionary<string, string> ReadEditorConfigLineEndings()
+	{
+		Dictionary<string, string> lineEndings = [];
+
+		string[] patterns = [];
+
+		foreach (string line in RepositoryFiles.ReadLines(".editorconfig"))
 		{
 			if (line.StartsWith('[', StringComparison.Ordinal))
 			{
-				Match header = SectionRegex().Match(line);
-
-				section = header.Success ? header.Groups["extensions"].Value.Split(',') : [];
+				patterns = ExpandSection(line);
 			}
-			else if (CrlfEndOfLineRegex().IsMatch(line))
+			else if (EndOfLineRegex().Match(line) is { Success: true } endOfLine)
 			{
-				foreach (string extension in section)
+				foreach (string pattern in patterns)
 				{
-					yield return extension;
+					lineEndings[pattern] = endOfLine.Groups["eol"].Value;
 				}
 			}
 		}
+
+		return lineEndings;
 	}
-
-	/// <summary>
-	/// Returns the extensions whose files .gitattributes checks out with CRLF.
-	/// </summary>
-	private static IEnumerable<string> ReadGitAttributesCrlfExtensions()
-	{
-		foreach (string line in ReadLines(".gitattributes"))
-		{
-			Match attribute = CrlfAttributeRegex().Match(line);
-
-			if (attribute.Success)
-			{
-				yield return attribute.Groups["extension"].Value;
-			}
-		}
-	}
-
-	/// <summary>
-	/// Reads the lines of a file at the repository root, each without its line end and outer whitespace.
-	/// </summary>
-	private static IEnumerable<string> ReadLines(string fileName)
-	{
-		return RepositoryFiles
-			.ReadText(fileName)
-			.Split('\n')
-			.Select(static x => x.Trim());
-	}
-
-	/// <summary>
-	/// Matches the header of an .editorconfig section for files by extension, such as [*.cs] or [*.{cs,csproj}].
-	/// </summary>
-	[GeneratedRegex(@"^\[\*\.\{?(?<extensions>[\w,]+)\}?\]$")]
-	private static partial Regex SectionRegex();
 	#endregion
 }

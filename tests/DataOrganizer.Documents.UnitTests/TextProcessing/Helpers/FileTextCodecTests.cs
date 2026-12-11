@@ -331,7 +331,7 @@ internal sealed class FileTextCodecTests
 		string?[] ids = [.. FileTextCodec.EncodingChoices.Select(static x => x.Id)];
 
 		// Assert
-		// The number of .NET 10, which a new version of .NET may change.
+		// A new version of .NET may change the number.
 		ids
 			.Should()
 			.HaveCount(116)

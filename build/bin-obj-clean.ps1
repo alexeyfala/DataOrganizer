@@ -3,9 +3,9 @@
     Deletes the bin and obj folders of every project in src and tests.
 
 .DESCRIPTION
-    The next build then starts from scratch, with nothing left from an earlier one. The script finds the
-    repository from its own place, so it runs from any folder. Close Visual Studio first: it holds files in
-    bin and creates obj again.
+    Runs from any folder. Close Visual Studio first: it holds files in bin and creates obj again.
+
+    Pairs with docs/Publishing/Publish.md.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File build\bin-obj-clean.ps1

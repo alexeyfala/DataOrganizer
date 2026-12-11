@@ -1,4 +1,5 @@
 using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
@@ -222,9 +223,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 			return false;
 		}
 
-		DateTime updatedAt = _timeProvider
-			.GetLocalNow()
-			.LocalDateTime;
+		DateTime updatedAt = _timeProvider.GetEntityTimestamp();
 
 		// Stryker disable once String : wording of a message
 		string errorText = $"{Strings.FailedToRename} {QuoteBuilder.Build(dto.Name)} {Strings.To} {QuoteBuilder.Build(newName)}";

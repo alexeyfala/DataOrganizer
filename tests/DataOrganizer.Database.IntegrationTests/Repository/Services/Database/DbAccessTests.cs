@@ -482,7 +482,7 @@ internal sealed class DbAccessTests
 
 	/// <summary>
 	/// <see cref="DbAccess.IsValidSqliteDatabase" />: a real database is accepted and a file that only
-	/// carries the name of one is refused, which is what keeps an import from opening anything at all.
+	/// carries the name of one is refused.
 	/// </summary>
 	[Test]
 	public void IsValidSqliteDatabase_Tells_A_Database_From_Another_File()

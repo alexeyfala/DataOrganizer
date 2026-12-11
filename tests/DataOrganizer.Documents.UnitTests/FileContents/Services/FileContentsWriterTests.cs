@@ -43,10 +43,12 @@ internal sealed class FileContentsWriterTests
 
 		byte[] contents = RandomValues.CreateBytes(10);
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			builder.RegisterInstance(database.Context);
 
 			builder.RegisterInstance<TimeProvider>(time);
@@ -83,7 +85,7 @@ internal sealed class FileContentsWriterTests
 			.Be(new FileContentsWriting
 			{
 				Status = FileContentsWriteStatus.Written,
-				UpdatedAt = time.GetLocalNow().LocalDateTime
+				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
 
 		FileEntity[] stored = await dbAccess.GetAllFilesAsync(OptionalFileProperties.Contents);
@@ -96,7 +98,7 @@ internal sealed class FileContentsWriterTests
 			.BeEquivalentTo(new
 			{
 				Contents = contents,
-				UpdatedAt = time.GetLocalNow().LocalDateTime
+				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
 	}
 

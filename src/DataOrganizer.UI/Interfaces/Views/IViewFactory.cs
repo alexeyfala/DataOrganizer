@@ -10,20 +10,16 @@ public interface IViewFactory : IViewModelFactory
 {
 	#region Methods
 	/// <summary>
-	/// Creates a <see cref="UserControl" /> resolving constructor parameters from application's
-	/// <see cref="ServiceCollection" />, except the ones supplied explicitly in
-	/// <paramref name="args" /> — those are matched to constructor parameters by type
-	/// and used as-is. The control itself is NOT registered with the root provider's
-	/// tracked-disposables list.
+	/// Creates a <see cref="UserControl" /> with its constructor parameters from the application's
+	/// <see cref="ServiceCollection" />, except those given in <paramref name="args" />, which are matched by type.
+	/// The root provider does not track the control for disposal.
 	/// </summary>
 	T CreateUserControl<T>(params object[] args) where T : UserControl;
 
 	/// <summary>
-	/// Creates a <see cref="Window" /> resolving constructor parameters from application's
-	/// <see cref="ServiceCollection" />, except the ones supplied explicitly in
-	/// <paramref name="args" /> — those are matched to constructor parameters by type
-	/// and used as-is. The window itself is NOT registered with the root provider's
-	/// tracked-disposables list.
+	/// Creates a <see cref="Window" /> with its constructor parameters from the application's
+	/// <see cref="ServiceCollection" />, except those given in <paramref name="args" />, which are matched by type.
+	/// The root provider does not track the window for disposal.
 	/// </summary>
 	T CreateWindow<T>(params object[] args) where T : Window;
 	#endregion

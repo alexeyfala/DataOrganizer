@@ -104,7 +104,6 @@
 	<DataTemplate
 		x:Key="RecordsGroupTemplate"
 		x:DataType="dataset:RecordsGroup">
-		<!--  BorderBrush="{StaticResource MaterialDividerBrush}"  -->
 		<Border
 			Padding="4.0"
 			BorderBrush="DarkGray"

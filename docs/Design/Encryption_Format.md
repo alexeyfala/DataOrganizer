@@ -1,7 +1,7 @@
 ﻿# Encrypted blob formats
 
-The layout of everything `EncryptionService` writes, and the rule that keeps it readable, for whoever edits
-the encryption stack. The user-facing security statement is [SECURITY.md](../../.github/SECURITY.md).
+The layout of everything `EncryptionService` writes and the rule that keeps it readable. The user-facing security
+statement is [SECURITY.md](../../.github/SECURITY.md).
 
 ## The rule
 
@@ -12,9 +12,6 @@ requires a new version byte.** A version byte, once used, is never reused for a 
 The application reads only the current version of each format. A blob marked with any other version
 is refused before a key is derived, and no reader for a retired version exists — encrypted data from
 an older build of the application cannot be opened.
-
-It was broken once: commit `ff35173` gave format `0x01` a six-byte header and every format associated
-data under the same version byte, and older blobs stopped opening without a word from the build.
 
 ## Taken version bytes
 
@@ -80,10 +77,9 @@ The password reaching the derivation is **normalized to NFC and encoded as UTF-8
 one, so without it a database moved between them would refuse a correct password. Normalization is part
 of the format: a reader that skips it opens nothing written with a password outside ASCII.
 
-It was added on 2026-09-19 **without a new version byte**, against the rule — the owner's decision while
-there was no release and no database outside the development machine. An older blob still opens when its
-password was ASCII, which normalization leaves as is. This is the one recorded exception, not a precedent:
-after a release the same change takes a new byte.
+Normalization came **without a new version byte**, against the rule, before the first release: the one recorded
+exception, not a precedent. A blob written before it opens only when its password was ASCII, which normalization
+leaves as is.
 
 ## `0x02` — data encryption key
 

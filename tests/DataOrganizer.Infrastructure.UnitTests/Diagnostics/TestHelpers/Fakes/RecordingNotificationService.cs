@@ -6,8 +6,7 @@ using DataOrganizer.Infrastructure.Notifications.Interfaces;
 namespace DataOrganizer.Infrastructure.UnitTests.Diagnostics.TestHelpers.Fakes;
 
 /// <summary>
-/// Test-only <see cref="INotificationService" /> that keeps the last message asked for,
-/// making it observable in unit-test assertions.
+/// Fake <see cref="INotificationService" /> that keeps the last message asked for.
 /// </summary>
 internal sealed class RecordingNotificationService : INotificationService
 {

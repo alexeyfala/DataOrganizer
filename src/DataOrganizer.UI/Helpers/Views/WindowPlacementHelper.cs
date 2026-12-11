@@ -85,6 +85,31 @@ internal static class WindowPlacementHelper
 	}
 
 	/// <summary>
+	/// Puts the content of the window flush against the lower right corner of the working area of the primary screen; the
+	/// frame on the sides and at the bottom goes past the edges.
+	/// </summary>
+	public static void PlaceFlushAtLowerRight(Window window)
+	{
+		if (window.Screens?.Primary is not { } screen)
+		{
+			return;
+		}
+
+		PixelSize outerSize = PixelSize.FromSize(window.FrameSize ?? window.ClientSize, screen.Scaling);
+
+		PixelSize clientSize = PixelSize.FromSize(window.ClientSize, screen.Scaling);
+
+		// The bottom frame is as wide as a side one: on Windows the invisible resize border and its visible line. macOS
+		// and X11 report the frame only after the first show, so there the title bar is not counted.
+		int frameWidth = (outerSize.Width - clientSize.Width) / 2;
+
+		window.Position = GetLowerRightPosition(
+			screen.WorkingArea,
+			outerSize,
+			-frameWidth);
+	}
+
+	/// <summary>
 	/// Places <paramref name="target" /> at the bottom-right corner of the screen
 	/// that <paramref name="owner" /> currently lives on.
 	/// </summary>
@@ -95,7 +120,7 @@ internal static class WindowPlacementHelper
 			return;
 		}
 
-		// 16 device-independent pixels of padding from the screen edge.
+		// Padding from the screen edge.
 		const int marginDip = 16;
 
 		target.Position = GetLowerRightPosition(
@@ -128,8 +153,8 @@ internal static class WindowPlacementHelper
 
 	/// <summary>
 	/// Gives the window the stored size, state and topmost flag where the settings keep them, and the stored position when
-	/// it lies on a screen; a window without settings or with a position off every screen goes to
-	/// <paramref name="placeByDefault" /> instead.
+	/// it lies on a screen; a window without settings, without a stored position or with a position off every screen goes
+	/// to <paramref name="placeByDefault" /> instead.
 	/// </summary>
 	public static void Restore(Window window, PositionSettings? settings, Action<Window> placeByDefault)
 	{
@@ -147,11 +172,13 @@ internal static class WindowPlacementHelper
 			window.Height = size.Height;
 		}
 
-		PixelPoint position = new(settings.X, settings.Y);
+		PixelPoint? position = settings is { X: { } x, Y: { } y }
+			? new PixelPoint(x, y)
+			: null;
 
-		if (IsOnScreen(window, position))
+		if (position is { } storedPosition && IsOnScreen(window, storedPosition))
 		{
-			window.Position = position;
+			window.Position = storedPosition;
 		}
 		else
 		{

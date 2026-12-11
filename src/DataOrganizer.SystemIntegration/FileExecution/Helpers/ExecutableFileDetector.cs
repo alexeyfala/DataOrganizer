@@ -202,8 +202,7 @@ public static class ExecutableFileDetector
 	#region Methods
 	/// <summary>
 	/// <c>True</c> when <paramref name="fileName" /> has an extension that the OS treats as
-	/// directly runnable. Files without an extension return <c>False</c> — that case
-	/// is handled separately by the caller.
+	/// directly runnable; <c>False</c> for a file without an extension.
 	/// </summary>
 	public static bool IsExecutable(string? fileName)
 	{

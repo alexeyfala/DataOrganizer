@@ -119,7 +119,6 @@ public sealed class ContentsWriteQueue
 			.ReadAllAsync()
 			.ConfigureAwait(false))
 		{
-			// Drain the channel — keep only the latest, ZeroMemory the rest.
 			byte[] latest = contents;
 
 			// Counted, not decremented yet: the batch stays pending until it has been persisted.
@@ -127,10 +126,8 @@ public sealed class ContentsWriteQueue
 
 			try
 			{
-				// Insurance in case of:
-				// - slow encryption (large file)
-				// - slow DB (disk under load)
-				// - quick paste (Ctrl+V of large text can cause several TextChanged in a row)
+				// Several contents wait after a slow encryption (large file), a slow database (disk under load) or a quick
+				// paste (Ctrl+V of a large text can raise several TextChanged in a row).
 				while (reader.TryRead(out byte[]? newer))
 				{
 					takenCount++;

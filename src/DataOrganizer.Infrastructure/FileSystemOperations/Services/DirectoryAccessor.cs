@@ -138,13 +138,11 @@ public sealed class DirectoryAccessor : IDirectoryAccessor
 
 			string directory = Path.GetDirectoryName(filePath)!;
 
-			// Reuse an already-open window if possible.
 			if (_explorerManager.TryForegroundFolder(directory, filePath))
 			{
 				return;
 			}
 
-			// Otherwise open a fresh window with the file selected.
 			if (_explorerManager.TryRevealFile(filePath))
 			{
 				return;

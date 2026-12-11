@@ -7,13 +7,13 @@ public class PositionSettings
 {
 	#region Properties
 	/// <summary>
-	/// The X coordinate of the window.
+	/// The X coordinate of the window; <c>null</c> when none is stored, so the window goes to its default place.
 	/// </summary>
-	public required int X { get; init; }
+	public int? X { get; init; }
 
 	/// <summary>
-	/// The Y coordinate of the window.
+	/// The Y coordinate of the window; <c>null</c> when none is stored, so the window goes to its default place.
 	/// </summary>
-	public required int Y { get; init; }
+	public int? Y { get; init; }
 	#endregion
 }

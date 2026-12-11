@@ -41,8 +41,7 @@ internal sealed class AsyncRollbackScope : IAsyncDisposable
 
 	#region Methods
 	/// <summary>
-	/// Marks the scope as successfully completed. Subsequent <see cref="DisposeAsync" />
-	/// becomes a no-op — registered rollback actions will not run.
+	/// Marks the scope as successfully completed, so <see cref="DisposeAsync" /> runs no rollback actions.
 	/// </summary>
 	public void Commit() => _committed = true;
 
@@ -82,8 +81,7 @@ internal sealed class AsyncRollbackScope : IAsyncDisposable
 
 	/// <summary>
 	/// Registers a synchronous <paramref name="action" /> to be executed (LIFO order) if
-	/// the scope is disposed without <see cref="Commit" />. The action is wrapped into a
-	/// completed <see cref="Task" /> internally.
+	/// the scope is disposed without <see cref="Commit" />.
 	/// </summary>
 	public void OnRollback(Action action) => _rollbacks.Push(() =>
 	{

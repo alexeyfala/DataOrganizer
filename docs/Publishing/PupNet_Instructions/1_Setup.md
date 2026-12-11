@@ -61,7 +61,7 @@ mount | grep ' /mnt/c '
 sudo apt update && sudo apt upgrade -y
 ```
 
-> **WSL1:** run only `sudo apt update`. The setup script of the new `systemd` cannot open `/etc/machine-id` there (`Bad file descriptor`), the upgrade stops with half-configured packages, and every later `apt install` fails on them. The build needs only the fresh package list.
+> **WSL1:** run only `sudo apt update`. The upgrade stops on the new `systemd` (`Bad file descriptor` on `/etc/machine-id`) and leaves half-configured packages that break every later `apt install`. The build needs only the fresh package list.
 
 **5) Define the repository path and the version helper** that step 7 and the recipes of Stage 2 use: `$DATAORG_REPO`, and the function `$(dataorg_ver)`, which reads `<AppVersion>` from `Directory.Build.props` on every call. Replace `<user-name>` with the Windows user name (drive `C:` is `/mnt/c` in WSL), and keep the `&&`: with a wrong folder nothing is appended to `~/.bashrc`:
 
@@ -77,7 +77,7 @@ Confirm both resolve (expect the path, then the current `<AppVersion>`):
 echo "$DATAORG_REPO" && dataorg_ver
 ```
 
-**6) WSL1 only: put the `tar` of Ubuntu 24.04 first on `PATH`.** The `tar` of Ubuntu 26.04 calls `openat2`, which WSL1 lacks, and cannot unpack nested folders (`Cannot mkdir: Function not implemented`); that breaks the SDK install of step 8 and `dpkg-deb`. The `tar` 1.35 of Ubuntu 24.04 does not call it. Skip this step on WSL2 (`wsl -l -v` in Windows PowerShell shows the version):
+**6) WSL1 only: put the `tar` of Ubuntu 24.04 first on `PATH`.** The `tar` of Ubuntu 26.04 calls `openat2`, which WSL1 lacks, and cannot unpack nested folders (`Cannot mkdir: Function not implemented`); that breaks the SDK install of step 8 and `dpkg-deb`. Skip this step on WSL2 (`wsl -l -v` in Windows PowerShell shows the version):
 
 ```bash
 mkdir -p ~/.local/tar-noble/bin && \

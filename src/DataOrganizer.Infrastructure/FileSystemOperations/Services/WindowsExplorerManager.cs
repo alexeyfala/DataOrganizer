@@ -40,7 +40,7 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 			.GetFullPath(folderPath)
 			.TrimEnd(separator);
 
-		// ShellWindows CLSID: 9BA05972-F6A8-11CF-A442-00A0C90A8F39
+		// The CLSID of ShellWindows.
 		if (Type.GetTypeFromCLSID(new Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39")) is not { } shellWindowsType)
 		{
 			return false;
@@ -149,9 +149,8 @@ public sealed partial class WindowsExplorerManager : IExplorerManager
 
 	#region Helpers
 	/// <summary>
-	/// Brings the window to the front.
-	/// <see cref="NativeMethods.SetForegroundWindow" /> only works if the calling thread is - foreground.
-	/// Trick: temporarily bind your thread to the thread of the current foreground window.
+	/// Brings the window to the front. <see cref="NativeMethods.SetForegroundWindow" /> works only from the foreground
+	/// thread, so the calling thread shares the input of that thread for the call.
 	/// </summary>
 	private static void ForceForeground(IntPtr hwnd)
 	{

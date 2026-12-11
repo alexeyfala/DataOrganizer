@@ -88,7 +88,7 @@ internal sealed class LargeSampleHierarchy
 	private readonly List<ExplorerItemBase> _items = [];
 
 	/// <summary>
-	/// Time of the run, when every object is created and updated.
+	/// Time of the run in UTC, when every object is created and updated.
 	/// </summary>
 	private readonly DateTime _now;
 
@@ -115,11 +115,11 @@ internal sealed class LargeSampleHierarchy
 	#region Methods
 	/// <summary>
 	/// Creates the objects of a large run under a folder of its own at a position of the root; each object comes after its
-	/// folder.
+	/// folder. The folder is named after <paramref name="localNow" />, the local time of <paramref name="now" />.
 	/// </summary>
-	public static ExplorerItemBase[] Create(int rootIndex, DateTime now)
+	public static ExplorerItemBase[] Create(int rootIndex, DateTime now, DateTime localNow)
 	{
-		return new LargeSampleHierarchy(now).Build(rootIndex);
+		return new LargeSampleHierarchy(now).Build(rootIndex, localNow);
 	}
 	#endregion
 
@@ -291,11 +291,11 @@ internal sealed class LargeSampleHierarchy
 	/// <summary>
 	/// Makes the objects of the run, the folder of the run first.
 	/// </summary>
-	private ExplorerItemBase[] Build(int rootIndex)
+	private ExplorerItemBase[] Build(int rootIndex, DateTime localNow)
 	{
 		FolderEntity root = AddFolder(
 			parent: null,
-			name: $"{RunFolderPrefix} {_now.ToString(SampleHierarchy.RunFolderDateFormat, CultureInfo.InvariantCulture)}",
+			name: $"{RunFolderPrefix} {localNow.ToString(SampleHierarchy.RunFolderDateFormat, CultureInfo.InvariantCulture)}",
 			note: SampleNotes.LargeRunFolder);
 
 		root.Index = rootIndex;

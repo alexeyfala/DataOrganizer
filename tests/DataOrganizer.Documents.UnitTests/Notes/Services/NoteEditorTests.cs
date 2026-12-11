@@ -387,10 +387,12 @@ internal sealed class NoteEditorTests
 
 		byte[] encoded = RandomValues.CreateBytes(10);
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			INoteCipher noteCipher = Substitute.For<INoteCipher>();
 
 			noteCipher
@@ -438,7 +440,7 @@ internal sealed class NoteEditorTests
 
 		file.UpdatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 
 		FileEntity[] stored = await dbAccess.GetAllFilesAsync(OptionalFileProperties.None);
 
@@ -450,7 +452,7 @@ internal sealed class NoteEditorTests
 			.BeEquivalentTo(new
 			{
 				Note = encoded,
-				UpdatedAt = time.GetLocalNow().LocalDateTime
+				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
 	}
 
@@ -469,10 +471,12 @@ internal sealed class NoteEditorTests
 
 		byte[] encoded = RandomValues.CreateBytes(10);
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			INoteCipher noteCipher = Substitute.For<INoteCipher>();
 
 			noteCipher
@@ -528,7 +532,7 @@ internal sealed class NoteEditorTests
 			.BeEquivalentTo(new
 			{
 				Note = encoded,
-				UpdatedAt = time.GetLocalNow().LocalDateTime
+				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
 	}
 

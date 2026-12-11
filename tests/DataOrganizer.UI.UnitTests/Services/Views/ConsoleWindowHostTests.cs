@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.NUnit;
+using Avalonia.Platform;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
@@ -14,7 +15,6 @@ using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
-using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.Services.Views;
@@ -32,11 +32,11 @@ internal sealed class ConsoleWindowHostTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: the saved placement of the window and the settings of the
-	/// console are applied.
+	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: the saved place, size and topmost flag of the window are
+	/// applied.
 	/// </summary>
 	[AvaloniaTest]
-	public void ConfigureAndShowAsync_Applies_Saved_Settings()
+	public void ConfigureAndShowAsync_Applies_Saved_Placement()
 	{
 		// Arrange
 		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
@@ -62,11 +62,8 @@ internal sealed class ConsoleWindowHostTests
 		{
 			ConsoleWindowSettings settings = new()
 			{
-				FontSize = 17.0,
 				IsTopmost = true,
 				Size = new(640, 480),
-				WindowState = WindowShowState.Normal,
-				WordWrap = true,
 				X = 120,
 				Y = 90
 			};
@@ -117,90 +114,6 @@ internal sealed class ConsoleWindowHostTests
 		consoleWindow.Topmost
 			.Should()
 			.BeTrue();
-
-		viewModel.FontSize
-			.Should()
-			.Be(17.0);
-
-		viewModel.WordWrap
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: a window saved off every screen opens in the center of the
-	/// screen.
-	/// </summary>
-	[AvaloniaTest]
-	public void ConfigureAndShowAsync_Centers_A_Window_Saved_Off_The_Screens()
-	{
-		// Arrange
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<ConsoleLog>()
-				.As<IConsoleLog>();
-
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder
-				.RegisterType<AvaloniaLogText>()
-				.As<ILogText>();
-		});
-
-		ConsoleViewModel viewModel = viewModelMock.Create<ConsoleViewModel>();
-
-		ConsoleWindow consoleWindow = new(viewModel);
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			ConsoleWindowSettings settings = new()
-			{
-				FontSize = 14.0,
-				IsTopmost = false,
-				Size = new(640, 480),
-				WindowState = WindowShowState.Normal,
-				WordWrap = false,
-				X = 50000,
-				Y = 50000
-			};
-
-			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
-
-			jsonFileStore
-				.Read<ConsoleWindowSettings>(Arg.Any<string>())
-				.Returns(settings);
-
-			IViewFactory viewFactory = Substitute.For<IViewFactory>();
-
-			viewFactory
-				.CreateViewModel<ConsoleViewModel>()
-				.Returns(viewModel);
-
-			viewFactory
-				.CreateWindow<ConsoleWindow>(Arg.Any<object[]>())
-				.Returns(consoleWindow);
-
-			builder.RegisterInstance(jsonFileStore);
-
-			builder.RegisterInstance(viewFactory);
-
-			builder
-				.RegisterType<WindowSettingsStore>()
-				.As<IWindowSettingsStore>();
-		});
-
-		ConsoleWindowHost sut = mock.Create<ConsoleWindowHost>();
-
-		// Act
-		_ = sut.ConfigureAndShowAsync();
-
-		// Assert
-		consoleWindow.WindowStartupLocation
-			.Should()
-			.Be(WindowStartupLocation.CenterScreen);
 	}
 
 	/// <summary>
@@ -314,13 +227,7 @@ internal sealed class ConsoleWindowHostTests
 		{
 			ConsoleWindowSettings settings = new()
 			{
-				FontSize = 14.0,
-				IsTopmost = false,
-				Size = new(640, 480),
-				WindowState = WindowShowState.Minimized,
-				WordWrap = false,
-				X = 120,
-				Y = 90
+				WindowState = WindowShowState.Minimized
 			};
 
 			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
@@ -360,13 +267,15 @@ internal sealed class ConsoleWindowHostTests
 	}
 
 	/// <summary>
-	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: without saved settings the window takes the default size and
-	/// opens in the center of the screen.
+	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: without saved settings the window takes the defaults of the
+	/// console settings and opens flush in the lower right corner of the primary screen.
 	/// </summary>
 	[AvaloniaTest]
-	public void ConfigureAndShowAsync_Opens_Centered_With_The_Default_Size_For_The_First_Launch()
+	public void ConfigureAndShowAsync_Opens_Flush_In_The_Lower_Right_Corner_With_The_Defaults_For_The_First_Launch()
 	{
 		// Arrange
+		ConsoleWindowSettings defaults = new();
+
 		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
 		{
 			builder
@@ -407,17 +316,99 @@ internal sealed class ConsoleWindowHostTests
 		_ = sut.ConfigureAndShowAsync();
 
 		// Assert
-		consoleWindow.Width
-			.Should()
-			.Be(WindowPlacementHelper.DefaultWindowSize.Width);
+		Screen screen = consoleWindow
+			.Screens!
+			.Primary!;
 
-		consoleWindow.Height
-			.Should()
-			.Be(WindowPlacementHelper.DefaultWindowSize.Height);
+		PixelSize size = PixelSize.FromSize(consoleWindow.ClientSize, screen.Scaling);
 
-		consoleWindow.WindowStartupLocation
+		(consoleWindow.Width, consoleWindow.Height, consoleWindow.Topmost)
 			.Should()
-			.Be(WindowStartupLocation.CenterScreen);
+			.Be(((double)defaults.Size.Width, (double)defaults.Size.Height, defaults.IsTopmost));
+
+		// A headless window has no frame, so its content is the whole window.
+		consoleWindow.Position
+			.Should()
+			.Be(new PixelPoint(screen.WorkingArea.Right - size.Width, screen.WorkingArea.Bottom - size.Height));
+	}
+
+	/// <summary>
+	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: a window saved off every screen opens flush in the lower
+	/// right corner of the primary screen.
+	/// </summary>
+	[AvaloniaTest]
+	public void ConfigureAndShowAsync_Places_A_Window_Saved_Off_The_Screens_Flush_In_The_Lower_Right_Corner()
+	{
+		// Arrange
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ConsoleLog>()
+				.As<IConsoleLog>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<AvaloniaLogText>()
+				.As<ILogText>();
+		});
+
+		ConsoleViewModel viewModel = viewModelMock.Create<ConsoleViewModel>();
+
+		ConsoleWindow consoleWindow = new(viewModel);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			// A monitor that was there in the last session is gone.
+			ConsoleWindowSettings settings = new()
+			{
+				X = 50000,
+				Y = 50000
+			};
+
+			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+			jsonFileStore
+				.Read<ConsoleWindowSettings>(Arg.Any<string>())
+				.Returns(settings);
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<ConsoleViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateWindow<ConsoleWindow>(Arg.Any<object[]>())
+				.Returns(consoleWindow);
+
+			builder.RegisterInstance(jsonFileStore);
+
+			builder.RegisterInstance(viewFactory);
+
+			builder
+				.RegisterType<WindowSettingsStore>()
+				.As<IWindowSettingsStore>();
+		});
+
+		ConsoleWindowHost sut = mock.Create<ConsoleWindowHost>();
+
+		// Act
+		_ = sut.ConfigureAndShowAsync();
+
+		// Assert
+		Screen screen = consoleWindow
+			.Screens!
+			.Primary!;
+
+		PixelSize size = PixelSize.FromSize(consoleWindow.ClientSize, screen.Scaling);
+
+		// A headless window has no frame, so its content is the whole window.
+		consoleWindow.Position
+			.Should()
+			.Be(new PixelPoint(screen.WorkingArea.Right - size.Width, screen.WorkingArea.Bottom - size.Height));
 	}
 
 	/// <summary>
@@ -484,9 +475,9 @@ internal sealed class ConsoleWindowHostTests
 
 		viewModel.FontSize = 18.0;
 
-		viewModel.WordWrap = true;
+		viewModel.WordWrap = false;
 
-		consoleWindow.Topmost = true;
+		consoleWindow.Topmost = false;
 
 		PixelPoint position = consoleWindow.Position;
 
@@ -499,10 +490,10 @@ internal sealed class ConsoleWindowHostTests
 			.BeEquivalentTo(new ConsoleWindowSettings
 			{
 				FontSize = 18.0,
-				IsTopmost = true,
-				Size = new(WindowPlacementHelper.DefaultWindowSize.Width, WindowPlacementHelper.DefaultWindowSize.Height),
+				IsTopmost = false,
+				Size = new ConsoleWindowSettings().Size,
 				WindowState = WindowShowState.Normal,
-				WordWrap = true,
+				WordWrap = false,
 				X = position.X,
 				Y = position.Y
 			});

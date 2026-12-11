@@ -1504,7 +1504,7 @@ internal sealed class ViewLauncherTests
 		// Assert
 		window.Position
 			.Should()
-			.Be(new PixelPoint(settings.X, settings.Y));
+			.Be(new PixelPoint(positiveValue, positiveValue));
 
 		window.Width
 			.Should()
@@ -2839,7 +2839,7 @@ internal sealed class ViewLauncherTests
 		// Assert
 		window.Position
 			.Should()
-			.Be(new PixelPoint(settings.X, settings.Y));
+			.Be(new PixelPoint(positiveValue, positiveValue));
 	}
 
 	/// <summary>
@@ -3242,7 +3242,7 @@ internal sealed class ViewLauncherTests
 
 		window.Position
 			.Should()
-			.Be(new PixelPoint(settings.X, settings.Y));
+			.Be(new PixelPoint(10, 10));
 
 		window.ViewModel
 			.KeepOpen

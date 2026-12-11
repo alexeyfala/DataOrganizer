@@ -201,10 +201,8 @@ public class FileChangeTracker : IFileChangeTracker
 			{
 				fileStream.Position = 0;
 
-				// 'checked' guards against silently truncating files larger than
-				// int.MaxValue (~2 GB). For text / editor files this branch is
-				// effectively unreachable, but if it ever is, we want a clear
-				// OverflowException instead of a corrupted partial read.
+				// 'checked' turns a file larger than int.MaxValue (~2 GB) into a clear OverflowException instead of a
+				// corrupted partial read.
 				// Stryker disable once Checked : only a file over 2 GB could show it
 				int length = checked((int)fileStream.Length);
 

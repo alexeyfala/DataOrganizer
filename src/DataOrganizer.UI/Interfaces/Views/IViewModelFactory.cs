@@ -10,10 +10,8 @@ public interface IViewModelFactory
 {
 	#region Methods
 	/// <summary>
-	/// Creates a view model resolving its constructor parameters from application's
-	/// <see cref="ServiceCollection" />. The returned instance is NOT registered with
-	/// the root provider's tracked-disposables list, so its <see cref="IDisposable.Dispose" />
-	/// will be called only when the caller invokes it explicitly.
+	/// Creates a view model with its constructor parameters from the application's <see cref="ServiceCollection" />.
+	/// The root provider does not track it for disposal, so only the caller calls its <see cref="IDisposable.Dispose" />.
 	/// </summary>
 	T CreateViewModel<T>();
 	#endregion

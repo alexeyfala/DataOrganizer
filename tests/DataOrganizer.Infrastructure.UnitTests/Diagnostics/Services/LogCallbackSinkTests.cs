@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Diagnostics.Services;
+using DataOrganizer.TestSupport.Common;
 using Serilog.Events;
 using Serilog.Parsing;
 using System;
@@ -99,7 +100,7 @@ internal sealed class LogCallbackSinkTests
 	private static LogEvent CreateEvent(string text, Exception? exception)
 	{
 		return new LogEvent(
-			DateTimeOffset.Now,
+			new DateTimeOffset(RandomValues.CreateUtcDateTime()),
 			LogEventLevel.Information,
 			exception,
 			new MessageTemplateParser().Parse(text),

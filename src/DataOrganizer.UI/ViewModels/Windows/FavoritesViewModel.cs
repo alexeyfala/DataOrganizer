@@ -501,8 +501,7 @@ public sealed partial class FavoritesViewModel :
 	}
 
 	/// <summary>
-	/// Sets <see cref="PopupContent" /> from <paramref name="content"/>,
-	/// <see cref="IsPopupOpen" /> to <c>True</c> and updates commands.
+	/// Shows <paramref name="content"/> in the popup.
 	/// </summary>
 	private void ShowContentInPopup(FavoritesPopupContentKind content)
 	{

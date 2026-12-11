@@ -103,8 +103,7 @@ public sealed class EncryptionService :
 	}
 
 	/// <summary>
-	/// Writes new blobs with the given cost instead of the current one: a seam for the tests,
-	/// which lower the cost to keep a derivation cheap.
+	/// Writes new blobs with the given cost instead of the current one.
 	/// </summary>
 	public EncryptionService(Argon2Settings cost) => _cost = cost;
 	#endregion
@@ -538,8 +537,8 @@ public sealed class EncryptionService :
 	}
 
 	/// <summary>
-	/// Runs AEAD authenticated decryption into <paramref name="plaintext" />; <c>False</c> on auth failure.
-	/// Defensive: <c>False</c> if ciphertext is shorter than the tag.
+	/// Runs AEAD authenticated decryption into <paramref name="plaintext" />; <c>False</c> on auth failure or when the
+	/// ciphertext is shorter than the tag.
 	/// </summary>
 	private static bool OpenAead(
 		Key key,

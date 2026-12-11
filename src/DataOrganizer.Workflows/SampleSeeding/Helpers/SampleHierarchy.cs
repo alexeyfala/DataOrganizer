@@ -200,7 +200,7 @@ internal sealed class SampleHierarchy
 	private readonly List<Guid> _keeperIds = [];
 
 	/// <summary>
-	/// Time of the run, when every object is created and updated.
+	/// Time of the run in UTC, when every object is created and updated.
 	/// </summary>
 	private readonly DateTime _now;
 
@@ -261,15 +261,17 @@ internal sealed class SampleHierarchy
 	#region Methods
 	/// <summary>
 	/// Creates the objects of a run under a folder of its own at a position of the root; each object comes after its folder,
-	/// and the hotkeys of the snippets keep clear of the given ones.
+	/// and the hotkeys of the snippets keep clear of the given ones. The folder is named after <paramref name="localNow" />,
+	/// the local time of <paramref name="now" />.
 	/// </summary>
 	public static SampleObjects Create(
 		int rootIndex,
 		DateTime now,
+		DateTime localNow,
 		KeyStroke[][] takenHotkeys,
 		ISyntaxRegistry syntaxRegistry)
 	{
-		return new SampleHierarchy(now, takenHotkeys, syntaxRegistry).Build(rootIndex);
+		return new SampleHierarchy(now, takenHotkeys, syntaxRegistry).Build(rootIndex, localNow);
 	}
 	#endregion
 
@@ -650,11 +652,11 @@ internal sealed class SampleHierarchy
 	/// <summary>
 	/// Makes the objects of the run, the folder of the run first.
 	/// </summary>
-	private SampleObjects Build(int rootIndex)
+	private SampleObjects Build(int rootIndex, DateTime localNow)
 	{
 		FolderEntity root = AddFolder(
 			parent: null,
-			name: $"{RunFolderPrefix} {_now.ToString(RunFolderDateFormat, CultureInfo.InvariantCulture)}",
+			name: $"{RunFolderPrefix} {localNow.ToString(RunFolderDateFormat, CultureInfo.InvariantCulture)}",
 			note: SampleNotes.RunFolder);
 
 		root.Index = rootIndex;

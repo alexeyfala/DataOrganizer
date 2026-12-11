@@ -53,15 +53,14 @@ public class SqliteDbContext : DbContext
 	/// <inheritdoc />
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
+		// SQLite keeps no time zone with a date, and the dates of the entities are in UTC.
 		ValueConverter<DateTime, DateTime> secondPrecisionConverter = new(
 			x => new DateTime(x.Ticks - (x.Ticks % TimeSpan.TicksPerSecond), x.Kind),
-			x => x);
+			x => DateTime.SpecifyKind(x, DateTimeKind.Utc));
 
 		#region Base
-		// SQLite does not support sequences or Identity seed/increment, and hence integer key value generation
-		// is not supported when using SQLite with the TPC strategy.
-		// However, client-side generation or globally unique keys - such as GUIDs - are supported
-		// on any database, including SQLite.
+		// With the TPC strategy SQLite cannot generate integer keys (it has no sequences or identity),
+		// so the keys are GUIDs, which work on any database.
 		modelBuilder
 			.Entity<ExplorerItemBase>()
 			.UseTpcMappingStrategy();

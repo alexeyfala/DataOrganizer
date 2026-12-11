@@ -63,15 +63,12 @@
 	</Application.DataTemplates>
 
 	<Application.Styles>
-		<!--  Nuget: Material.Avalonia  -->
 		<!--  https://github.com/AvaloniaCommunity/Material.Avalonia  -->
 		<themes:MaterialTheme />
 
-		<!--  Nuget: DialogHost.Avalonia  -->
 		<!--  https://github.com/AvaloniaUtils/DialogHost.Avalonia  -->
 		<dialogHostAvalonia:DialogHostStyles />
 
-		<!--  Nuget: Material.Icons.Avalonia  -->
 		<!--  https://github.com/SKProCH/Material.Icons  -->
 		<materialIcons:MaterialIconStyles />
 

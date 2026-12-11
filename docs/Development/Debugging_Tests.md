@@ -14,8 +14,6 @@ Two independent debugger rules fire:
   exception leaves our code into someone else's. `.Should().Throw<T>()` and `Assert.Throws` do exactly
   that: NUnit or AwesomeAssertions catch the throw.
 
-So clearing the checkboxes alone changes nothing.
-
 ## The fix
 
 Both steps are needed:

@@ -57,10 +57,9 @@ Below the table: the methods Stryker dropped in safe mode, and the path of the r
 
 ## Projects Stryker cannot run
 
-**A project with Avalonia views cannot be mutated.** Stryker runs the source generators itself —
-CommunityToolkit.Mvvm, `[GeneratedRegex]`, `[LibraryImport]` and Generator.Equals work — but the Avalonia
-generator finds the `.axaml` files by per-file metadata that Stryker does not pass on. It writes no
-`InitializeComponent`, and the mutated `DataOrganizer.UI` fails with CS0103 before the first mutant.
+**A project with Avalonia views cannot be mutated.** The Avalonia generator finds the `.axaml` files by per-file
+metadata that Stryker does not pass on, so it writes no `InitializeComponent`, and the mutated `DataOrganizer.UI`
+fails with CS0103 before the first mutant.
 
 ## Methods Stryker drops
 
@@ -75,11 +74,8 @@ out of the score, so the percentage hides the unchecked method. The script lists
 table; the list depends on the whole set of mutants, so take it from the latest run. A method under
 `[ExcludeFromCodeCoverage]` may show up too and needs no check.
 
-Check a dropped method by hand:
-
-    copy the file aside, change one line, run the tests, put the file back, compare it with the copy
-
-The comparison proves that nothing of the experiment stayed behind.
+Check a dropped method by hand: copy the file aside, change one line, run the tests, put the file back and compare
+it with the copy.
 
 ## Reading the report
 

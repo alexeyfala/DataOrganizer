@@ -52,20 +52,12 @@
 		UpgradeCode="$(var.UpgradeCode)"
 		Version="$(var.AppVersion)">
 
-		<!--
-			This makes sure the .cab file is embedded in the .msi file;
-			otherwise, the .cab file is external and must be moved around with
-			the .msi file.
-		-->
 		<Media
 			Cabinet="App.cab"
 			EmbedCab="yes"
 			Id="1" />
 
-		<!--
-			Summary Information Stream: metadata shown on the file's
-			Details tab in Windows Explorer.
-		-->
+		<!-- Metadata on the Details tab of the file in Windows Explorer. -->
 		<SummaryInformation
 			Comments="$(var.AppDisplayName) installer. Copyright (c) 2026 $(var.Manufacturer). Licensed under $(var.License)."
 			Description="$(var.AppDisplayName) $(var.AppVersion) Setup"
@@ -83,14 +75,9 @@
 		-->
 		<ui:WixUI Id="WixUI_Advanced" />
 
-		<!-- Add a reference to all the messages produced by the installer. -->
 		<UIRef Id="WixUI_ErrorProgressText" />
 
-		<!--
-			Advanced dialog requires this to be defined.  It is used as the
-			name of the Program Files folder and LocalAppData folder for the
-			application.
-		-->
+		<!-- Required by WixUI_Advanced: the name of the application folder in Program Files and LocalAppData. -->
 		<Property
 			Id="ApplicationFolderName"
 			Value="$(var.AppName)" />
@@ -367,18 +354,11 @@
 			Id="ARPNOMODIFY"
 			Value="1" />
 
-		<!--
-			A license rtf file.
-		-->
 		<WixVariable
 			Id="WixUILicenseRtf"
 			Value="LICENSE.rtf" />
 
-		<!--
-			Add Icon and ARPPRODUCTICON (the installer icon).
-			Note: ARPPRODUCTICON = Add/Remove Program Product Icon
-			This icon is visible in the Windows Apps and Features list.
-		-->
+		<!-- The icon of the application in Apps and Features. -->
 		<Icon
 			Id="AppIcon"
 			SourceFile="$(var.AppIconPath)" />
@@ -387,9 +367,6 @@
 			Id="ARPPRODUCTICON"
 			Value="AppIcon" />
 
-		<!--
-			The main feature cannot be optional (AllowAbsent="no") and is always installed.
-		-->
 		<Feature
 			AllowAbsent="no"
 			AllowAdvertise="no"

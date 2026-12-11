@@ -13,8 +13,8 @@ internal static class MessengerSubscriptions
 	#region Methods
 	/// <summary>
 	/// Formats a log line describing the message channels <paramref name="recipient" /> is
-	/// about to unsubscribe from. Returns <c>null</c> when the recipient implements no
-	/// <see cref="IRecipient{TMessage}" /> interfaces, so the caller can skip the log entry.
+	/// about to unsubscribe from; <c>null</c> when the recipient implements no
+	/// <see cref="IRecipient{TMessage}" /> interfaces.
 	/// </summary>
 	public static string? FormatUnsubscriptionLog<T>(T recipient)
 	{
@@ -33,10 +33,9 @@ internal static class MessengerSubscriptions
 
 	#region Helpers
 	/// <summary>
-	/// Returns the message types <paramref name="recipient" /> is subscribed to via
-	/// <see cref="IRecipient{TMessage}" /> implementations on its runtime type.
-	/// Mirrors the set of channels picked up by
-	/// <see cref="IMessengerExtensions.RegisterAll(IMessenger, object)" />.
+	/// Returns the message types <paramref name="recipient" /> is subscribed to via <see cref="IRecipient{TMessage}" />
+	/// implementations on its runtime type: the channels that
+	/// <see cref="IMessengerExtensions.RegisterAll(IMessenger, object)" /> picks up.
 	/// </summary>
 	private static Type[] GetSubscribedMessageTypes<T>(T recipient)
 	{

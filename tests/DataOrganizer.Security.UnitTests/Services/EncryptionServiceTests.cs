@@ -617,9 +617,8 @@ internal sealed class EncryptionServiceTests
 
 	/// <summary>
 	/// <see cref="EncryptionService.Encrypt" />, <see cref="EncryptionService.EncryptWithDek" />,
-	/// <see cref="EncryptionService.EncryptWithSessionId" />: every path keeps its own version byte and
-	/// its own on-the-wire layout — the DEK one carries no salt, the other two do, and the password one
-	/// carries the cost of the derivation and the check value as well.
+	/// <see cref="EncryptionService.EncryptWithSessionId" />: each path keeps its own version byte and layout. The DEK
+	/// one has no salt, the other two do, and the password one also holds the derivation cost and the check value.
 	/// </summary>
 	[Test]
 	public void Encrypt_Keeps_A_Distinct_Layout_Per_Path()

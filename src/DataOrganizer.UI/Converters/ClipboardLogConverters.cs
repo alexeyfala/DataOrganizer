@@ -205,7 +205,6 @@ internal static class ClipboardLogConverters
 	/// </summary>
 	private static string? GetFilesToolTip(IReadOnlyList<ClipboardFileSystemEntry> entries)
 	{
-		// Show the tooltip only when the visible block was truncated.
 		const int headerLines = 1;
 
 		if (entries.Count <= FilesPreviewMaxLines - headerLines)

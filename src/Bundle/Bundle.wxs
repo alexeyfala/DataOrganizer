@@ -56,13 +56,7 @@
 			Message=" " />
 
 		<BootstrapperApplication>
-			<!--
-				LicenseUrl="" is intentional: it is the WixStdBA idiom for "no
-				bundle-level EULA", so the hyperlink/accept controls stay hidden.
-				The license is presented by the chained MSI, which runs with its
-				full internal UI (DisplayInternalUICondition below) and shows the
-				license via WixUILicenseRtf.
-			-->
+			<!-- An empty LicenseUrl hides the license controls of WixStdBA: the .msi shows the license in its own dialogs. -->
 			<!--
 				LocalizationFile replaces the default thm.wxl, so the bundle speaks the language of its build on any Windows.
 			-->

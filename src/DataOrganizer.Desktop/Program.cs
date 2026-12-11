@@ -10,9 +10,8 @@ namespace DataOrganizer.Desktop;
 internal static class Program
 {
 	#region Methods
-	// Initialization code. Don't use any Avalonia, third-party APIs or any
-	// SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-	// yet and stuff might break.
+	// Don't use any Avalonia, third-party APIs or any SynchronizationContext-reliant code before AppMain is called:
+	// things aren't initialized yet.
 	/// <summary>
 	/// Starts the application with the classic desktop lifetime.
 	/// </summary>
@@ -21,7 +20,7 @@ internal static class Program
 	#endregion
 
 	#region Helpers
-	// Avalonia configuration, don't remove; also used by visual designer.
+	// Don't remove: the visual designer also uses it.
 	/// <summary>
 	/// Builds the Avalonia application with its platform options.
 	/// </summary>

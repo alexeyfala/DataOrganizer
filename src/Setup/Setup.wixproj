@@ -5,11 +5,7 @@
 		<OutputPath>..\..\artifacts</OutputPath>
 		<ProjectReferenceName>$(AppName).Desktop</ProjectReferenceName>
 		<Cultures>$(SetupCulture)</Cultures>
-		<!--
-			WIX1101 reports that the neutral language of e_sqlite3.dll was supplied by hand
-			rather than read from the file. That is deliberate and explained in Components.wxs:
-			the library ships no translation block, and without the value ICE60 fires instead.
-		-->
+		<!-- WIX1101: the neutral language of e_sqlite3.dll is supplied by hand, as Components.wxs explains. -->
 		<SuppressSpecificWarnings>1101</SuppressSpecificWarnings>
 		<!--
 			ICE61 expects a major upgrade to remove only older versions. MajorUpgrade in Package.wxs
@@ -45,9 +41,9 @@
 		<PropertyGroup>
 			<_DesktopPublishDir>@(_WixReferencedProjectOutputs->WithMetadataValue('OriginalItemSpec', '..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj')->'%(RootDir)%(Directory)')Publish</_DesktopPublishDir>
 		</PropertyGroup>
-		<!-- Generate the RTF license from the plain-text LICENSE. -->
 		<Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\gen-license-rtf.ps1" WorkingDirectory="$(MSBuildProjectDirectory)" />
-		<Exec Command="dotnet publish ..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj -c:$(Configuration) -r:win-x64 -p:DebugSymbols=false -p:PublishDir=&quot;$(_DesktopPublishDir)&quot;" />
+		<!-- dotnet writes its output in UTF-8; without the encodings Exec reads it in the system OEM code page. -->
+		<Exec StdOutEncoding="utf-8" StdErrEncoding="utf-8" Command="dotnet publish ..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj -c:$(Configuration) -r:win-x64 -p:DebugSymbols=false -p:PublishDir=&quot;$(_DesktopPublishDir)&quot;" />
 	</Target>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(DesignTimeBuild)' != 'true'">

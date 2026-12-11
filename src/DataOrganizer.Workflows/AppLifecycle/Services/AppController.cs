@@ -228,8 +228,6 @@ public sealed class AppController :
 
 			_startupInfo.Log();
 
-			// TODO: Display a splash screen while connecting to database.
-
 			if (await _startupData
 				.LoadAsync(token)
 				.ConfigureAwait(true) is not { } loaded)
@@ -239,8 +237,6 @@ public sealed class AppController :
 
 				return;
 			}
-
-			// TODO: Close splash screen here.
 
 			_backgroundServices.Start(token);
 

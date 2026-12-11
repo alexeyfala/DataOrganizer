@@ -386,8 +386,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		base.OnUnloaded(e);
 
-		// Disposes current subscriptions but keeps the container alive so
-		// the next OnLoaded can re-subscribe into the same _disposables.
+		// Clear, not Dispose: the next OnLoaded subscribes into the same _disposables.
 		_disposables.Clear();
 	}
 	#endregion

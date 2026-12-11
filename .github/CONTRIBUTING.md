@@ -54,8 +54,8 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
 
 - Put new code where [`docs/Design/Architecture.md`](../docs/Design/Architecture.md) places its topic: the projects,
   their topics and the references between them are described there.
-- Follow the existing code style. It is enforced by the repository
-  [`.editorconfig`](../.editorconfig) — most editors apply it automatically.
+- Follow the style and patterns of the surrounding code (naming, structure, MVVM conventions). The repository
+  [`.editorconfig`](../.editorconfig) enforces the style; most editors apply it automatically.
 - Keep the members of a type in the order that the Reorganize command (Ctrl+M, Z) of
   [CodeMaid](https://marketplace.visualstudio.com/items?itemName=SteveCadwallader.CodeMaidVS2022) gives with its
   default settings, with one blank line between them; guard tests and StyleCop check both.
@@ -66,8 +66,6 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
   [`docs/Development/Code_Analysis.md`](../docs/Development/Code_Analysis.md) shows how to list the findings and change
   the level of a rule.
 - Write source-code comments in **English**.
-- Match the patterns already used in the surrounding code (naming, structure,
-  MVVM conventions).
 - Work with files and folders through the `IFileSystem` interface of
   [Testably.Abstractions](https://github.com/Testably/Testably.Abstractions), not through `File`,
   `Directory` or `FileInfo`, and start, run or find processes through `IProcessLauncher`,

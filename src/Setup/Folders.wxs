@@ -8,11 +8,7 @@
 
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
 	<Fragment>
-		<!--
-			The WixUI_Advanced dialog computes APPLICATIONFOLDER at runtime
-			but we need to define it at compile time so the Components can
-			reference the ID.
-		-->
+		<!-- WixUI_Advanced sets APPLICATIONFOLDER at run time; the components need its ID at build time. -->
 		<Directory
 			Id="APPLICATIONFOLDER"
 			Name="Anything" />

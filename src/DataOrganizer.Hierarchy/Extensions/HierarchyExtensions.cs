@@ -75,8 +75,8 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
-	/// Filters a hierarchical sequence by a list of identifiers <paramref name="identifiers"/>.
-	/// Returns a flat sequence of <see cref="FileDto" />.
+	/// Returns the files of a hierarchical sequence whose identifiers are in <paramref name="identifiers"/>, as a flat
+	/// sequence.
 	/// </summary>
 	public static IEnumerable<FileDto> FilterFilesById(
 		this IEnumerable<ExplorerItemDtoBase> hierarchy,
@@ -213,8 +213,7 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
-	/// Redistributes <see cref="FolderDto.Children" /> objects by index <see cref="EntityDtoBase.Index" /><br />
-	/// into <see cref="FolderDto" /> recursively.
+	/// Sorts the children of a folder and of every folder inside it by <see cref="EntityDtoBase.Index" />.
 	/// </summary>
 	public static void SortChildrenByIndexRecursively(this FolderDto target)
 	{

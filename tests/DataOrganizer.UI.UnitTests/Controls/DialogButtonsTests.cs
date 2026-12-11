@@ -18,8 +18,8 @@ internal sealed class DialogButtonsTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="DialogButtons" />: the bar itself is no element for UI Automation, so its buttons stand in the dialog as
-	/// before.
+	/// <see cref="DialogButtons" />: the bar itself is no element for UI Automation, so its buttons stand right in the
+	/// dialog.
 	/// </summary>
 	[AvaloniaTest]
 	public void OnCreateAutomationPeer_Keeps_The_Bar_Out_Of_UI_Automation()

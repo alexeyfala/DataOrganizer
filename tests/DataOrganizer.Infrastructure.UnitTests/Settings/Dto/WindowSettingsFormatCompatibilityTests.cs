@@ -13,6 +13,15 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 {
 	#region Data
 	/// <summary>
+	/// Settings of the console window that keep only the font size.
+	/// </summary>
+	private const string PartialConsoleSettings = """
+		{
+		  "FontSize": 12.5
+		}
+		""";
+
+	/// <summary>
 	/// Settings of the console window as an earlier build wrote them.
 	/// </summary>
 	private const string RecordedConsoleSettings = """
@@ -82,6 +91,28 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the console window read from a file
+	/// without some keys take the defaults for the missing ones.
+	/// </summary>
+	[Test]
+	public void Deserialize_Reads_A_Console_File_Without_Some_Keys_With_The_Defaults()
+	{
+		// Arrange
+		SystemTextJsonSerializer sut = new();
+
+		// Act
+		ConsoleWindowSettings? result = sut.Deserialize<ConsoleWindowSettings>(PartialConsoleSettings);
+
+		// Assert
+		result
+			.Should()
+			.BeEquivalentTo(new ConsoleWindowSettings
+			{
+				FontSize = 12.5
+			});
+	}
+
 	/// <summary>
 	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the console window that an earlier
 	/// build wrote are read whole.

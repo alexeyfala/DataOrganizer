@@ -3,6 +3,7 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.DbContexts;
 using DataOrganizer.TestSupport.Database;
+using DataOrganizer.TestSupport.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SharpHook.Data;
@@ -153,9 +154,9 @@ internal sealed class SqliteDbContextTests
 			.GetValueConverter()!;
 
 		// Assert
-		converter.ConvertToProvider(new DateTime(2026, 10, 30, 1, 2, 3, 456, DateTimeKind.Local))
+		converter.ConvertToProvider(new DateTime(2026, 10, 30, 1, 2, 3, 456, DateTimeKind.Utc))
 			.Should()
-			.Be(new DateTime(2026, 10, 30, 1, 2, 3, DateTimeKind.Local));
+			.Be(new DateTime(2026, 10, 30, 1, 2, 3, DateTimeKind.Utc));
 	}
 
 	/// <summary>
@@ -183,6 +184,57 @@ internal sealed class SqliteDbContextTests
 		hasChanges
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="SqliteDbContext.OnModelCreating" />: the dates of an object come back from the database as the same
+	/// moments in UTC.
+	/// </summary>
+	[Test]
+	public async Task OnModelCreating_Reads_The_Dates_In_Utc()
+	{
+		// Arrange
+		using TestDatabase database = new();
+
+		FileEntity file = EntityFactory.CreateFile();
+
+		file.CreatedAt = new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);
+
+		file.UpdatedAt = new DateTime(2026, 12, 10, 13, 0, 0, DateTimeKind.Utc);
+
+		database
+			.Context
+			.Add(file);
+
+		await database
+			.Context
+			.SaveChangesAsync();
+
+		database
+			.Context
+			.ChangeTracker
+			.Clear();
+
+		// Act
+		FileEntity[] result = await LoadFilesAsync(database);
+
+		// Assert
+		FileEntity loaded = result
+			.Should()
+			.ContainSingle()
+			.Which;
+
+		loaded.CreatedAt
+			.Should()
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0))
+			.And
+			.BeIn(DateTimeKind.Utc);
+
+		loaded.UpdatedAt
+			.Should()
+			.Be(new DateTime(2026, 12, 10, 13, 0, 0))
+			.And
+			.BeIn(DateTimeKind.Utc);
 	}
 	#endregion
 

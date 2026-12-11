@@ -99,7 +99,7 @@ internal sealed class ThumbResizeBehavior : Behavior<Thumb>
 			? -e.Vector.Y
 			: e.Vector.Y);
 
-		// Ignore the step if any affected axis would drop to the minimum (matches the previous command logic).
+		// Ignore the step if any affected axis would drop to the minimum.
 		if ((changesWidth && newWidth <= MinimumSize) || (changesHeight && newHeight <= MinimumSize))
 		{
 			return;

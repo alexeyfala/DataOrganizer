@@ -22,9 +22,14 @@ internal static class ItemDtoFactory
 		in bool isExecuting = false,
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
 		EntityKind kind = EntityKind.File,
-		string? editorState = null) => new()
+		string? editorState = null,
+		DateTime? createdAt = null)
+	{
+		DateTime created = createdAt ?? RandomValues.CreateUtcDateTime();
+
+		return new()
 		{
-			CreatedAt = DateTime.Now,
+			CreatedAt = created,
 			EditorState = editorState,
 			EncryptionStatus = encryptionStatus,
 			Id = id == default ? Guid.NewGuid() : id,
@@ -33,8 +38,9 @@ internal static class ItemDtoFactory
 			IsExecuting = isExecuting,
 			Kind = kind,
 			Name = RandomString.Create(10),
-			UpdatedAt = DateTime.Now
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(created)
 		};
+	}
 
 	/// <summary>
 	/// Creates the required number of random <see cref="FileDto" /> objects.
@@ -64,15 +70,17 @@ internal static class ItemDtoFactory
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
 		IEnumerable<ExplorerItemDtoBase>? children = null)
 	{
+		DateTime createdAt = RandomValues.CreateUtcDateTime();
+
 		FolderDto folder = new()
 		{
-			CreatedAt = DateTime.Now,
+			CreatedAt = createdAt,
 			EncryptionStatus = encryptionStatus,
 			Id = id == default ? Guid.NewGuid() : id,
 			Index = RandomValues.CreateIntFrom10To100(),
 			Kind = EntityKind.Folder,
 			Name = RandomString.Create(10),
-			UpdatedAt = DateTime.Now
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
 		};
 
 		foreach (ExplorerItemDtoBase child in children ?? [])
@@ -127,28 +135,38 @@ internal static class ItemDtoFactory
 	/// <summary>
 	/// Creates a <see cref="FileDto" /> with the required base members populated, the given name and index 0.
 	/// </summary>
-	public static FileDto CreateNamedFileDto(string name = "") => new()
+	public static FileDto CreateNamedFileDto(string name = "")
 	{
-		CreatedAt = DateTime.UtcNow,
-		Id = Guid.NewGuid(),
-		Index = 0,
-		Kind = EntityKind.File,
-		Name = name,
-		UpdatedAt = DateTime.UtcNow
-	};
+		DateTime createdAt = RandomValues.CreateUtcDateTime();
+
+		return new()
+		{
+			CreatedAt = createdAt,
+			Id = Guid.NewGuid(),
+			Index = 0,
+			Kind = EntityKind.File,
+			Name = name,
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
+		};
+	}
 
 	/// <summary>
 	/// Creates a <see cref="FolderDto" /> with the required base members populated, the given name and index 0.
 	/// </summary>
-	public static FolderDto CreateNamedFolderDto(string name = "", byte[]? encryptedDek = null) => new()
+	public static FolderDto CreateNamedFolderDto(string name = "", byte[]? encryptedDek = null)
 	{
-		CreatedAt = DateTime.UtcNow,
-		EncryptedDek = encryptedDek,
-		Id = Guid.NewGuid(),
-		Index = 0,
-		Kind = EntityKind.Folder,
-		Name = name,
-		UpdatedAt = DateTime.UtcNow
-	};
+		DateTime createdAt = RandomValues.CreateUtcDateTime();
+
+		return new()
+		{
+			CreatedAt = createdAt,
+			EncryptedDek = encryptedDek,
+			Id = Guid.NewGuid(),
+			Index = 0,
+			Kind = EntityKind.Folder,
+			Name = name,
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
+		};
+	}
 	#endregion
 }

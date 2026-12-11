@@ -39,8 +39,8 @@ public readonly record struct Argon2Settings(
 	private const int MaxDegreeOfParallelism = 1;
 
 	/// <summary>
-	/// Upper bound of <see cref="MemorySize" />: half a gibibyte. The bound caps the allocation a blob
-	/// can ask for, and lowering it below a value already written would make that blob unreadable.
+	/// Upper bound of <see cref="MemorySize" />: it caps the allocation a blob can ask for, and lowering it below a value
+	/// already written would make that blob unreadable.
 	/// </summary>
 	private const int MaxMemorySize = 524288;
 

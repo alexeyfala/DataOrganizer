@@ -3,6 +3,7 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.TestSupport.Common;
 using System;
 using System.Collections.Generic;
 
@@ -193,11 +194,11 @@ internal sealed class ExplorerItemDtoBaseTests
 		// Act
 		FileDto result = new()
 		{
-			CreatedAt = DateTime.Now,
+			CreatedAt = RandomValues.CreateUtcDateTime(),
 			Id = Guid.NewGuid(),
 			Index = 0,
 			Kind = EntityKind.File,
-			UpdatedAt = DateTime.Now
+			UpdatedAt = RandomValues.CreateUtcDateTime()
 		};
 
 		// Assert

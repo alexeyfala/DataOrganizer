@@ -1433,7 +1433,7 @@ internal sealed class ClipboardLogServiceTests
 
 		List<ClipboardLogChangeKind> received = messenger.CaptureChanges();
 
-		// Act (the entry was never added).
+		// Act
 		await sut.RemoveAsync(ClipboardEntryFactory.CreateTextEntry("absent", [9]));
 
 		// Assert
@@ -1571,7 +1571,7 @@ internal sealed class ClipboardLogServiceTests
 
 		active.IsActive = true;
 
-		// Act (remove the non-active entry).
+		// Act
 		await sut.RemoveAsync(old);
 
 		// Assert

@@ -20,9 +20,8 @@ using ImageFormat = System.Drawing.Imaging.ImageFormat;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <summary>
-/// Windows-only implementation of <see cref="IAppPickerService" />. Enumerates
-/// candidate applications for a file via shell32 <c>SHAssocEnumHandlers</c>, extracts
-/// icons via <c>SHGetFileInfo</c>, and delegates the UI to <see cref="IAppPickerPrompt" />.
+/// Windows implementation of <see cref="IAppPickerService" />, which enumerates the candidate applications of a file
+/// through shell32 <c>SHAssocEnumHandlers</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed partial class WindowsAppPickerService : IAppPickerService
@@ -147,11 +146,8 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 
 	#region Helpers
 	/// <summary>
-	/// Resolves the display name of an application. <c>FriendlyAppName</c> may be a
-	/// literal ("Notepad") or an indirect resource pointer
-	/// ("@%SystemRoot%\system32\notepad.exe,-469"); for the latter we go through
-	/// <c>SHLoadIndirectString</c>. Falls back to the registry subkey name when
-	/// neither form is usable.
+	/// Resolves the display name of an application from <c>FriendlyAppName</c>, a literal ("Notepad") or an indirect
+	/// resource ("@%SystemRoot%\system32\notepad.exe,-469"); falls back to the registry subkey name.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
 	private static string ResolveFriendlyName(RegistryKey appKey, string subkeyName)
@@ -295,9 +291,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	}
 
 	/// <summary>
-	/// Adds entries from <c>SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths</c>
-	/// under <paramref name="root" /> (typically <c>Registry.LocalMachine</c> for
-	/// system-wide apps and <c>Registry.CurrentUser</c> for per-user apps). Each
+	/// Adds entries from <c>SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths</c> under <paramref name="root" />. Each
 	/// subkey is an executable name whose <c>(Default)</c> value holds the full path.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
@@ -366,10 +360,9 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	}
 
 	/// <summary>
-	/// Aggregates applications from three registry sources: <c>HKCR\Applications</c>
-	/// (third-party "Open with" handlers), <c>HKLM</c> and <c>HKCU</c>
-	/// <c>App Paths</c> (built-in system apps like Notepad, Calc). Duplicates are
-	/// removed by executable path (case-insensitive).
+	/// Aggregates applications from <c>HKCR\Applications</c> (third-party "Open with" handlers) and the
+	/// <c>App Paths</c> of <c>HKLM</c> and <c>HKCU</c> (built-in system apps like Notepad, Calc), without duplicate
+	/// executable paths (case-insensitive).
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
 	private AssociatedAppInfo[] EnumerateAllApplications()

@@ -7,8 +7,6 @@ using System.Linq;
 
 namespace DataOrganizer.UI.Behaviors;
 
-// Nuget: Avalonia.Themes.Fluent
-
 /// <summary>
 /// Adds the Fluent theme and the AvaloniaEdit Fluent styles to the attached element,
 /// so that the embedded editor is rendered by the theme it is written for.

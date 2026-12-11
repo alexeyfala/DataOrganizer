@@ -34,18 +34,16 @@
 	</ItemGroup>
 
 	<!--
-		Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the build
-		machine. The installers and the portable archive take their names from it. Debug, like Release, has no RID folder
-		in its output path, so the app lies in one place on any Mac.
+		dotnet publish makes one universal app for Intel and Apple Silicon Macs, Release and Debug alike, for the packages;
+		a build, a run and F5 make it for this Mac only, as the VS Code debugger hangs on a universal app. Either way the
+		app lies without a RID folder in its output path.
 	-->
 	<PropertyGroup>
-		<_MacArch Condition="'$(Configuration)' == 'Release'">universal</_MacArch>
-		<_MacArch Condition="'$(Configuration)' != 'Release'">$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_MacArch>
-		<RuntimeIdentifiers Condition="'$(_MacArch)' == 'universal'">osx-x64;osx-arm64</RuntimeIdentifiers>
-		<RuntimeIdentifier Condition="'$(_MacArch)' != 'universal'">osx-$(_MacArch)</RuntimeIdentifier>
-		<AppendRuntimeIdentifierToOutputPath Condition="'$(_MacArch)' != 'universal'">false</AppendRuntimeIdentifierToOutputPath>
-		<MacInstallerName>$(OutputBaseName)-osx-$(_MacArch)$(_DebugSuffix)</MacInstallerName>
-		<MacPortableName>$(OutputBaseName)-osx-$(_MacArch)-portable$(_DebugSuffix)</MacPortableName>
+		<RuntimeIdentifiers Condition="'$(_IsPublishing)' == 'true'">osx-x64;osx-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier Condition="'$(_IsPublishing)' != 'true'">osx-$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+		<AppendRuntimeIdentifierToOutputPath Condition="'$(_IsPublishing)' != 'true'">false</AppendRuntimeIdentifierToOutputPath>
+		<MacInstallerName>$(OutputBaseName)-osx-universal$(_DebugSuffix)</MacInstallerName>
+		<MacPortableName>$(OutputBaseName)-osx-universal-portable$(_DebugSuffix)</MacPortableName>
 	</PropertyGroup>
 
 	<!--

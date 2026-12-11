@@ -58,9 +58,8 @@ public static class EnumerableExtensions
 	}
 
 	/// <summary>
-	/// Performs the specified action on each element of the sequence concurrently, without limiting parallelism.
-	/// All tasks start at once; exceptions are aggregated into <see cref="AggregateException"/>.
-	/// Suitable only for small or known-bounded sequences where resource saturation is not a concern.
+	/// Performs the action on each element of the sequence concurrently, all at once; exceptions are aggregated into
+	/// <see cref="AggregateException"/>. Suitable only for small or known-bounded sequences.
 	/// </summary>
 	public static Task ForEachAsync<T>(this IEnumerable<T> sequence, Func<T, Task> action)
 	{

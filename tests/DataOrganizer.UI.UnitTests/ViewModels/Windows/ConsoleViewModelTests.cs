@@ -7,6 +7,8 @@ using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Services;
 using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
+using DataOrganizer.Infrastructure.Settings.Dto;
+using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
@@ -65,6 +67,79 @@ internal sealed class ConsoleViewModelTests
 		logText.Document.TextLength
 			.Should()
 			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// a console without stored settings starts from the defaults of its settings.
+	/// </summary>
+	[Test]
+	public void Constructor_Starts_From_Defaults_Without_Stored_Settings()
+	{
+		// Arrange
+		ConsoleWindowSettings defaults = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			// No settings file: the scenario under test.
+			windowSettings
+				.Read<ConsoleWindowSettings>()
+				.Returns((ConsoleWindowSettings?)null);
+
+			builder
+				.RegisterType<ConsoleLog>()
+				.As<IConsoleLog>();
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		// Act
+		ConsoleViewModel sut = mock.Create<ConsoleViewModel>();
+
+		// Assert
+		(sut.FontSize, sut.WordWrap)
+			.Should()
+			.Be((defaults.FontSize, defaults.WordWrap));
+	}
+
+	/// <summary>
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// the console starts from its stored font size and word wrap.
+	/// </summary>
+	[Test]
+	public void Constructor_Starts_From_Stored_Font_Size_And_Word_Wrap()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ConsoleWindowSettings settings = new()
+			{
+				FontSize = 17.0,
+				WordWrap = false
+			};
+
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			windowSettings
+				.Read<ConsoleWindowSettings>()
+				.Returns(settings);
+
+			builder
+				.RegisterType<ConsoleLog>()
+				.As<IConsoleLog>();
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		// Act
+		ConsoleViewModel sut = mock.Create<ConsoleViewModel>();
+
+		// Assert
+		(sut.FontSize, sut.WordWrap)
+			.Should()
+			.Be((17.0, false));
 	}
 
 	/// <summary>

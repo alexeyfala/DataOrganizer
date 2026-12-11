@@ -61,7 +61,9 @@ internal sealed class FileChangeTrackerTests
 		// Arrange
 		using CancellationTokenSource cancellation = new();
 
-		FakeTimeProvider time = new();
+		FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+		time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -139,7 +141,7 @@ internal sealed class FileChangeTrackerTests
 		// The change is stamped with the moment the pause ended, so the check came neither earlier nor later.
 		parameters.File.UpdatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0, 800));
 	}
 
 	/// <summary>
@@ -1374,10 +1376,12 @@ internal sealed class FileChangeTrackerTests
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			byte[] currentContents = RandomValues.CreateBytes(32);
 
 			MockFileSystem files = new();
@@ -1432,7 +1436,7 @@ internal sealed class FileChangeTrackerTests
 
 		parameters.File.UpdatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 	}
 
 	/// <summary>

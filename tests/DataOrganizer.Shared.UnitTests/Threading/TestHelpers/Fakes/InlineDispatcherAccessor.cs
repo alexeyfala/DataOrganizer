@@ -6,8 +6,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 
 /// <summary>
-/// Test-only <see cref="IDispatcherAccessor" /> that executes posted work synchronously on the
-/// calling thread, making the effects of dispatcher-posted work observable in unit-test assertions.
+/// Fake <see cref="IDispatcherAccessor" /> that runs posted work at once on the calling thread.
 /// </summary>
 internal sealed class InlineDispatcherAccessor : IDispatcherAccessor
 {

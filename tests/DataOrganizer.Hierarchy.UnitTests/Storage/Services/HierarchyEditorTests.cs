@@ -820,7 +820,7 @@ internal sealed class HierarchyEditorTests
 
 		toBeRenamed.Name = newName;
 
-		DateTime updatedAt = DateTime.Now;
+		DateTime updatedAt = RandomValues.CreateUtcDateTime();
 
 		toBeRenamed.UpdatedAt = updatedAt;
 
@@ -944,10 +944,12 @@ internal sealed class HierarchyEditorTests
 
 		string newName = RandomString.Create(10);
 
-		FakeTimeProvider time = new();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+			time.SetLocalTimeZone(TestTimeZone.AheadOfUtc);
+
 			builder.RegisterInstance(database.Context);
 
 			builder.RegisterInstance<TimeProvider>(time);
@@ -991,7 +993,7 @@ internal sealed class HierarchyEditorTests
 
 		dto.UpdatedAt
 			.Should()
-			.Be(time.GetLocalNow().LocalDateTime);
+			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
 
 		FolderEntity[] folders = await dbAccess.GetAllFoldersAsync();
 
@@ -1007,7 +1009,7 @@ internal sealed class HierarchyEditorTests
 			.BeEquivalentTo(new
 			{
 				Name = newName,
-				UpdatedAt = time.GetLocalNow().LocalDateTime
+				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
 	}
 	#endregion

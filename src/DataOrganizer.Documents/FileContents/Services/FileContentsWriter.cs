@@ -1,3 +1,4 @@
+using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
@@ -69,7 +70,7 @@ public sealed class FileContentsWriter : IFileContentsWriter
 		try
 		{
 			DateTime? updatedAt = change == FileContentsChange.Edit
-				? _timeProvider.GetLocalNow().LocalDateTime
+				? _timeProvider.GetEntityTimestamp()
 				: null;
 
 			if (!await _dbAccess

@@ -94,8 +94,8 @@ public sealed class App : Application
 {
 	#region Properties
 	/// <summary>
-	/// Application-wide service provider. Set in <see cref="OnFrameworkInitializationCompleted" />.
-	/// Consumed by XAML markup extensions and other contexts that cannot use constructor injection.
+	/// Application-wide service provider for contexts that cannot use constructor injection. Set in
+	/// <see cref="OnFrameworkInitializationCompleted" />.
 	/// </summary>
 	public static IServiceProvider? Services { get; private set; }
 	#endregion
@@ -359,7 +359,6 @@ public sealed class App : Application
 			return
 			[
 				.. args,
-				// CommandLineOptions.HelpArg,
 				CommandLineOptions.ConsoleArg,
 				CommandLineOptions.DebugArg
 			];

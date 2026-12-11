@@ -22,10 +22,14 @@ public static class EntityFactory
 		Guid? parentId = null,
 		bool isFavorite = false,
 		bool isSelected = false,
-		byte[]? note = null) => new()
+		byte[]? note = null)
+	{
+		DateTime createdAt = RandomValues.CreateUtcDateTime();
+
+		return new()
 		{
 			Contents = contents ?? [],
-			CreatedAt = DateTime.Now,
+			CreatedAt = createdAt,
 			EditorState = editorState,
 			Id = id == default ? Guid.NewGuid() : id,
 			Index = RandomValues.CreateIntFrom10To100(),
@@ -35,8 +39,9 @@ public static class EntityFactory
 			Name = RandomString.Create(10),
 			Note = note,
 			ParentId = parentId,
-			UpdatedAt = DateTime.Now
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
 		};
+	}
 
 	/// <summary>
 	/// Creates the required number of random <see cref="FileEntity" /> objects.
@@ -58,9 +63,13 @@ public static class EntityFactory
 		byte[]? encryptedDek = null,
 		bool isExpanded = false,
 		bool isSelected = false,
-		byte[]? note = null) => new()
+		byte[]? note = null)
+	{
+		DateTime createdAt = RandomValues.CreateUtcDateTime();
+
+		return new()
 		{
-			CreatedAt = DateTime.Now,
+			CreatedAt = createdAt,
 			EncryptedDek = encryptedDek,
 			Id = id == default ? Guid.NewGuid() : id,
 			Index = RandomValues.CreateIntFrom10To100(),
@@ -70,8 +79,9 @@ public static class EntityFactory
 			Name = RandomString.Create(10),
 			Note = note,
 			ParentId = parentId,
-			UpdatedAt = DateTime.Now
+			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
 		};
+	}
 
 	/// <summary>
 	/// Creates the required number of random <see cref="FolderEntity" /> objects.

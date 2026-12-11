@@ -931,7 +931,7 @@ public sealed partial class EditorViewModel :
 			return Task.CompletedTask;
 		}
 
-		return _dialogService.ShowPropertiesAsync(dto.Name, GetPropertyDescriptions(dto));
+		return _dialogService.ShowPropertiesAsync(dto.Name, GetPropertyDescriptions(dto, _timeProvider.LocalTimeZone));
 	}
 
 	/// <summary>
@@ -1077,6 +1077,9 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
 
+	/// <inheritdoc cref="TimeProvider" />
+	private readonly TimeProvider _timeProvider;
+
 	/// <summary>
 	/// Number of operations showing the progress bar.
 	/// </summary>
@@ -1203,6 +1206,8 @@ public sealed partial class EditorViewModel :
 		_settingsCommit = settingsCommit;
 
 		_textInputPrompt = textInputPrompt;
+
+		_timeProvider = timeProvider;
 
 		// The filter comes after the disposal, so a row it hides stays alive until its object leaves the tree.
 		Hierarchy
@@ -1486,12 +1491,10 @@ public sealed partial class EditorViewModel :
 	}
 
 	/// <summary>
-	/// Returns a sequence with information on the properties of an object.
+	/// Returns a sequence with information on the properties of an object, its dates in <paramref name="timeZone" />.
 	/// </summary>
-	private static IEnumerable<PropertyDescription> GetPropertyDescriptions(ExplorerItemDtoBase dto)
+	private static IEnumerable<PropertyDescription> GetPropertyDescriptions(ExplorerItemDtoBase dto, TimeZoneInfo timeZone)
 	{
-		const string format = "dd.MM.yyyy HH:mm:ss";
-
 		yield return new(
 			Strings.Type,
 			dto.Kind switch
@@ -1504,9 +1507,17 @@ public sealed partial class EditorViewModel :
 
 		yield return new(Strings.Name, dto.Name);
 
-		yield return new(Strings.Created, dto.CreatedAt.ToString(format, CultureInfo.CurrentCulture));
+		yield return new(Strings.Created, FormatDate(dto.CreatedAt));
 
-		yield return new(Strings.Updated, dto.UpdatedAt.ToString(format, CultureInfo.CurrentCulture));
+		yield return new(Strings.Updated, FormatDate(dto.UpdatedAt));
+
+		// The regional format of the system rather than the language of the interface, as the file manager shows dates.
+		string FormatDate(DateTime value)
+		{
+			return TimeZoneInfo
+				.ConvertTimeFromUtc(value, timeZone)
+				.ToString("G", CultureInfo.CurrentCulture);
+		}
 	}
 
 	/// <summary>

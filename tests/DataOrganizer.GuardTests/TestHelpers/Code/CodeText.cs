@@ -75,7 +75,7 @@ internal static partial class CodeText
 
 	/// <summary>
 	/// Splits the code of a block into its statements; a block statement such as an <c>if</c> stays whole, its
-	/// <c>else</c> included.
+	/// <c>else</c> included, and a value in curly brackets, such as a hole of an interpolated string, ends no statement.
 	/// </summary>
 	public static IEnumerable<string> SplitStatements(string block)
 	{
@@ -83,8 +83,15 @@ internal static partial class CodeText
 
 		int start = 0;
 
+		bool isBlock = false;
+
 		for (int i = 0; i < block.Length; i++)
 		{
+			if (depth == 0 && block[i] == '{')
+			{
+				isBlock = BlockOpeningRegex().IsMatch(block.AsSpan(start, i - start));
+			}
+
 			depth += block[i] switch
 			{
 				'(' or '[' or '{' => 1,
@@ -95,7 +102,7 @@ internal static partial class CodeText
 			bool isEnd = depth == 0 && block[i] switch
 			{
 				';' => !ElseRegex().IsMatch(block, i + 1),
-				'}' => !ContinuationRegex().IsMatch(block, i + 1),
+				'}' => isBlock && !ContinuationRegex().IsMatch(block, i + 1),
 				_ => false
 			};
 
@@ -123,6 +130,13 @@ internal static partial class CodeText
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Matches the code of a statement before a curly bracket that opens a block: none, a <c>)</c> or a keyword such as
+	/// <c>else</c>; before any other curly bracket stands a value.
+	/// </summary>
+	[GeneratedRegex(@"(?:^|\)|\b(?:catch|checked|do|else|finally|try|unchecked|unsafe))\s*\z")]
+	private static partial Regex BlockOpeningRegex();
+
 	/// <summary>
 	/// Matches what may follow the closing brace of a block that does not end its statement.
 	/// </summary>

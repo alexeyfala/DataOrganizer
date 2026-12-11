@@ -1,12 +1,10 @@
 <#
 .SYNOPSIS
-    Generates src/Setup/LICENSE.rtf from the plain-text LICENSE (single source of truth).
+    Generates src/Setup/LICENSE.rtf from the plain-text LICENSE.
 
 .DESCRIPTION
-    The WiX installer license dialog (WixUILicenseRtf) can only display RTF, so the
-    plain-text LICENSE is wrapped into an RTF document. LICENSE is the only
-    hand-maintained copy; src/Setup/LICENSE.rtf is a generated build artifact and is
-    git-ignored. This script runs automatically from Setup.wixproj's PreBuild.
+    The license dialog of the WiX installer (WixUILicenseRtf) shows only RTF. The output is git-ignored, and
+    Setup.wixproj runs the script before its build.
 
 .PARAMETER LicenseFile
     Source plain-text license. Defaults to LICENSE at the repository root.

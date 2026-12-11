@@ -3,12 +3,10 @@
     Renders the GitHub release notes for the current application version.
 
 .DESCRIPTION
-    Reads the application version and name from Directory.Build.props, fills the
-    {version} placeholders in the notes template, writes the result to an output
-    file, and copies it to the clipboard. The release tag and title are printed to
-    the console for pasting into the GitHub "Create a new release" form.
+    Fills the {version} placeholders of the notes template, writes the notes, copies them to the clipboard and prints
+    the release tag and title.
 
-    Pairs with docs/Publishing/GitHub_Release.md (the release checklist).
+    Pairs with docs/Publishing/GitHub_Release.md.
 
 .PARAMETER Version
     Version to render. Defaults to <AppVersion> from Directory.Build.props.
@@ -33,7 +31,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 
-# Application identity, read from the single source of truth in Directory.Build.props.
 $propsFile = Join-Path $repoRoot 'Directory.Build.props'
 if (-not (Test-Path $propsFile)) {
     throw "Directory.Build.props not found at $propsFile; cannot determine application identity."

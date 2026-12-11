@@ -67,8 +67,8 @@ internal static partial class TestMethodReader
 	}
 
 	/// <summary>
-	/// Matches the header of a method of a class up to its parameter list, with its modifiers and return type, its name
-	/// and the opening parenthesis of its parameters.
+	/// Matches the header of a method of a class: its modifiers and return type, its name and the opening parenthesis of
+	/// its parameters.
 	/// </summary>
 	[GeneratedRegex(@"^\t(?<head>(?:public|private|internal|protected)\b[^\r\n=]*?)\b(?<name>\w+)\s*(?:<[^\r\n]*?>)?\s*(?<open>\()", RegexOptions.Multiline)]
 	private static partial Regex HeaderRegex();
