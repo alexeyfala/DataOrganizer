@@ -142,7 +142,7 @@ A separate staged workflow that runs in WSL/Ubuntu. Follow the stages in order:
 
 Three output formats: a `.dmg` (recommended for end users — drag-to-Applications, uninstall by dragging to Trash), a `.pkg` installer, and a portable `.zip` (the `.app` bundle archived as-is — no installer, runs from anywhere).
 
-Release builds one universal app for Intel and Apple Silicon Macs, Debug only for the architecture of the Mac it is built on. The `codesign --verify` line of a Release recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
+The recipes publish one universal app for Intel and Apple Silicon Macs, Release and Debug alike, so a package can go to a tester with either Mac; a build in VS Code or with `dotnet build` is for the Mac it runs on only. The `codesign --verify` line of a recipe checks the signature of the app: an Apple Silicon Mac does not start code without one.
 
 The recipes need PowerShell (`pwsh`). Install it once as a .NET global tool:
 
@@ -199,6 +199,7 @@ TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework) &&
 cd ../.. && \
 mkdir -p artifacts/dmg-staging && \
 cp -R "src/DataOrganizer.MacOS/bin/Debug/$TFM/DataOrganizer.app" artifacts/dmg-staging/ && \
+codesign --verify --deep --strict --verbose=2 artifacts/dmg-staging/DataOrganizer.app && \
 ln -s /Applications artifacts/dmg-staging/Applications && \
 hdiutil create -volname "Data Organizer" -srcfolder artifacts/dmg-staging -ov -format UDZO "artifacts/$NAME.dmg" && \
 rm -rf artifacts/dmg-staging && \
@@ -229,7 +230,9 @@ Open a terminal in macOS.
 cd src/DataOrganizer.MacOS && \
 pwsh ../../build/bin-obj-clean.ps1 && \
 NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacInstallerName -p:Configuration=Debug) && \
+TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework) && \
 dotnet publish -c:Debug -verbosity:diag -p:PublishDir="../../artifacts" -p:PkgPackagePath="../../artifacts/$NAME.pkg" && \
+codesign --verify --deep --strict --verbose=2 "bin/Debug/$TFM/DataOrganizer.app" && \
 rm -rf bin && \
 open -R "../../artifacts/$NAME.pkg"
 ```
@@ -264,6 +267,7 @@ NAME=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:MacPortableName -p
 TFM=$(dotnet msbuild DataOrganizer.MacOS.csproj -getProperty:TargetFramework) && \
 cd ../.. && \
 mkdir -p artifacts && \
+codesign --verify --deep --strict --verbose=2 "src/DataOrganizer.MacOS/bin/Debug/$TFM/DataOrganizer.app" && \
 ditto -c -k --keepParent "src/DataOrganizer.MacOS/bin/Debug/$TFM/DataOrganizer.app" "artifacts/$NAME.zip" && \
 rm -rf src/DataOrganizer.MacOS/bin && \
 open -R "artifacts/$NAME.zip"
