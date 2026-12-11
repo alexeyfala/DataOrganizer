@@ -73,6 +73,18 @@ public static class RepositoryFiles
 	}
 
 	/// <summary>
+	/// Reads the bytes of every file of the solution, each paired with its repository-relative path written with forward
+	/// slashes.
+	/// </summary>
+	public static IEnumerable<(string FilePath, byte[] Content)> EnumerateSolutionFileContents()
+	{
+		string root = LocateRoot();
+
+		return EnumerateSolutionFiles()
+			.Select(path => (FilePath: path, Content: File.ReadAllBytes(Path.Combine(root, path))));
+	}
+
+	/// <summary>
 	/// Lists the files of the solution: the solution file, the files it names and every file in the folders of its
 	/// projects, the build output left out, as repository-relative paths written with forward slashes.
 	/// </summary>
@@ -137,6 +149,16 @@ public static class RepositoryFiles
 
 		return directory?.FullName
 			?? throw new DirectoryNotFoundException($"Could not locate the repository root ({SolutionFileName} not found).");
+	}
+
+	/// <summary>
+	/// Reads the lines of a file given by its repository-relative path, each without its line end and outer whitespace.
+	/// </summary>
+	public static IEnumerable<string> ReadLines(string relativePath)
+	{
+		return ReadText(relativePath)
+			.Split('\n')
+			.Select(static x => x.Trim());
 	}
 
 	/// <summary>

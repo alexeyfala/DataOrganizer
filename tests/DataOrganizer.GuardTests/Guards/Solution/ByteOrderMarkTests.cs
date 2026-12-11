@@ -85,12 +85,10 @@ internal sealed class ByteOrderMarkTests
 	/// </summary>
 	private static IEnumerable<string> FindFiles(Func<string, bool> covers, Func<byte[], bool> violates)
 	{
-		string root = RepositoryFiles.LocateRoot();
-
 		return RepositoryFiles
-			.EnumerateSolutionFiles()
-			.Where(covers)
-			.Where(path => violates(File.ReadAllBytes(Path.Combine(root, path))));
+			.EnumerateSolutionFileContents()
+			.Where(x => covers(x.FilePath) && violates(x.Content))
+			.Select(static x => x.FilePath);
 	}
 
 	/// <summary>
