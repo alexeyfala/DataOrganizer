@@ -42,7 +42,8 @@
 			<_DesktopPublishDir>@(_WixReferencedProjectOutputs->WithMetadataValue('OriginalItemSpec', '..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj')->'%(RootDir)%(Directory)')Publish</_DesktopPublishDir>
 		</PropertyGroup>
 		<Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\gen-license-rtf.ps1" WorkingDirectory="$(MSBuildProjectDirectory)" />
-		<Exec Command="dotnet publish ..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj -c:$(Configuration) -r:win-x64 -p:DebugSymbols=false -p:PublishDir=&quot;$(_DesktopPublishDir)&quot;" />
+		<!-- dotnet writes its output in UTF-8; without the encodings Exec reads it in the system OEM code page. -->
+		<Exec StdOutEncoding="utf-8" StdErrEncoding="utf-8" Command="dotnet publish ..\$(ProjectReferenceName)\$(ProjectReferenceName).csproj -c:$(Configuration) -r:win-x64 -p:DebugSymbols=false -p:PublishDir=&quot;$(_DesktopPublishDir)&quot;" />
 	</Target>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(DesignTimeBuild)' != 'true'">
