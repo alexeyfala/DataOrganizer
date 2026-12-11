@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.Platform;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Enums;
@@ -90,6 +91,31 @@ internal sealed class WindowPlacementHelperTests
 		result
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="WindowPlacementHelper.PlaceFlushAtLowerRight" />: a window without a frame goes flush against the lower
+	/// right corner of the working area of the primary screen.
+	/// </summary>
+	[AvaloniaTest]
+	public void PlaceFlushAtLowerRight_Puts_A_Window_Flush_Into_The_Lower_Right_Corner_Of_The_Primary_Screen()
+	{
+		// Arrange
+		Window window = new();
+
+		Screen screen = window
+			.Screens!
+			.Primary!;
+
+		PixelSize size = PixelSize.FromSize(window.ClientSize, screen.Scaling);
+
+		// Act
+		WindowPlacementHelper.PlaceFlushAtLowerRight(window);
+
+		// Assert
+		window.Position
+			.Should()
+			.Be(new PixelPoint(screen.WorkingArea.Right - size.Width, screen.WorkingArea.Bottom - size.Height));
 	}
 
 	/// <summary>
@@ -315,6 +341,36 @@ internal sealed class WindowPlacementHelperTests
 		window.Position
 			.Should()
 			.NotBe(new PixelPoint(-20000, -20000));
+	}
+
+	/// <summary>
+	/// <see cref="WindowPlacementHelper.Restore" />: a window stored without a position takes the stored size and gets the
+	/// default placement.
+	/// </summary>
+	[AvaloniaTest]
+	public void Restore_Places_A_Window_Stored_Without_A_Position_By_Default()
+	{
+		// Arrange
+		WindowPlacementSettings settings = new()
+		{
+			Size = new(640, 480)
+		};
+
+		List<Window> placedByDefault = [];
+
+		Window window = new();
+
+		// Act
+		WindowPlacementHelper.Restore(window, settings, placedByDefault.Add);
+
+		// Assert
+		placedByDefault
+			.Should()
+			.Equal(window);
+
+		(window.Width, window.Height)
+			.Should()
+			.Be((640.0, 480.0));
 	}
 
 	/// <summary>

@@ -64,18 +64,11 @@ internal sealed class ConsoleWindowHost : IConsoleWindowHost, IDisposable
 
 		window.Title = $"{_appEnvironment.GetAppInstanceName()} - {Strings.Console} - {AppInfo.AppVersion}";
 
-		WindowPlacementHelper.SetDefaultSize(window);
-
-		ConsoleWindowSettings? storedSettings = _windowSettings.Read<ConsoleWindowSettings>();
-
-		if (storedSettings is not null)
-		{
-			_viewModel.FontSize = storedSettings.FontSize;
-
-			_viewModel.WordWrap = storedSettings.WordWrap;
-		}
-
-		WindowPlacementHelper.Restore(window, storedSettings, WindowPlacementHelper.SetDefaultLocation);
+		// A console without stored settings opens with the default placement, flush in the lower right corner.
+		WindowPlacementHelper.Restore(
+			window,
+			_windowSettings.Read<ConsoleWindowSettings>() ?? new(),
+			WindowPlacementHelper.PlaceFlushAtLowerRight);
 
 		window.Closing += (_, _) =>
 		{

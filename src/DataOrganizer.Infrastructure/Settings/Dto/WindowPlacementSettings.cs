@@ -11,9 +11,9 @@ public class WindowPlacementSettings : PositionSizeSettings
 	/// <summary>
 	/// <c>True</c> when the window stays above the windows of the other applications.
 	/// </summary>
-	public required bool IsTopmost { get; init; }
+	public virtual bool IsTopmost { get; init; }
 
 	/// <inheritdoc cref="WindowShowState" />
-	public required WindowShowState WindowState { get; init; }
+	public WindowShowState WindowState { get; init; }
 	#endregion
 }
