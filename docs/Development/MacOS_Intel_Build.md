@@ -59,11 +59,12 @@ Then quit VS Code with Cmd+Q and start it again: it keeps the environment it was
 On an Intel Mac with macOS Tahoe 26.7.3, Xcode 26.6 and .NET for macOS 27.2.11039:
 
 - the Debug build passes;
-- the app starts from the built `.app` and through F5 in VS Code;
-- the Release builds of [Publish.md](../Publishing/Publish.md) pass, and the app from each package (`.dmg`, `.pkg`,
-  `.zip`) installs, starts and is removed;
-- the Release builds are universal: the Intel Mac builds the Apple Silicon half too, and `codesign --verify` passes for
-  the whole app. That half runs only on Apple Silicon, where the CI job of the repository starts it.
+- the app starts from the built `.app` and through F5 in VS Code, in Debug and in Release;
+- the Release and Debug builds of [Publish.md](../Publishing/Publish.md) pass, and the app from each package (`.dmg`,
+  `.pkg`, `.zip`) installs, starts and is removed;
+- the packages are universal, Release and Debug alike: the Intel Mac builds the Apple Silicon half too, and
+  `codesign --verify` passes for the whole app. That half runs only on Apple Silicon, where the CI job of the repository
+  starts the Release app.
 
 A later release of .NET for macOS may need more of the newer SDK, and the workaround may stop working.
 
