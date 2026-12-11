@@ -31,6 +31,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-ScriptAnalyzer -P
 No output means no findings. The settings name the module of own rules by its path from the repository root, and
 PSScriptAnalyzer looks for it from the current folder.
 
+An error `Object reference not set to an instance of an object` from `UseCorrectCasing` is a race inside
+PSScriptAnalyzer ([#1867](https://github.com/PowerShell/PSScriptAnalyzer/issues/1867)): run the command again.
+
 ## Rules
 
 The default rules apply, and the formatting rules in the style of the scripts: an opening brace on the line of its
