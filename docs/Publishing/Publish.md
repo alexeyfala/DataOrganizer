@@ -21,11 +21,32 @@
 
 ### Installer (`.msi` + `.exe`)
 
+In Visual Studio:
+
 1\. Set **Release** or **Debug** mode.
 
 2\. Rebuild the **Setup** project → produces the `*.msi` file.
 
 3\. Rebuild the **Bundle** project → produces the `*.exe` file.
+
+In a terminal, without Visual Studio, the same two builds take one command each. Open the terminal in the
+`src\Setup` project for the `*.msi` file alone:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
+dotnet build -c:Release
+```
+
+Or open it in the `src\Bundle` project for the `*.exe` file together with a fresh `*.msi` file:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\bin-obj-clean.ps1
+dotnet build -c:Release
+```
+
+For a Debug build, use `-c:Debug` in either command.
+
+Either build opens `artifacts\` with its file selected.
 
 ### Updating the .NET runtime in the bundle
 
