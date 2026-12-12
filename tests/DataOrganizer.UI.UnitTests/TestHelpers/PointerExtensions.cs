@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Threading;
 
 namespace DataOrganizer.UI.UnitTests.TestHelpers;
 
@@ -51,6 +52,26 @@ internal static class PointerExtensions
 		topLevel.MouseMove(to, RawInputModifiers.LeftMouseButton);
 
 		topLevel.MouseUp(to, MouseButton.Left);
+	}
+
+	/// <summary>
+	/// Drags with the left button of the mouse from one point of a top level and drops at another, then runs the jobs of
+	/// the UI thread.
+	/// </summary>
+	public static void DragAndDrop(this TopLevel topLevel, Point from, Point to)
+	{
+		topLevel.MouseDown(from, MouseButton.Left);
+
+		topLevel.MouseMove(to, RawInputModifiers.LeftMouseButton);
+
+		// A drag that the first move has started follows the pointer from the next move on.
+		topLevel.MouseMove(to, RawInputModifiers.LeftMouseButton);
+
+		topLevel.MouseUp(to, MouseButton.Left);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
 	}
 	#endregion
 }

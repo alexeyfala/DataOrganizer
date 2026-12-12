@@ -298,6 +298,8 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			return;
 		}
 
+		DatasetRecordBase? record = Record;
+
 		using DataTransfer? data = CreateDataTransfer();
 
 		if (data is null)
@@ -311,7 +313,8 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 				.DoDragDropAsync(triggerEvent, data, DragDropEffects.Copy | DragDropEffects.Move)
 				.ConfigureAwait(true);
 
-			if (result.HasFlag(DragDropEffects.Copy))
+			// A list scrolled during the drag may have reused the element for another record, which must not pulse.
+			if (result.HasFlag(DragDropEffects.Copy) && ReferenceEquals(Record, record))
 			{
 				(AssociatedObject as IHighlightable)?.PulseHighlight();
 			}

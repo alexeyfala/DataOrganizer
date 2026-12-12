@@ -1585,6 +1585,137 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: after the view leaves the window and comes back, as the view of a tab does when
+	/// another tab is shown, a record dropped below another moves there and is saved as an edit.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Pointer_Drag_Moves_A_Record_After_The_View_Is_Shown_Again()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		const int targetIndex = 4;
+
+		IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			FileContentsWriting writing = new()
+			{
+				Status = FileContentsWriteStatus.Written
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(Arg.Any<Guid>(), Arg.Any<Guid?>(), Arg.Any<byte[]>(), FileContentsChange.Edit, Arg.Any<CancellationToken>())
+				.Returns(writing);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel, recordsHost);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = sut;
+
+		time.RunJobsFor(PastThePause);
+
+		DatasetRecordBase dragged = viewModel.Records[0];
+
+		DatasetFieldView source = recordsHost
+			.TryGetElement(0)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		DatasetFieldView target = recordsHost
+			.TryGetElement(targetIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		// Below the middle of the target, so the dragged record goes after it.
+		Point below = target
+			.TranslatePoint(new Point(target.Bounds.Width / 2.0, target.Bounds.Height * 0.8), window)!
+			.Value;
+
+		// Act
+		window.DragAndDrop(window.CenterOf(source), below);
+
+		// Assert
+		viewModel.Records.IndexOf(dragged)
+			.Should()
+			.Be(targetIndex);
+
+		await fileContentsWriter.Received(1).WriteAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<Guid?>(),
+			Arg.Any<byte[]>(),
+			FileContentsChange.Edit,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a change of the size of the list that keeps its place does not save the place.
 	/// </summary>
 	[AvaloniaTest]
