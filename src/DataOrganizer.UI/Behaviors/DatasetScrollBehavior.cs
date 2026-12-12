@@ -554,22 +554,23 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 			.UIThread
 			.Post(() =>
 			{
-				// False for a layout-driven event (Extent/Viewport changed but not Offset), which is skipped.
-				IObservable<bool> isScrolled = Observable
+				// A layout-driven event (Extent/Viewport changed but not Offset) is skipped before the pause, so one that
+				// ends a scroll does not hide it.
+				IObservable<Unit> scrolls = Observable
 					.FromEventPattern<EventHandler<ScrollChangedEventArgs>, ScrollChangedEventArgs>(
 						x => scrollViewer.ScrollChanged += x,
 						x => scrollViewer.ScrollChanged -= x)
-					.Select(static x => x.EventArgs.OffsetDelta != default);
+					.Where(static x => x.EventArgs.OffsetDelta != default)
+					.Select(static _ => Unit.Default);
 
 				// The place where the list stopped is kept like the place after any scroll.
 				if (isStopped)
 				{
-					isScrolled = isScrolled.StartWith(true);
+					scrolls = scrolls.StartWith(Unit.Default);
 				}
 
-				_scrollSubscription.Disposable = isScrolled
+				_scrollSubscription.Disposable = scrolls
 					.SetDelay(TimeSpan.FromSeconds(0.5), TimeProvider)
-					.Where(static x => x)
 					.Subscribe(_ => ReportTopRecord());
 			}, DispatcherPriority.Loaded);
 	}

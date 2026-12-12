@@ -1004,6 +1004,65 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetScrollBehavior" />: a scroll whose last change is a layout that keeps the offset, as when the
+	/// records grow once they are built, still reports the record at the top after the pause.
+	/// </summary>
+	[AvaloniaTest]
+	public void Scroll_Ended_By_A_Layout_Reports_The_Record_At_The_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ObservableCollection<DatasetRecordBase> records = [.. DatasetRecordFactory.CreateValueRecords(RecordCount)];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsRepeater
+			{
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		time.RunJobsFor(PastThePause);
+
+		// Act
+		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+
+		scrollViewer.UpdateLayout();
+
+		// The extent of the list changes, its offset does not. A record that grows would do the same, but the list moves
+		// its shown records when its estimated height changes.
+		records.Add(new ValueRecord());
+
+		scrollViewer.UpdateLayout();
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
+		sut.ViewState
+			.Should()
+			.Be(new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			});
+	}
+
+	/// <summary>
 	/// <see cref="DatasetScrollBehavior" />: after a scroll and a pause, the record at the top is reported, scrolled as far
 	/// into it as it is.
 	/// </summary>
