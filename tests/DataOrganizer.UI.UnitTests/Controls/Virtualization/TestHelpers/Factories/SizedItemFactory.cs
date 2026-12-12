@@ -1,11 +1,10 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Layout;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Factories;
 
@@ -26,20 +25,19 @@ internal static class SizedItemFactory
 	public static SizedItem[] CreateSizedItems(params IEnumerable<double> heights) => [.. heights.Select(CreateSizedItem)];
 
 	/// <summary>
-	/// Returns a template that shows an item as a border as high as the item; a reused border follows the item it shows.
+	/// Returns a template that shows an item as a focusable border as high as the item; the border follows the item it
+	/// shows and its height.
 	/// </summary>
 	public static FuncDataTemplate<SizedItem> CreateSizedItemTemplate()
 	{
 		return new FuncDataTemplate<SizedItem>(static (_, _) =>
 		{
-			Border border = new();
+			Border border = new()
+			{
+				Focusable = true
+			};
 
-			border.Bind(
-				Layoutable.HeightProperty,
-				border
-					.GetObservable(StyledElement.DataContextProperty)
-					.OfType<SizedItem>()
-					.Select(static x => x.Height));
+			border.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(SizedItem.Height)));
 
 			return border;
 		});

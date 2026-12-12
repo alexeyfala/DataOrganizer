@@ -1,0 +1,532 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Generators;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.VisualTree;
+using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
+
+namespace DataOrganizer.UI.Controls.Virtualization;
+
+/// <summary>
+/// Vertical virtualizing panel that keeps the item at the top in place while heights and items change. Each item needs a
+/// container and must be an object of its own.
+/// </summary>
+internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
+{
+	#region Data
+	/// <summary>
+	/// Offset under which the scroll presenter takes the list as at its top and keeps no anchor.
+	/// </summary>
+	private const double TopTolerance = 0.1;
+
+	/// <summary>
+	/// Heights and starts of the items.
+	/// </summary>
+	private readonly ItemHeights _heights = new();
+
+	/// <summary>
+	/// Spare containers, hidden in the tree.
+	/// </summary>
+	private readonly ContainerPool _pool = new();
+
+	/// <summary>
+	/// Containers built for items.
+	/// </summary>
+	private readonly RealizedItems _realized = new();
+
+	/// <summary>
+	/// Scroll presenter that keeps the anchor item in place; <c>null</c> while the panel is out of the tree.
+	/// </summary>
+	private IScrollAnchorProvider? _anchorProvider;
+
+	/// <summary>
+	/// <c>True</c> while the panel measures or arranges, when a scroll into view must not start a layout of its own.
+	/// </summary>
+	private bool _isInLayout;
+
+	/// <summary>
+	/// Index of the item that a scroll into view brings into view; -1 otherwise.
+	/// </summary>
+	private int _scrollToIndex = -1;
+
+	/// <summary>
+	/// Part of the panel that the scroll viewer shows.
+	/// </summary>
+	private Rect _viewport;
+	#endregion
+
+	#region Constructors
+	/// <summary>
+	/// Follows the part of the panel that the scroll viewer shows.
+	/// </summary>
+	public HeightCachingVirtualizingPanel()
+	{
+		EffectiveViewportChanged += HeightCachingVirtualizingPanel_EffectiveViewportChanged;
+	}
+	#endregion
+
+	#region Event Handlers
+	/// <summary>
+	/// <see cref="Layoutable.EffectiveViewportChanged" /> handler.
+	/// </summary>
+	private void HeightCachingVirtualizingPanel_EffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
+	{
+		Rect viewport = e.EffectiveViewport.Intersect(new Rect(Bounds.Size));
+
+		if (viewport == _viewport)
+		{
+			return;
+		}
+
+		_viewport = viewport;
+
+		InvalidateMeasure();
+	}
+	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	protected override Size ArrangeOverride(Size finalSize)
+	{
+		_isInLayout = true;
+
+		try
+		{
+			IReadOnlyList<object?> items = Items;
+
+			foreach (Control container in _realized.Containers)
+			{
+				Rect rect = new(
+					0.0,
+					_heights.GetStart(items, _realized.GetIndex(container)),
+					finalSize.Width,
+					container.DesiredSize.Height);
+
+				container.Arrange(rect);
+
+				// The presenter picks its anchor among the shown items, by the place they get here.
+				if (!_viewport.Intersects(rect))
+				{
+					continue;
+				}
+
+				_anchorProvider?.RegisterAnchorCandidate(container);
+			}
+
+			return finalSize;
+		}
+		finally
+		{
+			_isInLayout = false;
+		}
+	}
+
+	/// <inheritdoc />
+	protected override Control? ContainerFromIndex(int index) => _realized.GetContainer(index);
+
+	/// <inheritdoc />
+	protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap)
+	{
+		int count = Items.Count;
+
+		int fromIndex = from is Control control ? IndexFromContainer(control) : -1;
+
+		if (count == 0 || (fromIndex < 0 && direction is not NavigationDirection.First and not NavigationDirection.Last))
+		{
+			return null;
+		}
+
+		int? toIndex = direction switch
+		{
+			NavigationDirection.First => 0,
+			NavigationDirection.Last => count - 1,
+			NavigationDirection.Next or NavigationDirection.Down => fromIndex + 1,
+			NavigationDirection.Previous or NavigationDirection.Up => fromIndex - 1,
+			NavigationDirection.Left or NavigationDirection.Right => fromIndex,
+			_ => null
+		};
+
+		if (toIndex is not { } index)
+		{
+			return null;
+		}
+
+		if (index == fromIndex)
+		{
+			return from;
+		}
+
+		if (wrap)
+		{
+			index = (index + count) % count;
+		}
+
+		return index < 0 || index >= count ? null : ScrollIntoView(index);
+	}
+
+	/// <inheritdoc />
+	protected override IEnumerable<Control>? GetRealizedContainers() => _realized.Containers;
+
+	/// <inheritdoc />
+	protected override int IndexFromContainer(Control container) => _realized.GetIndex(container);
+
+	/// <inheritdoc />
+	protected override Size MeasureOverride(Size availableSize)
+	{
+		IReadOnlyList<object?> items = Items;
+
+		if (items.Count == 0)
+		{
+			foreach (Control container in _realized.Containers.ToArray())
+			{
+				Recycle(container);
+			}
+
+			return default;
+		}
+
+		_isInLayout = true;
+
+		try
+		{
+			return MeasureItems(items, availableSize);
+		}
+		finally
+		{
+			_isInLayout = false;
+		}
+	}
+
+	/// <inheritdoc />
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+
+		_anchorProvider = this.FindAncestorOfType<IScrollAnchorProvider>();
+	}
+
+	/// <inheritdoc />
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnDetachedFromVisualTree(e);
+
+		_anchorProvider = null;
+	}
+
+	/// <inheritdoc />
+	protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
+	{
+		_heights.ApplyChange(e);
+
+		InvalidateMeasure();
+
+		// A reset is renumbered too: the containers of the items gone go to the pool, the others stay with their items.
+		foreach (Control container in _realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
+		{
+			Recycle(container);
+		}
+	}
+
+	/// <inheritdoc />
+	protected override Control? ScrollIntoView(int index)
+	{
+		if (_isInLayout
+			|| index < 0
+			|| index >= Items.Count
+			|| !IsEffectivelyVisible)
+		{
+			return null;
+		}
+
+		if (_realized.GetContainer(index) is { } realized)
+		{
+			realized.BringIntoView();
+
+			return realized;
+		}
+
+		_scrollToIndex = index;
+
+		try
+		{
+			// The layout builds the item where its start is, then the scroll viewer brings it into view.
+			InvalidateMeasure();
+
+			UpdateLayout();
+
+			if (_realized.GetContainer(index) is not { } container)
+			{
+				return null;
+			}
+
+			container.BringIntoView();
+
+			UpdateLayout();
+
+			return _realized.GetContainer(index);
+		}
+		finally
+		{
+			_scrollToIndex = -1;
+		}
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Builds a container for an item: a spare one of its recycle key, else a new one.
+	/// </summary>
+	private Control CreateContainer(object? item, int index)
+	{
+		ItemContainerGenerator generator = ItemContainerGenerator!;
+
+		if (!generator.NeedsContainer(item, index, out object? recycleKey))
+		{
+			throw new InvalidOperationException(
+				$"{nameof(HeightCachingVirtualizingPanel)} needs a container for every item, but item {index} is its own container.");
+		}
+
+		Control container;
+
+		if (recycleKey is not null && _pool.TryTake(recycleKey, out Control? spare))
+		{
+			container = spare;
+
+			container.SetCurrentValue(IsVisibleProperty, true);
+
+			generator.PrepareItemContainer(
+				container,
+				item,
+				index);
+		}
+		else
+		{
+			container = generator.CreateContainer(item, index, recycleKey);
+
+			if (recycleKey is not null)
+			{
+				_pool.Register(container, recycleKey);
+			}
+
+			generator.PrepareItemContainer(
+				container,
+				item,
+				index);
+
+			AddInternalChild(container);
+		}
+
+		_realized.Add(
+			container,
+			index,
+			item);
+
+		generator.ItemContainerPrepared(
+			container,
+			item,
+			index);
+
+		return container;
+	}
+
+	/// <summary>
+	/// Returns the container that holds the focused element; <c>null</c> when the focus is not in a realized item.
+	/// </summary>
+	private Control? FindFocusedContainer()
+	{
+		for (Visual? visual = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+			visual is not null && visual != this;
+			visual = visual.GetVisualParent())
+		{
+			if (visual is Control control && _realized.GetIndex(control) >= 0)
+			{
+				return control;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// Makes the visual ancestors up to the scroll presenter arrange again, so the presenter keeps its anchor in place.
+	/// </summary>
+	private void InvalidateArrangeUpToPresenter()
+	{
+		for (Visual? visual = this.GetVisualParent(); visual is Layoutable layoutable; visual = visual.GetVisualParent())
+		{
+			layoutable.InvalidateArrange();
+
+			if (ReferenceEquals(visual, _anchorProvider))
+			{
+				return;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Builds the items from the anchor down to the bottom of the viewport and up to its top, the focused one too, and
+	/// sends the rest to the pool.
+	/// </summary>
+	private Size MeasureItems(IReadOnlyList<object?> items, Size availableSize)
+	{
+		Size childSize = new(availableSize.Width, double.PositiveInfinity);
+
+		HashSet<Control> kept = [];
+
+		double width = 0.0;
+
+		double viewportTop = _viewport.Top;
+
+		double viewportHeight = _viewport.Height;
+
+		int anchorIndex;
+
+		double anchorY;
+
+		bool isPresenterAnchor = false;
+
+		bool isSeededAnchor = false;
+
+		bool isEndAnchor = false;
+
+		if (_scrollToIndex >= 0 && _scrollToIndex < items.Count)
+		{
+			anchorIndex = _scrollToIndex;
+
+			anchorY = Math.Clamp(_heights.GetStart(items, anchorIndex) - viewportTop, 0.0, Math.Max(0.0, viewportHeight));
+		}
+		else if (viewportTop >= TopTolerance
+			&& _anchorProvider?.CurrentAnchor is Control anchor
+			&& _realized.GetIndex(anchor) is >= 0 and int presenterIndex)
+		{
+			anchorIndex = presenterIndex;
+
+			anchorY = anchor.Bounds.Top - viewportTop;
+
+			isPresenterAnchor = true;
+		}
+		else
+		{
+			anchorIndex = _heights.IndexAt(items, viewportTop);
+
+			anchorY = _heights.GetStart(items, anchorIndex) - viewportTop;
+
+			// At the end of the list the last item is placed at the bottom of the viewport.
+			isEndAnchor = viewportTop >= TopTolerance && viewportTop + viewportHeight >= _heights.GetExtent(items) - 0.5;
+
+			if (isEndAnchor)
+			{
+				anchorIndex = items.Count - 1;
+			}
+
+			// A jump has no anchor of the presenter: the panel seeds one where the estimate put it, so that the presenter
+			// follows it when the measured heights move it.
+			isSeededAnchor = viewportTop >= TopTolerance;
+		}
+
+		double Realize(int index)
+		{
+			Control container = _realized.GetContainer(index) ?? CreateContainer(items[index], index);
+
+			kept.Add(container);
+
+			container.Measure(childSize);
+
+			width = Math.Max(width, container.DesiredSize.Width);
+
+			if (items[index] is { } item)
+			{
+				_heights.SetHeight(item, container.DesiredSize.Height);
+			}
+
+			return container.DesiredSize.Height;
+		}
+
+		double y = anchorY;
+
+		for (int index = anchorIndex; index < items.Count; index++)
+		{
+			y += Realize(index);
+
+			if (y >= viewportHeight)
+			{
+				break;
+			}
+		}
+
+		if (isEndAnchor)
+		{
+			anchorY = viewportHeight - _realized.GetContainer(anchorIndex)!.DesiredSize.Height;
+		}
+
+		double oldAnchorTop = viewportTop + anchorY;
+
+		y = anchorY;
+
+		for (int index = anchorIndex - 1; index >= 0 && y > 0.0; index--)
+		{
+			y -= Realize(index);
+		}
+
+		if (isSeededAnchor && _realized.GetContainer(anchorIndex) is { } seeded)
+		{
+			seeded.Arrange(new Rect(
+				0.0,
+				oldAnchorTop,
+				availableSize.Width,
+				seeded.DesiredSize.Height));
+
+			_anchorProvider?.RegisterAnchorCandidate(seeded);
+
+			isPresenterAnchor = true;
+		}
+
+		if (FindFocusedContainer() is { } focused)
+		{
+			_ = Realize(_realized.GetIndex(focused));
+		}
+
+		foreach (Control container in _realized.Containers.Where(x => !kept.Contains(x)).ToArray())
+		{
+			Recycle(container);
+		}
+
+		// The presenter keeps its anchor in place only while it arranges the panel itself, which a layout that keeps the
+		// size of the panel does not make it do.
+		if (isPresenterAnchor && Math.Abs(_heights.GetStart(items, anchorIndex) - oldAnchorTop) > 0.01)
+		{
+			InvalidateArrangeUpToPresenter();
+		}
+
+		return new Size(
+			double.IsInfinity(availableSize.Width) ? width : Math.Min(width, availableSize.Width),
+			_heights.GetExtent(items));
+	}
+
+	/// <summary>
+	/// Takes a container off its item: a spare one stays in the tree, hidden, as showing it again is far cheaper than
+	/// adding it back; one without a recycle key leaves the tree.
+	/// </summary>
+	private void Recycle(Control container)
+	{
+		_anchorProvider?.UnregisterAnchorCandidate(container);
+
+		_realized.Remove(container);
+
+		ItemContainerGenerator!.ClearItemContainer(container);
+
+		if (_pool.TryReturn(container))
+		{
+			container.SetCurrentValue(IsVisibleProperty, false);
+		}
+		else
+		{
+			RemoveInternalChild(container);
+		}
+	}
+	#endregion
+}
