@@ -176,16 +176,9 @@
 
 				<Expander.ContentTemplate>
 					<DataTemplate>
-						<ItemsControl ItemsSource="{Binding Mode=OneWay}">
-							<ItemsControl.ItemTemplate>
-								<selectors:DatasetRecordTemplateSelector>
-									<StaticResource ResourceKey="KeyValueRecordTemplate" />
-
-									<StaticResource ResourceKey="RecordsGroupTemplate" />
-
-									<StaticResource ResourceKey="ValueRecordTemplate" />
-								</selectors:DatasetRecordTemplateSelector>
-							</ItemsControl.ItemTemplate>
+						<ItemsControl
+							ItemTemplate="{StaticResource DatasetRecordTemplateSelector}"
+							ItemsSource="{Binding Mode=OneWay}">
 
 							<ItemsControl.ItemContainerTheme>
 								<ControlTheme TargetType="ContentPresenter">
@@ -206,4 +199,13 @@
 			</Expander>
 		</Border>
 	</DataTemplate>
+
+	<!--  DatasetRecordTemplateSelector  -->
+	<selectors:DatasetRecordTemplateSelector x:Key="DatasetRecordTemplateSelector">
+		<StaticResource ResourceKey="KeyValueRecordTemplate" />
+
+		<StaticResource ResourceKey="RecordsGroupTemplate" />
+
+		<StaticResource ResourceKey="ValueRecordTemplate" />
+	</selectors:DatasetRecordTemplateSelector>
 </ResourceDictionary>

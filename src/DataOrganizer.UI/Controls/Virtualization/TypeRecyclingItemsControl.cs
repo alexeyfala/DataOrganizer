@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using System;
 
 namespace DataOrganizer.UI.Controls.Virtualization;
@@ -24,6 +25,13 @@ internal sealed class TypeRecyclingItemsControl : ItemsControl
 		recycleKey = item?.GetType();
 
 		return true;
+	}
+
+	/// <inheritdoc />
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		// The base is skipped on purpose: it moves the focus from container to container, and as the containers take no
+		// focus, it builds every item of the list looking for one. The keys go on to the scroll viewer instead.
 	}
 
 	/// <inheritdoc />

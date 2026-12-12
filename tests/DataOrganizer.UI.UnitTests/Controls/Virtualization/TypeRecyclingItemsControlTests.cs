@@ -1,11 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Generators;
+using Avalonia.Controls.Templates;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
 using AwesomeAssertions;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Factories;
+using DataOrganizer.UI.UnitTests.TestHelpers;
+using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
 
@@ -16,6 +22,48 @@ namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
 internal sealed class TypeRecyclingItemsControlTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="TypeRecyclingItemsControl" />: the down arrow pressed with the focus inside an item leaves the list where
+	/// it is: the containers take no focus, and the items control does not walk the list for one.
+	/// </summary>
+	[AvaloniaTest]
+	public void Down_With_The_Focus_In_An_Item_Leaves_The_List_In_Place()
+	{
+		// Arrange
+		TypeRecyclingItemsControl sut = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(static () => new HeightCachingVirtualizingPanel()),
+			ItemsSource = SizedItemFactory.CreateSizedItems(Enumerable.Repeat(30.0, 100)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = sut
+		};
+
+		Window window = HeadlessWindow.Show(
+			scrollViewer,
+			width: 200.0,
+			height: 300.0);
+
+		((ItemViewDecorator)sut.ContainerFromIndex(0)!)
+			.Child!
+			.Focus();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
 	/// <summary>
 	/// <see cref="TypeRecyclingItemsControl.NeedsContainerOverride" />: every item gets a container, reused for the items of
 	/// its type.
