@@ -149,7 +149,7 @@ public sealed class DialogService :
 			return null;
 		}
 
-		return new(key, viewModel.Value);
+		return new(key, viewModel.Value, viewModel.IsSecondaryConfirmed);
 	}
 
 	/// <inheritdoc />

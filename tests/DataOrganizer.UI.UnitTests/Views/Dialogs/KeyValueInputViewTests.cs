@@ -11,6 +11,7 @@ using AwesomeAssertions;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.Views.Dialogs;
 using System.Linq;
@@ -24,6 +25,32 @@ namespace DataOrganizer.UI.UnitTests.Views.Dialogs;
 internal sealed class KeyValueInputViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.ConfirmSecondaryCommand" />: the command reaches the buttons of the dialog as the
+	/// second way to confirm.
+	/// </summary>
+	[AvaloniaTest]
+	public void ConfirmSecondaryCommand_Reaches_The_Dialog_Buttons()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		// Act
+		KeyValueInputView view = new(viewModel);
+
+		// Assert
+		DialogButtons buttons = view
+			.GetLogicalDescendants()
+			.OfType<DialogButtons>()
+			.Single();
+
+		buttons.SecondaryCommand
+			.Should()
+			.BeSameAs(viewModel.ConfirmSecondaryCommand);
+	}
+
 	/// <summary>
 	/// <see cref="KeyValueInputViewModel.Header" />: a header too long for the dialog is cut with an ellipsis.
 	/// </summary>
@@ -252,6 +279,36 @@ internal sealed class KeyValueInputViewTests
 			.HaveCount(2)
 			.And
 			.OnlyContain(x => x.IsSensitive == isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.SecondaryConfirmText" />: the text reaches the buttons of the dialog as the second
+	/// way to confirm.
+	/// </summary>
+	[AvaloniaTest]
+	public void SecondaryConfirmText_Reaches_The_Dialog_Buttons()
+	{
+		// Arrange
+		const string text = "Save and show";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		KeyValueInputView view = new(viewModel);
+
+		// Act
+		viewModel.SecondaryConfirmText = text;
+
+		// Assert
+		DialogButtons buttons = view
+			.GetLogicalDescendants()
+			.OfType<DialogButtons>()
+			.Single();
+
+		buttons.SecondaryText
+			.Should()
+			.Be(text);
 	}
 	#endregion
 }

@@ -49,6 +49,11 @@ public sealed class KeyValueInputParameters
 	public bool MaskValueInput { get; init; }
 
 	/// <summary>
+	/// Text of a second way to confirm, offered in the list of the default button; <c>null</c> for none.
+	/// </summary>
+	public string? SecondaryConfirmText { get; init; }
+
+	/// <summary>
 	/// Value.
 	/// </summary>
 	public string? Value { get; init; }

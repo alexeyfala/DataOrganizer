@@ -60,6 +60,53 @@ internal sealed class KeyValueInputViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="KeyValueInputViewModel.ConfirmSecondaryCommand" />: without a key the input cannot be confirmed the second
+	/// way either.
+	/// </summary>
+	[Test]
+	public void ConfirmSecondaryCommand_Cannot_Execute_Without_A_Key()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel sut = mock.Create<KeyValueInputViewModel>();
+
+		// Act
+		sut.Key = "   ";
+
+		// Assert
+		sut.ConfirmSecondaryCommand
+			.CanExecute(null)
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.ConfirmSecondaryCommand" />: executing the command with a key set yields a true
+	/// result, confirmed the second way, which <see cref="KeyValueInputViewModel.ConfirmCommand" /> leaves unset.
+	/// </summary>
+	[Test]
+	public async Task ConfirmSecondaryCommand_Sets_True_Result_Confirmed_The_Second_Way([Values] bool isSecondary)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel sut = mock.Create<KeyValueInputViewModel>();
+
+		sut.Key = "some-key";
+
+		// Act
+		_ = Task.Run(() => (isSecondary ? sut.ConfirmSecondaryCommand : sut.ConfirmCommand).Execute(null));
+
+		bool result = await sut.GetResultAsync(new TaskCompletionSource().Task);
+
+		// Assert
+		(result, sut.IsSecondaryConfirmed)
+			.Should()
+			.Be((true, isSecondary));
+	}
+
+	/// <summary>
 	/// <see cref="KeyValueInputViewModel.Initialize" />: all view-model properties are set from the provided data.
 	/// </summary>
 	[Test]
@@ -76,6 +123,8 @@ internal sealed class KeyValueInputViewModelTests
 
 		string keyHint = RandomString.Create(length);
 
+		string secondaryConfirmText = RandomString.Create(length);
+
 		string value = RandomString.Create(length);
 
 		string valueHint = RandomString.Create(length);
@@ -91,6 +140,7 @@ internal sealed class KeyValueInputViewModelTests
 			Header = header,
 			Key = key,
 			KeyHint = keyHint,
+			SecondaryConfirmText = secondaryConfirmText,
 			Value = value,
 			ValueHint = valueHint
 		});
@@ -111,6 +161,10 @@ internal sealed class KeyValueInputViewModelTests
 		sut.KeyHint
 			.Should()
 			.Be(keyHint);
+
+		sut.SecondaryConfirmText
+			.Should()
+			.Be(secondaryConfirmText);
 
 		sut.Value
 			.Should()

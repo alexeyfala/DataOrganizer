@@ -37,6 +37,11 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	public partial bool IsKeyMasked { get; set; }
 
 	/// <summary>
+	/// <c>True</c> once the user has confirmed by <see cref="SecondaryConfirmText" />.
+	/// </summary>
+	public bool IsSecondaryConfirmed { get; private set; }
+
+	/// <summary>
 	/// <c>True</c> when the edited text is sensitive: a copy of it carries the clipboard sensitivity markers.
 	/// </summary>
 	[ObservableProperty]
@@ -59,6 +64,7 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// </summary>
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ConfirmSecondaryCommand))]
 	[NotifyPropertyChangedFor(nameof(IsKeyAccepted))]
 	public partial string? Key { get; set; }
 
@@ -67,6 +73,12 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// </summary>
 	[ObservableProperty]
 	public partial string? KeyHint { get; set; }
+
+	/// <summary>
+	/// Text of a second way to confirm, offered in the list of the default button; <c>null</c> for none.
+	/// </summary>
+	[ObservableProperty]
+	public partial string? SecondaryConfirmText { get; set; }
 
 	/// <summary>
 	/// The value being entered.
@@ -93,6 +105,17 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanConfirm))]
 	private Task ConfirmAsync() => SetResultAsync(true);
+
+	/// <summary>
+	/// Closes the dialog and keeps the input, confirmed by <see cref="SecondaryConfirmText" />.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanConfirm))]
+	private Task ConfirmSecondaryAsync()
+	{
+		IsSecondaryConfirmed = true;
+
+		return SetResultAsync(true);
+	}
 	#endregion
 
 	#region Constructors
@@ -125,6 +148,8 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 		Key = parameters.Key;
 
 		KeyHint = parameters.KeyHint;
+
+		SecondaryConfirmText = parameters.SecondaryConfirmText;
 
 		Value = parameters.Value;
 

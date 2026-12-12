@@ -20,12 +20,40 @@
 				<UniformGrid
 					ColumnSpacing="{StaticResource ElementSpacing}"
 					Columns="2">
-					<Button
-						Classes="primary"
-						Command="{TemplateBinding Command}"
-						Content="{TemplateBinding Text}"
-						IsDefault="True"
-						Theme="{StaticResource MaterialFlatButton}" />
+					<Panel>
+						<Button
+							x:Name="Confirm"
+							Classes="primary"
+							Command="{TemplateBinding Command}"
+							Content="{TemplateBinding Text}"
+							IsDefault="True"
+							Theme="{StaticResource MaterialFlatButton}" />
+
+						<!--  Material has no flat split button: the outlined one loses its outline and keeps the line between its parts.  -->
+						<SplitButton
+							x:Name="ConfirmWithList"
+							Background="Transparent"
+							BorderBrush="{DynamicResource MaterialDividerBrush}"
+							BorderThickness="0.0"
+							Classes="down"
+							Command="{TemplateBinding Command}"
+							Content="{TemplateBinding Text}"
+							IsVisible="False"
+							Theme="{StaticResource MaterialOutlineSplitButton}">
+							<SplitButton.Flyout>
+								<controls:LazyMenuFlyout Placement="BottomEdgeAlignedLeft">
+									<controls:LazyMenuFlyout.MenuTemplate>
+										<DataTemplate>
+											<controls:FlyoutButton
+												Command="{Binding $parent[controls:DialogButtons].SecondaryCommand}"
+												Header="{Binding $parent[controls:DialogButtons].SecondaryText, Mode=OneWay}"
+												Icon="ContentSaveMoveOutline" />
+										</DataTemplate>
+									</controls:LazyMenuFlyout.MenuTemplate>
+								</controls:LazyMenuFlyout>
+							</SplitButton.Flyout>
+						</SplitButton>
+					</Panel>
 
 					<Button
 						Classes="primary"
@@ -36,5 +64,14 @@
 				</UniformGrid>
 			</ControlTemplate>
 		</Setter>
+
+		<!--  A hidden default button takes no Enter.  -->
+		<Style Selector="^:secondary /template/ Button#Confirm">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:secondary /template/ SplitButton#ConfirmWithList">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
 	</ControlTheme>
 </ResourceDictionary>

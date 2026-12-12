@@ -1,6 +1,8 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
@@ -17,6 +19,115 @@ namespace DataOrganizer.UI.UnitTests.Controls;
 internal sealed class DialogButtonsTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="DialogButtons" />: once buttons whose main one has a list have left the window, as a dialog that closed,
+	/// Enter in the window no longer runs <see cref="DialogButtons.Command" />.
+	/// </summary>
+	[AvaloniaTest]
+	public void Enter_After_The_Buttons_Leave_The_Window_Runs_Nothing()
+	{
+		// Arrange
+		int runs = 0;
+
+		TextBox field = new();
+
+		DialogButtons sut = new()
+		{
+			CancelCommand = new RelayCommand(static () => { }),
+			Command = new RelayCommand(() => runs++),
+			SecondaryCommand = new RelayCommand(static () => { }),
+			SecondaryText = "Apply and show",
+			Text = "Apply"
+		};
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				field,
+				sut
+			}
+		};
+
+		Window window = new()
+		{
+			Content = panel
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = field.Focus();
+
+		// Act
+		_ = panel.Children.Remove(sut);
+
+		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		// Assert
+		runs
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="DialogButtons" />: Enter in a field of the dialog runs <see cref="DialogButtons.Command" /> once, whether
+	/// the main button has a list or not.
+	/// </summary>
+	[AvaloniaTest]
+	public void Enter_Runs_The_Main_Command_Once([Values] bool hasSecondaryText)
+	{
+		// Arrange
+		int runs = 0;
+
+		TextBox field = new();
+
+		DialogButtons sut = new()
+		{
+			CancelCommand = new RelayCommand(static () => { }),
+			Command = new RelayCommand(() => runs++),
+			SecondaryCommand = new RelayCommand(static () => { }),
+			SecondaryText = hasSecondaryText ? "Apply and show" : null,
+			Text = "Apply"
+		};
+
+		Window window = new()
+		{
+			Content = new StackPanel
+			{
+				Children =
+				{
+					field,
+					sut
+				}
+			}
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Enter is pressed in a field, as in a dialog.
+		_ = field.Focus();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		// Assert
+		runs
+			.Should()
+			.Be(1);
+	}
+
 	/// <summary>
 	/// <see cref="DialogButtons" />: the bar itself is no element for UI Automation, so its buttons stand right in the
 	/// dialog.
@@ -79,6 +190,73 @@ internal sealed class DialogButtonsTests
 		buttons[0].Content
 			.Should()
 			.Be("Apply");
+	}
+
+	/// <summary>
+	/// <see cref="DialogButtons.SecondaryText" />: the main button, the only one shown, runs
+	/// <see cref="DialogButtons.Command" /> and shows <see cref="DialogButtons.Text" />, and its list, which opens below it,
+	/// offers <see cref="DialogButtons.SecondaryText" />, which runs <see cref="DialogButtons.SecondaryCommand" />.
+	/// </summary>
+	[AvaloniaTest]
+	public void Template_With_SecondaryText_Offers_It_In_The_List_Of_The_Main_Button()
+	{
+		// Arrange
+		RelayCommand command = new(static () => { });
+
+		RelayCommand secondaryCommand = new(static () => { });
+
+		DialogButtons sut = new()
+		{
+			CancelCommand = new RelayCommand(static () => { }),
+			Command = command,
+			SecondaryCommand = secondaryCommand,
+			SecondaryText = "Apply and show",
+			Text = "Apply"
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SplitButton main = sut
+			.GetVisualDescendants()
+			.OfType<SplitButton>()
+			.Single();
+
+		// Act
+		main.Flyout!.ShowAt(main);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		FlyoutButton item = (FlyoutButton)((Flyout)main.Flyout).Content!;
+
+		// The main button without a list.
+		Button confirm = sut
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.Single(static x => x.Name == "Confirm");
+
+		(main.IsVisible, confirm.IsVisible)
+			.Should()
+			.Be((true, false));
+
+		(main.Command, main.Content, main.Classes.Contains("down"))
+			.Should()
+			.Be((command, "Apply", true));
+
+		(item.Command, item.Header)
+			.Should()
+			.Be((secondaryCommand, "Apply and show"));
 	}
 	#endregion
 }
