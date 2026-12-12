@@ -35,6 +35,13 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 		get => GetValue(ScrollDeltaProperty);
 		set => SetValue(ScrollDeltaProperty, value);
 	}
+
+	/// <summary>
+	/// Runs a tick at an interval until the tick returns <c>false</c>, <see cref="DispatcherTimer.Run" /> by default;
+	/// disposing the result stops it.
+	/// </summary>
+	internal Func<Func<bool>, TimeSpan, IDisposable> RunTimer { get; set; } =
+		static (tick, interval) => DispatcherTimer.Run(tick, interval);
 	#endregion
 
 	#region Styled Properties
@@ -61,6 +68,12 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 	/// Poll interval driving the continuous edge scroll.
 	/// </summary>
 	private static readonly TimeSpan ScrollInterval = TimeSpan.FromMilliseconds(30.0);
+
+	/// <summary>
+	/// <c>True</c> once the pointer of the current drag has been away from the edges; a drag that starts at an edge
+	/// does not scroll before.
+	/// </summary>
+	private bool _canScroll;
 
 	/// <summary>
 	/// Current scroll direction: <c>-1</c> up, <c>1</c> down, <c>0</c> idle.
@@ -105,14 +118,24 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 
 		double maxY = Math.Max(AssociatedObject.Extent.Height - height, 0.0);
 
+		bool isAtTop = y < EdgeDistance;
+
+		bool isAtBottom = y > height - EdgeDistance;
+
+		// A drag that starts at an edge, as a drag of the record at the top does, scrolls only once the pointer has left it.
+		if (!isAtTop && !isAtBottom)
+		{
+			_canScroll = true;
+		}
+
 		// Arm an upward/downward direction only while there is room to scroll that way.
-		if (y < EdgeDistance && AssociatedObject.Offset.Y > 0.0)
+		if (_canScroll && isAtTop && AssociatedObject.Offset.Y > 0.0)
 		{
 			_direction = -1;
 
 			_intensity = Math.Clamp((EdgeDistance - y) / EdgeDistance, 0.0, 1.0);
 		}
-		else if (y > height - EdgeDistance && AssociatedObject.Offset.Y < maxY)
+		else if (_canScroll && isAtBottom && AssociatedObject.Offset.Y < maxY)
 		{
 			_direction = 1;
 
@@ -120,7 +143,8 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 		}
 		else
 		{
-			// Outside the edge zone: let the drop targets decide the cursor and stop scrolling.
+			// Outside the edge zone, or at the edge the drag started at: let the drop targets decide the cursor and stop
+			// scrolling.
 			_direction = 0;
 
 			return;
@@ -136,7 +160,7 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 		{
 			_scrolling = true;
 
-			DispatcherTimer.Run(Poll, ScrollInterval);
+			_ = RunTimer(Poll, ScrollInterval);
 		}
 	}
 	#endregion
@@ -149,6 +173,8 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 	{
 		// The poll loop stops itself on its next tick once the direction is cleared.
 		_direction = 0;
+
+		_canScroll = false;
 	}
 
 	/// <inheritdoc />
@@ -174,6 +200,8 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 
 		// Clear the direction so any running poll ends itself on its next tick.
 		_direction = 0;
+
+		_canScroll = false;
 
 		AssociatedObject?.RemoveHandler(DragDrop.DragOverEvent, AssociatedObject_DragOver);
 	}

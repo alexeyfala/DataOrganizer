@@ -930,6 +930,52 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: the item at the top, removed or put back further down at
+	/// once as a drop does, gives its place on the screen to the next item.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnItemsChanged_Removal_Of_The_Top_Item_Puts_The_Next_One_In_Its_Place([Values] bool isPutBackBelow)
+	{
+		// Arrange
+		ObservableCollection<SizedItem> items = [.. SizedItemFactory.CreateSizedItems(Heights)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		ScrollToItem(list, scrollViewer, TopIndex);
+
+		SizedItem top = items[TopIndex];
+
+		// Act
+		items.RemoveAt(TopIndex);
+
+		if (isPutBackBelow)
+		{
+			items.Insert(TopIndex + 3, top);
+		}
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, TopIndex)
+			.Should()
+			.BeApproximately(-WithinOffset, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: a sort done by moves, as the dataset sorts its records,
 	/// leaves the item at the top where it is, at its new index.
 	/// </summary>

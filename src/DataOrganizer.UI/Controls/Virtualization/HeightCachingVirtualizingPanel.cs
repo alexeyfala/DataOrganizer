@@ -54,6 +54,11 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	private int _scrollToIndex = -1;
 
 	/// <summary>
+	/// Item that came to the index of a removed anchor, with the top of the anchor it takes on the screen; <c>null</c> otherwise.
+	/// </summary>
+	private (Control Container, double Top)? _successor;
+
+	/// <summary>
 	/// Part of the panel that the scroll viewer shows.
 	/// </summary>
 	private Rect _viewport;
@@ -220,6 +225,9 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// <inheritdoc />
 	protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
 	{
+		// Read before the items are renumbered.
+		double? removedAnchorTop = FindRemovedAnchor(e)?.Bounds.Top;
+
 		_heights.ApplyChange(e);
 
 		InvalidateMeasure();
@@ -228,6 +236,13 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		foreach (Control container in _realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
 		{
 			Recycle(container);
+		}
+
+		// The item that comes to the index of a removed anchor takes its place on the screen: the items below move up, instead
+		// of the items above moving down.
+		if (removedAnchorTop is { } top && _realized.GetContainer(e.OldStartingIndex) is { } successor)
+		{
+			_successor = (successor, top);
 		}
 	}
 
@@ -334,6 +349,24 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	}
 
 	/// <summary>
+	/// Returns the item at the top of the viewport by the heights and the estimate, and where it starts against the
+	/// viewport; at the end of the list, the last item, which is then placed at the bottom of the viewport.
+	/// </summary>
+	private (int Index, double Y, bool IsEnd) EstimateAnchor(IReadOnlyList<object?> items, double viewportTop, double viewportHeight)
+	{
+		if (viewportTop >= TopTolerance && viewportTop + viewportHeight >= _heights.GetExtent(items) - 0.5)
+		{
+			int last = items.Count - 1;
+
+			return (last, _heights.GetStart(items, last) - viewportTop, true);
+		}
+
+		int index = _heights.IndexAt(items, viewportTop);
+
+		return (index, _heights.GetStart(items, index) - viewportTop, false);
+	}
+
+	/// <summary>
 	/// Returns the container that holds the focused element; <c>null</c> when the focus is not in a realized item.
 	/// </summary>
 	private Control? FindFocusedContainer()
@@ -349,6 +382,21 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		}
 
 		return null;
+	}
+
+	/// <summary>
+	/// Returns the anchor of the scroll presenter when <paramref name="e" /> removes its item; <c>null</c> otherwise.
+	/// </summary>
+	private Control? FindRemovedAnchor(NotifyCollectionChangedEventArgs e)
+	{
+		if (e.Action != NotifyCollectionChangedAction.Remove || _anchorProvider?.CurrentAnchor is not Control anchor)
+		{
+			return null;
+		}
+
+		int index = _realized.GetIndex(anchor);
+
+		return index >= e.OldStartingIndex && index < e.OldStartingIndex + e.OldItems!.Count ? anchor : null;
 	}
 
 	/// <summary>
@@ -393,11 +441,26 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 		bool isEndAnchor = false;
 
+		(Control Container, double Top)? successor = _successor;
+
+		_successor = null;
+
 		if (_scrollToIndex >= 0 && _scrollToIndex < items.Count)
 		{
 			anchorIndex = _scrollToIndex;
 
 			anchorY = Math.Clamp(_heights.GetStart(items, anchorIndex) - viewportTop, 0.0, Math.Max(0.0, viewportHeight));
+		}
+		else if (viewportTop >= TopTolerance
+			&& successor is { } taken
+			&& _realized.GetIndex(taken.Container) is >= 0 and int successorIndex)
+		{
+			anchorIndex = successorIndex;
+
+			anchorY = taken.Top - viewportTop;
+
+			// Seeded where the removed anchor was, so that the presenter holds the successor there.
+			isSeededAnchor = true;
 		}
 		else if (viewportTop >= TopTolerance
 			&& _anchorProvider?.CurrentAnchor is Control anchor
@@ -411,17 +474,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		}
 		else
 		{
-			anchorIndex = _heights.IndexAt(items, viewportTop);
-
-			anchorY = _heights.GetStart(items, anchorIndex) - viewportTop;
-
-			// At the end of the list the last item is placed at the bottom of the viewport.
-			isEndAnchor = viewportTop >= TopTolerance && viewportTop + viewportHeight >= _heights.GetExtent(items) - 0.5;
-
-			if (isEndAnchor)
-			{
-				anchorIndex = items.Count - 1;
-			}
+			(anchorIndex, anchorY, isEndAnchor) = EstimateAnchor(items, viewportTop, viewportHeight);
 
 			// A jump has no anchor of the presenter: the panel seeds one where the estimate put it, so that the presenter
 			// follows it when the measured heights move it.
