@@ -39,6 +39,7 @@ using Material.Icons.Avalonia;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
@@ -87,6 +88,11 @@ internal sealed class DatasetEditorViewTests
 	/// Distance from the top edge of the record at the top to the top of the list.
 	/// </summary>
 	private const double WithinRecordOffset = 7.0;
+
+	/// <summary>
+	/// Real time longer than an expander of a group takes to change its height.
+	/// </summary>
+	private static readonly TimeSpan AnimationTime = TimeSpan.FromSeconds(1.0);
 
 	/// <summary>
 	/// Time longer than the pause after which a scroll is saved.
@@ -192,11 +198,134 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: a click on the button of the toolbar that collapses all the groups, while the list
+	/// is scrolled into the group at the top, shows that group from its start at the top.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Click_On_Collapse_All_Shows_The_Group_At_The_Top_From_Its_Start()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		// A group that collapses far shorter than the part of it above the top of the list.
+		const int topIndex = 10;
+
+		const double withinRecordOffset = 60.0;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			// Every other record is an expanded group of six records.
+			DatasetRecordBase[] records =
+			[
+				.. Enumerable
+					.Range(0, RecordCount)
+					.Select(DatasetRecordBase (x) => x % 2 == 0
+						? new RecordsGroup
+						{
+							Children = [.. DatasetRecordFactory.CreateValueRecords(6)],
+							IsExpanded = true
+						}
+						: new ValueRecord())
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		ScrollToRecord(recordsHost, recordsScroller, topIndex, withinRecordOffset);
+
+		Button button = sut
+			.GetLogicalDescendants()
+			.OfType<Button>()
+			.Single(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ChevronDoubleUp });
+
+		// Act
+		Click(button);
+
+		await WaitForGroupsAsync(viewModel, isExpanded: false);
+
+		// Assert
+		FindRecordTop(recordsHost, recordsScroller, topIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a click on the button of the toolbar that expands or collapses all the groups
 	/// changes the height of the groups above and below the record at the top, and that record stays where it was.
 	/// </summary>
 	[AvaloniaTest]
-	public void Click_On_Expand_Or_Collapse_All_Keeps_The_Record_At_The_Top([Values] bool expand)
+	public async Task Click_On_Expand_Or_Collapse_All_Keeps_The_Record_At_The_Top([Values] bool expand)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -306,7 +435,7 @@ internal sealed class DatasetEditorViewTests
 		// Act
 		Click(button);
 
-		PlayAnimations();
+		await WaitForGroupsAsync(viewModel, expand);
 
 		// Assert
 		FindRecordTop(recordsHost, recordsScroller, topIndex)
@@ -2820,32 +2949,20 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
-	/// Runs frames until the animations end, as the expanders of the groups change their height over frames of the render
-	/// clock, which a headless test moves on only when told to.
-	/// </summary>
-	private static void PlayAnimations()
-	{
-		for (int frame = 0; frame < 60; frame++)
-		{
-			AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-
-			Dispatcher
-				.UIThread
-				.RunJobs();
-		}
-	}
-
-	/// <summary>
 	/// Scrolls the list from where it is, so that the record at <paramref name="index" /> comes to the top,
-	/// <see cref="WithinRecordOffset" /> into it.
+	/// <paramref name="withinRecordOffset" /> into it.
 	/// </summary>
-	private static void ScrollToRecord(ItemsControl recordsHost, ScrollViewer recordsScroller, int index)
+	private static void ScrollToRecord(
+		ItemsControl recordsHost,
+		ScrollViewer recordsScroller,
+		int index,
+		double withinRecordOffset = WithinRecordOffset)
 	{
 		recordsHost.ScrollIntoView(index);
 
 		double top = FindRecordTop(recordsHost, recordsScroller, index) ?? throw new InvalidOperationException();
 
-		recordsScroller.Offset += new Vector(0.0, top + WithinRecordOffset);
+		recordsScroller.Offset += new Vector(0.0, top + withinRecordOffset);
 	}
 
 	/// <summary>
@@ -2863,6 +2980,33 @@ internal sealed class DatasetEditorViewTests
 		window.Show();
 
 		return window;
+	}
+
+	/// <summary>
+	/// Runs the jobs of the UI thread until every group of <paramref name="viewModel" /> is expanded as
+	/// <paramref name="isExpanded" /> says, then runs frames until the expanders end their change of height.
+	/// </summary>
+	private static async Task WaitForGroupsAsync(DatasetEditorViewModel viewModel, bool isExpanded)
+	{
+		// The groups change one after another from the thread pool, which the clock of the test does not drive.
+		_ = await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.Records.OfType<RecordsGroup>().All(x => x.IsExpanded == isExpanded));
+
+		// The expanders change their height over frames of the render clock, which follows real time: a frame forced in a
+		// headless test moves an animation only by the time passed since the last one.
+		Stopwatch watch = Stopwatch.StartNew();
+
+		bool HasAnimationTimePassed()
+		{
+			AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+
+			return watch.Elapsed > AnimationTime;
+		}
+
+		_ = await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(HasAnimationTimePassed);
 	}
 
 	/// <summary>

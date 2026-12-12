@@ -749,6 +749,49 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the item at the top that shrinks stays where it is
+	/// while its end is in view, and shows from its start at the top once its end would leave the viewport, as a group
+	/// collapsed while the list is scrolled into it.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(30.0, -WithinOffset)]
+	[TestCase(WithinOffset, 0.0)]
+	[TestCase(5.0, 0.0)]
+	public void MeasureOverride_Top_Item_That_Shrinks_Stays_In_View(double height, double expectedTop)
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(Heights);
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		ScrollToItem(list, scrollViewer, TopIndex);
+
+		// Act
+		items[TopIndex].Height = height;
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, TopIndex)
+			.Should()
+			.BeApproximately(expectedTop, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: a cleared list keeps every container in the tree as a
 	/// hidden spare.
 	/// </summary>

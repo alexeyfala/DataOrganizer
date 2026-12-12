@@ -24,6 +24,11 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	private const double TopTolerance = 0.1;
 
 	/// <summary>
+	/// Built containers arranged since they took their items, so that their bounds show where the items are.
+	/// </summary>
+	private readonly HashSet<Control> _arranged = [];
+
+	/// <summary>
 	/// Heights and starts of the items.
 	/// </summary>
 	private readonly ItemHeights _heights = new();
@@ -37,6 +42,11 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// Containers built for items.
 	/// </summary>
 	private readonly RealizedItems _realized = new();
+
+	/// <summary>
+	/// Container that the scroll presenter keeps in place, its only anchor candidate; <c>null</c> while there is none.
+	/// </summary>
+	private Control? _anchor;
 
 	/// <summary>
 	/// Scroll presenter that keeps the anchor item in place; <c>null</c> while the panel is out of the tree.
@@ -113,13 +123,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 				container.Arrange(rect);
 
-				// The presenter picks its anchor among the shown items, by the place they get here.
-				if (!_viewport.Intersects(rect))
-				{
-					continue;
-				}
-
-				_anchorProvider?.RegisterAnchorCandidate(container);
+				_ = _arranged.Add(container);
 			}
 
 			return finalSize;
@@ -222,6 +226,8 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnDetachedFromVisualTree(e);
+
+		_anchor = null;
 
 		_anchorProvider = null;
 	}
@@ -393,7 +399,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// </summary>
 	private Control? FindRemovedAnchor(NotifyCollectionChangedEventArgs e)
 	{
-		if (e.Action != NotifyCollectionChangedAction.Remove || _anchorProvider?.CurrentAnchor is not Control anchor)
+		if (e.Action != NotifyCollectionChangedAction.Remove || _anchor is not { } anchor)
 		{
 			return null;
 		}
@@ -401,6 +407,17 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		int index = _realized.GetIndex(anchor);
 
 		return index >= e.OldStartingIndex && index < e.OldStartingIndex + e.OldItems!.Count ? anchor : null;
+	}
+
+	/// <summary>
+	/// Returns the topmost built item that the viewport shows, by its last arrange; <c>null</c> when it shows none.
+	/// </summary>
+	private Control? FindTopContainer()
+	{
+		// A container built since the last arrange still has the bounds of the item it held before.
+		return _arranged
+			.Where(x => x.Bounds.Bottom > _viewport.Top && x.Bounds.Top < _viewport.Bottom)
+			.MinBy(static x => x.Bounds.Top);
 	}
 
 	/// <summary>
@@ -445,6 +462,8 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 		bool isEndAnchor = false;
 
+		Control? topItem = null;
+
 		(Control Container, double Top)? successor = _successor;
 
 		_successor = null;
@@ -466,15 +485,17 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			// Seeded where the removed anchor was, so that the presenter holds the successor there.
 			isSeededAnchor = true;
 		}
-		else if (viewportTop >= TopTolerance
-			&& _anchorProvider?.CurrentAnchor is Control anchor
-			&& _realized.GetIndex(anchor) is >= 0 and int presenterIndex)
+		else if (viewportTop >= TopTolerance && FindTopContainer() is { } top)
 		{
-			anchorIndex = presenterIndex;
+			// The item at the top, not the one nearest to it that the presenter would pick: a group that collapses while
+			// the list is scrolled into it stays the item held.
+			anchorIndex = _realized.GetIndex(top);
 
-			anchorY = anchor.Bounds.Top - viewportTop;
+			anchorY = top.Bounds.Top - viewportTop;
 
 			isPresenterAnchor = true;
+
+			topItem = top;
 		}
 		else
 		{
@@ -501,6 +522,15 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			}
 
 			return container.DesiredSize.Height;
+		}
+
+		// The item at the top that shrinks out of view, as a group collapsed while the list is scrolled into it, shows from
+		// its start at the top instead; its margins are no part of it on the screen.
+		if (topItem is not null && anchorY + Realize(anchorIndex) <= topItem.Margin.Top + topItem.Margin.Bottom)
+		{
+			anchorY = 0.0;
+
+			isSeededAnchor = true;
 		}
 
 		double y = anchorY;
@@ -537,8 +567,6 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 				availableSize.Width,
 				seeded.DesiredSize.Height));
 
-			_anchorProvider?.RegisterAnchorCandidate(seeded);
-
 			isPresenterAnchor = true;
 		}
 
@@ -551,6 +579,8 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		{
 			Recycle(container);
 		}
+
+		SetAnchor(isPresenterAnchor ? _realized.GetContainer(anchorIndex) : null);
 
 		// The presenter keeps its anchor in place only while it arranges the panel itself, which a layout that keeps the
 		// size of the panel does not make it do.
@@ -570,7 +600,12 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// </summary>
 	private void Recycle(Control container)
 	{
-		_anchorProvider?.UnregisterAnchorCandidate(container);
+		if (ReferenceEquals(container, _anchor))
+		{
+			SetAnchor(null);
+		}
+
+		_ = _arranged.Remove(container);
 
 		_realized.Remove(container);
 
@@ -584,6 +619,27 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		{
 			RemoveInternalChild(container);
 		}
+	}
+
+	/// <summary>
+	/// Makes <paramref name="container" /> the only item that the scroll presenter keeps in place; <c>null</c> for none.
+	/// </summary>
+	private void SetAnchor(Control? container)
+	{
+		// The presenter keeps in place the candidate nearest to the top, so the item to hold is its only one.
+		if (_anchor is not null && !ReferenceEquals(_anchor, container))
+		{
+			_anchorProvider?.UnregisterAnchorCandidate(_anchor);
+		}
+
+		_anchor = container;
+
+		if (container is null)
+		{
+			return;
+		}
+
+		_anchorProvider?.RegisterAnchorCandidate(container);
 	}
 	#endregion
 }

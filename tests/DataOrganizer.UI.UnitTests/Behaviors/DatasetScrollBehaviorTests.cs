@@ -126,6 +126,53 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: the record of <see cref="DatasetScrollBehavior.ViewState" />, now no
+	/// higher than the offset into it, as a group collapsed since, comes back with its start at the top.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_No_Higher_Than_Its_Offset(
+		[Values(65.0, 100.0)] double withinRecordOffset)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		// The record at the top is 65 high.
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = withinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="StyledElementBehavior.IsEnabled" />: once enabled, the behavior brings the record of
 	/// <see cref="DatasetScrollBehavior.ViewState" /> back to the top at once, scrolled as far into it as it was, among
 	/// records of different heights.
