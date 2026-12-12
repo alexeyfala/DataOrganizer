@@ -542,6 +542,63 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: an average height half way between two pixels leaves
+	/// the shown items next to each other, and one scroll to the end reaches the end of the extent.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Places_The_Items_On_Whole_Pixels()
+	{
+		// Arrange
+		// The top measures 15 items of 20 px and the end 15 items of 21 px, and the 33 items between them take the average of
+		// 20.5 px: the items of the end start half way between pixels, where the layout rounds each to the even one.
+		double[] heights = [.. Enumerable.Repeat(20.0, 48), .. Enumerable.Repeat(21.0, 15)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// Act
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		Control[] shown = [.. list.GetRealizedContainers().OrderBy(list.IndexFromContainer)];
+
+		List<string> misses = [];
+
+		for (int index = 1; index < shown.Length; index++)
+		{
+			double gap = shown[index].Bounds.Top - shown[index - 1].Bounds.Bottom;
+
+			if (Math.Abs(gap) > 0.01)
+			{
+				misses.Add($"item {list.IndexFromContainer(shown[index])}: {gap}");
+			}
+		}
+
+		misses
+			.Should()
+			.HaveCount(0);
+
+		scrollViewer.Offset.Y
+			.Should()
+			.BeApproximately(scrollViewer.Extent.Height - scrollViewer.Viewport.Height, 0.01);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: one scroll to the end, or one offset set to the end of
 	/// the extent the estimate gives, brings the bottom of the last item to the bottom of the viewport.
 	/// </summary>

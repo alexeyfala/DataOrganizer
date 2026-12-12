@@ -208,6 +208,35 @@ internal sealed class ItemHeightsTests
 	}
 
 	/// <summary>
+	/// <see cref="ItemHeights.GetHeight" />: the average that an unmeasured item takes is rounded to whole device pixels.
+	/// </summary>
+	[TestCase(1.0, 21.0)]
+	[TestCase(2.0, 20.5)]
+	public void GetHeight_Rounds_The_Average_To_Whole_Pixels(double layoutScale, double measuredHeight)
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(20.0, measuredHeight, 100.0);
+
+		ItemHeights sut = new()
+		{
+			LayoutScale = layoutScale
+		};
+
+		sut.SetHeight(items[0], items[0].Height);
+
+		sut.SetHeight(items[1], items[1].Height);
+
+		// Act
+		double height = sut.GetHeight(items[2]);
+
+		// Assert
+		// The average lies half way between two pixels: either of them will do.
+		height
+			.Should()
+			.BeOneOf(20.0, measuredHeight);
+	}
+
+	/// <summary>
 	/// <see cref="ItemHeights.GetStart" />: before any item is measured, every item takes the same height.
 	/// </summary>
 	[Test]
@@ -332,6 +361,34 @@ internal sealed class ItemHeightsTests
 		index
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ItemHeights.LayoutScale" />: a new scale rounds the average again, and the items below an unmeasured item
+	/// move to their new starts.
+	/// </summary>
+	[Test]
+	public void LayoutScale_Change_Moves_The_Items_Below_An_Unmeasured_One()
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(20.0, 21.0, 100.0, 100.0);
+
+		ItemHeights sut = new();
+
+		sut.SetHeight(items[0], items[0].Height);
+
+		sut.SetHeight(items[1], items[1].Height);
+
+		// The starts are worked out before the change, with the average of 20.5 rounded to a whole unit.
+		_ = sut.GetStart(items, 3);
+
+		// Act
+		sut.LayoutScale = 2.0;
+
+		// Assert
+		sut.GetStart(items, 3)
+			.Should()
+			.Be(61.5);
 	}
 
 	/// <summary>

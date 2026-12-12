@@ -194,6 +194,10 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			return default;
 		}
 
+		// The layout rounds the place of each item on its own: items that start off the pixel grid part or overlap by a pixel,
+		// and the list ends a pixel past its last item.
+		_heights.LayoutScale = LayoutHelper.GetLayoutScale(this);
+
 		_isInLayout = true;
 
 		try

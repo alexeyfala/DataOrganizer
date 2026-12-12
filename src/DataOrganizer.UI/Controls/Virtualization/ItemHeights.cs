@@ -1,3 +1,4 @@
+using Avalonia.Layout;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -12,9 +13,30 @@ internal sealed class ItemHeights
 {
 	#region Properties
 	/// <summary>
-	/// Height of an item that is not measured.
+	/// Device pixels in one unit of the layout, the grid that the height of an unmeasured item is rounded to.
 	/// </summary>
-	private double Estimate => _heights.Count == 0 ? InitialEstimate : _measuredSum / _heights.Count;
+	public double LayoutScale
+	{
+		get;
+		set
+		{
+			if (field.Equals(value))
+			{
+				return;
+			}
+
+			field = value;
+
+			_areStartsValid = false;
+		}
+	} = 1.0;
+
+	/// <summary>
+	/// Height of an item that is not measured: the average of the measured ones, in whole device pixels.
+	/// </summary>
+	private double Estimate => LayoutHelper.RoundLayoutValue(
+		_heights.Count == 0 ? InitialEstimate : _measuredSum / _heights.Count,
+		LayoutScale);
 	#endregion
 
 	#region Data
@@ -87,7 +109,7 @@ internal sealed class ItemHeights
 	}
 
 	/// <summary>
-	/// Height of an item: the measured one, else the average of the measured heights.
+	/// Height of an item: the measured one, else the average of the measured heights in whole device pixels.
 	/// </summary>
 	public double GetHeight(object? item) => item is not null && _heights.TryGetValue(item, out double height) ? height : Estimate;
 
