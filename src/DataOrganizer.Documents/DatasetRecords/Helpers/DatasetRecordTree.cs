@@ -87,6 +87,15 @@ public static class DatasetRecordTree
 	}
 
 	/// <summary>
+	/// Finds the record of <paramref name="records" /> that is <paramref name="record" /> or holds it in a group at any
+	/// depth; <c>null</c> when the record is not there.
+	/// </summary>
+	public static DatasetRecordBase? FindTopRecord(IEnumerable<DatasetRecordBase> records, DatasetRecordBase record)
+	{
+		return records.FirstOrDefault(x => Flatten([x]).Any(y => ReferenceEquals(y, record)));
+	}
+
+	/// <summary>
 	/// Lists <paramref name="records" /> together with the records of every nested group.
 	/// </summary>
 	public static IEnumerable<DatasetRecordBase> Flatten(IEnumerable<DatasetRecordBase> records)

@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless.NUnit;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Documents.DatasetRecords.Dto;
@@ -17,6 +18,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Reactive.Subjects;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors;
 
@@ -41,6 +43,27 @@ internal sealed class DatasetScrollBehaviorTests
 	/// Distance from the top edge of the record at the top to the top of the list.
 	/// </summary>
 	private const double WithinRecordOffset = 10.0;
+
+	/// <summary>
+	/// Template that shows a group as the list of its records inside a border as high as the name of the group says, as an
+	/// expander that grows shows them.
+	/// </summary>
+	private static readonly FuncDataTemplate<RecordsGroup> GroupTemplate = new(static (_, _) =>
+	{
+		ItemsControl records = new();
+
+		records.Bind(ItemsControl.ItemsSourceProperty, new ReflectionBinding(nameof(RecordsGroup.Children)));
+
+		Border border = new()
+		{
+			Child = records,
+			ClipToBounds = true
+		};
+
+		border.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(RecordsGroup.Name)));
+
+		return border;
+	});
 
 	/// <summary>
 	/// Heights of the records, five different ones in turn, written as their values.
@@ -76,6 +99,75 @@ internal sealed class DatasetScrollBehaviorTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="StyledElementBehavior.Detach" />: a behavior taken off the list no longer scrolls it towards the record of
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" /> as its group grows.
+	/// </summary>
+	[AvaloniaTest]
+	public void Detach_Stops_Following_A_Record()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		signal.OnNext(group.Children[^1]);
+
+		// The offset alone would not tell: the list changes it as it corrects the estimated heights of the records, and keeps
+		// the record at the top in its place.
+		double top = FindNestedRecordTop(scrollViewer, group.Children[^1]) ?? throw new InvalidOperationException();
+
+		// Act
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Remove(sut);
+
+		group.Name = "NaN";
+
+		// The first layout grows the list, the second would take a move made then.
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
+			.Should()
+			.BeApproximately(top, 0.5);
+	}
+
 	/// <summary>
 	/// <see cref="StyledElementBehavior.Detach" />: a behavior taken off the list no longer reports its scroll.
 	/// </summary>
@@ -925,9 +1017,435 @@ internal sealed class DatasetScrollBehaviorTests
 				WithinRecordOffset = WithinRecordOffset
 			});
 	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record that starts above the list comes with its start
+	/// to the top.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Above_The_List_To_Its_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		ScrollToRecord(scrollViewer, TopRecordIndex);
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record below the list comes to its bottom.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Below_The_List_To_Its_Bottom()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		// The record is 65 high.
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 65.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record below the list in the middle of a group inside a
+	/// group in view comes to the bottom of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Of_A_Nested_Group_Into_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		ValueRecord record = new()
+		{
+			Value = "30"
+		};
+
+		RecordsGroup group = new()
+		{
+			Children =
+			[
+				.. DatasetRecordFactory.CreateValueRecords("50"),
+				new RecordsGroup
+				{
+					Children =
+					[
+						.. DatasetRecordFactory.CreateValueRecords("40"),
+						record,
+						.. DatasetRecordFactory.CreateValueRecords("20")
+					],
+					Name = "NaN"
+				},
+				.. DatasetRecordFactory.CreateValueRecords("60")
+			],
+			Name = "NaN"
+		};
+
+		// The group starts in view at 100, and the record starts at 190.
+		DatasetRecordBase[] records =
+		[
+			.. DatasetRecordFactory.CreateValueRecords("50", "50"),
+			group,
+			.. DatasetRecordFactory.CreateValueRecords(Heights)
+		];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(record);
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, record)
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 30.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record of a group that grows at the end of the list, as
+	/// an expander that has just opened, comes to the bottom of the list once the group has grown.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Follows_A_Group_That_Grows_Until_The_Record_Is_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		signal.OnNext(group.Children[^1]);
+
+		// Act
+		// The group grows in two steps, as an animation does, and the first is not enough for the list to reach the record.
+		// The first layout of each grows the list, the second takes the move the behavior makes then.
+		group.Name = "100";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		group.Name = "NaN";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 70.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record in view leaves the list where it is.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Leaves_A_Record_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(records[2]);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record higher than the list, below it or already scrolled
+	/// into, comes with its start to the top of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Shows_A_Record_Higher_Than_The_List_From_Its_Start([Values] bool isScrolledInto)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		string[] heights = [.. Heights];
+
+		heights[TopRecordIndex] = "300";
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Only some rows start with the list scrolled into the record.
+		if (isScrolledInto)
+		{
+			ScrollToRecord(scrollViewer, TopRecordIndex, withinRecordOffset: 50.0);
+		}
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: once the record of a group that grew is in view, a later
+	/// scroll that keeps it built leaves the list where it is scrolled to.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Stops_Following_Once_The_Record_Is_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		signal.OnNext(group.Children[^1]);
+
+		group.Name = "NaN";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		scrollViewer.Offset -= new Vector(0.0, 30.0);
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 40.0, 0.5);
+	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of <paramref name="record" /> of a group;
+	/// <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindNestedRecordTop(ScrollViewer scrollViewer, DatasetRecordBase record)
+	{
+		return scrollViewer
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Select(x => x.ContainerFromItem(record))
+			.FirstOrDefault(static x => x is not null)?
+			.TranslatePoint(default, scrollViewer)?
+			.Y;
+	}
+
 	/// <summary>
 	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of the record at <paramref name="index" />;
 	/// <c>null</c> while the list does not show the record.
