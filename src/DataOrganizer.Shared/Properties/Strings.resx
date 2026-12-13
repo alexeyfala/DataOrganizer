@@ -919,4 +919,7 @@
   <data name="SaveAndScrollToRecord" xml:space="preserve">
     <value>Save and scroll to record</value>
   </data>
+  <data name="MoreSaveOptions" xml:space="preserve">
+    <value>More save options</value>
+  </data>
 </root>

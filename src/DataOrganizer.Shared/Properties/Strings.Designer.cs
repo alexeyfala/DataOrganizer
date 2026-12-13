@@ -1501,6 +1501,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to More save options.
+        /// </summary>
+        public static string MoreSaveOptions {
+            get {
+                return ResourceManager.GetString("MoreSaveOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Multiple Selection.
         /// </summary>
         public static string MultipleSelection {

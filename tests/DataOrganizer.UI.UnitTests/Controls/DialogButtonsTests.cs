@@ -193,6 +193,61 @@ internal sealed class DialogButtonsTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogButtons.SecondaryText" />: of the two parts of the main button, the one that runs
+	/// <see cref="DialogButtons.Command" /> is named for UI Automation by <see cref="DialogButtons.Text" />, and the arrow that
+	/// opens the list by another text, not left without a name.
+	/// </summary>
+	[AvaloniaTest]
+	public void Template_With_SecondaryText_Names_Both_Parts_Of_The_Main_Button()
+	{
+		// Arrange
+		DialogButtons sut = new()
+		{
+			CancelCommand = new RelayCommand(static () => { }),
+			Command = new RelayCommand(static () => { }),
+			SecondaryCommand = new RelayCommand(static () => { }),
+			SecondaryText = "Apply and show",
+			Text = "Apply"
+		};
+
+		Window window = new()
+		{
+			Content = sut
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SplitButton main = sut
+			.GetVisualDescendants()
+			.OfType<SplitButton>()
+			.Single();
+
+		// Act
+		string[] result =
+		[
+			.. main
+				.GetVisualDescendants()
+				.OfType<Button>()
+				.Select(static x => ControlAutomationPeer.CreatePeerForElement(x).GetName())
+		];
+
+		// Assert
+		result
+			.Should()
+			.HaveCount(2)
+			.And
+			.StartWith("Apply")
+			.And
+			.NotContain(string.Empty)
+			.And
+			.OnlyHaveUniqueItems();
+	}
+
+	/// <summary>
 	/// <see cref="DialogButtons.SecondaryText" />: the main button, the only one shown, runs
 	/// <see cref="DialogButtons.Command" /> and shows <see cref="DialogButtons.Text" />, and its list, which opens below it,
 	/// offers <see cref="DialogButtons.SecondaryText" />, which runs <see cref="DialogButtons.SecondaryCommand" />.

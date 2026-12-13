@@ -939,4 +939,7 @@
   <data name="SaveAndScrollToRecord" xml:space="preserve">
     <value>Сохранить с прокруткой к записи</value>
   </data>
+  <data name="MoreSaveOptions" xml:space="preserve">
+    <value>Другие варианты сохранения</value>
+  </data>
 </root>
