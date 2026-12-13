@@ -40,9 +40,9 @@ internal sealed class FlyoutButton : Button
 	}
 
 	/// <summary>
-	/// Icon.
+	/// Icon left of <see cref="Header" />; <see langword="null" /> shows the header alone.
 	/// </summary>
-	public MaterialIconKind Icon
+	public MaterialIconKind? Icon
 	{
 		get => GetValue(IconProperty);
 		set => SetValue(IconProperty, value);
@@ -73,8 +73,8 @@ internal sealed class FlyoutButton : Button
 	/// <summary>
 	/// Identifies the <see cref="Icon" /> avalonia property.
 	/// </summary>
-	public static readonly StyledProperty<MaterialIconKind> IconProperty = AvaloniaProperty
-		.Register<FlyoutButton, MaterialIconKind>(name: nameof(Icon));
+	public static readonly StyledProperty<MaterialIconKind?> IconProperty = AvaloniaProperty
+		.Register<FlyoutButton, MaterialIconKind?>(name: nameof(Icon));
 	#endregion
 
 	#region Data
@@ -170,20 +170,23 @@ internal sealed class FlyoutButton : Button
 			Spacing = 10.0
 		};
 
-		MaterialIcon icon = new()
+		if (Icon is { } kind)
 		{
-			Kind = Icon,
-			IconSize = FontSize
-		};
+			MaterialIcon icon = new()
+			{
+				Kind = kind,
+				IconSize = FontSize
+			};
 
-		if (IconForeground is not null)
-		{
-			icon.Foreground = IconForeground;
+			if (IconForeground is not null)
+			{
+				icon.Foreground = IconForeground;
+			}
+
+			stackPanel
+				.Children
+				.Add(icon);
 		}
-
-		stackPanel
-			.Children
-			.Add(icon);
 
 		stackPanel.Children.Add(new TextBlock
 		{

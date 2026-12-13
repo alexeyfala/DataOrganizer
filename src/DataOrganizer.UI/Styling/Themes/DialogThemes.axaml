@@ -46,8 +46,7 @@
 										<DataTemplate>
 											<controls:FlyoutButton
 												Command="{Binding $parent[controls:DialogButtons].SecondaryCommand}"
-												Header="{Binding $parent[controls:DialogButtons].SecondaryText, Mode=OneWay}"
-												Icon="ContentSaveMoveOutline" />
+												Header="{Binding $parent[controls:DialogButtons].SecondaryText, Mode=OneWay}" />
 										</DataTemplate>
 									</controls:LazyMenuFlyout.MenuTemplate>
 								</controls:LazyMenuFlyout>

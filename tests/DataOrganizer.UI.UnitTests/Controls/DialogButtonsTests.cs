@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.UI.Controls;
+using Material.Icons.Avalonia;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
@@ -250,7 +251,8 @@ internal sealed class DialogButtonsTests
 	/// <summary>
 	/// <see cref="DialogButtons.SecondaryText" />: the main button, the only one shown, runs
 	/// <see cref="DialogButtons.Command" /> and shows <see cref="DialogButtons.Text" />, and its list, which opens below it,
-	/// offers <see cref="DialogButtons.SecondaryText" />, which runs <see cref="DialogButtons.SecondaryCommand" />.
+	/// offers <see cref="DialogButtons.SecondaryText" /> without an icon, which runs
+	/// <see cref="DialogButtons.SecondaryCommand" />.
 	/// </summary>
 	[AvaloniaTest]
 	public void Template_With_SecondaryText_Offers_It_In_The_List_Of_The_Main_Button()
@@ -309,9 +311,9 @@ internal sealed class DialogButtonsTests
 			.Should()
 			.Be((command, "Apply", true));
 
-		(item.Command, item.Header)
+		(item.Command, item.Header, item.GetVisualDescendants().OfType<MaterialIcon>().Any())
 			.Should()
-			.Be((secondaryCommand, "Apply and show"));
+			.Be((secondaryCommand, "Apply and show", false));
 	}
 	#endregion
 }
