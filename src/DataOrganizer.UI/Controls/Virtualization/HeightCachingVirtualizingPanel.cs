@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Generators;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -12,10 +11,9 @@ using System.Linq;
 namespace DataOrganizer.UI.Controls.Virtualization;
 
 /// <summary>
-/// Vertical virtualizing panel that keeps the item at the top in place while heights and items change. Each item needs a
-/// container and must be an object of its own.
+/// Vertical virtualizing panel that keeps the item at the top in place while heights and items change.
 /// </summary>
-internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
+internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 {
 	#region Data
 	/// <summary>
@@ -32,16 +30,6 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// Heights and starts of the items.
 	/// </summary>
 	private readonly ItemHeights _heights = new();
-
-	/// <summary>
-	/// Spare containers, hidden in the tree.
-	/// </summary>
-	private readonly ContainerPool _pool = new();
-
-	/// <summary>
-	/// Containers built for items.
-	/// </summary>
-	private readonly RealizedItems _realized = new();
 
 	/// <summary>
 	/// Container that the scroll presenter keeps in place, its only anchor candidate; <c>null</c> while there is none.
@@ -121,11 +109,11 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 			_arrangedViewportTop = _viewport.Top;
 
-			foreach (Control container in _realized.Containers)
+			foreach (Control container in Realized.Containers)
 			{
 				Rect rect = new(
 					0.0,
-					_heights.GetStart(items, _realized.GetIndex(container)),
+					_heights.GetStart(items, Realized.GetIndex(container)),
 					finalSize.Width,
 					container.DesiredSize.Height);
 
@@ -141,9 +129,6 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			_isInLayout = false;
 		}
 	}
-
-	/// <inheritdoc />
-	protected override Control? ContainerFromIndex(int index) => _realized.GetContainer(index);
 
 	/// <inheritdoc />
 	protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap)
@@ -186,19 +171,13 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	}
 
 	/// <inheritdoc />
-	protected override IEnumerable<Control>? GetRealizedContainers() => _realized.Containers;
-
-	/// <inheritdoc />
-	protected override int IndexFromContainer(Control container) => _realized.GetIndex(container);
-
-	/// <inheritdoc />
 	protected override Size MeasureOverride(Size availableSize)
 	{
 		IReadOnlyList<object?> items = Items;
 
 		if (items.Count == 0)
 		{
-			foreach (Control container in _realized.Containers.ToArray())
+			foreach (Control container in Realized.Containers.ToArray())
 			{
 				Recycle(container);
 			}
@@ -251,17 +230,30 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		InvalidateMeasure();
 
 		// A reset is renumbered too: the containers of the items gone go to the pool, the others stay with their items.
-		foreach (Control container in _realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
+		foreach (Control container in Realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
 		{
 			Recycle(container);
 		}
 
 		// The item that comes to the index of a removed anchor takes its place on the screen: the items below move up, instead
 		// of the items above moving down.
-		if (removedAnchorTop is { } top && _realized.GetContainer(e.OldStartingIndex) is { } successor)
+		if (removedAnchorTop is { } top && Realized.GetContainer(e.OldStartingIndex) is { } successor)
 		{
 			_successor = (successor, top);
 		}
+	}
+
+	/// <inheritdoc />
+	protected override void Recycle(Control container)
+	{
+		if (ReferenceEquals(container, _anchor))
+		{
+			SetAnchor(null);
+		}
+
+		_ = _arranged.Remove(container);
+
+		base.Recycle(container);
 	}
 
 	/// <inheritdoc />
@@ -275,7 +267,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			return null;
 		}
 
-		if (_realized.GetContainer(index) is { } realized)
+		if (Realized.GetContainer(index) is { } realized)
 		{
 			realized.BringIntoView();
 
@@ -291,7 +283,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 			UpdateLayout();
 
-			if (_realized.GetContainer(index) is not { } container)
+			if (Realized.GetContainer(index) is not { } container)
 			{
 				return null;
 			}
@@ -300,7 +292,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 			UpdateLayout();
 
-			return _realized.GetContainer(index);
+			return Realized.GetContainer(index);
 		}
 		finally
 		{
@@ -311,77 +303,33 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 	#region Helpers
 	/// <summary>
-	/// Builds a container for an item: a spare one of its recycle key, else a new one.
-	/// </summary>
-	private Control CreateContainer(object? item, int index)
-	{
-		ItemContainerGenerator generator = ItemContainerGenerator!;
-
-		if (!generator.NeedsContainer(item, index, out object? recycleKey))
-		{
-			throw new InvalidOperationException(
-				$"{nameof(HeightCachingVirtualizingPanel)} needs a container for every item, but item {index} is its own container.");
-		}
-
-		Control container;
-
-		if (recycleKey is not null && _pool.TryTake(recycleKey, out Control? spare))
-		{
-			container = spare;
-
-			container.SetCurrentValue(IsVisibleProperty, true);
-
-			generator.PrepareItemContainer(
-				container,
-				item,
-				index);
-		}
-		else
-		{
-			container = generator.CreateContainer(item, index, recycleKey);
-
-			if (recycleKey is not null)
-			{
-				_pool.Register(container, recycleKey);
-			}
-
-			generator.PrepareItemContainer(
-				container,
-				item,
-				index);
-
-			AddInternalChild(container);
-		}
-
-		_realized.Add(
-			container,
-			index,
-			item);
-
-		generator.ItemContainerPrepared(
-			container,
-			item,
-			index);
-
-		return container;
-	}
-
-	/// <summary>
 	/// Returns the item at the top of the viewport by the heights and the estimate, and where it starts against the
 	/// viewport; at the end of the list, the last item, which is then placed at the bottom of the viewport.
 	/// </summary>
-	private (int Index, double Y, bool IsEnd) EstimateAnchor(IReadOnlyList<object?> items, double viewportTop, double viewportHeight)
+	private (int Index, double Y, bool IsEnd) EstimateAnchor(
+		IReadOnlyList<object?> items,
+		double viewportTop,
+		double viewportHeight)
 	{
-		if (IsAtEnd(items, viewportTop, viewportHeight))
+		if (IsAtEnd(
+			items,
+			viewportTop,
+			viewportHeight))
 		{
 			int last = items.Count - 1;
 
-			return (last, _heights.GetStart(items, last) - viewportTop, true);
+			return (
+				last,
+				_heights.GetStart(items, last) - viewportTop,
+				true);
 		}
 
 		int index = _heights.IndexAt(items, viewportTop);
 
-		return (index, _heights.GetStart(items, index) - viewportTop, false);
+		return (
+			index,
+			_heights.GetStart(items, index) - viewportTop,
+			false);
 	}
 
 	/// <summary>
@@ -393,7 +341,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			visual is not null && visual != this;
 			visual = visual.GetVisualParent())
 		{
-			if (visual is Control control && _realized.GetIndex(control) >= 0)
+			if (visual is Control control && Realized.GetIndex(control) >= 0)
 			{
 				return control;
 			}
@@ -412,7 +360,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			return null;
 		}
 
-		int index = _realized.GetIndex(anchor);
+		int index = Realized.GetIndex(anchor);
 
 		return index >= e.OldStartingIndex && index < e.OldStartingIndex + e.OldItems!.Count ? anchor : null;
 	}
@@ -514,7 +462,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		}
 		else if (viewportTop >= TopTolerance
 			&& successor is { } taken
-			&& _realized.GetIndex(taken.Container) is >= 0 and int successorIndex)
+			&& Realized.GetIndex(taken.Container) is >= 0 and int successorIndex)
 		{
 			anchorIndex = successorIndex;
 
@@ -527,7 +475,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		{
 			// The item at the top, not the one nearest to it that the presenter would pick: a group that collapses while
 			// the list is scrolled into it stays the item held.
-			anchorIndex = _realized.GetIndex(top);
+			anchorIndex = Realized.GetIndex(top);
 
 			anchorY = top.Bounds.Top - viewportTop;
 
@@ -546,7 +494,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 		double Realize(int index)
 		{
-			Control container = _realized.GetContainer(index) ?? CreateContainer(items[index], index);
+			Control container = Realized.GetContainer(index) ?? CreateContainer(items[index], index);
 
 			kept.Add(container);
 
@@ -585,7 +533,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 		if (isEndAnchor)
 		{
-			anchorY = viewportHeight - _realized.GetContainer(anchorIndex)!.DesiredSize.Height;
+			anchorY = viewportHeight - Realized.GetContainer(anchorIndex)!.DesiredSize.Height;
 		}
 
 		double oldAnchorTop = viewportTop + anchorY;
@@ -597,7 +545,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			y -= Realize(index);
 		}
 
-		if (isSeededAnchor && _realized.GetContainer(anchorIndex) is { } seeded)
+		if (isSeededAnchor && Realized.GetContainer(anchorIndex) is { } seeded)
 		{
 			seeded.Arrange(new Rect(
 				0.0,
@@ -610,15 +558,15 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 
 		if (FindFocusedContainer() is { } focused)
 		{
-			_ = Realize(_realized.GetIndex(focused));
+			_ = Realize(Realized.GetIndex(focused));
 		}
 
-		foreach (Control container in _realized.Containers.Where(x => !kept.Contains(x)).ToArray())
+		foreach (Control container in Realized.Containers.Where(x => !kept.Contains(x)).ToArray())
 		{
 			Recycle(container);
 		}
 
-		SetAnchor(isPresenterAnchor ? _realized.GetContainer(anchorIndex) : null);
+		SetAnchor(isPresenterAnchor ? Realized.GetContainer(anchorIndex) : null);
 
 		// The presenter keeps its anchor in place only while it arranges the panel itself, which a layout that keeps the
 		// size of the panel does not make it do.
@@ -630,33 +578,6 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		return new Size(
 			double.IsInfinity(availableSize.Width) ? width : Math.Min(width, availableSize.Width),
 			_heights.GetExtent(items));
-	}
-
-	/// <summary>
-	/// Takes a container off its item: a spare one stays in the tree, hidden, as showing it again is far cheaper than
-	/// adding it back; one without a recycle key leaves the tree.
-	/// </summary>
-	private void Recycle(Control container)
-	{
-		if (ReferenceEquals(container, _anchor))
-		{
-			SetAnchor(null);
-		}
-
-		_ = _arranged.Remove(container);
-
-		_realized.Remove(container);
-
-		ItemContainerGenerator!.ClearItemContainer(container);
-
-		if (_pool.TryReturn(container))
-		{
-			container.SetCurrentValue(IsVisibleProperty, false);
-		}
-		else
-		{
-			RemoveInternalChild(container);
-		}
 	}
 
 	/// <summary>

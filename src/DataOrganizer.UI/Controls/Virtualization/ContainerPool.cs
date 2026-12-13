@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace DataOrganizer.UI.Controls.Virtualization;
 
@@ -26,6 +27,24 @@ internal sealed class ContainerPool
 	/// Remembers the recycle key of a new container, so it can come back to the pool.
 	/// </summary>
 	public void Register(Control container, object recycleKey) => _recycleKeys.Add(container, recycleKey);
+
+	/// <summary>
+	/// Takes every spare container out of the pool and forgets it, so it cannot come back; the containers in use stay
+	/// known.
+	/// </summary>
+	public IReadOnlyList<Control> TakeSpares()
+	{
+		Control[] spares = [.. _spares.Values.SelectMany(static x => x)];
+
+		_spares.Clear();
+
+		foreach (Control spare in spares)
+		{
+			_ = _recycleKeys.Remove(spare);
+		}
+
+		return spares;
+	}
 
 	/// <summary>
 	/// Puts a container back as a spare of its recycle key; <c>false</c> for a container without one, which cannot be

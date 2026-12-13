@@ -10,6 +10,7 @@
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
 	xmlns:views="using:DataOrganizer.UI.Views"
+	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels">
 
 	<Thickness x:Key="RecordPadding">4.0</Thickness>
@@ -216,20 +217,29 @@
 
 				<Expander.ContentTemplate>
 					<DataTemplate>
-						<ItemsControl
+						<virtualizationControls:TypeRecyclingItemsControl
 							ItemTemplate="{StaticResource DatasetRecordTemplateSelector}"
 							ItemsSource="{Binding Mode=OneWay}">
 
 							<ItemsControl.ItemContainerTheme>
-								<ControlTheme TargetType="ContentPresenter">
+								<ControlTheme TargetType="virtualizationControls:ItemViewDecorator">
 									<Setter Property="Margin" Value="2.0" />
 								</ControlTheme>
 							</ItemsControl.ItemContainerTheme>
-						</ItemsControl>
+
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<virtualizationControls:RecyclingStackPanel />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+						</virtualizationControls:TypeRecyclingItemsControl>
 					</DataTemplate>
 				</Expander.ContentTemplate>
 
 				<Interaction.Behaviors>
+					<!--  A reused group view shows the state of its new group at once.  -->
+					<behaviors:RebindWithoutTransitionsBehavior />
+
 					<input:ExpanderToggledByUserBehavior Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).GroupExpandedCollapsedByUserCommand}" />
 				</Interaction.Behaviors>
 			</Expander>

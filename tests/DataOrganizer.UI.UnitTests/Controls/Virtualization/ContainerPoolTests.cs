@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
+using System.Collections.Generic;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
 
@@ -14,6 +15,57 @@ namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
 internal sealed class ContainerPoolTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="ContainerPool.TakeSpares" />: every spare of every recycle key goes out of the pool and cannot come back,
+	/// while a container in use still can.
+	/// </summary>
+	[AvaloniaTest]
+	public void TakeSpares_Gives_Every_Spare_And_Keeps_The_Containers_In_Use()
+	{
+		// Arrange
+		Border sized = new();
+
+		Border record = new();
+
+		Border inUse = new();
+
+		ContainerPool sut = new();
+
+		sut.Register(sized, typeof(SizedItem));
+
+		sut.Register(record, typeof(ValueRecord));
+
+		sut.Register(inUse, typeof(SizedItem));
+
+		_ = sut.TryReturn(sized);
+
+		_ = sut.TryReturn(record);
+
+		// Act
+		IReadOnlyList<Control> spares = sut.TakeSpares();
+
+		// Assert
+		spares
+			.Should()
+			.HaveCount(2)
+			.And
+			.Contain(sized)
+			.And
+			.Contain(record);
+
+		sut.TryTake(typeof(SizedItem), out _)
+			.Should()
+			.BeFalse();
+
+		sut.TryReturn(sized)
+			.Should()
+			.BeFalse();
+
+		sut.TryReturn(inUse)
+			.Should()
+			.BeTrue();
+	}
+
 	/// <summary>
 	/// <see cref="ContainerPool.TryReturn" />: a container that was not made for a recycle key does not go to the pool.
 	/// </summary>

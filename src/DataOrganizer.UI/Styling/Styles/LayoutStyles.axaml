@@ -78,6 +78,13 @@
 
 		<Style Selector="^ materialIcons|MaterialIcon.HeaderChevron">
 			<Setter Property="RenderTransform" Value="rotate(0deg)" />
+		</Style>
+
+		<!--
+			As Material's own transitions, none while the group and every group around it have the class no-transitions: a
+			reused view takes its new groups at every depth in one go.
+		-->
+		<Style Selector="^:not(.no-transitions) materialIcons|MaterialIcon.HeaderChevron">
 			<Setter Property="Transitions">
 				<Transitions>
 					<TransformOperationsTransition

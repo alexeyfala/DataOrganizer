@@ -15,6 +15,25 @@ internal static class SizedItemFactory
 {
 	#region Methods
 	/// <summary>
+	/// Returns a template that shows an item as a border inside another border, the inner one as high as the item: a view
+	/// whose height changes deep inside when it shows another item.
+	/// </summary>
+	public static FuncDataTemplate<SizedItem> CreateNestedSizedItemTemplate()
+	{
+		return new FuncDataTemplate<SizedItem>(static (_, _) =>
+		{
+			Border inner = new();
+
+			inner.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(SizedItem.Height)));
+
+			return new Border
+			{
+				Child = inner
+			};
+		});
+	}
+
+	/// <summary>
 	/// Returns an item of a height.
 	/// </summary>
 	public static SizedItem CreateSizedItem(double height = 10.0) => new() { Height = height };
