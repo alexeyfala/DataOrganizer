@@ -54,6 +54,12 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	private IScrollAnchorProvider? _anchorProvider;
 
 	/// <summary>
+	/// Top of the viewport that the items were last arranged for; a measure at another top follows a scroll, not a change
+	/// of heights.
+	/// </summary>
+	private double _arrangedViewportTop;
+
+	/// <summary>
 	/// <c>True</c> while the panel measures or arranges, when a scroll into view must not start a layout of its own.
 	/// </summary>
 	private bool _isInLayout;
@@ -112,6 +118,8 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 		try
 		{
 			IReadOnlyList<object?> items = Items;
+
+			_arrangedViewportTop = _viewport.Top;
 
 			foreach (Control container in _realized.Containers)
 			{
@@ -364,7 +372,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	/// </summary>
 	private (int Index, double Y, bool IsEnd) EstimateAnchor(IReadOnlyList<object?> items, double viewportTop, double viewportHeight)
 	{
-		if (viewportTop >= TopTolerance && viewportTop + viewportHeight >= _heights.GetExtent(items) - 0.5)
+		if (IsAtEnd(items, viewportTop, viewportHeight))
 		{
 			int last = items.Count - 1;
 
@@ -421,6 +429,25 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 	}
 
 	/// <summary>
+	/// Returns the topmost built item that the viewport shows, to hold in place; <c>null</c> at the top of the list and after
+	/// a scroll that reaches its end.
+	/// </summary>
+	private Control? FindTopItemToHold(
+		IReadOnlyList<object?> items,
+		double viewportTop,
+		double viewportHeight)
+	{
+		// A scroll that reaches the end holds the end: an item built before it and still shown, held at the top, would let
+		// the items measured below it push the end out of view.
+		if (viewportTop < TopTolerance || (!viewportTop.Equals(_arrangedViewportTop) && IsAtEnd(items, viewportTop, viewportHeight)))
+		{
+			return null;
+		}
+
+		return FindTopContainer();
+	}
+
+	/// <summary>
 	/// Makes the visual ancestors up to the scroll presenter arrange again, so the presenter keeps its anchor in place.
 	/// </summary>
 	private void InvalidateArrangeUpToPresenter()
@@ -434,6 +461,17 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 				return;
 			}
 		}
+	}
+
+	/// <summary>
+	/// Whether the viewport, scrolled off the top, reaches the end of the list by the heights and the estimate.
+	/// </summary>
+	private bool IsAtEnd(
+		IReadOnlyList<object?> items,
+		double viewportTop,
+		double viewportHeight)
+	{
+		return viewportTop >= TopTolerance && viewportTop + viewportHeight >= _heights.GetExtent(items) - 0.5;
 	}
 
 	/// <summary>
@@ -485,7 +523,7 @@ internal sealed class HeightCachingVirtualizingPanel : VirtualizingPanel
 			// Seeded where the removed anchor was, so that the presenter holds the successor there.
 			isSeededAnchor = true;
 		}
-		else if (viewportTop >= TopTolerance && FindTopContainer() is { } top)
+		else if (FindTopItemToHold(items, viewportTop, viewportHeight) is { } top)
 		{
 			// The item at the top, not the one nearest to it that the presenter would pick: a group that collapses while
 			// the list is scrolled into it stays the item held.

@@ -428,6 +428,49 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the last item that grows in a list scrolled to its end
+	/// leaves the item at the top where it is: only a scroll holds the end.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Keeps_The_Top_Item_When_An_Item_Grows_At_The_End()
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(Heights);
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		(int topIndex, double top) = FindTopItem(list, scrollViewer);
+
+		// Act
+		items[ItemCount - 1].Height += 40.0;
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, topIndex)
+			.Should()
+			.BeApproximately(top, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: a narrower list, whose items wrap into more lines and
 	/// grow, keeps the item at the top where it is.
 	/// </summary>
@@ -636,6 +679,45 @@ internal sealed class HeightCachingVirtualizingPanelTests
 
 		// Assert
 		(FindTop(list, scrollViewer, ItemCount - 1) + Heights[ItemCount - 1])
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: one scroll to an estimated end nearer than the height of
+	/// the viewport, after which items shown before still show, brings the bottom of the last item to the bottom of the
+	/// viewport, though the items measured on the way are taller than the estimate.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Reaches_The_End_At_Once_While_Shown_Items_Stay_In_View()
+	{
+		// Arrange
+		// The window shows the ten short items, so the three tall ones below take their height as the estimate.
+		double[] heights = [.. Enumerable.Repeat(30.0, 10), .. Enumerable.Repeat(200.0, 3)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// Act
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		(FindTop(list, scrollViewer, heights.Length - 1) + heights[^1])
 			.Should()
 			.BeApproximately(scrollViewer.Viewport.Height, 0.5);
 	}
