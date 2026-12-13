@@ -981,6 +981,100 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: Home or End pressed right after the editor is shown, with no click on it, brings the
+	/// list to that edge.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Right_After_The_Editor_Is_Shown_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			DatasetEditorState state = new()
+			{
+				TopRecordIndex = StoredRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(state));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		// The list starts in the middle, so either edge is a move away.
+		time.RunJobsUntil(() => viewModel.IsInitialized);
+
+		// Act
+		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(edge, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: Home or End pressed with the focus on a button of a record brings the list to that
 	/// edge.
 	/// </summary>
@@ -1069,6 +1163,107 @@ internal sealed class DatasetEditorViewTests
 			.First(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ContentCopy });
 
 		Click(copy);
+
+		// Act
+		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(edge, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: Home or End pressed with the focus on a button of the toolbar, outside the list,
+	/// brings the list to that edge.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_With_The_Focus_On_The_Toolbar_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			DatasetEditorState state = new()
+			{
+				TopRecordIndex = StoredRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(state));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		// The list starts in the middle, so either edge is a move away.
+		time.RunJobsUntil(() => viewModel.IsInitialized);
+
+		// The first button of the toolbar, as after a click on it.
+		sut
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.First()
+			.Focus();
 
 		// Act
 		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);

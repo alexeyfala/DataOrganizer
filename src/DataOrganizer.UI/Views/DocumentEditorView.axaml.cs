@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using AvaloniaEdit.Document;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.Editor.Dto;
@@ -11,6 +10,7 @@ using DataOrganizer.Documents.Editor.Enums;
 using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Services;
 using System;
 using System.Collections.Generic;
@@ -454,8 +454,7 @@ internal sealed partial class DocumentEditorView :
 	private void FocusText()
 	{
 		// The focus elsewhere in the window, such as in a tree a tab was closed from, stays where it is.
-		if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not null
-			&& this.FindAncestorOfType<TabControl>() is not { IsKeyboardFocusWithin: true })
+		if (!this.IsFocusInTabsOrNowhere())
 		{
 			return;
 		}

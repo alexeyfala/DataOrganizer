@@ -6,11 +6,23 @@
 	xmlns:componentModel="using:System.ComponentModel"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	x:DataType="vm:DatasetEditorViewModel">
+
+	<!--  Anywhere in the editor, its toolbar included, as the scroll viewer itself does not take these keys.  -->
+	<UserControl.KeyBindings>
+		<KeyBinding
+			Command="{Binding #RecordsScrolling.ScrollToTopCommand}"
+			Gesture="Home" />
+
+		<KeyBinding
+			Command="{Binding #RecordsScrolling.ScrollToEndCommand}"
+			Gesture="End" />
+	</UserControl.KeyBindings>
 
 	<Grid RowDefinitions="Auto,*">
 		<StackPanel
@@ -145,6 +157,7 @@
 			x:Name="RecordsScroller"
 			Grid.Row="1"
 			Padding="0.0,0.0,10.0,0.0"
+			Focusable="True"
 			HorizontalScrollBarVisibility="Disabled"
 			VerticalScrollBarVisibility="Auto">
 
@@ -156,6 +169,9 @@
 					IsEnabled="{Binding IsInitialized, Mode=OneWay}"
 					ScrollToRecordSignal="{Binding ScrollToRecordSignal, Mode=OneWay}"
 					ViewState="{Binding ViewState, Mode=TwoWay}" />
+
+				<!--  The list takes the keys as the editor opens or its tab is chosen, and a click on a record gives it them too.  -->
+				<input:FocusOnShowBehavior />
 			</Interaction.Behaviors>
 
 			<virtualizationControls:TypeRecyclingItemsControl

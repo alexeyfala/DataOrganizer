@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -18,8 +17,8 @@ namespace DataOrganizer.UI.Behaviors;
 
 /// <summary>
 /// Keeps the place of the records in the associated <see cref="ScrollViewer" />: once enabled, brings back
-/// <see cref="ViewState" /> and then reports the record at the top after each scroll; also scrolls to either edge, by its
-/// commands and by Home and End, and to each record of <see cref="ScrollToRecordSignal" />.
+/// <see cref="ViewState" /> and then reports the record at the top after each scroll; also scrolls to either edge by its
+/// commands, and to each record of <see cref="ScrollToRecordSignal" />.
 /// </summary>
 internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer>
 {
@@ -131,29 +130,6 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 
 	#region Event Handlers
 	/// <summary>
-	/// <see cref="InputElement.KeyDownEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
-	/// </summary>
-	private void AssociatedObject_KeyDown(object? sender, KeyEventArgs e)
-	{
-		// The scroll viewer itself handles only the page keys.
-		RelayCommand? command = e.Key switch
-		{
-			Key.Home => ScrollToTopCommand,
-			Key.End => ScrollToEndCommand,
-			_ => null
-		};
-
-		if (command is null)
-		{
-			return;
-		}
-
-		command.Execute(null);
-
-		e.Handled = true;
-	}
-
-	/// <summary>
 	/// <see cref="StyledElementBehavior.IsEnabledProperty" /> changed handler.
 	/// </summary>
 	private void IsEnabledProperty_Changed(bool value)
@@ -207,14 +183,6 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 
 	#region Methods
 	/// <inheritdoc />
-	protected override void OnAttached()
-	{
-		base.OnAttached();
-
-		AssociatedObject?.AddHandler(InputElement.KeyDownEvent, AssociatedObject_KeyDown);
-	}
-
-	/// <inheritdoc />
 	protected override void OnAttachedToVisualTree()
 	{
 		base.OnAttachedToVisualTree();
@@ -243,8 +211,6 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		_revealSubscription.Disposable = null;
 
 		_scrollSubscription.Disposable = null;
-
-		AssociatedObject?.RemoveHandler(InputElement.KeyDownEvent, AssociatedObject_KeyDown);
 
 		base.OnDetaching();
 	}
