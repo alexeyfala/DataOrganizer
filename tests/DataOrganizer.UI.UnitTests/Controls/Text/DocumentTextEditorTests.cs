@@ -98,11 +98,11 @@ internal sealed class DocumentTextEditorTests
 		window.RequestedThemeVariant = ThemeVariant.Dark;
 
 		// Assert
-		bool isRecolored = await WaitForColors(sut, x => x.Length > 1 && x[0] != lightColor);
+		await WaitForColors(sut, x => x.Length > 1 && x[0] != lightColor);
 
-		isRecolored
+		GetWordColors(sut)[0]
 			.Should()
-			.BeTrue();
+			.NotBe(lightColor);
 	}
 
 	/// <summary>
@@ -761,11 +761,11 @@ internal sealed class DocumentTextEditorTests
 		sut.Document = new(PowerShellText);
 
 		// Assert
-		bool isColored = await WaitForColors(sut, static x => x.Distinct().Count() > 1);
+		await WaitForColors(sut, static x => x.Distinct().Count() > 1);
 
-		isColored
+		GetWordColors(sut).Distinct()
 			.Should()
-			.BeTrue();
+			.HaveCountGreaterThan(1);
 	}
 
 	/// <summary>
@@ -3201,11 +3201,11 @@ internal sealed class DocumentTextEditorTests
 		sut.SyntaxLanguage = PowerShellLanguage;
 
 		// Assert
-		bool isColored = await WaitForColors(sut, static x => x.Distinct().Count() > 1);
+		await WaitForColors(sut, static x => x.Distinct().Count() > 1);
 
-		isColored
+		GetWordColors(sut).Distinct()
 			.Should()
-			.BeTrue();
+			.HaveCountGreaterThan(1);
 	}
 
 	/// <summary>
@@ -3327,11 +3327,17 @@ internal sealed class DocumentTextEditorTests
 		sut.SyntaxLanguage = PowerShellLanguage;
 
 		// Assert
-		bool isDark = await WaitForColors(sut, x => x.Distinct().Count() > 1 && x[0] != lightColor);
+		await WaitForColors(sut, x => x.Distinct().Count() > 1 && x[0] != lightColor);
 
-		isDark
+		Color[] colors = GetWordColors(sut);
+
+		colors.Distinct()
 			.Should()
-			.BeTrue();
+			.HaveCountGreaterThan(1);
+
+		colors[0]
+			.Should()
+			.NotBe(lightColor);
 	}
 
 	/// <summary>
@@ -4500,7 +4506,7 @@ internal sealed class DocumentTextEditorTests
 	/// <summary>
 	/// Waits until the colors of the first line meet a condition, as the tokenizer colors the words on a thread of its own.
 	/// </summary>
-	private static ValueTask<bool> WaitForColors(TextEditor editor, Func<Color[], bool> condition)
+	private static ValueTask WaitForColors(TextEditor editor, Func<Color[], bool> condition)
 	{
 		// The tokenizer posts the redraws of the colored lines to the UI thread.
 		return Dispatcher

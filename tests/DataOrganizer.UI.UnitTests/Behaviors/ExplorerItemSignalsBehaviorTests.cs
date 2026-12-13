@@ -145,11 +145,9 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		window.Show();
 
 		// A selection, were it made, would come within this wait.
-		_ = await Dispatcher
+		await Dispatcher
 			.UIThread
-			.RunJobsUntilAsync(
-				() => selectCommand.ReceivedCalls().Any(),
-				maxRepeats: 30);
+			.RunJobsForAsync(repeats: 30);
 
 		window.Close();
 

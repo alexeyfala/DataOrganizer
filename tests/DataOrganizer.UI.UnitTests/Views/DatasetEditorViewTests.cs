@@ -199,7 +199,7 @@ internal sealed class DatasetEditorViewTests
 		// Act
 		Task adding = viewModel.AddValueCoreAsync("Added", null, scrollToRecord: true);
 
-		_ = await Dispatcher
+		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(() => adding.IsCompleted);
 
@@ -4589,7 +4589,7 @@ internal sealed class DatasetEditorViewTests
 	private static async Task WaitForGroupsAsync(DatasetEditorViewModel viewModel, bool isExpanded)
 	{
 		// The groups change one after another from the thread pool, which the clock of the test does not drive.
-		_ = await Dispatcher
+		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(() => viewModel.Records.OfType<RecordsGroup>().All(x => x.IsExpanded == isExpanded));
 
@@ -4604,7 +4604,7 @@ internal sealed class DatasetEditorViewTests
 			return watch.Elapsed > AnimationTime;
 		}
 
-		_ = await Dispatcher
+		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(HasAnimationTimePassed);
 	}

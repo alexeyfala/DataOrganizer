@@ -126,7 +126,7 @@ internal sealed class PointerOverBackgroundStyleTests
 				.Should()
 				.BeTrue();
 
-			_ = await Dispatcher
+			await Dispatcher
 				.UIThread
 				.RunJobsUntilAsync(() => IsFilledWith((Color)darkBody!));
 
@@ -146,7 +146,7 @@ internal sealed class PointerOverBackgroundStyleTests
 			theme.BaseTheme = savedBaseTheme;
 
 			// The tests that follow read the colors of the theme.
-			_ = await Dispatcher
+			await Dispatcher
 				.UIThread
 				.RunJobsUntilAsync(IsBodyBack);
 		}
