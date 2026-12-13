@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -65,6 +66,11 @@ internal sealed class DatasetEditorViewTests
 	private const int RecordCount = 50;
 
 	/// <summary>
+	/// Class of the row of a record and of the header of a group, which the pointer and the selection fill.
+	/// </summary>
+	private const string RecordRowClass = "PointerOverBackgroundStyle";
+
+	/// <summary>
 	/// Name of the list of the records.
 	/// </summary>
 	private const string RecordsHostName = "RecordsHost";
@@ -78,6 +84,11 @@ internal sealed class DatasetEditorViewTests
 	/// Index of the record that a scroll brings to the top, one that the list shows from the start.
 	/// </summary>
 	private const int ScrolledRecordIndex = 5;
+
+	/// <summary>
+	/// Class of the row of the selected record.
+	/// </summary>
+	private const string SelectedClass = "selected";
 
 	/// <summary>
 	/// Index of the stored record at the top.
@@ -103,10 +114,10 @@ internal sealed class DatasetEditorViewTests
 	#region Methods
 	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a record added with a scroll at the end of a list scrolled to
-	/// its top comes to the bottom of the list, and its view, which the scroll builds, has loaded when the highlight comes.
+	/// its top comes to the bottom of the list.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task AddValueCoreAsync_Brings_A_Record_Added_At_The_End_Into_View_And_Highlights_It()
+	public async Task AddValueCoreAsync_Brings_A_Record_Added_At_The_End_Into_View()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -185,14 +196,6 @@ internal sealed class DatasetEditorViewTests
 
 		WaitUntilFollowed(time, viewModel);
 
-		// A highlight that comes before the view has loaded is lost: the view takes it only once loaded.
-		bool? isLoadedAtHighlight = null;
-
-		using IDisposable highlights = viewModel.HighlightSignal.Subscribe(x => isLoadedAtHighlight = recordsScroller
-			.GetVisualDescendants()
-			.OfType<DatasetFieldView>()
-			.Any(view => ReferenceEquals(view.DataContext, x) && view.IsLoaded));
-
 		// Act
 		Task adding = viewModel.AddValueCoreAsync("Added", null, scrollToRecord: true);
 
@@ -206,10 +209,6 @@ internal sealed class DatasetEditorViewTests
 		FindRecordBottom(recordsScroller, viewModel.Records[^1])
 			.Should()
 			.BeApproximately(recordsScroller.Viewport.Height, 0.5);
-
-		isLoadedAtHighlight
-			.Should()
-			.BeTrue();
 	}
 
 	/// <summary>
@@ -2549,6 +2548,536 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: the pointer over the selected record keeps the fill the record has without it, the
+	/// fill of the selection, not the one of the pointer.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Over_The_Selected_Record_Keeps_Its_Fill()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control selected = recordsHost.ContainerFromIndex(1)!;
+
+		Control other = recordsHost.ContainerFromIndex(2)!;
+
+		window.Click(window.CenterOf(FindText(selected)));
+
+		window.MouseMove(window.CenterOf(FindText(other)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Grid row = FindRow(selected);
+
+		IBrush? selectionFill = row.Background;
+
+		// Act
+		window.MouseMove(window.CenterOf(FindText(selected)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		row.IsPointerOver
+			.Should()
+			.BeTrue();
+
+		row.Background
+			.Should()
+			.NotBeNull()
+			.And
+			.BeSameAs(selectionFill);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press inside the open note of a record selects nothing.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Inside_The_Note_Of_A_Record_Selects_Nothing()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new ValueRecord
+				{
+					Note = "Note",
+					Value = "Value"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control container = recordsHost.ContainerFromIndex(0)!;
+
+		NoteView note = container
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		note
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SelectableTextBlock noteText = note
+			.GetLogicalDescendants()
+			.OfType<SelectableTextBlock>()
+			.Single();
+
+		TopLevel popupRoot = TopLevel.GetTopLevel(noteText)!;
+
+		// Act
+		popupRoot.Click(popupRoot.CenterOf(noteText));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		note.IsNoteOpen
+			.Should()
+			.BeTrue();
+
+		viewModel.SelectedRecord
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on another record moves the selection and its fill there.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_On_Another_Record_Moves_The_Selection()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control first = recordsHost.ContainerFromIndex(0)!;
+
+		Control second = recordsHost.ContainerFromIndex(1)!;
+
+		window.Click(window.CenterOf(FindText(first)));
+
+		// Act
+		window.Click(window.CenterOf(FindText(second)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[1]);
+
+		FindRow(first).Classes
+			.Should()
+			.NotContain(SelectedClass);
+
+		FindRow(second).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on the header of a group, or on its frame between its records, selects the
+	/// group and fills its header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Selects_The_Group_From_Its_Header_And_Its_Frame([Values] bool onHeader)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Expander expander = FindGroupExpander(sut, "Group")!;
+
+		Control firstChild = expander
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Single()
+			.ContainerFromIndex(0)!;
+
+		// The records inside a group stand 4 px apart: the press falls between the first and the second.
+		Point point = onHeader
+			? window.CenterOf(FindText(expander))
+			: firstChild.TranslatePoint(new Point(firstChild.Bounds.Width / 2.0, firstChild.Bounds.Height + 2.0), window)!.Value;
+
+		// Act
+		window.Click(point);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[0]);
+
+		FindRow(expander).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the left or the right button on the text of a record or on its button
+	/// selects the record and fills its row.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Selects_The_Record_Under_It(
+		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button,
+		[Values] bool onButton)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			// The records have values, so their copy buttons are enabled.
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control container = recordsHost.ContainerFromIndex(1)!;
+
+		Visual target = onButton
+			? container
+				.GetVisualDescendants()
+				.OfType<Button>()
+				.First(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ContentCopy })
+			: FindText(container);
+
+		// Act
+		window.Click(window.CenterOf(target), button);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[1]);
+
+		FindRow(container).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a change of the size of the list that keeps its place does not save the place.
 	/// </summary>
 	[AvaloniaTest]
@@ -3313,6 +3842,107 @@ internal sealed class DatasetEditorViewTests
 			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: once the list scrolls away from the selected record, the views it reuses for other
+	/// records show no fill of the selection, and the record shows it again when the list comes back.
+	/// </summary>
+	[AvaloniaTest]
+	public void Scroll_Shows_The_Fill_Only_On_The_Selected_Record()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		window.Click(window.CenterOf(FindText(recordsHost.ContainerFromIndex(0)!)));
+
+		// Act
+		ScrollToRecord(recordsHost, recordsScroller, RecordCount - 10);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control[] filledAway = [.. recordsHost
+			.GetRealizedContainers()
+			.Where(static x => x.IsVisible && FindRow(x).Classes.Contains(SelectedClass))];
+
+		recordsScroller.Offset = default;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		filledAway
+			.Should()
+			.HaveCount(0);
+
+		FindRow(recordsHost.ContainerFromIndex(0)!).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
 	#endregion
 
 	#region Helpers
@@ -3373,6 +4003,28 @@ internal sealed class DatasetEditorViewTests
 			.ContainerFromIndex(index)?
 			.TranslatePoint(default, recordsScroller)?
 			.Y;
+	}
+
+	/// <summary>
+	/// Returns the first row of a record inside <paramref name="root" />: the row of a record, or the header of a group.
+	/// </summary>
+	private static Grid FindRow(Visual root)
+	{
+		return root
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First(static x => x.Classes.Contains(RecordRowClass));
+	}
+
+	/// <summary>
+	/// Returns the first shown text inside <paramref name="root" />: the text of a record, or the name of a group.
+	/// </summary>
+	private static TextBlock FindText(Visual root)
+	{
+		return root
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.First(static x => x.IsEffectivelyVisible);
 	}
 
 	/// <summary>

@@ -26,7 +26,6 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
-using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -194,11 +193,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog offers a second way to confirm; a group added that way
-	/// is scrolled to and then highlighted, one added by the default button neither.
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog offers a second way to confirm; the new group takes
+	/// the selection from the record selected before, with no highlight, and one added the second way is scrolled to.
 	/// </summary>
 	[Test]
-	public async Task AddGroupCommand_Scrolls_To_The_Group_Confirmed_The_Second_Way([Values] bool isSecondary)
+	public async Task AddGroupCommand_Selects_The_Group_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
 		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
@@ -238,6 +237,8 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
+		sut.SelectedRecord = new ValueRecord();
+
 		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
 
 		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
@@ -248,7 +249,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -257,6 +258,10 @@ internal sealed class DatasetEditorViewModelTests
 		signals
 			.Should()
 			.Equal(expected);
+
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(sut.Records[0]);
 	}
 
 	/// <summary>
@@ -668,11 +673,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the dialog offers a second way to confirm; a record added that
-	/// way is scrolled to and then highlighted, one added by the default button neither.
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the dialog offers a second way to confirm; the new record
+	/// takes the selection from the record selected before, with no highlight, and one added the second way is scrolled to.
 	/// </summary>
 	[Test]
-	public async Task AddKeyValueCommand_Scrolls_To_The_Record_Confirmed_The_Second_Way([Values] bool isSecondary)
+	public async Task AddKeyValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
 		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
@@ -715,6 +720,8 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
+		sut.SelectedRecord = new ValueRecord();
+
 		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
 
 		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
@@ -725,7 +732,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -734,6 +741,10 @@ internal sealed class DatasetEditorViewModelTests
 		signals
 			.Should()
 			.Equal(expected);
+
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(sut.Records[0]);
 	}
 
 	/// <summary>
@@ -1006,11 +1017,11 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the dialog offers a second way to confirm; a record added that
-	/// way is scrolled to and then highlighted, one added by the default button neither.
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the dialog offers a second way to confirm; the new record takes
+	/// the selection from the record selected before, with no highlight, and one added the second way is scrolled to.
 	/// </summary>
 	[Test]
-	public async Task AddValueCommand_Scrolls_To_The_Record_Confirmed_The_Second_Way([Values] bool isSecondary)
+	public async Task AddValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
 		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
@@ -1050,6 +1061,8 @@ internal sealed class DatasetEditorViewModelTests
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
+		sut.SelectedRecord = new ValueRecord();
+
 		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
 
 		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
@@ -1060,7 +1073,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -1069,6 +1082,10 @@ internal sealed class DatasetEditorViewModelTests
 		signals
 			.Should()
 			.Equal(expected);
+
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(sut.Records[0]);
 	}
 
 	/// <summary>
@@ -2309,6 +2326,63 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteRecordAsync" />: the selection goes away with the deleted record, and with a
+	/// deleted group that holds the selected record.
+	/// </summary>
+	[Test]
+	public async Task DeleteRecordAsync_Clears_The_Selection_Inside_The_Deleted_Record([Values] bool isNested)
+	{
+		// Arrange
+		ValueRecord selected = new();
+
+		RecordsGroup group = new();
+
+		if (isNested)
+		{
+			group.Children.Add(selected);
+		}
+
+		DatasetRecordBase[] records = isNested ? [group] : [group, selected];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut
+			.Records
+			.AddRange(records);
+
+		sut.SelectedRecord = selected;
+
+		// Act
+		await sut.DeleteRecordAsync(isNested ? group : selected);
+
+		// Assert
+		sut.SelectedRecord
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteRecordAsync" />: removes the given record from the collection and persists the change.
 	/// </summary>
 	[Test]
@@ -2420,6 +2494,56 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Records
 			.Should()
 			.NotContain(records[0]);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteRecordAsync" />: the deletion of a record that neither is nor holds the
+	/// selected one keeps the selection.
+	/// </summary>
+	[Test]
+	public async Task DeleteRecordAsync_Keeps_The_Selection_Of_Another_Record()
+	{
+		// Arrange
+		ValueRecord selected = new();
+
+		RecordsGroup group = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut
+			.Records
+			.AddRange([group, selected]);
+
+		sut.SelectedRecord = selected;
+
+		// Act
+		await sut.DeleteRecordAsync(group);
+
+		// Assert
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(selected);
 	}
 
 	/// <summary>
@@ -3038,15 +3162,20 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.EditNoteCoreAsync" />: updates the record's note and persists the change.
+	/// <see cref="DatasetEditorViewModel.EditNoteCoreAsync" />: updates the record's note, persisting only when the note actually changed.
 	/// </summary>
 	[Test]
-	public async Task EditNoteCoreAsync_Edits_Note_Of_Record()
+	public async Task EditNoteCoreAsync_Edits_Note_Of_Record([Values] bool isSameValue)
 	{
 		// Arrange
 		string note = RandomString.Create(10);
 
 		ValueRecord target = new();
+
+		if (isSameValue)
+		{
+			target.Note = note;
+		}
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -3081,7 +3210,61 @@ internal sealed class DatasetEditorViewModelTests
 			.Should()
 			.Be(note);
 
-		await dbAccess.Received(1).UpdateFileContentsAsync(
+		await dbAccess.Received(isSameValue ? 0 : 1).UpdateFileContentsAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<byte[]>(),
+			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditNoteCoreAsync" />: an empty note given to a record without one, or no note given
+	/// to a record with an empty one, changes nothing and is not persisted.
+	/// </summary>
+	[Test]
+	public async Task EditNoteCoreAsync_Takes_An_Empty_Note_For_No_Note([Values] bool isNoteGiven)
+	{
+		// Arrange
+		string? oldNote = isNoteGiven ? null : string.Empty;
+
+		ValueRecord target = new()
+		{
+			Note = oldNote
+		};
+
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		// Act
+		await sut.EditNoteCoreAsync(target, isNoteGiven ? string.Empty : null);
+
+		// Assert
+		target.Note
+			.Should()
+			.Be(oldNote);
+
+		await dbAccess.DidNotReceive().UpdateFileContentsAsync(
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
@@ -3649,22 +3832,13 @@ internal sealed class DatasetEditorViewModelTests
 
 		ValueRecord second = new();
 
-		List<DatasetRecordBase> highlighted = [];
-
-		// A move that got through would pulse the record at once.
-		using AutoMock mock = AutoMock.GetLoose(builder => builder
-			.RegisterType<InlineDispatcherAccessor>()
-			.As<IDispatcherAccessor>());
+		using AutoMock mock = AutoMock.GetLoose();
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
 
 		sut
 			.Records
 			.AddRange([first, second]);
-
-		using IDisposable subscription = sut
-			.HighlightSignal
-			.Subscribe(highlighted.Add);
 
 		DatasetRecordMove move = new()
 		{
@@ -3680,10 +3854,6 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Records
 			.Should()
 			.Equal(first, second);
-
-		highlighted
-			.Should()
-			.BeEmpty();
 	}
 
 	/// <summary>
@@ -3697,8 +3867,6 @@ internal sealed class DatasetEditorViewModelTests
 		ValueRecord first = new();
 
 		ValueRecord second = new();
-
-		List<DatasetRecordBase> highlighted = [];
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -3717,11 +3885,6 @@ internal sealed class DatasetEditorViewModelTests
 			builder
 				.RegisterType<FileContentsOpener>()
 				.As<IFileContentsOpener>();
-
-			// A move that got through would pulse the record at once.
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
 		});
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
@@ -3731,10 +3894,6 @@ internal sealed class DatasetEditorViewModelTests
 		sut
 			.Records
 			.AddRange([first, second]);
-
-		using IDisposable subscription = sut
-			.HighlightSignal
-			.Subscribe(highlighted.Add);
 
 		DatasetRecordMove move = new()
 		{
@@ -3750,15 +3909,11 @@ internal sealed class DatasetEditorViewModelTests
 		sut.Records
 			.Should()
 			.Equal(first, second);
-
-		highlighted
-			.Should()
-			.BeEmpty();
 	}
 
 	/// <summary>
 	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a record dropped onto its own edge stays where it is, so nothing is
-	/// saved or pulsed.
+	/// saved.
 	/// </summary>
 	[Test]
 	public async Task MoveRecordAsync_Leaves_A_Record_At_Its_Own_Edge()
@@ -3771,8 +3926,6 @@ internal sealed class DatasetEditorViewModelTests
 		ValueRecord third = new();
 
 		int changes = 0;
-
-		List<DatasetRecordBase> highlighted = [];
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -3795,10 +3948,6 @@ internal sealed class DatasetEditorViewModelTests
 			builder
 				.RegisterType<FakeTimeProvider>()
 				.As<TimeProvider>();
-
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
 		});
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
@@ -3810,10 +3959,6 @@ internal sealed class DatasetEditorViewModelTests
 			.AddRange([first, second, third]);
 
 		sut.Records.CollectionChanged += (_, _) => changes++;
-
-		using IDisposable subscription = sut
-			.HighlightSignal
-			.Subscribe(highlighted.Add);
 
 		// The slot right after the first record is where the second one already is.
 		DatasetRecordMove move = new()
@@ -3831,21 +3976,17 @@ internal sealed class DatasetEditorViewModelTests
 			.Should()
 			.Be(0);
 
-		highlighted
-			.Should()
-			.BeEmpty();
-
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
 			.UpdateFileContentsAsync(default, default!, default, default);
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: moves the dropped record, saves the records and pulses the record,
-	/// doing none of it when the dataset is read-only.
+	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: moves the dropped record and saves the records, doing neither when
+	/// the dataset is read-only.
 	/// </summary>
 	[Test]
-	public async Task MoveRecordAsync_Moves_Saves_And_Highlights_Only_When_Editable([Values] bool isReadOnly)
+	public async Task MoveRecordAsync_Moves_And_Saves_Only_When_Editable([Values] bool isReadOnly)
 	{
 		// Arrange
 		ValueRecord first = new();
@@ -3853,8 +3994,6 @@ internal sealed class DatasetEditorViewModelTests
 		ValueRecord second = new();
 
 		ValueRecord third = new();
-
-		List<DatasetRecordBase> highlighted = [];
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
@@ -3877,10 +4016,6 @@ internal sealed class DatasetEditorViewModelTests
 			builder
 				.RegisterType<FakeTimeProvider>()
 				.As<TimeProvider>();
-
-			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
 		});
 
 		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
@@ -3893,10 +4028,6 @@ internal sealed class DatasetEditorViewModelTests
 			.Records
 			.AddRange([first, second, third]);
 
-		using IDisposable subscription = sut
-			.HighlightSignal
-			.Subscribe(highlighted.Add);
-
 		DatasetRecordMove move = new()
 		{
 			Index = 3,
@@ -3907,8 +4038,6 @@ internal sealed class DatasetEditorViewModelTests
 		DatasetRecordBase[] expected = isReadOnly
 			? [first, second, third]
 			: [second, third, first];
-
-		DatasetRecordBase[] expectedHighlighted = isReadOnly ? [] : [first];
 
 		// Act
 		await sut
@@ -3924,10 +4053,6 @@ internal sealed class DatasetEditorViewModelTests
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
-
-		highlighted
-			.Should()
-			.Equal(expectedHighlighted);
 	}
 
 	/// <summary>
@@ -3997,84 +4122,6 @@ internal sealed class DatasetEditorViewModelTests
 		reported
 			.Should()
 			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorViewModel.MoveRecordAsync" />: a highlight that fails does not stop the save of the moved records;
-	/// its failure comes out after the save.
-	/// </summary>
-	[Test]
-	public async Task MoveRecordAsync_Saves_The_Records_When_The_Highlight_Fails()
-	{
-		// Arrange
-		ValueRecord first = new();
-
-		ValueRecord second = new();
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
-
-			serializer
-				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
-				.Returns(RandomValues.CreateBytes(10));
-
-			dispatcher
-				.PostAsync(Arg.Any<Action>(), Arg.Any<UiPriority>())
-				.Returns(Task.FromException(new InvalidOperationException()));
-
-			builder.RegisterInstance(dbAccess);
-
-			builder.RegisterInstance(serializer);
-
-			builder.RegisterInstance(dispatcher);
-
-			builder
-				.RegisterType<FileContentsWriter>()
-				.As<IFileContentsWriter>();
-
-			builder
-				.RegisterType<FakeTimeProvider>()
-				.As<TimeProvider>();
-		});
-
-		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
-
-		await sut.ContainerLoadedAsync();
-
-		sut
-			.Records
-			.AddRange([first, second]);
-
-		DatasetRecordMove move = new()
-		{
-			Index = 2,
-			Record = first,
-			Target = sut.Records
-		};
-
-		// Act
-		Func<Task> act = () => sut
-			.MoveRecordCommand
-			.ExecuteAsync(move);
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<InvalidOperationException>();
-
-		await dbAccess.Received(1).UpdateFileContentsAsync(
-			Arg.Any<Guid>(),
-			Arg.Any<byte[]>(),
-			Arg.Any<DateTime?>());
-
-		await dispatcher
-			.Received(1)
-			.PostAsync(Arg.Any<Action>(), UiPriority.Background);
 	}
 
 	/// <summary>

@@ -8,6 +8,18 @@
 	</Style>
 
 	<!--
+		After the pointer style, so the fill of a selected row stays under the pointer. The fill is the one Material gives a
+		selected row of a tree: its body color at 24 %.
+	-->
+	<Style Selector="Grid.PointerOverBackgroundStyle.selected">
+		<Setter Property="Background">
+			<SolidColorBrush
+				Opacity="0.24"
+				Color="{StaticResource MaterialBodyColor}" />
+		</Setter>
+	</Style>
+
+	<!--
 		One look for every scroll bar, the text editors with their own Fluent theme included: the narrow rounded bar of
 		Material, which keeps its width, as a bar that grows under the pointer moves what it lies over.
 	-->

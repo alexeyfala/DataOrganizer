@@ -54,6 +54,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	public IObservable<DatasetRecordBase> ScrollToRecordSignal => _scrollToRecordSignal;
 
 	/// <summary>
+	/// The record the user pressed or added last; <c>null</c> before the first one and once it is deleted.
+	/// </summary>
+	[ObservableProperty]
+	public partial DatasetRecordBase? SelectedRecord { get; set; }
+
+	/// <summary>
 	/// The record at the top of the list and how far the list is scrolled into it.
 	/// </summary>
 	[ObservableProperty]
@@ -115,15 +121,15 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <summary>
-	/// Moves a dragged record to the place it is dropped at, highlights it and saves the records.
+	/// Moves a dragged record to the place it is dropped at and saves the records.
 	/// </summary>
 	[RelayCommand]
-	internal async Task MoveRecordAsync(DatasetRecordMove? move)
+	internal Task MoveRecordAsync(DatasetRecordMove? move)
 	{
 		// The drop target runs the command without asking "CanExecute", so the rule is checked here.
 		if (move is null || !IsEditingEnabled)
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
 		if (!DatasetRecordTree.Move(
@@ -132,17 +138,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			move.Target,
 			move.Index))
 		{
-			return;
+			return Task.CompletedTask;
 		}
-
-		// The save does not wait for the highlight, and a failure of the highlight comes out after the save.
-		Task highlight = _dispatcher.PostAsync(() => _highlightSignal.OnNext(move.Record), UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
-		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
-
-		await highlight.ConfigureAwait(false);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <summary>
@@ -640,6 +641,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		DatasetRecordTree.Delete(Records, record);
 
+		// The selected record may be the deleted one or lie inside a deleted group.
+		if (SelectedRecord is { } selected && DatasetRecordTree.FindTopRecord(Records, selected) is null)
+		{
+			SelectedRecord = null;
+		}
+
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
 
@@ -672,6 +679,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string? note,
 		CancellationToken token = default)
 	{
+		// A record without a note and an empty note show the same.
+		if (string.Equals(note ?? string.Empty, record.Note ?? string.Empty, StringComparison.Ordinal))
+		{
+			_logger.LogInformation("Ignoring edit of note because note is the same");
+
+			return Task.CompletedTask;
+		}
+
 		_logger.LogInformation("Editing a note of a record");
 
 		record.Note = note;
@@ -862,8 +877,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <summary>
-	/// Adds <paramref name="record" /> at the end of <paramref name="group" />, or of the records without one, and saves the
-	/// records; with <paramref name="scrollToRecord" /> the view also scrolls to the record and highlights it.
+	/// Adds <paramref name="record" /> at the end of <paramref name="group" />, or of the records without one, selects it and
+	/// saves the records; with <paramref name="scrollToRecord" /> the view also scrolls to the record.
 	/// </summary>
 	private async Task AddRecordAsync(
 		DatasetRecordBase record,
@@ -873,9 +888,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	{
 		DatasetRecordTree.Add(Records, record, group);
 
-		// The save does not wait for the view, and a failure of the view comes out after the save.
+		SelectedRecord = record;
+
+		// The save does not wait for the scroll, and a failure of the scroll comes out after the save.
 		Task shown = scrollToRecord
-			? ShowRecordAsync(record)
+			? _dispatcher.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
 			: Task.CompletedTask;
 
 		await SaveContentsAsync(FileContentsChange.Edit, token).ConfigureAwait(false);
@@ -970,21 +987,6 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		{
 			contents.ZeroMemory();
 		}
-	}
-
-	/// <summary>
-	/// Scrolls the view to <paramref name="record" />, then highlights it.
-	/// </summary>
-	private async Task ShowRecordAsync(DatasetRecordBase record)
-	{
-		await _dispatcher
-			.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
-			.ConfigureAwait(false);
-
-		// A view the scroll has just built takes the highlight once it is loaded, which comes before the next post.
-		await _dispatcher
-			.PostAsync(() => _highlightSignal.OnNext(record), UiPriority.Background)
-			.ConfigureAwait(false);
 	}
 	#endregion
 }

@@ -170,6 +170,8 @@
 					ScrollToRecordSignal="{Binding ScrollToRecordSignal, Mode=OneWay}"
 					ViewState="{Binding ViewState, Mode=TwoWay}" />
 
+				<behaviors:DatasetSelectionBehavior SelectedRecord="{Binding SelectedRecord, Mode=TwoWay}" />
+
 				<!--  The list takes the keys as the editor opens or its tab is chosen, and a click on a record gives it them too.  -->
 				<input:FocusOnShowBehavior />
 			</Interaction.Behaviors>

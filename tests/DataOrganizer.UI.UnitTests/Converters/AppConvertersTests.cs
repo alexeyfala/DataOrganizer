@@ -19,6 +19,60 @@ internal sealed class AppConvertersTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="AppConverters.AreSame" />: two equal objects are not one object.
+	/// </summary>
+	[Test]
+	public void AreSame_Is_False_For_Two_Equal_Objects()
+	{
+		// Act
+		object? result = Convert(AppConverters.AreSame, new string('a', 3), new string('a', 3));
+
+		// Assert
+		result
+			.Should()
+			.Be(false);
+	}
+
+	/// <summary>
+	/// <see cref="AppConverters.AreSame" />: a missing object is never the same, as another missing one too.
+	/// </summary>
+	[TestCase(true)]
+	[TestCase(false)]
+	public void AreSame_Is_False_Without_An_Object(bool hasFirst)
+	{
+		// Arrange
+		object? first = hasFirst
+			? new object()
+			: null;
+
+		// Act
+		object? result = Convert(AppConverters.AreSame, first, null);
+
+		// Assert
+		result
+			.Should()
+			.Be(false);
+	}
+
+	/// <summary>
+	/// <see cref="AppConverters.AreSame" />: one object given twice is the same.
+	/// </summary>
+	[Test]
+	public void AreSame_Is_True_For_One_Object()
+	{
+		// Arrange
+		object item = new();
+
+		// Act
+		object? result = Convert(AppConverters.AreSame, item, item);
+
+		// Assert
+		result
+			.Should()
+			.Be(true);
+	}
+
+	/// <summary>
 	/// <see cref="AppConverters.FieldLabelAutomationName" />: a field with a label is named by the label, not by its placeholder.
 	/// </summary>
 	[Test]
@@ -326,6 +380,18 @@ internal sealed class AppConvertersTests
 	{
 		return converter.Convert(
 			[extent, viewport],
+			typeof(object),
+			null,
+			CultureInfo.CurrentCulture);
+	}
+
+	/// <summary>
+	/// Runs a converter over two objects.
+	/// </summary>
+	private static object? Convert(FuncMultiValueConverter<object?, bool> converter, object? first, object? second)
+	{
+		return converter.Convert(
+			[first, second],
 			typeof(object),
 			null,
 			CultureInfo.CurrentCulture);

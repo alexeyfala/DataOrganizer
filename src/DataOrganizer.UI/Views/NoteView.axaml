@@ -53,7 +53,8 @@
 
 		<!--
 			The light dismiss overlay must not cover the icon: once it went away, the icon would take
-			the pointer back and the hover would open the popup again.
+			the pointer back and the hover would open the popup again. A click outside closes the popup and still reaches the
+			place it falls on, as in the menus.
 		-->
 		<Popup
 			Grid.Row="1"
@@ -61,6 +62,7 @@
 			MaxHeight="500.0"
 			IsLightDismissEnabled="True"
 			IsOpen="{Binding IsNoteOpen, Mode=TwoWay}"
+			OverlayDismissEventPassThrough="True"
 			OverlayInputPassThroughElement="{Binding #View}"
 			Placement="Bottom"
 			PlacementTarget="{Binding #ReadableIcon}"

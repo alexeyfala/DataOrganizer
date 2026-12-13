@@ -38,9 +38,9 @@ internal sealed partial class UnusedStylingTests
 	private const string SelectorAttributeName = "Selector";
 
 	/// <summary>
-	/// Start of the name of an attribute that sets one class, the class following it.
+	/// Start of the name of an attribute or a property element that sets one class, the class following it.
 	/// </summary>
-	private const string SingleClassAttributePrefix = $"{ClassesAttributeName}.";
+	private const string SingleClassPrefix = $"{ClassesAttributeName}.";
 
 	/// <summary>
 	/// Style classes that only a package sets: Material.Avalonia sets <c>no-transitions</c>.
@@ -98,8 +98,8 @@ internal sealed partial class UnusedStylingTests
 	}
 
 	/// <summary>
-	/// Every class a style selects is set by the markup, in <c>Classes</c> or in an attribute of one class, or named by
-	/// a string literal of the code, the classes only a package sets left out.
+	/// Every class a style selects is set by the markup, in <c>Classes</c> or in an attribute or a property element of one
+	/// class, or named by a string literal of the code, the classes only a package sets left out.
 	/// </summary>
 	[Test]
 	public void Markup_Uses_Every_Style_Class_It_Selects()
@@ -191,12 +191,14 @@ internal sealed partial class UnusedStylingTests
 	}
 
 	/// <summary>
-	/// Reads the classes a markup file sets: the names in a <c>Classes</c> attribute and the class of an attribute that
-	/// sets one class.
+	/// Reads the classes a markup file sets: the names in a <c>Classes</c> attribute and the class of an attribute or a
+	/// property element that sets one class, the latter for a value an attribute cannot hold, as a multi-binding.
 	/// </summary>
 	private static IEnumerable<string> ReadSetClasses(XDocument document)
 	{
-		XAttribute[] attributes = [.. document.Descendants().Attributes()];
+		XElement[] elements = [.. document.Descendants()];
+
+		XAttribute[] attributes = [.. elements.Attributes()];
 
 		return
 		[
@@ -205,8 +207,9 @@ internal sealed partial class UnusedStylingTests
 				.SelectMany(static x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)),
 			.. attributes
 				.Select(static x => x.Name.LocalName)
-				.Where(static x => x.StartsWith(SingleClassAttributePrefix, StringComparison.Ordinal))
-				.Select(static x => x[SingleClassAttributePrefix.Length..])
+				.Concat(elements.Select(static x => x.Name.LocalName))
+				.Where(static x => x.StartsWith(SingleClassPrefix, StringComparison.Ordinal))
+				.Select(static x => x[SingleClassPrefix.Length..])
 		];
 	}
 
