@@ -3,20 +3,34 @@
 	xmlns:assists="using:Material.Styles.Assists"
 	xmlns:materialIcons="using:Material.Icons.Avalonia">
 
+	<!--
+		The fills of a row are those Material gives a row of a tree: its body color at 5 % under the pointer. The color
+		follows the body brush, which Material recolors in place when the theme changes; its color key is replaced
+		without notice.
+	-->
 	<Style Selector="Grid.PointerOverBackgroundStyle:pointerover">
-		<Setter Property="Background" Value="{StaticResource MaterialDividerBrush}" />
+		<Setter Property="Background">
+			<SolidColorBrush
+				Opacity="0.05"
+				Color="{Binding Color, Source={StaticResource MaterialBodyBrush}, Mode=OneWay, DataType=SolidColorBrush}" />
+		</Setter>
 	</Style>
 
-	<!--
-		After the pointer style, so the fill of a selected row stays under the pointer. The fill is the one Material gives a
-		selected row of a tree: its body color at 24 %.
-	-->
+	<!--  After the pointer style, so the fill of a selected row stays under the pointer.  -->
 	<Style Selector="Grid.PointerOverBackgroundStyle.selected">
 		<Setter Property="Background">
 			<SolidColorBrush
-				Opacity="0.24"
-				Color="{StaticResource MaterialBodyColor}" />
+				Opacity="{StaticResource SelectedItemOpacity}"
+				Color="{Binding Color, Source={StaticResource MaterialBodyBrush}, Mode=OneWay, DataType=SolidColorBrush}" />
 		</Setter>
+	</Style>
+
+	<!--
+		A selected item of a list is filled as a selected row of a tree, not at the 12 % Material gives a list: its
+		theme holds that number in the template part, with no resource to change it.
+	-->
+	<Style Selector="ListBoxItem:selected /template/ Border#PART_HoverEffect">
+		<Setter Property="Opacity" Value="{StaticResource SelectedItemOpacity}" />
 	</Style>
 
 	<!--
