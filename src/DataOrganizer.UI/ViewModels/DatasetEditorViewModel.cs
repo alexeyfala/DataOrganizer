@@ -160,7 +160,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Name,
-			SecondaryConfirmText = Strings.SaveAndScrollToRecord
+			SecondaryConfirmText = Strings.SaveAndShow
 		};
 
 		if (await _textInputPrompt
@@ -192,7 +192,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Key,
 			MaskValueInput = IsEncrypted,
-			SecondaryConfirmText = Strings.SaveAndScrollToRecord,
+			SecondaryConfirmText = Strings.SaveAndShow,
 			ValueHint = Strings.Value
 		};
 
@@ -226,7 +226,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Value,
 			MaskKeyInput = IsEncrypted,
-			SecondaryConfirmText = Strings.SaveAndScrollToRecord
+			SecondaryConfirmText = Strings.SaveAndShow
 		};
 
 		if (await _textInputPrompt
