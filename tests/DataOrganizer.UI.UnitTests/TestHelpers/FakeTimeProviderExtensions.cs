@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using Microsoft.Extensions.Time.Testing;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace DataOrganizer.UI.UnitTests.TestHelpers;
 
@@ -44,16 +45,25 @@ internal static class FakeTimeProviderExtensions
 
 	/// <summary>
 	/// Runs the jobs of the UI thread and moves <paramref name="time" /> on a frame at a time, running the jobs after each
-	/// frame, until <paramref name="condition" /> holds or the wait runs out.
+	/// frame, until <paramref name="condition" /> holds.
 	/// </summary>
-	public static void RunJobsUntil(this FakeTimeProvider time, Func<bool> condition)
+	/// <exception cref="TimeoutException">The condition did not hold within the longest wait of the fake clock.</exception>
+	public static void RunJobsUntil(
+		this FakeTimeProvider time,
+		Func<bool> condition,
+		[CallerArgumentExpression(nameof(condition))] string? conditionText = null)
 	{
 		Dispatcher
 			.UIThread
 			.RunJobs();
 
-		for (TimeSpan passed = TimeSpan.Zero; passed < MaxWait && !condition(); passed += Frame)
+		for (TimeSpan passed = TimeSpan.Zero; !condition(); passed += Frame)
 		{
+			if (passed >= MaxWait)
+			{
+				throw new TimeoutException($"The condition '{conditionText}' did not hold within {MaxWait.TotalSeconds} s of the fake clock.");
+			}
+
 			time.Advance(Frame);
 
 			Dispatcher
