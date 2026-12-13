@@ -102,6 +102,233 @@ internal sealed class DatasetEditorViewTests
 
 	#region Methods
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a record added with a scroll at the end of a list scrolled to
+	/// its top comes to the bottom of the list, and its view, which the scroll builds, has loaded when the highlight comes.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddValueCoreAsync_Brings_A_Record_Added_At_The_End_Into_View_And_Highlights_It()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// A highlight that comes before the view has loaded is lost: the view takes it only once loaded.
+		bool? isLoadedAtHighlight = null;
+
+		using IDisposable highlights = viewModel.HighlightSignal.Subscribe(x => isLoadedAtHighlight = recordsScroller
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.Any(view => ReferenceEquals(view.DataContext, x) && view.IsLoaded));
+
+		// Act
+		Task adding = viewModel.AddValueCoreAsync("Added", null, scrollToRecord: true);
+
+		_ = await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => adding.IsCompleted);
+
+		await adding;
+
+		// Assert
+		FindRecordBottom(recordsScroller, viewModel.Records[^1])
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height, 0.5);
+
+		isLoadedAtHighlight
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a record added with a scroll to a collapsed group in view, below
+	/// the list, comes to the bottom of the list once the group has opened.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddValueCoreAsync_Brings_A_Record_Added_To_A_Collapsed_Group_Into_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			// The collapsed group shows in the list, and its records, once it opens, reach far below it.
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(2),
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords(10)]
+				},
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount)
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		RecordsGroup group = viewModel
+			.Records
+			.OfType<RecordsGroup>()
+			.Single();
+
+		// Act
+		Task adding = viewModel.AddValueCoreAsync(
+			"Added",
+			group,
+			scrollToRecord: true);
+
+		await WaitForGroupsAsync(viewModel, isExpanded: true);
+
+		await adding;
+
+		// Assert
+		FindRecordBottom(recordsScroller, group.Children[^1])
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a click on a scroll button of the toolbar brings the list to that edge.
 	/// </summary>
 	[AvaloniaTest]
@@ -2924,6 +3151,21 @@ internal sealed class DatasetEditorViewTests
 			.GetVisualDescendants()
 			.OfType<Expander>()
 			.FirstOrDefault(x => x.DataContext is RecordsGroup group && group.Name == name);
+	}
+
+	/// <summary>
+	/// Distance from the top of <paramref name="recordsScroller" /> to the bottom edge of <paramref name="record" />, at the
+	/// root or in a group; <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindRecordBottom(ScrollViewer recordsScroller, DatasetRecordBase record)
+	{
+		Control? view = recordsScroller
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Select(x => x.ContainerFromItem(record))
+			.FirstOrDefault(static x => x is not null);
+
+		return view?.TranslatePoint(default, recordsScroller)?.Y + view?.Bounds.Height;
 	}
 
 	/// <summary>

@@ -154,6 +154,7 @@
 				<behaviors:DatasetScrollBehavior
 					x:Name="RecordsScrolling"
 					IsEnabled="{Binding IsInitialized, Mode=OneWay}"
+					ScrollToRecordSignal="{Binding ScrollToRecordSignal, Mode=OneWay}"
 					ViewState="{Binding ViewState, Mode=TwoWay}" />
 			</Interaction.Behaviors>
 

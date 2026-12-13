@@ -936,4 +936,7 @@
   <data name="QuotedFormat" xml:space="preserve">
     <value>«{0}»</value>
   </data>
+  <data name="SaveAndScrollToRecord" xml:space="preserve">
+    <value>Сохранить с прокруткой к записи</value>
+  </data>
 </root>

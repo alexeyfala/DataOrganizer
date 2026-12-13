@@ -194,6 +194,72 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog offers a second way to confirm; a group added that way
+	/// is scrolled to and then highlighted, one added by the default button neither.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCommand_Scrolls_To_The_Group_Confirmed_The_Second_Way([Values] bool isSecondary)
+	{
+		// Arrange
+		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+
+		// Act
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
+			Arg.Any<CancellationToken>());
+
+		signals
+			.Should()
+			.Equal(expected);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddGroupCoreAsync" />: adds a group to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
@@ -602,6 +668,75 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddKeyValueCommand" />: the dialog offers a second way to confirm; a record added that
+	/// way is scrolled to and then highlighted, one added by the default button neither.
+	/// </summary>
+	[Test]
+	public async Task AddKeyValueCommand_Scrolls_To_The_Record_Confirmed_The_Second_Way([Values] bool isSecondary)
+	{
+		// Arrange
+		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(new KeyValueInput(
+					RandomString.Create(10),
+					RandomString.Create(10),
+					isSecondary));
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+
+		// Act
+		await sut
+			.AddKeyValueCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
+			Arg.Any<CancellationToken>());
+
+		signals
+			.Should()
+			.Equal(expected);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddKeyValueCoreAsync" />: adds a key-value record to the parent group (expanding it) or to the root records and persists the change.
 	/// </summary>
 	[Test]
@@ -868,6 +1003,72 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x!.MaskKeyInput == isEncrypted),
 			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the dialog offers a second way to confirm; a record added that
+	/// way is scrolled to and then highlighted, one added by the default button neither.
+	/// </summary>
+	[Test]
+	public async Task AddValueCommand_Scrolls_To_The_Record_Confirmed_The_Second_Way([Values] bool isSecondary)
+	{
+		// Arrange
+		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+
+		// Act
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0]), (false, sut.Records[0])] : [];
+
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
+			Arg.Any<CancellationToken>());
+
+		signals
+			.Should()
+			.Equal(expected);
 	}
 
 	/// <summary>

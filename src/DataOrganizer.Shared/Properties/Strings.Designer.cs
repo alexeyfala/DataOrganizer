@@ -2032,6 +2032,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save and scroll to record.
+        /// </summary>
+        public static string SaveAndScrollToRecord {
+            get {
+                return ResourceManager.GetString("SaveAndScrollToRecord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Save as.
         /// </summary>
         public static string SaveAs {

@@ -49,6 +49,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	public ObservableCollection<DatasetRecordBase> Records { get; } = [];
 
 	/// <summary>
+	/// Records to scroll the view to.
+	/// </summary>
+	public IObservable<DatasetRecordBase> ScrollToRecordSignal => _scrollToRecordSignal;
+
+	/// <summary>
 	/// The record at the top of the list and how far the list is scrolled into it.
 	/// </summary>
 	[ObservableProperty]
@@ -154,7 +159,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 				Strings.AddGroupToGroup,
 				group),
 			IsSensitive = IsEncrypted,
-			KeyHint = Strings.Name
+			KeyHint = Strings.Name,
+			SecondaryConfirmText = Strings.SaveAndScrollToRecord
 		};
 
 		if (await _textInputPrompt
@@ -164,7 +170,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddGroupCoreAsync(result.Key, group).ConfigureAwait(false);
+		await AddGroupCoreAsync(
+			result.Key,
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -183,6 +192,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Key,
 			MaskValueInput = IsEncrypted,
+			SecondaryConfirmText = Strings.SaveAndScrollToRecord,
 			ValueHint = Strings.Value
 		};
 
@@ -196,7 +206,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		await AddKeyValueCoreAsync(
 			result.Key,
 			result.Value,
-			group).ConfigureAwait(false);
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -214,7 +225,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Value,
-			MaskKeyInput = IsEncrypted
+			MaskKeyInput = IsEncrypted,
+			SecondaryConfirmText = Strings.SaveAndScrollToRecord
 		};
 
 		if (await _textInputPrompt
@@ -224,7 +236,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddValueCoreAsync(result.Key, group).ConfigureAwait(false);
+		await AddValueCoreAsync(
+			result.Key,
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -490,6 +505,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	private readonly Subject<DatasetRecordBase> _highlightSignal = new();
 
+	/// <summary>
+	/// Records to scroll the view to.
+	/// </summary>
+	private readonly Subject<DatasetRecordBase> _scrollToRecordSignal = new();
+
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
 
@@ -538,6 +558,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		_textInputPrompt = textInputPrompt;
 
 		_disposables.Add(_highlightSignal);
+
+		_disposables.Add(_scrollToRecordSignal);
 	}
 	#endregion
 
@@ -546,6 +568,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	internal Task AddGroupCoreAsync(
 		string name,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a records group");
@@ -555,9 +578,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Name = name
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <inheritdoc cref="AddKeyValueAsync" />
@@ -565,6 +590,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string key,
 		string? value,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a key & value record");
@@ -576,15 +602,18 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Value = value
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <inheritdoc cref="AddValueAsync" />
 	internal Task AddValueCoreAsync(
 		string value,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a value record");
@@ -595,9 +624,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Value = value
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <summary>
@@ -831,6 +862,28 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <summary>
+	/// Adds <paramref name="record" /> at the end of <paramref name="group" />, or of the records without one, and saves the
+	/// records; with <paramref name="scrollToRecord" /> the view also scrolls to the record and highlights it.
+	/// </summary>
+	private async Task AddRecordAsync(
+		DatasetRecordBase record,
+		RecordsGroup? group,
+		bool scrollToRecord,
+		CancellationToken token)
+	{
+		DatasetRecordTree.Add(Records, record, group);
+
+		// The save does not wait for the view, and a failure of the view comes out after the save.
+		Task shown = scrollToRecord
+			? ShowRecordAsync(record)
+			: Task.CompletedTask;
+
+		await SaveContentsAsync(FileContentsChange.Edit, token).ConfigureAwait(false);
+
+		await shown.ConfigureAwait(false);
+	}
+
+	/// <summary>
 	/// Sorts the records of a group, or the whole list without one, in a direction once the user agrees.
 	/// </summary>
 	private async Task ConfirmAndSortAsync(RecordsGroup? group, ListSortDirection direction)
@@ -917,6 +970,21 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		{
 			contents.ZeroMemory();
 		}
+	}
+
+	/// <summary>
+	/// Scrolls the view to <paramref name="record" />, then highlights it.
+	/// </summary>
+	private async Task ShowRecordAsync(DatasetRecordBase record)
+	{
+		await _dispatcher
+			.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
+			.ConfigureAwait(false);
+
+		// A view the scroll has just built takes the highlight once it is loaded, which comes before the next post.
+		await _dispatcher
+			.PostAsync(() => _highlightSignal.OnNext(record), UiPriority.Background)
+			.ConfigureAwait(false);
 	}
 	#endregion
 }

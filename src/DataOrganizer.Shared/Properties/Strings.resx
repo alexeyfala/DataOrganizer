@@ -916,4 +916,7 @@
   <data name="QuotedFormat" xml:space="preserve">
     <value>"{0}"</value>
   </data>
+  <data name="SaveAndScrollToRecord" xml:space="preserve">
+    <value>Save and scroll to record</value>
+  </data>
 </root>
