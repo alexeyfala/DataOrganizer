@@ -4,6 +4,14 @@
 	xmlns:materialIcons="using:Material.Icons.Avalonia">
 
 	<!--
+		A row takes the pointer over its whole area, the padding around its texts and buttons included. A style, not a
+		local value, so the fills below win over it.
+	-->
+	<Style Selector="Grid.PointerOverBackgroundStyle">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
+	<!--
 		The fills of a row are those Material gives a row of a tree: its body color at 5 % under the pointer. The color
 		follows the body brush, which Material recolors in place when the theme changes; its color key is replaced
 		without notice.

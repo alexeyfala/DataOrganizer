@@ -885,6 +885,107 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: a single click on the edge of the header of a group, away from its name and its
+	/// chevron, leaves the group expanded, as a single click on its name does.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Edge_Of_The_Header_Of_A_Group_Leaves_It_Expanded()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Expander expander = FindGroupExpander(sut, "Group")!;
+
+		Grid header = FindRow(expander);
+
+		// The edge lies 1 px under the top of the header, inside the padding of its field.
+		Point point = header
+			.TranslatePoint(new Point(header.Bounds.Width / 2.0, 1.0), window)!
+			.Value;
+
+		// Act
+		window.Click(point);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		expander.IsExpanded
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="RecordsGroup.IsExpanded" />: a group expanded or collapsed by code, with the pointer elsewhere, saves
 	/// nothing through its expander.
 	/// </summary>
@@ -2654,6 +2755,116 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the left or the right button between two records of a group keeps the
+	/// selected record and opens no menu, as a press between two records outside a group does.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Between_The_Records_Of_A_Group_Keeps_The_Selection(
+		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Control first = FindGroupExpander(sut, "Group")!
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Single()
+			.ContainerFromIndex(0)!;
+
+		window.Click(window.CenterOf(FindText(first)));
+
+		// The records inside a group stand 4 px apart: the press falls between the first and the second.
+		Point point = first
+			.TranslatePoint(new Point(first.Bounds.Width / 2.0, first.Bounds.Height + 2.0), window)!
+			.Value;
+
+		// Act
+		window.Click(point, button);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(((RecordsGroup)viewModel.Records[0]).Children[0]);
+
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a press inside the open note of a record selects nothing.
 	/// </summary>
 	[AvaloniaTest]
@@ -2869,11 +3080,118 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorView" />: a press on the header of a group, or on its frame between its records, selects the
-	/// group and fills its header.
+	/// <see cref="DatasetEditorView" />: a press on the edge of a record inside a group, away from its texts and buttons,
+	/// selects the record, not the group.
 	/// </summary>
 	[AvaloniaTest]
-	public void Pointer_Press_Selects_The_Group_From_Its_Header_And_Its_Frame([Values] bool onHeader)
+	public void Pointer_Press_On_The_Edge_Of_A_Record_Selects_It()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Control second = FindGroupExpander(sut, "Group")!
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Single()
+			.ContainerFromIndex(1)!;
+
+		// The edge lies 1 px under the top of the record, inside the padding of its field.
+		Point point = second
+			.TranslatePoint(new Point(second.Bounds.Width / 2.0, 1.0), window)!
+			.Value;
+
+		// Act
+		window.Click(point);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(((RecordsGroup)viewModel.Records[0]).Children[1]);
+
+		FindRow(second).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on the name of a group, or on the edge of its header away from its name,
+	/// selects the group and fills its header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Selects_The_Group_From_Its_Header([Values] bool onEdge)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -2949,16 +3267,12 @@ internal sealed class DatasetEditorViewTests
 
 		Expander expander = FindGroupExpander(sut, "Group")!;
 
-		Control firstChild = expander
-			.GetVisualDescendants()
-			.OfType<ItemsControl>()
-			.Single()
-			.ContainerFromIndex(0)!;
+		Grid header = FindRow(expander);
 
-		// The records inside a group stand 4 px apart: the press falls between the first and the second.
-		Point point = onHeader
-			? window.CenterOf(FindText(expander))
-			: firstChild.TranslatePoint(new Point(firstChild.Bounds.Width / 2.0, firstChild.Bounds.Height + 2.0), window)!.Value;
+		// The edge lies 1 px under the top of the header, inside the padding of its field.
+		Point point = onEdge
+			? header.TranslatePoint(new Point(header.Bounds.Width / 2.0, 1.0), window)!.Value
+			: window.CenterOf(FindText(expander));
 
 		// Act
 		window.Click(point);
@@ -3075,6 +3389,107 @@ internal sealed class DatasetEditorViewTests
 		FindRow(container).Classes
 			.Should()
 			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the right button on the header of a group opens the menu of the group.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Right_Press_On_The_Header_Of_A_Group_Opens_Its_Menu()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Point point = window.CenterOf(FindText(FindGroupExpander(sut, "Group")!));
+
+		// Act
+		window.Click(point, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.ContainSingle()
+			.Which
+			.Content
+			.Should()
+			.BeAssignableTo<Control>()
+			.Which
+			.DataContext
+			.Should()
+			.BeSameAs(viewModel.Records[0]);
 	}
 
 	/// <summary>

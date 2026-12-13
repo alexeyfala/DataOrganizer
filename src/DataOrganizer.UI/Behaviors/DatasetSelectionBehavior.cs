@@ -10,8 +10,8 @@ using System.Linq;
 namespace DataOrganizer.UI.Behaviors;
 
 /// <summary>
-/// Selects the record that a press of the left or the right button falls on inside the associated list: a field, a row,
-/// the header or the frame of a group.
+/// Selects the record whose row a press of the left or the right button falls on inside the associated list: the row of a
+/// record or the header of a group.
 /// </summary>
 internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 {
@@ -27,6 +27,12 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 	#endregion
 
 	#region Styled Properties
+	/// <summary>
+	/// Identifies the attached property that marks the row of a record, whose data a press inside it selects.
+	/// </summary>
+	public static readonly AttachedProperty<bool> IsRowProperty = AvaloniaProperty
+		.RegisterAttached<DatasetSelectionBehavior, Control, bool>(name: "IsRow");
+
 	/// <summary>
 	/// Identifies the <see cref="SelectedRecord" /> avalonia property.
 	/// </summary>
@@ -53,15 +59,13 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 			return;
 		}
 
-		// A press inside the note of a record reaches the list through the logical tree, but the visual tree of the note
-		// holds no record, so it selects nothing.
+		// A press outside every row, as between the records of a group or inside the note of a record, which reaches the
+		// list through the logical tree, selects nothing.
 		if (source
 			.GetSelfAndVisualAncestors()
 			.TakeWhile(x => x != AssociatedObject)
-			.Select(static x => x.DataContext)
-			.OfType<DatasetRecordBase>()
-			.FirstOrDefault() is not
-			{ } record)
+			.OfType<Control>()
+			.FirstOrDefault(GetIsRow) is not { DataContext: DatasetRecordBase record })
 		{
 			return;
 		}
@@ -71,6 +75,16 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// Returns whether <paramref name="element" /> is the row of a record.
+	/// </summary>
+	public static bool GetIsRow(Control element) => element.GetValue(IsRowProperty);
+
+	/// <summary>
+	/// Marks <paramref name="element" /> as the row of a record, or takes the mark off.
+	/// </summary>
+	public static void SetIsRow(Control element, bool value) => element.SetValue(IsRowProperty, value);
+
 	/// <inheritdoc />
 	protected override void OnAttached()
 	{
