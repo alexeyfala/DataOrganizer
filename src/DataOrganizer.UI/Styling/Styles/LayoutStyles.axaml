@@ -54,10 +54,15 @@
 	<Style Selector="Expander.RecordsGroupExpanderStyle">
 		<Setter Property="assists:ShadowAssist.ShadowDepth" Value="Depth0" />
 
-		<!--  The class makes this a style trigger, which outranks the hand cursor that Material sets in its template.  -->
+		<!--
+			The class makes this a style trigger, which outranks the hand cursor that Material sets in its template. Tab
+			stops only at the chevron inside the header: the menu of the group lies inside this button and does not open
+			from its keys.
+		-->
 		<Style Selector="^ /template/ ToggleButton#PART_ToggleButton">
 			<Setter Property="AutomationProperties.Name" Value="{Binding $parent[Expander].(AutomationProperties.Name), Mode=OneWay}" />
 			<Setter Property="Cursor" Value="Arrow" />
+			<Setter Property="IsTabStop" Value="False" />
 			<Setter Property="MinHeight" Value="0.0" />
 			<Setter Property="assists:ShadowAssist.ShadowDepth" Value="Depth0" />
 		</Style>

@@ -1175,6 +1175,102 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: Tab from the list stops at the chevron of a group, not at the button of the
+	/// expander around its header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Tab_From_The_List_Stops_At_The_Chevron_Of_A_Group()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(recordsScroller)
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		recordsScroller.Focus();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeSameAs(FindChevron(FindGroupExpander(sut, "Group")!));
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: Home or End pressed with the focus on a button of a record brings the list to that
 	/// edge.
 	/// </summary>
