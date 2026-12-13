@@ -2,6 +2,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -12,6 +13,7 @@ using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using Material.Icons.Avalonia;
 using System.Linq;
@@ -25,6 +27,72 @@ namespace DataOrganizer.UI.UnitTests.Views;
 internal sealed class NoteViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="NoteView" />: a click outside an open note closes the note and still reaches the place it falls on, as in
+	/// the menus.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_Outside_An_Open_Note_Closes_It_And_Reaches_The_Place_Under_It()
+	{
+		// Arrange
+		int clicks = 0;
+
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		// The button lies in the opposite corner, away from the note that opens below the icon.
+		Button button = new()
+		{
+			Content = "Button",
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Bottom
+		};
+
+		button.Click += (_, _) => clicks++;
+
+		Window window = new()
+		{
+			Content = new Grid
+			{
+				Children =
+				{
+					sut,
+					button
+				}
+			}
+		};
+
+		window.Show();
+
+		sut
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.Click(button);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		clicks
+			.Should()
+			.Be(1);
+	}
+
 	/// <summary>
 	/// <see cref="NoteView.IsLocked" />: the icon of the note shows to UI Automation as an image of the same name, locked or
 	/// not, so a locked note is not taken for the lock of its object.

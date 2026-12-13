@@ -70,6 +70,8 @@
 			HorizontalAlignment="Right"
 			CancelCommand="{Binding CancelCommand}"
 			Command="{Binding ConfirmCommand}"
+			SecondaryCommand="{Binding ConfirmSecondaryCommand}"
+			SecondaryText="{Binding SecondaryConfirmText, Mode=OneWay}"
 			Text="{Binding DefaultButtonText, Mode=OneWay}" />
 	</StackPanel>
 </UserControl>

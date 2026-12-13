@@ -366,6 +366,83 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.RequestKeyValueInputAsync" />: the input tells whether it was confirmed the second way the
+	/// dialog offers.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task RequestKeyValueInputAsync_Tells_The_Way_The_Input_Is_Confirmed([Values] bool isSecondary)
+	{
+		// Arrange
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = viewModelMock.Create<KeyValueInputViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<KeyValueInputViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<KeyValueInputView>(Arg.Any<object[]>())
+				.Returns(new KeyValueInputView(viewModel));
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Task<KeyValueInput?> task = sut.RequestKeyValueInputAsync(new()
+		{
+			DefaultButtonText = "Add",
+			Header = "Add",
+			Key = "Name",
+			SecondaryConfirmText = "Add and show"
+		});
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		await (isSecondary ? viewModel.ConfirmSecondaryCommand : viewModel.ConfirmCommand).ExecuteAsync(null);
+
+		KeyValueInput? input = await task;
+
+		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		DialogHost.Close(DialogHostIdentifiers.Main);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Close();
+
+		// Assert
+		input
+			.Should()
+			.Be(new KeyValueInput("Name", IsSecondaryConfirmed: isSecondary));
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestMultilineTextAsync" />: the header of the dialog carries the given name,
 	/// a blank name leaves the label alone.
 	/// </summary>

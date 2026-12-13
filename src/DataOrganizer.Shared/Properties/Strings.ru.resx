@@ -936,4 +936,10 @@
   <data name="QuotedFormat" xml:space="preserve">
     <value>«{0}»</value>
   </data>
+  <data name="SaveAndShow" xml:space="preserve">
+    <value>Сохранить и показать</value>
+  </data>
+  <data name="MoreSaveOptions" xml:space="preserve">
+    <value>Другие варианты сохранения</value>
+  </data>
 </root>

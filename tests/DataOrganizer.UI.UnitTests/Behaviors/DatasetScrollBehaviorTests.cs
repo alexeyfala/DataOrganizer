@@ -1,26 +1,24 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Headless;
+using Avalonia.Data;
 using Avalonia.Headless.NUnit;
-using Avalonia.Input;
 using Avalonia.Layout;
-using Avalonia.Media;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.UI.Behaviors;
+using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using Microsoft.Extensions.Time.Testing;
 using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
-using System.Reactive.Linq;
+using System.Reactive.Subjects;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors;
 
@@ -32,24 +30,14 @@ internal sealed class DatasetScrollBehaviorTests
 {
 	#region Data
 	/// <summary>
-	/// Shift of the list off its top that the first layout of the records makes in the app.
-	/// </summary>
-	private const double LayoutShift = 40.0;
-
-	/// <summary>
 	/// Number of the records in the list.
 	/// </summary>
 	private const int RecordCount = 50;
 
 	/// <summary>
-	/// Height of a record.
+	/// Index of the record at the top; it is high enough to be the only record near the top edge of the list.
 	/// </summary>
-	private const double RecordHeight = 40.0;
-
-	/// <summary>
-	/// Index of the record at the top.
-	/// </summary>
-	private const int TopRecordIndex = 30;
+	private const int TopRecordIndex = 33;
 
 	/// <summary>
 	/// Distance from the top edge of the record at the top to the top of the list.
@@ -57,143 +45,127 @@ internal sealed class DatasetScrollBehaviorTests
 	private const double WithinRecordOffset = 10.0;
 
 	/// <summary>
-	/// Time longer than the pause after which a scroll is reported, and than the rest of a move.
+	/// Template that shows a group as the list of its records inside a border as high as the name of the group says, as an
+	/// expander that grows shows them.
+	/// </summary>
+	private static readonly FuncDataTemplate<RecordsGroup> GroupTemplate = new(static (_, _) =>
+	{
+		ItemsControl records = new();
+
+		records.Bind(ItemsControl.ItemsSourceProperty, new ReflectionBinding(nameof(RecordsGroup.Children)));
+
+		Border border = new()
+		{
+			Child = records,
+			ClipToBounds = true
+		};
+
+		border.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(RecordsGroup.Name)));
+
+		return border;
+	});
+
+	/// <summary>
+	/// Heights of the records, five different ones in turn, written as their values.
+	/// </summary>
+	private static readonly string[] Heights =
+	[
+		.. Enumerable
+			.Range(0, RecordCount)
+			.Select(static x => (20 + (15 * (x % 5))).ToString(CultureInfo.InvariantCulture))
+	];
+
+	/// <summary>
+	/// Time longer than the pause after which a scroll is reported.
 	/// </summary>
 	private static readonly TimeSpan PastThePause = TimeSpan.FromSeconds(1.0);
 
 	/// <summary>
-	/// Template that shows every record at <see cref="RecordHeight" />, with a background the pointer can hit.
+	/// Panel of the list, the one of the app.
 	/// </summary>
-	private static readonly FuncDataTemplate<DatasetRecordBase> RecordTemplate = new((_, _) => new Border
+	private static readonly FuncTemplate<Panel?> RecordsPanel = new(static () => new HeightCachingVirtualizingPanel());
+
+	/// <summary>
+	/// Template that shows a record as high as its value says.
+	/// </summary>
+	private static readonly FuncDataTemplate<ValueRecord> RecordTemplate = new(static (_, _) =>
 	{
-		Background = Brushes.Transparent,
-		Height = RecordHeight
+		Border border = new();
+
+		border.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(ValueRecord.Value)));
+
+		return border;
 	});
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// <see cref="DatasetScrollBehavior" />: a click on a record while the list scrolls back to
-	/// <see cref="DatasetScrollBehavior.ViewState" /> leaves the list on its way, since a click is not a scroll.
+	/// <see cref="StyledElementBehavior.Detach" />: a behavior taken off the list no longer scrolls it towards the record of
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" /> as its group grows.
 	/// </summary>
 	[AvaloniaTest]
-	public void Click_On_A_Record_Leaves_The_Scroll_Back_Going()
+	public void Detach_Stops_Following_A_Record()
 	{
 		// Arrange
-		const double offset = (TopRecordIndex * RecordHeight) + WithinRecordOffset;
-
 		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
-				ItemTemplate = RecordTemplate
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
 			}
 		};
 
 		DatasetScrollBehavior sut = new()
 		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
-			{
-				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			}
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
 		};
 
 		Interaction
 			.GetBehaviors(scrollViewer)
 			.Add(sut);
 
-		Window window = Show(scrollViewer);
+		Show(scrollViewer);
 
 		sut.IsEnabled = true;
 
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => scrollViewer.Offset.Y > scrollViewer.Viewport.Height);
+		signal.OnNext(group.Children[^1]);
 
-		Point point = scrollViewer
-			.TranslatePoint(new Rect(scrollViewer.Viewport).Center, window)!
-			.Value;
+		// The offset alone would not tell: the list changes it as it corrects the estimated heights of the records, and keeps
+		// the record at the top in its place.
+		double top = FindNestedRecordTop(scrollViewer, group.Children[^1]) ?? throw new InvalidOperationException();
 
 		// Act
-		window.Click(point);
-
-		time.RunJobsUntil(() => Math.Abs(scrollViewer.Offset.Y - offset) < 0.5);
-
-		// Assert
-		window.InputHitTest(point)
-			.Should()
-			.BeOfType<Border>();
-
-		scrollViewer.Offset.Y
-			.Should()
-			.BeApproximately(offset, 0.5);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetScrollBehavior" />: a click on the track of the scroll bar while the list scrolls back to
-	/// <see cref="DatasetScrollBehavior.ViewState" /> stops the list where the click leaves it.
-	/// </summary>
-	[AvaloniaTest]
-	public void Click_On_The_Track_Stops_The_Scroll_Back()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		ScrollViewer scrollViewer = new()
-		{
-			Content = new ItemsRepeater
-			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
-				ItemTemplate = RecordTemplate
-			}
-		};
-
-		DatasetScrollBehavior sut = new()
-		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
-			{
-				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			}
-		};
-
 		Interaction
 			.GetBehaviors(scrollViewer)
-			.Add(sut);
+			.Remove(sut);
 
-		Window window = Show(scrollViewer);
+		group.Name = "NaN";
 
-		sut.IsEnabled = true;
+		// The first layout grows the list, the second would take a move made then.
+		scrollViewer.UpdateLayout();
 
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => scrollViewer.Offset.Y > scrollViewer.Viewport.Height);
-
-		// The part of the track below the thumb.
-		Button track = scrollViewer
-			.GetVisualDescendants()
-			.OfType<Track>()
-			.Single(static x => x.Orientation == Orientation.Vertical)
-			.IncreaseButton!;
-
-		Point point = window.CenterOf(track);
-
-		// Act
-		window.Click(point);
-
-		Vector place = scrollViewer.Offset;
-
-		// Longer than the rest of the scroll back would take.
-		time.RunJobsFor(PastThePause);
+		scrollViewer.UpdateLayout();
 
 		// Assert
-		scrollViewer.Offset.Y
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
 			.Should()
-			.BeApproximately(place.Y, 0.5);
+			.BeApproximately(top, 0.5);
 	}
 
 	/// <summary>
@@ -207,9 +179,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -234,7 +207,7 @@ internal sealed class DatasetScrollBehaviorTests
 			.GetBehaviors(scrollViewer)
 			.Remove(sut);
 
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
 		time.RunJobsFor(PastThePause);
 
@@ -245,31 +218,34 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetScrollBehavior" />: a drag of the thumb of the scroll bar while the list scrolls back to
-	/// <see cref="DatasetScrollBehavior.ViewState" /> stops the list where the drag leaves it.
+	/// <see cref="StyledElementBehavior.IsEnabled" />: the record of <see cref="DatasetScrollBehavior.ViewState" />, now no
+	/// higher than the offset into it, as a group collapsed since, comes back with its start at the top.
 	/// </summary>
 	[AvaloniaTest]
-	public void Drag_Of_The_Thumb_Stops_The_Scroll_Back()
+	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_No_Higher_Than_Its_Offset(
+		[Values(65.0, 100.0)] double withinRecordOffset)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
 
+		// The record at the top is 65 high.
 		DatasetScrollBehavior sut = new()
 		{
 			TimeProvider = time,
 			ViewState = new DatasetEditorState
 			{
 				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
+				WithinRecordOffset = withinRecordOffset
 			}
 		};
 
@@ -277,58 +253,34 @@ internal sealed class DatasetScrollBehaviorTests
 			.GetBehaviors(scrollViewer)
 			.Add(sut);
 
-		Window window = Show(scrollViewer);
-
-		sut.IsEnabled = true;
-
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => scrollViewer.Offset.Y > scrollViewer.Viewport.Height);
-
-		Thumb thumb = scrollViewer
-			.GetVisualDescendants()
-			.OfType<Track>()
-			.Single(static x => x.Orientation == Orientation.Vertical)
-			.Thumb!;
-
-		Point from = window.CenterOf(thumb);
-
-		Point to = from + new Point(0.0, 20.0);
+		Show(scrollViewer);
 
 		// Act
-		window.MouseDown(from, MouseButton.Left);
-
-		window.MouseMove(to, RawInputModifiers.LeftMouseButton);
-
-		window.MouseUp(to, MouseButton.Left);
-
-		Vector place = scrollViewer.Offset;
-
-		// Longer than the rest of the scroll back would take.
-		time.RunJobsFor(PastThePause);
+		sut.IsEnabled = true;
 
 		// Assert
-		scrollViewer.Offset.Y
+		FindRecordTop(scrollViewer, TopRecordIndex)
 			.Should()
-			.BeApproximately(place.Y, 0.5);
+			.BeApproximately(0.0, 0.5);
 	}
 
 	/// <summary>
 	/// <see cref="StyledElementBehavior.IsEnabled" />: once enabled, the behavior brings the record of
-	/// <see cref="DatasetScrollBehavior.ViewState" /> back to the top, scrolled as far into it as it was.
+	/// <see cref="DatasetScrollBehavior.ViewState" /> back to the top at once, scrolled as far into it as it was, among
+	/// records of different heights.
 	/// </summary>
 	[AvaloniaTest]
 	public void IsEnabled_Brings_Back_The_View_State()
 	{
 		// Arrange
-		const double offset = (TopRecordIndex * RecordHeight) + WithinRecordOffset;
-
 		FakeTimeProvider time = new();
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -352,34 +304,82 @@ internal sealed class DatasetScrollBehaviorTests
 		// Act
 		sut.IsEnabled = true;
 
-		time.RunJobsUntil(() => Math.Abs(scrollViewer.Offset.Y - offset) < 0.5);
-
 		// Assert
-		scrollViewer.Offset.Y
+		FindRecordTop(scrollViewer, TopRecordIndex)
 			.Should()
-			.BeApproximately(offset, 0.5);
+			.BeApproximately(-WithinRecordOffset, 0.5);
 	}
 
 	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: enabled as the records come, before a layout pass has realized
-	/// them, the behavior brings <see cref="DatasetScrollBehavior.ViewState" /> back as soon as they are laid out.
+	/// <see cref="StyledElementBehavior.IsEnabled" />: the record of <see cref="DatasetScrollBehavior.ViewState" /> just
+	/// above the end of the list comes to its place, though the list corrects its estimated end on the way and the first
+	/// move falls short.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Brings_Back_The_View_State_Near_The_End()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		// A record 35 high above three records 195 high in all: at the top, 25 into it, it leaves 5 of the list unshown.
+		const int index = RecordCount - 4;
+
+		const double withinRecordOffset = 25.0;
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = index,
+				WithinRecordOffset = withinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		// Assert
+		FindRecordTop(scrollViewer, index)
+			.Should()
+			.BeApproximately(-withinRecordOffset, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: enabled as the records come, before a layout pass has laid them
+	/// out, the behavior brings <see cref="DatasetScrollBehavior.ViewState" /> back at once.
 	/// </summary>
 	[AvaloniaTest]
 	public void IsEnabled_Brings_Back_The_View_State_Once_The_Records_Are_Laid_Out()
 	{
 		// Arrange
-		const double offset = (TopRecordIndex * RecordHeight) + WithinRecordOffset;
-
 		FakeTimeProvider time = new();
 
-		ItemsRepeater recordsHost = new()
+		ItemsControl list = new()
 		{
+			ItemsPanel = RecordsPanel,
 			ItemTemplate = RecordTemplate
 		};
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = recordsHost
+			Content = list
 		};
 
 		DatasetScrollBehavior sut = new()
@@ -399,87 +399,14 @@ internal sealed class DatasetScrollBehaviorTests
 		Show(scrollViewer);
 
 		// Act
-		recordsHost.ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount);
+		list.ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights);
 
 		sut.IsEnabled = true;
 
-		time.RunJobsFor(PastThePause);
-
 		// Assert
-		scrollViewer.Offset.Y
+		FindRecordTop(scrollViewer, TopRecordIndex)
 			.Should()
-			.BeApproximately(offset, 0.5);
-	}
-
-	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: records that go while the list moves back end the move, and the
-	/// behavior still follows the scroll afterwards.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsEnabled_Ends_The_Move_When_The_Record_Is_Gone()
-	{
-		// Arrange
-		const int keptCount = 20;
-
-		ObservableCollection<DatasetRecordBase> records = [.. DatasetRecordFactory.CreateValueRecords(RecordCount)];
-
-		FakeTimeProvider time = new();
-
-		ScrollViewer scrollViewer = new()
-		{
-			Content = new ItemsRepeater
-			{
-				ItemsSource = records,
-				ItemTemplate = RecordTemplate
-			}
-		};
-
-		DatasetScrollBehavior sut = new()
-		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
-			{
-				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			}
-		};
-
-		Interaction
-			.GetBehaviors(scrollViewer)
-			.Add(sut);
-
-		Show(scrollViewer);
-
-		// Past its first screen the list is on its way back to the stored record, which then goes.
-		using IDisposable deletion = scrollViewer
-			.GetObservable(ScrollViewer.OffsetProperty)
-			.Where(x => x.Y > scrollViewer.Viewport.Height)
-			.Take(1)
-			.Subscribe(_ =>
-			{
-				while (records.Count > keptCount)
-				{
-					records.RemoveAt(records.Count - 1);
-				}
-			});
-
-		// Act
-		sut.IsEnabled = true;
-
-		time.RunJobsFor(PastThePause);
-
-		scrollViewer.Offset = new Vector(0.0, RecordHeight + WithinRecordOffset);
-
-		time.RunJobsUntil(() => sut.ViewState is { TopRecordIndex: not TopRecordIndex });
-
-		// Assert
-		sut.ViewState
-			.Should()
-			.Be(new DatasetEditorState
-			{
-				TopRecordIndex = 1,
-				WithinRecordOffset = WithinRecordOffset
-			});
+			.BeApproximately(-WithinRecordOffset, 0.5);
 	}
 
 	/// <summary>
@@ -494,9 +421,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -522,9 +450,9 @@ internal sealed class DatasetScrollBehaviorTests
 
 		time.RunJobsFor(PastThePause);
 
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
-		time.RunJobsUntil(() => sut.ViewState is { TopRecordIndex: >= 0 });
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		sut.ViewState
@@ -548,9 +476,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -571,24 +500,26 @@ internal sealed class DatasetScrollBehaviorTests
 
 		Show(scrollViewer);
 
-		double End()
-		{
-			return scrollViewer.Extent.Height - scrollViewer.Viewport.Height;
-		}
-
 		// Act
 		sut.IsEnabled = true;
 
-		time.RunJobsUntil(() => Math.Abs(scrollViewer.Offset.Y - End()) < 0.5);
+		double end = scrollViewer.Extent.Height - scrollViewer.Viewport.Height;
 
-		// The move ends one step after the list reaches its end.
+		double offset = scrollViewer
+			.Offset
+			.Y;
+
 		time.RunJobsFor(PastThePause);
 
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
-		time.RunJobsUntil(() => sut.ViewState is { TopRecordIndex: TopRecordIndex });
+		time.RunJobsFor(PastThePause);
 
 		// Assert
+		offset
+			.Should()
+			.BeApproximately(end, 0.5);
+
 		sut.ViewState
 			.Should()
 			.Be(new DatasetEditorState
@@ -609,9 +540,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -630,7 +562,7 @@ internal sealed class DatasetScrollBehaviorTests
 		time.RunJobsFor(PastThePause);
 
 		// Act
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
 		time.RunJobsFor(PastThePause);
 
@@ -641,8 +573,106 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: a record beyond the end of the list leaves the list at its very top,
-	/// though the first layout of the records has moved it off.
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a list that cannot build the record of
+	/// <see cref="DatasetScrollBehavior.ViewState" />, as a hidden one, stays at its top, also once it is shown.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Leaves_A_List_That_Builds_No_Records_At_Its_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ItemsControl list = new()
+		{
+			IsVisible = false,
+			ItemsPanel = RecordsPanel,
+			ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+			ItemTemplate = RecordTemplate
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		list.IsVisible = true;
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a list without <see cref="DatasetScrollBehavior.ViewState" /> stays at
+	/// its top, and no place is reported for it.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Leaves_A_List_Without_A_View_State_At_Its_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+
+		sut.ViewState
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a record beyond the end of the list is not looked for, and the list
+	/// stays at its top.
 	/// </summary>
 	[AvaloniaTest]
 	public void IsEnabled_Leaves_The_List_For_A_Record_Beyond_It()
@@ -652,9 +682,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -675,12 +706,8 @@ internal sealed class DatasetScrollBehaviorTests
 
 		Show(scrollViewer);
 
-		scrollViewer.Offset = new Vector(0.0, LayoutShift);
-
 		// Act
 		sut.IsEnabled = true;
-
-		time.RunJobsFor(PastThePause);
 
 		// Assert
 		scrollViewer.Offset.Y
@@ -706,9 +733,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -725,15 +753,8 @@ internal sealed class DatasetScrollBehaviorTests
 
 		Show(scrollViewer);
 
-		double End()
-		{
-			return scrollViewer.Extent.Height - scrollViewer.Viewport.Height;
-		}
-
 		// Act
 		sut.IsEnabled = true;
-
-		time.RunJobsUntil(() => Math.Abs(scrollViewer.Offset.Y - End()) < 0.5);
 
 		time.RunJobsFor(PastThePause);
 
@@ -754,9 +775,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -779,7 +801,7 @@ internal sealed class DatasetScrollBehaviorTests
 		// Act
 		sut.IsEnabled = false;
 
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
 		time.RunJobsFor(PastThePause);
 
@@ -790,20 +812,68 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: a list without <see cref="DatasetScrollBehavior.ViewState" /> starts
-	/// at its very top, though the first layout of the records has moved it off, and no place is reported for it.
+	/// <see cref="StyledElementBehavior.IsEnabled" />: enabled before the list is shown, the behavior brings
+	/// <see cref="DatasetScrollBehavior.ViewState" /> back as soon as it is.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsEnabled_Puts_A_List_Without_A_View_State_At_Its_Top()
+	public void IsEnabled_Waits_Until_The_List_Is_Shown()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		sut.IsEnabled = true;
+
+		// Act
+		Show(scrollViewer);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(-WithinRecordOffset, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior" />: a scroll whose last change is a layout that keeps the offset, as when a record is
+	/// added at the end, still reports the record at the top after the pause.
+	/// </summary>
+	[AvaloniaTest]
+	public void Scroll_Ended_By_A_Layout_Reports_The_Record_At_The_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ObservableCollection<DatasetRecordBase> records = [.. DatasetRecordFactory.CreateValueRecords(Heights)];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -819,188 +889,83 @@ internal sealed class DatasetScrollBehaviorTests
 
 		Show(scrollViewer);
 
-		scrollViewer.Offset = new Vector(0.0, LayoutShift);
-
-		// Act
 		sut.IsEnabled = true;
 
 		time.RunJobsFor(PastThePause);
 
-		// Assert
-		scrollViewer.Offset.Y
-			.Should()
-			.Be(0.0);
+		// Act
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
+		// Only the extent of the list changes. A record that grew would also change the estimated height of the records not
+		// built yet, and the list would keep the top one in place by a scroll.
+		records.Add(new ValueRecord());
+
+		scrollViewer.UpdateLayout();
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
 		sut.ViewState
 			.Should()
-			.BeNull();
-	}
-
-	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: a layout pass that realizes no records does not end the wait for
-	/// them, so the behavior brings <see cref="DatasetScrollBehavior.ViewState" /> back once the records are laid out.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsEnabled_Waits_Until_A_Layout_Pass_Realizes_The_Records()
-	{
-		// Arrange
-		const double offset = (TopRecordIndex * RecordHeight) + WithinRecordOffset;
-
-		FakeTimeProvider time = new();
-
-		ItemsRepeater recordsHost = new()
-		{
-			// A hidden list lays out no records.
-			IsVisible = false,
-			ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
-			ItemTemplate = RecordTemplate
-		};
-
-		ScrollViewer scrollViewer = new()
-		{
-			Content = recordsHost
-		};
-
-		DatasetScrollBehavior sut = new()
-		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
+			.Be(new DatasetEditorState
 			{
 				TopRecordIndex = TopRecordIndex,
 				WithinRecordOffset = WithinRecordOffset
-			}
-		};
-
-		Interaction
-			.GetBehaviors(scrollViewer)
-			.Add(sut);
-
-		Window window = Show(scrollViewer);
-
-		sut.IsEnabled = true;
-
-		// A pass of the layout of the window that the hidden list takes no part in.
-		window.Width += 10.0;
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		// Act
-		recordsHost.IsVisible = true;
-
-		time.RunJobsFor(PastThePause);
-
-		// Assert
-		scrollViewer.Offset.Y
-			.Should()
-			.BeApproximately(offset, 0.5);
+			});
 	}
 
 	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: enabled before the list is shown, the behavior brings
-	/// <see cref="DatasetScrollBehavior.ViewState" /> back once it is.
+	/// <see cref="DatasetScrollBehavior" />: a record whose top edge is right at the top of the list is reported scrolled
+	/// 0 into, not -0.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsEnabled_Waits_Until_The_List_Is_Shown()
+	public void Scroll_Reports_A_Record_At_The_Very_Top_Scrolled_0_Into()
 	{
 		// Arrange
-		const double offset = (TopRecordIndex * RecordHeight) + WithinRecordOffset;
-
 		FakeTimeProvider time = new();
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
 
 		DatasetScrollBehavior sut = new()
 		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
-			{
-				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			}
+			TimeProvider = time
 		};
 
 		Interaction
 			.GetBehaviors(scrollViewer)
 			.Add(sut);
 
-		sut.IsEnabled = true;
-
-		// Act
 		Show(scrollViewer);
 
-		time.RunJobsUntil(() => Math.Abs(scrollViewer.Offset.Y - offset) < 0.5);
-
-		// Assert
-		scrollViewer.Offset.Y
-			.Should()
-			.BeApproximately(offset, 0.5);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetScrollBehavior" />: a page key while the list scrolls back to
-	/// <see cref="DatasetScrollBehavior.ViewState" /> stops the list where the key leaves it.
-	/// </summary>
-	[AvaloniaTest]
-	public void Page_Key_Stops_The_Scroll_Back([Values(PhysicalKey.PageUp, PhysicalKey.PageDown)] PhysicalKey key)
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		ScrollViewer scrollViewer = new()
-		{
-			Content = new ItemsRepeater
-			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
-				ItemTemplate = RecordTemplate
-			},
-			// The keys reach the list through the control that has the focus.
-			Focusable = true
-		};
-
-		DatasetScrollBehavior sut = new()
-		{
-			TimeProvider = time,
-			ViewState = new DatasetEditorState
-			{
-				TopRecordIndex = TopRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			}
-		};
-
-		Interaction
-			.GetBehaviors(scrollViewer)
-			.Add(sut);
-
-		Window window = Show(scrollViewer);
-
-		scrollViewer.Focus();
-
 		sut.IsEnabled = true;
 
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => scrollViewer.Offset.Y > scrollViewer.Viewport.Height);
+		time.RunJobsFor(PastThePause);
 
 		// Act
-		window.KeyPressQwerty(key, RawInputModifiers.None);
+		ScrollToRecord(scrollViewer, TopRecordIndex, withinRecordOffset: 0.0);
 
-		Vector place = scrollViewer.Offset;
-
-		// Longer than the rest of the scroll back would take.
 		time.RunJobsFor(PastThePause);
 
 		// Assert
-		scrollViewer.Offset.Y
+		sut.ViewState
 			.Should()
-			.BeApproximately(place.Y, 0.5);
+			.Be(new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = 0.0
+			});
+
+		double.IsNegative(sut.ViewState!.Value.WithinRecordOffset)
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -1015,9 +980,10 @@ internal sealed class DatasetScrollBehaviorTests
 
 		ScrollViewer scrollViewer = new()
 		{
-			Content = new ItemsRepeater
+			Content = new ItemsControl
 			{
-				ItemsSource = DatasetRecordFactory.CreateValueRecords(RecordCount),
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
 				ItemTemplate = RecordTemplate
 			}
 		};
@@ -1038,9 +1004,9 @@ internal sealed class DatasetScrollBehaviorTests
 		time.RunJobsFor(PastThePause);
 
 		// Act
-		scrollViewer.Offset = new Vector(0.0, (TopRecordIndex * RecordHeight) + WithinRecordOffset);
+		ScrollToRecord(scrollViewer, TopRecordIndex);
 
-		time.RunJobsUntil(() => sut.ViewState is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		sut.ViewState
@@ -1051,9 +1017,462 @@ internal sealed class DatasetScrollBehaviorTests
 				WithinRecordOffset = WithinRecordOffset
 			});
 	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record that starts above the list comes with its start
+	/// to the top.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Above_The_List_To_Its_Top()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		ScrollToRecord(scrollViewer, TopRecordIndex);
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record below the list comes to its bottom.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Below_The_List_To_Its_Bottom()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		// The record is 65 high.
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 65.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record below the list in the middle of a group inside a
+	/// group in view comes to the bottom of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Brings_A_Record_Of_A_Nested_Group_Into_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		ValueRecord record = new()
+		{
+			Value = "30"
+		};
+
+		RecordsGroup group = new()
+		{
+			Children =
+			[
+				.. DatasetRecordFactory.CreateValueRecords("50"),
+				new RecordsGroup
+				{
+					Children =
+					[
+						.. DatasetRecordFactory.CreateValueRecords("40"),
+						record,
+						.. DatasetRecordFactory.CreateValueRecords("20")
+					],
+					Name = "NaN"
+				},
+				.. DatasetRecordFactory.CreateValueRecords("60")
+			],
+			Name = "NaN"
+		};
+
+		// The group starts in view at 100, and the record starts at 190.
+		DatasetRecordBase[] records =
+		[
+			.. DatasetRecordFactory.CreateValueRecords("50", "50"),
+			group,
+			.. DatasetRecordFactory.CreateValueRecords(Heights)
+		];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(record);
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, record)
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 30.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record of a group that grows at the end of the list, as
+	/// an expander that has just opened, comes to the bottom of the list once the group has grown.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Follows_A_Group_That_Grows_Until_The_Record_Is_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		signal.OnNext(group.Children[^1]);
+
+		// Act
+		// The group grows in two steps, as an animation does, and the first is not enough for the list to reach the record.
+		// The first layout of each grows the list, the second takes the move the behavior makes then.
+		group.Name = "100";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		group.Name = "NaN";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 70.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record in view leaves the list where it is.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Leaves_A_Record_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(records[2]);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: a record higher than the list, below it or already scrolled
+	/// into, comes with its start to the top of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Shows_A_Record_Higher_Than_The_List_From_Its_Start([Values] bool isScrolledInto)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		string[] heights = [.. Heights];
+
+		heights[TopRecordIndex] = "300";
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Only some rows start with the list scrolled into the record.
+		if (isScrolledInto)
+		{
+			ScrollToRecord(scrollViewer, TopRecordIndex, withinRecordOffset: 50.0);
+		}
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ScrollToRecordSignal" />: once the record of a group that grew is in view, a later
+	/// scroll that keeps it built leaves the list where it is scrolled to.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollToRecordSignal_Stops_Following_Once_The_Record_Is_In_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		// The group shows 10 of its records at first, and the list cannot scroll as far as the last of them.
+		RecordsGroup group = new()
+		{
+			Children = [.. DatasetRecordFactory.CreateValueRecords("50", "60", "70")],
+			Name = "10"
+		};
+
+		DatasetRecordBase[] records = [.. DatasetRecordFactory.CreateValueRecords(Heights), group];
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				DataTemplates = { RecordTemplate, GroupTemplate },
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ScrollToRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		signal.OnNext(group.Children[^1]);
+
+		group.Name = "NaN";
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		scrollViewer.Offset -= new Vector(0.0, 30.0);
+
+		scrollViewer.UpdateLayout();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindNestedRecordTop(scrollViewer, group.Children[^1])
+			.Should()
+			.BeApproximately(scrollViewer.Viewport.Height - 40.0, 0.5);
+	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of <paramref name="record" /> of a group;
+	/// <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindNestedRecordTop(ScrollViewer scrollViewer, DatasetRecordBase record)
+	{
+		return scrollViewer
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Select(x => x.ContainerFromItem(record))
+			.FirstOrDefault(static x => x is not null)?
+			.TranslatePoint(default, scrollViewer)?
+			.Y;
+	}
+
+	/// <summary>
+	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of the record at <paramref name="index" />;
+	/// <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindRecordTop(ScrollViewer scrollViewer, int index)
+	{
+		return ((ItemsControl)scrollViewer.Content!)
+			.ContainerFromIndex(index)?
+			.TranslatePoint(default, scrollViewer)?
+			.Y;
+	}
+
+	/// <summary>
+	/// Scrolls <paramref name="scrollViewer" /> from where it is, so that the record at <paramref name="index" /> comes to
+	/// the top, <paramref name="withinRecordOffset" /> into it.
+	/// </summary>
+	private static void ScrollToRecord(ScrollViewer scrollViewer, int index, double withinRecordOffset = WithinRecordOffset)
+	{
+		((ItemsControl)scrollViewer.Content!).ScrollIntoView(index);
+
+		double top = FindRecordTop(scrollViewer, index) ?? throw new InvalidOperationException();
+
+		scrollViewer.Offset += new Vector(0.0, top + withinRecordOffset);
+
+		scrollViewer.UpdateLayout();
+	}
+
 	/// <summary>
 	/// Shows <paramref name="scrollViewer" /> in a window too short to hold all the records, and lets it load.
 	/// </summary>

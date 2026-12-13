@@ -344,6 +344,90 @@ internal sealed class DatasetRecordTreeTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetRecordTree.FindTopRecord" />: returns <c>null</c> when the record is not present anywhere.
+	/// </summary>
+	[Test]
+	public void FindTopRecord_Returns_Null_When_Absent()
+	{
+		// Arrange
+		ObservableCollection<DatasetRecordBase> records =
+		[
+			new ValueRecord(),
+			new RecordsGroup
+			{
+				Children = [new ValueRecord()]
+			}
+		];
+
+		// Act
+		DatasetRecordBase? top = DatasetRecordTree.FindTopRecord(records, new ValueRecord());
+
+		// Assert
+		top
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordTree.FindTopRecord" />: a record of a group nested in a group is held by the top group.
+	/// </summary>
+	[Test]
+	public void FindTopRecord_Returns_The_Group_That_Holds_A_Nested_Record()
+	{
+		// Arrange
+		ValueRecord deep = new();
+
+		RecordsGroup outer = new()
+		{
+			Children =
+			[
+				new ValueRecord(),
+				new RecordsGroup
+				{
+					Children = [deep]
+				}
+			]
+		};
+
+		ObservableCollection<DatasetRecordBase> records = [new ValueRecord(), outer, new ValueRecord()];
+
+		// Act
+		DatasetRecordBase? top = DatasetRecordTree.FindTopRecord(records, deep);
+
+		// Assert
+		top
+			.Should()
+			.BeSameAs(outer);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordTree.FindTopRecord" />: a top-level record after a group is its own top record.
+	/// </summary>
+	[Test]
+	public void FindTopRecord_Returns_The_Top_Level_Record_Itself()
+	{
+		// Arrange
+		ValueRecord record = new();
+
+		ObservableCollection<DatasetRecordBase> records =
+		[
+			new RecordsGroup
+			{
+				Children = [new ValueRecord()]
+			},
+			record
+		];
+
+		// Act
+		DatasetRecordBase? top = DatasetRecordTree.FindTopRecord(records, record);
+
+		// Assert
+		top
+			.Should()
+			.BeSameAs(record);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetRecordTree.Flatten" />: lists the records in the order of the walk, the last record first, each
 	/// group before its records and the last of them first.
 	/// </summary>

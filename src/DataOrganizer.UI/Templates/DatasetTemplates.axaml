@@ -1,13 +1,16 @@
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:behaviors="using:DataOrganizer.UI.Behaviors"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
+	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:dataset="using:DataOrganizer.Documents.DatasetRecords.Models"
 	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
 	xmlns:views="using:DataOrganizer.UI.Views"
+	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels">
 
 	<Thickness x:Key="RecordPadding">4.0</Thickness>
@@ -17,8 +20,19 @@
 		x:Key="KeyValueRecordTemplate"
 		x:DataType="dataset:KeyValueRecord">
 		<Grid
+			behaviors:DatasetSelectionBehavior.IsRow="True"
 			Classes="PointerOverBackgroundStyle"
 			ColumnDefinitions="Auto,*">
+
+			<Classes.selected>
+				<MultiBinding Converter="{x:Static converters:AppConverters.AreSame}">
+					<Binding Mode="OneWay" />
+
+					<Binding
+						Mode="OneWay"
+						Path="$parent[UserControl].((vm:DatasetEditorViewModel)DataContext).SelectedRecord" />
+				</MultiBinding>
+			</Classes.selected>
 
 			<Grid.ContextFlyout>
 				<controls:LazyMenuFlyout MenuTemplate="{StaticResource KeyValueRecordContextMenuTemplate}" />
@@ -28,7 +42,7 @@
 				<dragAndDrop:DatasetDropRecordInsideBehavior
 					IsEnabled="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsReadOnly, Mode=OneWay, Converter={x:Static BoolConverters.Not}}"
 					MoveCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).MoveRecordCommand}"
-					Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneTime}" />
+					Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneWay}" />
 			</Interaction.Behaviors>
 
 			<views:DatasetFieldView
@@ -69,7 +83,19 @@
 	<DataTemplate
 		x:Key="ValueRecordTemplate"
 		x:DataType="dataset:ValueRecord">
-		<Grid Classes="PointerOverBackgroundStyle">
+		<Grid
+			behaviors:DatasetSelectionBehavior.IsRow="True"
+			Classes="PointerOverBackgroundStyle">
+			<Classes.selected>
+				<MultiBinding Converter="{x:Static converters:AppConverters.AreSame}">
+					<Binding Mode="OneWay" />
+
+					<Binding
+						Mode="OneWay"
+						Path="$parent[UserControl].((vm:DatasetEditorViewModel)DataContext).SelectedRecord" />
+				</MultiBinding>
+			</Classes.selected>
+
 			<Grid.ContextFlyout>
 				<controls:LazyMenuFlyout MenuTemplate="{StaticResource ValueRecordContextMenuTemplate}" />
 			</Grid.ContextFlyout>
@@ -78,7 +104,7 @@
 				<dragAndDrop:DatasetDropRecordInsideBehavior
 					IsEnabled="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsReadOnly, Mode=OneWay, Converter={x:Static BoolConverters.Not}}"
 					MoveCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).MoveRecordCommand}"
-					Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneTime}" />
+					Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneWay}" />
 			</Interaction.Behaviors>
 
 			<views:DatasetFieldView
@@ -128,8 +154,23 @@
 				<Expander.HeaderTemplate>
 					<DataTemplate x:DataType="dataset:RecordsGroup">
 						<Grid
+							behaviors:DatasetSelectionBehavior.IsRow="True"
 							Classes="PointerOverBackgroundStyle"
 							ColumnDefinitions="Auto,*">
+
+							<Classes.selected>
+								<MultiBinding Converter="{x:Static converters:AppConverters.AreSame}">
+									<Binding Mode="OneWay" />
+
+									<Binding
+										Mode="OneWay"
+										Path="$parent[UserControl].((vm:DatasetEditorViewModel)DataContext).SelectedRecord" />
+								</MultiBinding>
+							</Classes.selected>
+
+							<Grid.ContextFlyout>
+								<controls:LazyMenuFlyout MenuTemplate="{StaticResource RecordsGroupContextMenuTemplate}" />
+							</Grid.ContextFlyout>
 
 							<Interaction.Behaviors>
 								<input:ExpanderDoubleClickToggleBehavior />
@@ -137,7 +178,7 @@
 								<dragAndDrop:DatasetDropRecordInsideBehavior
 									IsEnabled="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsReadOnly, Mode=OneWay, Converter={x:Static BoolConverters.Not}}"
 									MoveCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).MoveRecordCommand}"
-									Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneTime}" />
+									Records="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).Records, Mode=OneWay}" />
 							</Interaction.Behaviors>
 
 							<ToggleButton
@@ -176,34 +217,41 @@
 
 				<Expander.ContentTemplate>
 					<DataTemplate>
-						<ItemsControl ItemsSource="{Binding Mode=OneWay}">
-							<ItemsControl.ItemTemplate>
-								<selectors:DatasetRecordTemplateSelector>
-									<StaticResource ResourceKey="KeyValueRecordTemplate" />
-
-									<StaticResource ResourceKey="RecordsGroupTemplate" />
-
-									<StaticResource ResourceKey="ValueRecordTemplate" />
-								</selectors:DatasetRecordTemplateSelector>
-							</ItemsControl.ItemTemplate>
+						<virtualizationControls:TypeRecyclingItemsControl
+							ItemTemplate="{StaticResource DatasetRecordTemplateSelector}"
+							ItemsSource="{Binding Mode=OneWay}">
 
 							<ItemsControl.ItemContainerTheme>
-								<ControlTheme TargetType="ContentPresenter">
+								<ControlTheme TargetType="virtualizationControls:ItemViewDecorator">
 									<Setter Property="Margin" Value="2.0" />
 								</ControlTheme>
 							</ItemsControl.ItemContainerTheme>
-						</ItemsControl>
+
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<virtualizationControls:RecyclingStackPanel />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+						</virtualizationControls:TypeRecyclingItemsControl>
 					</DataTemplate>
 				</Expander.ContentTemplate>
 
-				<Expander.ContextFlyout>
-					<controls:LazyMenuFlyout MenuTemplate="{StaticResource RecordsGroupContextMenuTemplate}" />
-				</Expander.ContextFlyout>
-
 				<Interaction.Behaviors>
+					<!--  A reused group view shows the state of its new group at once.  -->
+					<behaviors:RebindWithoutTransitionsBehavior />
+
 					<input:ExpanderToggledByUserBehavior Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).GroupExpandedCollapsedByUserCommand}" />
 				</Interaction.Behaviors>
 			</Expander>
 		</Border>
 	</DataTemplate>
+
+	<!--  DatasetRecordTemplateSelector  -->
+	<selectors:DatasetRecordTemplateSelector x:Key="DatasetRecordTemplateSelector">
+		<StaticResource ResourceKey="KeyValueRecordTemplate" />
+
+		<StaticResource ResourceKey="RecordsGroupTemplate" />
+
+		<StaticResource ResourceKey="ValueRecordTemplate" />
+	</selectors:DatasetRecordTemplateSelector>
 </ResourceDictionary>

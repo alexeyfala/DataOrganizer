@@ -6,7 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -38,6 +40,7 @@ using Material.Icons.Avalonia;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading;
@@ -63,6 +66,11 @@ internal sealed class DatasetEditorViewTests
 	private const int RecordCount = 50;
 
 	/// <summary>
+	/// Class of the row of a record and of the header of a group, which the pointer and the selection fill.
+	/// </summary>
+	private const string RecordRowClass = "PointerOverBackgroundStyle";
+
+	/// <summary>
 	/// Name of the list of the records.
 	/// </summary>
 	private const string RecordsHostName = "RecordsHost";
@@ -78,6 +86,11 @@ internal sealed class DatasetEditorViewTests
 	private const int ScrolledRecordIndex = 5;
 
 	/// <summary>
+	/// Class of the row of the selected record.
+	/// </summary>
+	private const string SelectedClass = "selected";
+
+	/// <summary>
 	/// Index of the stored record at the top.
 	/// </summary>
 	private const int StoredRecordIndex = 30;
@@ -88,12 +101,232 @@ internal sealed class DatasetEditorViewTests
 	private const double WithinRecordOffset = 7.0;
 
 	/// <summary>
-	/// Time longer than the pause after which a scroll is saved, and than the rest of a move.
+	/// Real time longer than an expander of a group takes to change its height.
+	/// </summary>
+	private static readonly TimeSpan AnimationTime = TimeSpan.FromSeconds(1.0);
+
+	/// <summary>
+	/// Time longer than the pause after which a scroll is saved.
 	/// </summary>
 	private static readonly TimeSpan PastThePause = TimeSpan.FromSeconds(1.0);
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a record added with a scroll at the end of a list scrolled to
+	/// its top comes to the bottom of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddValueCoreAsync_Brings_A_Record_Added_At_The_End_Into_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// Act
+		Task adding = viewModel.AddValueCoreAsync("Added", null, scrollToRecord: true);
+
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => adding.IsCompleted);
+
+		await adding;
+
+		// Assert
+		FindRecordBottom(recordsScroller, viewModel.Records[^1])
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCoreAsync" />: a record added with a scroll to a collapsed group in view, below
+	/// the list, comes to the bottom of the list once the group has opened.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task AddValueCoreAsync_Brings_A_Record_Added_To_A_Collapsed_Group_Into_View()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			// The collapsed group shows in the list, and its records, once it opens, reach far below it.
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(2),
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords(10)]
+				},
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount)
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		RecordsGroup group = viewModel
+			.Records
+			.OfType<RecordsGroup>()
+			.Single();
+
+		// Act
+		Task adding = viewModel.AddValueCoreAsync(
+			"Added",
+			group,
+			scrollToRecord: true);
+
+		await WaitForGroupsAsync(viewModel, isExpanded: true);
+
+		await adding;
+
+		// Assert
+		FindRecordBottom(recordsScroller, group.Children[^1])
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height, 0.5);
+	}
+
 	/// <summary>
 	/// <see cref="DatasetEditorView" />: a click on a scroll button of the toolbar brings the list to that edge.
 	/// </summary>
@@ -165,14 +398,12 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
-
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Show(sut);
 
 		// The list starts in the middle, so either edge is a move away.
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
 		MaterialIconKind icon = toEnd ? MaterialIconKind.ArrowCollapseDown : MaterialIconKind.ArrowCollapseUp;
 
@@ -181,57 +412,75 @@ internal sealed class DatasetEditorViewTests
 			.OfType<Button>()
 			.Single(x => x.Content is MaterialIcon { Kind: var kind } && kind == icon);
 
-		double Edge()
-		{
-			return toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
-		}
-
 		// Act
 		Click(button);
 
-		time.RunJobsUntil(() => Math.Abs(recordsScroller.Offset.Y - Edge()) < 0.5);
-
 		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
 		recordsScroller.Offset.Y
 			.Should()
-			.BeApproximately(Edge(), 0.5);
+			.BeApproximately(edge, 0.5);
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorView" />: a click on a scroll button of the toolbar while the list scrolls back to the
-	/// stored record brings the list to that edge, and the list stays there.
+	/// <see cref="DatasetEditorView" />: a click on the button of the toolbar that collapses all the groups, while the list
+	/// is scrolled into the group at the top, shows that group from its start at the top.
 	/// </summary>
 	[AvaloniaTest]
-	public void Click_During_The_Scroll_Back_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	public async Task Click_On_Collapse_All_Shows_The_Group_At_The_Top_From_Its_Start()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
+
+		// A group that collapses far shorter than the part of it above the top of the list.
+		const int topIndex = 10;
+
+		const double withinRecordOffset = 60.0;
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
 			SystemTextJsonSerializer serializer = new();
+
+			// Every other record is an expanded group of six records.
+			DatasetRecordBase[] records =
+			[
+				.. Enumerable
+					.Range(0, RecordCount)
+					.Select(DatasetRecordBase (x) => x % 2 == 0
+						? new RecordsGroup
+						{
+							Children = [.. DatasetRecordFactory.CreateValueRecords(6)],
+							IsExpanded = true
+						}
+						: new ValueRecord())
+			];
 
 			ValidatedContents contents = new()
 			{
-				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				Contents = serializer.SerializeToUtf8Bytes(records),
 				IsValid = true
-			};
-
-			DatasetEditorState state = new()
-			{
-				TopRecordIndex = StoredRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
 			};
 
 			dbAccess
 				.GetFileContentsAsync(Arg.Any<Guid>())
 				.Returns(contents);
 
+			// The dataset has no stored place yet.
 			dbAccess
 				.GetFileEditorStateAsync(Arg.Any<Guid>())
-				.Returns(serializer.Serialize(state));
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
 
 			builder.RegisterInstance(dbAccess);
 
@@ -253,6 +502,8 @@ internal sealed class DatasetEditorViewTests
 				.RegisterType<FileContentsOpener>()
 				.As<IFileContentsOpener>();
 
+			builder.RegisterInstance(fileContentsWriter);
+
 			builder
 				.RegisterType<SystemTextJsonSerializer>()
 				.As<IJsonSerializer>();
@@ -269,37 +520,153 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
-		MaterialIconKind icon = toEnd ? MaterialIconKind.ArrowCollapseDown : MaterialIconKind.ArrowCollapseUp;
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		ScrollToRecord(recordsHost, recordsScroller, topIndex, withinRecordOffset);
+
+		Button button = sut
+			.GetLogicalDescendants()
+			.OfType<Button>()
+			.Single(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ChevronDoubleUp });
+
+		// Act
+		Click(button);
+
+		await WaitForGroupsAsync(viewModel, isExpanded: false);
+
+		// Assert
+		FindRecordTop(recordsHost, recordsScroller, topIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a click on the button of the toolbar that expands or collapses all the groups
+	/// changes the height of the groups above and below the record at the top, and that record stays where it was.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Click_On_Expand_Or_Collapse_All_Keeps_The_Record_At_The_Top([Values] bool expand)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		// A record between two groups.
+		const int topIndex = 11;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			// Every other record is a group of three records, which the click expands or collapses.
+			DatasetRecordBase[] records =
+			[
+				.. Enumerable
+					.Range(0, RecordCount)
+					.Select(DatasetRecordBase (x) => x % 2 == 0
+						? new RecordsGroup
+						{
+							Children = [.. DatasetRecordFactory.CreateValueRecords(3)],
+							IsExpanded = !expand
+						}
+						: new ValueRecord())
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		ScrollToRecord(recordsHost, recordsScroller, topIndex);
+
+		MaterialIconKind icon = expand ? MaterialIconKind.ChevronDoubleDown : MaterialIconKind.ChevronDoubleUp;
 
 		Button button = sut
 			.GetLogicalDescendants()
 			.OfType<Button>()
 			.Single(x => x.Content is MaterialIcon { Kind: var kind } && kind == icon);
 
-		double Edge()
-		{
-			return toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
-		}
-
-		Show(sut);
-
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => recordsScroller.Offset.Y > recordsScroller.Viewport.Height);
-
 		// Act
 		Click(button);
 
-		time.RunJobsUntil(() => Math.Abs(recordsScroller.Offset.Y - Edge()) < 0.5);
-
-		// Longer than the rest of the scroll back would take.
-		time.RunJobsFor(PastThePause);
+		await WaitForGroupsAsync(viewModel, expand);
 
 		// Assert
-		recordsScroller.Offset.Y
+		FindRecordTop(recordsHost, recordsScroller, topIndex)
 			.Should()
-			.BeApproximately(Edge(), 0.5);
+			.BeApproximately(-WithinRecordOffset, 0.5);
 	}
 
 	/// <summary>
@@ -518,11 +885,11 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorView" />: while one scroll button of the toolbar moves the list, a click on the other one
-	/// does not start a move against it.
+	/// <see cref="DatasetEditorView" />: a single click on the edge of the header of a group, away from its name and its
+	/// chevron, leaves the group expanded, as a single click on its name does.
 	/// </summary>
 	[AvaloniaTest]
-	public void Click_Runs_One_Scroll_Button_At_A_Time([Values] bool toEndFirst)
+	public void Click_On_The_Edge_Of_The_Header_Of_A_Group_Leaves_It_Expanded()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -531,27 +898,30 @@ internal sealed class DatasetEditorViewTests
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
-			SystemTextJsonSerializer serializer = new();
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
 
 			ValidatedContents contents = new()
 			{
-				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
 				IsValid = true
-			};
-
-			DatasetEditorState state = new()
-			{
-				TopRecordIndex = StoredRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
 			};
 
 			dbAccess
 				.GetFileContentsAsync(Arg.Any<Guid>())
 				.Returns(contents);
 
+			// The dataset has no stored place yet.
 			dbAccess
 				.GetFileEditorStateAsync(Arg.Any<Guid>())
-				.Returns(serializer.Serialize(state));
+				.Returns((string?)null);
 
 			builder.RegisterInstance(dbAccess);
 
@@ -589,130 +959,28 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		Window window = Show(sut);
 
-		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
 
-		Show(sut);
+		Expander expander = FindGroupExpander(sut, "Group")!;
 
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		Grid header = FindRow(expander);
 
-		Button[] buttons = [.. sut.GetLogicalDescendants().OfType<Button>()];
-
-		Button toTop = buttons.Single(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ArrowCollapseUp });
-
-		Button toEnd = buttons.Single(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ArrowCollapseDown });
-
-		double Edge()
-		{
-			return toEndFirst ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
-		}
+		// The edge lies 1 px under the top of the header, inside the padding of its field.
+		Point point = header
+			.TranslatePoint(new Point(header.Bounds.Width / 2.0, 1.0), window)!
+			.Value;
 
 		// Act
-		Click(toEndFirst ? toEnd : toTop);
+		window.Click(point);
 
-		Click(toEndFirst ? toTop : toEnd);
-
-		time.RunJobsUntil(() => Math.Abs(recordsScroller.Offset.Y - Edge()) < 0.5);
-
-		// Assert
-		recordsScroller.Offset.Y
-			.Should()
-			.BeApproximately(Edge(), 0.5);
-	}
-
-	/// <summary>
-	/// <see cref="EmbeddedEditorViewModelBase.IsEditingEnabled" />: the edits are open while the list scrolls back to the
-	/// stored record.
-	/// </summary>
-	[AvaloniaTest]
-	public void IsEditingEnabled_Does_Not_Wait_For_The_List_To_Scroll_Back()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			SystemTextJsonSerializer serializer = new();
-
-			ValidatedContents contents = new()
-			{
-				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
-				IsValid = true
-			};
-
-			DatasetEditorState state = new()
-			{
-				TopRecordIndex = StoredRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			};
-
-			dbAccess
-				.GetFileContentsAsync(Arg.Any<Guid>())
-				.Returns(contents);
-
-			dbAccess
-				.GetFileEditorStateAsync(Arg.Any<Guid>())
-				.Returns(serializer.Serialize(state));
-
-			builder.RegisterInstance(dbAccess);
-
-			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
-
-			builder
-				.RegisterType<DispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder
-				.RegisterType<EditorStateStore>()
-				.As<IEditorStateStore>();
-
-			builder
-				.RegisterType<FileContentsReader>()
-				.As<IFileContentsReader>();
-
-			builder
-				.RegisterType<FileContentsOpener>()
-				.As<IFileContentsOpener>();
-
-			builder
-				.RegisterType<SystemTextJsonSerializer>()
-				.As<IJsonSerializer>();
-		});
-
-		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
-
-		DatasetEditorView sut = new(viewModel);
-
-		// The scroll of the records follows the clock of the test.
-		Interaction
-			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
-			.OfType<DatasetScrollBehavior>()
-			.Single()
-			.TimeProvider = time;
-
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
-
-		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
-
-		bool? isEditingEnabled = null;
-
-		// Past its first screen the list is on its way back to the stored record.
-		using IDisposable firstMove = recordsScroller
-			.GetObservable(ScrollViewer.OffsetProperty)
-			.Where(x => x.Y > recordsScroller.Viewport.Height)
-			.Take(1)
-			.Subscribe(_ => isEditingEnabled = viewModel.IsEditingEnabled);
-
-		// Act
-		Show(sut);
-
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		isEditingEnabled
+		expander.IsExpanded
 			.Should()
 			.BeTrue();
 	}
@@ -813,6 +1081,402 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: Home or End pressed right after the editor is shown, with no click on it, brings the
+	/// list to that edge.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Right_After_The_Editor_Is_Shown_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			DatasetEditorState state = new()
+			{
+				TopRecordIndex = StoredRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(state));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		// The list starts in the middle, so either edge is a move away.
+		time.RunJobsUntil(() => viewModel.IsInitialized);
+
+		// Act
+		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(edge, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: Tab from the list stops at the chevron of a group, not at the button of the
+	/// expander around its header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Tab_From_The_List_Stops_At_The_Chevron_Of_A_Group()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(recordsScroller)
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		recordsScroller.Focus();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeSameAs(FindChevron(FindGroupExpander(sut, "Group")!));
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: Home or End pressed with the focus on a button of a record brings the list to that
+	/// edge.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_With_The_Focus_In_A_Record_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			// The records have values, so their copy buttons are enabled.
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			DatasetEditorState state = new()
+			{
+				TopRecordIndex = StoredRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(state));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		// The list starts in the middle, so either edge is a move away.
+		time.RunJobsUntil(() => viewModel.IsInitialized);
+
+		Button copy = recordsHost
+			.ContainerFromIndex(StoredRecordIndex)!
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.First(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ContentCopy });
+
+		Click(copy);
+
+		// Act
+		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(edge, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: Home or End pressed with the focus on a button of the toolbar, outside the list,
+	/// brings the list to that edge.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_With_The_Focus_On_The_Toolbar_Brings_The_List_To_The_Edge([Values] bool toEnd)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			SystemTextJsonSerializer serializer = new();
+
+			ValidatedContents contents = new()
+			{
+				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			DatasetEditorState state = new()
+			{
+				TopRecordIndex = StoredRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(state));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		// The list starts in the middle, so either edge is a move away.
+		time.RunJobsUntil(() => viewModel.IsInitialized);
+
+		// The first button of the toolbar, as after a click on it.
+		sut
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.First()
+			.Focus();
+
+		// Act
+		window.KeyPressQwerty(toEnd ? PhysicalKey.End : PhysicalKey.Home, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		double edge = toEnd ? recordsScroller.Extent.Height - recordsScroller.Viewport.Height : 0.0;
+
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(edge, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: shown again with fewer records, the list does not save the scroll its layout makes
 	/// to fit them.
 	/// </summary>
@@ -883,17 +1547,17 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Window window = Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		window.Content = null;
 
@@ -992,13 +1656,13 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Window window = Show(sut);
 
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
 		// Hidden before the pause after the scroll ends, so the place shown differs from the stored one.
 		ScrollToRecord(recordsHost, recordsScroller, StoredRecordIndex + 1);
@@ -1091,14 +1755,14 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		// Act
 		Show(sut);
 
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
 		// Assert
 		FindRecordTop(recordsHost, recordsScroller, StoredRecordIndex)
@@ -1182,14 +1846,14 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		// Act
 		Show(sut);
 
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
 		// Assert
 		FindRecordTop(recordsHost, recordsScroller, StoredRecordIndex)
@@ -1272,14 +1936,10 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
-
-		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
-
 		// Act
 		Show(sut);
 
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
 		time.RunJobsFor(PastThePause);
 
@@ -1585,6 +2245,1350 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: after a click on a button of a record, each press of PageDown scrolls the list a
+	/// page further, though the record with the button has left the shown part of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void PageDown_Scrolls_On_After_A_Click_On_A_Button_Of_A_Record()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			// The records have values, so their copy buttons are enabled.
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Button copy = recordsHost
+			.ContainerFromIndex(0)!
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.First(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ContentCopy });
+
+		Click(copy);
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.PageDown, RawInputModifiers.None);
+
+		// The layout of the first page takes the record with the button off the shown part.
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.KeyPressQwerty(PhysicalKey.PageDown, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		recordsScroller.Offset.Y
+			.Should()
+			.BeApproximately(2.0 * recordsScroller.Viewport.Height, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: after the view leaves the window and comes back, as the view of a tab does when
+	/// another tab is shown, a record dropped below another moves there and is saved as an edit.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Pointer_Drag_Moves_A_Record_After_The_View_Is_Shown_Again()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		const int targetIndex = 4;
+
+		IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			FileContentsWriting writing = new()
+			{
+				Status = FileContentsWriteStatus.Written
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(Arg.Any<Guid>(), Arg.Any<Guid?>(), Arg.Any<byte[]>(), FileContentsChange.Edit, Arg.Any<CancellationToken>())
+				.Returns(writing);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = sut;
+
+		time.RunJobsFor(PastThePause);
+
+		DatasetRecordBase dragged = viewModel.Records[0];
+
+		DatasetFieldView source = recordsHost
+			.ContainerFromIndex(0)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		DatasetFieldView target = recordsHost
+			.ContainerFromIndex(targetIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		// Below the middle of the target, so the dragged record goes after it.
+		Point below = target
+			.TranslatePoint(new Point(target.Bounds.Width / 2.0, target.Bounds.Height * 0.8), window)!
+			.Value;
+
+		// Act
+		window.DragAndDrop(window.CenterOf(source), below);
+
+		// Assert
+		viewModel.Records.IndexOf(dragged)
+			.Should()
+			.Be(targetIndex);
+
+		await fileContentsWriter.Received(1).WriteAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<Guid?>(),
+			Arg.Any<byte[]>(),
+			FileContentsChange.Edit,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a record dragged while the list scrolls far under it, so that its view goes to
+	/// show another record, moves below the record it is dropped on and is saved as an edit.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Pointer_Drag_Moves_A_Record_Over_A_List_Scrolled_During_The_Drag()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		const int targetIndex = 40;
+
+		IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			FileContentsWriting writing = new()
+			{
+				Status = FileContentsWriteStatus.Written
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(Arg.Any<Guid>(), Arg.Any<Guid?>(), Arg.Any<byte[]>(), FileContentsChange.Edit, Arg.Any<CancellationToken>())
+				.Returns(writing);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		DatasetRecordBase dragged = viewModel.Records[0];
+
+		DatasetFieldView source = recordsHost
+			.ContainerFromIndex(0)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		Point from = window.CenterOf(source);
+
+		// Far enough to start the drag, and away from the edge where the list scrolls by itself.
+		Point started = from + new Point(0.0, 10.0);
+
+		// Act
+		window.MouseDown(from, MouseButton.Left);
+
+		window.MouseMove(started, RawInputModifiers.LeftMouseButton);
+
+		window.MouseMove(started, RawInputModifiers.LeftMouseButton);
+
+		// The target comes up from below the bottom edge, a few records above it.
+		recordsHost.ScrollIntoView(targetIndex + 3);
+
+		DatasetFieldView target = recordsHost
+			.ContainerFromIndex(targetIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		// Below the middle of the target, so the dragged record goes after it.
+		Point below = target
+			.TranslatePoint(new Point(target.Bounds.Width / 2.0, target.Bounds.Height * 0.8), window)!
+			.Value;
+
+		window.MouseMove(below, RawInputModifiers.LeftMouseButton);
+
+		window.MouseUp(below, MouseButton.Left);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.Records.IndexOf(dragged)
+			.Should()
+			.Be(targetIndex);
+
+		await fileContentsWriter.Received(1).WriteAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<Guid?>(),
+			Arg.Any<byte[]>(),
+			FileContentsChange.Edit,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: the record at the top dragged further down gives its place on the screen to the next
+	/// record, and the list does not follow it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Drag_Of_The_Top_Record_Gives_Its_Place_To_The_Next_One()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		const int topIndex = 10;
+
+		const int targetIndex = 13;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		ScrollToRecord(recordsHost, recordsScroller, topIndex);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		DatasetRecordBase dragged = viewModel.Records[topIndex];
+
+		DatasetFieldView source = recordsHost
+			.ContainerFromIndex(topIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		DatasetFieldView target = recordsHost
+			.ContainerFromIndex(targetIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.First();
+
+		// Below the middle of the target, so the dragged record goes after it.
+		Point below = target
+			.TranslatePoint(new Point(target.Bounds.Width / 2.0, target.Bounds.Height * 0.8), window)!
+			.Value;
+
+		// Act
+		window.DragAndDrop(window.CenterOf(source), below);
+
+		// Assert
+		viewModel.Records.IndexOf(dragged)
+			.Should()
+			.Be(targetIndex);
+
+		FindRecordTop(recordsHost, recordsScroller, topIndex)
+			.Should()
+			.BeApproximately(-WithinRecordOffset, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: the pointer over the selected record keeps the fill the record has without it, the
+	/// fill of the selection, not the one of the pointer.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Over_The_Selected_Record_Keeps_Its_Fill()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control selected = recordsHost.ContainerFromIndex(1)!;
+
+		Control other = recordsHost.ContainerFromIndex(2)!;
+
+		window.Click(window.CenterOf(FindText(selected)));
+
+		window.MouseMove(window.CenterOf(FindText(other)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Grid row = FindRow(selected);
+
+		IBrush? selectionFill = row.Background;
+
+		// Act
+		window.MouseMove(window.CenterOf(FindText(selected)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		row.IsPointerOver
+			.Should()
+			.BeTrue();
+
+		row.Background
+			.Should()
+			.NotBeNull()
+			.And
+			.BeSameAs(selectionFill);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the left or the right button between two records of a group keeps the
+	/// selected record and opens no menu, as a press between two records outside a group does.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Between_The_Records_Of_A_Group_Keeps_The_Selection(
+		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Control first = FindGroupExpander(sut, "Group")!
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Single()
+			.ContainerFromIndex(0)!;
+
+		window.Click(window.CenterOf(FindText(first)));
+
+		// The records inside a group stand 4 px apart: the press falls between the first and the second.
+		Point point = first
+			.TranslatePoint(new Point(first.Bounds.Width / 2.0, first.Bounds.Height + 2.0), window)!
+			.Value;
+
+		// Act
+		window.Click(point, button);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(((RecordsGroup)viewModel.Records[0]).Children[0]);
+
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press inside the open note of a record selects nothing.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Inside_The_Note_Of_A_Record_Selects_Nothing()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new ValueRecord
+				{
+					Note = "Note",
+					Value = "Value"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control container = recordsHost.ContainerFromIndex(0)!;
+
+		NoteView note = container
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		note
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SelectableTextBlock noteText = note
+			.GetLogicalDescendants()
+			.OfType<SelectableTextBlock>()
+			.Single();
+
+		TopLevel popupRoot = TopLevel.GetTopLevel(noteText)!;
+
+		// Act
+		popupRoot.Click(popupRoot.CenterOf(noteText));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		note.IsNoteOpen
+			.Should()
+			.BeTrue();
+
+		viewModel.SelectedRecord
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on another record moves the selection and its fill there.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_On_Another_Record_Moves_The_Selection()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control first = recordsHost.ContainerFromIndex(0)!;
+
+		Control second = recordsHost.ContainerFromIndex(1)!;
+
+		window.Click(window.CenterOf(FindText(first)));
+
+		// Act
+		window.Click(window.CenterOf(FindText(second)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[1]);
+
+		FindRow(first).Classes
+			.Should()
+			.NotContain(SelectedClass);
+
+		FindRow(second).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on the edge of a record inside a group, away from its texts and buttons,
+	/// selects the record, not the group.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_On_The_Edge_Of_A_Record_Selects_It()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Control second = FindGroupExpander(sut, "Group")!
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Single()
+			.ContainerFromIndex(1)!;
+
+		// The edge lies 1 px under the top of the record, inside the padding of its field.
+		Point point = second
+			.TranslatePoint(new Point(second.Bounds.Width / 2.0, 1.0), window)!
+			.Value;
+
+		// Act
+		window.Click(point);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(((RecordsGroup)viewModel.Records[0]).Children[1]);
+
+		FindRow(second).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press on the name of a group, or on the edge of its header away from its name,
+	/// selects the group and fills its header.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Selects_The_Group_From_Its_Header([Values] bool onEdge)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Expander expander = FindGroupExpander(sut, "Group")!;
+
+		Grid header = FindRow(expander);
+
+		// The edge lies 1 px under the top of the header, inside the padding of its field.
+		Point point = onEdge
+			? header.TranslatePoint(new Point(header.Bounds.Width / 2.0, 1.0), window)!.Value
+			: window.CenterOf(FindText(expander));
+
+		// Act
+		window.Click(point);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[0]);
+
+		FindRow(expander).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the left or the right button on the text of a record or on its button
+	/// selects the record and fills its row.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Press_Selects_The_Record_Under_It(
+		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button,
+		[Values] bool onButton)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			// The records have values, so their copy buttons are enabled.
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control container = recordsHost.ContainerFromIndex(1)!;
+
+		Visual target = onButton
+			? container
+				.GetVisualDescendants()
+				.OfType<Button>()
+				.First(static x => x.Content is MaterialIcon { Kind: MaterialIconKind.ContentCopy })
+			: FindText(container);
+
+		// Act
+		window.Click(window.CenterOf(target), button);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.SelectedRecord
+			.Should()
+			.BeSameAs(viewModel.Records[1]);
+
+		FindRow(container).Classes
+			.Should()
+			.Contain(SelectedClass);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: a press of the right button on the header of a group opens the menu of the group.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Right_Press_On_The_Header_Of_A_Group_Opens_Its_Menu()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("First", "Second")],
+					IsExpanded = true,
+					Name = "Group"
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		Window window = Show(sut);
+
+		time.RunJobsUntil(() => viewModel.IsInitialized && FindGroupExpander(sut, "Group") is not null);
+
+		Point point = window.CenterOf(FindText(FindGroupExpander(sut, "Group")!));
+
+		// Act
+		window.Click(point, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.ContainSingle()
+			.Which
+			.Content
+			.Should()
+			.BeAssignableTo<Control>()
+			.Which
+			.DataContext
+			.Should()
+			.BeSameAs(viewModel.Records[0]);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a change of the size of the list that keeps its place does not save the place.
 	/// </summary>
 	[AvaloniaTest]
@@ -1652,11 +3656,9 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
-
 		Window window = Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		// Act
 		window.Height = 250.0;
@@ -1741,13 +3743,13 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		viewModel.Dispose();
 
@@ -1835,13 +3837,13 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Window window = Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
@@ -1934,18 +3936,18 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		// Act
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		DatasetEditorState state = new SystemTextJsonSerializer().Deserialize<DatasetEditorState>(reported!);
@@ -2030,13 +4032,13 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Window window = Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		// A switch of the tabs takes the list off the window and brings it back.
 		window.Content = null;
@@ -2047,12 +4049,14 @@ internal sealed class DatasetEditorViewTests
 
 		window.Content = sut;
 
-		time.RunJobsUntil(() => recordsHost.TryGetElement(ScrolledRecordIndex) is not null);
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		DatasetEditorState state = new SystemTextJsonSerializer().Deserialize<DatasetEditorState>(reported!);
@@ -2114,7 +4118,7 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
@@ -2126,12 +4130,14 @@ internal sealed class DatasetEditorViewTests
 			.Records
 			.AddRange(DatasetRecordFactory.CreateValueRecords(RecordCount));
 
-		time.RunJobsUntil(() => recordsHost.TryGetElement(ScrolledRecordIndex) is not null);
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Act
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		DatasetEditorState state = new SystemTextJsonSerializer().Deserialize<DatasetEditorState>(reported!);
@@ -2216,18 +4222,18 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		// Act
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Assert
 		DatasetEditorState state = new SystemTextJsonSerializer().Deserialize<DatasetEditorState>(reported!);
@@ -2314,19 +4320,19 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Show(sut);
 
-		WaitUntilFollowed(time, viewModel, recordsHost);
+		WaitUntilFollowed(time, viewModel);
 
 		ScrollToRecord(recordsHost, recordsScroller, ScrolledRecordIndex);
 
 		Vector place = recordsScroller.Offset;
 
-		time.RunJobsUntil(() => reported is not null);
+		time.RunJobsFor(PastThePause);
 
 		// Act
 		recordsScroller.Offset = place + new Vector(0.0, 1.0);
@@ -2348,123 +4354,11 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetEditorView" />: a turn of the mouse wheel while the list scrolls back to the stored record stops
-	/// the list where the wheel leaves it, and that place is saved after the pause.
+	/// <see cref="DatasetEditorView" />: once the list scrolls away from the selected record, the views it reuses for other
+	/// records show no fill of the selection, and the record shows it again when the list comes back.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task Wheel_During_The_Scroll_Back_Stops_The_List_And_Saves_Its_Place()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			SystemTextJsonSerializer serializer = new();
-
-			ValidatedContents contents = new()
-			{
-				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
-				IsValid = true
-			};
-
-			DatasetEditorState state = new()
-			{
-				TopRecordIndex = StoredRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
-			};
-
-			dbAccess
-				.GetFileContentsAsync(Arg.Any<Guid>())
-				.Returns(contents);
-
-			dbAccess
-				.GetFileEditorStateAsync(Arg.Any<Guid>())
-				.Returns(serializer.Serialize(state));
-
-			builder.RegisterInstance(dbAccess);
-
-			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
-
-			builder
-				.RegisterType<DispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder
-				.RegisterType<EditorStateStore>()
-				.As<IEditorStateStore>();
-
-			builder
-				.RegisterType<FileContentsReader>()
-				.As<IFileContentsReader>();
-
-			builder
-				.RegisterType<FileContentsOpener>()
-				.As<IFileContentsOpener>();
-
-			builder
-				.RegisterType<SystemTextJsonSerializer>()
-				.As<IJsonSerializer>();
-		});
-
-		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
-
-		string? reported = null;
-
-		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(
-			fileId: Guid.NewGuid(),
-			setEditorStateCallback: x => reported = x));
-
-		DatasetEditorView sut = new(viewModel);
-
-		// The scroll of the records follows the clock of the test.
-		Interaction
-			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
-			.OfType<DatasetScrollBehavior>()
-			.Single()
-			.TimeProvider = time;
-
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
-
-		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
-
-		Window window = Show(sut);
-
-		// Past its first screen the list is on its way back to the stored record.
-		time.RunJobsUntil(() => recordsScroller.Offset.Y > recordsScroller.Viewport.Height);
-
-		Point center = window.CenterOf(recordsScroller);
-
-		// Act
-		window.MouseWheel(center, new Vector(0.0, 1.0));
-
-		Vector place = recordsScroller.Offset;
-
-		time.RunJobsUntil(() => reported is not null);
-
-		// Assert
-		recordsScroller.Offset.Y
-			.Should()
-			.BeApproximately(place.Y, 0.5);
-
-		DatasetEditorState state = new SystemTextJsonSerializer().Deserialize<DatasetEditorState>(reported!);
-
-		FindRecordTop(recordsHost, recordsScroller, state.TopRecordIndex)
-			.Should()
-			.BeApproximately(-state.WithinRecordOffset, 0.5);
-
-		await dbAccess
-			.Received(1)
-			.UpdateFileEditorStateAsync(viewModel.FileId, reported!, Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="DatasetEditorView" />: a turn of the mouse wheel while a scroll button of the toolbar moves the list stops
-	/// the list where the wheel leaves it.
-	/// </summary>
-	[AvaloniaTest]
-	public void Wheel_During_The_Scroll_To_The_Edge_Stops_The_List([Values] bool toEnd)
+	public void Scroll_Shows_The_Fill_Only_On_The_Selected_Record()
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -2473,27 +4367,20 @@ internal sealed class DatasetEditorViewTests
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
-			SystemTextJsonSerializer serializer = new();
-
 			ValidatedContents contents = new()
 			{
-				Contents = serializer.SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(RecordCount)),
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords(Enumerable.Repeat("Value", RecordCount))),
 				IsValid = true
-			};
-
-			DatasetEditorState state = new()
-			{
-				TopRecordIndex = StoredRecordIndex,
-				WithinRecordOffset = WithinRecordOffset
 			};
 
 			dbAccess
 				.GetFileContentsAsync(Arg.Any<Guid>())
 				.Returns(contents);
 
+			// The dataset has no stored place yet.
 			dbAccess
 				.GetFileEditorStateAsync(Arg.Any<Guid>())
-				.Returns(serializer.Serialize(state));
+				.Returns((string?)null);
 
 			builder.RegisterInstance(dbAccess);
 
@@ -2531,39 +4418,41 @@ internal sealed class DatasetEditorViewTests
 			.Single()
 			.TimeProvider = time;
 
-		ItemsRepeater recordsHost = sut.GetControl<ItemsRepeater>(RecordsHostName);
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
 
 		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
 
 		Window window = Show(sut);
 
-		// The list starts in the middle, so either edge is a move away.
-		WaitUntilScrolledBack(time, recordsHost, recordsScroller);
+		WaitUntilFollowed(time, viewModel);
 
-		MaterialIconKind icon = toEnd ? MaterialIconKind.ArrowCollapseDown : MaterialIconKind.ArrowCollapseUp;
-
-		Button button = sut
-			.GetLogicalDescendants()
-			.OfType<Button>()
-			.Single(x => x.Content is MaterialIcon { Kind: var kind } && kind == icon);
-
-		Point center = window.CenterOf(recordsScroller);
-
-		// The move takes its first step at once and the rest later.
-		Click(button);
+		window.Click(window.CenterOf(FindText(recordsHost.ContainerFromIndex(0)!)));
 
 		// Act
-		window.MouseWheel(center, new Vector(0.0, 1.0));
+		ScrollToRecord(recordsHost, recordsScroller, RecordCount - 10);
 
-		Vector place = recordsScroller.Offset;
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
-		// Longer than the rest of the move would take.
-		time.RunJobsFor(PastThePause);
+		Control[] filledAway = [.. recordsHost
+			.GetRealizedContainers()
+			.Where(static x => x.IsVisible && FindRow(x).Classes.Contains(SelectedClass))];
+
+		recordsScroller.Offset = default;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
 
 		// Assert
-		recordsScroller.Offset.Y
+		filledAway
 			.Should()
-			.BeApproximately(place.Y, 0.5);
+			.HaveCount(0);
+
+		FindRow(recordsHost.ContainerFromIndex(0)!).Classes
+			.Should()
+			.Contain(SelectedClass);
 	}
 	#endregion
 
@@ -2601,15 +4490,52 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// Distance from the top of <paramref name="recordsScroller" /> to the bottom edge of <paramref name="record" />, at the
+	/// root or in a group; <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindRecordBottom(ScrollViewer recordsScroller, DatasetRecordBase record)
+	{
+		Control? view = recordsScroller
+			.GetVisualDescendants()
+			.OfType<ItemsControl>()
+			.Select(x => x.ContainerFromItem(record))
+			.FirstOrDefault(static x => x is not null);
+
+		return view?.TranslatePoint(default, recordsScroller)?.Y + view?.Bounds.Height;
+	}
+
+	/// <summary>
 	/// Distance from the top of <paramref name="recordsScroller" /> to the top edge of the record at
 	/// <paramref name="index" />; <c>null</c> while the list does not show the record.
 	/// </summary>
-	private static double? FindRecordTop(ItemsRepeater recordsHost, ScrollViewer recordsScroller, int index)
+	private static double? FindRecordTop(ItemsControl recordsHost, ScrollViewer recordsScroller, int index)
 	{
 		return recordsHost
-			.TryGetElement(index)?
+			.ContainerFromIndex(index)?
 			.TranslatePoint(default, recordsScroller)?
 			.Y;
+	}
+
+	/// <summary>
+	/// Returns the first row of a record inside <paramref name="root" />: the row of a record, or the header of a group.
+	/// </summary>
+	private static Grid FindRow(Visual root)
+	{
+		return root
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First(static x => x.Classes.Contains(RecordRowClass));
+	}
+
+	/// <summary>
+	/// Returns the first shown text inside <paramref name="root" />: the text of a record, or the name of a group.
+	/// </summary>
+	private static TextBlock FindText(Visual root)
+	{
+		return root
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.First(static x => x.IsEffectivelyVisible);
 	}
 
 	/// <summary>
@@ -2624,14 +4550,19 @@ internal sealed class DatasetEditorViewTests
 
 	/// <summary>
 	/// Scrolls the list from where it is, so that the record at <paramref name="index" /> comes to the top,
-	/// <see cref="WithinRecordOffset" /> into it.
+	/// <paramref name="withinRecordOffset" /> into it.
 	/// </summary>
-	private static void ScrollToRecord(ItemsRepeater recordsHost, ScrollViewer recordsScroller, int index)
+	private static void ScrollToRecord(
+		ItemsControl recordsHost,
+		ScrollViewer recordsScroller,
+		int index,
+		double withinRecordOffset = WithinRecordOffset)
 	{
-		// The bounds of a record follow the shown part of the list, so the move starts from where the record is shown.
+		recordsHost.ScrollIntoView(index);
+
 		double top = FindRecordTop(recordsHost, recordsScroller, index) ?? throw new InvalidOperationException();
 
-		recordsScroller.Offset += new Vector(0.0, top + WithinRecordOffset);
+		recordsScroller.Offset += new Vector(0.0, top + withinRecordOffset);
 	}
 
 	/// <summary>
@@ -2652,26 +4583,43 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
-	/// Runs the jobs of the UI thread until the list of a dataset without a stored place follows its scroll.
+	/// Runs the jobs of the UI thread until every group of <paramref name="viewModel" /> is expanded as
+	/// <paramref name="isExpanded" /> says, then runs frames until the expanders end their change of height.
 	/// </summary>
-	private static void WaitUntilFollowed(FakeTimeProvider time, DatasetEditorViewModel viewModel, ItemsRepeater recordsHost)
+	private static async Task WaitForGroupsAsync(DatasetEditorViewModel viewModel, bool isExpanded)
 	{
-		time.RunJobsUntil(() => viewModel.IsInitialized && recordsHost.TryGetElement(ScrolledRecordIndex) is not null);
+		// The groups change one after another from the thread pool, which the clock of the test does not drive.
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.Records.OfType<RecordsGroup>().All(x => x.IsExpanded == isExpanded));
 
-		// The list follows its scroll once the start that looks for its place has ended.
-		time.RunJobsFor(PastThePause);
+		// The expanders change their height over frames of the render clock, which follows real time: a frame forced in a
+		// headless test moves an animation only by the time passed since the last one.
+		Stopwatch watch = Stopwatch.StartNew();
+
+		bool HasAnimationTimePassed()
+		{
+			AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+
+			return watch.Elapsed > AnimationTime;
+		}
+
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(HasAnimationTimePassed);
 	}
 
 	/// <summary>
-	/// Runs the jobs of the UI thread until the list has brought the stored record back to the top and stopped there.
+	/// Runs the jobs of the UI thread until the records are read and the list follows its scroll.
 	/// </summary>
-	private static void WaitUntilScrolledBack(FakeTimeProvider time, ItemsRepeater recordsHost, ScrollViewer recordsScroller)
+	private static void WaitUntilFollowed(FakeTimeProvider time, DatasetEditorViewModel viewModel)
 	{
-		time.RunJobsUntil(() => FindRecordTop(recordsHost, recordsScroller, StoredRecordIndex) is { } top
-			&& Math.Abs(top + WithinRecordOffset) < 0.5);
+		time.RunJobsUntil(() => viewModel.IsInitialized);
 
-		// The scroll back takes one more step to find that it has arrived, and a move before that step is undone.
-		time.RunJobsFor(PastThePause);
+		// The list follows its scroll from a job posted once it has its place.
+		Dispatcher
+			.UIThread
+			.RunJobs();
 	}
 	#endregion
 }

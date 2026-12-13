@@ -87,6 +87,15 @@ public static class DatasetRecordTree
 	}
 
 	/// <summary>
+	/// Finds the record of <paramref name="records" /> that is <paramref name="record" /> or holds it in a group at any
+	/// depth; <c>null</c> when the record is not there.
+	/// </summary>
+	public static DatasetRecordBase? FindTopRecord(IEnumerable<DatasetRecordBase> records, DatasetRecordBase record)
+	{
+		return records.FirstOrDefault(x => Flatten([x]).Any(y => ReferenceEquals(y, record)));
+	}
+
+	/// <summary>
 	/// Lists <paramref name="records" /> together with the records of every nested group.
 	/// </summary>
 	public static IEnumerable<DatasetRecordBase> Flatten(IEnumerable<DatasetRecordBase> records)
@@ -126,9 +135,9 @@ public static class DatasetRecordTree
 				return false;
 			}
 
-			source.Move(oldIndex, newIndex);
-
-			return true;
+			// Removed and inserted rather than moved, as into another collection: the view of the records keeps a moved
+			// record in its place on the screen, as a sort needs, and lets a removed one leave it.
+			targetIndex = newIndex;
 		}
 
 		source.RemoveAt(oldIndex);
@@ -180,8 +189,7 @@ public static class DatasetRecordTree
 		{
 			// Dropping onto a group places the record inside it, at the end.
 			case RecordsGroup group:
-				if (dragged is RecordsGroup draggedGroup
-					&& IsSelfOrDescendant(draggedGroup, group.Children))
+				if (dragged is RecordsGroup draggedGroup && IsSelfOrDescendant(draggedGroup, group.Children))
 				{
 					return false;
 				}

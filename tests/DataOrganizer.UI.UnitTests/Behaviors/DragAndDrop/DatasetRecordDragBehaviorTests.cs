@@ -93,7 +93,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 			: new Vector(threshold - 1.0, 0.0));
 
 		// Act
-		Drag(window, Start, end);
+		window.DragAndDrop(Start, end);
 
 		// Assert
 		drags
@@ -139,7 +139,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 			: new Vector(threshold, 0.0));
 
 		// Act
-		Drag(window, Start, end);
+		window.DragAndDrop(Start, end);
 
 		// Assert
 		drags
@@ -324,7 +324,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		Window window = HeadlessWindow.Show(panel);
 
 		// Act
-		Drag(window, Start, OverTarget);
+		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
 		itemCount
@@ -375,7 +375,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
 
 		// Act
-		Drag(window, Start, Start + Far);
+		window.DragAndDrop(Start, Start + Far);
 
 		// Assert
 		drags
@@ -414,7 +414,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
 
 		// Act
-		Drag(window, Start, Start + Far);
+		window.DragAndDrop(Start, Start + Far);
 
 		// Assert
 		drags
@@ -473,7 +473,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		Window window = HeadlessWindow.Show(panel);
 
 		// Act
-		Drag(window, Start, OverTarget);
+		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
 		element.Pulses
@@ -525,6 +525,70 @@ internal sealed class DatasetRecordDragBehaviorTests
 		drags
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior" />: a drop that copies does not pulse the dragged element when the element has
+	/// come to show another record during the drag.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Drag_Skips_The_Pulse_When_The_Element_Shows_Another_Record()
+	{
+		// Arrange
+		HighlightableBorder element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			Record = new ValueRecord()
+		};
+
+		DragDrop.SetAllowDrop(target, true);
+
+		target.AddHandler(DragDrop.DropEvent, (_, e) =>
+		{
+			// A list scrolled during the drag reuses the view of the dragged record for another one.
+			sut.Record = new ValueRecord();
+
+			e.DragEffects = DragDropEffects.Copy;
+		});
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				element,
+				target
+			},
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Orientation = Orientation.Vertical,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(panel);
+
+		// Act
+		window.DragAndDrop(Start, OverTarget);
+
+		// Assert
+		element.Pulses
+			.Should()
+			.Be(0);
 	}
 
 	/// <summary>
@@ -617,7 +681,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
 
 		// Act
-		Drag(window, Start, Start + Far);
+		window.DragAndDrop(Start, Start + Far);
 
 		// Assert
 		drags
@@ -684,7 +748,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 			.Value;
 
 		// Act
-		Drag(popupRoot, press, press + Far);
+		popupRoot.DragAndDrop(press, press + Far);
 
 		// Assert
 		drags
@@ -850,7 +914,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		Window window = HeadlessWindow.Show(panel);
 
 		// Act
-		Drag(window, Start, OverTarget);
+		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
 		droppedRecord
@@ -931,7 +995,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		Window window = HeadlessWindow.Show(panel);
 
 		// Act
-		Drag(window, Start, OverTarget);
+		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
 		isDropped
@@ -963,26 +1027,6 @@ internal sealed class DatasetRecordDragBehaviorTests
 				static (recipient, message) => recipient.Add(message));
 
 		return received;
-	}
-
-	/// <summary>
-	/// Presses the left button at <paramref name="from" />, moves to <paramref name="to" /> with the button held and
-	/// releases it there.
-	/// </summary>
-	private static void Drag(TopLevel topLevel, Point from, Point to)
-	{
-		topLevel.MouseDown(from, MouseButton.Left);
-
-		topLevel.MouseMove(to, RawInputModifiers.LeftMouseButton);
-
-		// A drag that the first move has started follows the pointer from the next move on.
-		topLevel.MouseMove(to, RawInputModifiers.LeftMouseButton);
-
-		topLevel.MouseUp(to, MouseButton.Left);
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
 	}
 	#endregion
 

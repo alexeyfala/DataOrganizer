@@ -3,8 +3,42 @@
 	xmlns:assists="using:Material.Styles.Assists"
 	xmlns:materialIcons="using:Material.Icons.Avalonia">
 
+	<!--
+		A row takes the pointer over its whole area, the padding around its texts and buttons included. A style, not a
+		local value, so the fills below win over it.
+	-->
+	<Style Selector="Grid.PointerOverBackgroundStyle">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
+	<!--
+		The fills of a row are those Material gives a row of a tree: its body color at 5 % under the pointer. The color
+		follows the body brush, which Material recolors in place when the theme changes; its color key is replaced
+		without notice.
+	-->
 	<Style Selector="Grid.PointerOverBackgroundStyle:pointerover">
-		<Setter Property="Background" Value="{StaticResource MaterialDividerBrush}" />
+		<Setter Property="Background">
+			<SolidColorBrush
+				Opacity="0.05"
+				Color="{Binding Color, Source={StaticResource MaterialBodyBrush}, Mode=OneWay, DataType=SolidColorBrush}" />
+		</Setter>
+	</Style>
+
+	<!--  After the pointer style, so the fill of a selected row stays under the pointer.  -->
+	<Style Selector="Grid.PointerOverBackgroundStyle.selected">
+		<Setter Property="Background">
+			<SolidColorBrush
+				Opacity="{StaticResource SelectedItemOpacity}"
+				Color="{Binding Color, Source={StaticResource MaterialBodyBrush}, Mode=OneWay, DataType=SolidColorBrush}" />
+		</Setter>
+	</Style>
+
+	<!--
+		A selected item of a list is filled as a selected row of a tree, not at the 12 % Material gives a list: its
+		theme holds that number in the template part, with no resource to change it.
+	-->
+	<Style Selector="ListBoxItem:selected /template/ Border#PART_HoverEffect">
+		<Setter Property="Opacity" Value="{StaticResource SelectedItemOpacity}" />
 	</Style>
 
 	<!--
@@ -20,10 +54,15 @@
 	<Style Selector="Expander.RecordsGroupExpanderStyle">
 		<Setter Property="assists:ShadowAssist.ShadowDepth" Value="Depth0" />
 
-		<!--  The class makes this a style trigger, which outranks the hand cursor that Material sets in its template.  -->
+		<!--
+			The class makes this a style trigger, which outranks the hand cursor that Material sets in its template. Tab
+			stops only at the chevron inside the header: the menu of the group lies inside this button and does not open
+			from its keys.
+		-->
 		<Style Selector="^ /template/ ToggleButton#PART_ToggleButton">
 			<Setter Property="AutomationProperties.Name" Value="{Binding $parent[Expander].(AutomationProperties.Name), Mode=OneWay}" />
 			<Setter Property="Cursor" Value="Arrow" />
+			<Setter Property="IsTabStop" Value="False" />
 			<Setter Property="MinHeight" Value="0.0" />
 			<Setter Property="assists:ShadowAssist.ShadowDepth" Value="Depth0" />
 		</Style>
@@ -39,6 +78,13 @@
 
 		<Style Selector="^ materialIcons|MaterialIcon.HeaderChevron">
 			<Setter Property="RenderTransform" Value="rotate(0deg)" />
+		</Style>
+
+		<!--
+			As Material's own transitions, none while the group and every group around it have the class no-transitions: a
+			reused view takes its new groups at every depth in one go.
+		-->
+		<Style Selector="^:not(.no-transitions) materialIcons|MaterialIcon.HeaderChevron">
 			<Setter Property="Transitions">
 				<Transitions>
 					<TransformOperationsTransition

@@ -10,6 +10,7 @@ using AwesomeAssertions;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using Material.Icons;
+using Material.Icons.Avalonia;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls;
@@ -414,6 +415,30 @@ internal sealed class FlyoutButtonTests
 		GetKeysRight(shortRow)
 			.Should()
 			.BeApproximately(GetKeysRight(longRow), 1.0);
+	}
+
+	/// <summary>
+	/// <see cref="FlyoutButton.Icon" />: a button shows its header with the icon, or the header alone without one.
+	/// </summary>
+	[AvaloniaTest]
+	public void Icon_Is_Shown_With_The_Header_Only_When_Set([Values] bool hasIcon)
+	{
+		// Arrange
+		FlyoutButton sut = new()
+		{
+			Header = "Item",
+			Icon = hasIcon ? MaterialIconKind.Plus : null
+		};
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		Visual[] shown = [.. sut.GetVisualDescendants()];
+
+		(shown.OfType<MaterialIcon>().Count(), shown.OfType<TextBlock>().Count(static x => x.Text == "Item"))
+			.Should()
+			.Be((hasIcon ? 1 : 0, 1));
 	}
 	#endregion
 

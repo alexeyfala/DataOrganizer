@@ -1501,6 +1501,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to More save options.
+        /// </summary>
+        public static string MoreSaveOptions {
+            get {
+                return ResourceManager.GetString("MoreSaveOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Multiple Selection.
         /// </summary>
         public static string MultipleSelection {
@@ -2028,6 +2037,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string SaveAndClose {
             get {
                 return ResourceManager.GetString("SaveAndClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save and show.
+        /// </summary>
+        public static string SaveAndShow {
+            get {
+                return ResourceManager.GetString("SaveAndShow", resourceCulture);
             }
         }
         

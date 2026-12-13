@@ -49,6 +49,17 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	public ObservableCollection<DatasetRecordBase> Records { get; } = [];
 
 	/// <summary>
+	/// Records to scroll the view to.
+	/// </summary>
+	public IObservable<DatasetRecordBase> ScrollToRecordSignal => _scrollToRecordSignal;
+
+	/// <summary>
+	/// The record the user pressed or added last; <c>null</c> before the first one and once it is deleted.
+	/// </summary>
+	[ObservableProperty]
+	public partial DatasetRecordBase? SelectedRecord { get; set; }
+
+	/// <summary>
 	/// The record at the top of the list and how far the list is scrolled into it.
 	/// </summary>
 	[ObservableProperty]
@@ -110,15 +121,15 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <summary>
-	/// Moves a dragged record to the place it is dropped at, highlights it and saves the records.
+	/// Moves a dragged record to the place it is dropped at and saves the records.
 	/// </summary>
 	[RelayCommand]
-	internal async Task MoveRecordAsync(DatasetRecordMove? move)
+	internal Task MoveRecordAsync(DatasetRecordMove? move)
 	{
 		// The drop target runs the command without asking "CanExecute", so the rule is checked here.
 		if (move is null || !IsEditingEnabled)
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
 		if (!DatasetRecordTree.Move(
@@ -127,17 +138,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			move.Target,
 			move.Index))
 		{
-			return;
+			return Task.CompletedTask;
 		}
-
-		// The save does not wait for the highlight, and a failure of the highlight comes out after the save.
-		Task highlight = _dispatcher.PostAsync(() => _highlightSignal.OnNext(move.Record), UiPriority.Background);
 
 		_logger.LogInformation("Records reordered by drag-and-drop");
 
-		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
-
-		await highlight.ConfigureAwait(false);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <summary>
@@ -154,7 +160,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 				Strings.AddGroupToGroup,
 				group),
 			IsSensitive = IsEncrypted,
-			KeyHint = Strings.Name
+			KeyHint = Strings.Name,
+			SecondaryConfirmText = Strings.SaveAndShow
 		};
 
 		if (await _textInputPrompt
@@ -164,7 +171,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddGroupCoreAsync(result.Key, group).ConfigureAwait(false);
+		await AddGroupCoreAsync(
+			result.Key,
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -183,6 +193,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Key,
 			MaskValueInput = IsEncrypted,
+			SecondaryConfirmText = Strings.SaveAndShow,
 			ValueHint = Strings.Value
 		};
 
@@ -196,7 +207,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		await AddKeyValueCoreAsync(
 			result.Key,
 			result.Value,
-			group).ConfigureAwait(false);
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -214,7 +226,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 				group),
 			IsSensitive = IsEncrypted,
 			KeyHint = Strings.Value,
-			MaskKeyInput = IsEncrypted
+			MaskKeyInput = IsEncrypted,
+			SecondaryConfirmText = Strings.SaveAndShow
 		};
 
 		if (await _textInputPrompt
@@ -224,7 +237,10 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return;
 		}
 
-		await AddValueCoreAsync(result.Key, group).ConfigureAwait(false);
+		await AddValueCoreAsync(
+			result.Key,
+			group,
+			result.IsSecondaryConfirmed).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -490,6 +506,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	private readonly Subject<DatasetRecordBase> _highlightSignal = new();
 
+	/// <summary>
+	/// Records to scroll the view to.
+	/// </summary>
+	private readonly Subject<DatasetRecordBase> _scrollToRecordSignal = new();
+
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
 
@@ -538,6 +559,8 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		_textInputPrompt = textInputPrompt;
 
 		_disposables.Add(_highlightSignal);
+
+		_disposables.Add(_scrollToRecordSignal);
 	}
 	#endregion
 
@@ -546,6 +569,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	internal Task AddGroupCoreAsync(
 		string name,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a records group");
@@ -555,9 +579,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Name = name
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <inheritdoc cref="AddKeyValueAsync" />
@@ -565,6 +591,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string key,
 		string? value,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a key & value record");
@@ -576,15 +603,18 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Value = value
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <inheritdoc cref="AddValueAsync" />
 	internal Task AddValueCoreAsync(
 		string value,
 		RecordsGroup? group,
+		bool scrollToRecord = false,
 		CancellationToken token = default)
 	{
 		_logger.LogInformation("Adding a value record");
@@ -595,9 +625,11 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			Value = value
 		};
 
-		DatasetRecordTree.Add(Records, record, group);
-
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return AddRecordAsync(
+			record,
+			group,
+			scrollToRecord,
+			token);
 	}
 
 	/// <summary>
@@ -608,6 +640,12 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		_logger.LogInformation("Deleting a record");
 
 		DatasetRecordTree.Delete(Records, record);
+
+		// The selected record may be the deleted one or lie inside a deleted group.
+		if (SelectedRecord is { } selected && DatasetRecordTree.FindTopRecord(Records, selected) is null)
+		{
+			SelectedRecord = null;
+		}
 
 		return SaveContentsAsync(FileContentsChange.Edit, token);
 	}
@@ -641,6 +679,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string? note,
 		CancellationToken token = default)
 	{
+		// A record without a note and an empty note show the same.
+		if (string.Equals(note ?? string.Empty, record.Note ?? string.Empty, StringComparison.Ordinal))
+		{
+			_logger.LogInformation("Ignoring edit of note because note is the same");
+
+			return Task.CompletedTask;
+		}
+
 		_logger.LogInformation("Editing a note of a record");
 
 		record.Note = note;
@@ -828,6 +874,30 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			.Children
 			.OfType<RecordsGroup>()
 			.Any() ?? false;
+	}
+
+	/// <summary>
+	/// Adds <paramref name="record" /> at the end of <paramref name="group" />, or of the records without one, selects it and
+	/// saves the records; with <paramref name="scrollToRecord" /> the view also scrolls to the record.
+	/// </summary>
+	private async Task AddRecordAsync(
+		DatasetRecordBase record,
+		RecordsGroup? group,
+		bool scrollToRecord,
+		CancellationToken token)
+	{
+		DatasetRecordTree.Add(Records, record, group);
+
+		SelectedRecord = record;
+
+		// The save does not wait for the scroll, and a failure of the scroll comes out after the save.
+		Task shown = scrollToRecord
+			? _dispatcher.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
+			: Task.CompletedTask;
+
+		await SaveContentsAsync(FileContentsChange.Edit, token).ConfigureAwait(false);
+
+		await shown.ConfigureAwait(false);
 	}
 
 	/// <summary>

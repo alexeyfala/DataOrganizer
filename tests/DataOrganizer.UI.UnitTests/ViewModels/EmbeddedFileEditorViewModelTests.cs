@@ -679,7 +679,9 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Act
 		time.Advance(TypingPause.Delay);
 
-		await RunJobsAsync(repeats: 10);
+		await Dispatcher
+			.UIThread
+			.RunJobsForAsync(repeats: 10);
 
 		// Assert
 		await dbAccess
@@ -1027,7 +1029,9 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// The pause after the first edit is over, the pause after the second is not.
 		time.Advance(TypingPause.Delay / 2.0);
 
-		await RunJobsAsync(repeats: 10);
+		await Dispatcher
+			.UIThread
+			.RunJobsForAsync(repeats: 10);
 
 		string[] savedWhileTyping = [.. saved];
 
@@ -1909,7 +1913,9 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		time.Advance(TypingPause.Delay - TimeSpan.FromMilliseconds(1));
 
-		await RunJobsAsync(repeats: 10);
+		await Dispatcher
+			.UIThread
+			.RunJobsForAsync(repeats: 10);
 
 		byte[]? savedInPause = saved;
 
@@ -5120,18 +5126,6 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Bytes that are not UTF-8, with control characters that no text holds
 		[0xC9, 0x01, 0x02, 0x10]
 	];
-
-	/// <summary>
-	/// Runs the jobs of the UI thread <paramref name="repeats" /> times, with a short wait between the runs.
-	/// </summary>
-	private static async Task RunJobsAsync(int repeats)
-	{
-		_ = await Dispatcher
-			.UIThread
-			.RunJobsUntilAsync(
-				static () => false,
-				maxRepeats: repeats);
-	}
 
 	/// <summary>
 	/// Contents of files in encodings other than UTF-8, each with the bytes it has after an "x" is typed at its end.

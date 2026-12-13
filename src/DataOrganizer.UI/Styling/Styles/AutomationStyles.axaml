@@ -69,6 +69,14 @@
 	</Style>
 
 	<!--
+		The arrow of the main button of a dialog, which opens the other ways to save, gets a name instead of none.
+		A split button has no API for its arrow and finds it by this template name alone, and the theme gives it no other mark.
+	-->
+	<Style Selector="SplitButton#ConfirmWithList /template/ Button#PART_SecondaryButton">
+		<Setter Property="AutomationProperties.Name" Value="{x:Static prop:Strings.MoreSaveOptions}" />
+	</Style>
+
+	<!--
 		The expander of a tree row gets a tip, and through it a name, by its state.
 		It is the only toggle in the template of a row, so its type picks it in any theme.
 	-->

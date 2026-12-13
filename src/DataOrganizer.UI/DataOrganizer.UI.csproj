@@ -12,7 +12,6 @@
 		<PackageReference Include="Mapster.DependencyInjection" />
 		<PackageReference Include="Material.Avalonia" />
 		<PackageReference Include="Material.Icons.Avalonia" />
-		<PackageReference Include="ProItemsRepeater" />
 		<PackageReference Include="Serilog.Enrichers.Demystifier" />
 		<PackageReference Include="Serilog.Exceptions" />
 		<PackageReference Include="Serilog.Sinks.Async" />

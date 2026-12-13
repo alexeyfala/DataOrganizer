@@ -6,10 +6,23 @@
 	xmlns:componentModel="using:System.ComponentModel"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	x:DataType="vm:DatasetEditorViewModel">
+
+	<!--  Anywhere in the editor, its toolbar included, as the scroll viewer itself does not take these keys.  -->
+	<UserControl.KeyBindings>
+		<KeyBinding
+			Command="{Binding #RecordsScrolling.ScrollToTopCommand}"
+			Gesture="Home" />
+
+		<KeyBinding
+			Command="{Binding #RecordsScrolling.ScrollToEndCommand}"
+			Gesture="End" />
+	</UserControl.KeyBindings>
 
 	<Grid RowDefinitions="Auto,*">
 		<StackPanel
@@ -144,6 +157,7 @@
 			x:Name="RecordsScroller"
 			Grid.Row="1"
 			Padding="0.0,0.0,10.0,0.0"
+			Focusable="True"
 			HorizontalScrollBarVisibility="Disabled"
 			VerticalScrollBarVisibility="Auto">
 
@@ -153,11 +167,18 @@
 				<behaviors:DatasetScrollBehavior
 					x:Name="RecordsScrolling"
 					IsEnabled="{Binding IsInitialized, Mode=OneWay}"
+					ScrollToRecordSignal="{Binding ScrollToRecordSignal, Mode=OneWay}"
 					ViewState="{Binding ViewState, Mode=TwoWay}" />
+
+				<behaviors:DatasetSelectionBehavior SelectedRecord="{Binding SelectedRecord, Mode=TwoWay}" />
+
+				<!--  The list takes the keys as the editor opens or its tab is chosen, and a click on a record gives it them too.  -->
+				<input:FocusOnShowBehavior />
 			</Interaction.Behaviors>
 
-			<ItemsRepeater
+			<virtualizationControls:TypeRecyclingItemsControl
 				x:Name="RecordsHost"
+				ItemTemplate="{StaticResource DatasetRecordTemplateSelector}"
 				ItemsSource="{Binding Records, Mode=OneTime}">
 
 				<Interaction.Behaviors>
@@ -166,33 +187,18 @@
 					</EventTriggerBehavior>
 				</Interaction.Behaviors>
 
-				<ItemsRepeater.Layout>
-					<StackLayout
-						Orientation="Vertical"
-						Spacing="4.0" />
-				</ItemsRepeater.Layout>
+				<ItemsControl.ItemContainerTheme>
+					<ControlTheme TargetType="virtualizationControls:ItemViewDecorator">
+						<Setter Property="Margin" Value="0.0,0.0,0.0,4.0" />
+					</ControlTheme>
+				</ItemsControl.ItemContainerTheme>
 
-				<ItemsRepeater.ItemTemplate>
-					<RecyclingElementFactory SelectTemplateKey="OnSelectRecordTemplateKey">
-						<RecyclingElementFactory.Templates>
-							<!--
-								The keys carry no suffix on purpose: OnSelectRecordTemplateKey hands the factory the record's type name, so each key has to match it.
-							-->
-							<StaticResource
-								x:Key="KeyValueRecord"
-								ResourceKey="KeyValueRecordTemplate" />
-
-							<StaticResource
-								x:Key="ValueRecord"
-								ResourceKey="ValueRecordTemplate" />
-
-							<StaticResource
-								x:Key="RecordsGroup"
-								ResourceKey="RecordsGroupTemplate" />
-						</RecyclingElementFactory.Templates>
-					</RecyclingElementFactory>
-				</ItemsRepeater.ItemTemplate>
-			</ItemsRepeater>
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<virtualizationControls:HeightCachingVirtualizingPanel />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+			</virtualizationControls:TypeRecyclingItemsControl>
 		</ScrollViewer>
 	</Grid>
 </UserControl>

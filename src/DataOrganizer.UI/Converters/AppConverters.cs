@@ -16,6 +16,11 @@ namespace DataOrganizer.UI.Converters;
 internal static class AppConverters
 {
 	#region Properties
+	/// <summary>
+	/// <c>True</c> when the two values are one object; <c>false</c> when either is <c>null</c>.
+	/// </summary>
+	public static FuncMultiValueConverter<object?, bool> AreSame { get; } = new(GetAreSame);
+
 	/// <inheritdoc cref="EnumToBoolConverter" />
 	public static EnumToBoolConverter EnumToBool { get; } = new();
 
@@ -56,6 +61,14 @@ internal static class AppConverters
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Returns <c>true</c> when <paramref name="values" /> are two references to one object.
+	/// </summary>
+	private static bool GetAreSame(IEnumerable<object?> values)
+	{
+		return values.ToArray() is [{ } first, { } second] && ReferenceEquals(first, second);
+	}
+
 	/// <summary>
 	/// Returns the image of <paramref name="png" />; <c>null</c> without one.
 	/// </summary>

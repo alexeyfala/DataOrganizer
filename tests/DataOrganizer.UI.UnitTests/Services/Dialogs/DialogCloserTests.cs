@@ -211,11 +211,10 @@ internal sealed class DialogCloserTests
 
 		bool isClosedAtOnce = closing.IsCompleted;
 
-		// The wait runs out before the fallback timeout of a stalled fade would end it.
-		await Dispatcher.UIThread.RunJobsUntilAsync(
-			() => closing.IsCompleted,
-			millisecondsDelay: 20,
-			maxRepeats: 25);
+		// The fade runs on the render clock, which no TimeProvider drives, so a wait on real time.
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => closing.IsCompleted);
 
 		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
 		window.Close();
