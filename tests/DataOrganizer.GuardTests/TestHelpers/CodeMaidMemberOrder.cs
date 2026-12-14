@@ -118,6 +118,7 @@ internal static class CodeMaidMemberOrder
 		}
 
 		bool isProtected = modifiers.Any(SyntaxKind.ProtectedKeyword);
+
 		bool isInternal = modifiers.Any(SyntaxKind.InternalKeyword);
 
 		if (isProtected && isInternal)
@@ -167,12 +168,17 @@ internal static class CodeMaidMemberOrder
 		SyntaxTokenList modifiers = member.Modifiers;
 
 		bool isField = member is FieldDeclarationSyntax;
+
 		bool isConstant = modifiers.Any(SyntaxKind.ConstKeyword);
+
 		bool isStatic = isConstant || modifiers.Any(SyntaxKind.StaticKeyword);
+
 		bool isReadOnly = modifiers.Any(SyntaxKind.ReadOnlyKeyword);
 
 		int constantOffset = isField && !isConstant ? 1 : 0;
+
 		int staticOffset = isStatic ? 0 : 1;
+
 		int readOnlyOffset = isField && !isReadOnly ? 1 : 0;
 
 		return (GetKindOrder(member) * 100000)

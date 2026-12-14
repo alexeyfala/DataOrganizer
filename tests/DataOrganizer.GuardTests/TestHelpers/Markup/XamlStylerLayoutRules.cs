@@ -96,7 +96,9 @@ internal static class XamlStylerLayoutRules
 
 				case XmlNodeType.Text:
 					current.HasSingleLineText = true;
+
 					current.HasMultiLineText |= node.Value.Contains('\n', StringComparison.Ordinal);
+
 					current.Texts.Add(node);
 					break;
 
@@ -131,7 +133,9 @@ internal static class XamlStylerLayoutRules
 		if (!parent.IsPreservingSpace)
 		{
 			string name = parent.Node?.Name ?? string.Empty;
+
 			bool isInline = InlineCollections.Any(name.Contains) && InlineTypes.Any(element.Name.Contains);
+
 			string prefix = MarkupSourceReader.GetLinePrefix(text, element.Offset);
 
 			parent.IsSignificantWhitespace = isInline;
@@ -143,6 +147,7 @@ internal static class XamlStylerLayoutRules
 		}
 
 		bool isBroken = BreaksAttributes(element, settings);
+
 		int previousEnd = element.Offset + 1 + element.Name.Length;
 
 		foreach (MarkupAttribute attribute in element.Attributes)
@@ -234,6 +239,7 @@ internal static class XamlStylerLayoutRules
 		for (int i = 0; i < lines.Length; i++)
 		{
 			string trimmed = lines[i].Trim();
+
 			string line = (i == 0 ? MarkupSourceReader.GetLinePrefix(text, textNode.Offset) : string.Empty) + lines[i].TrimEnd('\r');
 
 			if (trimmed.Length > 0 && line != Tabs(textNode.Depth) + trimmed)

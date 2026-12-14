@@ -126,7 +126,9 @@ internal sealed class MemberLayoutTests
 	private static IEnumerable<string> FindMisplaced(TypeDeclarationSyntax type)
 	{
 		Stack<int> regions = new();
+
 		Dictionary<int, MemberDeclarationSyntax> lastByRegion = [];
+
 		int opened = 0;
 
 		foreach (MemberDeclarationSyntax member in type.Members)
@@ -170,6 +172,7 @@ internal sealed class MemberLayoutTests
 	private static int GetEndLine(SyntaxNode member)
 	{
 		SyntaxToken last = member.GetLastToken();
+
 		SyntaxToken separator = last.GetNextToken();
 
 		bool endsWithComma = member is EnumMemberDeclarationSyntax && separator.IsKind(SyntaxKind.CommaToken);

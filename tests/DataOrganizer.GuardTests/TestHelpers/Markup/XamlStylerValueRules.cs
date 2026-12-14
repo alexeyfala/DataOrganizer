@@ -89,6 +89,7 @@ internal static partial class XamlStylerValueRules
 		if (differs >= 0)
 		{
 			string line = expected[Math.Min(differs, expected.Length - 1)];
+
 			string words = line.TrimStart('\t');
 
 			yield return new(comment.Line + differs, $"{MarkupIndentation.Describe(line.Length - words.Length)}, then {(words.Length > 0 ? words : "nothing")}");

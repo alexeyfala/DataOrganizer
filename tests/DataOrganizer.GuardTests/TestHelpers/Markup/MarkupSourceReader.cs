@@ -37,6 +37,7 @@ internal static class MarkupSourceReader
 		while (reader.Read())
 		{
 			int line = lineInfo.LineNumber;
+
 			int position = lineStarts[line - 1] + lineInfo.LinePosition - 1;
 
 			yield return reader.NodeType switch
@@ -93,7 +94,9 @@ internal static class MarkupSourceReader
 		IXmlLineInfo lineInfo = (IXmlLineInfo)reader;
 
 		string name = reader.Name;
+
 		bool isEmpty = reader.IsEmptyElement;
+
 		int depth = reader.Depth;
 
 		List<MarkupAttribute> attributes = [];
@@ -101,6 +104,7 @@ internal static class MarkupSourceReader
 		while (reader.MoveToNextAttribute())
 		{
 			int offset = lineStarts[lineInfo.LineNumber - 1] + lineInfo.LinePosition - 1;
+
 			int quote = text.IndexOfAny(['"', '\''], offset);
 
 			attributes.Add(new()

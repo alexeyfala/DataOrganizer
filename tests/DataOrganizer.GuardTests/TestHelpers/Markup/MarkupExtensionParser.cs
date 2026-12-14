@@ -41,7 +41,9 @@ internal static class MarkupExtensionParser
 		position = SkipWhitespace(text, position);
 
 		int nameEnd = position;
+
 		string? name = ReadToken(text, ref nameEnd, isMemberName: true);
+
 		int afterName = SkipWhitespace(text, nameEnd);
 
 		if (name is not null && afterName < text.Length && text[afterName] == '=')
@@ -81,6 +83,7 @@ internal static class MarkupExtensionParser
 		}
 
 		string typeName = text[typeStart..position];
+
 		List<MarkupExtensionArgument> arguments = [];
 
 		position = SkipWhitespace(text, position);
@@ -93,6 +96,7 @@ internal static class MarkupExtensionParser
 			}
 
 			arguments.Add(argument);
+
 			position = SkipWhitespace(text, position);
 
 			if (position < text.Length && text[position] == ',')
@@ -167,6 +171,7 @@ internal static class MarkupExtensionParser
 	private static string? ReadUnquoted(string text, ref int position, bool isMemberName)
 	{
 		int start = position;
+
 		int current = position;
 
 		if (text[current] == '{')
@@ -180,6 +185,7 @@ internal static class MarkupExtensionParser
 		}
 
 		int braces = 0;
+
 		int lastNonWhitespace = current;
 
 		while (current < text.Length)
