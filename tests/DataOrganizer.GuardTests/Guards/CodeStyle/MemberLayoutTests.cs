@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -55,7 +56,7 @@ internal sealed class MemberLayoutTests
 	public void Neighbours_Stand_Apart_By_A_Blank_Line()
 	{
 		// Act
-		(SyntaxNode Previous, SyntaxNode Next)[] neighbours = [.. EnumerateNeighbours()];
+		SyntaxNeighbours[] neighbours = [.. EnumerateNeighbours()];
 
 		string[] touching =
 		[
@@ -104,13 +105,17 @@ internal sealed class MemberLayoutTests
 	/// <summary>
 	/// Enumerates every pair of neighbouring members of a type and of neighbouring values of an enum.
 	/// </summary>
-	private static IEnumerable<(SyntaxNode Previous, SyntaxNode Next)> EnumerateNeighbours()
+	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
 	{
 		foreach (IReadOnlyList<SyntaxNode> members in EnumerateMemberLists())
 		{
 			for (int i = 1; i < members.Count; i++)
 			{
-				yield return (members[i - 1], members[i]);
+				yield return new()
+				{
+					Next = members[i],
+					Previous = members[i - 1]
+				};
 			}
 		}
 	}
@@ -212,7 +217,7 @@ internal sealed class MemberLayoutTests
 	/// Tells whether no blank line stands between two neighbours above the summary of the second, where no region
 	/// boundary parts them.
 	/// </summary>
-	private static bool IsTouching((SyntaxNode Previous, SyntaxNode Next) neighbours)
+	private static bool IsTouching(SyntaxNeighbours neighbours)
 	{
 		if (neighbours.Next.GetLeadingTrivia().Any(static x => x.IsDirective))
 		{
