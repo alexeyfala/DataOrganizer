@@ -1,4 +1,5 @@
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
+using System;
 
 namespace DataOrganizer.Infrastructure.DialogContracts.Dto;
 
@@ -37,6 +38,12 @@ public sealed class KeyValueInputParameters
 	/// Hint for the <see cref="Key" /> input field.
 	/// </summary>
 	public string? KeyHint { get; init; }
+
+	/// <summary>
+	/// Check of the text of the <see cref="Key" /> input field: the text of its error, or <c>null</c> when the text is
+	/// accepted; with no check every text but white space is.
+	/// </summary>
+	public Func<string, string?>? KeyValidator { get; init; }
 
 	/// <summary>
 	/// <c>True</c> when the <see cref="Key" /> input field is masked with a reveal button.

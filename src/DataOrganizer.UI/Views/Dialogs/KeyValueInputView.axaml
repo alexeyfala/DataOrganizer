@@ -41,6 +41,8 @@
 
 				<AutoSelectBehavior />
 
+				<input:InputErrorBehavior Error="{Binding KeyError, Mode=OneWay}" />
+
 				<input:MoveFocusOnEnterBehavior
 					IsMoveAllowed="{Binding IsKeyAccepted, Mode=OneWay}"
 					Target="{Binding #ValueInput}" />

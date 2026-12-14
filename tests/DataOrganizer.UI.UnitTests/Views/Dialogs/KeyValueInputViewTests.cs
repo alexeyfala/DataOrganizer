@@ -282,6 +282,126 @@ internal sealed class KeyValueInputViewTests
 	}
 
 	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Key" />: a key typed into the input that its check rejects shows its error under
+	/// the input, though the input writes the key itself.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Shows_The_Error_Of_A_Typed_Key_Under_The_Input()
+	{
+		// Arrange
+		const string error = "Taken";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		viewModel.Initialize(new()
+		{
+			DefaultButtonText = "Save",
+			Header = "Rename",
+			Key = "free",
+			KeyValidator = static key => key == "taken" ? error : null
+		});
+
+		KeyValueInputView view = new(viewModel);
+
+		Window window = new()
+		{
+			Content = view
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBox input = view
+			.GetLogicalDescendants()
+			.OfType<TextBox>()
+			.First();
+
+		// Act
+		input.Text = "taken";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		object[] shown = [.. DataValidationErrors.GetErrors(input) ?? []];
+
+		window.Close();
+
+		shown
+			.Should()
+			.Equal(error);
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Key" />: the error of a given key that its check rejects shows under its input,
+	/// and goes once the input holds an accepted key.
+	/// </summary>
+	[AvaloniaTest]
+	public void Key_Takes_The_Error_Off_The_Input_Once_Accepted()
+	{
+		// Arrange
+		const string error = "Taken";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = mock.Create<KeyValueInputViewModel>();
+
+		viewModel.Initialize(new()
+		{
+			DefaultButtonText = "Save",
+			Header = "Rename",
+			Key = "taken",
+			KeyValidator = static key => key == "taken" ? error : null
+		});
+
+		KeyValueInputView view = new(viewModel);
+
+		Window window = new()
+		{
+			Content = view
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBox input = view
+			.GetLogicalDescendants()
+			.OfType<TextBox>()
+			.First();
+
+		object[] shown = [.. DataValidationErrors.GetErrors(input) ?? []];
+
+		// Act
+		input.Text = "free";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		bool hasErrors = DataValidationErrors.GetHasErrors(input);
+
+		window.Close();
+
+		shown
+			.Should()
+			.Equal(error);
+
+		hasErrors
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="KeyValueInputViewModel.SecondaryConfirmText" />: the text reaches the buttons of the dialog as the second
 	/// way to confirm.
 	/// </summary>

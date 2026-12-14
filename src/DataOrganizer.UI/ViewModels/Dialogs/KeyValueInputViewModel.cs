@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using System;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -26,9 +27,9 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	public partial string? Header { get; set; }
 
 	/// <summary>
-	/// <c>True</c> when <see cref="Key" /> holds something other than whitespace.
+	/// <c>True</c> when <see cref="Key" /> holds something other than whitespace and its check finds no error.
 	/// </summary>
-	public bool IsKeyAccepted => !string.IsNullOrWhiteSpace(Key);
+	public bool IsKeyAccepted => !string.IsNullOrWhiteSpace(Key) && KeyError is null;
 
 	/// <summary>
 	/// <c>True</c> when the <see cref="Key" /> input field is masked with a reveal button.
@@ -69,6 +70,12 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	public partial string? Key { get; set; }
 
 	/// <summary>
+	/// Error of <see cref="Key" />, which its input shows under it; <c>null</c> when its check accepts it.
+	/// </summary>
+	[ObservableProperty]
+	public partial string? KeyError { get; private set; }
+
+	/// <summary>
 	/// Hint for the input field <see cref="Key" />.
 	/// </summary>
 	[ObservableProperty]
@@ -91,6 +98,13 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// </summary>
 	[ObservableProperty]
 	public partial string? ValueHint { get; set; }
+	#endregion
+
+	#region Partial
+	/// <summary>
+	/// Called when <see cref="Key" /> changes.
+	/// </summary>
+	partial void OnKeyChanged(string? value) => ValidateKey();
 	#endregion
 
 	#region Auto-Generated Commands
@@ -118,6 +132,11 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	}
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="KeyValueInputParameters.KeyValidator" />
+	private Func<string, string?>? _keyValidator;
+	#endregion
+
 	#region Constructors
 	/// <summary>
 	/// Initializes a new instance of the <see cref="KeyValueInputViewModel" /> class.
@@ -135,6 +154,9 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// </summary>
 	public void Initialize(KeyValueInputParameters parameters)
 	{
+		// Before the key, so that the given key is checked as it is set.
+		_keyValidator = parameters.KeyValidator;
+
 		DefaultButtonText = parameters.DefaultButtonText;
 
 		Header = parameters.Header;
@@ -163,6 +185,11 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// <summary>
 	/// Validates <see cref="ConfirmCommand" />.
 	/// </summary>
-	private bool CanConfirm() => !string.IsNullOrWhiteSpace(Key);
+	private bool CanConfirm() => IsKeyAccepted;
+
+	/// <summary>
+	/// Checks <see cref="Key" /> and keeps its error in <see cref="KeyError" />.
+	/// </summary>
+	private void ValidateKey() => KeyError = _keyValidator?.Invoke(Key ?? string.Empty);
 	#endregion
 }
