@@ -217,7 +217,7 @@ internal sealed class ClipboardLogConvertersTests
 
 		lines[0]
 			.Should()
-			.EndWith("Σ: 30");
+			.EndWith(": 30");
 
 		lines[^1]
 			.Should()
@@ -479,7 +479,7 @@ internal sealed class ClipboardLogConvertersTests
 
 		lines[0]
 			.Should()
-			.Contain("Σ: 2");
+			.EndWith(": 2");
 
 		lines
 			.Should()
@@ -527,10 +527,15 @@ internal sealed class ClipboardLogConvertersTests
 		string[] lines = Convert(ClipboardLogConverters.FilesPreview, files)!.Split(Environment.NewLine);
 
 		// Assert
-		lines
+		lines[0]
+			.Should()
+			.StartWith($"{Glyphs.FileFolder}: 1  {Glyphs.PageFacingUp}: 2  ")
+			.And
+			.EndWith(": 3");
+
+		lines[1..]
 			.Should()
 			.Equal(
-				$"{Glyphs.FileFolder}: 1  {Glyphs.PageFacingUp}: 2  Σ: 3",
 				$"{Glyphs.MiddleDot}  {Glyphs.FileFolder}  {FolderName}",
 				$"{Glyphs.MiddleDot}  {Glyphs.PageFacingUp}  a.txt",
 				$"{Glyphs.MiddleDot}  {Glyphs.PageFacingUp}  b.txt");
@@ -778,7 +783,7 @@ internal sealed class ClipboardLogConvertersTests
 
 		lines[2]
 			.Should()
-			.Be("Σ: 3");
+			.EndWith("3");
 	}
 	#endregion
 

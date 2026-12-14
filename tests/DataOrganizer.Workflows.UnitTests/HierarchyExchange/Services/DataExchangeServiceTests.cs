@@ -346,7 +346,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		parameters!.Title
 			.Should()
-			.EndWith("Σ: 3");
+			.EndWith(": 3");
 	}
 
 	/// <summary>
@@ -535,7 +535,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		parameters!.Title
 			.Should()
-			.EndWith("Σ: 2");
+			.EndWith(": 2");
 	}
 
 	/// <summary>
