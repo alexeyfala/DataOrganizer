@@ -104,7 +104,7 @@ internal static class ClipboardLogConverters
 
 		const string bulletGlyph = Glyphs.MiddleDot;
 
-		yield return $"{folderGlyph}: {folderCount}  {fileGlyph}: {entries.Count - folderCount}  Σ: {entries.Count}";
+		yield return $"{folderGlyph}: {folderCount}  {fileGlyph}: {entries.Count - folderCount}  {Strings.Total}: {entries.Count}";
 
 		foreach (ClipboardFileSystemEntry entry in entries.Take(visibleCount))
 		{
@@ -225,7 +225,7 @@ internal static class ClipboardLogConverters
 		return
 			$"{Strings.Folders}: {folderCount}{Environment.NewLine}" +
 			$"{Strings.Files}: {entries.Count - folderCount}{Environment.NewLine}" +
-			$"Σ: {entries.Count}";
+			$"{Strings.Total}: {entries.Count}";
 	}
 
 	/// <summary>

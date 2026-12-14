@@ -93,7 +93,9 @@ internal static class XamlStylerMarkupExtensionRules
 		for (int i = 0; i < Math.Max(actual.Length, expected.Length); i++)
 		{
 			string? expectedLine = i < expected.Length ? expected[i] : null;
+
 			string? actualLine = i < actual.Length ? actual[i] : null;
+
 			string indentation = i == 0 ? string.Empty : new string('\t', depth) + new string(' ', spaces);
 
 			if (expectedLine is not null && actualLine == indentation + expectedLine)
@@ -107,6 +109,7 @@ internal static class XamlStylerMarkupExtensionRules
 			}
 
 			string closing = i == expected.Length - 1 ? "\"" : string.Empty;
+
 			string words = expectedLine.TrimStart(' ');
 
 			return new(i, i == 0

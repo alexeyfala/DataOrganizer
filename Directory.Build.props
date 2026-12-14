@@ -51,6 +51,14 @@
 		<PackageLicenseExpression>$(License)</PackageLicenseExpression>
 	</PropertyGroup>
 
+	<!--
+		NuGet audit checks transitive packages too: the SDK does so by default only in projects that target net10.0
+		or later, so the .NET Framework and WiX projects would check their direct references only.
+	-->
+	<PropertyGroup>
+		<NuGetAuditMode>all</NuGetAuditMode>
+	</PropertyGroup>
+
 	<!--#region Code Analysis-->
 	<!--
 		Writes the XML documentation, which the build needs to report an orphaned using (IDE0005) and to check the

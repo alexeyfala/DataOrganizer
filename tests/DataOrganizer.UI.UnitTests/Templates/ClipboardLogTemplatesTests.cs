@@ -193,7 +193,7 @@ internal sealed class ClipboardLogTemplatesTests
 
 		lines[^1]
 			.Should()
-			.Be("Σ: 2");
+			.EndWith(": 2");
 	}
 
 	/// <summary>

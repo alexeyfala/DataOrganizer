@@ -942,4 +942,7 @@
   <data name="MoreSaveOptions" xml:space="preserve">
     <value>Другие варианты сохранения</value>
   </data>
+  <data name="Total" xml:space="preserve">
+    <value>Всего</value>
+  </data>
 </root>

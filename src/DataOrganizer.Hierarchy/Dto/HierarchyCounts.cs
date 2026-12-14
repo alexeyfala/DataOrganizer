@@ -52,7 +52,7 @@ public readonly struct HierarchyCounts
 
 		builder.Append("  ");
 
-		builder.Append('Σ');
+		builder.Append(Strings.Total);
 
 		builder.Append(':');
 

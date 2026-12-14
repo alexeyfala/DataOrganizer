@@ -111,6 +111,7 @@ public sealed class GlobalExceptionHandler : IDisposable, IGlobalExceptionHandle
 		{
 			// Stryker disable once Assignment : raising the event would end the test process
 			AppDomain.CurrentDomain.UnhandledException -= CurrentDomain_UnhandledException;
+
 			TaskScheduler.UnobservedTaskException -= TaskScheduler_UnobservedTaskException;
 		}).DisposeWith(_disposables);
 	}
