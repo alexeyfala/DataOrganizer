@@ -925,4 +925,19 @@
   <data name="Total" xml:space="preserve">
     <value>Total</value>
   </data>
+  <data name="NameCannotStartOrEndWithSpace" xml:space="preserve">
+    <value>The name cannot start or end with a space</value>
+  </data>
+  <data name="NameCannotContainCharactersFormat" xml:space="preserve">
+    <value>The name cannot contain the characters {0}</value>
+  </data>
+  <data name="NameIsReservedByWindows" xml:space="preserve">
+    <value>The name is reserved by Windows</value>
+  </data>
+  <data name="NameIsTooLong" xml:space="preserve">
+    <value>The name is too long</value>
+  </data>
+  <data name="NameIsTaken" xml:space="preserve">
+    <value>The name is taken</value>
+  </data>
 </root>

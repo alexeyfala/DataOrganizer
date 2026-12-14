@@ -945,4 +945,19 @@
   <data name="Total" xml:space="preserve">
     <value>Всего</value>
   </data>
+  <data name="NameCannotStartOrEndWithSpace" xml:space="preserve">
+    <value>Название не может начинаться или заканчиваться пробелом</value>
+  </data>
+  <data name="NameCannotContainCharactersFormat" xml:space="preserve">
+    <value>Название не может содержать знаки {0}</value>
+  </data>
+  <data name="NameIsReservedByWindows" xml:space="preserve">
+    <value>Название зарезервировано Windows</value>
+  </data>
+  <data name="NameIsTooLong" xml:space="preserve">
+    <value>Название слишком длинное</value>
+  </data>
+  <data name="NameIsTaken" xml:space="preserve">
+    <value>Название занято</value>
+  </data>
 </root>

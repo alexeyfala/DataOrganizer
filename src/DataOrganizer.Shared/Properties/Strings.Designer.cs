@@ -1537,6 +1537,51 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The name cannot contain the characters {0}.
+        /// </summary>
+        public static string NameCannotContainCharactersFormat {
+            get {
+                return ResourceManager.GetString("NameCannotContainCharactersFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name cannot start or end with a space.
+        /// </summary>
+        public static string NameCannotStartOrEndWithSpace {
+            get {
+                return ResourceManager.GetString("NameCannotStartOrEndWithSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is reserved by Windows.
+        /// </summary>
+        public static string NameIsReservedByWindows {
+            get {
+                return ResourceManager.GetString("NameIsReservedByWindows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is taken.
+        /// </summary>
+        public static string NameIsTaken {
+            get {
+                return ResourceManager.GetString("NameIsTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is too long.
+        /// </summary>
+        public static string NameIsTooLong {
+            get {
+                return ResourceManager.GetString("NameIsTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Never.
         /// </summary>
         public static string Never {
