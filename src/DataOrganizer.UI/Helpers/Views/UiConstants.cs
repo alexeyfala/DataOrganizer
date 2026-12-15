@@ -1,11 +1,16 @@
 namespace DataOrganizer.UI.Helpers.Views;
 
 /// <summary>
-/// Constants shared by the controls of the application.
+/// Constants shared by the controls and the view models of the application.
 /// </summary>
 internal static class UiConstants
 {
 	#region Properties
+	/// <summary>
+	/// Share of the upper half of a split text that divides its height in the middle.
+	/// </summary>
+	public static double MiddleSplitShare => 0.5;
+
 	/// <summary>
 	/// Width of the strip kept free for a scroll bar that lies over the content.
 	/// </summary>

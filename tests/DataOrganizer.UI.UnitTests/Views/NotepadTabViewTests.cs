@@ -1,7 +1,9 @@
+using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Dto;
+using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels;
@@ -491,6 +493,41 @@ internal sealed class NotepadTabViewTests
 		viewModel.Editor.SplitShare
 			.Should()
 			.Be(0.3);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorViewModel.SplitShare" />: the first split of a new tab divides the editor in the middle.
+	/// </summary>
+	[AvaloniaTest]
+	public void SplitShare_Of_A_New_Tab_Divides_The_Editor_In_The_Middle()
+	{
+		// Arrange
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
+		{
+			Editor =
+			{
+				IsSplit = true
+			}
+		};
+
+		using NotepadTabView sut = new(viewModel);
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		SplitDocumentEditor editor = sut
+			.Editor
+			.GetControl<SplitDocumentEditor>("Editor");
+
+		double upperHeight = editor
+			.PrimaryEditor
+			.Bounds
+			.Height;
+
+		(upperHeight / (upperHeight + editor.SecondaryEditor!.Bounds.Height))
+			.Should()
+			.BeApproximately(0.5, 0.01);
 	}
 
 	/// <summary>
