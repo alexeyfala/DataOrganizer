@@ -2,11 +2,14 @@ using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Shared.Services;
+using System;
+using System.Text.Json;
 
 namespace DataOrganizer.Documents.UnitTests.Notepad.Dto;
 
 /// <summary>
-/// Guards that the notepad tabs left by an earlier build still open.
+/// Guards that the notepad tabs left by an earlier build still open, and that those of numbered texts give way to the
+/// files.
 /// </summary>
 [TestFixture]
 internal sealed class NotepadViewSettingsFormatCompatibilityTests
@@ -17,7 +20,7 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 	/// </summary>
 	private const string RecordedNotepadViewSettings = """
 		{
-		  "SelectedTabNumber": 2,
+		  "SelectedTabFileName": "plan.txt",
 		  "Tabs": [
 		    {
 		      "EditorState": {
@@ -57,14 +60,29 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 		        ],
 		        "WordWrap": true
 		      },
-		      "Name": "Notes",
-		      "Number": 1,
+		      "FileName": "notes.txt",
 		      "Split": 0.3
 		    },
 		    {
 		      "EditorState": null,
-		      "Name": null,
-		      "Number": 2,
+		      "FileName": "plan.txt",
+		      "Split": null
+		    }
+		  ]
+		}
+		""";
+
+	/// <summary>
+	/// Tabs of the notepad as the builds that named the files of the texts by numbers wrote them.
+	/// </summary>
+	private const string RecordedNumberedNotepadViewSettings = """
+		{
+		  "SelectedTabNumber": 2,
+		  "Tabs": [
+		    {
+		      "EditorState": null,
+		      "Name": "Notes",
+		      "Number": 1,
 		      "Split": null
 		    }
 		  ]
@@ -89,7 +107,7 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 		// Assert
 		NotepadViewSettings expected = new()
 		{
-			SelectedTabNumber = 2,
+			SelectedTabFileName = "plan.txt",
 			Tabs =
 			[
 				new()
@@ -117,15 +135,13 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 						UnfoldedBlocks = [25],
 						WordWrap = true
 					},
-					Name = "Notes",
-					Number = 1,
+					FileName = "notes.txt",
 					Split = 0.3
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 2,
+					FileName = "plan.txt",
 					Split = null
 				}
 			]
@@ -137,6 +153,25 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 			.BeEquivalentTo(
 				expected,
 				options => options.ComparingByMembers<FileEditorState>().WithStrictOrdering());
+	}
+
+	/// <summary>
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the tabs of the notepad that named their texts by
+	/// numbers are not read, so the tabs come from the files of the texts alone.
+	/// </summary>
+	[Test]
+	public void Deserialize_Refuses_The_Notepad_Tabs_Of_Numbered_Texts()
+	{
+		// Arrange
+		SystemTextJsonSerializer sut = new();
+
+		// Act
+		Action act = () => sut.Deserialize<NotepadViewSettings>(RecordedNumberedNotepadViewSettings);
+
+		// Assert
+		act
+			.Should()
+			.Throw<JsonException>();
 	}
 	#endregion
 }

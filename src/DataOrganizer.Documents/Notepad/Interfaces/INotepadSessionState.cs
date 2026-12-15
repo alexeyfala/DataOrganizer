@@ -8,8 +8,8 @@ public interface INotepadSessionState
 {
 	#region Properties
 	/// <summary>
-	/// Number of the tab Ctrl+Tab goes back to.
+	/// Name of the file of the tab Ctrl+Tab goes back to.
 	/// </summary>
-	int? PreviousTabNumber { get; set; }
+	string? PreviousTabFileName { get; set; }
 	#endregion
 }

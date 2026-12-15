@@ -4573,34 +4573,35 @@ internal sealed class ViewLauncherTests
 		{
 			NotepadViewSettings settings = new()
 			{
-				SelectedTabNumber = 1,
+				SelectedTabFileName = "a.txt",
 				Tabs =
 				[
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 3,
+						FileName = "c.txt",
 						Split = null
 					},
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 1,
+						FileName = "a.txt",
 						Split = null
 					},
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 2,
+						FileName = "b.txt",
 						Split = null
 					}
 				]
 			};
 
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt", "c.txt"]);
 
 			store
 				.ReadSettings()
@@ -4615,6 +4616,10 @@ internal sealed class ViewLauncherTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -4664,9 +4669,9 @@ internal sealed class ViewLauncherTests
 		window.Close();
 
 		// Assert
-		window.ViewModel.Tabs.Select(x => x.Number)
+		window.ViewModel.Tabs.Select(x => x.FileName)
 			.Should()
-			.Equal(3, 1, 2);
+			.Equal("c.txt", "a.txt", "b.txt");
 
 		selected
 			.Should()
@@ -4687,7 +4692,11 @@ internal sealed class ViewLauncherTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -4699,6 +4708,10 @@ internal sealed class ViewLauncherTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 
 			builder
 				.RegisterType<NotepadTexts>()

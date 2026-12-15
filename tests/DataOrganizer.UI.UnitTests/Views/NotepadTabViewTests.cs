@@ -32,10 +32,7 @@ internal sealed class NotepadTabViewTests
 	public void DefaultEncoding_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		// Bytes of UTF-8, read in UTF-16 by choice.
 		viewModel
@@ -64,10 +61,7 @@ internal sealed class NotepadTabViewTests
 	public void DefaultSyntaxLanguageMark_Is_Not_Set()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		// Act
 		using NotepadTabView sut = new(viewModel);
@@ -85,10 +79,7 @@ internal sealed class NotepadTabViewTests
 	public void Document_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		// Act
 		using NotepadTabView sut = new(viewModel);
@@ -107,10 +98,7 @@ internal sealed class NotepadTabViewTests
 	public void Document_Shares_The_Edits_And_The_Undo_With_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -151,10 +139,7 @@ internal sealed class NotepadTabViewTests
 	public void Encoding_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -176,13 +161,12 @@ internal sealed class NotepadTabViewTests
 	public void Encoding_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				Encoding = "cp866"
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -201,10 +185,7 @@ internal sealed class NotepadTabViewTests
 	public void EncodingName_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		viewModel
 			.Editor
@@ -227,10 +208,7 @@ internal sealed class NotepadTabViewTests
 	public void FindUnreadableEncodingsCommand_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		// Act
 		using NotepadTabView sut = new(viewModel);
@@ -248,10 +226,7 @@ internal sealed class NotepadTabViewTests
 	public void FontSize_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -273,13 +248,12 @@ internal sealed class NotepadTabViewTests
 	public void FontSize_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				FontSize = 20.0
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -298,10 +272,9 @@ internal sealed class NotepadTabViewTests
 	public void IsReadOnly_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
-			IsReadOnly = true,
-			Number = 1
+			IsReadOnly = true
 		};
 
 		// Act
@@ -320,10 +293,7 @@ internal sealed class NotepadTabViewTests
 	public void IsSplit_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -345,13 +315,12 @@ internal sealed class NotepadTabViewTests
 	public void IsSplit_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				IsSplit = true
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -370,10 +339,7 @@ internal sealed class NotepadTabViewTests
 	public void ShowEndOfLine_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -395,13 +361,12 @@ internal sealed class NotepadTabViewTests
 	public void ShowEndOfLine_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				ShowEndOfLine = true
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -420,10 +385,7 @@ internal sealed class NotepadTabViewTests
 	public void ShowSpaces_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -445,13 +407,12 @@ internal sealed class NotepadTabViewTests
 	public void ShowSpaces_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				ShowSpaces = true
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -470,10 +431,7 @@ internal sealed class NotepadTabViewTests
 	public void ShowTabs_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -495,13 +453,12 @@ internal sealed class NotepadTabViewTests
 	public void ShowTabs_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				ShowTabs = true
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -521,10 +478,7 @@ internal sealed class NotepadTabViewTests
 	public void SplitShare_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -546,13 +500,12 @@ internal sealed class NotepadTabViewTests
 	public void SplitShare_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				SplitShare = 0.3
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -571,10 +524,7 @@ internal sealed class NotepadTabViewTests
 	public void SyntaxLanguage_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -596,13 +546,12 @@ internal sealed class NotepadTabViewTests
 	public void SyntaxLanguage_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				SyntaxLanguage = PowerShellLanguage
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -622,10 +571,7 @@ internal sealed class NotepadTabViewTests
 	public void UnreadableEncodings_Reach_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		viewModel.Editor.Document.AsTextDocument().Text = "Hi!";
 
@@ -667,10 +613,7 @@ internal sealed class NotepadTabViewTests
 			SelectionStart = 20
 		};
 
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -710,13 +653,12 @@ internal sealed class NotepadTabViewTests
 			SelectionStart = 20
 		};
 
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				ViewState = state
-			},
-			Number = 1
+			}
 		};
 
 		// Act
@@ -735,10 +677,7 @@ internal sealed class NotepadTabViewTests
 	public void WordWrap_Follows_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using NotepadTabView sut = new(viewModel);
 
@@ -760,13 +699,12 @@ internal sealed class NotepadTabViewTests
 	public void WordWrap_Reaches_The_Editor()
 	{
 		// Arrange
-		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText())
+		NotepadTabViewModel viewModel = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				WordWrap = true
-			},
-			Number = 1
+			}
 		};
 
 		// Act

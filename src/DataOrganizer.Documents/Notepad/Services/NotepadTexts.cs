@@ -24,6 +24,9 @@ public sealed class NotepadTexts : INotepadTexts
 	/// </summary>
 	private readonly HashSet<INotepadTab> _failedWrites = [];
 
+	/// <inheritdoc cref="INotepadFileNames" />
+	private readonly INotepadFileNames _fileNames;
+
 	/// <summary>
 	/// Tabs whose texts are written back after each pause in typing, with the subscriptions to the changes of their texts.
 	/// </summary>
@@ -50,11 +53,14 @@ public sealed class NotepadTexts : INotepadTexts
 	/// </summary>
 	public NotepadTexts(
 		IDispatcherAccessor dispatcher,
+		INotepadFileNames fileNames,
 		INotepadStore store,
 		INotificationService notification,
 		ITypingPauseFactory typingPauseFactory)
 	{
 		_dispatcher = dispatcher;
+
+		_fileNames = fileNames;
 
 		_store = store;
 
@@ -90,7 +96,7 @@ public sealed class NotepadTexts : INotepadTexts
 			return;
 		}
 
-		_store.Erase(tab.Number);
+		_store.Erase(tab.FileName);
 	}
 
 	/// <inheritdoc />
@@ -101,6 +107,9 @@ public sealed class NotepadTexts : INotepadTexts
 			.RefreshEncoding();
 
 		StartFollowing(tab);
+
+		// The empty text gives the tab its file at once.
+		WriteText(tab);
 	}
 
 	/// <inheritdoc />
@@ -120,17 +129,17 @@ public sealed class NotepadTexts : INotepadTexts
 	}
 
 	/// <inheritdoc />
-	public bool Load(INotepadTab tab)
+	public void Load(INotepadTab tab)
 	{
 		IEncodedDocument editor = tab.Editor;
 
 		// The text is read in the encoding of the tab, UTF-8 unless the settings keep another one.
-		if (_store.Read(tab.Number) is not { } contents
+		if (_store.Read(tab.FileName) is not { } contents
 			|| editor.Codec.Read(contents, editor.Codec.Encoding) is not { } text)
 		{
 			tab.IsReadOnly = true;
 
-			string message = string.Format(CultureInfo.CurrentCulture, Strings.TabTextUnreadableFormat, tab.Header);
+			string message = string.Format(CultureInfo.CurrentCulture, Strings.TabTextUnreadableFormat, tab.Name);
 
 			// The snackbar of the window takes messages only once the window is loaded, which comes before the background.
 			// Stryker disable once Statement : the post only carries a notification, which the run ignores
@@ -138,14 +147,32 @@ public sealed class NotepadTexts : INotepadTexts
 				() => _notification.ShowErrorSnackbar(message, SnackbarHostIdentifiers.Notepad),
 				UiPriority.Background);
 
-			return false;
+			return;
 		}
 
 		editor.ReplaceText(text);
 
 		StartFollowing(tab);
+	}
 
-		return true;
+	/// <inheritdoc />
+	public void Rename(INotepadTab tab, string name)
+	{
+		string fileName = _fileNames.GetFileName(name);
+
+		if (fileName != tab.FileName && !_store.Rename(tab.FileName, fileName))
+		{
+			_notification.ShowErrorSnackbar(
+				string.Format(CultureInfo.CurrentCulture, Strings.TabNotRenamedFormat, tab.Name),
+				SnackbarHostIdentifiers.Notepad);
+
+			return;
+		}
+
+		// The file goes first, so a write after the change of the name finds the text in its new file.
+		tab.FileName = fileName;
+
+		tab.Name = name;
 	}
 
 	/// <inheritdoc />
@@ -221,7 +248,7 @@ public sealed class NotepadTexts : INotepadTexts
 	/// </summary>
 	private void WriteText(INotepadTab tab)
 	{
-		if (_store.Write(tab.Number, EncodeText(tab)))
+		if (_store.Write(tab.FileName, EncodeText(tab)))
 		{
 			_failedWrites.Remove(tab);
 
@@ -234,7 +261,7 @@ public sealed class NotepadTexts : INotepadTexts
 		}
 
 		_notification.ShowErrorSnackbar(
-			string.Format(CultureInfo.CurrentCulture, Strings.TabTextNotSavedFormat, tab.Header),
+			string.Format(CultureInfo.CurrentCulture, Strings.TabTextNotSavedFormat, tab.Name),
 			SnackbarHostIdentifiers.Notepad);
 	}
 	#endregion

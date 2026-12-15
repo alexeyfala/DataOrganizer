@@ -960,4 +960,7 @@
   <data name="NameIsTaken" xml:space="preserve">
     <value>Название занято</value>
   </data>
+  <data name="TabNotRenamedFormat" xml:space="preserve">
+    <value>Вкладка «{0}» не переименована</value>
+  </data>
 </root>

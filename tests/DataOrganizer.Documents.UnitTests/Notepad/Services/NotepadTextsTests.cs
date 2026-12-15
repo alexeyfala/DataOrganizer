@@ -38,8 +38,8 @@ internal sealed class NotepadTextsTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			tab
-				.Number
-				.Returns(2);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 		});
@@ -52,7 +52,7 @@ internal sealed class NotepadTextsTests
 		// Assert
 		store
 			.Received(1)
-			.Erase(2);
+			.Erase("notes.txt");
 	}
 
 	/// <summary>
@@ -73,8 +73,8 @@ internal sealed class NotepadTextsTests
 				.Returns(true);
 
 			tab
-				.Number
-				.Returns(2);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 		});
@@ -87,7 +87,7 @@ internal sealed class NotepadTextsTests
 		// Assert
 		store
 			.DidNotReceive()
-			.Erase(Arg.Any<int>());
+			.Erase(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -103,12 +103,21 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(_ =>
 		{
+			DocumentCodec codec = new();
+
+			// A new tab is in UTF-8.
+			codec.Read([], Encoding.UTF8.WebName);
+
 			IDocumentText document = Substitute.For<IDocumentText>();
 
 			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
 				.Changed
 				.Returns(Observable.Never<Unit>());
+
+			editor
+				.Codec
+				.Returns(codec);
 
 			editor
 				.Document
@@ -177,7 +186,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Write(1, Arg.Any<byte[]>())
+				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false);
 
 			tab
@@ -185,8 +194,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -204,8 +213,6 @@ internal sealed class NotepadTextsTests
 		sut.Follow(tab);
 
 		changes.OnNext(Unit.Default);
-
-		write!();
 
 		// Act
 		write!();
@@ -263,7 +270,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Write(1, Arg.Any<byte[]>())
+				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false, true, false);
 
 			tab
@@ -271,8 +278,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -290,8 +297,6 @@ internal sealed class NotepadTextsTests
 		sut.Follow(tab);
 
 		changes.OnNext(Unit.Default);
-
-		write!();
 
 		write!();
 
@@ -351,7 +356,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Write(1, Arg.Any<byte[]>())
+				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(true);
 
 			tab
@@ -359,8 +364,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -386,6 +391,63 @@ internal sealed class NotepadTextsTests
 		notification
 			.DidNotReceive()
 			.ShowErrorSnackbar(Arg.Any<string>(), Arg.Any<string>());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Follow" />: a new tab gets its file at once, with its empty text.
+	/// </summary>
+	[Test]
+	public void Follow_Writes_The_Empty_Text_At_Once()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			// A new tab is in UTF-8.
+			codec.Read([], Encoding.UTF8.WebName);
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			// An unstubbed observable gives a value at once, which would be a change of the text.
+			document
+				.Changed
+				.Returns(Observable.Never<Unit>());
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(store);
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Follow(tab);
+
+		// Assert
+		store
+			.Received(1)
+			.Write("notes.txt", Arg.Is<byte[]>(x => x.Length == 0));
 	}
 
 	/// <summary>
@@ -422,7 +484,7 @@ internal sealed class NotepadTextsTests
 
 			document
 				.Text
-				.Returns("Text");
+				.Returns(string.Empty, "Text");
 
 			editor
 				.Codec
@@ -437,8 +499,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -460,7 +522,7 @@ internal sealed class NotepadTextsTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
 
@@ -479,6 +541,11 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			DocumentCodec codec = new();
+
+			// A new tab is in UTF-8.
+			codec.Read([], Encoding.UTF8.WebName);
+
 			IDocumentText document = Substitute.For<IDocumentText>();
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
@@ -488,6 +555,10 @@ internal sealed class NotepadTextsTests
 			document
 				.Changed
 				.Returns(changes);
+
+			editor
+				.Codec
+				.Returns(codec);
 
 			editor
 				.Document
@@ -527,10 +598,6 @@ internal sealed class NotepadTextsTests
 	public void Forget_Forgets_The_Failed_Write()
 	{
 		// Arrange
-		using Subject<Unit> changes = new();
-
-		Action? write = null;
-
 		INotificationService notification = Substitute.For<INotificationService>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
@@ -548,15 +615,10 @@ internal sealed class NotepadTextsTests
 
 			INotepadStore store = Substitute.For<INotepadStore>();
 
-			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
-
+			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
 				.Changed
-				.Returns(changes);
-
-			document
-				.Text
-				.Returns("Text");
+				.Returns(Observable.Never<Unit>());
 
 			editor
 				.Codec
@@ -567,7 +629,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Write(1, Arg.Any<byte[]>())
+				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false);
 
 			tab
@@ -575,36 +637,22 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
-
-			typingPauseFactory
-				.Create(Arg.Do<Action>(x => write = x))
-				.Returns(Substitute.For<ITypingPause>());
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(notification);
 
 			builder.RegisterInstance(store);
-
-			builder.RegisterInstance(typingPauseFactory);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
 
 		sut.Follow(tab);
 
-		changes.OnNext(Unit.Default);
-
-		write!();
-
 		sut.Forget(tab);
 
-		sut.Follow(tab);
-
-		changes.OnNext(Unit.Default);
-
 		// Act
-		write!();
+		sut.Follow(tab);
 
 		// Assert
 		notification
@@ -627,6 +675,11 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			DocumentCodec codec = new();
+
+			// A new tab is in UTF-8.
+			codec.Read([], Encoding.UTF8.WebName);
+
 			IDocumentText document = Substitute.For<IDocumentText>();
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
@@ -634,6 +687,10 @@ internal sealed class NotepadTextsTests
 			document
 				.Changed
 				.Returns(changes);
+
+			editor
+				.Codec
+				.Returns(codec);
 
 			editor
 				.Document
@@ -692,7 +749,7 @@ internal sealed class NotepadTextsTests
 
 			// The file cannot be read: an unstubbed call gives an empty array.
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
 			tab
@@ -700,8 +757,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 
@@ -766,7 +823,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(contents);
 
 			tab
@@ -774,8 +831,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -845,7 +902,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			tab
@@ -853,8 +910,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -903,7 +960,7 @@ internal sealed class NotepadTextsTests
 
 			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page reads them.
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns([0x00, 0xFF, 0x00]);
 
 			tab
@@ -911,8 +968,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 		});
@@ -920,13 +977,9 @@ internal sealed class NotepadTextsTests
 		NotepadTexts sut = mock.Create<NotepadTexts>();
 
 		// Act
-		bool result = sut.Load(tab);
+		sut.Load(tab);
 
 		// Assert
-		result
-			.Should()
-			.BeFalse();
-
 		tab.IsReadOnly
 			.Should()
 			.BeTrue();
@@ -947,12 +1000,12 @@ internal sealed class NotepadTextsTests
 
 			// An unstubbed call gives an empty array.
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 		});
@@ -960,13 +1013,9 @@ internal sealed class NotepadTextsTests
 		NotepadTexts sut = mock.Create<NotepadTexts>();
 
 		// Act
-		bool result = sut.Load(tab);
+		sut.Load(tab);
 
 		// Assert
-		result
-			.Should()
-			.BeFalse();
-
 		tab.IsReadOnly
 			.Should()
 			.BeTrue();
@@ -1010,7 +1059,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			tab
@@ -1018,8 +1067,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Any<Action>())
@@ -1044,7 +1093,7 @@ internal sealed class NotepadTextsTests
 
 		store
 			.DidNotReceive()
-			.Write(Arg.Any<int>(), Arg.Any<byte[]>());
+			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
 
 	/// <summary>
@@ -1087,7 +1136,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(koi8.GetBytes("Привет"));
 
 			tab
@@ -1095,8 +1144,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			builder.RegisterInstance(store);
 		});
@@ -1104,13 +1153,9 @@ internal sealed class NotepadTextsTests
 		NotepadTexts sut = mock.Create<NotepadTexts>();
 
 		// Act
-		bool result = sut.Load(tab);
+		sut.Load(tab);
 
 		// Assert
-		result
-			.Should()
-			.BeTrue();
-
 		editor
 			.Received(1)
 			.ReplaceText("Привет");
@@ -1162,7 +1207,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(contents);
 
 			tab
@@ -1170,8 +1215,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -1196,7 +1241,7 @@ internal sealed class NotepadTextsTests
 		{
 			editor.RefreshEncoding();
 
-			store.Write(1, Arg.Any<byte[]>());
+			store.Write("notes.txt", Arg.Any<byte[]>());
 		});
 	}
 
@@ -1246,7 +1291,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(contents);
 
 			tab
@@ -1254,8 +1299,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -1277,7 +1322,7 @@ internal sealed class NotepadTextsTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text�"))));
 	}
 
@@ -1327,7 +1372,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(contents);
 
 			tab
@@ -1335,8 +1380,8 @@ internal sealed class NotepadTextsTests
 				.Returns(editor);
 
 			tab
-				.Number
-				.Returns(1);
+				.FileName
+				.Returns("notes.txt");
 
 			typingPauseFactory
 				.Create(Arg.Do<Action>(x => write = x))
@@ -1358,8 +1403,146 @@ internal sealed class NotepadTextsTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(expected)));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Rename" />: the file of the text takes the new name, and the tab follows it.
+	/// </summary>
+	[Test]
+	public void Rename_Gives_The_Tab_And_Its_File_The_New_Name()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.Rename("notes.txt", "plan.txt")
+				.Returns(true);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Rename(tab, "plan");
+
+		// Assert
+		store
+			.Received(1)
+			.Rename("notes.txt", "plan.txt");
+
+		tab
+			.Received(1)
+			.FileName = "plan.txt";
+
+		tab
+			.Received(1)
+			.Name = "plan";
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Rename" />: a file that cannot be renamed keeps the tab as it was, and the user is told.
+	/// </summary>
+	[Test]
+	public void Rename_Keeps_The_Name_When_The_File_Cannot_Be_Renamed()
+	{
+		// Arrange
+		INotificationService notification = Substitute.For<INotificationService>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			// The scenario: the file is not renamed.
+			store
+				.Rename("notes.txt", "plan.txt")
+				.Returns(false);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(notification);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Rename(tab, "plan");
+
+		// Assert
+		tab
+			.DidNotReceive()
+			.FileName = Arg.Any<string>();
+
+		tab
+			.DidNotReceive()
+			.Name = Arg.Any<string>();
+
+		notification
+			.Received(1)
+			.ShowErrorSnackbar(Arg.Any<string>(), SnackbarHostIdentifiers.Notepad);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Rename" />: a name whose file is the file of the tab already leaves the file alone.
+	/// </summary>
+	[Test]
+	public void Rename_Leaves_The_File_Alone_When_Its_Name_Stays()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Rename(tab, "notes");
+
+		// Assert
+		store
+			.DidNotReceive()
+			.Rename(Arg.Any<string>(), Arg.Any<string>());
+
+		tab
+			.Received(1)
+			.Name = "notes";
 	}
 
 	/// <summary>
@@ -1377,6 +1560,11 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			DocumentCodec codec = new();
+
+			// A new tab is in UTF-8.
+			codec.Read([], Encoding.UTF8.WebName);
+
 			IDocumentText document = Substitute.For<IDocumentText>();
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
@@ -1386,6 +1574,10 @@ internal sealed class NotepadTextsTests
 			document
 				.Changed
 				.Returns(changes);
+
+			editor
+				.Codec
+				.Returns(codec);
 
 			editor
 				.Document

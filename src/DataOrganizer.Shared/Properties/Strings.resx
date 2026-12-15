@@ -940,4 +940,7 @@
   <data name="NameIsTaken" xml:space="preserve">
     <value>The name is taken</value>
   </data>
+  <data name="TabNotRenamedFormat" xml:space="preserve">
+    <value>Tab "{0}" is not renamed</value>
+  </data>
 </root>

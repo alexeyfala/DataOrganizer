@@ -21,9 +21,7 @@ public static class FileNameRules
 	/// </summary>
 	public static SearchValues<char> ForbiddenChars { get; } = SearchValues.Create(
 	[
-		.. Enumerable
-			.Range(0, ' ')
-			.Select(x => (char)x),
+		.. Enumerable.Range(0, ' ').Select(x => (char)x),
 		.. PrintableForbiddenChars
 	]);
 	#endregion

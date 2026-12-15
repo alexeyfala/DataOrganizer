@@ -2320,6 +2320,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tab &quot;{0}&quot; is not renamed.
+        /// </summary>
+        public static string TabNotRenamedFormat {
+            get {
+                return ResourceManager.GetString("TabNotRenamedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tabs.
         /// </summary>
         public static string Tabs {

@@ -14,14 +14,9 @@ public sealed record NotepadTabSettings
 	public required FileEditorState? EditorState { get; init; }
 
 	/// <summary>
-	/// Name given to the tab, or <c>null</c>.
+	/// Name of the file of the text of the tab.
 	/// </summary>
-	public required string? Name { get; init; }
-
-	/// <summary>
-	/// Number of the tab.
-	/// </summary>
-	public required int Number { get; init; }
+	public required string FileName { get; init; }
 
 	/// <summary>
 	/// Split of the text: the share of the height of the upper half, or <c>null</c> when it is not split.

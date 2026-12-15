@@ -17,7 +17,6 @@ using DynamicData;
 using DynamicData.Binding;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
@@ -54,7 +53,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// <summary>
 	/// Called when <see cref="PreviousTab" /> changes.
 	/// </summary>
-	partial void OnPreviousTabChanged(NotepadTabViewModel? value) => _sessionState.PreviousTabNumber = value?.Number;
+	partial void OnPreviousTabChanged(NotepadTabViewModel? value) => _sessionState.PreviousTabFileName = value?.FileName;
 
 	/// <summary>
 	/// Called when <see cref="SelectedTab" /> changes.
@@ -70,20 +69,15 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	private void ActivateMainWindow() => _mainWindowActivator.ActivateMainWindow();
 
 	/// <summary>
-	/// Adds a tab with the smallest free number at the end and selects it.
+	/// Adds a tab with a new name at the end and selects it.
 	/// </summary>
 	[RelayCommand]
 	private void AddTab()
 	{
-		// One of the numbers up to one past the count of the tabs and of the texts left unread is always free.
-		int number = Enumerable
-			.Range(1, Tabs.Count + _unreadNumbers.Count + 1)
-			.First(x => Tabs.All(y => y.Number != x) && !_unreadNumbers.Contains(x));
+		// The name of a file that no tab shows is not free either, as the file of the new tab is written at once.
+		string name = _fileNames.GetNewName([.. Tabs.Select(x => x.Name), .. _fileNames.GetNames(_store.FindFileNames())]);
 
-		NotepadTabViewModel tab = new(_documentTextFactory.Create())
-		{
-			Number = number
-		};
+		NotepadTabViewModel tab = new(_documentTextFactory.Create(), _fileNames.GetFileName(name), name);
 
 		Tabs.Add(tab);
 
@@ -117,7 +111,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 
 		if (HasText(tab) && !await _confirmationPrompt
 			.RequestYesNoAsync(
-				$"{Strings.Close} {QuoteBuilder.Build(tab.Header)}?",
+				$"{Strings.Close} {QuoteBuilder.Build(tab.Name)}?",
 				DialogHostIdentifiers.Notepad)
 			.ConfigureAwait(true))
 		{
@@ -159,7 +153,8 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	}
 
 	/// <summary>
-	/// Gives a tab the name entered in a dialog of the notepad.
+	/// Gives a tab and the file of its text the name entered in a dialog of the notepad, which accepts only a name that
+	/// is free and fits a file.
 	/// </summary>
 	[RelayCommand]
 	private async Task RenameTabAsync(NotepadTabViewModel? tab)
@@ -173,9 +168,10 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		{
 			DefaultButtonText = Strings.Save,
 			DialogHostIdentifier = DialogHostIdentifiers.Notepad,
-			Header = ObjectHeaderBuilder.Build(Strings.Rename, tab.Header),
-			Key = tab.Header,
-			KeyHint = Strings.Name
+			Header = ObjectHeaderBuilder.Build(Strings.Rename, tab.Name),
+			Key = tab.Name,
+			KeyHint = Strings.Name,
+			KeyValidator = x => _fileNames.FindNameError(x, Tabs.Where(y => y != tab).Select(y => y.Name))
 		};
 
 		if (await _textInputPrompt
@@ -185,7 +181,10 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 			return;
 		}
 
-		tab.Name = result.Key;
+		_texts.Rename(tab, result.Key);
+
+		// The renamed tab may be the way back of Ctrl+Tab, which the session keeps by the name of its file.
+		_sessionState.PreviousTabFileName = PreviousTab?.FileName;
 	}
 	#endregion
 
@@ -201,6 +200,9 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	private readonly ITaskExceptionHandler _exceptionHandler;
+
+	/// <inheritdoc cref="INotepadFileNames" />
+	private readonly INotepadFileNames _fileNames;
 
 	/// <inheritdoc cref="IMainWindowActivator" />
 	private readonly IMainWindowActivator _mainWindowActivator;
@@ -221,11 +223,6 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	private readonly INotepadTexts _texts;
 
 	/// <summary>
-	/// Numbers of the texts that cannot be read: their files stay on the disk as they are, so no new tab takes them.
-	/// </summary>
-	private readonly HashSet<int> _unreadNumbers = [];
-
-	/// <summary>
 	/// <c>True</c> once the tabs have been read from the disk and until the notepad closes: meanwhile the tabs and their
 	/// texts are written back, and a closed tab takes its text away.
 	/// </summary>
@@ -241,6 +238,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		IDocumentEncodingSwitcher encodingSwitcher,
 		IDocumentTextFactory documentTextFactory,
 		IMainWindowActivator mainWindowActivator,
+		INotepadFileNames fileNames,
 		INotepadSessionState sessionState,
 		INotepadStore store,
 		INotepadTexts texts,
@@ -255,6 +253,8 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		_documentTextFactory = documentTextFactory;
 
 		_mainWindowActivator = mainWindowActivator;
+
+		_fileNames = fileNames;
 
 		_sessionState = sessionState;
 
@@ -291,36 +291,33 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 
 	#region Methods
 	/// <summary>
-	/// Opens the tabs kept on the disk with their state and texts, and a tab at the end for each text that no tab lists;
-	/// from then on every change of the tabs and their texts is written back, and a closed tab takes its text away.
+	/// Opens a tab for each text on the disk, in the order and with the state their settings keep, and reads the texts;
+	/// without texts the open tabs stay and get their files. From then on every change of the tabs and their texts is
+	/// written back, and a closed tab takes its text away.
 	/// </summary>
 	public void LoadTabs()
 	{
-		if (_store.ReadSettings() is { } settings)
-		{
-			RestoreTabs(settings);
-		}
+		NotepadViewSettings? settings = _store.ReadSettings();
 
-		foreach (NotepadTabViewModel tab in Tabs)
-		{
-			LoadText(tab);
-		}
+		(string FileName, NotepadTabSettings? Settings)[] files = NotepadSettingsMapper.Arrange(
+			_store.FindFileNames(),
+			settings?.Tabs);
 
-		// Texts that the settings do not list, as when the settings could not be written or read.
-		foreach (int number in _store
-			.FindNumbers()
-			.Where(x => Tabs.All(y => y.Number != x))
-			.Order()
-			.ToArray())
+		if (files.Length > 0)
 		{
-			NotepadTabViewModel tab = new(_documentTextFactory.Create())
+			RestoreTabs(files, settings?.SelectedTabFileName);
+
+			foreach (NotepadTabViewModel tab in Tabs)
 			{
-				Number = number
-			};
-
-			Tabs.Add(tab);
-
-			LoadText(tab);
+				_texts.Load(tab);
+			}
+		}
+		else
+		{
+			foreach (NotepadTabViewModel tab in Tabs)
+			{
+				_texts.Follow(tab);
+			}
 		}
 
 		// Reading the tabs changes nothing to write, so the writes start once they are read.
@@ -359,7 +356,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 			tab.Editor,
 			encoding,
 			SnackbarHostIdentifiers.Notepad,
-			$"notepad tab {tab.Number}");
+			$"notepad tab {tab.FileName}");
 	}
 
 	/// <summary>
@@ -378,16 +375,13 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	}
 
 	/// <summary>
-	/// Reads the text of a tab from the disk; a text that cannot be read keeps its file and number untouched.
+	/// Returns the open tab of a file named in the settings or the session; <c>null</c> when none is open.
 	/// </summary>
-	private void LoadText(NotepadTabViewModel tab)
+	private NotepadTabViewModel? FindTab(string? fileName)
 	{
-		if (_texts.Load(tab))
-		{
-			return;
-		}
+		string? openFileName = NotepadSettingsMapper.FindFileName([.. Tabs.Select(x => x.FileName)], fileName);
 
-		_unreadNumbers.Add(tab.Number);
+		return Tabs.FirstOrDefault(x => x.FileName == openFileName);
 	}
 
 	/// <summary>
@@ -399,7 +393,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 
 		EraseText(tab);
 
-		// A closed tab is no way back, and its number may go to a new tab.
+		// A closed tab is no way back, and its name may go to a new tab.
 		if (tab == PreviousTab)
 		{
 			PreviousTab = null;
@@ -414,26 +408,28 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	}
 
 	/// <summary>
-	/// Opens the saved tabs in their order, selects the saved one, or the first one when it is missing, and gives Ctrl+Tab
-	/// the way back kept for the session; without saved tabs the open ones stay.
+	/// Opens a tab for each file in the given order with the state kept for it, selects the saved one, or the first one
+	/// when it is missing, and gives Ctrl+Tab the way back kept for the session.
 	/// </summary>
-	private void RestoreTabs(NotepadViewSettings settings)
+	private void RestoreTabs((string FileName, NotepadTabSettings? Settings)[] files, string? selectedFileName)
 	{
-		if (settings.Tabs is not { Length: > 0 } tabs)
-		{
-			return;
-		}
+		string[] names = _fileNames.GetNames([.. files.Select(x => x.FileName)]);
 
 		Tabs.Clear();
 
-		foreach (NotepadTabSettings tab in tabs)
+		for (int i = 0; i < files.Length; i++)
 		{
-			Tabs.Add(NotepadSettingsMapper.CreateTab(tab, _documentTextFactory.Create(), _syntaxRegistry));
+			Tabs.Add(NotepadSettingsMapper.CreateTab(
+				files[i].FileName,
+				names[i],
+				files[i].Settings,
+				_documentTextFactory.Create(),
+				_syntaxRegistry));
 		}
 
-		SelectedTab = Tabs.FirstOrDefault(x => x.Number == settings.SelectedTabNumber) ?? Tabs[0];
+		SelectedTab = FindTab(selectedFileName) ?? Tabs[0];
 
-		PreviousTab = Tabs.FirstOrDefault(x => x.Number == _sessionState.PreviousTabNumber);
+		PreviousTab = FindTab(_sessionState.PreviousTabFileName);
 	}
 
 	/// <summary>
