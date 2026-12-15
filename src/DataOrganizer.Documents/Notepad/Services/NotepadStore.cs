@@ -82,9 +82,8 @@ public sealed class NotepadStore : INotepadStore
 	{
 		string filePath = GetFilePath(fileName);
 
-		if (!_fileSystem
-			.File
-			.Exists(filePath))
+		// The erasure would write through a link into the file it points to, so a link stays as it is.
+		if (IsLink(fileName) || !_fileSystem.File.Exists(filePath))
 		{
 			return;
 		}
@@ -123,6 +122,24 @@ public sealed class NotepadStore : INotepadStore
 			_logger.LogException(ex, breakInDebugger: false);
 
 			return [];
+		}
+	}
+
+	/// <inheritdoc />
+	public bool IsLink(string fileName)
+	{
+		try
+		{
+			return _fileSystem
+				.FileInfo
+				.New(GetFilePath(fileName))
+				.LinkTarget is not null;
+		}
+		catch (Exception ex)
+		{
+			_logger.LogException(ex, breakInDebugger: false);
+
+			return false;
 		}
 	}
 

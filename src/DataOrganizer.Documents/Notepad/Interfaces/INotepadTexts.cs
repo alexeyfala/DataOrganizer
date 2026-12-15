@@ -24,8 +24,8 @@ public interface INotepadTexts
 
 	/// <summary>
 	/// Reads the text of a tab from the disk, bytes that are no text in ISO-8859-1, shows its encoding and writes it back
-	/// after each pause in typing, into the file the tab is named after; a file that cannot be opened leaves the tab empty
-	/// and read-only until it is read again.
+	/// after each pause in typing, into the file the tab is named after; a file that cannot be opened or is a symbolic link
+	/// leaves the tab empty and read-only until it is read again.
 	/// </summary>
 	void Load(INotepadTab tab);
 

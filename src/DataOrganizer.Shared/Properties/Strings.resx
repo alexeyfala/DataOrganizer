@@ -946,4 +946,7 @@
   <data name="TabFileDoesNotLookLikeTextFormat" xml:space="preserve">
     <value>The file of tab "{0}" does not look like text and is opened in {1}</value>
   </data>
+  <data name="TabFileIsLinkFormat" xml:space="preserve">
+    <value>The file of tab "{0}" is a link and is not opened</value>
+  </data>
 </root>

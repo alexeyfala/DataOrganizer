@@ -133,17 +133,17 @@ public sealed class NotepadTexts : INotepadTexts
 	/// <inheritdoc />
 	public void Load(INotepadTab tab)
 	{
+		// A link is not read, so that nothing reaches the file it points to.
+		if (_store.IsLink(tab.FileName))
+		{
+			CloseForEditing(tab, _notification.ShowWarningSnackbar, Strings.TabFileIsLinkFormat);
+
+			return;
+		}
+
 		if (_store.Read(tab.FileName) is not { } contents)
 		{
-			// The tab stays empty and closed for editing, and its file stays as it is, until it opens.
-			tab.IsReadOnly = true;
-
-			string message = string.Format(
-				CultureInfo.CurrentCulture,
-				Strings.TabFileCannotBeOpenedFormat,
-				tab.Name);
-
-			PostToNotepad(_notification.ShowErrorSnackbar, message);
+			CloseForEditing(tab, _notification.ShowErrorSnackbar, Strings.TabFileCannotBeOpenedFormat);
 
 			return;
 		}
@@ -194,6 +194,25 @@ public sealed class NotepadTexts : INotepadTexts
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Leaves a tab whose file is not opened empty and closed for editing, with its file as it is until it is read again,
+	/// and tells why in the notepad.
+	/// </summary>
+	private void CloseForEditing(
+		INotepadTab tab,
+		Action<string, string> show,
+		string messageFormat)
+	{
+		tab.IsReadOnly = true;
+
+		string message = string.Format(
+			CultureInfo.CurrentCulture,
+			messageFormat,
+			tab.Name);
+
+		PostToNotepad(show, message);
+	}
+
 	/// <summary>
 	/// Returns the bytes of the text of a tab in its encoding; a text that the encoding cannot hold is kept in UTF-8 from
 	/// then on, where a lone surrogate becomes the replacement character.

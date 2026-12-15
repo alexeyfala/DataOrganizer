@@ -37,6 +37,11 @@ internal sealed class NotepadStoreTests
 	private const string SettingsFolderName = "settings";
 
 	/// <summary>
+	/// Path of a file outside the directory of the texts that a link points to.
+	/// </summary>
+	private static readonly string LinkTargetPath = TestPath.Combine("target.txt");
+
+	/// <summary>
 	/// Directory the texts of the tabs live in.
 	/// </summary>
 	private static readonly string NotepadFolder = TestPath.Combine(NotepadFolderName);
@@ -89,6 +94,56 @@ internal sealed class NotepadStoreTests
 				.RegisterType<MockFileSystem>()
 				.As<IFileSystem>()
 				.SingleInstance();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		sut.Erase("notes.txt");
+
+		// Assert
+		fileEraser
+			.DidNotReceive()
+			.EraseAndDeleteFile(Arg.Any<string>());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Erase" />: a symbolic link is not erased, as the erasure would write into the file it points
+	/// to.
+	/// </summary>
+	[Test]
+	public void Erase_Leaves_A_Symbolic_Link_Alone()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(LinkTargetPath, [1, 2, 3]);
+
+		files
+			.File
+			.CreateSymbolicLink(NotesTextPath, LinkTargetPath);
+
+		IFileEraser fileEraser = Substitute.For<IFileEraser>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance(fileEraser);
+
+			builder.RegisterInstance<IFileSystem>(files);
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
@@ -324,6 +379,92 @@ internal sealed class NotepadStoreTests
 		result
 			.Should()
 			.BeEquivalentTo("notes.txt", "Plan.TXT", "a.tXt", ".txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.IsLink" />: a file of a text is no link.
+	/// </summary>
+	[Test]
+	public void IsLink_Is_False_For_A_File()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.IsLink("notes.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.IsLink" />: a symbolic link to a file outside the directory of the texts is found.
+	/// </summary>
+	[Test]
+	public void IsLink_Is_True_For_A_Symbolic_Link()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(LinkTargetPath, [1, 2, 3]);
+
+		files
+			.File
+			.CreateSymbolicLink(NotesTextPath, LinkTargetPath);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.IsLink("notes.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

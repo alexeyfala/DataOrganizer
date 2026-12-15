@@ -9,7 +9,7 @@ public interface INotepadStore
 {
 	#region Methods
 	/// <summary>
-	/// Erases the file of the text of a tab from the disk.
+	/// Erases the file of the text of a tab from the disk; a symbolic link stays as it is.
 	/// </summary>
 	void Erase(string fileName);
 
@@ -18,6 +18,12 @@ public interface INotepadStore
 	/// kinds are left alone.
 	/// </summary>
 	string[] FindFileNames();
+
+	/// <summary>
+	/// Tells whether the file of the text of a tab is a symbolic link, which the notepad neither reads, writes nor erases;
+	/// <c>false</c> when that cannot be found out.
+	/// </summary>
+	bool IsLink(string fileName);
 
 	/// <summary>
 	/// Returns the bytes of the text of a tab: empty when the tab has no file, <c>null</c> when the file cannot be read.

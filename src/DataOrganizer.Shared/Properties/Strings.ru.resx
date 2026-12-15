@@ -966,4 +966,7 @@
   <data name="TabFileDoesNotLookLikeTextFormat" xml:space="preserve">
     <value>Файл вкладки «{0}» не похож на текст и открыт в кодировке {1}</value>
   </data>
+  <data name="TabFileIsLinkFormat" xml:space="preserve">
+    <value>Файл вкладки «{0}» — ссылка, блокнот её не открывает</value>
+  </data>
 </root>

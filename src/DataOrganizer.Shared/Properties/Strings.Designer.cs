@@ -2338,6 +2338,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; is a link and is not opened.
+        /// </summary>
+        public static string TabFileIsLinkFormat {
+            get {
+                return ResourceManager.GetString("TabFileIsLinkFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tab &quot;{0}&quot; is not renamed.
         /// </summary>
         public static string TabNotRenamedFormat {

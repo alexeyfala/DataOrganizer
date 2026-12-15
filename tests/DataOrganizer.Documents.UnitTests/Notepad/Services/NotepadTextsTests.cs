@@ -1019,6 +1019,50 @@ internal sealed class NotepadTextsTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: a symbolic link is not read, and its tab is read-only.
+	/// </summary>
+	[Test]
+	public void Load_Makes_The_Tab_Of_A_Link_Read_Only_Without_Reading_It()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.IsLink("notes.txt")
+				.Returns(true);
+
+			// The link could be read, so only the check of the link keeps the tab closed.
+			store
+				.Read("notes.txt")
+				.Returns([1, 2, 3]);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(store);
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Load(tab);
+
+		// Assert
+		tab.IsReadOnly
+			.Should()
+			.BeTrue();
+
+		store
+			.DidNotReceive()
+			.Read(Arg.Any<string>());
+	}
+
+	/// <summary>
 	/// <see cref="NotepadTexts.Load" />: a file that cannot be read leaves the tab read-only.
 	/// </summary>
 	[Test]
