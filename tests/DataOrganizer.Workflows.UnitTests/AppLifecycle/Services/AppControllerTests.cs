@@ -673,6 +673,73 @@ internal sealed class AppControllerTests
 	}
 
 	/// <summary>
+	/// <see cref="AppController.LaunchAppAsync" />: a main window that fails to open ends the application the normal way:
+	/// the background services stop before the application ends.
+	/// </summary>
+	[Test]
+	public async Task LaunchAppAsync_Stops_The_Session_When_The_Main_Window_Fails_To_Open()
+	{
+		// Arrange
+		IAppShutdown appShutdown = Substitute.For<IAppShutdown>();
+
+		IBackgroundServices backgroundServices = Substitute.For<IBackgroundServices>();
+
+		IMainWindowLauncher mainWindowLauncher = Substitute.For<IMainWindowLauncher>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IStartupDataLoader startupData = Substitute.For<IStartupDataLoader>();
+
+			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
+			startupData
+				.LoadAsync(Arg.Any<CancellationToken>())
+				.Returns(LoadedHierarchy.Empty);
+
+			mainWindowLauncher
+				.When(x => x.ShowMainWindow())
+				.Throw(new InvalidOperationException());
+
+			builder.RegisterInstance(appShutdown);
+
+			builder.RegisterInstance(backgroundServices);
+
+			builder.RegisterInstance(mainWindowLauncher);
+
+			builder.RegisterInstance(startupData);
+
+			// The session takes the tree before the main window; a faked one has no tree and fails first.
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			// Moq fakes the file system with no folders behind it, and the launch makes one.
+			builder.RegisterInstance(Substitute.For<IFileSystem>());
+		});
+
+		AppController sut = mock.Create<AppController>();
+
+		// Act
+		await sut.LaunchAppAsync();
+
+		// Assert
+		mainWindowLauncher
+			.Received(1)
+			.ShowMainWindow();
+
+		appShutdown
+			.Received(1)
+			.Shutdown();
+
+		Received.InOrder(() =>
+		{
+			_ = backgroundServices.StopAsync();
+
+			appShutdown.Shutdown();
+		});
+	}
+
+	/// <summary>
 	/// <see cref="AppController.LaunchAppAsync" />: the startup facts go to the log without the console too.
 	/// </summary>
 	[Test]
