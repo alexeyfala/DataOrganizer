@@ -1047,6 +1047,79 @@ internal sealed class NotepadWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a window that opens chooses its first tab for a moment, which reads
+	/// the file of that tab that could not be opened no second time.
+	/// </summary>
+	[AvaloniaTest]
+	public void SelectedTab_Reads_No_File_Again_As_The_Window_Opens()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			NotepadViewSettings settings = new()
+			{
+				SelectedTabFileName = "b.txt",
+				Tabs = []
+			};
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			// The file of the first tab cannot be opened.
+			store
+				.Read("a.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			// The tries and the messages are posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel viewModel = mock.Create<NotepadViewModel>();
+
+		// The tabs open before the window, as when the notepad opens.
+		viewModel.LoadTabs();
+
+		// Act
+		NotepadWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		store
+			.Received(1)
+			.Read("a.txt");
+	}
+
+	/// <summary>
 	/// <see cref="NotepadWindow" />: the notepad shows its messages over the tabs in a snackbar host of its own, apart from
 	/// the one of the main window.
 	/// </summary>

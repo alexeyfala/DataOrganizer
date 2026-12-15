@@ -883,9 +883,6 @@
   <data name="CloseTabsTextWillBeDeleted" xml:space="preserve">
     <value>Close the tabs? The text in them will be deleted.</value>
   </data>
-  <data name="TabTextUnreadableFormat" xml:space="preserve">
-    <value>The text of tab "{0}" cannot be read, so the tab is read-only</value>
-  </data>
   <data name="TabTextNotSavedFormat" xml:space="preserve">
     <value>The text of tab "{0}" is not saved</value>
   </data>
@@ -942,5 +939,11 @@
   </data>
   <data name="TabNotRenamedFormat" xml:space="preserve">
     <value>Tab "{0}" is not renamed</value>
+  </data>
+  <data name="TabFileCannotBeOpenedFormat" xml:space="preserve">
+    <value>The file of tab "{0}" cannot be opened</value>
+  </data>
+  <data name="TabFileDoesNotLookLikeTextFormat" xml:space="preserve">
+    <value>The file of tab "{0}" does not look like text and is opened in {1}</value>
   </data>
 </root>

@@ -903,9 +903,6 @@
   <data name="CloseTabsTextWillBeDeleted" xml:space="preserve">
     <value>Закрыть вкладки? Текст в них будет удалён.</value>
   </data>
-  <data name="TabTextUnreadableFormat" xml:space="preserve">
-    <value>Текст вкладки «{0}» не удалось прочитать, вкладка открыта только для чтения</value>
-  </data>
   <data name="TabTextNotSavedFormat" xml:space="preserve">
     <value>Текст вкладки «{0}» не сохранён</value>
   </data>
@@ -962,5 +959,11 @@
   </data>
   <data name="TabNotRenamedFormat" xml:space="preserve">
     <value>Вкладка «{0}» не переименована</value>
+  </data>
+  <data name="TabFileCannotBeOpenedFormat" xml:space="preserve">
+    <value>Файл вкладки «{0}» не открывается</value>
+  </data>
+  <data name="TabFileDoesNotLookLikeTextFormat" xml:space="preserve">
+    <value>Файл вкладки «{0}» не похож на текст и открыт в кодировке {1}</value>
   </data>
 </root>

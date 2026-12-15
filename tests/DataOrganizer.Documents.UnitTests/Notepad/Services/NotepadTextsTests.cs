@@ -1019,54 +1019,6 @@ internal sealed class NotepadTextsTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadTexts.Load" />: bytes that are not text leave the tab read-only.
-	/// </summary>
-	[Test]
-	public void Load_Makes_The_Tab_Read_Only_When_Its_Bytes_Are_Not_Text()
-	{
-		// Arrange
-		INotepadTab tab = Substitute.For<INotepadTab>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			DocumentCodec codec = new();
-
-			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
-
-			INotepadStore store = Substitute.For<INotepadStore>();
-
-			editor
-				.Codec
-				.Returns(codec);
-
-			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page reads them.
-			store
-				.Read("notes.txt")
-				.Returns([0x00, 0xFF, 0x00]);
-
-			tab
-				.Editor
-				.Returns(editor);
-
-			tab
-				.FileName
-				.Returns("notes.txt");
-
-			builder.RegisterInstance(store);
-		});
-
-		NotepadTexts sut = mock.Create<NotepadTexts>();
-
-		// Act
-		sut.Load(tab);
-
-		// Assert
-		tab.IsReadOnly
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
 	/// <see cref="NotepadTexts.Load" />: a file that cannot be read leaves the tab read-only.
 	/// </summary>
 	[Test]
@@ -1100,6 +1052,65 @@ internal sealed class NotepadTextsTests
 		tab.IsReadOnly
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: a tab whose file could not be opened before is open for editing once it opens.
+	/// </summary>
+	[Test]
+	public void Load_Opens_A_Tab_For_Editing_Once_Its_File_Opens()
+	{
+		// Arrange
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			// An unstubbed observable gives a value at once, which would be a change of the text.
+			document
+				.Changed
+				.Returns(Observable.Never<Unit>());
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			store
+				.Read("notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab.FileName = "notes.txt";
+
+			// The file could not be opened when the tab was read before.
+			tab.IsReadOnly = true;
+
+			builder.RegisterInstance(store);
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Load(tab);
+
+		// Assert
+		tab.IsReadOnly
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -1175,6 +1186,74 @@ internal sealed class NotepadTextsTests
 		store
 			.DidNotReceive()
 			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: bytes that are not text in any encoding are read in ISO-8859-1, which reads every
+	/// byte, so the file stays the user's to read and edit.
+	/// </summary>
+	[Test]
+	public void Load_Reads_Bytes_That_Are_Not_Text_In_Latin1()
+	{
+		// Arrange
+		DocumentCodec codec = new();
+
+		IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			// An unstubbed observable gives a value at once, which would be a change of the text.
+			document
+				.Changed
+				.Returns(Observable.Never<Unit>());
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page takes them for text.
+			store
+				.Read("notes.txt")
+				.Returns([0x00, 0xFF, 0x00]);
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			builder.RegisterInstance(store);
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		// Act
+		sut.Load(tab);
+
+		// Assert
+		editor
+			.Received(1)
+			.ReplaceText("\0\u00FF\0");
+
+		codec.Encoding
+			.Should()
+			.Be(Encoding.Latin1.WebName);
+
+		tab.IsReadOnly
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -1495,6 +1574,85 @@ internal sealed class NotepadTextsTests
 		store.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text�"))));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: bytes that are not text, read in ISO-8859-1, go back to the disk as they were.
+	/// </summary>
+	[Test]
+	public void Load_Writes_Bytes_That_Are_Not_Text_Back_The_Same()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		Action? write = null;
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			// The text as read, every byte a character of its own.
+			document
+				.Text
+				.Returns("\0\u0081\u00FF");
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page takes them for text.
+			store
+				.Read("notes.txt")
+				.Returns([0x00, 0x81, 0xFF]);
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			typingPauseFactory
+				.Create(Arg.Do<Action>(x => write = x))
+				.Returns(Substitute.For<ITypingPause>());
+
+			builder.RegisterInstance(store);
+
+			builder.RegisterInstance(typingPauseFactory);
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		// Act
+		write!();
+
+		// Assert
+		store
+			.Received(1)
+			.Write("notes.txt", Arg.Is<byte[]>(x => x.SequenceEqual(new byte[] { 0x00, 0x81, 0xFF })));
 	}
 
 	/// <summary>

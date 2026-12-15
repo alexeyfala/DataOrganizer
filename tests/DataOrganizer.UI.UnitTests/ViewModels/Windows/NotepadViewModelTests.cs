@@ -18,6 +18,7 @@ using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Helpers;
+using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.TestSupport.Common;
@@ -1172,7 +1173,7 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel(IConfirmationPrompt, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileNames, INotepadSessionState, INotepadStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
+	/// <see cref="NotepadViewModel(IConfirmationPrompt, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileNames, INotepadSessionState, INotepadStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
 	/// the notepad opens with one selected tab with the first new name, its file named after it.
 	/// </summary>
 	[Test]
@@ -3582,6 +3583,235 @@ internal sealed class NotepadViewModelTests
 		written[^1].SelectedTabFileName
 			.Should()
 			.Be(sut.Tabs[0].FileName);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a tab whose file could not be opened gets its text once a later choice
+	/// of the tab finds the file open.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Opens_A_File_That_Could_Not_Be_Opened_Before()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			// The file of the second tab opens on the second try only.
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null, Encoding.UTF8.GetBytes("Text"));
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		NotepadTabViewModel tab = sut.Tabs[1];
+
+		// Act
+		sut.SelectedTab = tab;
+
+		// Assert
+		(tab.IsReadOnly, tab.Editor.Document.Text)
+			.Should()
+			.Be((false, "Text"));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: once the notepad closes, a choice of a tab reads nothing, as the window
+	/// may still change it on its way.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Reads_Nothing_Again_After_The_Notepad_Closes()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.Dispose();
+
+		// Act
+		sut.SelectedTab = sut.Tabs[1];
+
+		// Assert
+		store
+			.Received(1)
+			.Read("b.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a tab chosen for a moment, as by a window that opens, reads nothing,
+	/// as the try waits until the choice settles.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Reads_Nothing_For_A_Tab_Chosen_For_A_Moment()
+	{
+		// Arrange
+		List<Action> posted = [];
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			// The posted work waits here until the test runs it.
+			dispatcher.Post(Arg.Do<Action>(posted.Add), Arg.Any<UiPriority>());
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(dispatcher);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.SelectedTab = sut.Tabs[1];
+
+		sut.SelectedTab = sut.Tabs[0];
+
+		// Act
+		foreach (Action action in posted.ToArray())
+		{
+			action();
+		}
+
+		// Assert
+		store
+			.Received(1)
+			.Read("b.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a file that cannot be opened is tried again each time its tab is
+	/// chosen.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Tries_The_File_Again_Each_Time_Its_Tab_Is_Chosen()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.SelectedTab = sut.Tabs[1];
+
+		sut.SelectedTab = sut.Tabs[0];
+
+		// Act
+		sut.SelectedTab = sut.Tabs[1];
+
+		// Assert
+		store
+			.Received(3)
+			.Read("b.txt");
 	}
 	#endregion
 }

@@ -19,7 +19,8 @@ public interface INotepadTab
 	string FileName { get; set; }
 
 	/// <summary>
-	/// <c>True</c> when the text cannot be read from the disk, so it is neither edited nor written back.
+	/// <c>True</c> while the file of the text cannot be opened: the tab is empty, is neither edited nor written back, and
+	/// its file stays as it is.
 	/// </summary>
 	bool IsReadOnly { get; set; }
 

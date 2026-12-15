@@ -1,3 +1,4 @@
+using DataOrganizer.Documents.Editor.Helpers;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
@@ -7,6 +8,7 @@ using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
@@ -131,24 +133,27 @@ public sealed class NotepadTexts : INotepadTexts
 	/// <inheritdoc />
 	public void Load(INotepadTab tab)
 	{
-		IEncodedDocument editor = tab.Editor;
-
-		// The text is read in the encoding of the tab, UTF-8 unless the settings keep another one.
-		if (_store.Read(tab.FileName) is not { } contents
-			|| editor.Codec.Read(contents, editor.Codec.Encoding) is not { } text)
+		if (_store.Read(tab.FileName) is not { } contents)
 		{
+			// The tab stays empty and closed for editing, and its file stays as it is, until it opens.
 			tab.IsReadOnly = true;
 
-			string message = string.Format(CultureInfo.CurrentCulture, Strings.TabTextUnreadableFormat, tab.Name);
+			string message = string.Format(
+				CultureInfo.CurrentCulture,
+				Strings.TabFileCannotBeOpenedFormat,
+				tab.Name);
 
-			// The snackbar of the window takes messages only once the window is loaded, which comes before the background.
-			// Stryker disable once Statement : the post only carries a notification, which the run ignores
-			_dispatcher.Post(
-				() => _notification.ShowErrorSnackbar(message, SnackbarHostIdentifiers.Notepad),
-				UiPriority.Background);
+			PostToNotepad(_notification.ShowErrorSnackbar, message);
 
 			return;
 		}
+
+		IEncodedDocument editor = tab.Editor;
+
+		// The text is read in the encoding of the tab, UTF-8 unless the settings keep another one.
+		string text = editor.Codec.Read(contents, editor.Codec.Encoding) ?? ReadAsLatin1(tab, contents);
+
+		tab.IsReadOnly = false;
 
 		editor.ReplaceText(text);
 
@@ -162,9 +167,12 @@ public sealed class NotepadTexts : INotepadTexts
 
 		if (fileName != tab.FileName && !_store.Rename(tab.FileName, fileName))
 		{
-			_notification.ShowErrorSnackbar(
-				string.Format(CultureInfo.CurrentCulture, Strings.TabNotRenamedFormat, tab.Name),
-				SnackbarHostIdentifiers.Notepad);
+			string message = string.Format(
+				CultureInfo.CurrentCulture,
+				Strings.TabNotRenamedFormat,
+				tab.Name);
+
+			_notification.ShowErrorSnackbar(message, SnackbarHostIdentifiers.Notepad);
 
 			return;
 		}
@@ -212,13 +220,13 @@ public sealed class NotepadTexts : INotepadTexts
 			return utf8;
 		}
 
-		_notification.ShowWarningSnackbar(
-			string.Format(
-				CultureInfo.CurrentCulture,
-				Strings.CharacterNotInEncodingSavedInUtf8Format,
-				missingCharacter,
-				editor.Codec.EncodingName),
-			SnackbarHostIdentifiers.Notepad);
+		string message = string.Format(
+			CultureInfo.CurrentCulture,
+			Strings.CharacterNotInEncodingSavedInUtf8Format,
+			missingCharacter,
+			editor.Codec.EncodingName);
+
+		_notification.ShowWarningSnackbar(message, SnackbarHostIdentifiers.Notepad);
 
 		// The text takes UTF-8 as it is read back from its bytes.
 		editor
@@ -229,6 +237,38 @@ public sealed class NotepadTexts : INotepadTexts
 		editor.RefreshEncoding();
 
 		return utf8;
+	}
+
+	/// <summary>
+	/// Shows a message in the snackbar of the notepad once its window is loaded.
+	/// </summary>
+	private void PostToNotepad(Action<string, string> show, string message)
+	{
+		// The snackbar of the window takes messages only once the window is loaded, which comes before the background.
+		// Stryker disable once Statement : the post only carries a notification, which the run ignores
+		_dispatcher.Post(() => show(message, SnackbarHostIdentifiers.Notepad), UiPriority.Background);
+	}
+
+	/// <summary>
+	/// Returns the text of bytes that are no text in ISO-8859-1, which reads every byte as a character and writes it back
+	/// the same, so the bytes stay the user's to read and edit; the user is told.
+	/// </summary>
+	private string ReadAsLatin1(INotepadTab tab, byte[] contents)
+	{
+		DocumentCodec codec = tab.Editor.Codec;
+
+		// ISO-8859-1 is in the list of every system and decodes any bytes.
+		string text = codec.Read(contents, Encoding.Latin1.WebName) ?? throw new UnreachableException();
+
+		string message = string.Format(
+			CultureInfo.CurrentCulture,
+			Strings.TabFileDoesNotLookLikeTextFormat,
+			tab.Name,
+			codec.EncodingName);
+
+		PostToNotepad(_notification.ShowWarningSnackbar, message);
+
+		return text;
 	}
 
 	/// <summary>
@@ -279,9 +319,12 @@ public sealed class NotepadTexts : INotepadTexts
 			return;
 		}
 
-		_notification.ShowErrorSnackbar(
-			string.Format(CultureInfo.CurrentCulture, Strings.TabTextNotSavedFormat, tab.Name),
-			SnackbarHostIdentifiers.Notepad);
+		string message = string.Format(
+			CultureInfo.CurrentCulture,
+			Strings.TabTextNotSavedFormat,
+			tab.Name);
+
+		_notification.ShowErrorSnackbar(message, SnackbarHostIdentifiers.Notepad);
 	}
 	#endregion
 }

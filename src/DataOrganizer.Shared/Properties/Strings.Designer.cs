@@ -2320,6 +2320,24 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; cannot be opened.
+        /// </summary>
+        public static string TabFileCannotBeOpenedFormat {
+            get {
+                return ResourceManager.GetString("TabFileCannotBeOpenedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; does not look like text and is opened in {1}.
+        /// </summary>
+        public static string TabFileDoesNotLookLikeTextFormat {
+            get {
+                return ResourceManager.GetString("TabFileDoesNotLookLikeTextFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tab &quot;{0}&quot; is not renamed.
         /// </summary>
         public static string TabNotRenamedFormat {
@@ -2343,15 +2361,6 @@ namespace DataOrganizer.Shared.Properties {
         public static string TabTextNotSavedFormat {
             get {
                 return ResourceManager.GetString("TabTextNotSavedFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The text of tab &quot;{0}&quot; cannot be read, so the tab is read-only.
-        /// </summary>
-        public static string TabTextUnreadableFormat {
-            get {
-                return ResourceManager.GetString("TabTextUnreadableFormat", resourceCulture);
             }
         }
         

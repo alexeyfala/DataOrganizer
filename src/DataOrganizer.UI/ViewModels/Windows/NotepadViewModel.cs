@@ -13,6 +13,8 @@ using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.Shared.Threading.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DynamicData;
 using DynamicData.Binding;
 using System;
@@ -58,7 +60,19 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// <summary>
 	/// Called when <see cref="SelectedTab" /> changes.
 	/// </summary>
-	partial void OnSelectedTabChanged(NotepadTabViewModel? value) => WriteSettings();
+	partial void OnSelectedTabChanged(NotepadTabViewModel? value)
+	{
+		WriteSettings();
+
+		// A file that could not be opened is tried again each time its tab is chosen, once the tabs are read; the try waits
+		// for the window to settle, as a window that opens chooses its first tab for a moment.
+		if (!_isKeepingTabs || value is not { IsReadOnly: true })
+		{
+			return;
+		}
+
+		_dispatcher.Post(() => ReadAgain(value), UiPriority.Background);
+	}
 	#endregion
 
 	#region Auto-Generated Commands
@@ -192,6 +206,9 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// <inheritdoc cref="IConfirmationPrompt" />
 	private readonly IConfirmationPrompt _confirmationPrompt;
 
+	/// <inheritdoc cref="IDispatcherAccessor" />
+	private readonly IDispatcherAccessor _dispatcher;
+
 	/// <inheritdoc cref="IDocumentTextFactory" />
 	private readonly IDocumentTextFactory _documentTextFactory;
 
@@ -235,6 +252,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// </summary>
 	public NotepadViewModel(
 		IConfirmationPrompt confirmationPrompt,
+		IDispatcherAccessor dispatcher,
 		IDocumentEncodingSwitcher encodingSwitcher,
 		IDocumentTextFactory documentTextFactory,
 		IMainWindowActivator mainWindowActivator,
@@ -247,6 +265,8 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		ITextInputPrompt textInputPrompt)
 	{
 		_confirmationPrompt = confirmationPrompt;
+
+		_dispatcher = dispatcher;
 
 		_encodingSwitcher = encodingSwitcher;
 
@@ -382,6 +402,19 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		string? openFileName = NotepadSettingsMapper.FindFileName([.. Tabs.Select(x => x.FileName)], fileName);
 
 		return Tabs.FirstOrDefault(x => x.FileName == openFileName);
+	}
+
+	/// <summary>
+	/// Reads the file of a chosen tab again while the tab is still chosen, the file is still unread and the tabs are kept.
+	/// </summary>
+	private void ReadAgain(NotepadTabViewModel tab)
+	{
+		if (!_isKeepingTabs || tab != SelectedTab || !tab.IsReadOnly)
+		{
+			return;
+		}
+
+		_texts.Load(tab);
 	}
 
 	/// <summary>
