@@ -3,27 +3,32 @@ using DataOrganizer.Documents.Notepad.Dto;
 namespace DataOrganizer.Documents.Notepad.Interfaces;
 
 /// <summary>
-/// Keeps the notepad tabs on the disk: their settings in one file, and their texts in a file for each tab, named by its
-/// number.
+/// Keeps the notepad tabs on the disk: their settings in one file, and the text of each tab in a file named after it.
 /// </summary>
 public interface INotepadStore
 {
 	#region Methods
 	/// <summary>
-	/// Erases the text of a tab from the disk.
+	/// Erases the file of the text of a tab from the disk; a symbolic link stays as it is.
 	/// </summary>
-	void Erase(int number);
+	void Erase(string fileName);
 
 	/// <summary>
-	/// Returns the numbers of the tabs whose texts are on the disk, in no particular order.
+	/// Returns the names of the files of the texts of the tabs, hidden ones too, in no particular order; files of other
+	/// kinds are left alone.
 	/// </summary>
-	int[] FindNumbers();
+	string[] FindFileNames();
 
 	/// <summary>
-	/// Returns the bytes of the text of a tab: empty when the tab has no text on the disk, <c>null</c> when the text
-	/// cannot be read.
+	/// Tells whether the file of the text of a tab is a symbolic link, which the notepad neither reads, writes nor erases;
+	/// <c>false</c> when that cannot be found out.
 	/// </summary>
-	byte[]? Read(int number);
+	bool IsLink(string fileName);
+
+	/// <summary>
+	/// Returns the bytes of the text of a tab: empty when the tab has no file, <c>null</c> when the file cannot be read.
+	/// </summary>
+	byte[]? Read(string fileName);
 
 	/// <summary>
 	/// Returns the settings of the tabs; <c>null</c> when there are none on the disk or they cannot be read.
@@ -31,9 +36,15 @@ public interface INotepadStore
 	NotepadViewSettings? ReadSettings();
 
 	/// <summary>
-	/// Puts the bytes of the text of a tab in place of the ones on the disk; <c>false</c> when they cannot be written.
+	/// Gives the file of the text of a tab another name; <c>false</c> when the file cannot be renamed.
 	/// </summary>
-	bool Write(int number, byte[] contents);
+	bool Rename(string fileName, string newFileName);
+
+	/// <summary>
+	/// Puts the bytes of the text of a tab in place of its file, a read-only or hidden one too, which then is neither;
+	/// <c>false</c> when they cannot be written.
+	/// </summary>
+	bool Write(string fileName, byte[] contents);
 
 	/// <summary>
 	/// Puts the settings of the tabs in place of the ones on the disk.

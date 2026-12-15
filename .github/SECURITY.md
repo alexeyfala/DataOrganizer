@@ -57,8 +57,8 @@ These are known and accepted; there is no need to report them.
   erased: Notepad or an image viewer on Windows, and any program on Linux and macOS, where only the system
   opener (`xdg-open`, `open`) is started and ended.
 - **Notepad texts are plain text.** Each notepad tab lies unencrypted in the `Notepad` folder of the
-  application data, written a moment after each pause in typing. Closing a tab erases its file, only as well
-  as erasing allows.
+  application data, in a file named after the tab, written a moment after each pause in typing. Closing a tab
+  erases its file, only as well as erasing allows.
 - **Record names are not encrypted.** Encryption covers contents and notes; everything else is plain text in
   the database and in exported files — names and the editor state of every file opened in the built-in editor,
   protected ones included: caret position, selection bounds and scroll offset. These say less than

@@ -1537,6 +1537,51 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The name cannot contain the characters {0}.
+        /// </summary>
+        public static string NameCannotContainCharactersFormat {
+            get {
+                return ResourceManager.GetString("NameCannotContainCharactersFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name cannot start or end with a space.
+        /// </summary>
+        public static string NameCannotStartOrEndWithSpace {
+            get {
+                return ResourceManager.GetString("NameCannotStartOrEndWithSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is reserved by Windows.
+        /// </summary>
+        public static string NameIsReservedByWindows {
+            get {
+                return ResourceManager.GetString("NameIsReservedByWindows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is taken.
+        /// </summary>
+        public static string NameIsTaken {
+            get {
+                return ResourceManager.GetString("NameIsTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The name is too long.
+        /// </summary>
+        public static string NameIsTooLong {
+            get {
+                return ResourceManager.GetString("NameIsTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Never.
         /// </summary>
         public static string Never {
@@ -1641,6 +1686,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string Notepad {
             get {
                 return ResourceManager.GetString("Notepad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notepad folder.
+        /// </summary>
+        public static string NotepadFolder {
+            get {
+                return ResourceManager.GetString("NotepadFolder", resourceCulture);
             }
         }
         
@@ -2275,6 +2329,42 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; cannot be opened.
+        /// </summary>
+        public static string TabFileCannotBeOpenedFormat {
+            get {
+                return ResourceManager.GetString("TabFileCannotBeOpenedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; does not look like text and is opened in {1}.
+        /// </summary>
+        public static string TabFileDoesNotLookLikeTextFormat {
+            get {
+                return ResourceManager.GetString("TabFileDoesNotLookLikeTextFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file of tab &quot;{0}&quot; is a link and is not opened.
+        /// </summary>
+        public static string TabFileIsLinkFormat {
+            get {
+                return ResourceManager.GetString("TabFileIsLinkFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tab &quot;{0}&quot; is not renamed.
+        /// </summary>
+        public static string TabNotRenamedFormat {
+            get {
+                return ResourceManager.GetString("TabNotRenamedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tabs.
         /// </summary>
         public static string Tabs {
@@ -2289,15 +2379,6 @@ namespace DataOrganizer.Shared.Properties {
         public static string TabTextNotSavedFormat {
             get {
                 return ResourceManager.GetString("TabTextNotSavedFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The text of tab &quot;{0}&quot; cannot be read, so the tab is read-only.
-        /// </summary>
-        public static string TabTextUnreadableFormat {
-            get {
-                return ResourceManager.GetString("TabTextUnreadableFormat", resourceCulture);
             }
         }
         

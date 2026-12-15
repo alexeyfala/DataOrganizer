@@ -6,7 +6,6 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using Serilog;
 using System;
-using System.Globalization;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
@@ -17,11 +16,6 @@ namespace DataOrganizer.Documents.Notepad.Services;
 public sealed class NotepadStore : INotepadStore
 {
 	#region Data
-	/// <summary>
-	/// Extension of the files of the texts.
-	/// </summary>
-	private const string TextFileExtension = ".txt";
-
 	/// <inheritdoc cref="IAtomicFileWriter" />
 	private readonly IAtomicFileWriter _atomicFileWriter;
 
@@ -32,6 +26,9 @@ public sealed class NotepadStore : INotepadStore
 
 	/// <inheritdoc cref="IFileEraser" />
 	private readonly IFileEraser _fileEraser;
+
+	/// <inheritdoc cref="INotepadFileNames" />
+	private readonly INotepadFileNames _fileNames;
 
 	/// <inheritdoc cref="IFileSystem" />
 	private readonly IFileSystem _fileSystem;
@@ -58,7 +55,8 @@ public sealed class NotepadStore : INotepadStore
 		IFileEraser fileEraser,
 		IFileSystem fileSystem,
 		IJsonSerializer jsonSerializer,
-		ILogger logger)
+		ILogger logger,
+		INotepadFileNames fileNames)
 	{
 		_directoryPath = appEnvironment.NotepadDirectoryPath;
 
@@ -73,18 +71,19 @@ public sealed class NotepadStore : INotepadStore
 		_jsonSerializer = jsonSerializer;
 
 		_logger = logger;
+
+		_fileNames = fileNames;
 	}
 	#endregion
 
 	#region Methods
 	/// <inheritdoc />
-	public void Erase(int number)
+	public void Erase(string fileName)
 	{
-		string filePath = GetFilePath(number);
+		string filePath = GetFilePath(fileName);
 
-		if (!_fileSystem
-			.File
-			.Exists(filePath))
+		// The erasure would write through a link into the file it points to, so a link stays as it is.
+		if (IsLink(fileName) || !_fileSystem.File.Exists(filePath))
 		{
 			return;
 		}
@@ -100,7 +99,7 @@ public sealed class NotepadStore : INotepadStore
 	}
 
 	/// <inheritdoc />
-	public int[] FindNumbers()
+	public string[] FindFileNames()
 	{
 		if (!_fileSystem
 			.Directory
@@ -111,11 +110,12 @@ public sealed class NotepadStore : INotepadStore
 
 		try
 		{
+			// The listing takes hidden files too, so hiding a file does not hide its text.
 			return [.. _fileSystem
 				.Directory
 				.EnumerateFiles(_directoryPath)
-				.Select(GetNumber)
-				.OfType<int>()];
+				.Select(x => Path.GetFileName(x))
+				.Where(_fileNames.IsNotepadFile)];
 		}
 		catch (Exception ex)
 		{
@@ -126,9 +126,27 @@ public sealed class NotepadStore : INotepadStore
 	}
 
 	/// <inheritdoc />
-	public byte[]? Read(int number)
+	public bool IsLink(string fileName)
 	{
-		string filePath = GetFilePath(number);
+		try
+		{
+			return _fileSystem
+				.FileInfo
+				.New(GetFilePath(fileName))
+				.LinkTarget is not null;
+		}
+		catch (Exception ex)
+		{
+			_logger.LogException(ex, breakInDebugger: false);
+
+			return false;
+		}
+	}
+
+	/// <inheritdoc />
+	public byte[]? Read(string fileName)
+	{
+		string filePath = GetFilePath(fileName);
 
 		try
 		{
@@ -157,7 +175,8 @@ public sealed class NotepadStore : INotepadStore
 
 		try
 		{
-			return _jsonSerializer.Deserialize<NotepadViewSettings>(_fileSystem.File.ReadAllBytes(_settingsFilePath));
+			// Read as text, which drops a byte order mark that the parser of UTF-8 bytes refuses.
+			return _jsonSerializer.Deserialize<NotepadViewSettings>(_fileSystem.File.ReadAllText(_settingsFilePath));
 		}
 		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
 		catch (Exception ex)
@@ -169,15 +188,39 @@ public sealed class NotepadStore : INotepadStore
 	}
 
 	/// <inheritdoc />
-	public bool Write(int number, byte[] contents)
+	public bool Rename(string fileName, string newFileName)
 	{
+		try
+		{
+			_fileSystem
+				.File
+				.Move(GetFilePath(fileName), GetFilePath(newFileName));
+
+			return true;
+		}
+		catch (Exception ex)
+		{
+			_logger.LogException(ex, breakInDebugger: false);
+
+			return false;
+		}
+	}
+
+	/// <inheritdoc />
+	public bool Write(string fileName, byte[] contents)
+	{
+		string filePath = GetFilePath(fileName);
+
 		try
 		{
 			_fileSystem
 				.Directory
 				.CreateDirectory(_directoryPath);
 
-			_atomicFileWriter.WriteAllBytes(GetFilePath(number), contents);
+			MakeWritable(filePath);
+
+			// The new file takes the place of the old one with attributes of its own, so a hidden file shows from then on.
+			_atomicFileWriter.WriteAllBytes(filePath, contents);
 
 			return true;
 		}
@@ -214,33 +257,33 @@ public sealed class NotepadStore : INotepadStore
 
 	#region Helpers
 	/// <summary>
-	/// Returns the name of the file of the text of a tab.
-	/// </summary>
-	private static string GetFileName(int number) => number.ToString(CultureInfo.InvariantCulture) + TextFileExtension;
-
-	/// <summary>
-	/// Returns the number of a tab from the path of the file of its text; <c>null</c> for a file of another kind.
-	/// </summary>
-	private static int? GetNumber(string filePath)
-	{
-		// Only the names the store gives count, so no two files stand for one tab.
-		if (!int.TryParse(
-			Path.GetFileNameWithoutExtension(filePath),
-			NumberStyles.None,
-			CultureInfo.InvariantCulture,
-			out int number)
-			|| number < 1
-			|| Path.GetFileName(filePath) != GetFileName(number))
-		{
-			return null;
-		}
-
-		return number;
-	}
-
-	/// <summary>
 	/// Returns the path of the file of the text of a tab.
 	/// </summary>
-	private string GetFilePath(int number) => Path.Combine(_directoryPath, GetFileName(number));
+	private string GetFilePath(string fileName) => Path.Combine(_directoryPath, fileName);
+
+	/// <summary>
+	/// Takes the read-only attribute off a file, which refuses the file that would take its place; the text of a tab is
+	/// always the user's to edit.
+	/// </summary>
+	private void MakeWritable(string filePath)
+	{
+		if (!_fileSystem
+			.File
+			.Exists(filePath))
+		{
+			return;
+		}
+
+		FileAttributes attributes = _fileSystem.File.GetAttributes(filePath);
+
+		if (!attributes.HasFlag(FileAttributes.ReadOnly))
+		{
+			return;
+		}
+
+		_fileSystem
+			.File
+			.SetAttributes(filePath, attributes & ~FileAttributes.ReadOnly);
+	}
 	#endregion
 }

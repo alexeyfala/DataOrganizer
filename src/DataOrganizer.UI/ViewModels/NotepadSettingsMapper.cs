@@ -2,6 +2,7 @@ using DataOrganizer.Documents.Editor.Helpers;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -14,40 +15,72 @@ internal static class NotepadSettingsMapper
 {
 	#region Methods
 	/// <summary>
-	/// Returns the settings that keep the tabs in their order, with the number of the selected one.
+	/// Returns the files of the texts in the order of their settings, each with its settings; the files the settings do
+	/// not list go last in alphabetical order, and the settings of a file that is not there are dropped.
+	/// </summary>
+	public static (string FileName, NotepadTabSettings? Settings)[] Arrange(
+		IEnumerable<string> fileNames,
+		IEnumerable<NotepadTabSettings?>? tabs)
+	{
+		List<string> unlisted = [.. fileNames];
+
+		List<(string FileName, NotepadTabSettings? Settings)> files = [];
+
+		// Settings that cannot be read, of a file that is gone, or of a file taken by earlier settings give no tab.
+		foreach (NotepadTabSettings? tab in tabs ?? [])
+		{
+			if (tab is null || FindFileName(unlisted, tab.FileName) is not { } fileName)
+			{
+				continue;
+			}
+
+			unlisted.Remove(fileName);
+
+			files.Add((fileName, tab));
+		}
+
+		return
+		[
+			.. files,
+			.. unlisted
+				.Order(StringComparer.CurrentCultureIgnoreCase)
+				.Select(static x => (x, (NotepadTabSettings?)null))
+		];
+	}
+
+	/// <summary>
+	/// Returns the settings that keep the tabs in their order, with the file of the selected one.
 	/// </summary>
 	public static NotepadViewSettings Create(IEnumerable<NotepadTabViewModel> tabs, NotepadTabViewModel? selectedTab)
 	{
 		return new()
 		{
-			SelectedTabNumber = selectedTab?.Number,
+			SelectedTabFileName = selectedTab?.FileName,
 			Tabs = [.. tabs.Select(CreateTabSettings)]
 		};
 	}
 
 	/// <summary>
-	/// Returns a tab of a text with the name, the editor state and the split kept in its settings; the text is read later,
+	/// Returns a tab of a file with the editor state and the split kept in its settings, if any; the text is read later,
 	/// in the encoding kept with them.
 	/// </summary>
 	public static NotepadTabViewModel CreateTab(
-		NotepadTabSettings settings,
+		string fileName,
+		string name,
+		NotepadTabSettings? settings,
 		IDocumentText document,
 		ISyntaxRegistry syntaxRegistry)
 	{
-		NotepadTabViewModel tab = new(document)
-		{
-			Name = settings.Name,
-			Number = settings.Number
-		};
+		NotepadTabViewModel tab = new(document, fileName, name);
 
-		if (settings.Split is { } split)
+		if (settings?.Split is { } split)
 		{
 			tab.Editor.SplitShare = split;
 
 			tab.Editor.IsSplit = true;
 		}
 
-		if (settings.EditorState is not { } state)
+		if (settings?.EditorState is not { } state)
 		{
 			return tab;
 		}
@@ -62,12 +95,22 @@ internal static class NotepadSettingsMapper
 
 		return tab;
 	}
+
+	/// <summary>
+	/// Returns the name of <paramref name="fileNames" /> that stands for <paramref name="fileName" />: the same name, or
+	/// else the same name in another case, as of a file renamed outside the app; <c>null</c> when there is none.
+	/// </summary>
+	public static string? FindFileName(IReadOnlyList<string> fileNames, string? fileName)
+	{
+		return fileNames.FirstOrDefault(x => x == fileName)
+			?? fileNames.FirstOrDefault(x => string.Equals(x, fileName, StringComparison.OrdinalIgnoreCase));
+	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Returns the settings that keep a tab: its number, name, the state of its editor with the encoding of its text, and
-	/// its split.
+	/// Returns the settings that keep a tab: the file of its text, the state of its editor with the encoding of the text,
+	/// and its split.
 	/// </summary>
 	private static NotepadTabSettings CreateTabSettings(NotepadTabViewModel tab)
 	{
@@ -76,8 +119,7 @@ internal static class NotepadSettingsMapper
 		return new()
 		{
 			EditorState = EditorStateMapper.Create(editor, editor.Codec.Encoding, isEncrypted: false),
-			Name = tab.Name,
-			Number = tab.Number,
+			FileName = tab.FileName,
 			Split = editor.IsSplit ? editor.SplitShare : null
 		};
 	}

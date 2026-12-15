@@ -229,6 +229,7 @@ public sealed class App : Application
 		services.AddTransient<IMainWindowLauncher, ViewLauncher>();
 		services.AddTransient<INoteCipher, NoteCipher>();
 		services.AddTransient<INoteEditor, NoteEditor>();
+		services.AddTransient<INotepadFileNames, NotepadFileNames>();
 		services.AddTransient<INotepadStore, NotepadStore>();
 		services.AddTransient<INotepadTexts, NotepadTexts>();
 		services.AddTransient<INoteReader, NoteReader>();

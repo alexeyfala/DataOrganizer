@@ -9,16 +9,20 @@ using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Helpers;
+using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels;
@@ -53,9 +57,15 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		NotepadTabViewModel first = sut.Tabs[0];
 
 		// Act
 		sut
@@ -63,13 +73,57 @@ internal sealed class NotepadViewModelTests
 			.Execute(null);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs
 			.Should()
-			.Equal(1, 2);
+			.HaveCount(2)
+			.And
+			.StartWith(first);
 
 		sut.SelectedTab
 			.Should()
 			.BeSameAs(sut.Tabs[1]);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.AddTabCommand" />: a new tab gets its file at once, with its empty text, so it comes
+	/// back with the notepad even while it is empty.
+	/// </summary>
+	[Test]
+	public void AddTabCommand_Gives_The_New_Tab_Its_File()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		// Act
+		sut
+			.AddTabCommand
+			.Execute(null);
+
+		// Assert
+		store
+			.Received(1)
+			.Write(sut.Tabs[1].FileName, Arg.Is<byte[]>(x => x.Length == 0));
 	}
 
 	/// <summary>
@@ -88,6 +142,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -106,43 +164,39 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.AddTabCommand" />: a new tab leaves the number of a text that cannot be read alone, as
-	/// its file stays on the disk.
+	/// <see cref="NotepadViewModel.AddTabCommand" />: a new tab leaves alone the name of a file that no tab shows, such as
+	/// the file of a closed text that could not be read, as the file of the new tab is written at once.
 	/// </summary>
 	[Test]
-	public async Task AddTabCommand_Skips_The_Number_Of_A_Text_That_Cannot_Be_Read()
+	public void AddTabCommand_Takes_No_Name_A_File_Of_The_Notepad_Has()
 	{
 		// Arrange
+		using AutoMock namesMock = AutoMock.GetLoose();
+
+		NotepadFileNames fileNames = namesMock.Create<NotepadFileNames>();
+
+		string takenName = fileNames.GetNewName([]);
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(2)
-				.Returns((byte[]?)null);
+				.FindFileNames()
+				.Returns([fileNames.GetFileName(takenName)]);
 
 			builder.RegisterInstance(store);
 
 			builder
-				.RegisterType<NotepadTexts>()
-				.As<INotepadTexts>();
-
-			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
-
-		sut
-			.AddTabCommand
-			.Execute(null);
-
-		sut.LoadTabs();
-
-		await sut
-			.CloseTabCommand
-			.ExecuteAsync(sut.Tabs[1]);
 
 		// Act
 		sut
@@ -150,16 +204,17 @@ internal sealed class NotepadViewModelTests
 			.Execute(null);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => x.Name)
 			.Should()
-			.Equal(1, 3);
+			.NotContain(takenName);
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.AddTabCommand" />: the new tab takes the smallest number no open tab has.
+	/// <see cref="NotepadViewModel.AddTabCommand" />: the new tab takes the new name with the smallest number no open tab
+	/// has.
 	/// </summary>
 	[Test]
-	public void AddTabCommand_Takes_The_Smallest_Free_Number()
+	public void AddTabCommand_Takes_The_Smallest_Free_New_Name()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -167,9 +222,16 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// The name of the first tab without its number 1.
+		string prefix = sut.Tabs[0].Name[..^1];
 
 		sut
 			.AddTabCommand
@@ -189,9 +251,9 @@ internal sealed class NotepadViewModelTests
 			.Execute(null);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => x.Name)
 			.Should()
-			.Equal(1, 3, 2);
+			.Equal($"{prefix}1", $"{prefix}3", $"{prefix}2");
 	}
 
 	/// <summary>
@@ -214,6 +276,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -246,6 +312,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -266,7 +336,7 @@ internal sealed class NotepadViewModelTests
 			Arg.Any<CancellationToken>());
 
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
-			Arg.Is<string>(x => x.Contains(tab.Header)),
+			Arg.Is<string>(x => x.Contains(tab.Name)),
 			Arg.Any<string>(),
 			Arg.Any<CancellationToken>());
 	}
@@ -287,6 +357,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -334,6 +408,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -365,6 +443,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -375,15 +457,17 @@ internal sealed class NotepadViewModelTests
 
 		NotepadTabViewModel tab = sut.Tabs[0];
 
+		NotepadTabViewModel second = sut.Tabs[1];
+
 		// Act
 		sut
 			.CloseTabCommand
 			.Execute(tab);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs
 			.Should()
-			.Equal(2);
+			.Equal(second);
 	}
 
 	/// <summary>
@@ -419,6 +503,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -429,12 +517,14 @@ internal sealed class NotepadViewModelTests
 
 		sut.LoadTabs();
 
+		NotepadTabViewModel tab = sut.Tabs[1];
+
 		// White space only, so the tab closes with no question.
-		sut.Tabs[1].Editor.Document.AsTextDocument().Text = " ";
+		tab.Editor.Document.AsTextDocument().Text = " ";
 
 		await sut
 			.CloseTabCommand
-			.ExecuteAsync(sut.Tabs[1]);
+			.ExecuteAsync(tab);
 
 		// Act
 		time.Advance(TypingPause.Delay);
@@ -442,7 +532,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		store
 			.DidNotReceive()
-			.Write(2, Arg.Any<byte[]>());
+			.Write(tab.FileName, Arg.Is<byte[]>(x => x.Length > 0));
 	}
 
 	/// <summary>
@@ -466,6 +556,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -482,7 +576,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		store
 			.DidNotReceive()
-			.Erase(Arg.Any<int>());
+			.Erase(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -505,6 +599,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -515,20 +613,22 @@ internal sealed class NotepadViewModelTests
 
 		sut.LoadTabs();
 
+		NotepadTabViewModel tab = sut.Tabs[1];
+
 		// Act
 		await sut
 			.CloseTabCommand
-			.ExecuteAsync(sut.Tabs[1]);
+			.ExecuteAsync(tab);
 
 		// Assert
 		store
 			.Received(1)
-			.Erase(2);
+			.Erase(tab.FileName);
 	}
 
 	/// <summary>
 	/// <see cref="NotepadViewModel.CloseTabCommand" />: a closed tab is no way back for Ctrl+Tab, in this window and the
-	/// next one, since its number may go to a new tab.
+	/// next one, since its name may go to a new tab.
 	/// </summary>
 	[Test]
 	public void CloseTabCommand_Forgets_The_Previous_Tab()
@@ -543,6 +643,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -563,7 +667,7 @@ internal sealed class NotepadViewModelTests
 			.Should()
 			.BeNull();
 
-		sessionState.PreviousTabNumber
+		sessionState.PreviousTabFileName
 			.Should()
 			.BeNull();
 	}
@@ -591,6 +695,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -611,7 +719,7 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.CloseTabCommand" />: the last tab gives way to a new selected tab with the first number.
+	/// <see cref="NotepadViewModel.CloseTabCommand" />: the last tab gives way to a new selected tab with the first new name.
 	/// </summary>
 	[Test]
 	public void CloseTabCommand_Replaces_The_Last_Tab_With_The_First_One()
@@ -622,9 +730,15 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		string firstName = sut.Tabs[0].Name;
 
 		sut
 			.AddTabCommand
@@ -642,9 +756,9 @@ internal sealed class NotepadViewModelTests
 			.Execute(tab);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => x.Name)
 			.Should()
-			.Equal(1);
+			.Equal(firstName);
 
 		sut.SelectedTab
 			.Should()
@@ -671,6 +785,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -722,6 +840,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -732,15 +854,17 @@ internal sealed class NotepadViewModelTests
 			.AddTabCommand
 			.Execute(null);
 
+		NotepadTabViewModel second = sut.Tabs[1];
+
 		// Act
 		await sut
 			.CloseTabCommand
 			.ExecuteAsync(sut.Tabs[0]);
 
 		// Assert
-		written[^1].Tabs.Select(x => x.Number)
+		written[^1].Tabs.Select(x => x.FileName)
 			.Should()
-			.Equal(2);
+			.Equal(second.FileName);
 	}
 
 	/// <summary>
@@ -760,6 +884,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -802,6 +930,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -818,6 +950,8 @@ internal sealed class NotepadViewModelTests
 
 		NotepadTabViewModel[] tabs = [sut.Tabs[0], sut.Tabs[1]];
 
+		NotepadTabViewModel third = sut.Tabs[2];
+
 		// Act
 		await sut
 			.CloseTabsCommand
@@ -829,9 +963,9 @@ internal sealed class NotepadViewModelTests
 			Arg.Any<string>(),
 			Arg.Any<CancellationToken>());
 
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs
 			.Should()
-			.Equal(3);
+			.Equal(third);
 	}
 
 	/// <summary>
@@ -849,6 +983,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -902,6 +1040,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -918,15 +1060,17 @@ internal sealed class NotepadViewModelTests
 
 		NotepadTabViewModel[] tabs = [sut.Tabs[0], sut.Tabs[1]];
 
+		NotepadTabViewModel third = sut.Tabs[2];
+
 		// Act
 		await sut
 			.CloseTabsCommand
 			.ExecuteAsync(tabs);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs
 			.Should()
-			.Equal(3);
+			.Equal(third);
 	}
 
 	/// <summary>
@@ -953,6 +1097,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -969,19 +1117,21 @@ internal sealed class NotepadViewModelTests
 
 		NotepadTabViewModel[] tabs = [sut.Tabs[0], sut.Tabs[1]];
 
+		NotepadTabViewModel[] all = [.. sut.Tabs];
+
 		// Act
 		await sut
 			.CloseTabsCommand
 			.ExecuteAsync(tabs);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs
 			.Should()
-			.Equal(1, 2, 3);
+			.Equal(all);
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.CloseTabsCommand" />: closing every tab leaves a new selected tab with the first number.
+	/// <see cref="NotepadViewModel.CloseTabsCommand" />: closing every tab leaves a new selected tab with the first new name.
 	/// </summary>
 	[Test]
 	public async Task CloseTabsCommand_Replaces_All_Tabs_With_The_First_One()
@@ -992,9 +1142,15 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		string firstName = sut.Tabs[0].Name;
 
 		sut
 			.AddTabCommand
@@ -1008,9 +1164,9 @@ internal sealed class NotepadViewModelTests
 			.ExecuteAsync(tabs);
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => x.Name)
 			.Should()
-			.Equal(1);
+			.Equal(firstName);
 
 		sut.SelectedTab
 			.Should()
@@ -1018,27 +1174,37 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel(IConfirmationPrompt, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadSessionState, INotepadStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
-	/// the notepad opens with one selected tab with the first number.
+	/// <see cref="NotepadViewModel(IAppEnvironment, IConfirmationPrompt, IDirectoryAccessor, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileNames, INotepadSessionState, INotepadStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
+	/// the notepad opens with one selected tab with the first new name, its file named after it.
 	/// </summary>
 	[Test]
 	public void Constructor_Opens_The_First_Tab()
 	{
 		// Arrange
+		using AutoMock namesMock = AutoMock.GetLoose();
+
+		NotepadFileNames fileNames = namesMock.Create<NotepadFileNames>();
+
+		string firstName = fileNames.GetNewName([]);
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		// Act
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => (x.Name, x.FileName))
 			.Should()
-			.Equal(1);
+			.Equal((firstName, fileNames.GetFileName(firstName)));
 
 		sut.SelectedTab
 			.Should()
@@ -1065,6 +1231,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1085,44 +1255,13 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ObservableDisposableBase.Dispose" />: closing the notepad writes its tabs once more, each with its name,
+	/// <see cref="ObservableDisposableBase.Dispose" />: closing the notepad writes its tabs once more, each with its file,
 	/// the state of its editor with the encoding of its text, and its split.
 	/// </summary>
 	[Test]
 	public void Dispose_Writes_The_Tabs_With_Their_State()
 	{
 		// Arrange
-		NotepadViewSettings expected = new()
-		{
-			SelectedTabNumber = 2,
-			Tabs =
-			[
-				new()
-				{
-					EditorState = new FileEditorState
-					{
-						Encoding = Encoding.Unicode.WebName,
-						FontSize = 20.0,
-						WordWrap = true
-					},
-					Name = "Notes",
-					Number = 1,
-					Split = 0.3
-				},
-				new()
-				{
-					EditorState = new FileEditorState
-					{
-						Encoding = Encoding.UTF8.WebName,
-						FontSize = 14.0
-					},
-					Name = null,
-					Number = 2,
-					Split = null
-				}
-			]
-		};
-
 		List<NotepadViewSettings> written = [];
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1132,7 +1271,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(contents);
 
 			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
@@ -1146,6 +1289,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1158,8 +1305,6 @@ internal sealed class NotepadViewModelTests
 
 		NotepadTabViewModel tab = sut.Tabs[0];
 
-		tab.Name = "Notes";
-
 		tab.Editor.FontSize = 20.0;
 
 		tab.Editor.IsSplit = true;
@@ -1167,6 +1312,35 @@ internal sealed class NotepadViewModelTests
 		tab.Editor.SplitShare = 0.3;
 
 		tab.Editor.WordWrap = true;
+
+		NotepadViewSettings expected = new()
+		{
+			SelectedTabFileName = sut.Tabs[1].FileName,
+			Tabs =
+			[
+				new()
+				{
+					EditorState = new FileEditorState
+					{
+						Encoding = Encoding.Unicode.WebName,
+						FontSize = 20.0,
+						WordWrap = true
+					},
+					FileName = "notes.txt",
+					Split = 0.3
+				},
+				new()
+				{
+					EditorState = new FileEditorState
+					{
+						Encoding = Encoding.UTF8.WebName,
+						FontSize = 14.0
+					},
+					FileName = sut.Tabs[1].FileName,
+					Split = null
+				}
+			]
+		};
 
 		written.Clear();
 
@@ -1198,6 +1372,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			// A text kept on the disk, which is read rather than written anew.
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
 			builder.RegisterInstance(store);
 
 			builder
@@ -1215,6 +1394,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1228,7 +1411,7 @@ internal sealed class NotepadViewModelTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
 
@@ -1252,6 +1435,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1296,6 +1483,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1331,7 +1522,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Tex"));
 
 			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
@@ -1353,6 +1548,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1387,7 +1586,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
@@ -1417,6 +1620,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1452,7 +1659,11 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -1478,6 +1689,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1493,26 +1708,52 @@ internal sealed class NotepadViewModelTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(expected)));
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: without saved tabs the first tab stays open.
+	/// <see cref="NotepadViewModel.LoadTabs" />: settings that name no text on the disk, settings that cannot be read and
+	/// settings of a text listed before give no tab, and the first settings of a text are the ones it keeps.
 	/// </summary>
 	[Test]
-	public void LoadTabs_Keeps_The_First_Tab_Without_Saved_Tabs()
+	public void LoadTabs_Drops_The_Settings_Without_A_Text_Of_Their_Own()
 	{
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = null,
-			Tabs = []
+			SelectedTabFileName = null,
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "gone.txt",
+					Split = null
+				},
+				null!,
+				new()
+				{
+					EditorState = null,
+					FileName = "b.txt",
+					Split = null
+				},
+				new()
+				{
+					EditorState = null,
+					FileName = "b.txt",
+					Split = 0.3
+				}
+			]
 		};
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
 
 			store
 				.ReadSettings()
@@ -1527,6 +1768,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1535,26 +1780,87 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
 			.Should()
-			.Equal(1);
+			.Equal(("b.txt", false), ("a.txt", false));
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: texts that no tab has, as after a crash, open in tabs at the end, in the
-	/// order of their numbers.
+	/// <see cref="NotepadViewModel.LoadTabs" />: without texts on the disk the first tab gets its file, as any new tab does.
 	/// </summary>
 	[Test]
-	public void LoadTabs_Opens_A_Tab_At_The_End_For_Each_Text_Without_One()
+	public void LoadTabs_Gives_The_First_Tab_Its_File_Without_Texts()
 	{
 		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		store
+			.Received(1)
+			.Write(sut.Tabs[0].FileName, Arg.Is<byte[]>(x => x.Length == 0));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: the settings of a file go to the text of the very same name before one
+	/// whose name differs only in case, as on a file system that tells them apart.
+	/// </summary>
+	[Test]
+	public void LoadTabs_Gives_The_Settings_To_The_Text_Of_The_Same_Name_First()
+	{
+		// Arrange
+		NotepadViewSettings settings = new()
+		{
+			SelectedTabFileName = null,
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "Notes.txt",
+					Split = 0.3
+				},
+				new()
+				{
+					EditorState = null,
+					FileName = "notes.txt",
+					Split = null
+				}
+			]
+		};
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.FindNumbers()
-				.Returns([4, 1, 3]);
+				.FindFileNames()
+				.Returns(["notes.txt", "Notes.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
 
 			builder.RegisterInstance(store);
 
@@ -1565,6 +1871,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1573,42 +1883,28 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
 			.Should()
-			.Equal(1, 3, 4);
+			.Equal(("Notes.txt", true), ("notes.txt", false));
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: the saved tabs take the place of the open ones, in the saved order.
+	/// <see cref="NotepadViewModel.LoadTabs" />: without texts on the disk the first tab stays open, whatever the settings
+	/// name.
 	/// </summary>
 	[Test]
-	public void LoadTabs_Opens_The_Saved_Tabs_In_Their_Order()
+	public void LoadTabs_Keeps_The_First_Tab_Without_Texts()
 	{
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 3,
+			SelectedTabFileName = "gone.txt",
 			Tabs =
 			[
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 3,
-					Split = null
-				},
-				new()
-				{
-					EditorState = null,
-					Name = null,
-					Number = 1,
-					Split = null
-				},
-				new()
-				{
-					EditorState = null,
-					Name = null,
-					Number = 2,
+					FileName = "gone.txt",
 					Split = null
 				}
 			]
@@ -1631,6 +1927,72 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		NotepadTabViewModel first = sut.Tabs[0];
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		sut.Tabs
+			.Should()
+			.Equal(first);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: a text renamed outside the app in another case keeps its place and the
+	/// state of its tab.
+	/// </summary>
+	[Test]
+	public void LoadTabs_Keeps_The_Settings_Of_A_Text_Renamed_In_Another_Case()
+	{
+		// Arrange
+		NotepadViewSettings settings = new()
+		{
+			SelectedTabFileName = null,
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "notes.txt",
+					Split = 0.3
+				}
+			]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "Notes.TXT"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1639,9 +2001,182 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => x.Number)
+		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
 			.Should()
-			.Equal(3, 1, 2);
+			.Equal(("Notes.TXT", true), ("a.txt", false));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: a tab is named after its file, without the extension and the white space
+	/// at the edges.
+	/// </summary>
+	[Test]
+	public void LoadTabs_Names_The_Tabs_After_Their_Files()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["notes.txt", "plan .txt"]);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		sut.Tabs.Select(x => (x.Name, x.FileName))
+			.Should()
+			.Equal(("notes", "notes.txt"), ("plan", "plan .txt"));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: the texts take the place of the open tabs, in the order of their settings.
+	/// </summary>
+	[Test]
+	public void LoadTabs_Opens_The_Texts_In_The_Order_Of_Their_Settings()
+	{
+		// Arrange
+		NotepadViewSettings settings = new()
+		{
+			SelectedTabFileName = "c.txt",
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "c.txt",
+					Split = null
+				},
+				new()
+				{
+					EditorState = null,
+					FileName = "a.txt",
+					Split = null
+				},
+				new()
+				{
+					EditorState = null,
+					FileName = "b.txt",
+					Split = null
+				}
+			]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt", "c.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		sut.Tabs.Select(x => x.FileName)
+			.Should()
+			.Equal("c.txt", "a.txt", "b.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: texts that no settings list, as after a crash or a copy into the folder,
+	/// open in tabs at the end, in alphabetical order.
+	/// </summary>
+	[Test]
+	public void LoadTabs_Opens_The_Texts_Without_Settings_Last_In_Alphabetical_Order()
+	{
+		// Arrange
+		NotepadViewSettings settings = new()
+		{
+			SelectedTabFileName = "b.txt",
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "b.txt",
+					Split = null
+				}
+			]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["d.txt", "b.txt", "C.txt", "a.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		sut.Tabs.Select(x => x.FileName)
+			.Should()
+			.Equal("b.txt", "a.txt", "C.txt", "d.txt");
 	}
 
 	/// <summary>
@@ -1658,6 +2193,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			// A text kept on the disk, which is read rather than written anew.
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
 			builder.RegisterInstance(store);
 
 			builder.RegisterInstance<TimeProvider>(time);
@@ -1677,6 +2217,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1701,7 +2245,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		store
 			.DidNotReceive()
-			.Write(Arg.Any<int>(), Arg.Any<byte[]>());
+			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
 
 	/// <summary>
@@ -1713,7 +2257,7 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 1,
+			SelectedTabFileName = "notes.txt",
 			Tabs =
 			[
 				new()
@@ -1722,8 +2266,7 @@ internal sealed class NotepadViewModelTests
 					{
 						Encoding = Encoding.Unicode.WebName
 					},
-					Name = null,
-					Number = 1,
+					FileName = "notes.txt",
 					Split = null
 				}
 			]
@@ -1737,9 +2280,13 @@ internal sealed class NotepadViewModelTests
 				.ReadSettings()
 				.Returns(settings);
 
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
 			// UTF-16 without a mark, which UTF-8 would read with a null character after each letter.
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(Encoding.Unicode.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -1751,6 +2298,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1777,7 +2328,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("A\0B"));
 
 			builder.RegisterInstance(store);
@@ -1789,6 +2344,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1814,11 +2373,15 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["b.txt", "a.txt"]);
+
+			store
+				.Read("a.txt")
 				.Returns(Encoding.UTF8.GetBytes("First"));
 
 			store
-				.Read(2)
+				.Read("b.txt")
 				.Returns(Encoding.UTF8.GetBytes("Second"));
 
 			builder.RegisterInstance(store);
@@ -1830,13 +2393,13 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
-
-		sut
-			.AddTabCommand
-			.Execute(null);
 
 		// Act
 		sut.LoadTabs();
@@ -1848,66 +2411,7 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: the saved tabs get their names back.
-	/// </summary>
-	[Test]
-	public void LoadTabs_Restores_The_Names_Of_The_Tabs()
-	{
-		// Arrange
-		NotepadViewSettings settings = new()
-		{
-			SelectedTabNumber = 1,
-			Tabs =
-			[
-				new()
-				{
-					EditorState = null,
-					Name = "Notes",
-					Number = 1,
-					Split = null
-				},
-				new()
-				{
-					EditorState = null,
-					Name = null,
-					Number = 2,
-					Split = null
-				}
-			]
-		};
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			INotepadStore store = Substitute.For<INotepadStore>();
-
-			store
-				.ReadSettings()
-				.Returns(settings);
-
-			builder.RegisterInstance(store);
-
-			builder
-				.RegisterType<NotepadTexts>()
-				.As<INotepadTexts>();
-
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		NotepadViewModel sut = mock.Create<NotepadViewModel>();
-
-		// Act
-		sut.LoadTabs();
-
-		// Assert
-		sut.Tabs.Select(x => x.Name)
-			.Should()
-			.Equal("Notes", null);
-	}
-
-	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: Ctrl+Tab gets back the tab whose number is kept for the session.
+	/// <see cref="NotepadViewModel.LoadTabs" />: Ctrl+Tab gets back the tab whose file is kept for the session.
 	/// </summary>
 	[Test]
 	public void LoadTabs_Restores_The_Previous_Tab_From_The_Session_State()
@@ -1915,28 +2419,25 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 1,
+			SelectedTabFileName = "a.txt",
 			Tabs =
 			[
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 3,
+					FileName = "c.txt",
 					Split = null
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 1,
+					FileName = "a.txt",
 					Split = null
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 2,
+					FileName = "b.txt",
 					Split = null
 				}
 			]
@@ -1946,10 +2447,14 @@ internal sealed class NotepadViewModelTests
 		{
 			NotepadSessionState sessionState = new()
 			{
-				PreviousTabNumber = 3
+				PreviousTabFileName = "c.txt"
 			};
 
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt", "c.txt"]);
 
 			store
 				.ReadSettings()
@@ -1966,6 +2471,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -1988,7 +2497,7 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 1,
+			SelectedTabFileName = "notes.txt",
 			Tabs =
 			[
 				new()
@@ -1998,8 +2507,7 @@ internal sealed class NotepadViewModelTests
 						FontSize = 20.0,
 						WordWrap = true
 					},
-					Name = null,
-					Number = 1,
+					FileName = "notes.txt",
 					Split = 0.3
 				}
 			]
@@ -2008,6 +2516,10 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
 
 			store
 				.ReadSettings()
@@ -2022,6 +2534,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2042,39 +2558,37 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: the saved tab gets selected, or the first one when no tab has the saved
-	/// number.
+	/// <see cref="NotepadViewModel.LoadTabs" />: the saved tab gets selected, in any case of the name of its file, or the
+	/// first one when no tab has its file.
 	/// </summary>
 	[Test]
-	[TestCase(1, 1)]
-	[TestCase(7, 0)]
-	public void LoadTabs_Selects_The_Saved_Tab_Or_The_First_One(int saved, int expectedIndex)
+	[TestCase("a.txt", 1)]
+	[TestCase("A.TXT", 1)]
+	[TestCase("gone.txt", 0)]
+	public void LoadTabs_Selects_The_Saved_Tab_Or_The_First_One(string saved, int expectedIndex)
 	{
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = saved,
+			SelectedTabFileName = saved,
 			Tabs =
 			[
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 3,
+					FileName = "c.txt",
 					Split = null
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 1,
+					FileName = "a.txt",
 					Split = null
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 2,
+					FileName = "b.txt",
 					Split = null
 				}
 			]
@@ -2083,6 +2597,10 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt", "c.txt"]);
 
 			store
 				.ReadSettings()
@@ -2097,6 +2615,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2123,7 +2645,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
 			builder.RegisterInstance(store);
@@ -2135,6 +2661,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2162,7 +2692,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(contents);
 
 			builder.RegisterInstance(store);
@@ -2174,6 +2708,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2204,7 +2742,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(contents);
 
 			builder.RegisterInstance(store);
@@ -2226,6 +2768,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2261,7 +2807,11 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -2273,6 +2823,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2299,6 +2853,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			// A text kept on the disk, which is read rather than written anew.
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
 			builder.RegisterInstance(store);
 
 			builder.RegisterInstance<TimeProvider>(time);
@@ -2318,6 +2877,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2331,7 +2894,7 @@ internal sealed class NotepadViewModelTests
 
 		// Assert
 		store.Received(1).Write(
-			1,
+			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
 
@@ -2348,7 +2911,11 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -2360,6 +2927,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2388,7 +2959,11 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
 			builder.RegisterInstance(store);
@@ -2410,6 +2985,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2428,7 +3007,7 @@ internal sealed class NotepadViewModelTests
 
 		store
 			.DidNotReceiveWithAnyArgs()
-			.Write(default, default!);
+			.Write(default!, default!);
 	}
 
 	/// <summary>
@@ -2446,7 +3025,11 @@ internal sealed class NotepadViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(store);
@@ -2468,6 +3051,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2480,7 +3067,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		store
 			.DidNotReceive()
-			.Write(Arg.Any<int>(), Arg.Any<byte[]>());
+			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
 
 	/// <summary>
@@ -2504,13 +3091,17 @@ internal sealed class NotepadViewModelTests
 			INotepadStore store = Substitute.For<INotepadStore>();
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(contents);
 
 			store.WriteSettings(Arg.Do<NotepadViewSettings>(x => writtenEncoding = x.Tabs[0].EditorState?.Encoding));
 
 			// The encoding that the settings name when the text is written.
-			store.Write(1, Arg.Do<byte[]>(_ => encodingAtTextWrite = writtenEncoding));
+			store.Write("notes.txt", Arg.Do<byte[]>(_ => encodingAtTextWrite = writtenEncoding));
 
 			builder.RegisterInstance(store);
 
@@ -2531,6 +3122,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2579,6 +3174,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2595,10 +3194,11 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.LoadTabs" />: a name given to a tab afterwards writes the tabs with it.
+	/// <see cref="NotepadViewModel.LoadTabs" />: a new name of the file of a tab, as after a rename, writes the tabs
+	/// with it.
 	/// </summary>
 	[Test]
-	public void LoadTabs_Writes_The_Tabs_When_A_Tab_Gets_A_Name()
+	public void LoadTabs_Writes_The_Tabs_When_The_File_Of_A_Tab_Changes()
 	{
 		// Arrange
 		List<NotepadViewSettings> written = [];
@@ -2618,6 +3218,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2625,16 +3229,16 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Act
-		sut.Tabs[0].Name = "Notes";
+		sut.Tabs[0].FileName = "plan.txt";
 
 		// Assert
-		written[^1].Tabs[0].Name
+		written[^1].Tabs[0].FileName
 			.Should()
-			.Be("Notes");
+			.Be("plan.txt");
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.PreviousTab" />: the number of the tab is kept for the session.
+	/// <see cref="NotepadViewModel.PreviousTab" />: the file of the tab is kept for the session.
 	/// </summary>
 	[Test]
 	public void PreviousTab_Is_Written_To_The_Session_State()
@@ -2649,6 +3253,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2661,9 +3269,9 @@ internal sealed class NotepadViewModelTests
 		sut.PreviousTab = sut.Tabs[1];
 
 		// Assert
-		sessionState.PreviousTabNumber
+		sessionState.PreviousTabFileName
 			.Should()
-			.Be(2);
+			.Be(sut.Tabs[1].FileName);
 	}
 
 	/// <summary>
@@ -2683,6 +3291,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2700,39 +3312,59 @@ internal sealed class NotepadViewModelTests
 			Arg.Any<CancellationToken>());
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Header),
+			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Name),
 			Arg.Any<CancellationToken>());
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Header))),
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Name))),
 			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.RenameTabCommand" />: the entered name goes to the tab.
+	/// <see cref="NotepadViewModel.RenameTabCommand" />: the dialog refuses the name of another tab and takes the name of
+	/// the tab itself.
 	/// </summary>
 	[Test]
-	public async Task RenameTabCommand_Gives_The_Tab_The_Entered_Name()
+	public async Task RenameTabCommand_Checks_The_Name_Against_The_Other_Tabs()
 	{
 		// Arrange
+		KeyValueInputParameters? parameters = null;
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(TestPath.Combine("notepad"));
+
+			// The dialog is closed without a name.
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
+					Arg.Do<KeyValueInputParameters>(x => parameters = x),
 					Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput("Notes"));
+				.Returns((KeyValueInput?)null);
+
+			builder.RegisterInstance(appEnvironment);
 
 			builder.RegisterInstance(textInputPrompt);
 
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut
+			.AddTabCommand
+			.Execute(null);
 
 		NotepadTabViewModel tab = sut.Tabs[0];
 
@@ -2742,18 +3374,24 @@ internal sealed class NotepadViewModelTests
 			.ExecuteAsync(tab);
 
 		// Assert
-		tab.Name
+		parameters!.KeyValidator!(sut.Tabs[1].Name)
 			.Should()
-			.Be("Notes");
+			.NotBeNull();
+
+		parameters!.KeyValidator!(tab.Name)
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.RenameTabCommand" />: a dialog closed without a name leaves the name of the tab.
+	/// <see cref="NotepadViewModel.RenameTabCommand" />: a dialog closed without a name leaves the tab and its file alone.
 	/// </summary>
 	[Test]
 	public async Task RenameTabCommand_Keeps_The_Name_When_The_Dialog_Is_Cancelled()
 	{
 		// Arrange
+		INotepadTexts texts = Substitute.For<INotepadTexts>();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
@@ -2766,16 +3404,129 @@ internal sealed class NotepadViewModelTests
 
 			builder.RegisterInstance(textInputPrompt);
 
+			builder.RegisterInstance(texts);
+
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		await sut
+			.RenameTabCommand
+			.ExecuteAsync(sut.Tabs[0]);
+
+		// Assert
+		texts
+			.DidNotReceiveWithAnyArgs()
+			.Rename(default!, default!);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.RenameTabCommand" />: a renamed tab that is the way back of Ctrl+Tab stays so for the
+	/// session, by the new name of its file.
+	/// </summary>
+	[Test]
+	public async Task RenameTabCommand_Keeps_The_Previous_Tab_For_The_Session()
+	{
+		// Arrange
+		NotepadSessionState sessionState = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			store
+				.Rename(Arg.Any<string>(), "plan.txt")
+				.Returns(true);
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(
+					Arg.Any<KeyValueInputParameters>(),
+					Arg.Any<CancellationToken>())
+				.Returns(new KeyValueInput("plan"));
+
+			builder.RegisterInstance<INotepadSessionState>(sessionState);
+
+			builder.RegisterInstance(store);
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut
+			.AddTabCommand
+			.Execute(null);
+
+		sut.PreviousTab = sut.Tabs[0];
+
+		// Act
+		await sut
+			.RenameTabCommand
+			.ExecuteAsync(sut.Tabs[0]);
+
+		// Assert
+		sessionState.PreviousTabFileName
+			.Should()
+			.Be("plan.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.RenameTabCommand" />: the entered name goes to the tab and to the file of its text.
+	/// </summary>
+	[Test]
+	public async Task RenameTabCommand_Renames_The_Tab_With_Its_File()
+	{
+		// Arrange
+		INotepadTexts texts = Substitute.For<INotepadTexts>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(
+					Arg.Any<KeyValueInputParameters>(),
+					Arg.Any<CancellationToken>())
+				.Returns(new KeyValueInput("Notes"));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(texts);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
 
 		NotepadTabViewModel tab = sut.Tabs[0];
-
-		tab.Name = "Notes";
 
 		// Act
 		await sut
@@ -2783,13 +3534,13 @@ internal sealed class NotepadViewModelTests
 			.ExecuteAsync(tab);
 
 		// Assert
-		tab.Name
-			.Should()
-			.Be("Notes");
+		texts
+			.Received(1)
+			.Rename(tab, "Notes");
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel.SelectedTab" />: the number of the selected tab is written with the tabs.
+	/// <see cref="NotepadViewModel.SelectedTab" />: the file of the selected tab is written with the tabs.
 	/// </summary>
 	[Test]
 	public void SelectedTab_Is_Written_With_The_Tabs()
@@ -2812,6 +3563,10 @@ internal sealed class NotepadViewModelTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
@@ -2826,9 +3581,238 @@ internal sealed class NotepadViewModelTests
 		sut.SelectedTab = sut.Tabs[0];
 
 		// Assert
-		written[^1].SelectedTabNumber
+		written[^1].SelectedTabFileName
 			.Should()
-			.Be(1);
+			.Be(sut.Tabs[0].FileName);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a tab whose file could not be opened gets its text once a later choice
+	/// of the tab finds the file open.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Opens_A_File_That_Could_Not_Be_Opened_Before()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			// The file of the second tab opens on the second try only.
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null, Encoding.UTF8.GetBytes("Text"));
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		NotepadTabViewModel tab = sut.Tabs[1];
+
+		// Act
+		sut.SelectedTab = tab;
+
+		// Assert
+		(tab.IsReadOnly, tab.Editor.Document.Text)
+			.Should()
+			.Be((false, "Text"));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: once the notepad closes, a choice of a tab reads nothing, as the window
+	/// may still change it on its way.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Reads_Nothing_Again_After_The_Notepad_Closes()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.Dispose();
+
+		// Act
+		sut.SelectedTab = sut.Tabs[1];
+
+		// Assert
+		store
+			.Received(1)
+			.Read("b.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a tab chosen for a moment, as by a window that opens, reads nothing,
+	/// as the try waits until the choice settles.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Reads_Nothing_For_A_Tab_Chosen_For_A_Moment()
+	{
+		// Arrange
+		List<Action> posted = [];
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			// The posted work waits here until the test runs it.
+			dispatcher.Post(Arg.Do<Action>(posted.Add), Arg.Any<UiPriority>());
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(dispatcher);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.SelectedTab = sut.Tabs[1];
+
+		sut.SelectedTab = sut.Tabs[0];
+
+		// Act
+		foreach (Action action in posted.ToArray())
+		{
+			action();
+		}
+
+		// Assert
+		store
+			.Received(1)
+			.Read("b.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a file that cannot be opened is tried again each time its tab is
+	/// chosen.
+	/// </summary>
+	[Test]
+	public void SelectedTab_Tries_The_File_Again_Each_Time_Its_Tab_Is_Chosen()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.Read("b.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		sut.LoadTabs();
+
+		sut.SelectedTab = sut.Tabs[1];
+
+		sut.SelectedTab = sut.Tabs[0];
+
+		// Act
+		sut.SelectedTab = sut.Tabs[1];
+
+		// Assert
+		store
+			.Received(3)
+			.Read("b.txt");
 	}
 	#endregion
 }

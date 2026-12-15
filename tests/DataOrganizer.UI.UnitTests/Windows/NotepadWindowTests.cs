@@ -16,9 +16,11 @@ using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
+using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
@@ -89,6 +91,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -122,7 +128,7 @@ internal sealed class NotepadWindowTests
 		// The first focus of both editors comes after a pause, which runs out here, so that it cannot come later.
 		time.RunJobsFor(PastThePause);
 
-		Point point = sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[1].Header));
+		Point point = sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[1].Name));
 
 		// Act
 		sut.Click(point, MouseButton.Left);
@@ -149,6 +155,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -164,7 +174,7 @@ internal sealed class NotepadWindowTests
 			.UIThread
 			.RunJobs();
 
-		Point point = sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Header));
+		Point point = sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Name));
 
 		// Act
 		sut.Click(point, MouseButton.Left);
@@ -192,6 +202,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -211,7 +225,7 @@ internal sealed class NotepadWindowTests
 			.UIThread
 			.RunJobs();
 
-		sut.Click(sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Header)), MouseButton.Right);
+		sut.Click(sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Name)), MouseButton.Right);
 
 		Dispatcher
 			.UIThread
@@ -292,6 +306,10 @@ internal sealed class NotepadWindowTests
 			.AddTabCommand
 			.Execute(null);
 
+		NotepadTabViewModel second = sut
+			.ViewModel
+			.Tabs[1];
+
 		sut.Show();
 
 		Dispatcher
@@ -304,9 +322,9 @@ internal sealed class NotepadWindowTests
 		sut.Click(point, MouseButton.Left);
 
 		// Assert
-		sut.ViewModel.Tabs.Select(x => x.Number)
+		sut.ViewModel.Tabs
 			.Should()
-			.Equal(2);
+			.Equal(second);
 	}
 
 	/// <summary>
@@ -418,6 +436,8 @@ internal sealed class NotepadWindowTests
 	public void Click_On_The_Rename_Menu_Item_Renames_Its_Tab()
 	{
 		// Arrange
+		INotepadTexts texts = Substitute.For<INotepadTexts>();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
@@ -430,9 +450,15 @@ internal sealed class NotepadWindowTests
 
 			builder.RegisterInstance(textInputPrompt);
 
+			builder.RegisterInstance(texts);
+
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -448,7 +474,7 @@ internal sealed class NotepadWindowTests
 			.UIThread
 			.RunJobs();
 
-		sut.Click(sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Header)), MouseButton.Right);
+		sut.Click(sut.CenterOf(sut.Tabs.GetHeaderText(sut.ViewModel.Tabs[0].Name)), MouseButton.Right);
 
 		Dispatcher
 			.UIThread
@@ -465,9 +491,9 @@ internal sealed class NotepadWindowTests
 		sut.Click(point, MouseButton.Left);
 
 		// Assert
-		sut.ViewModel.Tabs.Select(x => x.Name)
-			.Should()
-			.Equal("Notes", null);
+		texts
+			.Received(1)
+			.Rename(sut.ViewModel.Tabs[0], "Notes");
 	}
 
 	/// <summary>
@@ -533,28 +559,25 @@ internal sealed class NotepadWindowTests
 		{
 			NotepadViewSettings settings = new()
 			{
-				SelectedTabNumber = 1,
+				SelectedTabFileName = "a.txt",
 				Tabs =
 				[
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 3,
+						FileName = "c.txt",
 						Split = null
 					},
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 1,
+						FileName = "a.txt",
 						Split = null
 					},
 					new()
 					{
 						EditorState = null,
-						Name = null,
-						Number = 2,
+						FileName = "b.txt",
 						Split = null
 					}
 				]
@@ -562,10 +585,14 @@ internal sealed class NotepadWindowTests
 
 			NotepadSessionState sessionState = new()
 			{
-				PreviousTabNumber = 2
+				PreviousTabFileName = "b.txt"
 			};
 
 			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt", "c.txt"]);
 
 			store
 				.ReadSettings()
@@ -582,6 +609,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel viewModel = mock.Create<NotepadViewModel>();
@@ -687,6 +718,56 @@ internal sealed class NotepadWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadViewModel.OpenFolderCommand" />: a double click on the folder button of the title bar shows the
+	/// folder of the notepad once, as a second call would open a second window of it.
+	/// </summary>
+	[AvaloniaTest]
+	public void DoubleClick_On_The_Folder_Button_Shows_The_Folder_Of_The_Notepad_Once()
+	{
+		// Arrange
+		string notepadFolder = TestPath.Combine("notepad");
+
+		IDirectoryAccessor directoryAccessor = Substitute.For<IDirectoryAccessor>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(notepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance(directoryAccessor);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Point point = sut.CenterOf(sut.FolderButton);
+
+		// Act
+		sut.Click(point, MouseButton.Left);
+
+		sut.Click(point, MouseButton.Left);
+
+		// Assert
+		directoryAccessor
+			.Received(1)
+			.OpenDirectory(notepadFolder);
+	}
+
+	/// <summary>
 	/// <see cref="NotepadViewModel.CenterMainWindowCommand" />: a double click on the home button of the title bar brings
 	/// the main window to the screen of the notepad.
 	/// </summary>
@@ -748,6 +829,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -770,9 +855,9 @@ internal sealed class NotepadWindowTests
 
 		NotepadTabViewModel[] tabs = [.. sut.ViewModel.Tabs];
 
-		Point from = sut.CenterOf(sut.Tabs.GetHeaderText(tabs[0].Header));
+		Point from = sut.CenterOf(sut.Tabs.GetHeaderText(tabs[0].Name));
 
-		Point to = sut.CenterOf(sut.Tabs.GetHeaderText(tabs[1].Header));
+		Point to = sut.CenterOf(sut.Tabs.GetHeaderText(tabs[1].Name));
 
 		// Act
 		sut.Drag(from, to);
@@ -806,7 +891,11 @@ internal sealed class NotepadWindowTests
 				.Returns(x => new NotepadTabView((NotepadTabViewModel)x.Arg<object[]>()[0]));
 
 			store
-				.Read(1)
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(viewFactory);
@@ -840,6 +929,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel viewModel = mock.Create<NotepadViewModel>();
@@ -897,9 +990,13 @@ internal sealed class NotepadWindowTests
 				.CreateUserControl<NotepadTabView>(Arg.Any<object[]>())
 				.Returns(x => new NotepadTabView((NotepadTabViewModel)x.Arg<object[]>()[0]));
 
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
 			// Three bytes, which UTF-16 cannot read.
 			store
-				.Read(1)
+				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Tex"));
 
 			builder.RegisterInstance(viewFactory);
@@ -924,6 +1021,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadViewModel viewModel = mock.Create<NotepadViewModel>();
@@ -995,6 +1096,79 @@ internal sealed class NotepadWindowTests
 		sut.ViewModel.PreviousTab
 			.Should()
 			.BeSameAs(sut.ViewModel.Tabs[1]);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.SelectedTab" />: a window that opens chooses its first tab for a moment, which reads
+	/// the file of that tab that could not be opened no second time.
+	/// </summary>
+	[AvaloniaTest]
+	public void SelectedTab_Reads_No_File_Again_As_The_Window_Opens()
+	{
+		// Arrange
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			NotepadViewSettings settings = new()
+			{
+				SelectedTabFileName = "b.txt",
+				Tabs = []
+			};
+
+			store
+				.FindFileNames()
+				.Returns(["a.txt", "b.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			// The file of the first tab cannot be opened.
+			store
+				.Read("a.txt")
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(store);
+
+			// The tries and the messages are posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel viewModel = mock.Create<NotepadViewModel>();
+
+		// The tabs open before the window, as when the notepad opens.
+		viewModel.LoadTabs();
+
+		// Act
+		NotepadWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		store
+			.Received(1)
+			.Read("a.txt");
 	}
 
 	/// <summary>
@@ -1120,10 +1294,10 @@ internal sealed class NotepadWindowTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadTabViewModel.Header" />: a tab of the window shows the header of its tab.
+	/// <see cref="NotepadTabViewModel.Name" />: a tab of the window shows the name of its tab.
 	/// </summary>
 	[AvaloniaTest]
-	public void Tabs_Show_Their_Headers()
+	public void Tabs_Show_Their_Names()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1131,6 +1305,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
@@ -1152,14 +1330,14 @@ internal sealed class NotepadWindowTests
 
 		texts
 			.Should()
-			.Contain(sut.ViewModel.Tabs[0].Header);
+			.Contain(sut.ViewModel.Tabs[0].Name);
 	}
 
 	/// <summary>
-	/// <see cref="NotepadTabViewModel.Header" />: a long header is cut at the width of a tab header and shown whole in a tip.
+	/// <see cref="NotepadTabViewModel.Name" />: a long name is cut at the width of a tab header and shown whole in a tip.
 	/// </summary>
 	[AvaloniaTest]
-	public void Tabs_Trim_A_Long_Header_With_A_Tip()
+	public void Tabs_Trim_A_Long_Name_With_A_Tip()
 	{
 		// Arrange
 		string name = RandomString.Create(200);
@@ -1169,6 +1347,10 @@ internal sealed class NotepadWindowTests
 			builder
 				.RegisterType<DocumentTextFactory>()
 				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadWindow sut = new(mock.Create<NotepadViewModel>());

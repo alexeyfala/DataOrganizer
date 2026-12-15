@@ -2,6 +2,7 @@ using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.ViewModels.Dialogs;
+using System;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
@@ -33,6 +34,33 @@ internal sealed class KeyValueInputViewModelTests
 		result
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.ConfirmCommand" />: a key that its check rejects cannot be confirmed, the second way
+	/// neither.
+	/// </summary>
+	[Test]
+	public void ConfirmCommand_Cannot_Execute_With_A_Rejected_Key()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel sut = mock.Create<KeyValueInputViewModel>();
+
+		// Act
+		sut.Initialize(new()
+		{
+			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
+			Key = "taken",
+			KeyValidator = static _ => "Taken"
+		});
+
+		// Assert
+		(sut.ConfirmCommand.CanExecute(null), sut.ConfirmSecondaryCommand.CanExecute(null))
+			.Should()
+			.Be((false, false));
 	}
 
 	/// <summary>
@@ -104,6 +132,34 @@ internal sealed class KeyValueInputViewModelTests
 		(result, sut.IsSecondaryConfirmed)
 			.Should()
 			.Be((true, isSecondary));
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Initialize" />: the given key is checked by the given check as it is set.
+	/// </summary>
+	[Test]
+	public void Initialize_Checks_The_Given_Key()
+	{
+		// Arrange
+		const string error = "Taken";
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel sut = mock.Create<KeyValueInputViewModel>();
+
+		// Act
+		sut.Initialize(new()
+		{
+			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
+			Key = "taken",
+			KeyValidator = static key => key == "taken" ? error : null
+		});
+
+		// Assert
+		sut.KeyError
+			.Should()
+			.Be(error);
 	}
 
 	/// <summary>
@@ -252,6 +308,34 @@ internal sealed class KeyValueInputViewModelTests
 		sut.IsValueMasked
 			.Should()
 			.Be(maskValueInput);
+	}
+
+	/// <summary>
+	/// <see cref="KeyValueInputViewModel.Key" />: each typed key is checked again, so a rejected key keeps an error and an
+	/// accepted one clears it.
+	/// </summary>
+	[TestCase("taken too", ExpectedResult = "Taken")]
+	[TestCase("free", ExpectedResult = null)]
+	public string? Key_Checks_The_Typed_Key(string key)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel sut = mock.Create<KeyValueInputViewModel>();
+
+		sut.Initialize(new()
+		{
+			DefaultButtonText = RandomString.Create(10),
+			Header = RandomString.Create(10),
+			Key = "taken",
+			KeyValidator = static x => x.StartsWith("taken", StringComparison.Ordinal) ? "Taken" : null
+		});
+
+		// Act
+		sut.Key = key;
+
+		// Assert
+		return sut.KeyError;
 	}
 	#endregion
 }

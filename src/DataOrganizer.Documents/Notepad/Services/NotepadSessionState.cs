@@ -7,6 +7,6 @@ public sealed class NotepadSessionState : INotepadSessionState
 {
 	#region Properties
 	/// <inheritdoc />
-	public int? PreviousTabNumber { get; set; }
+	public string? PreviousTabFileName { get; set; }
 	#endregion
 }

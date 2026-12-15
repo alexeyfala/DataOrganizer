@@ -883,9 +883,6 @@
   <data name="CloseTabsTextWillBeDeleted" xml:space="preserve">
     <value>Close the tabs? The text in them will be deleted.</value>
   </data>
-  <data name="TabTextUnreadableFormat" xml:space="preserve">
-    <value>The text of tab "{0}" cannot be read, so the tab is read-only</value>
-  </data>
   <data name="TabTextNotSavedFormat" xml:space="preserve">
     <value>The text of tab "{0}" is not saved</value>
   </data>
@@ -924,5 +921,35 @@
   </data>
   <data name="Total" xml:space="preserve">
     <value>Total</value>
+  </data>
+  <data name="NameCannotStartOrEndWithSpace" xml:space="preserve">
+    <value>The name cannot start or end with a space</value>
+  </data>
+  <data name="NameCannotContainCharactersFormat" xml:space="preserve">
+    <value>The name cannot contain the characters {0}</value>
+  </data>
+  <data name="NameIsReservedByWindows" xml:space="preserve">
+    <value>The name is reserved by Windows</value>
+  </data>
+  <data name="NameIsTooLong" xml:space="preserve">
+    <value>The name is too long</value>
+  </data>
+  <data name="NameIsTaken" xml:space="preserve">
+    <value>The name is taken</value>
+  </data>
+  <data name="TabNotRenamedFormat" xml:space="preserve">
+    <value>Tab "{0}" is not renamed</value>
+  </data>
+  <data name="TabFileCannotBeOpenedFormat" xml:space="preserve">
+    <value>The file of tab "{0}" cannot be opened</value>
+  </data>
+  <data name="TabFileDoesNotLookLikeTextFormat" xml:space="preserve">
+    <value>The file of tab "{0}" does not look like text and is opened in {1}</value>
+  </data>
+  <data name="TabFileIsLinkFormat" xml:space="preserve">
+    <value>The file of tab "{0}" is a link and is not opened</value>
+  </data>
+  <data name="NotepadFolder" xml:space="preserve">
+    <value>Notepad folder</value>
   </data>
 </root>

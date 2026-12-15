@@ -12,8 +12,8 @@ public interface INotepadTexts
 	void Erase(INotepadTab tab);
 
 	/// <summary>
-	/// Shows the encoding of a new tab, which has nothing on the disk to read, and writes its text after each pause in
-	/// typing.
+	/// Shows the encoding of a new tab, which has nothing on the disk to read, writes its empty text at once, so the tab
+	/// has its file, and writes the text again after each pause in typing.
 	/// </summary>
 	void Follow(INotepadTab tab);
 
@@ -23,10 +23,17 @@ public interface INotepadTexts
 	void Forget(INotepadTab tab);
 
 	/// <summary>
-	/// Reads the text of a tab from the disk, shows its encoding and writes it back after each pause in typing;
-	/// <c>false</c> when the text cannot be read, which leaves the tab read-only, with no encoding to choose.
+	/// Reads the text of a tab from the disk, bytes that are no text in ISO-8859-1, shows its encoding and writes it back
+	/// after each pause in typing, into the file the tab is named after; a file that cannot be opened or is a symbolic link
+	/// leaves the tab empty and read-only until it is read again.
 	/// </summary>
-	bool Load(INotepadTab tab);
+	void Load(INotepadTab tab);
+
+	/// <summary>
+	/// Gives a tab another name together with the file of its text; when the file cannot be renamed, the tab keeps its
+	/// name and the user is told.
+	/// </summary>
+	void Rename(INotepadTab tab, string name);
 
 	/// <summary>
 	/// Writes the texts that still wait for a pause in typing.

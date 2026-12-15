@@ -7,9 +7,9 @@ public sealed class NotepadViewSettings
 {
 	#region Properties
 	/// <summary>
-	/// Number of the selected tab.
+	/// Name of the file of the selected tab.
 	/// </summary>
-	public required int? SelectedTabNumber { get; init; }
+	public required string? SelectedTabFileName { get; init; }
 
 	/// <summary>
 	/// Tabs in their order.

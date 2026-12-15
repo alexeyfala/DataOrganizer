@@ -3,7 +3,7 @@ using DataOrganizer.Documents.Editor.Interfaces;
 namespace DataOrganizer.Documents.Notepad.Interfaces;
 
 /// <summary>
-/// Tab of the notepad whose text is kept on the disk.
+/// Tab of the notepad whose text is kept on the disk in a file of its own.
 /// </summary>
 public interface INotepadTab
 {
@@ -14,18 +14,19 @@ public interface INotepadTab
 	IEncodedDocument Editor { get; }
 
 	/// <summary>
-	/// Name of the tab as shown.
+	/// Name of the file of the text in the folder of the notepad, unique among the open tabs without regard to case.
 	/// </summary>
-	string Header { get; }
+	string FileName { get; set; }
 
 	/// <summary>
-	/// <c>True</c> when the text cannot be read from the disk, so it is neither edited nor written back.
+	/// <c>True</c> while the file of the text cannot be opened or is a symbolic link: the tab is empty, is neither edited
+	/// nor written back, and its file stays as it is.
 	/// </summary>
 	bool IsReadOnly { get; set; }
 
 	/// <summary>
-	/// Number of the tab, unique among the open tabs.
+	/// Name of the tab as shown, unique among the open tabs without regard to case.
 	/// </summary>
-	int Number { get; }
+	string Name { get; set; }
 	#endregion
 }

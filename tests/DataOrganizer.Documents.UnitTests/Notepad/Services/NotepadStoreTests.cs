@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Notepad.Dto;
+using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Shared.Interfaces;
@@ -36,9 +37,24 @@ internal sealed class NotepadStoreTests
 	private const string SettingsFolderName = "settings";
 
 	/// <summary>
+	/// Path of a file outside the directory of the texts that a link points to.
+	/// </summary>
+	private static readonly string LinkTargetPath = TestPath.Combine("target.txt");
+
+	/// <summary>
 	/// Directory the texts of the tabs live in.
 	/// </summary>
 	private static readonly string NotepadFolder = TestPath.Combine(NotepadFolderName);
+
+	/// <summary>
+	/// Path of the text of the tab «notes».
+	/// </summary>
+	private static readonly string NotesTextPath = TestPath.Combine(NotepadFolderName, "notes.txt");
+
+	/// <summary>
+	/// Path of the text of the tab «plan».
+	/// </summary>
+	private static readonly string PlanTextPath = TestPath.Combine(NotepadFolderName, "plan.txt");
 
 	/// <summary>
 	/// Directory the settings live in.
@@ -49,16 +65,6 @@ internal sealed class NotepadStoreTests
 	/// Path of the file the settings of the tabs live in.
 	/// </summary>
 	private static readonly string SettingsPath = TestPath.Combine(SettingsFolderName, $"{nameof(NotepadViewSettings)}.json");
-
-	/// <summary>
-	/// Path of the text of the tab numbered 3.
-	/// </summary>
-	private static readonly string TabThreeTextPath = TestPath.Combine(NotepadFolderName, "3.txt");
-
-	/// <summary>
-	/// Path of the text of the tab numbered 2.
-	/// </summary>
-	private static readonly string TabTwoTextPath = TestPath.Combine(NotepadFolderName, "2.txt");
 	#endregion
 
 	#region Methods
@@ -93,7 +99,57 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		sut.Erase(2);
+		sut.Erase("notes.txt");
+
+		// Assert
+		fileEraser
+			.DidNotReceive()
+			.EraseAndDeleteFile(Arg.Any<string>());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Erase" />: a symbolic link is not erased, as the erasure would write into the file it points
+	/// to.
+	/// </summary>
+	[Test]
+	public void Erase_Leaves_A_Symbolic_Link_Alone()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(LinkTargetPath, [1, 2, 3]);
+
+		files
+			.File
+			.CreateSymbolicLink(NotesTextPath, LinkTargetPath);
+
+		IFileEraser fileEraser = Substitute.For<IFileEraser>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance(fileEraser);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		sut.Erase("notes.txt");
 
 		// Assert
 		fileEraser
@@ -116,7 +172,7 @@ internal sealed class NotepadStoreTests
 
 		files
 			.File
-			.WriteAllBytes(TabTwoTextPath, [1, 2, 3]);
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -142,19 +198,19 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		sut.Erase(2);
+		sut.Erase("notes.txt");
 
 		// Assert
-		files.File.Exists(TabTwoTextPath)
+		files.File.Exists(NotesTextPath)
 			.Should()
 			.BeFalse();
 	}
 
 	/// <summary>
-	/// <see cref="NotepadStore.FindNumbers" />: a folder that is not there is not searched.
+	/// <see cref="NotepadStore.FindFileNames" />: a folder that is not there is not searched.
 	/// </summary>
 	[Test]
-	public void FindNumbers_Does_Not_Search_A_Missing_Folder()
+	public void FindFileNames_Does_Not_Search_A_Missing_Folder()
 	{
 		// Arrange
 		MockFileSystem files = new();
@@ -175,7 +231,7 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		sut.FindNumbers();
+		sut.FindFileNames();
 
 		// Assert
 		files.Statistics.Directory.Methods
@@ -184,10 +240,59 @@ internal sealed class NotepadStoreTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadStore.FindNumbers" />: a folder that cannot be searched holds no text.
+	/// <see cref="NotepadStore.FindFileNames" />: a hidden text is listed, so hiding a file does not hide its text.
 	/// </summary>
 	[Test]
-	public void FindNumbers_Returns_Nothing_When_The_Folder_Cannot_Be_Read()
+	public void FindFileNames_Lists_A_Hidden_Text()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		files
+			.File
+			.SetAttributes(NotesTextPath, FileAttributes.Hidden);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		string[] result = sut.FindFileNames();
+
+		// Assert
+		result
+			.Should()
+			.Equal("notes.txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.FindFileNames" />: a folder that cannot be searched holds no text.
+	/// </summary>
+	[Test]
+	public void FindFileNames_Returns_Nothing_When_The_Folder_Cannot_Be_Read()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -219,7 +324,7 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		int[] result = sut.FindNumbers();
+		string[] result = sut.FindFileNames();
 
 		// Assert
 		result
@@ -228,23 +333,21 @@ internal sealed class NotepadStoreTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadStore.FindNumbers" />: only the files named by the number of a tab count, so no two files stand
-	/// for one tab.
+	/// <see cref="NotepadStore.FindFileNames" />: the files with the extension of a text in any case are the texts of
+	/// the tabs, and no other file is.
 	/// </summary>
 	[Test]
-	public void FindNumbers_Returns_The_Numbers_Of_The_Texts()
+	public void FindFileNames_Returns_The_Texts_With_The_Extension_In_Any_Case()
 	{
 		// Arrange
-		string[] names = ["1.txt", "12.txt", "01.txt", "0.txt", "3.txt.tmp", "a.txt", "4.json", "5.TXT"];
-
 		MockFileSystem files = new();
 
-		foreach (string name in names)
-		{
-			files
-				.Directory
-				.CreateDirectory(NotepadFolder);
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
 
+		foreach (string name in new[] { "notes.txt", "Plan.TXT", "a.tXt", ".txt", "notes.txt.tmp", "4.json", "readme" })
+		{
 			files
 				.File
 				.WriteAllBytes(Path.Combine(NotepadFolder, name), []);
@@ -263,30 +366,112 @@ internal sealed class NotepadStoreTests
 			builder.RegisterInstance<IFileSystem>(files);
 
 			builder
-				.RegisterType<AtomicFileWriter>()
-				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		int[] result = sut.FindNumbers();
+		string[] result = sut.FindFileNames();
 
 		// Assert
 		result
 			.Should()
-			.BeEquivalentTo([1, 12]);
+			.BeEquivalentTo("notes.txt", "Plan.TXT", "a.tXt", ".txt");
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.IsLink" />: a file of a text is no link.
+	/// </summary>
+	[Test]
+	public void IsLink_Is_False_For_A_File()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.IsLink("notes.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.IsLink" />: a symbolic link to a file outside the directory of the texts is found.
+	/// </summary>
+	[Test]
+	public void IsLink_Is_True_For_A_Symbolic_Link()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(LinkTargetPath, [1, 2, 3]);
+
+		files
+			.File
+			.CreateSymbolicLink(NotesTextPath, LinkTargetPath);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.IsLink("notes.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>
 	/// <see cref="NotepadStore.Read" />: a tab without a file has an empty text, not a text that cannot be read.
 	/// </summary>
 	[Test]
-	public void Read_Returns_No_Bytes_For_A_Tab_Without_A_Text()
+	public void Read_Returns_No_Bytes_For_A_Tab_Without_A_File()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -304,20 +489,12 @@ internal sealed class NotepadStoreTests
 				.RegisterType<MockFileSystem>()
 				.As<IFileSystem>()
 				.SingleInstance();
-
-			builder
-				.RegisterType<AtomicFileWriter>()
-				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		byte[]? result = sut.Read(5);
+		byte[]? result = sut.Read("notes.txt");
 
 		// Assert
 		result
@@ -340,13 +517,13 @@ internal sealed class NotepadStoreTests
 
 		files
 			.File
-			.WriteAllBytes(TabTwoTextPath, [1, 2, 3]);
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
 
 		// Another program keeps the file to itself.
 		using FileSystemStream holder = files
 			.File
 			.Open(
-				TabTwoTextPath,
+				NotesTextPath,
 				FileMode.Open,
 				FileAccess.ReadWrite,
 				FileShare.None);
@@ -367,7 +544,7 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		byte[]? result = sut.Read(2);
+		byte[]? result = sut.Read("notes.txt");
 
 		// Assert
 		result
@@ -390,7 +567,7 @@ internal sealed class NotepadStoreTests
 
 		files
 			.File
-			.WriteAllBytes(TabTwoTextPath, [1, 2, 3]);
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -403,20 +580,12 @@ internal sealed class NotepadStoreTests
 			builder.RegisterInstance(appEnvironment);
 
 			builder.RegisterInstance<IFileSystem>(files);
-
-			builder
-				.RegisterType<AtomicFileWriter>()
-				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		byte[]? result = sut.Read(2);
+		byte[]? result = sut.Read("notes.txt");
 
 		// Assert
 		result
@@ -454,7 +623,57 @@ internal sealed class NotepadStoreTests
 		// Assert
 		files.Statistics.File.Methods
 			.Should()
-			.NotContain(x => x.Name == nameof(IFile.ReadAllBytes));
+			.NotContain(x => x.Name == nameof(IFile.ReadAllText));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.ReadSettings" />: settings that an editor saved with a byte order mark are read.
+	/// </summary>
+	[Test]
+	public void ReadSettings_Reads_Settings_With_A_Byte_Order_Mark()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(SettingsFolder);
+
+		files
+			.File
+			.WriteAllBytes(
+				SettingsPath,
+				[
+					.. Encoding.UTF8.GetPreamble(),
+					.. Encoding.UTF8.GetBytes("""{ "SelectedTabFileName": "notes.txt", "Tabs": [] }""")
+				]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.GetSettingsFilePath(nameof(NotepadViewSettings))
+				.Returns(SettingsPath);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		NotepadViewSettings? result = sut.ReadSettings();
+
+		// Assert
+		result!.SelectedTabFileName
+			.Should()
+			.Be("notes.txt");
 	}
 
 	/// <summary>
@@ -472,7 +691,7 @@ internal sealed class NotepadStoreTests
 
 		files
 			.File
-			.WriteAllBytes(SettingsPath, Encoding.UTF8.GetBytes("""{ "SelectedTabNumber": 1, "Tabs": ["""));
+			.WriteAllBytes(SettingsPath, Encoding.UTF8.GetBytes("""{ "SelectedTabFileName": "notes.txt", "Tabs": ["""));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -485,14 +704,6 @@ internal sealed class NotepadStoreTests
 			builder.RegisterInstance(appEnvironment);
 
 			builder.RegisterInstance<IFileSystem>(files);
-
-			builder
-				.RegisterType<AtomicFileWriter>()
-				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 
 			builder
 				.RegisterType<SystemTextJsonSerializer>()
@@ -532,14 +743,6 @@ internal sealed class NotepadStoreTests
 				.RegisterType<MockFileSystem>()
 				.As<IFileSystem>()
 				.SingleInstance();
-
-			builder
-				.RegisterType<AtomicFileWriter>()
-				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
@@ -563,7 +766,7 @@ internal sealed class NotepadStoreTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 2,
+			SelectedTabFileName = "plan.txt",
 			Tabs =
 			[
 				new()
@@ -589,15 +792,13 @@ internal sealed class NotepadStoreTests
 						SyntaxLanguage = "csharp",
 						WordWrap = true
 					},
-					Name = "Notes",
-					Number = 1,
+					FileName = "notes.txt",
 					Split = 0.3
 				},
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 2,
+					FileName = "plan.txt",
 					Split = null
 				}
 			]
@@ -624,10 +825,6 @@ internal sealed class NotepadStoreTests
 				.As<IAtomicFileWriter>();
 
 			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
-
-			builder
 				.RegisterType<SystemTextJsonSerializer>()
 				.As<IJsonSerializer>();
 		});
@@ -647,6 +844,108 @@ internal sealed class NotepadStoreTests
 				options => options
 					.ComparingByMembers<FileEditorState>()
 					.WithStrictOrdering());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Rename" />: the text moves to the file of the new name.
+	/// </summary>
+	[Test]
+	public void Rename_Gives_The_File_The_New_Name()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.Rename("notes.txt", "plan.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeTrue();
+
+		files.File.Exists(NotesTextPath)
+			.Should()
+			.BeFalse();
+
+		files.File.ReadAllBytes(PlanTextPath)
+			.Should()
+			.Equal(1, 2, 3);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Rename" />: a name another file has is not taken from it, and both texts stay.
+	/// </summary>
+	[Test]
+	public void Rename_Keeps_Both_Files_When_The_New_Name_Is_Taken()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		files
+			.File
+			.WriteAllBytes(PlanTextPath, [4, 5, 6]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.Rename("notes.txt", "plan.txt");
+
+		// Assert
+		result
+			.Should()
+			.BeFalse();
+
+		files.File.ReadAllBytes(NotesTextPath)
+			.Should()
+			.Equal(1, 2, 3);
+
+		files.File.ReadAllBytes(PlanTextPath)
+			.Should()
+			.Equal(4, 5, 6);
 	}
 
 	/// <summary>
@@ -674,16 +973,12 @@ internal sealed class NotepadStoreTests
 			builder
 				.RegisterType<AtomicFileWriter>()
 				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		bool result = sut.Write(3, [4, 5, 6]);
+		bool result = sut.Write("notes.txt", [4, 5, 6]);
 
 		// Assert
 		result
@@ -692,9 +987,9 @@ internal sealed class NotepadStoreTests
 
 		files.Statistics.File.Methods
 			.Should()
-			.ContainSingle(x => x.Name == nameof(IFile.Move) && x.Parameters[1].Is(TabThreeTextPath));
+			.ContainSingle(x => x.Name == nameof(IFile.Move) && x.Parameters[1].Is(NotesTextPath));
 
-		files.File.ReadAllBytes(TabThreeTextPath)
+		files.File.ReadAllBytes(NotesTextPath)
 			.Should()
 			.Equal(4, 5, 6);
 	}
@@ -717,10 +1012,122 @@ internal sealed class NotepadStoreTests
 				.Returns(NotepadFolder);
 
 			atomicFileWriter
-				.When(x => x.WriteAllBytes(TabThreeTextPath, Arg.Any<byte[]>()))
+				.When(x => x.WriteAllBytes(NotesTextPath, Arg.Any<byte[]>()))
 				.Throw(new IOException());
 
 			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance(atomicFileWriter);
+
+			// One file system for all the services, as they share one disk in the app.
+			builder
+				.RegisterType<MockFileSystem>()
+				.As<IFileSystem>()
+				.SingleInstance();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		bool result = sut.Write("notes.txt", [4, 5, 6]);
+
+		// Assert
+		result
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Write" />: a hidden file of a text shows once its text is written.
+	/// </summary>
+	[Test]
+	public void Write_Shows_A_Hidden_File()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		files
+			.File
+			.SetAttributes(NotesTextPath, FileAttributes.Hidden);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<AtomicFileWriter>()
+				.As<IAtomicFileWriter>();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		sut.Write("notes.txt", [4, 5, 6]);
+
+		// Assert
+		files.File.GetAttributes(NotesTextPath).HasFlag(FileAttributes.Hidden)
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadStore.Write" />: a read-only file of a text loses the attribute before the new bytes take its
+	/// place, which Windows refuses for a read-only file, as the text is the user's to edit.
+	/// </summary>
+	[Test]
+	public void Write_Takes_The_Read_Only_Attribute_Off_First()
+	{
+		// Arrange
+		FileAttributes? attributes = null;
+
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(NotepadFolder);
+
+		files
+			.File
+			.WriteAllBytes(NotesTextPath, [1, 2, 3]);
+
+		files
+			.File
+			.SetAttributes(NotesTextPath, FileAttributes.ReadOnly);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			IAtomicFileWriter atomicFileWriter = Substitute.For<IAtomicFileWriter>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(NotepadFolder);
+
+			// The mock replaces a read-only file as any other, so the attributes are taken as the write begins.
+			atomicFileWriter
+				.When(x => x.WriteAllBytes(NotesTextPath, Arg.Any<byte[]>()))
+				.Do(_ => attributes = files.File.GetAttributes(NotesTextPath));
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
 
 			builder.RegisterInstance(atomicFileWriter);
 		});
@@ -728,10 +1135,10 @@ internal sealed class NotepadStoreTests
 		NotepadStore sut = mock.Create<NotepadStore>();
 
 		// Act
-		bool result = sut.Write(3, [4, 5, 6]);
+		sut.Write("notes.txt", [4, 5, 6]);
 
 		// Assert
-		result
+		attributes!.Value.HasFlag(FileAttributes.ReadOnly)
 			.Should()
 			.BeFalse();
 	}
@@ -745,14 +1152,13 @@ internal sealed class NotepadStoreTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 1,
+			SelectedTabFileName = "notes.txt",
 			Tabs =
 			[
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 1,
+					FileName = "notes.txt",
 					Split = null
 				}
 			]
@@ -775,6 +1181,12 @@ internal sealed class NotepadStoreTests
 			builder.RegisterInstance(appEnvironment);
 
 			builder.RegisterInstance(atomicFileWriter);
+
+			// One file system for all the services, as they share one disk in the app.
+			builder
+				.RegisterType<MockFileSystem>()
+				.As<IFileSystem>()
+				.SingleInstance();
 		});
 
 		NotepadStore sut = mock.Create<NotepadStore>();
@@ -798,14 +1210,13 @@ internal sealed class NotepadStoreTests
 		// Arrange
 		NotepadViewSettings settings = new()
 		{
-			SelectedTabNumber = 1,
+			SelectedTabFileName = "notes.txt",
 			Tabs =
 			[
 				new()
 				{
 					EditorState = null,
-					Name = null,
-					Number = 1,
+					FileName = "notes.txt",
 					Split = null
 				}
 			]
@@ -828,10 +1239,6 @@ internal sealed class NotepadStoreTests
 			builder
 				.RegisterType<AtomicFileWriter>()
 				.As<IAtomicFileWriter>();
-
-			builder
-				.RegisterType<FileEraser>()
-				.As<IFileEraser>();
 
 			builder
 				.RegisterType<SystemTextJsonSerializer>()

@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Notepad.Interfaces;
-using DataOrganizer.Shared.Properties;
 using System.Text;
 
 namespace DataOrganizer.UI.ViewModels;
@@ -21,35 +20,31 @@ public sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
 	/// <inheritdoc />
 	IEncodedDocument INotepadTab.Editor => Editor;
 
-	/// <summary>
-	/// Header: <see cref="Name" />, or <see cref="Strings.New" /> with <see cref="Number" /> while the tab has no name.
-	/// </summary>
-	public string Header => Name ?? $"{Strings.New} {Number}";
+	/// <inheritdoc />
+	[ObservableProperty]
+	public partial string FileName { get; set; }
 
-	/// <summary>
-	/// <c>True</c> when the text cannot be read from the disk, so it is neither edited nor written back.
-	/// </summary>
+	/// <inheritdoc />
 	[ObservableProperty]
 	public partial bool IsReadOnly { get; set; }
 
-	/// <summary>
-	/// Name given to the tab, or <c>null</c>.
-	/// </summary>
+	/// <inheritdoc />
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(Header))]
-	public partial string? Name { get; set; }
-
-	/// <summary>
-	/// Number of the tab, unique among the open tabs.
-	/// </summary>
-	public required int Number { get; init; }
+	public partial string Name { get; set; }
 	#endregion
 
 	#region Constructors
 	/// <summary>
 	/// Creates the editor of the tab over the given text.
 	/// </summary>
-	public NotepadTabViewModel(IDocumentText document) => Editor = CreateEditor(document);
+	public NotepadTabViewModel(IDocumentText document, string fileName, string name)
+	{
+		Editor = CreateEditor(document);
+
+		FileName = fileName;
+
+		Name = name;
+	}
 	#endregion
 
 	#region Helpers

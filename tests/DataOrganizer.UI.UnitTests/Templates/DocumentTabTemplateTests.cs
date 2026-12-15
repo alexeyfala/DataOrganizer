@@ -154,10 +154,7 @@ internal sealed class DocumentTabTemplateTests
 	public void Build_Creates_The_Editor_Of_A_Notepad_Tab()
 	{
 		// Arrange
-		NotepadTabViewModel tab = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel tab = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -343,10 +340,7 @@ internal sealed class DocumentTabTemplateTests
 	public void Build_Keeps_The_Editor_Of_A_Notepad_Tab()
 	{
 		// Arrange
-		NotepadTabViewModel tab = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel tab = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -379,10 +373,7 @@ internal sealed class DocumentTabTemplateTests
 	public void Match_Takes_A_Notepad_Tab()
 	{
 		// Arrange
-		NotepadTabViewModel tab = new(new AvaloniaDocumentText())
-		{
-			Number = 1
-		};
+		NotepadTabViewModel tab = new(new AvaloniaDocumentText(), "notes.txt", "notes");
 
 		using AutoMock mock = AutoMock.GetLoose();
 
@@ -467,13 +458,12 @@ internal sealed class DocumentTabTemplateTests
 	public void Remove_Disposes_The_Editor_Of_A_Notepad_Tab()
 	{
 		// Arrange
-		NotepadTabViewModel tab = new(new AvaloniaDocumentText())
+		NotepadTabViewModel tab = new(new AvaloniaDocumentText(), "notes.txt", "notes")
 		{
 			Editor =
 			{
 				SyntaxLanguage = PowerShellLanguage
-			},
-			Number = 1
+			}
 		};
 
 		tab.Editor.Document.AsTextDocument().Text = PowerShellText;
