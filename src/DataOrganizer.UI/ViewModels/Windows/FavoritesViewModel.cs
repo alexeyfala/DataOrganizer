@@ -274,11 +274,12 @@ public sealed partial class FavoritesViewModel :
 
 	#region Methods
 	/// <summary>
-	/// Restores the popup size and the favorites from the stored settings.
+	/// Restores the popup size, if stored, and the favorites from the stored settings; a size or a width that was never
+	/// stored is the default one.
 	/// </summary>
-	public void Initialize(FavoritesWindowSettings windowSettings, FavoritesViewSettings favoritesSettings)
+	public void Initialize(FavoritesWindowSettings? windowSettings, FavoritesViewSettings favoritesSettings)
 	{
-		if (windowSettings.PopupWidth > 0.0 && windowSettings.PopupHeight > 0.0)
+		if (windowSettings is { PopupWidth: > 0.0, PopupHeight: > 0.0 })
 		{
 			PopupWidth = windowSettings.PopupWidth;
 
@@ -332,24 +333,6 @@ public sealed partial class FavoritesViewModel :
 		}
 
 		SaveFavorites();
-	}
-
-	/// <summary>
-	/// Sets the default <see cref="FavoritesViewSettings.NavigationColumnWidth" />.
-	/// </summary>
-	internal void SetDefaultNavigationColumnWidth()
-	{
-		FavoritesSettings.NavigationColumnWidth = PopupWidth / 2.0;
-	}
-
-	/// <summary>
-	/// Sets the default <see cref="PopupHeight" /> and <see cref="PopupWidth" />.
-	/// </summary>
-	internal void SetDefaultPopupSize()
-	{
-		PopupHeight = 250.0;
-
-		PopupWidth = PopupHeight * 2.0;
 	}
 
 	/// <inheritdoc />
@@ -498,6 +481,24 @@ public sealed partial class FavoritesViewModel :
 		FavoritesSettings
 			.OrderedCategoryIds
 			.ClearAddRange(favorites.OrderedCategoryIds);
+	}
+
+	/// <summary>
+	/// Sets the default <see cref="FavoritesViewSettings.NavigationColumnWidth" />.
+	/// </summary>
+	private void SetDefaultNavigationColumnWidth()
+	{
+		FavoritesSettings.NavigationColumnWidth = PopupWidth / 2.0;
+	}
+
+	/// <summary>
+	/// Sets the default <see cref="PopupHeight" /> and <see cref="PopupWidth" />.
+	/// </summary>
+	private void SetDefaultPopupSize()
+	{
+		PopupHeight = 250.0;
+
+		PopupWidth = PopupHeight * 2.0;
 	}
 
 	/// <summary>

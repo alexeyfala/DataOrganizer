@@ -2501,7 +2501,7 @@ internal sealed class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Initialize(CreateWindowSettings(navigationColumnWidth: 150.0));
+		viewModel.Initialize(CreateWindowSettings(navigationColumnWidth: 150.0), windowWidth: 1000.0);
 
 		EditorWindow sut = new(viewModel)
 		{
@@ -2539,7 +2539,7 @@ internal sealed class EditorWindowTests
 
 		EditorViewModel viewModel = mock.Create<EditorViewModel>();
 
-		viewModel.Initialize(CreateWindowSettings(navigationColumnWidth: 150.0));
+		viewModel.Initialize(CreateWindowSettings(navigationColumnWidth: 150.0), windowWidth: 1000.0);
 
 		EditorWindow sut = new(viewModel)
 		{

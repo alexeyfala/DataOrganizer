@@ -381,6 +381,43 @@ internal sealed class FavoritesViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="FavoritesViewModel.Initialize" />: without stored window settings the popup takes the default size, while
+	/// the favorites still come from their own settings.
+	/// </summary>
+	[AvaloniaTest]
+	public void Initialize_Without_Window_Settings_Gives_The_Default_Popup_Size_And_Applies_The_Favorites_Settings()
+	{
+		// Arrange
+		FavoritesViewSettings favoritesSettings = new()
+		{
+			NavigationColumnWidth = 180.0,
+			OrderedCategoryIds = [.. RandomValues.CreateGuids(5)],
+			SelectedCategoryId = Guid.NewGuid(),
+			SelectedPairs = [.. FavoriteFactory.CreateFavoriteSelections(5)]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		sut.Initialize(null, favoritesSettings);
+
+		// Assert
+		(sut.PopupWidth, sut.PopupHeight)
+			.Should()
+			.Be((500.0, 250.0));
+
+		// The categories come from the hierarchy, not from the settings being applied.
+		sut.FavoritesSettings
+			.Should()
+			.BeEquivalentTo(favoritesSettings, static options => options.Excluding(x => x.Categories));
+	}
+
+	/// <summary>
 	/// <see cref="FavoritesViewModel.IsPopupOpen" />: closing the popup closes the dialog of the main dialog host.
 	/// </summary>
 	[AvaloniaTest]
