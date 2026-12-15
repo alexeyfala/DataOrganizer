@@ -232,6 +232,22 @@ public sealed class NotepadTexts : INotepadTexts
 	}
 
 	/// <summary>
+	/// Gives the file of a tab the name the tab shows, as for a file read with white space at the edges of its name, without
+	/// a name or with the extension in another case; a file that cannot be renamed keeps its name until the next write.
+	/// </summary>
+	private void RenameFileAfterTab(INotepadTab tab)
+	{
+		string fileName = _fileNames.GetFileName(tab.Name);
+
+		if (fileName == tab.FileName || !_store.Rename(tab.FileName, fileName))
+		{
+			return;
+		}
+
+		tab.FileName = fileName;
+	}
+
+	/// <summary>
 	/// Writes the text of a tab back after each pause in typing.
 	/// </summary>
 	private void StartFollowing(INotepadTab tab)
@@ -244,10 +260,13 @@ public sealed class NotepadTexts : INotepadTexts
 	}
 
 	/// <summary>
-	/// Writes the text of a tab to the disk.
+	/// Writes the text of a tab to the disk, in the file of the name the tab shows once that file can be named so.
 	/// </summary>
 	private void WriteText(INotepadTab tab)
 	{
+		// The file is renamed with a written text only, so a file the user does not edit stays as it is.
+		RenameFileAfterTab(tab);
+
 		if (_store.Write(tab.FileName, EncodeText(tab)))
 		{
 			_failedWrites.Remove(tab);

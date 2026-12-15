@@ -938,6 +938,87 @@ internal sealed class NotepadTextsTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: a file named after its tab keeps its name when the text is written.
+	/// </summary>
+	[Test]
+	public void Load_Leaves_The_File_Of_A_Tab_Named_After_It()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		Action? write = null;
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			document
+				.Text
+				.Returns("Changed");
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			store
+				.Read("notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab.FileName = "notes.txt";
+
+			tab.Name = "notes";
+
+			typingPauseFactory
+				.Create(Arg.Do<Action>(x => write = x))
+				.Returns(Substitute.For<ITypingPause>());
+
+			builder.RegisterInstance(store);
+
+			builder.RegisterInstance(typingPauseFactory);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		// Act
+		write!();
+
+		// Assert
+		store
+			.DidNotReceiveWithAnyArgs()
+			.Rename(default!, default!);
+	}
+
+	/// <summary>
 	/// <see cref="NotepadTexts.Load" />: bytes that are not text leave the tab read-only.
 	/// </summary>
 	[Test]
@@ -1246,6 +1327,96 @@ internal sealed class NotepadTextsTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: a file read under another name than the one its tab shows, here with white
+	/// space at an edge, takes the name of the tab with the first written text, which goes into it.
+	/// </summary>
+	[Test]
+	public void Load_Renames_The_File_After_Its_Tab_With_The_First_Write()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		Action? write = null;
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			document
+				.Text
+				.Returns("Changed");
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			store
+				.Rename(" notes.txt", "notes.txt")
+				.Returns(true);
+
+			store
+				.Read(" notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab.FileName = " notes.txt";
+
+			tab.Name = "notes";
+
+			typingPauseFactory
+				.Create(Arg.Do<Action>(x => write = x))
+				.Returns(Substitute.For<ITypingPause>());
+
+			builder.RegisterInstance(store);
+
+			builder.RegisterInstance(typingPauseFactory);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		// Act
+		write!();
+
+		// Assert
+		tab.FileName
+			.Should()
+			.Be("notes.txt");
+
+		store
+			.Received(1)
+			.Write("notes.txt", Arg.Any<byte[]>());
+	}
+
+	/// <summary>
 	/// <see cref="NotepadTexts.Load" />: a text that its encoding cannot hold is written in UTF-8, where a lone surrogate
 	/// becomes the replacement character.
 	/// </summary>
@@ -1405,6 +1576,103 @@ internal sealed class NotepadTextsTests
 		store.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(expected)));
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.Load" />: a file that cannot be renamed takes the text under its old name, and the
+	/// next write tries the rename again.
+	/// </summary>
+	[Test]
+	public void Load_Writes_Under_The_Old_Name_Until_The_File_Can_Be_Renamed()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		Action? write = null;
+
+		INotepadStore store = Substitute.For<INotepadStore>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			DocumentCodec codec = new();
+
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			document
+				.Text
+				.Returns("Changed");
+
+			editor
+				.Codec
+				.Returns(codec);
+
+			editor
+				.Document
+				.Returns(document);
+
+			// The first rename fails, the second one succeeds.
+			store
+				.Rename(" notes.txt", "notes.txt")
+				.Returns(false, true);
+
+			store
+				.Read(" notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab.FileName = " notes.txt";
+
+			tab.Name = "notes";
+
+			typingPauseFactory
+				.Create(Arg.Do<Action>(x => write = x))
+				.Returns(Substitute.For<ITypingPause>());
+
+			builder.RegisterInstance(store);
+
+			builder.RegisterInstance(typingPauseFactory);
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		write!();
+
+		// Act
+		write!();
+
+		// Assert
+		store
+			.Received(1)
+			.Write(" notes.txt", Arg.Any<byte[]>());
+
+		store
+			.Received(1)
+			.Write("notes.txt", Arg.Any<byte[]>());
+
+		tab.FileName
+			.Should()
+			.Be("notes.txt");
 	}
 
 	/// <summary>

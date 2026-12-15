@@ -23,8 +23,8 @@ public interface INotepadTexts
 	void Forget(INotepadTab tab);
 
 	/// <summary>
-	/// Reads the text of a tab from the disk, shows its encoding and writes it back after each pause in typing; a text
-	/// that cannot be read leaves the tab read-only, with no encoding to choose.
+	/// Reads the text of a tab from the disk, shows its encoding and writes it back after each pause in typing, into the
+	/// file the tab is named after; a text that cannot be read leaves the tab read-only, with no encoding to choose.
 	/// </summary>
 	void Load(INotepadTab tab);
 
