@@ -331,7 +331,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 
 		try
 		{
-			return _jsonSerializer.Deserialize<TState>(value);
+			return _jsonSerializer.Deserialize<TState>(value, JsonDefaults.StrictReadOptions);
 		}
 		catch (Exception ex)
 		{

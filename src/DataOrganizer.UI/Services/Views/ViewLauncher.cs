@@ -187,7 +187,7 @@ public class ViewLauncher :
 			return;
 		}
 
-		// An unknown value from a damaged file opens the editor, as a missing file does.
+		// A missing or unreadable file opens the editor.
 		CreateEditorWindow().Show();
 	}
 

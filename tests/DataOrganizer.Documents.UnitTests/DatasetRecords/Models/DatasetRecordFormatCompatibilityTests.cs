@@ -3,6 +3,7 @@ using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Shared.Services;
 using System.Collections.ObjectModel;
 using System.Text;
+using System.Text.Json;
 
 namespace DataOrganizer.Documents.UnitTests.DatasetRecords.Models;
 
@@ -23,8 +24,8 @@ internal sealed class DatasetRecordFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the records that an earlier build wrote are read
-	/// whole, each as its own kind.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the records that an
+	/// earlier build wrote are read whole, each as its own kind.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Records_Of_An_Earlier_Build()

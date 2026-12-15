@@ -1,7 +1,9 @@
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Enums;
+using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Services;
+using System.Text.Json;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Settings.Dto;
 
@@ -92,8 +94,8 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the console window read from a file
-	/// without some keys take the defaults for the missing ones.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the
+	/// console window read from a file without some keys take the defaults for the missing ones.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_A_Console_File_Without_Some_Keys_With_The_Defaults()
@@ -102,7 +104,9 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		ConsoleWindowSettings? result = sut.Deserialize<ConsoleWindowSettings>(PartialConsoleSettings);
+		ConsoleWindowSettings? result = sut.Deserialize<ConsoleWindowSettings>(
+			PartialConsoleSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result
@@ -114,8 +118,8 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the console window that an earlier
-	/// build wrote are read whole.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the
+	/// console window that an earlier build wrote are read whole.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Console_Settings_Of_An_Earlier_Build()
@@ -124,7 +128,9 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		ConsoleWindowSettings? result = sut.Deserialize<ConsoleWindowSettings>(RecordedConsoleSettings);
+		ConsoleWindowSettings? result = sut.Deserialize<ConsoleWindowSettings>(
+			RecordedConsoleSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result
@@ -142,8 +148,8 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the copy history that an earlier
-	/// build wrote are read whole, the files in their order.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the copy
+	/// history that an earlier build wrote are read whole, the files in their order.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Copy_History_Settings_Of_An_Earlier_Build()
@@ -152,7 +158,9 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		CopyHistoryViewSettings? result = sut.Deserialize<CopyHistoryViewSettings>(RecordedCopyHistorySettings);
+		CopyHistoryViewSettings? result = sut.Deserialize<CopyHistoryViewSettings>(
+			RecordedCopyHistorySettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result
@@ -171,8 +179,8 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the editor window that an earlier
-	/// build wrote are read whole.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the editor
+	/// window that an earlier build wrote are read whole.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Editor_Settings_Of_An_Earlier_Build()
@@ -181,7 +189,9 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		EditorWindowSettings? result = sut.Deserialize<EditorWindowSettings>(RecordedEditorSettings);
+		EditorWindowSettings? result = sut.Deserialize<EditorWindowSettings>(
+			RecordedEditorSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result
@@ -199,8 +209,8 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the notepad window that an earlier
-	/// build wrote are read whole.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the
+	/// notepad window that an earlier build wrote are read whole.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Notepad_Settings_Of_An_Earlier_Build()
@@ -209,7 +219,9 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		NotepadWindowSettings? result = sut.Deserialize<NotepadWindowSettings>(RecordedNotepadSettings);
+		NotepadWindowSettings? result = sut.Deserialize<NotepadWindowSettings>(
+			RecordedNotepadSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result

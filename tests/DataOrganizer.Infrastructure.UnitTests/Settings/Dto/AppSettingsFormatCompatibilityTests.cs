@@ -1,8 +1,10 @@
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Enums;
+using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Services;
 using System;
+using System.Text.Json;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Settings.Dto;
 
@@ -36,8 +38,8 @@ internal sealed class AppSettingsFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the application settings that an earlier build wrote
-	/// are read whole.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the application settings
+	/// that an earlier build wrote are read whole.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_App_Settings_Of_An_Earlier_Build()
@@ -46,7 +48,9 @@ internal sealed class AppSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		AppSettings? result = sut.Deserialize<AppSettings>(RecordedAppSettings);
+		AppSettings? result = sut.Deserialize<AppSettings>(
+			RecordedAppSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result
@@ -69,8 +73,8 @@ internal sealed class AppSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: settings written before the check for updates have
-	/// it turned on.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: settings written before
+	/// the check for updates have it turned on.
 	/// </summary>
 	[Test]
 	public void Deserialize_Turns_The_Update_Check_On_For_Settings_Without_It()
@@ -79,14 +83,16 @@ internal sealed class AppSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		AppSettings? result = sut.Deserialize<AppSettings>("""
+		AppSettings? result = sut.Deserialize<AppSettings>(
+			"""
 			{
 			  "Language": "ru-RU",
 			  "PrimaryColor": 33,
 			  "SecondaryColor": 167,
 			  "Theme": 2
 			}
-			""");
+			""",
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result!.CheckForUpdates

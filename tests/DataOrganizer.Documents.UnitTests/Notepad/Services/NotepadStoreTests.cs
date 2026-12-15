@@ -677,6 +677,54 @@ internal sealed class NotepadStoreTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadStore.ReadSettings" />: settings with a tab whose file name is <c>null</c> are not read, so they
+	/// give none.
+	/// </summary>
+	[Test]
+	public void ReadSettings_Returns_Nothing_For_A_Tab_Without_A_File_Name()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(SettingsFolder);
+
+		files
+			.File
+			.WriteAllText(
+				SettingsPath,
+				"""{ "SelectedTabFileName": null, "Tabs": [{ "EditorState": null, "FileName": null, "Split": null }] }""");
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.GetSettingsFilePath(nameof(NotepadViewSettings))
+				.Returns(SettingsPath);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		NotepadStore sut = mock.Create<NotepadStore>();
+
+		// Act
+		NotepadViewSettings? result = sut.ReadSettings();
+
+		// Assert
+		result
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="NotepadStore.ReadSettings" />: settings that cannot be read, such as a file cut short, give none.
 	/// </summary>
 	[Test]

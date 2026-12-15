@@ -1,6 +1,8 @@
 using AwesomeAssertions;
 using DataOrganizer.Hierarchy.Favorites.Dto;
+using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Services;
+using System.Text.Json;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Favorites.Dto;
 
@@ -36,8 +38,8 @@ internal sealed class FavoritesViewSettingsFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the settings of the favorites that an earlier build
-	/// wrote are read whole, the categories in their order.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the
+	/// favorites that an earlier build wrote are read whole, the categories in their order.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Settings_Of_An_Earlier_Build()
@@ -46,7 +48,9 @@ internal sealed class FavoritesViewSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		FavoritesViewSettings? result = sut.Deserialize<FavoritesViewSettings>(RecordedSettings);
+		FavoritesViewSettings? result = sut.Deserialize<FavoritesViewSettings>(
+			RecordedSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		result

@@ -176,7 +176,9 @@ public sealed class NotepadStore : INotepadStore
 		try
 		{
 			// Read as text, which drops a byte order mark that the parser of UTF-8 bytes refuses.
-			return _jsonSerializer.Deserialize<NotepadViewSettings>(_fileSystem.File.ReadAllText(_settingsFilePath));
+			return _jsonSerializer.Deserialize<NotepadViewSettings>(
+				_fileSystem.File.ReadAllText(_settingsFilePath),
+				JsonDefaults.StrictReadOptions);
 		}
 		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
 		catch (Exception ex)
