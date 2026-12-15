@@ -218,6 +218,52 @@ internal sealed class DatasetScrollBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: the record of <see cref="DatasetScrollBehavior.ViewState" /> with an
+	/// offset into it that lies outside the record, as a file edited by hand may hold, comes back with its start at the top.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_For_An_Offset_Outside_It(
+		[Values(double.PositiveInfinity, double.NegativeInfinity, -20.0)] double withinRecordOffset)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = TopRecordIndex,
+				WithinRecordOffset = withinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
 	/// <see cref="StyledElementBehavior.IsEnabled" />: the record of <see cref="DatasetScrollBehavior.ViewState" />, now no
 	/// higher than the offset into it, as a group collapsed since, comes back with its start at the top.
 	/// </summary>
@@ -668,6 +714,51 @@ internal sealed class DatasetScrollBehaviorTests
 		sut.ViewState
 			.Should()
 			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a record before the start of the list, as a file edited by hand may
+	/// name, is not looked for, and the list stays at its top.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsEnabled_Leaves_The_List_For_A_Record_Before_It([Values(-1, -5)] int topRecordIndex)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = DatasetRecordFactory.CreateValueRecords(Heights),
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = topRecordIndex,
+				WithinRecordOffset = WithinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		// Act
+		sut.IsEnabled = true;
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
 	}
 
 	/// <summary>
