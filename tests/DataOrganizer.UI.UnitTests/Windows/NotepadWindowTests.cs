@@ -16,9 +16,11 @@ using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
+using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
@@ -713,6 +715,56 @@ internal sealed class NotepadWindowTests
 		secondText.IsFocused
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.OpenFolderCommand" />: a double click on the folder button of the title bar shows the
+	/// folder of the notepad once, as a second call would open a second window of it.
+	/// </summary>
+	[AvaloniaTest]
+	public void DoubleClick_On_The_Folder_Button_Shows_The_Folder_Of_The_Notepad_Once()
+	{
+		// Arrange
+		string notepadFolder = TestPath.Combine("notepad");
+
+		IDirectoryAccessor directoryAccessor = Substitute.For<IDirectoryAccessor>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
+
+			appEnvironment
+				.NotepadDirectoryPath
+				.Returns(notepadFolder);
+
+			builder.RegisterInstance(appEnvironment);
+
+			builder.RegisterInstance(directoryAccessor);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Point point = sut.CenterOf(sut.FolderButton);
+
+		// Act
+		sut.Click(point, MouseButton.Left);
+
+		sut.Click(point, MouseButton.Left);
+
+		// Assert
+		directoryAccessor
+			.Received(1)
+			.OpenDirectory(notepadFolder);
 	}
 
 	/// <summary>

@@ -7,6 +7,7 @@
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:dialogConstants="using:DataOrganizer.Infrastructure.DialogContracts.Constants"
 	xmlns:dialogHost="using:DialogHostAvalonia"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:interfaces="using:DataOrganizer.UI.Interfaces"
 	xmlns:local="using:DataOrganizer.UI.Windows"
 	xmlns:markup="using:DataOrganizer.UI.Markup"
@@ -38,20 +39,36 @@
 	<DockPanel Margin="{Binding $parent[Window].OffScreenMargin, Mode=OneWay}">
 		<views:TitleBarView DockPanel.Dock="Top">
 			<views:TitleBarView.ButtonContent>
-				<Button
-					x:Name="HomeButton"
-					chrome:WindowDecorationProperties.ElementRole="User"
-					Classes="CaptionButtonStyle primary"
-					Command="{Binding ActivateMainWindowCommand}"
-					Content="{materialIcons:MaterialIconExt Kind=HomeOutline,
-					                                        IconSize={StaticResource CaptionIconSize}}"
-					ToolTip.Tip="{x:Static prop:Strings.MainWindow}">
-					<Interaction.Behaviors>
-						<DoubleTappedTrigger MarkAsHandled="True">
-							<InvokeCommandAction Command="{Binding CenterMainWindowCommand}" />
-						</DoubleTappedTrigger>
-					</Interaction.Behaviors>
-				</Button>
+				<StackPanel Orientation="Horizontal">
+					<Button
+						x:Name="FolderButton"
+						chrome:WindowDecorationProperties.ElementRole="User"
+						Classes="CaptionButtonStyle primary"
+						Command="{Binding OpenFolderCommand}"
+						Content="{materialIcons:MaterialIconExt Kind=FolderOutline,
+						                                        IconSize={StaticResource CaptionIconSize}}"
+						ToolTip.Tip="{x:Static prop:Strings.NotepadFolder}">
+						<Interaction.Behaviors>
+							<!--  The second click of a double click comes before the file manager lists the window of the first.  -->
+							<input:SuppressRepeatedClickBehavior />
+						</Interaction.Behaviors>
+					</Button>
+
+					<Button
+						x:Name="HomeButton"
+						chrome:WindowDecorationProperties.ElementRole="User"
+						Classes="CaptionButtonStyle primary"
+						Command="{Binding ActivateMainWindowCommand}"
+						Content="{materialIcons:MaterialIconExt Kind=HomeOutline,
+						                                        IconSize={StaticResource CaptionIconSize}}"
+						ToolTip.Tip="{x:Static prop:Strings.MainWindow}">
+						<Interaction.Behaviors>
+							<DoubleTappedTrigger MarkAsHandled="True">
+								<InvokeCommandAction Command="{Binding CenterMainWindowCommand}" />
+							</DoubleTappedTrigger>
+						</Interaction.Behaviors>
+					</Button>
+				</StackPanel>
 			</views:TitleBarView.ButtonContent>
 		</views:TitleBarView>
 

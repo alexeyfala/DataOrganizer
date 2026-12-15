@@ -1690,6 +1690,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Notepad folder.
+        /// </summary>
+        public static string NotepadFolder {
+            get {
+                return ResourceManager.GetString("NotepadFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Nothing found.
         /// </summary>
         public static string NothingFound {

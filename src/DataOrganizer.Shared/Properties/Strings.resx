@@ -949,4 +949,7 @@
   <data name="TabFileIsLinkFormat" xml:space="preserve">
     <value>The file of tab "{0}" is a link and is not opened</value>
   </data>
+  <data name="NotepadFolder" xml:space="preserve">
+    <value>Notepad folder</value>
+  </data>
 </root>

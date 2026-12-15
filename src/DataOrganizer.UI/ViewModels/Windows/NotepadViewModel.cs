@@ -4,11 +4,13 @@ using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Helpers;
@@ -167,6 +169,13 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	}
 
 	/// <summary>
+	/// Shows the folder of the texts of the tabs in the file manager, in a window of it that is already open if there is
+	/// one.
+	/// </summary>
+	[RelayCommand]
+	private void OpenFolder() => _directoryAccessor.OpenDirectory(_appEnvironment.NotepadDirectoryPath);
+
+	/// <summary>
 	/// Gives a tab and the file of its text the name entered in a dialog of the notepad, which accepts only a name that
 	/// is free and fits a file.
 	/// </summary>
@@ -203,8 +212,14 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	#endregion
 
 	#region Data
+	/// <inheritdoc cref="IAppEnvironment" />
+	private readonly IAppEnvironment _appEnvironment;
+
 	/// <inheritdoc cref="IConfirmationPrompt" />
 	private readonly IConfirmationPrompt _confirmationPrompt;
+
+	/// <inheritdoc cref="IDirectoryAccessor" />
+	private readonly IDirectoryAccessor _directoryAccessor;
 
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
@@ -251,7 +266,9 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// Opens the first tab and writes the tabs on each change; a new encoding of a tab reads its text again.
 	/// </summary>
 	public NotepadViewModel(
+		IAppEnvironment appEnvironment,
 		IConfirmationPrompt confirmationPrompt,
+		IDirectoryAccessor directoryAccessor,
 		IDispatcherAccessor dispatcher,
 		IDocumentEncodingSwitcher encodingSwitcher,
 		IDocumentTextFactory documentTextFactory,
@@ -264,7 +281,11 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		ITaskExceptionHandler exceptionHandler,
 		ITextInputPrompt textInputPrompt)
 	{
+		_appEnvironment = appEnvironment;
+
 		_confirmationPrompt = confirmationPrompt;
+
+		_directoryAccessor = directoryAccessor;
 
 		_dispatcher = dispatcher;
 

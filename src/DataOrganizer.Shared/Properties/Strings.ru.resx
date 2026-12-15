@@ -969,4 +969,7 @@
   <data name="TabFileIsLinkFormat" xml:space="preserve">
     <value>Файл вкладки «{0}» — ссылка, блокнот её не открывает</value>
   </data>
+  <data name="NotepadFolder" xml:space="preserve">
+    <value>Папка блокнота</value>
+  </data>
 </root>
