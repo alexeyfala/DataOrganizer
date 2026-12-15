@@ -1,6 +1,7 @@
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using System;
 
 namespace DataOrganizer.Documents.Editor.Helpers;
 
@@ -11,14 +12,15 @@ public static class EditorStateMapper
 {
 	#region Methods
 	/// <summary>
-	/// Gives the values of an editor those of a saved state; a stored language counts only while it has a grammar.
+	/// Gives the values of an editor those of a saved state; a stored language counts only while it has a grammar, and
+	/// a font size outside its limits takes the nearest one.
 	/// </summary>
 	public static void Apply(
 		IEditorStateValues values,
 		FileEditorState state,
 		ISyntaxRegistry syntaxRegistry)
 	{
-		values.FontSize = state.FontSize;
+		values.FontSize = Math.Clamp(state.FontSize, FileEditorState.MinFontSize, FileEditorState.MaxFontSize);
 
 		values.ShowEndOfLine = state.ShowEndOfLine;
 

@@ -9,6 +9,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Linq;
@@ -88,16 +89,6 @@ internal abstract class TextEditorBase : TextEditor
 	/// Change of the font size per zoom step.
 	/// </summary>
 	private const double FontSizeStep = 0.5;
-
-	/// <summary>
-	/// The largest font size.
-	/// </summary>
-	private const double MaxFontSize = 64.0;
-
-	/// <summary>
-	/// The smallest font size.
-	/// </summary>
-	private const double MinFontSize = 6.0;
 
 	/// <summary>
 	/// Width of the column with the scroll marks at the right edge.
@@ -408,7 +399,7 @@ internal abstract class TextEditorBase : TextEditor
 			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		};
 
-		if (value is < MinFontSize or > MaxFontSize)
+		if (value is < FileEditorState.MinFontSize or > FileEditorState.MaxFontSize)
 		{
 			return;
 		}

@@ -4555,13 +4555,15 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Initialize" />: a stored width that is not above zero gives the navigation column a third
+	/// <see cref="EditorViewModel.Initialize" />: a stored width that cannot size a view gives the navigation column a third
 	/// of the window, while the read-only mode still comes from the settings.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase(0.0)]
 	[TestCase(-10.0)]
-	public void Initialize_Without_A_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(double storedWidth)
+	[TestCase(double.PositiveInfinity)]
+	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(
+		double storedWidth)
 	{
 		// Arrange
 		EditorWindowSettings windowSettings = new()

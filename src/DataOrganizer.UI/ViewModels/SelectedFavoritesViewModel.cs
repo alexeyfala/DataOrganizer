@@ -252,8 +252,8 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 
 		Guid[] identifiers = [.. categories.Select(x => x.Id)];
 
-		// The ids of the categories that are gone stay out of the stored order.
-		Guid[] kept = [.. orderedCategoryIds.Where(identifiers.Contains)];
+		// The ids of the categories that are gone stay out of the stored order, and so does a repeated one.
+		Guid[] kept = [.. orderedCategoryIds.Where(identifiers.Contains).Distinct()];
 
 		FavoriteCategory[] ordered = [.. categories.OrderBySequenceKeepSource(kept, x => x.Id)];
 

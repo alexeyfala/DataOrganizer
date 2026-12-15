@@ -291,6 +291,72 @@ internal sealed class FavoritesViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="FavoritesViewModel.Initialize" />: the saved pairs that are <c>null</c>, as in a file edited by hand, are
+	/// dropped, and the others keep their order.
+	/// </summary>
+	[AvaloniaTest]
+	public void Initialize_Drops_The_Pairs_That_Are_Null()
+	{
+		// Arrange
+		FavoriteSelection[] pairs = [.. FavoriteFactory.CreateFavoriteSelections(2)];
+
+		FavoritesViewSettings favoritesSettings = new()
+		{
+			SelectedPairs = [pairs[0], null!, pairs[1]]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		sut.Initialize(null, favoritesSettings);
+
+		// Assert
+		sut.FavoritesSettings.SelectedPairs
+			.Should()
+			.Equal(pairs);
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesViewModel.Initialize" />: a saved navigation width that cannot size a view gives half of the
+	/// popup to the navigation.
+	/// </summary>
+	[AvaloniaTest]
+	public void Initialize_Gives_The_Default_Navigation_Width_For_An_Unusable_Saved_One()
+	{
+		// Arrange
+		FavoritesWindowSettings windowSettings = new()
+		{
+			PopupHeight = 300.0,
+			PopupWidth = 600.0
+		};
+
+		FavoritesViewSettings favoritesSettings = new()
+		{
+			NavigationColumnWidth = double.PositiveInfinity
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		sut.Initialize(windowSettings, favoritesSettings);
+
+		// Assert
+		sut.FavoritesSettings.NavigationColumnWidth
+			.Should()
+			.Be(300.0);
+	}
+
+	/// <summary>
 	/// <see cref="FavoritesViewModel.Initialize" />: without a saved popup size and navigation width the popup takes the
 	/// default size and half of its width goes to the navigation.
 	/// </summary>
@@ -328,6 +394,38 @@ internal sealed class FavoritesViewModelTests
 		sut.FavoritesSettings.NavigationColumnWidth
 			.Should()
 			.Be(sut.PopupWidth / 2.0);
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesViewModel.Initialize" />: a saved popup width or height that cannot size a view gives the popup
+	/// the default size.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(double.PositiveInfinity, 300.0)]
+	[TestCase(600.0, double.PositiveInfinity)]
+	public void Initialize_Gives_The_Default_Popup_Size_For_An_Unusable_Saved_One(double width, double height)
+	{
+		// Arrange
+		FavoritesWindowSettings windowSettings = new()
+		{
+			PopupHeight = height,
+			PopupWidth = width
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		sut.Initialize(windowSettings, new FavoritesViewSettings());
+
+		// Assert
+		(sut.PopupWidth, sut.PopupHeight)
+			.Should()
+			.Be((500.0, 250.0));
 	}
 
 	/// <summary>

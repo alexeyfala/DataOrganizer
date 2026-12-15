@@ -2796,6 +2796,70 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="NotepadViewModel.LoadTabs" />: a saved share of the split that is not strictly between 0 and 1 splits the
+	/// tab in the middle.
+	/// </summary>
+	[Test]
+	[TestCase(0.0)]
+	[TestCase(1.0)]
+	[TestCase(1.5)]
+	[TestCase(double.PositiveInfinity)]
+	public void LoadTabs_Splits_A_Tab_In_The_Middle_For_A_Share_Outside_Zero_And_One(double split)
+	{
+		// Arrange
+		NotepadViewSettings settings = new()
+		{
+			SelectedTabFileName = "notes.txt",
+			Tabs =
+			[
+				new()
+				{
+					EditorState = null,
+					FileName = "notes.txt",
+					Split = split
+				}
+			]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			INotepadStore store = Substitute.For<INotepadStore>();
+
+			store
+				.FindFileNames()
+				.Returns(["notes.txt"]);
+
+			store
+				.ReadSettings()
+				.Returns(settings);
+
+			builder.RegisterInstance(store);
+
+			builder
+				.RegisterType<NotepadTexts>()
+				.As<INotepadTexts>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder
+				.RegisterType<NotepadFileNames>()
+				.As<INotepadFileNames>();
+		});
+
+		NotepadViewModel sut = mock.Create<NotepadViewModel>();
+
+		// Act
+		sut.LoadTabs();
+
+		// Assert
+		(sut.Tabs[0].Editor.IsSplit, sut.Tabs[0].Editor.SplitShare)
+			.Should()
+			.Be((true, 0.5));
+	}
+
+	/// <summary>
 	/// <see cref="NotepadViewModel.LoadTabs" />: undo starts from the text as it was read, not from an empty tab.
 	/// </summary>
 	[Test]

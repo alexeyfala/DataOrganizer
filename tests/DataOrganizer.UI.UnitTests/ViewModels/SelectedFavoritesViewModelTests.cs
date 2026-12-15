@@ -302,6 +302,36 @@ internal sealed class SelectedFavoritesViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="SelectedFavoritesViewModel.Initialize" />: an id that the stored order repeats, as a file edited by hand
+	/// may do, keeps only its first place.
+	/// </summary>
+	[Test]
+	public void Initialize_Drops_A_Repeated_Id_Of_A_Category()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		SynchronizationContext.SetSynchronizationContext(null);
+
+		SelectedFavoritesViewModel sut = mock.Create<SelectedFavoritesViewModel>();
+
+		List<FavoriteCategory> categories = [.. FavoriteFactory.CreateFavoriteCategories(2)];
+
+		// Act
+		sut.Initialize(
+			navigationColumnWidth: RandomValues.CreateDouble(100.0, 300.0),
+			selectedCategoryId: categories[0].Id,
+			categories: categories,
+			orderedCategoryIds: [categories[1].Id, categories[0].Id, categories[1].Id],
+			selectedPairs: []);
+
+		// Assert
+		sut.OrderedCategoryIds
+			.Should()
+			.Equal(categories[1].Id, categories[0].Id);
+	}
+
+	/// <summary>
 	/// <see cref="SelectedFavoritesViewModel.Initialize" />: the stored order drops the ids of the categories that are gone,
 	/// also when two of them stand in a row.
 	/// </summary>

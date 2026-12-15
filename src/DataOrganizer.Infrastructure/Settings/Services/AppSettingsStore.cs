@@ -3,6 +3,8 @@ using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Helpers;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using System;
+using System.Linq;
 
 namespace DataOrganizer.Infrastructure.Settings.Services;
 
@@ -52,13 +54,26 @@ public sealed class AppSettingsStore : IAppSettingsStore
 
 	/// <summary>
 	/// Loads <see cref="AppSettings" /> data from a file.
-	/// Falls back to the default settings when the file is missing or malformed.
+	/// Falls back to the default settings when the file is missing or malformed, and to English for a language the
+	/// application does not have.
 	/// </summary>
 	private AppSettings LoadFromFile()
 	{
-		return _jsonFileStore.Read<AppSettings>(GetFilePath()) is { } settings && settings.IsNotDefault()
-			? settings
-			: AppSettingsDefaults.Create();
+		if (_jsonFileStore.Read<AppSettings>(GetFilePath()) is not { } settings || !settings.IsNotDefault())
+		{
+			return AppSettingsDefaults.Create();
+		}
+
+		bool isKnownLanguage = AppSettingsDefaults
+			.Languages
+			.Any(x => string.Equals(x.Name, settings.Language, StringComparison.OrdinalIgnoreCase));
+
+		if (!isKnownLanguage)
+		{
+			settings.Language = AppSettingsDefaults.Languages[0].Name;
+		}
+
+		return settings;
 	}
 	#endregion
 }

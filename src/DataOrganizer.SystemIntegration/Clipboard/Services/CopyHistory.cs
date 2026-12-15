@@ -9,6 +9,7 @@ using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
@@ -93,8 +94,9 @@ public sealed class CopyHistory : ICopyHistory, ICopyHistoryRecorder, ICopyHisto
 			return;
 		}
 
+		// A file edited by hand may repeat an id, which would show its file twice.
 		hierarchy
-			.FilterFilesById(settings.ItemIds)
+			.FilterFilesById(settings.ItemIds.Distinct())
 			.ForEach(x => _itemIds.Add(x.Id));
 
 		if (_itemIds.Count == 0)

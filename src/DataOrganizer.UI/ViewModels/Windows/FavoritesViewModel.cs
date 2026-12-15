@@ -20,9 +20,11 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using Serilog;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -275,11 +277,13 @@ public sealed partial class FavoritesViewModel :
 	#region Methods
 	/// <summary>
 	/// Restores the popup size, if stored, and the favorites from the stored settings; a size or a width that was never
-	/// stored is the default one.
+	/// stored or cannot size a view is the default one.
 	/// </summary>
 	public void Initialize(FavoritesWindowSettings? windowSettings, FavoritesViewSettings favoritesSettings)
 	{
-		if (windowSettings is { PopupWidth: > 0.0, PopupHeight: > 0.0 })
+		if (windowSettings is not null
+			&& ViewLengthHelper.IsUsable(windowSettings.PopupWidth)
+			&& ViewLengthHelper.IsUsable(windowSettings.PopupHeight))
 		{
 			PopupWidth = windowSettings.PopupWidth;
 
@@ -290,7 +294,7 @@ public sealed partial class FavoritesViewModel :
 			SetDefaultPopupSize();
 		}
 
-		if (favoritesSettings.NavigationColumnWidth > default(double))
+		if (ViewLengthHelper.IsUsable(favoritesSettings.NavigationColumnWidth))
 		{
 			FavoritesSettings.NavigationColumnWidth = favoritesSettings.NavigationColumnWidth;
 		}
@@ -301,9 +305,10 @@ public sealed partial class FavoritesViewModel :
 
 		FavoritesSettings.SelectedCategoryId = favoritesSettings.SelectedCategoryId;
 
+		// A file edited by hand may hold a null pair, which its reading lets through.
 		FavoritesSettings
 			.SelectedPairs
-			.ClearAddRange(favoritesSettings.SelectedPairs);
+			.ClearAddRange(favoritesSettings.SelectedPairs.OfType<FavoriteSelection>());
 
 		FavoritesSettings
 			.OrderedCategoryIds
