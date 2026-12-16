@@ -7,7 +7,9 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Repository.Interfaces.Database;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Favorites.Dto;
@@ -16,6 +18,7 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
@@ -24,6 +27,7 @@ using DataOrganizer.UI.Views;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -306,6 +310,234 @@ internal sealed class SelectedFavoritesViewTests
 		width
 			.Should()
 			.Be(new GridLength(150.0));
+	}
+
+	/// <summary>
+	/// <see cref="SelectedFavoritesView" />: an input inside the open note of a category opens no menu of the category,
+	/// leaves the categories chosen and in their order and does not show the category in the editor, while the menu of the
+	/// note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(SelectedFavoritesView))]
+	public async Task NoteInput_Leaves_A_Category_Row_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		// A category shows the note of the folder of its favorites.
+		_ = ItemDtoFactory.CreateFolderDto(children: [file], note: [1]);
+
+		FavoriteCategory noted = FavoriteFactory.CreateFavoriteCategory();
+
+		FavoriteCategory other = FavoriteFactory.CreateFavoriteCategory();
+
+		noted
+			.Children
+			.Add(file);
+
+		other
+			.Children
+			.Add(ItemDtoFactory.CreateFileDto());
+
+		List<ShowInEditorMessage> shown = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<List<ShowInEditorMessage>, ShowInEditorMessage>(
+				shown,
+				static (recipient, message) => recipient.Add(message));
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		SelectedFavoritesViewModel viewModel = mock.Create<SelectedFavoritesViewModel>();
+
+		viewModel.Initialize(
+			navigationColumnWidth: 150.0,
+			selectedCategoryId: noted.Id,
+			categories: [noted, other],
+			orderedCategoryIds: [noted.Id, other.Id],
+			selectedPairs: []);
+
+		SelectedFavoritesView view = new()
+		{
+			DataContext = viewModel
+		};
+
+		Window window = HeadlessWindow.Show(view);
+
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => viewModel.SelectedCategory == noted);
+
+		Grid row = window
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First(x => x.DataContext == noted && x.ContextFlyout is LazyMenuFlyout);
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = "Note";
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isCategoryMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		FavoriteCategory? selected = viewModel.SelectedCategory;
+
+		FavoriteCategory[] order = [.. viewModel.Categories];
+
+		window.Close();
+
+		// Assert
+		isCategoryMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		selected
+			.Should()
+			.BeSameAs(noted);
+
+		order
+			.Should()
+			.Equal(noted, other);
+
+		shown
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="SelectedFavoritesView" />: an input inside the open note of a favorite opens no menu of the favorite,
+	/// leaves it unselected and does not show it in the editor, while the menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(SelectedFavoritesView))]
+	public async Task NoteInput_Leaves_A_Favorite_Row_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(note: [1]);
+
+		FavoriteCategory category = FavoriteFactory.CreateFavoriteCategory();
+
+		category
+			.Children
+			.Add(file);
+
+		List<ShowInEditorMessage> shown = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<List<ShowInEditorMessage>, ShowInEditorMessage>(
+				shown,
+				static (recipient, message) => recipient.Add(message));
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			// The choice of the category and of the favorite is posted to the UI thread.
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		SelectedFavoritesViewModel viewModel = mock.Create<SelectedFavoritesViewModel>();
+
+		viewModel.Initialize(
+			navigationColumnWidth: 150.0,
+			selectedCategoryId: category.Id,
+			categories: [category],
+			orderedCategoryIds: [category.Id],
+			selectedPairs: []);
+
+		SelectedFavoritesView view = new()
+		{
+			DataContext = viewModel
+		};
+
+		Window window = HeadlessWindow.Show(view);
+
+		await Dispatcher
+			.UIThread
+			.RunJobsUntilAsync(() => FindItem(window, file) is not null);
+
+		Grid row = window
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First(x => x.DataContext == file && x.ContextFlyout is LazyMenuFlyout);
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = "Note";
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isFavoriteMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		FileDto? selected = viewModel.SelectedFavorite;
+
+		window.Close();
+
+		// Assert
+		isFavoriteMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		selected
+			.Should()
+			.BeNull();
+
+		shown
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>

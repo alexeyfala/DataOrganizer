@@ -8,7 +8,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Repository.Interfaces.Database;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
@@ -17,6 +19,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.UI.Behaviors.Input;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.Views;
@@ -25,6 +28,7 @@ using Material.Icons.Avalonia;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -362,6 +366,106 @@ internal sealed class CopyHistoryViewTests
 		isEnabled
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="CopyHistoryView" />: an input inside the open note of a file in the list opens no menu of the file, leaves
+	/// it unselected and does not show it in the editor, while the menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(CopyHistoryView))]
+	public void NoteInput_Leaves_A_File_Row_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(note: [1]);
+
+		List<ShowInEditorMessage> shown = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ICopyHistory copyHistory = Substitute.For<ICopyHistory>();
+
+			WorkSession session = new();
+
+			StrongReferenceMessenger messenger = new();
+
+			copyHistory
+				.ItemIds
+				.Returns(new ReadOnlyObservableCollection<Guid>([file.Id]));
+
+			session
+				.Hierarchy
+				.Add(file);
+
+			messenger.Register<List<ShowInEditorMessage>, ShowInEditorMessage>(
+				shown,
+				static (recipient, message) => recipient.Add(message));
+
+			builder.RegisterInstance(copyHistory);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+
+			builder.RegisterInstance<IMessenger>(messenger);
+		});
+
+		CopyHistoryViewModel viewModel = mock.Create<CopyHistoryViewModel>();
+
+		CopyHistoryView view = new()
+		{
+			DataContext = viewModel
+		};
+
+		Window window = HeadlessWindow.Show(view);
+
+		Grid row = window
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First(x => x.DataContext == file && x.ContextFlyout is LazyMenuFlyout);
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = "Note";
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isFileMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		FileDto? selected = viewModel.SelectedItem;
+
+		window.Close();
+
+		// Assert
+		isFileMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		selected
+			.Should()
+			.BeNull();
+
+		shown
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>

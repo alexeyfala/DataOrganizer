@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces;
 using System;
 using System.Diagnostics;
@@ -143,7 +143,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null
-			|| !IsInsideAssociatedObject(e.Source)
+			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, e.Source)
 			|| !e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
 		{
 			return;
@@ -260,20 +260,6 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 		data.Add(item);
 
 		return data;
-	}
-
-	/// <summary>
-	/// <c>True</c> when the event source belongs to the visual subtree of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
-	/// </summary>
-	/// <remarks>
-	/// Routed events travel the logical tree, so input from a popup opened inside the element still
-	/// reaches the gesture even though the popup content lives in a visual root of its own.
-	/// </remarks>
-	private bool IsInsideAssociatedObject(object? source)
-	{
-		return AssociatedObject is { } target
-			&& source is Visual visual
-			&& (ReferenceEquals(visual, target) || target.IsVisualAncestorOf(visual));
 	}
 
 	/// <summary>

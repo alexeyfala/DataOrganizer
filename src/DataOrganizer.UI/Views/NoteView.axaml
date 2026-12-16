@@ -74,6 +74,12 @@
 				</EventTriggerBehavior>
 
 				<input:ClosePopupOnEscapeBehavior />
+
+				<!--
+					Routed events travel the logical tree, so a menu request from anywhere in the popup, its light dismiss
+					layer included, would open the menu of the row the icon belongs to.
+				-->
+				<input:SuppressContextRequestBubblingBehavior />
 			</Interaction.Behaviors>
 
 			<Border
@@ -121,8 +127,10 @@
 						Grid.ColumnSpan="2"
 						HorizontalScrollBarVisibility="Disabled"
 						VerticalScrollBarVisibility="Auto">
+						<!--  A background lets the whole text take the pointer, past the end of a line too, so its menu opens there.  -->
 						<SelectableTextBlock
 							x:Name="NoteText"
+							Background="Transparent"
 							FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
 							FontSize="14.0"
 							Foreground="{StaticResource MaterialPaperBrush}"

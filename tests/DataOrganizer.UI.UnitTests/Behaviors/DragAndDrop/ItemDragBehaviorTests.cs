@@ -1,11 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Input;
@@ -119,6 +121,59 @@ internal sealed class ItemDragBehaviorTests
 		rows[0].RenderTransform!.Value.M32
 			.Should()
 			.Be(Far.Y);
+	}
+
+	/// <summary>
+	/// <see cref="ItemDragBehavior" />: a drag that starts in a popup of a row moves no row, though the events of the popup
+	/// pass through the row.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Release_After_A_Drag_From_A_Popup_Of_A_Row_Reports_No_Move()
+	{
+		// Arrange
+		List<IndexMove> moves = [];
+
+		Border content = new()
+		{
+			Background = Brushes.Transparent,
+			Height = RowHeight,
+			Width = 100.0
+		};
+
+		Popup popup = new()
+		{
+			Child = content
+		};
+
+		ItemsControl list = CreateList(out Border[] rows, new RelayCommand<IndexMove>(moves.Add));
+
+		rows[0].Child = popup;
+
+		Window window = HeadlessWindow.Show(list);
+
+		popup.Open();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Point start = content
+			.TranslatePoint(Start, window)!
+			.Value;
+
+		Point end = start + Far;
+
+		window.MouseDown(start, MouseButton.Left);
+
+		window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+
+		// Act
+		window.MouseUp(end, MouseButton.Left);
+
+		// Assert
+		moves
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>

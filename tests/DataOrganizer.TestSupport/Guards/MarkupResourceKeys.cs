@@ -15,11 +15,6 @@ public static partial class MarkupResourceKeys
 	/// Attribute naming a resource in the element form of a reference.
 	/// </summary>
 	private const string ResourceKeyAttributeName = "ResourceKey";
-
-	/// <summary>
-	/// Name of the <c>x:Key</c> attribute that declares a resource.
-	/// </summary>
-	private static readonly XName KeyAttributeName = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Key";
 	#endregion
 
 	#region Methods
@@ -30,7 +25,7 @@ public static partial class MarkupResourceKeys
 	{
 		return document
 			.Descendants()
-			.Select(static x => x.Attribute(KeyAttributeName))
+			.Select(static x => x.Attribute(XamlNames.Key))
 			.OfType<XAttribute>();
 	}
 
@@ -38,9 +33,15 @@ public static partial class MarkupResourceKeys
 	/// Reads the resource keys a markup file references through a StaticResource or DynamicResource extension or through
 	/// the element form of a reference.
 	/// </summary>
-	public static IEnumerable<string> ReadReferenced(XDocument document)
+	public static IEnumerable<string> ReadReferenced(XDocument document) => ReadReferenced(document.Root!);
+
+	/// <summary>
+	/// Reads the resource keys an element and the elements inside it reference, as
+	/// <see cref="ReadReferenced(XDocument)" /> does for a whole file.
+	/// </summary>
+	public static IEnumerable<string> ReadReferenced(XElement root)
 	{
-		foreach (XElement element in document.Descendants())
+		foreach (XElement element in root.DescendantsAndSelf())
 		{
 			if (element.Attribute(ResourceKeyAttributeName) is { } resourceKey)
 			{

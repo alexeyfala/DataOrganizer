@@ -1,6 +1,7 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using DataOrganizer.UI.Helpers.Views;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -18,7 +19,10 @@ internal sealed class DisableRightClickSelectionBehavior : Behavior<Interactive>
 		object? sender,
 		PointerPressedEventArgs e)
 	{
-		if (AssociatedObject is null || !e.Properties.IsRightButtonPressed)
+		// A press inside a popup of the control is left to the popup, whose light dismiss closes a menu open in it.
+		if (AssociatedObject is null
+			|| !e.Properties.IsRightButtonPressed
+			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, e.Source))
 		{
 			return;
 		}

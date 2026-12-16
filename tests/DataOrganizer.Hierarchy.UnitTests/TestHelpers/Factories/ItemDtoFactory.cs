@@ -23,7 +23,8 @@ internal static class ItemDtoFactory
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
 		EntityKind kind = EntityKind.File,
 		string? editorState = null,
-		DateTime? createdAt = null)
+		DateTime? createdAt = null,
+		byte[]? note = null)
 	{
 		DateTime created = createdAt ?? RandomValues.CreateUtcDateTime();
 
@@ -38,6 +39,7 @@ internal static class ItemDtoFactory
 			IsExecuting = isExecuting,
 			Kind = kind,
 			Name = RandomString.Create(10),
+			Note = note,
 			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(created)
 		};
 	}
@@ -68,7 +70,8 @@ internal static class ItemDtoFactory
 	public static FolderDto CreateFolderDto(
 		in Guid id = default,
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
-		IEnumerable<ExplorerItemDtoBase>? children = null)
+		IEnumerable<ExplorerItemDtoBase>? children = null,
+		byte[]? note = null)
 	{
 		DateTime createdAt = RandomValues.CreateUtcDateTime();
 
@@ -80,6 +83,7 @@ internal static class ItemDtoFactory
 			Index = RandomValues.CreateIntFrom10To100(),
 			Kind = EntityKind.Folder,
 			Name = RandomString.Create(10),
+			Note = note,
 			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
 		};
 

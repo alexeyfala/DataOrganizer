@@ -2564,6 +2564,172 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorWindow" />: an input inside the open note of a file in the tree opens no menu of the file and leaves
+	/// its row unselected, while the menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(EditorWindow))]
+	public void NoteInput_Leaves_A_File_Row_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(note: [1]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		// The launcher gives every editor window the width of its navigation column.
+		viewModel.SetDefaultNavigationColumnWidth(600.0);
+
+		viewModel
+			.Hierarchy
+			.Add(file);
+
+		EditorWindow sut = new(viewModel)
+		{
+			Height = 700.0,
+			Width = 1000.0
+		};
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Grid row = sut.FindTreeRow(file)!;
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = "Note";
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isFileMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		bool isSelected = sut.FindTreeItem(file)!.IsSelected;
+
+		sut.Close();
+
+		// Assert
+		isFileMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		isSelected
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="EditorWindow" />: an input inside the open note of a folder in the tree opens no menu of the folder and
+	/// leaves its row collapsed and unselected, while the menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(EditorWindow))]
+	public void NoteInput_Leaves_A_Folder_Row_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [ItemDtoFactory.CreateFileDto()], note: [1]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		// The launcher gives every editor window the width of its navigation column.
+		viewModel.SetDefaultNavigationColumnWidth(600.0);
+
+		viewModel
+			.Hierarchy
+			.Add(folder);
+
+		EditorWindow sut = new(viewModel)
+		{
+			Height = 700.0,
+			Width = 1000.0
+		};
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Grid row = sut.FindTreeRow(folder)!;
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = "Note";
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isFolderMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		TreeViewItem item = sut.FindTreeItem(folder)!;
+
+		bool isExpanded = item.IsExpanded;
+
+		bool isSelected = item.IsSelected;
+
+		sut.Close();
+
+		// Assert
+		isFolderMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		isExpanded
+			.Should()
+			.BeFalse();
+
+		isSelected
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.Receive(ShowInEditorMessage)" />: a request of an embedded editor to show its file selects
 	/// the file in the tree.
 	/// </summary>

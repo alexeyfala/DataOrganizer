@@ -13,9 +13,11 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.DatasetRecords.Dto;
+using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Services;
@@ -40,6 +42,7 @@ using Material.Icons.Avalonia;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
@@ -2242,6 +2245,137 @@ internal sealed class DatasetEditorViewTests
 		recordsScroller.Offset.Y
 			.Should()
 			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorView" />: an input inside the open note of a record opens no menu of the record, leaves it
+	/// unselected and its group expanded and starts no drag, while the menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(nameof(RecordNoteInputCases))]
+	[NoteHost(typeof(DatasetEditorView))]
+	public void NoteInput_Leaves_A_Record_Alone(DatasetRecordBase record, NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		List<DatasetRecordDragEndedMessage> drags = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes<DatasetRecordBase[]>([record]),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ItemsControl recordsHost = sut.GetControl<ItemsControl>(RecordsHostName);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		Control container = recordsHost.ContainerFromIndex(0)!;
+
+		Grid row = FindRow(container);
+
+		NoteView note = container
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		note.OpenNote();
+
+		WeakReferenceMessenger
+			.Default
+			.Register<List<DatasetRecordDragEndedMessage>, DatasetRecordDragEndedMessage>(
+				drags,
+				static (recipient, message) => recipient.Add(message));
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isRecordMenuOpen = row.ContextFlyout!.IsOpen;
+
+		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
+
+		DatasetRecordBase? selected = viewModel.SelectedRecord;
+
+		bool[] expanded = [.. viewModel.Records.OfType<RecordsGroup>().Select(static x => x.IsExpanded)];
+
+		window.Close();
+
+		// Assert
+		isRecordMenuOpen
+			.Should()
+			.BeFalse();
+
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		selected
+			.Should()
+			.BeNull();
+
+		expanded
+			.Should()
+			.NotContain(false);
+
+		drags
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>
@@ -4546,6 +4680,44 @@ internal sealed class DatasetEditorViewTests
 		return ControlAutomationPeer
 			.CreatePeerForElement(control)
 			.GetName();
+	}
+
+	/// <summary>
+	/// Every input of <see cref="NoteInputCases.All" /> inside the note of each kind of record: a key and a value, a value and
+	/// a group.
+	/// </summary>
+	private static IEnumerable<TestCaseData> RecordNoteInputCases()
+	{
+		DatasetRecordBase[] records =
+		[
+			new KeyValueRecord
+			{
+				Key = "Key",
+				Note = "Note",
+				Value = "Value"
+			},
+			new ValueRecord
+			{
+				Note = "Note",
+				Value = "Value"
+			},
+			new RecordsGroup
+			{
+				Children =
+				[
+					new ValueRecord
+					{
+						Value = "Inside"
+					}
+				],
+				Name = "Group",
+				Note = "Note"
+			}
+		];
+
+		return records.SelectMany(static record => NoteInputCases
+			.All
+			.Select(x => new TestCaseData(record, x.Arguments[0], x.Arguments[1])));
 	}
 
 	/// <summary>
