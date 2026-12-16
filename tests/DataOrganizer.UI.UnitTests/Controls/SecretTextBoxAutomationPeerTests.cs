@@ -56,8 +56,8 @@ internal sealed class SecretTextBoxAutomationPeerTests
 	}
 
 	/// <summary>
-	/// <see cref="SecretTextBoxAutomationPeer" />: a change of a masked text raises no change of the value, and a change of
-	/// an open text does.
+	/// <see cref="SecretTextBoxAutomationPeer.OwnerPropertyChanged" />: a change of a masked text raises no change of the
+	/// value, and a change of an open text does.
 	/// </summary>
 	[AvaloniaTest]
 	public void OwnerPropertyChanged_Of_A_Masked_Box_Carries_No_Text([Values] bool isMasked)
