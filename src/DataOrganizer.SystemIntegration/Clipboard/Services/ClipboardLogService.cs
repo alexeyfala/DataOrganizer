@@ -4,6 +4,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
@@ -66,6 +67,11 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 	/// <inheritdoc cref="IToastNotifier" />
 	private readonly IToastNotifier _toastNotifier;
+
+	/// <summary>
+	/// <c>True</c> while polls find the clipboard held open by another program, so that a series of them is logged once.
+	/// </summary>
+	private bool _isClipboardHeld;
 
 	/// <summary>
 	/// <c>True</c> when the service has already been disposed.
@@ -364,6 +370,8 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			.WaitAsync()
 			.ConfigureAwait(false);
 
+		bool isClipboardHeld = false;
+
 		try
 		{
 			bool isSensitive = await _clipboard
@@ -428,12 +436,24 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 				.PostAsync(_history.HandleClipboardCleared)
 				.ConfigureAwait(false);
 		}
+		catch (ClipboardBusyException)
+		{
+			isClipboardHeld = true;
+
+			// The next polls meet the same hold until the other program lets the clipboard go.
+			if (!_isClipboardHeld)
+			{
+				_logger.LogDebug("Clipboard poll skipped: another program holds the clipboard open.");
+			}
+		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Clipboard poll failed: {ex.Message}");
+			_logger.LogException(ex, breakInDebugger: false);
 		}
 		finally
 		{
+			_isClipboardHeld = isClipboardHeld;
+
 			_clearGate.Release();
 		}
 	}

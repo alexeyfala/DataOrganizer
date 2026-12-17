@@ -6,6 +6,7 @@ using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
@@ -15,6 +16,8 @@ using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factories;
 using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using Serilog;
+using Serilog.Events;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -1199,6 +1202,135 @@ internal sealed class ClipboardLogServiceTests
 		entry.IsActive
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.PollOnceAsync" />: a clipboard another program holds open is not taken for an empty
+	/// one, and the history stays as it is.
+	/// </summary>
+	[Test]
+	public async Task PollOnceAsync_Leaves_The_History_While_The_Clipboard_Is_Held()
+	{
+		// Arrange
+		IClipboardHistory history = Substitute.For<IClipboardHistory>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			clipboard
+				.TryReadTextAsync()
+				.Returns(Task.FromException<string?>(new ClipboardBusyException()));
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(history);
+
+			// A clear posted by mistake would reach the history only through a dispatcher that runs it.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		// Act
+		await sut.PollOnceAsync();
+
+		// Assert
+		history
+			.DidNotReceive()
+			.HandleClipboardCleared();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.PollOnceAsync" />: a read that fails for another reason than a held clipboard is
+	/// logged as an error.
+	/// </summary>
+	[Test]
+	public async Task PollOnceAsync_Logs_A_Failed_Read_As_An_Error()
+	{
+		// Arrange
+		ILogger logger = Substitute.For<ILogger>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			clipboard
+				.TryReadTextAsync()
+				.Returns(Task.FromException<string?>(new InvalidOperationException()));
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(logger);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		// Act
+		await sut.PollOnceAsync();
+
+		// Assert
+		logger
+			.Received(1)
+			.Error(Arg.Any<InvalidOperationException>(), Arg.Any<string>(), Arg.Any<string>());
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.PollOnceAsync" />: the polls that find the clipboard held open by another program
+	/// write one debug line for each series of them, and no error.
+	/// </summary>
+	[Test]
+	public async Task PollOnceAsync_Logs_Each_Series_Of_Holds_Once()
+	{
+		// Arrange
+		ILogger logger = Substitute.For<ILogger>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			Task<string?> held = Task.FromException<string?>(new ClipboardBusyException());
+
+			// Two polls meet the hold, the third finds the clipboard free, the fourth meets a new hold.
+			clipboard
+				.TryReadTextAsync()
+				.Returns(held, held, Task.FromResult<string?>(null), held);
+
+			logger
+				.IsEnabled(LogEventLevel.Debug)
+				.Returns(true);
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(logger);
+
+			// The free poll posts the clear of the highlight.
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		// Act
+		await sut.PollOnceAsync();
+
+		await sut.PollOnceAsync();
+
+		await sut.PollOnceAsync();
+
+		await sut.PollOnceAsync();
+
+		// Assert
+		logger
+			.Received(2)
+			.Debug(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+
+		logger
+			.DidNotReceive()
+			.Error(Arg.Any<Exception>(), Arg.Any<string>(), Arg.Any<string>());
 	}
 
 	/// <summary>

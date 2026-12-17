@@ -2,9 +2,11 @@ using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using AwesomeAssertions;
 using DataOrganizer.Shared.Constants;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
 using DataOrganizer.TestSupport.Common;
@@ -15,7 +17,9 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Clipboard;
@@ -27,6 +31,11 @@ namespace DataOrganizer.UI.UnitTests.Services.Clipboard;
 internal sealed class ClipboardAccessorTests
 {
 	#region Data
+	/// <summary>
+	/// HRESULT of <c>CLIPBRD_E_CANT_OPEN</c>, with which Avalonia fails a read while another program holds the clipboard.
+	/// </summary>
+	private const int ClipboardCantOpenHResult = unchecked((int)0x800401D0);
+
 	/// <summary>
 	/// Name of the file on the clipboard.
 	/// </summary>
@@ -77,6 +86,36 @@ internal sealed class ClipboardAccessorTests
 		result
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ContainsOwnershipMarkerAsync" />: a clipboard another program holds open fails the read
+	/// as busy.
+	/// </summary>
+	[Test]
+	public async Task ContainsOwnershipMarkerAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.GetDataFormatsAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.ContainsOwnershipMarkerAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 
 	/// <summary>
@@ -136,6 +175,36 @@ internal sealed class ClipboardAccessorTests
 		result
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ContainsRestoreMarkerAsync" />: a clipboard another program holds open fails the read as
+	/// busy.
+	/// </summary>
+	[Test]
+	public async Task ContainsRestoreMarkerAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.GetDataFormatsAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.ContainsRestoreMarkerAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 
 	/// <summary>
@@ -222,36 +291,6 @@ internal sealed class ClipboardAccessorTests
 					DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ExcludeFromMonitorProcessing),
 					DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ClipboardHistoryItemId)
 				]);
-
-			builder.RegisterInstance(clipboard);
-		});
-
-		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
-
-		// Act
-		bool result = await sut.ContainsSensitivityMarkerAsync();
-
-		// Assert
-		result
-			.Should()
-			.BeFalse();
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardAccessor.ContainsSensitivityMarkerAsync" />: a clipboard that fails to list its formats marks
-	/// nothing as a secret.
-	/// </summary>
-	[Test]
-	public async Task ContainsSensitivityMarkerAsync_Is_False_When_The_Clipboard_Fails()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
-
-			clipboard
-				.GetDataFormatsAsync()
-				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(clipboard);
 		});
@@ -368,6 +407,100 @@ internal sealed class ClipboardAccessorTests
 		result
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ContainsSensitivityMarkerAsync" />: a clipboard that fails to list its formats fails the
+	/// read, so that the failure is not taken for content without a secret.
+	/// </summary>
+	[Test]
+	public async Task ContainsSensitivityMarkerAsync_Lets_A_Failure_Out()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.GetDataFormatsAsync()
+				.ThrowsAsync(new InvalidOperationException());
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.ContainsSensitivityMarkerAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<InvalidOperationException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ContainsSensitivityMarkerAsync" />: a clipboard another program holds open while its
+	/// history flag is read fails the read as busy.
+	/// </summary>
+	[Test]
+	public async Task ContainsSensitivityMarkerAsync_Reports_A_Clipboard_Held_At_The_History_Flag_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.GetDataFormatsAsync()
+				.Returns([DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanIncludeInClipboardHistory)]);
+
+			clipboard
+				.TryGetValueAsync(Arg.Is<DataFormat<byte[]>>(format => format!.Identifier == ClipboardSensitivityMarkers.CanIncludeInClipboardHistory))
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.ContainsSensitivityMarkerAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ContainsSensitivityMarkerAsync" />: a clipboard another program holds open fails the read
+	/// as busy.
+	/// </summary>
+	[Test]
+	public async Task ContainsSensitivityMarkerAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.GetDataFormatsAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.ContainsSensitivityMarkerAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 
 	/// <summary>
@@ -855,10 +988,11 @@ internal sealed class ClipboardAccessorTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardAccessor.TryReadFilesAsync" />: a clipboard that fails to give its files gives none.
+	/// <see cref="ClipboardAccessor.TryReadFilesAsync" />: a clipboard that fails to give its files fails the read, so that
+	/// the failure is not taken for a clipboard without files.
 	/// </summary>
 	[Test]
-	public async Task TryReadFilesAsync_Is_Null_When_The_Clipboard_Fails()
+	public async Task TryReadFilesAsync_Lets_A_Failure_Out()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -875,12 +1009,12 @@ internal sealed class ClipboardAccessorTests
 		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
 
 		// Act
-		IReadOnlyList<ClipboardFileSystemEntry>? result = await sut.TryReadFilesAsync();
+		Func<Task> read = sut.TryReadFilesAsync;
 
 		// Assert
-		result
+		await read
 			.Should()
-			.BeNull();
+			.ThrowAsync<InvalidOperationException>();
 	}
 
 	/// <summary>
@@ -922,6 +1056,35 @@ internal sealed class ClipboardAccessorTests
 		result!.Select(static x => x.IsFolder)
 			.Should()
 			.Equal(true, false);
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadFilesAsync" />: a clipboard another program holds open fails the read as busy.
+	/// </summary>
+	[Test]
+	public async Task TryReadFilesAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.TryGetFilesAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadFilesAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 
 	/// <summary>
@@ -1012,10 +1175,11 @@ internal sealed class ClipboardAccessorTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardAccessor.TryReadHtmlAsync" />: a clipboard that fails to give its HTML gives none.
+	/// <see cref="ClipboardAccessor.TryReadHtmlAsync" />: a clipboard that fails to give its HTML fails the read, so that
+	/// the failure is not taken for a text without HTML.
 	/// </summary>
 	[Test]
-	public async Task TryReadHtmlAsync_Is_Null_When_The_Clipboard_Fails()
+	public async Task TryReadHtmlAsync_Lets_A_Failure_Out()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1032,12 +1196,12 @@ internal sealed class ClipboardAccessorTests
 		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
 
 		// Act
-		string? result = await sut.TryReadHtmlAsync();
+		Func<Task> read = sut.TryReadHtmlAsync;
 
 		// Assert
-		result
+		await read
 			.Should()
-			.BeNull();
+			.ThrowAsync<InvalidOperationException>();
 	}
 
 	/// <summary>
@@ -1075,10 +1239,77 @@ internal sealed class ClipboardAccessorTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardAccessor.TryReadImagePngAsync" />: a clipboard that fails to give its image gives none.
+	/// <see cref="ClipboardAccessor.TryReadHtmlAsync" />: a clipboard another program holds open fails the read as busy.
 	/// </summary>
 	[Test]
-	public async Task TryReadImagePngAsync_Is_Null_When_The_Clipboard_Fails()
+	public async Task TryReadHtmlAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.TryGetValueAsync(Arg.Any<DataFormat<byte[]>>())
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadHtmlAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadImagePngAsync" />: an image that fails to turn into a PNG fails the read, so
+	/// that the failure is not taken for a clipboard without an image.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task TryReadImagePngAsync_Lets_A_Failed_Encoding_Out()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			using MemoryStream png = new(ImageFactory.CreatePng());
+
+			Bitmap bitmap = new(png);
+
+			// A disposed picture has nothing left to encode.
+			bitmap.Dispose();
+
+			clipboard
+				.TryGetBitmapAsync()
+				.Returns(bitmap);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadImagePngAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ObjectDisposedException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadImagePngAsync" />: a clipboard that fails to give its image fails the read, so
+	/// that the failure is not taken for a clipboard without an image.
+	/// </summary>
+	[Test]
+	public async Task TryReadImagePngAsync_Lets_A_Failure_Out()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1095,12 +1326,41 @@ internal sealed class ClipboardAccessorTests
 		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
 
 		// Act
-		byte[]? result = await sut.TryReadImagePngAsync();
+		Func<Task> read = sut.TryReadImagePngAsync;
 
 		// Assert
-		result
+		await read
 			.Should()
-			.BeNull();
+			.ThrowAsync<InvalidOperationException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadImagePngAsync" />: a clipboard another program holds open fails the read as busy.
+	/// </summary>
+	[Test]
+	public async Task TryReadImagePngAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.TryGetBitmapAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadImagePngAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 
 	/// <summary>
@@ -1138,10 +1398,11 @@ internal sealed class ClipboardAccessorTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardAccessor.TryReadTextAsync" />: a clipboard that fails to give its text gives none.
+	/// <see cref="ClipboardAccessor.TryReadTextAsync" />: a clipboard that fails to give its text fails the read, so that
+	/// the failure is not taken for a clipboard without text.
 	/// </summary>
 	[Test]
-	public async Task TryReadTextAsync_Is_Null_When_The_Clipboard_Fails()
+	public async Task TryReadTextAsync_Lets_A_Failure_Out()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1158,12 +1419,71 @@ internal sealed class ClipboardAccessorTests
 		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
 
 		// Act
-		string? result = await sut.TryReadTextAsync();
+		Func<Task> read = sut.TryReadTextAsync;
 
 		// Assert
-		result
+		await read
 			.Should()
-			.BeNull();
+			.ThrowAsync<InvalidOperationException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadTextAsync" />: a COM failure other than a held clipboard fails the read as it is.
+	/// </summary>
+	[Test]
+	public async Task TryReadTextAsync_Lets_Another_Com_Failure_Out()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			// DV_E_FORMATETC.
+			clipboard
+				.TryGetTextAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(unchecked((int)0x80040064))!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadTextAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowExactlyAsync<COMException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.TryReadTextAsync" />: a clipboard another program holds open fails the read as busy.
+	/// </summary>
+	[Test]
+	public async Task TryReadTextAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.TryGetTextAsync()
+				.ThrowsAsync(Marshal.GetExceptionForHR(ClipboardCantOpenHResult)!);
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> read = sut.TryReadTextAsync;
+
+		// Assert
+		await read
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
 	}
 	#endregion
 }
