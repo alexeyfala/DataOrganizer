@@ -3,6 +3,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.UI.Behaviors;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
@@ -98,6 +99,65 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		selectCommand
 			.DidNotReceiveWithAnyArgs()
 			.Execute(default);
+	}
+
+	/// <summary>
+	/// <see cref="ExplorerItemSignalsBehavior.ShowSignal" />: a show that fails reaches
+	/// <see cref="ExplorerItemSignalsBehavior.ExceptionHandler" />.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowSignal_Hands_A_Failed_Show_To_The_Exception_Handler()
+	{
+		// Arrange
+		ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+		ICommand selectCommand = Substitute.For<ICommand>();
+
+		Subject<IReadOnlyList<object>> showSignal = new();
+
+		selectCommand
+			.When(x => x.Execute(Item))
+			.Throw(new InvalidOperationException());
+
+		ListBox list = new()
+		{
+			ItemsSource = Items
+		};
+
+		ExplorerItemSignalsBehavior sut = new()
+		{
+			ExceptionHandler = exceptionHandler,
+			SelectCommand = selectCommand,
+			ShowSignal = showSignal,
+			TimeProvider = new FakeTimeProvider()
+		};
+
+		Interaction
+			.GetBehaviors(list)
+			.Add(sut);
+
+		Window window = new()
+		{
+			Content = list,
+			Height = 200.0,
+			Width = 300.0
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		showSignal.OnNext([Item]);
+
+		window.Close();
+
+		// Assert
+		exceptionHandler
+			.Received(1)
+			.Watch(Arg.Is<Task>(x => x.IsFaulted));
 	}
 
 	/// <summary>

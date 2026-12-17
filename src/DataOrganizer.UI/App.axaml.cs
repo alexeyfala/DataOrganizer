@@ -129,6 +129,7 @@ public sealed class App : Application
 
 		DataTemplates.Add(serviceProvider.GetRequiredService<DocumentTabTemplate>());
 
+		// The launch catches its own failures, so nothing is lost with the task.
 		_ = serviceProvider
 			.GetRequiredService<IAppController>()
 			.LaunchAppAsync();

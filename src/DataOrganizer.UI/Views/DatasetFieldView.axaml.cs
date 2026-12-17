@@ -286,11 +286,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 			return;
 		}
 
-		await writer
+		if (!await writer
 			.WriteTextAsync(Text, IsSensitive)
-			.ConfigureAwait(true);
+			.ConfigureAwait(true))
+		{
+			return;
+		}
 
-		_ = BrushAnimations.ApplyHighlightAnimationAsync(() => AreaBrush);
+		// Not awaited: the command would keep the button disabled while the pulse plays.
+		BrushAnimations.StartHighlight(() => AreaBrush);
 	}
 	#endregion
 
@@ -310,7 +314,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// <summary>
 	/// <see cref="HighlightSignal" /> <see cref="IObserver{T}.OnNext" /> handler.
 	/// </summary>
-	private void HighlightSignal_OnNext(object record) => _ = BrushAnimations.ApplyHighlightAnimationAsync(() => AreaBrush);
+	private void HighlightSignal_OnNext(object record) => BrushAnimations.StartHighlight(() => AreaBrush);
 
 	/// <summary>
 	/// <see cref="IsHiddenProperty" /> changed handler.
@@ -348,7 +352,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// <summary>
 	/// Plays a single highlight pulse on <see cref="AreaBrush" />.
 	/// </summary>
-	public void PulseHighlight() => _ = BrushAnimations.ApplyHighlightAnimationAsync(() => AreaBrush);
+	public void PulseHighlight() => BrushAnimations.StartHighlight(() => AreaBrush);
 
 	/// <inheritdoc />
 	protected override void OnLoaded(RoutedEventArgs e)
