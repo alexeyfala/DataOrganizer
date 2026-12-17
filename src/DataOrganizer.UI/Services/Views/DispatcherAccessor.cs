@@ -48,6 +48,12 @@ public sealed class DispatcherAccessor : IDispatcherAccessor
 	}
 
 	/// <inheritdoc />
+	public Task PostAsync(Func<Task> func, UiPriority priority = default)
+	{
+		return PostAsync<Task>(func, priority).Unwrap();
+	}
+
+	/// <inheritdoc />
 	public Task<TResult> PostAsync<TResult>(Func<TResult> func, UiPriority priority = default)
 	{
 		TaskCompletionSource<TResult> source = new();
