@@ -2,6 +2,7 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
@@ -42,6 +43,12 @@ internal sealed class ClipboardLogServiceTests
 	/// Path of the file on the clipboard.
 	/// </summary>
 	private static readonly string FilePath = TestPath.Combine(FolderName, "a.txt");
+
+	/// <summary>
+	/// Mirrors the internal pause of <see cref="ClipboardClearRetry" /> before the next try of a clear that met a held
+	/// clipboard.
+	/// </summary>
+	private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.0);
 	#endregion
 
 	#region Methods
@@ -134,6 +141,14 @@ internal sealed class ClipboardLogServiceTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
 			builder
 				.RegisterType<ClipboardHistory>()
 				.As<IClipboardHistory>();
@@ -147,6 +162,8 @@ internal sealed class ClipboardLogServiceTests
 
 		ClipboardLogService sut = mock.Create<ClipboardLogService>();
 
+		await sut.PollOnceAsync();
+
 		// Act
 		await sut.ClearAllAsync();
 
@@ -154,6 +171,140 @@ internal sealed class ClipboardLogServiceTests
 		await clipboard
 			.Received(1)
 			.ClearAsync();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.ClearAllAsync" />: until the system clipboard is emptied, the next poll does not capture
+	/// the cleared content still on it.
+	/// </summary>
+	[Test]
+	public async Task ClearAllAsync_Keeps_The_Cleared_Payload_From_The_Next_Poll()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			// The clear of the system clipboard has not gone through: the content stays on it.
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		// Act
+		await sut.ClearAllAsync();
+
+		await sut.PollOnceAsync();
+
+		// Assert
+		sut.Entries
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.ClearAllAsync" />: content copied after the last poll is left on the system clipboard.
+	/// </summary>
+	[Test]
+	public async Task ClearAllAsync_Leaves_A_Payload_Copied_Since()
+	{
+		// Arrange
+		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			// The poll sees one copy, the clear finds the next.
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a", "b");
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		// Act
+		await sut.ClearAllAsync();
+
+		// Assert
+		await clipboard
+			.DidNotReceive()
+			.ClearAsync();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.ClearAllAsync" />: once the system clipboard is emptied, the same content copied again
+	/// is captured as new.
+	/// </summary>
+	[Test]
+	public async Task ClearAllAsync_Lets_The_Same_Payload_Be_Captured_Again_After_The_Clear()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			// The content copied again before a poll sees the emptied clipboard.
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		// Act
+		await sut.ClearAllAsync();
+
+		await sut.PollOnceAsync();
+
+		// Assert
+		sut.Entries.OfType<ClipboardTextEntry>().Select(x => x.Text)
+			.Should()
+			.Equal("a");
 	}
 
 	/// <summary>
@@ -366,6 +517,48 @@ internal sealed class ClipboardLogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="ClipboardLogService.ClearEntriesAsync" />: the content left on the system clipboard is captured again once
+	/// the logging resumes.
+	/// </summary>
+	[Test]
+	public async Task ClearEntriesAsync_Lets_The_Same_Payload_Be_Captured_Again()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		// Act
+		await sut.ClearEntriesAsync();
+
+		await sut.PollOnceAsync();
+
+		// Assert
+		sut.Entries.OfType<ClipboardTextEntry>().Select(x => x.Text)
+			.Should()
+			.Equal("a");
+	}
+
+	/// <summary>
 	/// <see cref="ClipboardLogService.ClearEntriesAsync" />: clears entries and raises ClearedOnStop.
 	/// </summary>
 	[Test]
@@ -439,6 +632,80 @@ internal sealed class ClipboardLogServiceTests
 		sut.Entries
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogService.DisposeAsync" />: a clear of the system clipboard that waits for a clipboard another
+	/// program holds open stops trying.
+	/// </summary>
+	[Test]
+	public async Task DisposeAsync_Stops_A_Pending_Clear()
+	{
+		// Arrange
+		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+		FakeTimeProvider time = new();
+
+		Task? scheduled = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			clipboard
+				.ClearAsync()
+				.Returns(Task.FromException(new ClipboardBusyException()));
+
+			exceptionHandler.Watch(Arg.Do<Task>(task => scheduled = task));
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(exceptionHandler);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		await sut.ClearAllAsync();
+
+		// Act
+		await Task.Run(() => sut.DisposeAsync().AsTask());
+
+		await Task.Run(() => time.Advance(RetryDelay));
+
+		await Task.Run(() => time.Advance(RetryDelay));
+
+		// Assert
+		bool isDone = scheduled!.IsCompleted;
+
+		isDone
+			.Should()
+			.BeTrue();
+
+		await scheduled;
+
+		await clipboard
+			.Received(1)
+			.ClearAsync();
 	}
 
 	/// <summary>
@@ -1536,6 +1803,49 @@ internal sealed class ClipboardLogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="ClipboardLogService.RemoveAsync" />: until the system clipboard is emptied, the next poll does not capture
+	/// the removed content still on it.
+	/// </summary>
+	[Test]
+	public async Task RemoveAsync_Keeps_The_Removed_Payload_From_The_Next_Poll()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			// The clear of the system clipboard has not gone through: the content stays on it.
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardHistory>()
+				.As<IClipboardHistory>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
+
+		await sut.PollOnceAsync();
+
+		// Act
+		await sut.RemoveAsync(sut.Entries[0]);
+
+		await sut.PollOnceAsync();
+
+		// Assert
+		sut.Entries
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
 	/// <see cref="ClipboardLogService.RemoveAsync" />: a missing entry is a no-op and raises no notification.
 	/// </summary>
 	[Test]
@@ -1589,6 +1899,14 @@ internal sealed class ClipboardLogServiceTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			clipboard
+				.TryReadTextAsync()
+				.Returns("a");
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
 			builder
 				.RegisterType<ClipboardHistory>()
 				.As<IClipboardHistory>();
@@ -1602,17 +1920,11 @@ internal sealed class ClipboardLogServiceTests
 
 		ClipboardLogService sut = mock.Create<ClipboardLogService>();
 
-		ClipboardTextEntry entry = ClipboardEntryFactory.CreateTextEntry("a", [1]);
-
-		// The active entry's content is the one held in the system clipboard.
-		sut
-			.Entries
-			.Add(entry);
-
-		entry.IsActive = true;
+		// The poll makes the content of the system clipboard the active entry.
+		await sut.PollOnceAsync();
 
 		// Act
-		await sut.RemoveAsync(entry);
+		await sut.RemoveAsync(sut.Entries[0]);
 
 		// Assert
 		sut.Entries

@@ -20,6 +20,11 @@ public sealed class AvaloniaClipboard : IAvaloniaClipboard
 
 	/// <inheritdoc cref="IWindowFinder" />
 	private readonly IWindowFinder _windowFinder;
+
+	/// <summary>
+	/// Clipboard of the last window found; <c>null</c> until a window was open.
+	/// </summary>
+	private IClipboard? _clipboard;
 	#endregion
 
 	#region Constructors
@@ -117,8 +122,18 @@ public sealed class AvaloniaClipboard : IAvaloniaClipboard
 
 	#region Helpers
 	/// <summary>
-	/// Finds the clipboard of the first open window.
+	/// Finds the clipboard of the first open window, or the one of the last window found once no window is open.
 	/// </summary>
-	private IClipboard? FindClipboard() => _windowFinder.FindWindow<Window>()?.Clipboard;
+	private IClipboard? FindClipboard()
+	{
+		// Every window hands out the one clipboard of the platform, which outlives the window: the exit clears it after the
+		// last window has closed.
+		if (_windowFinder.FindWindow<Window>()?.Clipboard is { } clipboard)
+		{
+			_clipboard = clipboard;
+		}
+
+		return _clipboard;
+	}
 	#endregion
 }

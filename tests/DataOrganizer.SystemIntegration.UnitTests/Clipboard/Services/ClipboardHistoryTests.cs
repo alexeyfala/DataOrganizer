@@ -35,32 +35,28 @@ internal sealed class ClipboardHistoryTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="ClipboardHistory.Clear" />: the payload still on the clipboard is captured again after a clear.
+	/// <see cref="ClipboardHistory.Clear" />: the payload still on the clipboard stays the last one seen, so it is not
+	/// captured again before the clipboard is emptied.
 	/// </summary>
 	[Test]
-	public void Clear_Lets_The_Same_Payload_Be_Captured_Again()
+	public void Clear_Keeps_The_Payload_Still_On_The_Clipboard_As_Seen()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
 
 		ClipboardHistory sut = mock.Create<ClipboardHistory>();
 
-		ClipboardTextEntry capturedAgain = ClipboardEntryFactory.CreateTextEntry("a", [1]);
-
 		sut.HandleNewPayload([1], () => ClipboardEntryFactory.CreateTextEntry("a", [1]), isSensitive: false, isRestored: false);
 
-		// Act (the same content is still on the clipboard when the logging resumes).
+		// Act (another program still holds the clipboard, so the cleared content is still on it at the next poll).
 		sut.Clear(preservePinned: false);
 
-		sut.HandleNewPayload([1], () => capturedAgain, isSensitive: false, isRestored: false);
+		sut.HandleNewPayload([1], () => ClipboardEntryFactory.CreateTextEntry("a", [1]), isSensitive: false, isRestored: false);
 
 		// Assert
 		sut.Entries
 			.Should()
-			.ContainSingle()
-			.Which
-			.Should()
-			.Be(capturedAgain);
+			.BeEmpty();
 	}
 
 	/// <summary>
@@ -97,6 +93,37 @@ internal sealed class ClipboardHistoryTests
 		ClipboardHistory.ComputeTextEntryHash("t", "<a>one</a>", null)
 			.Should()
 			.Equal(ClipboardHistory.ComputeTextEntryHash("t", "<b>two</b>", null));
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardHistory.ForgetLastPayload" />: the payload still on the clipboard is captured again as new.
+	/// </summary>
+	[Test]
+	public void ForgetLastPayload_Lets_The_Same_Payload_Be_Captured_Again()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ClipboardHistory sut = mock.Create<ClipboardHistory>();
+
+		ClipboardTextEntry capturedAgain = ClipboardEntryFactory.CreateTextEntry("a", [1]);
+
+		sut.HandleNewPayload([1], () => ClipboardEntryFactory.CreateTextEntry("a", [1]), isSensitive: false, isRestored: false);
+
+		sut.Clear(preservePinned: false);
+
+		// Act (the same content is still on the clipboard when the logging resumes).
+		sut.ForgetLastPayload();
+
+		sut.HandleNewPayload([1], () => capturedAgain, isSensitive: false, isRestored: false);
+
+		// Assert
+		sut.Entries
+			.Should()
+			.ContainSingle()
+			.Which
+			.Should()
+			.Be(capturedAgain);
 	}
 
 	/// <summary>
@@ -1012,11 +1039,11 @@ internal sealed class ClipboardHistoryTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardHistory.Remove" />: after the active entry is removed, the same payload copied again is captured
-	/// again.
+	/// <see cref="ClipboardHistory.Remove" />: the payload of the removed active entry stays the last one seen, so it is not
+	/// captured again before the clipboard is emptied.
 	/// </summary>
 	[Test]
-	public void Remove_Of_The_Active_Entry_Lets_Its_Payload_Be_Captured_Again()
+	public void Remove_Of_The_Active_Entry_Keeps_Its_Payload_As_Seen()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
@@ -1025,22 +1052,17 @@ internal sealed class ClipboardHistoryTests
 
 		ClipboardTextEntry entry = ClipboardEntryFactory.CreateTextEntry("a", [1]);
 
-		ClipboardTextEntry copiedAgain = ClipboardEntryFactory.CreateTextEntry("a", [1]);
-
 		sut.HandleNewPayload([1], () => entry, isSensitive: false, isRestored: false);
 
-		// Act (the same content is copied again before a poll sees the emptied clipboard).
+		// Act (another program still holds the clipboard, so the removed content is still on it at the next poll).
 		sut.Remove(entry);
 
-		sut.HandleNewPayload([1], () => copiedAgain, isSensitive: false, isRestored: false);
+		sut.HandleNewPayload([1], () => ClipboardEntryFactory.CreateTextEntry("a", [1]), isSensitive: false, isRestored: false);
 
 		// Assert
 		sut.Entries
 			.Should()
-			.ContainSingle()
-			.Which
-			.Should()
-			.Be(copiedAgain);
+			.BeEmpty();
 	}
 
 	/// <summary>

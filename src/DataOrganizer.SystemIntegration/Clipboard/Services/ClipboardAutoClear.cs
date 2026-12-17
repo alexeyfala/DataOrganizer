@@ -10,27 +10,27 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardAutoClear" />
-public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
+public sealed class ClipboardAutoClear : IAsyncDisposable, IClipboardAutoClear
 {
 	#region Data
 	/// <summary>
-	/// Pause before the next try of a clear that met a clipboard another program holds open.
+	/// Name of the clear in the log line of a hold.
 	/// </summary>
-	private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.0);
+	private const string ClearName = "Auto-clear";
 
 	/// <summary>
 	/// How long a sensitive payload is allowed to remain on the clipboard before being cleared.
 	/// </summary>
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15.0);
 
+	/// <inheritdoc cref="IClipboardClearRetry" />
+	private readonly IClipboardClearRetry _clearRetry;
+
 	/// <inheritdoc cref="IClipboardAccessor" />
 	private readonly IClipboardAccessor _clipboard;
 
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	private readonly ITaskExceptionHandler _exceptionHandler;
-
-	/// <inheritdoc cref="IClipboardGate" />
-	private readonly IClipboardGate _gate;
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -39,7 +39,8 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 	private readonly TimeProvider _timeProvider;
 
 	/// <summary>
-	/// Cancellation source for the current countdown; replaced (and the previous one cancelled) on each arm.
+	/// Cancellation source of the countdown under way, <c>null</c> once it ended; replaced (and the previous one cancelled)
+	/// on each arm.
 	/// </summary>
 	private CancellationTokenSource? _cts;
 	#endregion
@@ -50,14 +51,14 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 	/// </summary>
 	public ClipboardAutoClear(
 		IClipboardAccessor clipboard,
-		IClipboardGate gate,
+		IClipboardClearRetry clearRetry,
 		ILogger logger,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider)
 	{
 		_clipboard = clipboard;
 
-		_gate = gate;
+		_clearRetry = clearRetry;
 
 		_logger = logger;
 
@@ -78,11 +79,37 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 
 		Cancel(previous);
 
-		_exceptionHandler.Watch(RunAsync(next.Token));
+		_exceptionHandler.Watch(RunAsync(next));
 	}
 
 	/// <inheritdoc />
-	public void Dispose() => Cancel(Interlocked.Exchange(ref _cts, null));
+	public async ValueTask DisposeAsync()
+	{
+		// Only a countdown under way may have left a secret of this run on the clipboard.
+		if (Interlocked.Exchange(ref _cts, null) is not { } running)
+		{
+			return;
+		}
+
+		Cancel(running);
+
+		try
+		{
+			await _clearRetry
+				.ClearOnceAsync(_clipboard.ContainsOwnershipMarkerAsync, ClearOnExitAsync)
+				.ConfigureAwait(false);
+		}
+		catch (ClipboardBusyException)
+		{
+			// The exit cannot wait for the other program to let the clipboard go.
+			_logger.LogWarning("Sensitive content stays on the clipboard after the exit: another program holds the clipboard open.");
+		}
+		catch (Exception ex)
+		{
+			// The disposal of the other services goes on.
+			_logger.LogException(ex, breakInDebugger: false);
+		}
+	}
 	#endregion
 
 	#region Helpers
@@ -110,68 +137,59 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 	}
 
 	/// <summary>
-	/// Clears the system clipboard if it still carries this application's sensitive content.
+	/// Empties the clipboard once the timeout has elapsed.
 	/// </summary>
-	private async Task ClearIfStillOwnedAsync()
+	private async Task ClearAfterTimeoutAsync()
 	{
-		await _gate
-			.WaitAsync()
+		await _clipboard
+			.ClearAsync()
 			.ConfigureAwait(false);
 
-		try
-		{
-			// Something else was copied since — leave the current content alone.
-			if (!await _clipboard.ContainsOwnershipMarkerAsync().ConfigureAwait(false))
-			{
-				return;
-			}
-
-			await _clipboard
-				.ClearAsync()
-				.ConfigureAwait(false);
-
-			_logger.LogDebug("Auto-cleared sensitive content from the clipboard after the timeout.");
-		}
-		finally
-		{
-			_gate.Release();
-		}
+		_logger.LogDebug("Auto-cleared sensitive content from the clipboard after the timeout.");
 	}
 
 	/// <summary>
-	/// Awaits the timeout and clears the clipboard unless the countdown was restarted or cancelled; a clipboard another
-	/// program holds open is tried again until the clear is done.
+	/// Empties the clipboard as the application exits before the timeout.
 	/// </summary>
-	private async Task RunAsync(CancellationToken token)
+	private async Task ClearOnExitAsync()
 	{
-		await Task
-			.Delay(Timeout, _timeProvider, token)
-			.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+		await _clipboard
+			.ClearAsync()
+			.ConfigureAwait(false);
 
-		bool isHoldLogged = false;
+		_logger.LogDebug("Auto-cleared sensitive content from the clipboard on exit.");
+	}
 
-		while (!token.IsCancellationRequested)
+	/// <summary>
+	/// Awaits the timeout and clears the clipboard while it still carries this application's sensitive content, unless the
+	/// countdown was restarted or cancelled.
+	/// </summary>
+	private async Task RunAsync(CancellationTokenSource cancellation)
+	{
+		CancellationToken token = cancellation.Token;
+
+		try
 		{
-			try
-			{
-				await ClearIfStillOwnedAsync().ConfigureAwait(false);
-
-				return;
-			}
-			catch (ClipboardBusyException)
-			{
-				// The secret stays on the clipboard until the other program lets it go.
-				if (!isHoldLogged)
-				{
-					isHoldLogged = true;
-
-					_logger.LogDebug("Auto-clear postponed: another program holds the clipboard open.");
-				}
-			}
-
 			await Task
-				.Delay(RetryDelay, _timeProvider, token)
+				.Delay(Timeout, _timeProvider, token)
 				.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+			await _clearRetry
+				.RunAsync(
+					ClearName,
+					_clipboard.ContainsOwnershipMarkerAsync,
+					ClearAfterTimeoutAsync,
+					token)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			// A countdown that ended leaves nothing for the exit to clear.
+			if (Interlocked.CompareExchange(ref _cts, null, cancellation) == cancellation)
+			{
+				// Stryker disable once Statement : equivalent: a source without a timer frees nothing a test can see
+				cancellation.Dispose();
+			}
 		}
 	}
 	#endregion

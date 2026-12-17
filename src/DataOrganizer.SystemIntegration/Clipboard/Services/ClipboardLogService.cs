@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
@@ -38,6 +39,11 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	/// </summary>
 	internal static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(750.0);
 
+	/// <summary>
+	/// Name of the clear of the system clipboard in the log line of a hold.
+	/// </summary>
+	private const string SystemClearName = "Clear of the system clipboard";
+
 	/// <inheritdoc cref="IClipboardAutoClear" />
 	private readonly IClipboardAutoClear _autoClear;
 
@@ -47,11 +53,17 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	/// </summary>
 	private readonly IClipboardGate _clearGate;
 
+	/// <inheritdoc cref="IClipboardClearRetry" />
+	private readonly IClipboardClearRetry _clearRetry;
+
 	/// <inheritdoc cref="IClipboardAccessor" />
 	private readonly IClipboardAccessor _clipboard;
 
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
+
+	/// <inheritdoc cref="ITaskExceptionHandler" />
+	private readonly ITaskExceptionHandler _exceptionHandler;
 
 	/// <inheritdoc cref="IClipboardHistory" />
 	private readonly IClipboardHistory _history;
@@ -90,6 +102,12 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	private Task? _loopTask;
 
 	/// <summary>
+	/// Cancellation source of the clear of the system clipboard that may still wait for a held clipboard; a newer clear
+	/// replaces it.
+	/// </summary>
+	private CancellationTokenSource? _pendingClear;
+
+	/// <summary>
 	/// Linked cancellation source created on start from the user token.
 	/// </summary>
 	private CancellationTokenSource? _stopCts;
@@ -102,17 +120,21 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	public ClipboardLogService(
 		IClipboardAccessor clipboard,
 		IClipboardAutoClear autoClear,
+		IClipboardClearRetry clearRetry,
 		IClipboardGate clearGate,
 		IClipboardHistory history,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
 		IMessenger messenger,
+		ITaskExceptionHandler exceptionHandler,
 		IToastNotifier toastNotifier,
 		TimeProvider timeProvider)
 	{
 		_clipboard = clipboard;
 
 		_autoClear = autoClear;
+
+		_clearRetry = clearRetry;
 
 		_clearGate = clearGate;
 
@@ -123,6 +145,8 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		_logger = logger;
 
 		_messenger = messenger;
+
+		_exceptionHandler = exceptionHandler;
 
 		_toastNotifier = toastNotifier;
 
@@ -178,6 +202,16 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			.ConfigureAwait(false);
 
 		_clearGate.Release();
+
+		// A clear that still waits for a held clipboard ends with the application.
+		if (Interlocked.Exchange(ref _pendingClear, null) is not { } pendingClear)
+		{
+			return;
+		}
+
+		await pendingClear
+			.CancelAsync()
+			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -190,6 +224,8 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			return;
 		}
+
+		bool isOnClipboard = false;
 
 		await _clearGate
 			.WaitAsync()
@@ -211,14 +247,8 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 			NotifyEntryCountChanged();
 
-			// Only the active entry's content actually lives in the system clipboard; empty it so the just-removed
-			// content is not re-captured by the next poll tick (and is gone from a subsequent paste).
-			if (wasActive)
-			{
-				await _clipboard
-					.ClearAsync()
-					.ConfigureAwait(false);
-			}
+			// Only the active entry's content actually lives in the system clipboard.
+			isOnClipboard = wasActive;
 		}
 		catch (Exception ex)
 		{
@@ -228,6 +258,14 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			_clearGate.Release();
 		}
+
+		if (!isOnClipboard)
+		{
+			return;
+		}
+
+		// Emptied so the removed content is gone from a paste and is not captured again by the next poll tick.
+		StartSystemClear(entry.Hash);
 	}
 
 	/// <inheritdoc />
@@ -382,58 +420,18 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 				.ContainsRestoreMarkerAsync()
 				.ConfigureAwait(false);
 
-			if (await _clipboard
-				.TryReadFilesAsync()
-				.ConfigureAwait(false) is { Count: > 0 } fileSystemEntries)
-			{
-				byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
-
-				await _dispatcher
-					.PostAsync(() => _history.HandleNewPayload(hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash), isSensitive, isRestored))
-					.ConfigureAwait(false);
-
-				return;
-			}
-
-			if (await _clipboard
-				.TryReadImagePngAsync()
-				.ConfigureAwait(false) is { Length: > 0 } png)
-			{
-				byte[] hash = SHA256.HashData(png);
-
-				await _dispatcher
-					.PostAsync(() => _history.HandleNewPayload(hash, () => ClipboardLogEntryFactory.CreateImage(png, hash), isSensitive, isRestored))
-					.ConfigureAwait(false);
-
-				return;
-			}
-
-			if (await _clipboard
-				.TryReadTextAsync()
-				.ConfigureAwait(false) is { Length: > 0 } text)
-			{
-				// Read companion formats up front so the hash reflects them: the same text copied as
-				// plain (Notepad) vs formatted (Word) is genuinely different and must not be deduped.
-				string? html = await _clipboard
-					.TryReadHtmlAsync()
-					.ConfigureAwait(false);
-
-				string? rtf = await _clipboard
-					.TryReadRtfAsync()
-					.ConfigureAwait(false);
-
-				byte[] hash = ClipboardHistory.ComputeTextEntryHash(text, html, rtf);
-
-				await _dispatcher
-					.PostAsync(() => _history.HandleNewPayload(hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash), isSensitive, isRestored))
-					.ConfigureAwait(false);
-
-				return;
-			}
-
 			// Nothing capturable on the clipboard (e.g. emptied via Win+V "Clear all") — drop the stale highlight.
+			if (await ReadPayloadAsync().ConfigureAwait(false) is not { } payload)
+			{
+				await _dispatcher
+					.PostAsync(_history.HandleClipboardCleared)
+					.ConfigureAwait(false);
+
+				return;
+			}
+
 			await _dispatcher
-				.PostAsync(_history.HandleClipboardCleared)
+				.PostAsync(() => _history.HandleNewPayload(payload.Hash, payload.CreateEntry, isSensitive, isRestored))
 				.ConfigureAwait(false);
 		}
 		catch (ClipboardBusyException)
@@ -473,6 +471,8 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			return;
 		}
 
+		byte[]? payloadHash = null;
+
 		await _clearGate
 			.WaitAsync()
 			.ConfigureAwait(false);
@@ -489,6 +489,17 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 					$"{(clearSystem ? " and emptying the system clipboard" : " without touching the system clipboard")}.");
 
 				remaining = _history.Clear(preservePinned);
+
+				// Until the system clipboard is emptied, its payload stays the last one seen, so the next poll tick does not
+				// capture it again; without that clear, the content still there is captured again once logging resumes.
+				if (clearSystem)
+				{
+					payloadHash = _history.LastPayloadHash;
+				}
+				else
+				{
+					_history.ForgetLastPayload();
+				}
 			}).ConfigureAwait(false);
 
 			ClipboardLogChangeKind effectiveKind = remaining > 0
@@ -498,17 +509,6 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			NotifyChanged(effectiveKind);
 
 			NotifyEntryCountChanged();
-
-			if (!clearSystem)
-			{
-				return;
-			}
-
-			// Emptying the OS clipboard too, so the just-cleared content is not re-captured
-			// by the next poll tick (it only reappears on a genuine new copy).
-			await _clipboard
-				.ClearAsync()
-				.ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{
@@ -518,6 +518,28 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			_clearGate.Release();
 		}
+
+		if (payloadHash is null)
+		{
+			return;
+		}
+
+		// Emptying the OS clipboard too, so the just-cleared content only reappears on a genuine new copy.
+		StartSystemClear(payloadHash);
+	}
+
+	/// <summary>
+	/// Empties the system clipboard and forgets its payload, so the same content copied again is captured as new.
+	/// </summary>
+	private async Task ClearSystemAsync()
+	{
+		await _clipboard
+			.ClearAsync()
+			.ConfigureAwait(false);
+
+		await _dispatcher
+			.PostAsync(_history.ForgetLastPayload)
+			.ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -529,6 +551,14 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	/// <c>True</c> after the service has been disposed.
 	/// </summary>
 	private bool IsDisposed() => Volatile.Read(ref _isDisposed);
+
+	/// <summary>
+	/// <c>True</c> while the clipboard holds the payload of <paramref name="payloadHash" />.
+	/// </summary>
+	private async Task<bool> IsOnClipboardAsync(byte[] payloadHash)
+	{
+		return await ReadPayloadAsync().ConfigureAwait(false) is { } payload && ClipboardHistory.HashEquals(payload.Hash, payloadHash);
+	}
 
 	/// <summary>
 	/// Polling loop.
@@ -581,6 +611,52 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	private void NotifyEntryCountChanged() => _messenger.Send(new ClipboardLogEntryCountChangedMessage());
 
 	/// <summary>
+	/// Reads the payload of the clipboard the way the history keeps it: its hash and the factory of its entry; <c>null</c>
+	/// when the clipboard holds nothing to capture.
+	/// </summary>
+	private async Task<(byte[] Hash, Func<ClipboardLogEntryBase> CreateEntry)?> ReadPayloadAsync()
+	{
+		if (await _clipboard
+			.TryReadFilesAsync()
+			.ConfigureAwait(false) is { Count: > 0 } fileSystemEntries)
+		{
+			byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
+
+			return (hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
+		}
+
+		if (await _clipboard
+			.TryReadImagePngAsync()
+			.ConfigureAwait(false) is { Length: > 0 } png)
+		{
+			byte[] hash = SHA256.HashData(png);
+
+			return (hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
+		}
+
+		if (await _clipboard
+			.TryReadTextAsync()
+			.ConfigureAwait(false) is { Length: > 0 } text)
+		{
+			// Read companion formats up front so the hash reflects them: the same text copied as
+			// plain (Notepad) vs formatted (Word) is genuinely different and must not be deduped.
+			string? html = await _clipboard
+				.TryReadHtmlAsync()
+				.ConfigureAwait(false);
+
+			string? rtf = await _clipboard
+				.TryReadRtfAsync()
+				.ConfigureAwait(false);
+
+			byte[] hash = ClipboardHistory.ComputeTextEntryHash(text, html, rtf);
+
+			return (hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
+		}
+
+		return null;
+	}
+
+	/// <summary>
 	/// Tells that a restored entry did not reach the clipboard, which leaves the entry where it was.
 	/// </summary>
 	private void ReportUnwrittenRestore(ClipboardLogEntryBase entry)
@@ -596,6 +672,25 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		_toastNotifier.ShowToast(isFilesEntry
 			? Strings.FailedToRestoreMissingFiles
 			: Strings.FailedToRestoreClipboardEntry);
+	}
+
+	/// <summary>
+	/// Empties the system clipboard in the background while it still holds the payload of <paramref name="payloadHash" />,
+	/// trying again while another program holds it open; a newer clear replaces one that still waits.
+	/// </summary>
+	private void StartSystemClear(byte[] payloadHash)
+	{
+		CancellationTokenSource next = new();
+
+		Interlocked
+			.Exchange(ref _pendingClear, next)?
+			.Cancel();
+
+		_exceptionHandler.Watch(_clearRetry.RunAsync(
+			SystemClearName,
+			() => IsOnClipboardAsync(payloadHash),
+			ClearSystemAsync,
+			next.Token));
 	}
 	#endregion
 }

@@ -161,12 +161,12 @@ public sealed class App : Application
 		services.AddTransient<IAtomicFileWriter, AtomicFileWriter>();
 		services.AddTransient<IAutoLockControl, BackgroundServices>();
 		services.AddTransient<IAutoLockSettings, AutoLockSettings>();
-		services.AddTransient<IAvaloniaClipboard, AvaloniaClipboard>();
 		services.AddTransient<IBackedUpWriter, BackedUpWriter>();
 		services.AddTransient<IBackgroundServices, BackgroundServices>();
 		services.AddTransient<IBuildInfo, BuildInfo>();
 		services.AddTransient<ICheckMarks, CheckMarks>();
 		services.AddTransient<IClipboardAccessor, ClipboardAccessor>();
+		services.AddTransient<IClipboardClearRetry, ClipboardClearRetry>();
 		services.AddTransient<IClipboardHistoryUnlocker, ClipboardHistoryUnlocker>();
 		services.AddTransient<IClipboardLogSeeder, ClipboardLogSeeder>();
 		services.AddTransient<IClipboardTextWriter, ClipboardTextWriter>();
@@ -295,6 +295,7 @@ public sealed class App : Application
 		services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
 		services.AddSingleton<IAppUptime, AppUptime>();
 		services.AddSingleton<IAutoLockService, AutoLockService>();
+		services.AddSingleton<IAvaloniaClipboard, AvaloniaClipboard>();
 		services.AddSingleton<IAvaloniaLogForwarder, AvaloniaLogForwarder>();
 		services.AddSingleton<IClipboardAutoClear, ClipboardAutoClear>();
 		services.AddSingleton<IClipboardGate, ClipboardGate>();
