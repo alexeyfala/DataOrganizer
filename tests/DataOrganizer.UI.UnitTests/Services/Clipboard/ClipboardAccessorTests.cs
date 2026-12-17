@@ -59,6 +59,66 @@ internal sealed class ClipboardAccessorTests
 
 	#region Methods
 	/// <summary>
+	/// <see cref="ClipboardAccessor.ClearAsync" />: a clear that fails for another reason than a held clipboard fails as
+	/// it is.
+	/// </summary>
+	[Test]
+	public async Task ClearAsync_Lets_Another_Failure_Out()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.ClearAsync()
+				.ThrowsAsync(new InvalidOperationException());
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> clear = sut.ClearAsync;
+
+		// Assert
+		await clear
+			.Should()
+			.ThrowExactlyAsync<InvalidOperationException>();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAccessor.ClearAsync" />: a clipboard another program holds open, which Avalonia gives up
+	/// opening with a timeout, fails the clear as busy.
+	/// </summary>
+	[Test]
+	public async Task ClearAsync_Reports_A_Held_Clipboard_As_Busy()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAvaloniaClipboard clipboard = Substitute.For<IAvaloniaClipboard>();
+
+			clipboard
+				.ClearAsync()
+				.ThrowsAsync(new TimeoutException("Timeout opening clipboard."));
+
+			builder.RegisterInstance(clipboard);
+		});
+
+		ClipboardAccessor sut = mock.Create<ClipboardAccessor>();
+
+		// Act
+		Func<Task> clear = sut.ClearAsync;
+
+		// Assert
+		await clear
+			.Should()
+			.ThrowAsync<ClipboardBusyException>();
+	}
+
+	/// <summary>
 	/// <see cref="ClipboardAccessor.ContainsOwnershipMarkerAsync" />: the marker the application puts on its secrets is
 	/// found.
 	/// </summary>

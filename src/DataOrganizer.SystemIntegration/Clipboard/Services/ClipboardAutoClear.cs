@@ -1,5 +1,6 @@
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using Serilog;
 using System;
@@ -12,6 +13,11 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 {
 	#region Data
+	/// <summary>
+	/// Pause before the next try of a clear that met a clipboard another program holds open.
+	/// </summary>
+	private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.0);
+
 	/// <summary>
 	/// How long a sensitive payload is allowed to remain on the clipboard before being cleared.
 	/// </summary>
@@ -133,7 +139,8 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 	}
 
 	/// <summary>
-	/// Awaits the timeout and clears the clipboard unless the countdown was restarted or cancelled.
+	/// Awaits the timeout and clears the clipboard unless the countdown was restarted or cancelled; a clipboard another
+	/// program holds open is tried again until the clear is done.
 	/// </summary>
 	private async Task RunAsync(CancellationToken token)
 	{
@@ -141,12 +148,31 @@ public sealed class ClipboardAutoClear : IClipboardAutoClear, IDisposable
 			.Delay(Timeout, _timeProvider, token)
 			.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 
-		if (token.IsCancellationRequested)
-		{
-			return;
-		}
+		bool isHoldLogged = false;
 
-		await ClearIfStillOwnedAsync().ConfigureAwait(false);
+		while (!token.IsCancellationRequested)
+		{
+			try
+			{
+				await ClearIfStillOwnedAsync().ConfigureAwait(false);
+
+				return;
+			}
+			catch (ClipboardBusyException)
+			{
+				// The secret stays on the clipboard until the other program lets it go.
+				if (!isHoldLogged)
+				{
+					isHoldLogged = true;
+
+					_logger.LogDebug("Auto-clear postponed: another program holds the clipboard open.");
+				}
+			}
+
+			await Task
+				.Delay(RetryDelay, _timeProvider, token)
+				.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+		}
 	}
 	#endregion
 }

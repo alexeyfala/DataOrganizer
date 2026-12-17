@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 
 /// <summary>
-/// The system clipboard in plain data: texts with their formats, images as PNG and files by their paths. A read that
-/// fails throws, with <see cref="ClipboardBusyException" /> while another program holds the clipboard open.
+/// The system clipboard in plain data: texts with their formats, images as PNG and files by their paths. A read or a
+/// clear that fails throws, with <see cref="ClipboardBusyException" /> while another program holds the clipboard open.
 /// </summary>
 public interface IClipboardAccessor
 {

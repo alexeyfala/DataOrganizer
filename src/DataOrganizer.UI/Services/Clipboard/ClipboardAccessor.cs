@@ -30,6 +30,11 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	private const int ClipboardCantOpenHResult = unchecked((int)0x800401D0);
 
 	/// <summary>
+	/// Message of <see cref="ClipboardBusyException" />.
+	/// </summary>
+	private const string ClipboardHeldMessage = "Another program holds the clipboard open.";
+
+	/// <summary>
 	/// Linux-only byte[] format that file managers (GNOME/Nautilus and most DEs) require to paste files:
 	/// first line is the operation ("copy"), then one file:// URI per line. Avalonia only advertises
 	/// text/uri-list, which file managers ignore for paste — so we add this format ourselves.
@@ -87,7 +92,20 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ClearAsync() => _clipboard.ClearAsync();
+	public async Task ClearAsync()
+	{
+		try
+		{
+			await _clipboard
+				.ClearAsync()
+				.ConfigureAwait(false);
+		}
+		catch (TimeoutException ex)
+		{
+			// Avalonia gives up opening a clipboard another program holds open this way.
+			throw new ClipboardBusyException(ClipboardHeldMessage, ex);
+		}
+	}
 
 	/// <inheritdoc />
 	public async Task<bool> ContainsOwnershipMarkerAsync()
@@ -475,7 +493,7 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 		catch (COMException ex) when (ex.HResult == ClipboardCantOpenHResult)
 		{
 			// Avalonia reports a held clipboard on Windows this way, so that it is not taken for an empty one.
-			throw new ClipboardBusyException("Another program holds the clipboard open.", ex);
+			throw new ClipboardBusyException(ClipboardHeldMessage, ex);
 		}
 	}
 
