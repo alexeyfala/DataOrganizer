@@ -6,6 +6,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
+using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;

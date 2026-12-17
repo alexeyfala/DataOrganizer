@@ -1,8 +1,8 @@
 using AwesomeAssertions;
-using DataOrganizer.Shared.Extensions;
+using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using System.Threading;
 
-namespace DataOrganizer.Shared.UnitTests.Extensions;
+namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Helpers;
 
 /// <summary>
 /// Tests of <see cref="CancellationTokenSourceExtensions" /> type.

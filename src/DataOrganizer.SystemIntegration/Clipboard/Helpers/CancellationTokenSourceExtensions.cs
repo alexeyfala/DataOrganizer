@@ -1,12 +1,12 @@
 using System;
 using System.Threading;
 
-namespace DataOrganizer.Shared.Extensions;
+namespace DataOrganizer.SystemIntegration.Clipboard.Helpers;
 
 /// <summary>
 /// Cancels a cancellation source that its owner may have disposed already.
 /// </summary>
-public static class CancellationTokenSourceExtensions
+internal static class CancellationTokenSourceExtensions
 {
 	#region Methods
 	/// <summary>
