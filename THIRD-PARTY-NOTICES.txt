@@ -113,7 +113,7 @@ This component is licensed under the MIT License:
 4. Grammars and color themes bundled in TextMateSharp.Grammars
 --------------------------------------------------------------------------
 
-TextMateSharp.Grammars 3.0.1 bundles the TextMate grammars, language
+TextMateSharp.Grammars 3.0.2 bundles the TextMate grammars, language
 configurations and color themes of Visual Studio Code (Copyright (c)
 Microsoft Corporation, MIT License) along with a few other open source color
 themes. The grammars come from the projects listed below, under the licenses
@@ -622,7 +622,7 @@ License of vscode-swift:
   * DynamicData 9.5.0 - Copyright (c) Roland Pheasant
   * Generator.Equals 4.1.0 - Copyright (c) Diego Frata
   * Generator.Equals.Runtime 4.1.0 - Copyright (c) Diego Frata
-  * GregsEx 0.5.7 - Copyright (c) Sébastien Ros
+  * GregsEx 0.7.2 - Copyright (c) Sébastien Ros
   * HarfBuzzSharp 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.Linux 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.macOS 8.3.1.3 - Copyright (c) Microsoft
@@ -668,8 +668,8 @@ License of vscode-swift:
   * Testably.Abstractions 11.1.0 - Copyright (c) Testably
   * Testably.Abstractions.FileSystem.Interface 11.1.0 - Copyright (c) Testably
   * Testably.Abstractions.Interface 11.1.0 - Copyright (c) Testably
-  * TextMateSharp 3.0.1 - Copyright (c) Daniel Peñalba
-  * TextMateSharp.Grammars 3.0.1 - Copyright (c) Daniel Peñalba
+  * TextMateSharp 3.0.2 - Copyright (c) Daniel Peñalba
+  * TextMateSharp.Grammars 3.0.2 - Copyright (c) Daniel Peñalba
   * Tmds.DBus.Protocol 0.94.1 - Copyright (c) Tom Deseyn
   * Xaml.Behaviors 12.2.0 - Copyright (c) Wiesław Šoltés
   * ZString 2.6.0 - Copyright (c) Cysharp
