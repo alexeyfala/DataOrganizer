@@ -383,11 +383,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 		try
 		{
-			cancellation.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// Already disposed — nothing to do.
+			cancellation.CancelUnlessDisposed();
 		}
 		// Stryker disable once Block,Statement : equivalent: a source without a timer frees nothing a test can see
 		finally

@@ -118,22 +118,10 @@ public sealed class ClipboardAutoClear : IAsyncDisposable, IClipboardAutoClear
 	/// </summary>
 	private static void Cancel(CancellationTokenSource? cancellation)
 	{
-		if (cancellation is null)
-		{
-			return;
-		}
-
-		try
-		{
-			cancellation.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// Already disposed by a concurrent arm — nothing to do.
-		}
+		cancellation.CancelUnlessDisposed();
 
 		// Stryker disable once Statement : equivalent: a source without a timer frees nothing a test can see
-		cancellation.Dispose();
+		cancellation?.Dispose();
 	}
 
 	/// <summary>
