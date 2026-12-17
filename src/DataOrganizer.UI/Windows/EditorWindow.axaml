@@ -7,6 +7,7 @@
 	xmlns:common="using:DataOrganizer.Shared.Common"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:diagnostics="using:DataOrganizer.Infrastructure.Diagnostics.Interfaces"
 	xmlns:dialogConstants="using:DataOrganizer.Infrastructure.DialogContracts.Constants"
 	xmlns:dialogHost="using:DialogHostAvalonia"
 	xmlns:enums="using:DataOrganizer.UI.Enums"
@@ -407,6 +408,7 @@
 											<input:DisableRightClickSelectionBehavior />
 
 											<behaviors:ExplorerItemSignalsBehavior
+												ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 												HighlightSignal="{Binding HighlightSignal, Mode=OneWay}"
 												ScrollSignal="{Binding ScrollSignal, Mode=OneWay}"
 												SelectCommand="{Binding SelectObjectCommand, Mode=OneWay}"

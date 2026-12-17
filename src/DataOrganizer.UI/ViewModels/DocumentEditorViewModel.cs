@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Helpers;
 using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.UI.Helpers.Views;
 using System.Collections.Generic;
 
 namespace DataOrganizer.UI.ViewModels;
@@ -71,7 +72,7 @@ public sealed partial class DocumentEditorViewModel : ObservableObject, IEditorS
 	/// Share of the height that the upper half takes while the text is split.
 	/// </summary>
 	[ObservableProperty]
-	public partial double SplitShare { get; set; } = 0.5;
+	public partial double SplitShare { get; set; } = UiConstants.MiddleSplitShare;
 
 	/// <summary>
 	/// Language of the text for the syntax highlighting; <c>null</c> for plain text.

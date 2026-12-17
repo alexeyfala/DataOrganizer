@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.Input;
@@ -14,6 +15,13 @@ namespace DataOrganizer.UI.Behaviors.Input;
 internal sealed class FilePreviewToolTipBehavior : PointerHoverBehaviorBase
 {
 	#region Properties
+	/// <inheritdoc cref="ITaskExceptionHandler" />
+	public ITaskExceptionHandler? ExceptionHandler
+	{
+		get => GetValue(ExceptionHandlerProperty);
+		set => SetValue(ExceptionHandlerProperty, value);
+	}
+
 	/// <inheritdoc cref="IFilePreviewReader" />
 	public IFilePreviewReader? Reader
 	{
@@ -23,6 +31,10 @@ internal sealed class FilePreviewToolTipBehavior : PointerHoverBehaviorBase
 	#endregion
 
 	#region Styled Properties
+	/// <inheritdoc cref="ExceptionHandler" />
+	public static readonly StyledProperty<ITaskExceptionHandler?> ExceptionHandlerProperty = AvaloniaProperty
+		.Register<FilePreviewToolTipBehavior, ITaskExceptionHandler?>(nameof(ExceptionHandler));
+
 	/// <inheritdoc cref="Reader" />
 	public static readonly StyledProperty<IFilePreviewReader?> ReaderProperty = AvaloniaProperty
 		.Register<FilePreviewToolTipBehavior, IFilePreviewReader?>(nameof(Reader));
@@ -37,7 +49,13 @@ internal sealed class FilePreviewToolTipBehavior : PointerHoverBehaviorBase
 
 	#region Methods
 	/// <inheritdoc />
-	protected override void OnHover() => _ = ShowPreviewAsync();
+	protected override void OnHover()
+	{
+		Task preview = ShowPreviewAsync();
+
+		// Without a handler the preview still shows, only its failure goes unobserved.
+		ExceptionHandler?.Watch(preview);
+	}
 
 	/// <inheritdoc />
 	protected override void OnPointerExited()

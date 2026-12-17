@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Notepad.Dto;
+using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Services;
 using System;
 using System.Text.Json;
@@ -92,8 +93,8 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the tabs of the notepad that an earlier build wrote
-	/// are read whole, with the caret of the editor.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the tabs of the notepad
+	/// that an earlier build wrote are read whole, with the caret of the editor.
 	/// </summary>
 	[Test]
 	public void Deserialize_Reads_The_Notepad_Tabs_Of_An_Earlier_Build()
@@ -102,7 +103,9 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		NotepadViewSettings? result = sut.Deserialize<NotepadViewSettings>(RecordedNotepadViewSettings);
+		NotepadViewSettings? result = sut.Deserialize<NotepadViewSettings>(
+			RecordedNotepadViewSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		NotepadViewSettings expected = new()
@@ -156,8 +159,8 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 	}
 
 	/// <summary>
-	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string)" />: the tabs of the notepad that named their texts by
-	/// numbers are not read, so the tabs come from the files of the texts alone.
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the tabs of the notepad
+	/// that named their texts by numbers are not read, so the tabs come from the files of the texts alone.
 	/// </summary>
 	[Test]
 	public void Deserialize_Refuses_The_Notepad_Tabs_Of_Numbered_Texts()
@@ -166,7 +169,9 @@ internal sealed class NotepadViewSettingsFormatCompatibilityTests
 		SystemTextJsonSerializer sut = new();
 
 		// Act
-		Action act = () => sut.Deserialize<NotepadViewSettings>(RecordedNumberedNotepadViewSettings);
+		Action act = () => sut.Deserialize<NotepadViewSettings>(
+			RecordedNumberedNotepadViewSettings,
+			JsonDefaults.StrictReadOptions);
 
 		// Assert
 		act

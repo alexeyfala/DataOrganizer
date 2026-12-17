@@ -1267,17 +1267,24 @@ public sealed partial class EditorViewModel :
 
 	#region Methods
 	/// <summary>
-	/// Restores the navigation column and the read-only mode from the stored settings.
+	/// Restores the navigation column and the read-only mode from the stored settings, if any; a width that was never
+	/// stored or cannot size a view is the default one for a window <paramref name="windowWidth" /> wide.
 	/// </summary>
-	public void Initialize(EditorWindowSettings windowSettings)
+	public void Initialize(EditorWindowSettings? windowSettings, double windowWidth)
 	{
-		// A width that was never stored keeps the default one.
-		if (windowSettings.NavigationColumnWidth > default(double))
+		if (windowSettings is not null && ViewLengthHelper.IsUsable(windowSettings.NavigationColumnWidth))
 		{
 			NavigationColumnWidth = windowSettings.NavigationColumnWidth;
 		}
+		else
+		{
+			SetDefaultNavigationColumnWidth(windowWidth);
+		}
 
-		IsReadOnly = windowSettings.IsReadOnly;
+		if (windowSettings is not null)
+		{
+			IsReadOnly = windowSettings.IsReadOnly;
+		}
 	}
 
 	/// <inheritdoc />

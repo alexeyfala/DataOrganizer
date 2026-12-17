@@ -9,6 +9,7 @@ using AwesomeAssertions;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.UI.Behaviors.Input;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -42,6 +43,72 @@ internal sealed class FilePreviewToolTipBehaviorTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="FilePreviewToolTipBehavior" />: a preview that fails reaches
+	/// <see cref="FilePreviewToolTipBehavior.ExceptionHandler" />.
+	/// </summary>
+	[AvaloniaTest]
+	public void Hover_Hands_A_Failed_Preview_To_The_Exception_Handler()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		FakeTimeProvider time = new();
+
+		ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+		IFilePreviewReader reader = Substitute.For<IFilePreviewReader>();
+
+		reader
+			.ReadPreviewAsync(file)
+			.Returns(Task.FromException<string?>(new InvalidOperationException()));
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = file,
+			Height = 50.0,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = 50.0
+		};
+
+		Window window = new()
+		{
+			Content = target,
+			Height = 200.0,
+			Width = 200.0
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		FilePreviewToolTipBehavior sut = new()
+		{
+			Delay = Delay,
+			ExceptionHandler = exceptionHandler,
+			Reader = reader,
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		};
+
+		sut.Attach(target);
+
+		window.MouseMove(Inside);
+
+		// Act
+		time.Advance(TimeSpan.FromMilliseconds(Delay));
+
+		window.Close();
+
+		// Assert
+		exceptionHandler
+			.Received(1)
+			.Watch(Arg.Is<Task>(x => x.IsFaulted));
+	}
+
 	/// <summary>
 	/// <see cref="FilePreviewToolTipBehavior" />: a hover over a file that has no text to show opens no tip.
 	/// </summary>

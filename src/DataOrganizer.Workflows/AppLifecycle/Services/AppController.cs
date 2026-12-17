@@ -255,6 +255,9 @@ public sealed class AppController :
 		catch (Exception ex)
 		{
 			_logger.LogException(ex);
+
+			// Without the main window nothing would end the process, which would keep the slot of its instance.
+			_exceptionHandler.Watch(StopAppAsync());
 		}
 	}
 

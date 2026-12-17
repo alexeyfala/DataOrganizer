@@ -7,6 +7,7 @@ using Avalonia.Media.Transformation;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Hierarchy.FilteredLists.Dto;
+using DataOrganizer.UI.Helpers.Views;
 using System;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
@@ -203,9 +204,11 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 			.GetCurrentPoint(AssociatedObject)
 			.Properties;
 
+		// A press inside a popup of the row, whose events pass through the row, drags nothing.
 		if (!IsEnabled
 			|| !properties.IsLeftButtonPressed
-			|| AssociatedObject?.Parent is not ItemsControl itemsControl)
+			|| AssociatedObject?.Parent is not ItemsControl itemsControl
+			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, e.Source))
 		{
 			return;
 		}

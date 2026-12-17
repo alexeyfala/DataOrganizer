@@ -2,6 +2,7 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
+	xmlns:diagnostics="using:DataOrganizer.Infrastructure.Diagnostics.Interfaces"
 	xmlns:documents="using:DataOrganizer.Documents.FileContents.Interfaces"
 	xmlns:encryption="using:DataOrganizer.Hierarchy.Enums"
 	xmlns:entities="using:DataOrganizer.Hierarchy.Dto"
@@ -60,7 +61,9 @@
 				</materialIcons:MaterialIcon.Styles>
 
 				<Interaction.Behaviors>
-					<input:FilePreviewToolTipBehavior Reader="{markup:Resolve {x:Type documents:IFilePreviewReader}}" />
+					<input:FilePreviewToolTipBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						Reader="{markup:Resolve {x:Type documents:IFilePreviewReader}}" />
 				</Interaction.Behaviors>
 			</materialIcons:MaterialIcon>
 

@@ -44,11 +44,15 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
-
       - name: Install the macOS workload
         run: dotnet workload install macos
+
+      # Each release of the workload requires the Xcode released with it, whose version ends the name of its SDK pack.
+      - name: Select the Xcode of the workload
+        run: |
+          PACK=$(ls -d "$DOTNET_ROOT"/packs/Microsoft.macOS.Sdk.net*_* | sort -V | tail -1)
+          sudo xcode-select -s "/Applications/Xcode_${PACK##*_}.app"
+          xcodebuild -version
 
       # The registrar of the release builds, which are made on an Intel Mac (docs/Development/MacOS_Intel_Build.md).
       - name: Publish the universal app

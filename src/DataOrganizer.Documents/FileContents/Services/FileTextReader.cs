@@ -6,6 +6,7 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using System.Text.Json;
@@ -145,7 +146,7 @@ public sealed class FileTextReader : IFileTextReader
 		try
 		{
 			return _jsonSerializer
-				.Deserialize<FileEditorState>(json)
+				.Deserialize<FileEditorState>(json, JsonDefaults.StrictReadOptions)
 				.Encoding;
 		}
 		// Stryker disable once Block : without the block the method returns null as well

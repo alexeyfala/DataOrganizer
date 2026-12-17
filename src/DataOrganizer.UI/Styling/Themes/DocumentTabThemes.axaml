@@ -78,11 +78,9 @@
 						Icon="CloseBoxMultipleOutline"
 						IconForeground="{StaticResource WarningBrush}" />
 
-					<controls:FlyoutButton
-						Command="{Binding $parent[controls:DocumentTabControl].CloseAllTabsCommand}"
-						Header="{x:Static prop:Strings.CloseAllTabs}"
-						Icon="CloseBoxMultiple"
-						IconForeground="{StaticResource WarningBrush}" />
+					<ContentPresenter
+						Content="{Binding Mode=OneWay}"
+						ContentTemplate="{Binding $parent[controls:DocumentTabControl].TabStripMenuTemplate, Mode=OneWay}" />
 
 					<StackPanel
 						IsVisible="{Binding $parent[controls:DocumentTabControl].AdditionalMenuItemsTemplate, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -94,6 +92,16 @@
 							ContentTemplate="{Binding $parent[controls:DocumentTabControl].AdditionalMenuItemsTemplate, Mode=OneWay}" />
 					</StackPanel>
 				</StackPanel>
+			</DataTemplate>
+		</Setter>
+
+		<Setter Property="TabStripMenuTemplate">
+			<DataTemplate x:DataType="system:Object">
+				<controls:FlyoutButton
+					Command="{Binding $parent[controls:DocumentTabControl].CloseAllTabsCommand}"
+					Header="{x:Static prop:Strings.CloseAllTabs}"
+					Icon="CloseBoxMultiple"
+					IconForeground="{StaticResource WarningBrush}" />
 			</DataTemplate>
 		</Setter>
 

@@ -137,6 +137,34 @@ internal sealed class EditorStateMapperTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorStateMapper.Apply" />: a stored font size outside its limits takes the nearest one.
+	/// </summary>
+	[TestCase(0.0, FileEditorState.MinFontSize)]
+	[TestCase(-3.0, FileEditorState.MinFontSize)]
+	[TestCase(100.0, FileEditorState.MaxFontSize)]
+	[TestCase(double.PositiveInfinity, FileEditorState.MaxFontSize)]
+	public void Apply_Keeps_The_Font_Size_Within_Its_Limits(double stored, double expected)
+	{
+		// Arrange
+		IEditorStateValues values = Substitute.For<IEditorStateValues>();
+
+		FileEditorState state = new()
+		{
+			FontSize = stored
+		};
+
+		ISyntaxRegistry syntaxRegistry = Substitute.For<ISyntaxRegistry>();
+
+		// Act
+		EditorStateMapper.Apply(values, state, syntaxRegistry);
+
+		// Assert
+		values.FontSize
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="EditorStateMapper.Apply" />: a stored language is restored, none gives the default one, and a language
 	/// without a grammar leaves the text plain.
 	/// </summary>

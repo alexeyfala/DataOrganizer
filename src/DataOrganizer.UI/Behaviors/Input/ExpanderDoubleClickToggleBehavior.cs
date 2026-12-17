@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
+using DataOrganizer.UI.Helpers.Views;
 using System.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Input;
@@ -22,9 +23,12 @@ internal sealed class ExpanderDoubleClickToggleBehavior : Behavior<Interactive>
 		object? sender,
 		PointerPressedEventArgs e)
 	{
-		// A button inside the header takes its own clicks, while the expander's button lies outside the header.
+		// A button inside the header takes its own clicks, while the expander's button lies outside the header; a press
+		// inside a popup of the header is left to the popup, whose light dismiss closes a menu open in it.
 		if (e.ClickCount == 2
+			|| AssociatedObject is null
 			|| e.Source is not Visual visual
+			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, visual)
 			|| visual.GetSelfAndLogicalAncestors().TakeWhile(x => x != AssociatedObject).OfType<Button>().Any())
 		{
 			return;

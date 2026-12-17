@@ -113,7 +113,7 @@ This component is licensed under the MIT License:
 4. Grammars and color themes bundled in TextMateSharp.Grammars
 --------------------------------------------------------------------------
 
-TextMateSharp.Grammars 3.0.1 bundles the TextMate grammars, language
+TextMateSharp.Grammars 3.0.2 bundles the TextMate grammars, language
 configurations and color themes of Visual Studio Code (Copyright (c)
 Microsoft Corporation, MIT License) along with a few other open source color
 themes. The grammars come from the projects listed below, under the licenses
@@ -600,20 +600,20 @@ License of vscode-swift:
 6. MIT License (MIT)
 --------------------------------------------------------------------------
 
-  * Avalonia 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia 12.2.2 - Copyright (c) Avalonia Team
   * Avalonia.AvaloniaEdit 12.0.0 - Copyright (c) Avalonia Team
   * Avalonia.BuildServices 12.0.0 - Copyright (c) Avalonia Team
-  * Avalonia.Desktop 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Fonts.Inter 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.FreeDesktop 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.FreeDesktop.AtSpi 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.HarfBuzz 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Native 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Remote.Protocol 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Skia 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Themes.Fluent 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.Win32 12.2.1 - Copyright (c) Avalonia Team
-  * Avalonia.X11 12.2.1 - Copyright (c) Avalonia Team
+  * Avalonia.Desktop 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Fonts.Inter 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.FreeDesktop 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.FreeDesktop.AtSpi 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.HarfBuzz 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Native 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Remote.Protocol 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Skia 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Themes.Fluent 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.Win32 12.2.2 - Copyright (c) Avalonia Team
+  * Avalonia.X11 12.2.2 - Copyright (c) Avalonia Team
   * AvaloniaEdit.TextMate 12.0.0 - Copyright (c) Avalonia Team
   * Baksteen.Extensions.DeepCopy 1.0.5 - Copyright (c) jpmikkers
   * Bogus 35.6.5 - Copyright (c) Brian Chavez
@@ -622,16 +622,16 @@ License of vscode-swift:
   * DynamicData 9.5.0 - Copyright (c) Roland Pheasant
   * Generator.Equals 4.1.0 - Copyright (c) Diego Frata
   * Generator.Equals.Runtime 4.1.0 - Copyright (c) Diego Frata
-  * GregsEx 0.5.7 - Copyright (c) Sébastien Ros
+  * GregsEx 0.7.2 - Copyright (c) Sébastien Ros
   * HarfBuzzSharp 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.Linux 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.macOS 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.WebAssembly 8.3.1.3 - Copyright (c) Microsoft
   * HarfBuzzSharp.NativeAssets.Win32 8.3.1.3 - Copyright (c) Microsoft
   * Interop.UIAutomationClient 10.19041.0 - Copyright (c) Roemer
-  * Mapster 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
-  * Mapster.Core 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
-  * Mapster.DependencyInjection 10.0.14 - Copyright (c) chaowlert,eric_swann,andrerav
+  * Mapster 10.0.15 - Copyright (c) chaowlert,eric_swann,andrerav
+  * Mapster.Core 10.0.15 - Copyright (c) chaowlert,eric_swann,andrerav
+  * Mapster.DependencyInjection 10.0.15 - Copyright (c) chaowlert,eric_swann,andrerav
   * Material.Avalonia 3.22.1 - Copyright (c) Larymar,SKProCH,Appleneko2001
   * Material.Icons 3.0.2 - Copyright (c) SKProCH
   * Material.Icons.Avalonia 3.0.2 - Copyright (c) SKProCH
@@ -668,8 +668,8 @@ License of vscode-swift:
   * Testably.Abstractions 11.1.0 - Copyright (c) Testably
   * Testably.Abstractions.FileSystem.Interface 11.1.0 - Copyright (c) Testably
   * Testably.Abstractions.Interface 11.1.0 - Copyright (c) Testably
-  * TextMateSharp 3.0.1 - Copyright (c) Daniel Peñalba
-  * TextMateSharp.Grammars 3.0.1 - Copyright (c) Daniel Peñalba
+  * TextMateSharp 3.0.2 - Copyright (c) Daniel Peñalba
+  * TextMateSharp.Grammars 3.0.2 - Copyright (c) Daniel Peñalba
   * Tmds.DBus.Protocol 0.94.1 - Copyright (c) Tom Deseyn
   * Xaml.Behaviors 12.2.0 - Copyright (c) Wiesław Šoltés
   * ZString 2.6.0 - Copyright (c) Cysharp

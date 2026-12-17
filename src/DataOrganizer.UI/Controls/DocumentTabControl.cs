@@ -20,9 +20,7 @@ using System.Windows.Input;
 namespace DataOrganizer.UI.Controls;
 
 /// <summary>
-/// A <see cref="TabControl" /> of documents: a button after the tabs adds one, a tab is dragged along the row, closes
-/// by its button, a middle click or its menu, a right click selects it and opens the menu, and Ctrl+Tab goes back to
-/// the tab selected before.
+/// A <see cref="TabControl" /> of documents whose tabs are added, dragged, closed and switched back by Ctrl+Tab.
 /// </summary>
 internal sealed class DocumentTabControl : TabControl
 {
@@ -93,12 +91,22 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <summary>
-	/// Template of the menu of a tab: the items that close tabs, then <see cref="AdditionalMenuItemsTemplate" />.
+	/// Template of the menu of a tab: the items that close the tab or the other ones, <see cref="TabStripMenuTemplate" />,
+	/// then <see cref="AdditionalMenuItemsTemplate" />.
 	/// </summary>
 	public IDataTemplate? TabMenuTemplate
 	{
 		get => GetValue(TabMenuTemplateProperty);
 		set => SetValue(TabMenuTemplateProperty, value);
+	}
+
+	/// <summary>
+	/// Template of the menu of the free place of the strip: the items that act on all tabs.
+	/// </summary>
+	public IDataTemplate? TabStripMenuTemplate
+	{
+		get => GetValue(TabStripMenuTemplateProperty);
+		set => SetValue(TabStripMenuTemplateProperty, value);
 	}
 	#endregion
 
@@ -130,6 +138,10 @@ internal sealed class DocumentTabControl : TabControl
 	/// <inheritdoc cref="TabMenuTemplate" />
 	public static readonly StyledProperty<IDataTemplate?> TabMenuTemplateProperty = AvaloniaProperty
 		.Register<DocumentTabControl, IDataTemplate?>(nameof(TabMenuTemplate));
+
+	/// <inheritdoc cref="TabStripMenuTemplate" />
+	public static readonly StyledProperty<IDataTemplate?> TabStripMenuTemplateProperty = AvaloniaProperty
+		.Register<DocumentTabControl, IDataTemplate?>(nameof(TabStripMenuTemplate));
 	#endregion
 
 	#region Data
@@ -198,19 +210,24 @@ internal sealed class DocumentTabControl : TabControl
 	/// </summary>
 	private void DocumentTabControl_ContextRequested(object? sender, ContextRequestedEventArgs e)
 	{
-		if (e.Handled
-			|| GetTabItem(e.Source) is not { } tab
-			|| TabMenuTemplate is not { } template)
+		if (e.Handled)
 		{
 			return;
 		}
 
-		new LazyMenuFlyout
+		if (GetTabItem(e.Source) is { } tab)
 		{
-			MenuTemplate = template
-		}.ShowAt(tab, showAtPointer: true);
+			e.Handled = ShowMenu(tab, TabMenuTemplate);
 
-		e.Handled = true;
+			return;
+		}
+
+		if (!IsOnFreePlaceOfStrip(e))
+		{
+			return;
+		}
+
+		e.Handled = ShowMenu(this, TabStripMenuTemplate);
 	}
 
 	/// <summary>
@@ -417,6 +434,25 @@ internal sealed class DocumentTabControl : TabControl
 
 	#region Helpers
 	/// <summary>
+	/// Opens at the pointer a menu built from <paramref name="template" /> for <paramref name="target" />; <c>false</c>
+	/// when there is no template.
+	/// </summary>
+	private static bool ShowMenu(Control target, IDataTemplate? template)
+	{
+		if (template is null)
+		{
+			return false;
+		}
+
+		new LazyMenuFlyout
+		{
+			MenuTemplate = template
+		}.ShowAt(target, showAtPointer: true);
+
+		return true;
+	}
+
+	/// <summary>
 	/// Closes every tab.
 	/// </summary>
 	private void CloseAllTabs() => CloseTabs(ItemsView);
@@ -522,6 +558,22 @@ internal sealed class DocumentTabControl : TabControl
 		return ReferenceEquals(tabItem.FindAncestorOfType<TabControl>(), this)
 			? tabItem
 			: null;
+	}
+
+	/// <summary>
+	/// Whether the pointer that asks for a menu stands level with the tabs and off a button, as on the free place of the
+	/// strip.
+	/// </summary>
+	private bool IsOnFreePlaceOfStrip(ContextRequestedEventArgs e)
+	{
+		// The background of the control takes the clicks in the gaps of the content too, so the strip is told by the
+		// height of the row of tabs.
+		return e.Source is Visual source
+			&& source.FindAncestorOfType<Button>(includeSelf: true) is null
+			&& ItemsPanelRoot is { } row
+			&& e.TryGetPosition(row, out Point point)
+			&& point.Y >= 0.0
+			&& point.Y < row.Bounds.Height;
 	}
 
 	/// <summary>

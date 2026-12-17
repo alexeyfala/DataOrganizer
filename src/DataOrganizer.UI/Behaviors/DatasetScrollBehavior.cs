@@ -227,7 +227,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	#region Helpers
 	/// <summary>
 	/// Brings the record of <paramref name="state" /> to the top of <paramref name="scrollViewer" />, scrolled as far into
-	/// it as it was, or from its start if it is no longer that high; a list that cannot build the record, such as a hidden
+	/// it as it was, or from its start if the offset lies outside it; a list that cannot build the record, such as a hidden
 	/// one, stays where it is.
 	/// </summary>
 	private static void BringBack(ScrollViewer scrollViewer, ItemsControl list, DatasetEditorState state)
@@ -246,8 +246,9 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 				return null;
 			}
 
-			// A record that has become shorter than the offset into it, as a group collapsed since, would be out of view.
-			double withinRecordOffset = state.WithinRecordOffset < container.Bounds.Height
+			// A record that has become shorter than the offset into it, as a group collapsed since, would be out of view, and
+			// a negative offset, as a file edited by hand may hold, would leave the record out of place.
+			double withinRecordOffset = state.WithinRecordOffset >= 0.0 && state.WithinRecordOffset < container.Bounds.Height
 				? state.WithinRecordOffset
 				: 0.0;
 

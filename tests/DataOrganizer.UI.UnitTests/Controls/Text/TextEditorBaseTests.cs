@@ -434,12 +434,12 @@ internal sealed class TextEditorBaseTests
 	}
 
 	/// <summary>
-	/// <see cref="TemplatedControl.FontSize" />: the gap between the line numbers and the text grows with the font size.
+	/// <see cref="TemplatedControl.FontSize" />: the gaps before and after the text are equal and grow with the font size.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCase(10.0, 4.0)]
 	[TestCase(40.0, 16.0)]
-	public void FontSize_Sets_The_Gap_Before_The_Text(double fontSize, double expected)
+	public void FontSize_Sets_The_Gaps_Around_The_Text(double fontSize, double expected)
 	{
 		// Arrange, Act
 		TestTextEditor sut = new()
@@ -449,6 +449,10 @@ internal sealed class TextEditorBaseTests
 
 		// Assert
 		sut.TextArea.TextView.Margin.Left
+			.Should()
+			.BeApproximately(expected, 1e-9);
+
+		sut.TextArea.TextView.Margin.Right
 			.Should()
 			.BeApproximately(expected, 1e-9);
 	}

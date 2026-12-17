@@ -19,5 +19,15 @@ public static class JsonDefaults
 		WriteIndented = true,
 		ReferenceHandler = ReferenceHandler.IgnoreCycles
 	};
+
+	/// <summary>
+	/// Options of reading the files the application keeps: a <c>null</c> in a non-nullable property or a number outside
+	/// an enum fails the reading with a <see cref="JsonException" />.
+	/// </summary>
+	public static JsonSerializerOptions StrictReadOptions { get; } = new()
+	{
+		Converters = { new StrictEnumConverterFactory() },
+		RespectNullableAnnotations = true
+	};
 	#endregion
 }

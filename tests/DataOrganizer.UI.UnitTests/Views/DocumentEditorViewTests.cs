@@ -2428,6 +2428,57 @@ internal sealed class DocumentEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentEditorView.ViewState" />: a caret and a scroll offset before the start of the document, as a file
+	/// edited by hand may hold, are brought to its start.
+	/// </summary>
+	[AvaloniaTest]
+	public void ViewState_Clamps_A_Caret_And_An_Offset_Before_The_Document()
+	{
+		// Arrange
+		DocumentEditorView sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 1000)
+		};
+
+		HeadlessWindow.Show(sut);
+
+		// Act
+		sut.ViewState = new DocumentViewState
+		{
+			CaretPosition = new()
+			{
+				Column = -3,
+				Line = -5,
+				VisualColumn = -7
+			},
+			ScrollOffset = new()
+			{
+				X = -100.0,
+				Y = -100.0
+			},
+			SelectionLength = 0,
+			SelectionStart = 0
+		};
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
+
+		(editor.TextArea.Caret.Line, editor.TextArea.Caret.Column)
+			.Should()
+			.Be((1, 1));
+
+		GetScrollViewer(sut).Offset
+			.Should()
+			.Be(default(Vector));
+	}
+
+	/// <summary>
 	/// <see cref="DocumentEditorView.ViewState" />: a selection and a caret beyond the document are brought inside it.
 	/// </summary>
 	[AvaloniaTest]

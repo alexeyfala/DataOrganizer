@@ -178,7 +178,61 @@ internal sealed class SensitiveCopyBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: the cut writes the selection and removes it.
+	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: a cut the clipboard refused leaves the selection in place, as the
+	/// built-in cut does.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Cut_Keeps_The_Selection_The_Clipboard_Refused()
+	{
+		// Arrange
+		const string text = "abcdef";
+
+		TextBox input = new()
+		{
+			Text = text,
+			SelectionStart = 0,
+			SelectionEnd = text.Length
+		};
+
+		IClipboardTextWriter writer = Substitute.For<IClipboardTextWriter>();
+
+		// The refusal is the scenario, though it is the default answer of the double.
+		writer
+			.WriteTextAsync("abc", isSensitive: true)
+			.Returns(false);
+
+		SensitiveCopyBehavior sut = new()
+		{
+			IsSensitive = true,
+			Writer = writer
+		};
+
+		sut.Attach(input);
+
+		input.SelectionEnd = 3;
+
+		RoutedEventArgs args = new(TextBox.CuttingToClipboardEvent);
+
+		// Act
+		input.RaiseEvent(args);
+
+		// Assert
+		args.Handled
+			.Should()
+			.BeTrue();
+
+		input.Text
+			.Should()
+			.Be(text);
+
+		await writer
+			.Received(1)
+			.WriteTextAsync("abc", isSensitive: true);
+	}
+
+	/// <summary>
+	/// <see cref="SensitiveCopyBehavior.IsSensitive" />: the cut writes the selection and removes it once the clipboard
+	/// took it.
 	/// </summary>
 	[AvaloniaTest]
 	public async Task Cut_Removes_The_Written_Selection()
@@ -194,6 +248,10 @@ internal sealed class SensitiveCopyBehaviorTests
 		};
 
 		IClipboardTextWriter writer = Substitute.For<IClipboardTextWriter>();
+
+		writer
+			.WriteTextAsync("abc", isSensitive: true)
+			.Returns(true);
 
 		SensitiveCopyBehavior sut = new()
 		{

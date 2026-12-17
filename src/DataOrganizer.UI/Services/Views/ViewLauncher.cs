@@ -187,7 +187,7 @@ public class ViewLauncher :
 			return;
 		}
 
-		// An unknown value from a damaged file opens the editor, as a missing file does.
+		// A missing or unreadable file opens the editor.
 		CreateEditorWindow().Show();
 	}
 
@@ -274,15 +274,7 @@ public class ViewLauncher :
 
 		WindowPlacementHelper.Restore(window, windowSettings, WindowPlacementHelper.SetDefaultLocation);
 
-		if (windowSettings is null || windowSettings.NavigationColumnWidth <= default(double))
-		{
-			viewModel.SetDefaultNavigationColumnWidth(window.Width);
-		}
-
-		if (windowSettings is not null)
-		{
-			viewModel.Initialize(windowSettings);
-		}
+		viewModel.Initialize(windowSettings, window.Width);
 
 		SaveOnClosing<EditorWindow, EditorWindowSettings>(window, SaveEditorSettings);
 
@@ -304,16 +296,7 @@ public class ViewLauncher :
 
 		WindowPlacementHelper.Restore(window, windowSettings, WindowPlacementHelper.SetDefaultLocation);
 
-		if (windowSettings is not null)
-		{
-			viewModel.Initialize(windowSettings, _windowSettings.Read<FavoritesViewSettings>() ?? new());
-		}
-		else
-		{
-			viewModel.SetDefaultPopupSize();
-
-			viewModel.SetDefaultNavigationColumnWidth();
-		}
+		viewModel.Initialize(windowSettings, _windowSettings.Read<FavoritesViewSettings>() ?? new());
 
 		SaveOnClosing<FavoritesWindow, FavoritesWindowSettings>(window, SaveFavoritesSettings);
 

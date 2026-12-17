@@ -443,6 +443,41 @@ internal sealed class DocumentTabControlTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentTabControl.TabStripMenuTemplate" />: the item of the menu of the free place of the strip closes
+	/// all tabs.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Strip_Menu_Item_Closes_All_Tabs()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first", "second"];
+
+		DocumentTabControl sut = new()
+		{
+			CloseCommand = new RelayCommand<string>(x => items.Remove(x!)),
+			ItemsSource = items
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		window.Click(GetFreePlaceOfStrip(window, sut), MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Point point = window.CenterOf(GetMenuButtons(window)[0]);
+
+		// Act
+		window.Click(point, MouseButton.Left);
+
+		// Assert
+		items
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
 	/// <see cref="DocumentTabControl.CloseOtherTabsCommand" />: cannot be executed while a single tab is open.
 	/// </summary>
 	[AvaloniaTest]
@@ -1363,6 +1398,104 @@ internal sealed class DocumentTabControlTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentTabControl.TabStripMenuTemplate" />: a right click on the add button opens no menu.
+	/// </summary>
+	[AvaloniaTest]
+	public void RightClick_On_The_Add_Button_Opens_No_Menu()
+	{
+		// Arrange
+		ICommand command = Substitute.For<ICommand>();
+
+		// A disabled button lets the press through to the strip below it.
+		command
+			.CanExecute(Arg.Any<object?>())
+			.Returns(true);
+
+		DocumentTabControl sut = new()
+		{
+			AddCommand = command,
+			ItemsSource = new ObservableCollection<string>(["first"])
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		Point point = window.CenterOf(sut.GetAddButton());
+
+		// Act
+		window.Click(point, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTabControl.TabStripMenuTemplate" />: a right click on a free place of the content, below the
+	/// strip, opens no menu.
+	/// </summary>
+	[AvaloniaTest]
+	public void RightClick_On_The_Content_Opens_No_Menu()
+	{
+		// Arrange
+		DocumentTabControl sut = new()
+		{
+			ItemsSource = new ObservableCollection<string>(["first"])
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		Point point = window.CenterOf(sut);
+
+		// Act
+		window.Click(point, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.GetVisualDescendants().OfType<FlyoutPresenter>()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTabControl.TabStripMenuTemplate" />: a right click on the strip right of the tabs and the add
+	/// button opens the menu that closes all tabs.
+	/// </summary>
+	[AvaloniaTest]
+	public void RightClick_On_The_Free_Place_Of_The_Strip_Opens_The_Menu_Of_All_Tabs()
+	{
+		// Arrange
+		DocumentTabControl sut = new()
+		{
+			AddCommand = Substitute.For<ICommand>(),
+			ItemsSource = new ObservableCollection<string>(["first", "second"])
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		Point point = GetFreePlaceOfStrip(window, sut);
+
+		// Act
+		window.Click(point, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		GetMenuButtons(window).Select(x => x.Icon)
+			.Should()
+			.Equal(MaterialIconKind.CloseBoxMultiple);
+	}
+
+	/// <summary>
 	/// <see cref="TabControl.ContentTemplate" />: the selected tab keeps its content while a tab before it closes, with no
 	/// content of another tab built on the way.
 	/// </summary>
@@ -1531,6 +1664,14 @@ internal sealed class DocumentTabControlTests
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Returns a point of the window on the strip of the control near its right edge, level with the tabs.
+	/// </summary>
+	private static Point GetFreePlaceOfStrip(Window window, DocumentTabControl control)
+	{
+		return new(GetRight(window, control) - 10.0, window.CenterOf(control.ContainerFromIndex(0)!).Y);
+	}
+
 	/// <summary>
 	/// Returns the left edge of the control in the coordinates of the root.
 	/// </summary>

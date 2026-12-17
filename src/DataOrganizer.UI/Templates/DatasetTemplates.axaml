@@ -5,8 +5,10 @@
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:dataset="using:DataOrganizer.Documents.DatasetRecords.Models"
+	xmlns:diagnostics="using:DataOrganizer.Infrastructure.Diagnostics.Interfaces"
 	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
+	xmlns:markup="using:DataOrganizer.UI.Markup"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
 	xmlns:views="using:DataOrganizer.UI.Views"
@@ -54,6 +56,7 @@
 				TextBlockDoubleTappedCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditKeyValueCommand}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 						Record="{Binding Mode=OneWay}"
 						Text="{Binding Key, Mode=OneWay}" />
 				</Interaction.Behaviors>
@@ -72,6 +75,7 @@
 				TextBlockDoubleTappedCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditKeyValueCommand}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 						Record="{Binding Mode=OneWay}"
 						Text="{Binding Value, Mode=OneWay}" />
 				</Interaction.Behaviors>
@@ -119,6 +123,7 @@
 				TextBlockDoubleTappedCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditValueCommand}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 						Record="{Binding Mode=OneWay}"
 						Text="{Binding Value, Mode=OneWay}" />
 				</Interaction.Behaviors>
@@ -207,6 +212,7 @@
 								Text="{Binding Name, Mode=OneWay}">
 								<Interaction.Behaviors>
 									<dragAndDrop:DatasetRecordDragBehavior
+										ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 										Record="{Binding Mode=OneWay}"
 										Text="{Binding Name, Mode=OneWay}" />
 								</Interaction.Behaviors>

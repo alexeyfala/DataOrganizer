@@ -21,6 +21,9 @@ public sealed class ClipboardHistory : IClipboardHistory
 	#region Properties
 	/// <inheritdoc />
 	public ObservableCollection<ClipboardLogEntryBase> Entries { get; } = [];
+
+	/// <inheritdoc />
+	public byte[]? LastPayloadHash { get; private set; }
 	#endregion
 
 	#region Data
@@ -34,11 +37,6 @@ public sealed class ClipboardHistory : IClipboardHistory
 
 	/// <inheritdoc cref="IMessenger" />
 	private readonly IMessenger _messenger;
-
-	/// <summary>
-	/// Hash of the most recently observed clipboard payload.
-	/// </summary>
-	private byte[]? _lastHash;
 
 	/// <summary>
 	/// The entry just restored to the system clipboard, awaiting re-baseline to the clipboard's
@@ -125,12 +123,13 @@ public sealed class ClipboardHistory : IClipboardHistory
 
 		int remaining = Entries.Count;
 
-		_lastHash = null;
-
 		ClearActive();
 
 		return remaining;
 	}
+
+	/// <inheritdoc />
+	public void ForgetLastPayload() => LastPayloadHash = null;
 
 	/// <inheritdoc />
 	public void HandleClipboardCleared()
@@ -140,7 +139,7 @@ public sealed class ClipboardHistory : IClipboardHistory
 			return;
 		}
 
-		_lastHash = null;
+		LastPayloadHash = null;
 
 		ClearActive();
 	}
@@ -159,7 +158,7 @@ public sealed class ClipboardHistory : IClipboardHistory
 			// A payload without the marker was copied over the restored entry, so it goes the usual way.
 			if (isRestored)
 			{
-				_lastHash = hash;
+				LastPayloadHash = hash;
 
 				if (!HashEquals(restored.Hash, hash))
 				{
@@ -258,16 +257,7 @@ public sealed class ClipboardHistory : IClipboardHistory
 			return false;
 		}
 
-		bool wasActive = entry.IsActive;
-
 		Entries.RemoveAt(index);
-
-		// Removing the entry currently on the system clipboard: forget the change-detection baseline so
-		// the emptied clipboard is not mistaken for the previous payload on the next poll tick.
-		if (wasActive)
-		{
-			_lastHash = null;
-		}
 
 		return true;
 	}
@@ -306,14 +296,14 @@ public sealed class ClipboardHistory : IClipboardHistory
 			_logger.LogException(ex);
 		}
 	}
-	#endregion
 
-	#region Helpers
 	/// <summary>
 	/// <c>True</c> when two payload hashes are byte-equal.
 	/// </summary>
-	private static bool HashEquals(byte[] left, byte[] right) => left.AsSpan().SequenceEqual(right);
+	internal static bool HashEquals(byte[] left, byte[] right) => left.AsSpan().SequenceEqual(right);
+	#endregion
 
+	#region Helpers
 	/// <summary>
 	/// Clears the active-entry highlight from every entry.
 	/// </summary>
@@ -381,12 +371,12 @@ public sealed class ClipboardHistory : IClipboardHistory
 	/// </summary>
 	private bool IsEchoOrUnchanged(byte[] hash)
 	{
-		if (_lastHash is { } prev && HashEquals(prev, hash))
+		if (LastPayloadHash is { } prev && HashEquals(prev, hash))
 		{
 			return true;
 		}
 
-		_lastHash = hash;
+		LastPayloadHash = hash;
 
 		return false;
 	}

@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,13 @@ namespace DataOrganizer.UI.Behaviors;
 internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsControl>
 {
 	#region Properties
+	/// <inheritdoc cref="ITaskExceptionHandler" />
+	public ITaskExceptionHandler? ExceptionHandler
+	{
+		get => GetValue(ExceptionHandlerProperty);
+		set => SetValue(ExceptionHandlerProperty, value);
+	}
+
 	/// <summary>
 	/// Objects to highlight.
 	/// </summary>
@@ -69,6 +77,10 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	#endregion
 
 	#region Styled Properties
+	/// <inheritdoc cref="ExceptionHandler" />
+	public static readonly StyledProperty<ITaskExceptionHandler?> ExceptionHandlerProperty = AvaloniaProperty
+		.Register<ExplorerItemSignalsBehavior, ITaskExceptionHandler?>(nameof(ExceptionHandler));
+
 	/// <inheritdoc cref="HighlightSignal" />
 	public static readonly StyledProperty<IObservable<object>?> HighlightSignalProperty = AvaloniaProperty
 		.Register<ExplorerItemSignalsBehavior, IObservable<object>?>(nameof(HighlightSignal));
@@ -132,7 +144,7 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 			.GetObservable(ShowSignalProperty)
 			.Select(static x => x ?? Observable.Never<IReadOnlyList<object>>())
 			.Switch()
-			.Subscribe(x => _ = ShowAsync(x, _cancellation.Token))
+			.Subscribe(Show)
 			.DisposeWith(_subscriptions);
 	}
 
@@ -208,7 +220,7 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 			return;
 		}
 
-		_ = BrushAnimations.ApplyHighlightAnimationAsync(() => container.Background as Brush);
+		BrushAnimations.StartHighlight(() => container.Background as Brush);
 	}
 
 	/// <summary>
@@ -222,6 +234,17 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 		}
 
 		_ = BringPathIntoView(items, path);
+	}
+
+	/// <summary>
+	/// Starts <see cref="ShowAsync" /> for a path and hands its task to <see cref="ExceptionHandler" />.
+	/// </summary>
+	private void Show(IReadOnlyList<object> path)
+	{
+		Task show = ShowAsync(path, _cancellation.Token);
+
+		// Without a handler the show still runs, only its failure goes unobserved.
+		ExceptionHandler?.Watch(show);
 	}
 
 	/// <summary>

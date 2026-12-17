@@ -2,14 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces;
 using System;
-using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
@@ -28,6 +28,13 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	{
 		get => GetValue(DragThresholdProperty);
 		set => SetValue(DragThresholdProperty, value);
+	}
+
+	/// <inheritdoc cref="ITaskExceptionHandler" />
+	public ITaskExceptionHandler? ExceptionHandler
+	{
+		get => GetValue(ExceptionHandlerProperty);
+		set => SetValue(ExceptionHandlerProperty, value);
 	}
 
 	/// <summary>
@@ -55,6 +62,12 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// </summary>
 	public static readonly StyledProperty<double> DragThresholdProperty = AvaloniaProperty
 		.Register<DatasetRecordDragBehavior, double>(name: nameof(DragThreshold), 4.0);
+
+	/// <summary>
+	/// Identifies the <see cref="ExceptionHandler" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<ITaskExceptionHandler?> ExceptionHandlerProperty = AvaloniaProperty
+		.Register<DatasetRecordDragBehavior, ITaskExceptionHandler?>(name: nameof(ExceptionHandler));
 
 	/// <summary>
 	/// Identifies the <see cref="Record" /> avalonia property.
@@ -131,7 +144,10 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 
 		_dragStarted = true;
 
-		_ = StartDragAsync();
+		Task drag = StartDragAsync();
+
+		// Without a handler the drag still runs, only its failure goes unobserved.
+		ExceptionHandler?.Watch(drag);
 	}
 
 	/// <summary>
@@ -143,7 +159,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null
-			|| !IsInsideAssociatedObject(e.Source)
+			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, e.Source)
 			|| !e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
 		{
 			return;
@@ -263,20 +279,6 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	}
 
 	/// <summary>
-	/// <c>True</c> when the event source belongs to the visual subtree of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
-	/// </summary>
-	/// <remarks>
-	/// Routed events travel the logical tree, so input from a popup opened inside the element still
-	/// reaches the gesture even though the popup content lives in a visual root of its own.
-	/// </remarks>
-	private bool IsInsideAssociatedObject(object? source)
-	{
-		return AssociatedObject is { } target
-			&& source is Visual visual
-			&& (ReferenceEquals(visual, target) || target.IsVisualAncestorOf(visual));
-	}
-
-	/// <summary>
 	/// Clears the pending drag-gesture state.
 	/// </summary>
 	private void Reset()
@@ -318,11 +320,6 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			{
 				(AssociatedObject as IHighlightable)?.PulseHighlight();
 			}
-		}
-		catch (Exception ex)
-		{
-			// A failed drag must not crash the app; the gesture is simply abandoned.
-			Trace.WriteLine(ex);
 		}
 		finally
 		{

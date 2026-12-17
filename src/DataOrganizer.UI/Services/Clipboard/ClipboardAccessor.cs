@@ -3,6 +3,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
@@ -14,6 +15,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Services.Clipboard;
@@ -22,6 +24,16 @@ namespace DataOrganizer.UI.Services.Clipboard;
 public sealed class ClipboardAccessor : IClipboardAccessor
 {
 	#region Data
+	/// <summary>
+	/// HRESULT of <c>CLIPBRD_E_CANT_OPEN</c>: another program holds the clipboard open.
+	/// </summary>
+	private const int ClipboardCantOpenHResult = unchecked((int)0x800401D0);
+
+	/// <summary>
+	/// Message of <see cref="ClipboardBusyException" />.
+	/// </summary>
+	private const string ClipboardHeldMessage = "Another program holds the clipboard open.";
+
 	/// <summary>
 	/// Linux-only byte[] format that file managers (GNOME/Nautilus and most DEs) require to paste files:
 	/// first line is the operation ("copy"), then one file:// URI per line. Avalonia only advertises
@@ -80,14 +92,25 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ClearAsync() => _clipboard.ClearAsync();
+	public async Task ClearAsync()
+	{
+		try
+		{
+			await _clipboard
+				.ClearAsync()
+				.ConfigureAwait(false);
+		}
+		catch (TimeoutException ex)
+		{
+			// Avalonia gives up opening a clipboard another program holds open this way.
+			throw new ClipboardBusyException(ClipboardHeldMessage, ex);
+		}
+	}
 
 	/// <inheritdoc />
 	public async Task<bool> ContainsOwnershipMarkerAsync()
 	{
-		IReadOnlyList<DataFormat> formats = await _clipboard
-			.GetDataFormatsAsync()
-			.ConfigureAwait(false);
+		IReadOnlyList<DataFormat> formats = await ReadAsync(_clipboard.GetDataFormatsAsync).ConfigureAwait(false);
 
 		return ClipboardSensitivityMarkerWriter.ContainsOwnershipMarker(formats);
 	}
@@ -95,9 +118,7 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	/// <inheritdoc />
 	public async Task<bool> ContainsRestoreMarkerAsync()
 	{
-		IReadOnlyList<DataFormat> formats = await _clipboard
-			.GetDataFormatsAsync()
-			.ConfigureAwait(false);
+		IReadOnlyList<DataFormat> formats = await ReadAsync(_clipboard.GetDataFormatsAsync).ConfigureAwait(false);
 
 		return ClipboardRestoreMarker.IsAmong(formats);
 	}
@@ -105,40 +126,29 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	/// <inheritdoc />
 	public async Task<bool> ContainsSensitivityMarkerAsync()
 	{
-		try
+		IReadOnlyList<DataFormat> formats = await ReadAsync(_clipboard.GetDataFormatsAsync).ConfigureAwait(false);
+
+		if (formats.Any(static format => format.Identifier == ClipboardSensitivityMarkers.ClipboardHistoryItemId))
 		{
-			IReadOnlyList<DataFormat> formats = await _clipboard
-				.GetDataFormatsAsync()
-				.ConfigureAwait(false);
-
-			if (formats.Any(static format => format.Identifier == ClipboardSensitivityMarkers.ClipboardHistoryItemId))
-			{
-				return false;
-			}
-
-			bool hasHistoryFlag = false;
-
-			foreach (DataFormat format in formats)
-			{
-				if (SensitivityMarkerIdentifiers.Contains(format.Identifier))
-				{
-					return true;
-				}
-
-				if (format.Identifier == ClipboardSensitivityMarkers.CanIncludeInClipboardHistory)
-				{
-					hasHistoryFlag = true;
-				}
-			}
-
-			return hasHistoryFlag && await IsHistoryExcludedAsync().ConfigureAwait(false);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
 			return false;
 		}
+
+		bool hasHistoryFlag = false;
+
+		foreach (DataFormat format in formats)
+		{
+			if (SensitivityMarkerIdentifiers.Contains(format.Identifier))
+			{
+				return true;
+			}
+
+			if (format.Identifier == ClipboardSensitivityMarkers.CanIncludeInClipboardHistory)
+			{
+				hasHistoryFlag = true;
+			}
+		}
+
+		return hasHistoryFlag && await IsHistoryExcludedAsync().ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -314,20 +324,7 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ClipboardFileSystemEntry>?> TryReadFilesAsync()
 	{
-		IStorageItem[]? items;
-
-		try
-		{
-			items = await _clipboard
-				.TryGetFilesAsync()
-				.ConfigureAwait(false);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
+		IStorageItem[]? items = await ReadAsync(_clipboard.TryGetFilesAsync).ConfigureAwait(false);
 
 		if (items is null || items.Length == 0)
 		{
@@ -379,20 +376,7 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	/// <inheritdoc />
 	public async Task<byte[]?> TryReadImagePngAsync()
 	{
-		Bitmap? bitmap;
-
-		try
-		{
-			bitmap = await _clipboard
-				.TryGetBitmapAsync()
-				.ConfigureAwait(false);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
+		Bitmap? bitmap = await ReadAsync(_clipboard.TryGetBitmapAsync).ConfigureAwait(false);
 
 		if (bitmap is null)
 		{
@@ -410,12 +394,6 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 				return output.ToArray();
 			}
 		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
 		finally
 		{
 			bitmap.Dispose();
@@ -426,21 +404,7 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	public Task<string?> TryReadRtfAsync() => TryReadFormattedTextAsync(RtfFormat);
 
 	/// <inheritdoc />
-	public async Task<string?> TryReadTextAsync()
-	{
-		try
-		{
-			return await _clipboard
-				.TryGetTextAsync()
-				.ConfigureAwait(false);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
-	}
+	public Task<string?> TryReadTextAsync() => ReadAsync(_clipboard.TryGetTextAsync);
 	#endregion
 
 	#region Helpers
@@ -517,15 +481,30 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 	}
 
 	/// <summary>
+	/// Runs a read of the clipboard; a clipboard another program holds open fails it with
+	/// <see cref="ClipboardBusyException" />.
+	/// </summary>
+	private static async Task<T> ReadAsync<T>(Func<Task<T>> read)
+	{
+		try
+		{
+			return await read().ConfigureAwait(false);
+		}
+		catch (COMException ex) when (ex.HResult == ClipboardCantOpenHResult)
+		{
+			// Avalonia reports a held clipboard on Windows this way, so that it is not taken for an empty one.
+			throw new ClipboardBusyException(ClipboardHeldMessage, ex);
+		}
+	}
+
+	/// <summary>
 	/// <c>True</c> when the <see cref="ClipboardSensitivityMarkers.CanIncludeInClipboardHistory" /> DWORD reads as 0 (exclude from log).
 	/// </summary>
 	private async Task<bool> IsHistoryExcludedAsync()
 	{
 		DataFormat<byte[]> format = DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanIncludeInClipboardHistory);
 
-		byte[]? value = await _clipboard
-			.TryGetValueAsync(format)
-			.ConfigureAwait(false);
+		byte[]? value = await ReadAsync(() => _clipboard.TryGetValueAsync(format)).ConfigureAwait(false);
 
 		// A missing or non-zero value means the content is allowed in log (not sensitive).
 		return value is { Length: > 0 } && value.All(static x => x == 0);
@@ -541,22 +520,11 @@ public sealed class ClipboardAccessor : IClipboardAccessor
 			return null;
 		}
 
-		try
-		{
-			byte[]? bytes = await _clipboard
-				.TryGetValueAsync(format)
-				.ConfigureAwait(false);
+		byte[]? bytes = await ReadAsync(() => _clipboard.TryGetValueAsync(format)).ConfigureAwait(false);
 
-			return bytes is null
-				? null
-				: TextDefaults.Encoding.GetString(bytes);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
+		return bytes is null
+			? null
+			: TextDefaults.Encoding.GetString(bytes);
 	}
 	#endregion
 }

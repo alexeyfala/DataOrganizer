@@ -15,7 +15,9 @@ public interface IJsonSerializer
 	/// <summary>
 	/// Deserializes a Json string into <typeparamref name="T"/>.
 	/// </summary>
-	T? Deserialize<T>([StringSyntax(StringSyntaxAttribute.Json)] string json);
+	T? Deserialize<T>(
+		[StringSyntax(StringSyntaxAttribute.Json)] string json,
+		JsonSerializerOptions? options = null);
 
 	/// <summary>
 	/// Deserializes UTF-8 encoded Json bytes into <typeparamref name="T"/>, avoiding the

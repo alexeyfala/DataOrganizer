@@ -2,11 +2,16 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Settings.Services;
+using DataOrganizer.Infrastructure.WindowContracts.Enums;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
 using DataOrganizer.TestSupport.Common;
+using NSubstitute;
+using Serilog;
 using System.IO;
 using System.IO.Abstractions;
+using System.Linq;
+using System.Text.Json;
 using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Settings.Services;
@@ -73,14 +78,18 @@ internal sealed class JsonFileStoreTests
 	}
 
 	/// <summary>
-	/// <see cref="JsonFileStore.Read{T}" />: a missing file gives the default value.
+	/// <see cref="JsonFileStore.Read{T}" />: a missing file gives the default value and leaves the log alone.
 	/// </summary>
 	[Test]
-	public void Read_Gives_The_Default_For_A_Missing_File()
+	public void Read_Gives_The_Default_For_A_Missing_File_Silently()
 	{
 		// Arrange
+		ILogger logger = Substitute.For<ILogger>();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			builder.RegisterInstance(logger);
+
 			builder
 				.RegisterType<MockFileSystem>()
 				.As<IFileSystem>()
@@ -100,6 +109,126 @@ internal sealed class JsonFileStoreTests
 		result
 			.Should()
 			.BeNull();
+
+		logger
+			.ReceivedCalls()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="JsonFileStore.Read{T}" />: a <c>null</c> in a non-nullable property gives the default value.
+	/// </summary>
+	[Test]
+	public void Read_Gives_The_Default_For_A_Null_In_A_Non_Nullable_Property()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(Folder);
+
+		files
+			.File
+			.WriteAllText(FilePath, """{ "Name": null, "Number": 42 }""");
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		JsonFileStore sut = mock.Create<JsonFileStore>();
+
+		// Act
+		JsonSample? result = sut.Read<JsonSample>(FilePath);
+
+		// Assert
+		result
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="JsonFileStore.Read{T}" />: a number that names no member of an enum gives the default value.
+	/// </summary>
+	[Test]
+	public void Read_Gives_The_Default_For_A_Number_Outside_An_Enum()
+	{
+		// Arrange
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(Folder);
+
+		files
+			.File
+			.WriteAllText(FilePath, "5");
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		JsonFileStore sut = mock.Create<JsonFileStore>();
+
+		// Act
+		WindowKind result = sut.Read<WindowKind>(FilePath);
+
+		// Assert
+		result
+			.Should()
+			.Be(default);
+	}
+
+	/// <summary>
+	/// <see cref="JsonFileStore.Read{T}" />: a file that is there but cannot be read reaches the log.
+	/// </summary>
+	[Test]
+	public void Read_Logs_A_File_That_Cannot_Be_Read()
+	{
+		// Arrange
+		ILogger logger = Substitute.For<ILogger>();
+
+		MockFileSystem files = new();
+
+		files
+			.Directory
+			.CreateDirectory(Folder);
+
+		files
+			.File
+			.WriteAllText(FilePath, """{ "Name": """);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(logger);
+
+			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		JsonFileStore sut = mock.Create<JsonFileStore>();
+
+		// Act
+		_ = sut.Read<JsonSample>(FilePath);
+
+		// Assert
+		logger.ReceivedCalls().SelectMany(static x => x.GetArguments()).OfType<JsonException>()
+			.Should()
+			.ContainSingle();
 	}
 
 	/// <summary>

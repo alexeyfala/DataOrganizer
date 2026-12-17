@@ -26,8 +26,38 @@ internal sealed class SecretTextBoxAutomationPeerTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SecretTextBoxAutomationPeer" />: a change of a masked text raises no change of the value, and a change of
-	/// an open text does.
+	/// <see cref="AutomationPeer.IsPassword" />: a box is a password box only while it hides its text.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(true, false, true)]
+	[TestCase(true, true, false)]
+	[TestCase(false, false, false)]
+	public void IsPassword_Holds_Only_While_The_Text_Is_Hidden(
+		bool isMasked,
+		bool isRevealed,
+		bool expected)
+	{
+		// Arrange
+		SecretTextBox box = new()
+		{
+			PasswordChar = isMasked ? '*' : default,
+			RevealPassword = isRevealed
+		};
+
+		AutomationPeer sut = ControlAutomationPeer.CreatePeerForElement(box);
+
+		// Act
+		bool isPassword = sut.IsPassword();
+
+		// Assert
+		isPassword
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="SecretTextBoxAutomationPeer.OwnerPropertyChanged" />: a change of a masked text raises no change of the
+	/// value, and a change of an open text does.
 	/// </summary>
 	[AvaloniaTest]
 	public void OwnerPropertyChanged_Of_A_Masked_Box_Carries_No_Text([Values] bool isMasked)
@@ -51,6 +81,42 @@ internal sealed class SecretTextBoxAutomationPeerTests
 		changes
 			.Should()
 			.HaveCount(isMasked ? 0 : 1);
+	}
+
+	/// <summary>
+	/// <see cref="SecretTextBoxAutomationPeer.OwnerPropertyChanged" />: opening the eye of a masked box raises the change of
+	/// <see cref="AutomationElementIdentifiers.IsPasswordProperty" /> from true to false.
+	/// </summary>
+	[AvaloniaTest]
+	public void OwnerPropertyChanged_Of_The_Eye_Raises_The_Change_Of_IsPassword()
+	{
+		// Arrange
+		List<AutomationPropertyChangedEventArgs> changes = [];
+
+		SecretTextBox box = new()
+		{
+			PasswordChar = '*',
+			Text = Text
+		};
+
+		AutomationPeer sut = ControlAutomationPeer.CreatePeerForElement(box);
+
+		sut.PropertyChanged += (_, e) => changes.Add(e);
+
+		// Act
+		box.RevealPassword = true;
+
+		// Assert
+		changes
+			.Should()
+			.ContainSingle(x => x.Property == AutomationElementIdentifiers.IsPasswordProperty)
+			.Which
+			.Should()
+			.BeEquivalentTo(new
+			{
+				OldValue = true,
+				NewValue = false
+			});
 	}
 
 	/// <summary>

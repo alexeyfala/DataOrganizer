@@ -11,6 +11,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using DataOrganizer.UI.Behaviors;
+using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Reactive.Linq;
 
@@ -199,7 +200,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	public static readonly StyledProperty<double> SplitShareProperty = AvaloniaProperty
 		.Register<SplitDocumentEditor, double>(
 			name: nameof(SplitShare),
-			defaultValue: MiddleSplitShare);
+			defaultValue: UiConstants.MiddleSplitShare);
 
 	/// <summary>
 	/// Identifies the <see cref="SyntaxLanguage" /> avalonia property.
@@ -225,11 +226,6 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	#endregion
 
 	#region Data
-	/// <summary>
-	/// Share of the upper half that divides the height in the middle.
-	/// </summary>
-	private const double MiddleSplitShare = 0.5;
-
 	/// <summary>
 	/// The least height of a half in a split view.
 	/// </summary>
@@ -422,7 +418,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 		if (!value)
 		{
 			// The next split starts in the middle again.
-			SetCurrentValue(SplitShareProperty, MiddleSplitShare);
+			SetCurrentValue(SplitShareProperty, UiConstants.MiddleSplitShare);
 
 			if (SecondaryEditor is not { } secondaryEditor)
 			{

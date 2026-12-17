@@ -1,6 +1,8 @@
 using Autofac;
 using Autofac.Extras.Moq;
+using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using Microsoft.Extensions.Time.Testing;
@@ -17,6 +19,12 @@ namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 internal sealed class ClipboardAutoClearTests
 {
 	#region Data
+	/// <summary>
+	/// Mirrors the internal pause of <see cref="ClipboardClearRetry" /> before the next try of a clear that met a held
+	/// clipboard.
+	/// </summary>
+	private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1.0);
+
 	/// <summary>
 	/// Mirrors the service's internal auto-clear timeout.
 	/// </summary>
@@ -52,6 +60,10 @@ internal sealed class ClipboardAutoClearTests
 			builder.RegisterInstance(exceptionHandler);
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
 
 			builder
 				.RegisterType<ClipboardGate>()
@@ -104,6 +116,10 @@ internal sealed class ClipboardAutoClearTests
 			builder.RegisterInstance<TimeProvider>(time);
 
 			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
 				.RegisterType<ClipboardGate>()
 				.As<IClipboardGate>();
 		});
@@ -121,55 +137,6 @@ internal sealed class ClipboardAutoClearTests
 		await clipboard
 			.DidNotReceive()
 			.ClearAsync();
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardAutoClear.Arm" />: the clear frees the gate it shares with the log of the clipboard.
-	/// </summary>
-	[Test]
-	public async Task Arm_Frees_The_Gate_After_The_Clear()
-	{
-		// Arrange
-		FakeTimeProvider time = new();
-
-		IClipboardGate gate = Substitute.For<IClipboardGate>();
-
-		Task? scheduled = null;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
-
-			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
-
-			clipboard
-				.ContainsOwnershipMarkerAsync()
-				.Returns(true);
-
-			exceptionHandler.Watch(Arg.Do<Task>(task => scheduled = task));
-
-			builder.RegisterInstance(clipboard);
-
-			builder.RegisterInstance(exceptionHandler);
-
-			builder.RegisterInstance<TimeProvider>(time);
-
-			builder.RegisterInstance(gate);
-		});
-
-		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
-
-		// Act
-		sut.Arm();
-
-		time.Advance(Timeout);
-
-		await scheduled!;
-
-		// Assert
-		gate
-			.Received(1)
-			.Release();
 	}
 
 	/// <summary>
@@ -200,6 +167,10 @@ internal sealed class ClipboardAutoClearTests
 			builder.RegisterInstance(exceptionHandler);
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
 
 			builder
 				.RegisterType<ClipboardGate>()
@@ -234,10 +205,11 @@ internal sealed class ClipboardAutoClearTests
 	}
 
 	/// <summary>
-	/// <see cref="ClipboardAutoClear.Dispose" />: a pending countdown is cancelled and does not clear.
+	/// <see cref="ClipboardAutoClear.DisposeAsync" />: an exit before the timeout clears the secret at once, and the
+	/// countdown clears nothing more.
 	/// </summary>
 	[Test]
-	public async Task Dispose_Cancels_Pending_Clear()
+	public async Task DisposeAsync_Clears_A_Secret_Left_Before_The_Timeout()
 	{
 		// Arrange
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
@@ -250,6 +222,10 @@ internal sealed class ClipboardAutoClearTests
 		{
 			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
 
+			clipboard
+				.ContainsOwnershipMarkerAsync()
+				.Returns(true);
+
 			exceptionHandler.Watch(Arg.Do<Task>(task => scheduled = task));
 
 			builder.RegisterInstance(clipboard);
@@ -259,24 +235,211 @@ internal sealed class ClipboardAutoClearTests
 			builder.RegisterInstance<TimeProvider>(time);
 
 			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
 				.RegisterType<ClipboardGate>()
 				.As<IClipboardGate>();
 		});
 
 		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
 
-		// Act
 		sut.Arm();
 
-		sut.Dispose();
+		// Act
+		await sut.DisposeAsync();
 
-		await scheduled!;
+		await Task.Run(() => time.Advance(Timeout));
+
+		// Assert
+		bool isDone = scheduled!.IsCompleted;
+
+		isDone
+			.Should()
+			.BeTrue();
+
+		await scheduled;
+
+		await clipboard
+			.Received(1)
+			.ClearAsync();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAutoClear.DisposeAsync" />: once the countdown has cleared the clipboard, the exit leaves it alone.
+	/// </summary>
+	[Test]
+	public async Task DisposeAsync_Leaves_The_Clipboard_After_The_Countdown_Ended()
+	{
+		// Arrange
+		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+		FakeTimeProvider time = new();
+
+		Task? scheduled = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			clipboard
+				.ContainsOwnershipMarkerAsync()
+				.Returns(true);
+
+			exceptionHandler.Watch(Arg.Do<Task>(task => scheduled = task));
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(exceptionHandler);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
+		});
+
+		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
+
+		sut.Arm();
 
 		time.Advance(Timeout);
 
+		await scheduled!;
+
+		// Act
+		await sut.DisposeAsync();
+
 		// Assert
 		await clipboard
-			.DidNotReceive()
+			.Received(1)
+			.ClearAsync();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAutoClear.DisposeAsync" />: a clear on exit that fails for another reason than a held clipboard
+	/// lets the exit go on.
+	/// </summary>
+	[Test]
+	public async Task DisposeAsync_Lets_The_Exit_Go_On_When_The_Clear_Fails()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+			clipboard
+				.ContainsOwnershipMarkerAsync()
+				.Returns(true);
+
+			clipboard
+				.ClearAsync()
+				.Returns(Task.FromException(new InvalidOperationException()));
+
+			builder.RegisterInstance(clipboard);
+
+			// The countdown waits on a timer.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
+		});
+
+		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
+
+		sut.Arm();
+
+		// Act
+		Task disposing = sut
+			.DisposeAsync()
+			.AsTask();
+
+		// Assert
+		await FluentActions.Awaiting(() => disposing)
+			.Should()
+			.NotThrowAsync();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardAutoClear.DisposeAsync" />: the tries of a clear that meets a clipboard another program holds open
+	/// stop after one more try on exit, and the refused exit try lets the exit go on.
+	/// </summary>
+	[Test]
+	public async Task DisposeAsync_Stops_The_Retries()
+	{
+		// Arrange
+		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
+
+		FakeTimeProvider time = new();
+
+		Task? scheduled = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			clipboard
+				.ContainsOwnershipMarkerAsync()
+				.Returns(true);
+
+			clipboard
+				.ClearAsync()
+				.Returns(Task.FromException(new ClipboardBusyException()));
+
+			exceptionHandler.Watch(Arg.Do<Task>(task => scheduled = task));
+
+			builder.RegisterInstance(clipboard);
+
+			builder.RegisterInstance(exceptionHandler);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<ClipboardClearRetry>()
+				.As<IClipboardClearRetry>();
+
+			builder
+				.RegisterType<ClipboardGate>()
+				.As<IClipboardGate>();
+		});
+
+		ClipboardAutoClear sut = mock.Create<ClipboardAutoClear>();
+
+		sut.Arm();
+
+		await Task.Run(() => time.Advance(Timeout));
+
+		// Act
+		await Task.Run(() => sut.DisposeAsync().AsTask());
+
+		await Task.Run(() => time.Advance(RetryDelay));
+
+		await Task.Run(() => time.Advance(RetryDelay));
+
+		// Assert
+		bool isDone = scheduled!.IsCompleted;
+
+		isDone
+			.Should()
+			.BeTrue();
+
+		await scheduled;
+
+		// The try at the timeout and the one on exit.
+		await clipboard
+			.Received(2)
 			.ClearAsync();
 	}
 	#endregion

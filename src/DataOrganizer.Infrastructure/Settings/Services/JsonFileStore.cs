@@ -2,6 +2,7 @@ using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
+using Serilog;
 using System;
 using System.IO;
 using System.IO.Abstractions;
@@ -17,17 +18,25 @@ public sealed class JsonFileStore : IJsonFileStore
 
 	/// <inheritdoc cref="IJsonSerializer" />
 	private readonly IJsonSerializer _jsonSerializer;
+
+	/// <inheritdoc cref="ILogger" />
+	private readonly ILogger _logger;
 	#endregion
 
 	#region Constructors
 	/// <summary>
 	/// Initializes a new instance of the <see cref="JsonFileStore" /> class.
 	/// </summary>
-	public JsonFileStore(IFileSystem fileSystem, IJsonSerializer jsonSerializer)
+	public JsonFileStore(
+		IFileSystem fileSystem,
+		IJsonSerializer jsonSerializer,
+		ILogger logger)
 	{
 		_fileSystem = fileSystem;
 
 		_jsonSerializer = jsonSerializer;
+
+		_logger = logger;
 	}
 	#endregion
 
@@ -35,14 +44,24 @@ public sealed class JsonFileStore : IJsonFileStore
 	/// <inheritdoc />
 	public T? Read<T>(string filePath)
 	{
+		if (!_fileSystem
+			.File
+			.Exists(filePath))
+		{
+			return default;
+		}
+
 		try
 		{
-			return _jsonSerializer.Deserialize<T>(_fileSystem.File.ReadAllText(filePath));
+			return _jsonSerializer.Deserialize<T>(
+				_fileSystem.File.ReadAllText(filePath),
+				JsonDefaults.StrictReadOptions);
 		}
-		// Stryker disable once Block : equivalent: an emptied block returns the same default
-		catch (Exception)
+		// Stryker disable once Block : without the block the method returns the default as well, and only the log goes
+		catch (Exception ex)
 		{
-			// A missing or malformed file leaves the caller with its defaults.
+			_logger.LogException(ex, breakInDebugger: false);
+
 			return default;
 		}
 	}

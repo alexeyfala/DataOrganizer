@@ -1,3 +1,4 @@
+using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -5,7 +6,8 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 
 /// <summary>
-/// The system clipboard in plain data: texts with their formats, images as PNG and files by their paths.
+/// The system clipboard in plain data: texts with their formats, images as PNG and files by their paths. A read or a
+/// clear that fails throws, with <see cref="ClipboardBusyException" /> while another program holds the clipboard open.
 /// </summary>
 public interface IClipboardAccessor
 {

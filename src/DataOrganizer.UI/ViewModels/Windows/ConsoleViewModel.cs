@@ -125,7 +125,7 @@ public sealed partial class ConsoleViewModel : ObservableDisposableBase
 		// The window binds the model as it is created, so the model starts from its stored view or from the defaults.
 		ConsoleWindowSettings settings = windowSettings.Read<ConsoleWindowSettings>() ?? new();
 
-		FontSize = settings.FontSize;
+		FontSize = Math.Clamp(settings.FontSize, FileEditorState.MinFontSize, FileEditorState.MaxFontSize);
 
 		WordWrap = settings.WordWrap;
 

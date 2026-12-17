@@ -117,6 +117,33 @@ internal sealed class AppSettingsStoreTests
 	}
 
 	/// <summary>
+	/// <see cref="AppSettingsStore" />: a stored language of the application stays, in any case of its name.
+	/// </summary>
+	[Test]
+	public void Settings_Keep_A_Language_Of_The_Application_In_Any_Case()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+			jsonFileStore
+				.Read<AppSettings>(Arg.Any<string>())
+				.Returns(SettingsFactory.CreateSettings() with { Language = "RU-ru" });
+
+			builder.RegisterInstance(jsonFileStore);
+		});
+
+		// Act
+		AppSettingsStore sut = mock.Create<AppSettingsStore>();
+
+		// Assert
+		sut.Settings.Language
+			.Should()
+			.Be("RU-ru");
+	}
+
+	/// <summary>
 	/// <see cref="AppSettingsStore" />: settings are loaded from the deserialized settings file.
 	/// </summary>
 	[Test]
@@ -143,6 +170,34 @@ internal sealed class AppSettingsStoreTests
 		sut.Settings
 			.Should()
 			.BeEquivalentTo(settings);
+	}
+
+	/// <summary>
+	/// <see cref="AppSettingsStore" />: a stored language the application does not have, as a name edited by hand, gives
+	/// English.
+	/// </summary>
+	[Test]
+	public void Settings_Take_English_For_A_Language_The_Application_Does_Not_Have()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+			jsonFileStore
+				.Read<AppSettings>(Arg.Any<string>())
+				.Returns(SettingsFactory.CreateSettings() with { Language = "xx-yy" });
+
+			builder.RegisterInstance(jsonFileStore);
+		});
+
+		// Act
+		AppSettingsStore sut = mock.Create<AppSettingsStore>();
+
+		// Assert
+		sut.Settings.Language
+			.Should()
+			.Be("en-US");
 	}
 	#endregion
 }

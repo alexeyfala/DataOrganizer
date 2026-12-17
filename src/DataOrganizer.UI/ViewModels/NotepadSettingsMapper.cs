@@ -62,7 +62,7 @@ internal static class NotepadSettingsMapper
 
 	/// <summary>
 	/// Returns a tab of a file with the editor state and the split kept in its settings, if any; the text is read later,
-	/// in the encoding kept with them.
+	/// in the encoding kept with them. A share of the split outside 0 and 1 splits the tab in the middle.
 	/// </summary>
 	public static NotepadTabViewModel CreateTab(
 		string fileName,
@@ -75,7 +75,11 @@ internal static class NotepadSettingsMapper
 
 		if (settings?.Split is { } split)
 		{
-			tab.Editor.SplitShare = split;
+			// A new editor starts with the share of the middle.
+			if (split is > 0.0 and < 1.0)
+			{
+				tab.Editor.SplitShare = split;
+			}
 
 			tab.Editor.IsSplit = true;
 		}

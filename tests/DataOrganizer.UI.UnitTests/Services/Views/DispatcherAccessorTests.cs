@@ -1,10 +1,13 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia.Threading;
+using AwesomeAssertions;
 using DataOrganizer.Shared.Threading.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.UI.Services.Views;
 using NSubstitute;
 using System;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
 
@@ -39,6 +42,51 @@ internal sealed class DispatcherAccessorTests
 		dispatcher
 			.Received(1)
 			.Post(DoNothing, expected);
+	}
+
+	/// <summary>
+	/// <see cref="DispatcherAccessor.PostAsync(Func{Task}, UiPriority)" />: a lambda that returns a task, posted through
+	/// the interface, gives a task that ends with that task and carries its failure.
+	/// </summary>
+	[Test]
+	public async Task PostAsync_Ends_With_The_Posted_Task_And_Its_Failure()
+	{
+		// Arrange
+		TaskCompletionSource work = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcher dispatcher = Substitute.For<IDispatcher>();
+
+			dispatcher
+				.When(x => x.Post(Arg.Any<Action>(), Arg.Any<DispatcherPriority>()))
+				.Do(x => x.Arg<Action>().Invoke());
+
+			builder.RegisterInstance(dispatcher);
+
+			// Resolved by its interface, as the services that post work see it.
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		IDispatcherAccessor sut = mock.Create<IDispatcherAccessor>();
+
+		// Act
+		Task posted = sut.PostAsync(() => work.Task);
+
+		bool isEndedBeforeTheWork = posted.IsCompleted;
+
+		work.SetException(new InvalidOperationException());
+
+		// Assert
+		isEndedBeforeTheWork
+			.Should()
+			.BeFalse();
+
+		await FluentActions.Awaiting(() => posted)
+			.Should()
+			.ThrowAsync<InvalidOperationException>();
 	}
 
 	/// <summary>

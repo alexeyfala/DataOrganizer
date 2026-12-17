@@ -13,11 +13,15 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.DragAndDrop;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using NSubstitute;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.DragAndDrop;
 
@@ -381,6 +385,66 @@ internal sealed class DatasetRecordDragBehaviorTests
 		drags
 			.Should()
 			.ContainSingle();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior" />: a drag that fails reaches <see cref="DatasetRecordDragBehavior.ExceptionHandler" />.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Drag_Hands_A_Failed_Drag_To_The_Exception_Handler()
+	{
+		// Arrange
+		ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+		FailingHighlightableBorder element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		DragDrop.SetAllowDrop(target, true);
+
+		target.AddHandler(DragDrop.DropEvent, (_, e) => e.DragEffects = DragDropEffects.Copy);
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				element,
+				target
+			},
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Orientation = Orientation.Vertical,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			ExceptionHandler = exceptionHandler,
+			Record = new ValueRecord()
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(panel);
+
+		// Act
+		window.DragAndDrop(Start, OverTarget);
+
+		// Assert
+		exceptionHandler
+			.Received(1)
+			.Watch(Arg.Is<Task>(x => x.IsFaulted));
 	}
 
 	/// <summary>
@@ -1031,6 +1095,17 @@ internal sealed class DatasetRecordDragBehaviorTests
 	#endregion
 
 	#region Nested Types
+	/// <summary>
+	/// Element whose highlight pulse fails.
+	/// </summary>
+	private sealed class FailingHighlightableBorder : Border, IHighlightable
+	{
+		#region Methods
+		/// <inheritdoc />
+		public void PulseHighlight() => throw new InvalidOperationException();
+		#endregion
+	}
+
 	/// <summary>
 	/// Element that counts its highlight pulses.
 	/// </summary>

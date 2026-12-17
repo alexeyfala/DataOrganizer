@@ -1,7 +1,9 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -91,6 +93,61 @@ internal sealed class NoteViewTests
 		clicks
 			.Should()
 			.Be(1);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: a menu request that the host of the popup raises outside its content, as the light dismiss
+	/// layer of a menu open in the note does, opens no menu of the element the note belongs to.
+	/// </summary>
+	[AvaloniaTest]
+	public void ContextRequest_From_The_Host_Of_The_Popup_Opens_No_Menu_Of_The_Owner()
+	{
+		// Arrange
+		Flyout ownerMenu = new()
+		{
+			Content = new TextBlock
+			{
+				Text = "Item"
+			}
+		};
+
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		// The note belongs to an element with a menu of its own, as a row of the tree or of a dataset.
+		Window window = HeadlessWindow.Show(new Border
+		{
+			Child = sut,
+			ContextFlyout = ownerMenu
+		});
+
+		sut.OpenNote();
+
+		OverlayPopupHost host = sut
+			.GetNoteText()
+			.GetVisualAncestors()
+			.OfType<OverlayPopupHost>()
+			.Single();
+
+		// Act
+		host.RaiseEvent(new ContextRequestedEventArgs());
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isOpen = ownerMenu.IsOpen;
+
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -342,6 +399,125 @@ internal sealed class NoteViewTests
 		name.Length
 			.Should()
 			.BeGreaterThan(label.Length);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: a right click inside the text of an open note, past the end of its line, opens the menu of
+	/// the text.
+	/// </summary>
+	[AvaloniaTest]
+	public void RightClick_Beside_The_Note_Text_Opens_The_Menu_Of_The_Text()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			NoteName = "Name of the note",
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// The header is wider than the note, so the text reaches far past the end of its only line.
+		SelectableTextBlock text = sut.FindControl<SelectableTextBlock>("NoteText")!;
+
+		Point beside = text
+			.TranslatePoint(new(text.Bounds.Width - 2.0, text.Bounds.Height / 2.0), window)!
+			.Value;
+
+		// Act
+		window.Click(beside, MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		FlyoutBase menu = text.ContextFlyout!;
+
+		bool isOpen = menu.IsOpen;
+
+		Control? target = menu.Target;
+
+		window.Close();
+
+		isOpen
+			.Should()
+			.BeTrue();
+
+		target
+			.Should()
+			.BeSameAs(text);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: a right click on the header of an open note opens no menu of the element the note belongs
+	/// to.
+	/// </summary>
+	[AvaloniaTest]
+	public void RightClick_On_The_Header_Of_A_Note_Opens_No_Menu_Of_The_Owner()
+	{
+		// Arrange
+		const string noteName = "Name";
+
+		string header = NoteHeaderBuilder.Build(noteName);
+
+		Flyout ownerMenu = new()
+		{
+			Content = new TextBlock
+			{
+				Text = "Item"
+			}
+		};
+
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			NoteName = noteName,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		// The note belongs to an element with a menu of its own, as a row of the tree or of a dataset.
+		Window window = HeadlessWindow.Show(new Border
+		{
+			Child = sut,
+			ContextFlyout = ownerMenu
+		});
+
+		sut
+			.NotePointerEnteredCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBlock headerText = sut
+			.GetLogicalDescendants()
+			.OfType<TextBlock>()
+			.Single(x => x.Text == header);
+
+		// Act
+		window.Click(window.CenterOf(headerText), MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		ownerMenu.IsOpen
+			.Should()
+			.BeFalse();
 	}
 	#endregion
 

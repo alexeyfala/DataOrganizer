@@ -15,14 +15,24 @@ public interface IClipboardHistory
 	/// History entries, newest first; pinned entries sit atop.
 	/// </summary>
 	ObservableCollection<ClipboardLogEntryBase> Entries { get; }
+
+	/// <summary>
+	/// Hash of the payload the clipboard held at the last poll; <c>null</c> when it held nothing to capture, no poll saw it
+	/// yet or it was forgotten.
+	/// </summary>
+	byte[]? LastPayloadHash { get; }
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// Removes the entries, keeping the pinned ones when asked, and forgets the last observed payload; returns how many
-	/// entries are left.
+	/// Removes the entries, keeping the pinned ones when asked; returns how many entries are left.
 	/// </summary>
 	int Clear(bool preservePinned);
+
+	/// <summary>
+	/// Forgets the last observed payload, so the next poll captures the clipboard's content as new.
+	/// </summary>
+	void ForgetLastPayload();
 
 	/// <summary>
 	/// Drops the active highlight and the last observed payload once the clipboard holds nothing to capture.

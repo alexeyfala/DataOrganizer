@@ -2911,6 +2911,75 @@ internal sealed class ViewLauncherTests
 	}
 
 	/// <summary>
+	/// <see cref="ViewLauncher.CreateFavoritesWindow" />: the favorites come back from their own settings also when the
+	/// settings of the window are missing.
+	/// </summary>
+	[AvaloniaTest]
+	public void CreateFavoritesWindow_Restores_The_Favorites_Without_Window_Settings()
+	{
+		// Arrange
+		FavoritesViewSettings favoritesSettings = new()
+		{
+			NavigationColumnWidth = 180.0,
+			OrderedCategoryIds = [.. RandomValues.CreateGuids(5)],
+			SelectedCategoryId = Guid.NewGuid(),
+			SelectedPairs = [.. FavoriteFactory.CreateFavoriteSelections(5)]
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			using AutoMock windowMock = AutoMock.GetLoose(windowBuilder => windowBuilder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance());
+
+			FavoritesViewModel viewModel = windowMock.Create<FavoritesViewModel>();
+
+			FavoritesWindow favoritesWindow = windowMock.Create<FavoritesWindow>(TypedParameter.From(viewModel));
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
+
+			// The scenario: the file of the window is missing, while the one of the favorites is there.
+			jsonFileStore
+				.Read<FavoritesWindowSettings>(Arg.Any<string>())
+				.Returns((FavoritesWindowSettings?)null);
+
+			jsonFileStore
+				.Read<FavoritesViewSettings>(Arg.Any<string>())
+				.Returns(favoritesSettings);
+
+			viewFactory
+				.CreateViewModel<FavoritesViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateWindow<FavoritesWindow>(Arg.Any<object[]>())
+				.Returns(favoritesWindow);
+
+			builder.RegisterInstance(viewFactory);
+
+			builder.RegisterInstance(jsonFileStore);
+
+			builder
+				.RegisterType<WindowSettingsStore>()
+				.As<IWindowSettingsStore>();
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		// Act
+		FavoritesWindow window = sut.CreateFavoritesWindow();
+
+		// Assert
+		// The categories come from the hierarchy, not from the settings being applied.
+		window.ViewModel.FavoritesSettings
+			.Should()
+			.BeEquivalentTo(favoritesSettings, static options => options.Excluding(x => x.Categories));
+	}
+
+	/// <summary>
 	/// <see cref="ViewLauncher.CreateFavoritesWindow" />: a closing window saves its settings before it asks for the exit of
 	/// the application.
 	/// </summary>

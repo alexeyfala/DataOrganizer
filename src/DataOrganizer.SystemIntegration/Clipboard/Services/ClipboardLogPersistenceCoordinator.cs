@@ -6,6 +6,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
+using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
@@ -233,16 +234,9 @@ public sealed class ClipboardLogPersistenceCoordinator :
 	/// </summary>
 	private void CancelPendingSave()
 	{
-		CancellationTokenSource? pending = Interlocked.Exchange(ref _pendingSaveCts, null);
-
-		try
-		{
-			pending?.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// Already completed and disposed — nothing to do.
-		}
+		Interlocked
+			.Exchange(ref _pendingSaveCts, null)
+			.CancelUnlessDisposed();
 	}
 
 	/// <summary>
@@ -306,16 +300,9 @@ public sealed class ClipboardLogPersistenceCoordinator :
 	{
 		CancellationTokenSource cancellation = new();
 
-		CancellationTokenSource? previous = Interlocked.Exchange(ref _pendingSaveCts, cancellation);
-
-		try
-		{
-			previous?.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// Already completed and disposed — nothing to do.
-		}
+		Interlocked
+			.Exchange(ref _pendingSaveCts, cancellation)
+			.CancelUnlessDisposed();
 
 		_exceptionHandler.Watch(RunDebouncedSaveAsync(cancellation));
 	}

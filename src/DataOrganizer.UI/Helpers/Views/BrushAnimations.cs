@@ -81,5 +81,15 @@ internal static class BrushAnimations
 			2.0,
 			token);
 	}
+
+	/// <summary>
+	/// Starts <see cref="ApplyHighlightAnimationAsync" /> without waiting for its end.
+	/// </summary>
+	public static void StartHighlight(Expression<Func<Animatable?>> expression)
+	{
+		// The task of Animation.RunAsync faults only for an infinite animation, and a cancel completes it, so nothing is
+		// lost with it.
+		_ = ApplyHighlightAnimationAsync(expression);
+	}
 	#endregion
 }

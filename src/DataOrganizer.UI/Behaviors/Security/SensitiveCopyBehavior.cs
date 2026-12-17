@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.Security;
 
@@ -51,7 +52,7 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_CopyingToClipboard(object? sender, RoutedEventArgs e)
 	{
-		TryWrite(GetSelectedText(sender), e);
+		TakeOver(GetSelectedText(sender), cutFrom: null, e);
 	}
 
 	/// <summary>
@@ -59,13 +60,12 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_CuttingToClipboard(object? sender, RoutedEventArgs e)
 	{
-		if (sender is not TextBox textBox || !TryWrite(textBox.SelectedText, e))
+		if (sender is not TextBox textBox)
 		{
 			return;
 		}
 
-		// Handling the event cancels the built-in cut, the removal of the selection included.
-		textBox.SelectedText = string.Empty;
+		TakeOver(textBox.SelectedText, textBox, e);
 	}
 	#endregion
 
@@ -124,23 +124,42 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	}
 
 	/// <summary>
-	/// Writes <paramref name="text" /> with the markers; <c>false</c> when the built-in copy stays in charge.
+	/// Writes <paramref name="text" /> with the markers, then removes it from <paramref name="cutFrom" /> once the
+	/// clipboard took it, as the built-in cut does.
 	/// </summary>
-	private bool TryWrite(string? text, RoutedEventArgs e)
+	private static async Task WriteAsync(IClipboardTextWriter writer, string text, TextBox? cutFrom)
+	{
+		bool isWritten = await writer
+			.WriteTextAsync(text, isSensitive: true)
+			.ConfigureAwait(true);
+
+		if (!isWritten || cutFrom is null)
+		{
+			return;
+		}
+
+		// Handling the event cancels the built-in cut, the removal of the selection included.
+		cutFrom.SelectedText = string.Empty;
+	}
+
+	/// <summary>
+	/// Takes the copy or the cut of <paramref name="text" /> over from the built-in one, which carries no markers, while
+	/// the text is sensitive.
+	/// </summary>
+	private void TakeOver(string? text, TextBox? cutFrom, RoutedEventArgs e)
 	{
 		if (!IsSensitive
 			|| Writer is not { } writer
 			|| string.IsNullOrEmpty(text))
 		{
-			return false;
+			return;
 		}
 
 		// Handling the event cancels the built-in write, which carries no markers.
 		e.Handled = true;
 
-		_ = writer.WriteTextAsync(text, isSensitive: true);
-
-		return true;
+		// The write turns a refusal of the clipboard into false, so nothing is lost with the task.
+		_ = WriteAsync(writer, text, cutFrom);
 	}
 	#endregion
 }

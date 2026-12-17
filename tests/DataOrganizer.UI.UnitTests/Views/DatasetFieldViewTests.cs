@@ -26,6 +26,43 @@ internal sealed class DatasetFieldViewTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="DatasetFieldView.CopyToClipboardCommand" />: the copy button stays available while the field pulses after
+	/// a copy.
+	/// </summary>
+	[AvaloniaTest]
+	public void CopyToClipboardCommand_Leaves_The_Button_Enabled_While_The_Field_Pulses()
+	{
+		// Arrange
+		string text = RandomString.Create(16);
+
+		IClipboardTextWriter writer = Substitute.For<IClipboardTextWriter>();
+
+		writer
+			.WriteTextAsync(text, isSensitive: false)
+			.Returns(true);
+
+		DatasetFieldView sut = new()
+		{
+			ClipboardWriter = writer,
+			Text = text
+		};
+
+		// Act
+		sut
+			.CopyToClipboardCommand
+			.Execute(null);
+
+		bool canCopy = sut
+			.CopyToClipboardCommand
+			.CanExecute(null);
+
+		// Assert
+		canCopy
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetFieldView.CopyToClipboardCommand" />: the text goes to the clipboard writer
 	/// together with its sensitivity.
 	/// </summary>
@@ -53,6 +90,41 @@ internal sealed class DatasetFieldViewTests
 		await writer
 			.Received(1)
 			.WriteTextAsync(text, isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.CopyToClipboardCommand" />: the field pulses only when the clipboard took the text.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task CopyToClipboardCommand_Pulses_The_Field_Only_After_The_Write([Values] bool isWritten)
+	{
+		// Arrange
+		string text = RandomString.Create(16);
+
+		IClipboardTextWriter writer = Substitute.For<IClipboardTextWriter>();
+
+		writer
+			.WriteTextAsync(text, isSensitive: false)
+			.Returns(isWritten);
+
+		DatasetFieldView sut = new()
+		{
+			ClipboardWriter = writer,
+			Text = text
+		};
+
+		// Act
+		await sut
+			.CopyToClipboardCommand
+			.ExecuteAsync(null);
+
+		// The pulse puts a brush of its own under the field before it plays.
+		bool isPulsed = sut.AreaBrush is not null;
+
+		// Assert
+		isPulsed
+			.Should()
+			.Be(isWritten);
 	}
 
 	/// <summary>

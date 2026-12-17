@@ -2,6 +2,7 @@ using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
@@ -67,6 +68,44 @@ internal sealed class ConsoleViewModelTests
 		logText.Document.TextLength
 			.Should()
 			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// a stored font size outside its limits takes the nearest one.
+	/// </summary>
+	[TestCase(0.0, FileEditorState.MinFontSize)]
+	[TestCase(double.PositiveInfinity, FileEditorState.MaxFontSize)]
+	public void Constructor_Keeps_The_Stored_Font_Size_Within_Its_Limits(double stored, double expected)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ConsoleWindowSettings settings = new()
+			{
+				FontSize = stored
+			};
+
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			windowSettings
+				.Read<ConsoleWindowSettings>()
+				.Returns(settings);
+
+			builder
+				.RegisterType<ConsoleLog>()
+				.As<IConsoleLog>();
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		// Act
+		ConsoleViewModel sut = mock.Create<ConsoleViewModel>();
+
+		// Assert
+		sut.FontSize
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>

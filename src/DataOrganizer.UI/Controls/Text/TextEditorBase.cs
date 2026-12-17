@@ -9,6 +9,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using System;
 using System.Linq;
@@ -90,22 +91,12 @@ internal abstract class TextEditorBase : TextEditor
 	private const double FontSizeStep = 0.5;
 
 	/// <summary>
-	/// The largest font size.
-	/// </summary>
-	private const double MaxFontSize = 64.0;
-
-	/// <summary>
-	/// The smallest font size.
-	/// </summary>
-	private const double MinFontSize = 6.0;
-
-	/// <summary>
 	/// Width of the column with the scroll marks at the right edge.
 	/// </summary>
 	private const double ScrollMarksWidth = 10.0;
 
 	/// <summary>
-	/// Width of the gap before the text as a share of the font size.
+	/// Width of the gaps before and after the text as a share of the font size.
 	/// </summary>
 	private const double TextGapRatio = 0.4;
 
@@ -157,10 +148,11 @@ internal abstract class TextEditorBase : TextEditor
 		// the text the engine would scroll past it, so the text area takes a text view that never does.
 		Options.AllowScrollBelowDocument = false;
 
-		// Without a background the gap before the text lets clicks through, and the caret cannot be put at the line start.
+		// Without a background the gaps around the text let clicks through, and the caret cannot be put at the line start
+		// or end.
 		TextArea.Background = Brushes.Transparent;
 
-		// The gap before the text grows with the zoom, like the line numbers.
+		// The gaps around the text grow with the zoom, like the line numbers.
 		this
 			.GetObservable(FontSizeProperty)
 			.Subscribe(FontSizeProperty_Changed);
@@ -209,7 +201,9 @@ internal abstract class TextEditorBase : TextEditor
 	/// </summary>
 	private void FontSizeProperty_Changed(double value)
 	{
-		TextArea.TextView.Margin = new(value * TextGapRatio, 0.0, 0.0, 0.0);
+		double gap = value * TextGapRatio;
+
+		TextArea.TextView.Margin = new(gap, 0.0, gap, 0.0);
 	}
 
 	/// <summary>
@@ -408,7 +402,7 @@ internal abstract class TextEditorBase : TextEditor
 			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		};
 
-		if (value is < MinFontSize or > MaxFontSize)
+		if (value is < FileEditorState.MinFontSize or > FileEditorState.MaxFontSize)
 		{
 			return;
 		}

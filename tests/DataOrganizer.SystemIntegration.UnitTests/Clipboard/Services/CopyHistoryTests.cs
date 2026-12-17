@@ -146,6 +146,41 @@ internal sealed class CopyHistoryTests
 	}
 
 	/// <summary>
+	/// <see cref="CopyHistory.Load" />: a file whose id the stored history repeats, as a file edited by hand may do, comes
+	/// once, in its first place.
+	/// </summary>
+	[Test]
+	public void Load_Keeps_A_Repeated_File_Once()
+	{
+		// Arrange
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(2)];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			windowSettings
+				.Read<CopyHistoryViewSettings>()
+				.Returns(new CopyHistoryViewSettings
+				{
+					ItemIds = [files[1].Id, files[0].Id, files[1].Id]
+				});
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		CopyHistory sut = mock.Create<CopyHistory>();
+
+		// Act
+		sut.Load(files);
+
+		// Assert
+		sut.ItemIds
+			.Should()
+			.Equal(files[1].Id, files[0].Id);
+	}
+
+	/// <summary>
 	/// <see cref="CopyHistory.Load" />: a history left without files of the tree keeps no chosen file.
 	/// </summary>
 	[Test]

@@ -11,6 +11,7 @@ using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.UI.Extensions.Views;
+using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Services;
 using System;
 using System.Collections.Generic;
@@ -317,7 +318,7 @@ internal sealed partial class DocumentEditorView :
 	public static readonly StyledProperty<double> SplitShareProperty = AvaloniaProperty
 		.Register<DocumentEditorView, double>(
 			name: nameof(SplitShare),
-			defaultValue: 0.5);
+			defaultValue: UiConstants.MiddleSplitShare);
 
 	/// <summary>
 	/// Identifies the <see cref="SyntaxLanguage" /> avalonia property.

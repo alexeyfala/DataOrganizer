@@ -15,10 +15,10 @@ Microsoft.macOS requires the macOS 27.2 SDK, shipped with Xcode 27.2.
 
 ## Why it happens
 
-- Each release of .NET for macOS requires one Xcode: .NET 11 (workload 27.2.11039) requires Xcode 27.2.
+- Each release of .NET for macOS requires the Xcode released with it; the error above names its version.
 - Xcode 27 runs only on Apple silicon, so an Intel Mac stays on Xcode 26.
 - Past the version check, the default registrar of .NET 11, `trimmable-static`, generates native code
-  against the headers of the macOS SDK of the workload, which only Xcode 27.2 brings.
+  against the headers of the macOS SDK of the workload, which only that Xcode brings.
 
 ## The workaround
 

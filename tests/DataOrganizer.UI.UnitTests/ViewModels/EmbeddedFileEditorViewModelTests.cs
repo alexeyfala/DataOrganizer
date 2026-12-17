@@ -780,7 +780,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.Deserialize<FileEditorState>(Arg.Any<string>())
+				.Deserialize<FileEditorState>(Arg.Any<string>(), JsonDefaults.StrictReadOptions)
 				.Returns(state);
 
 			builder.RegisterInstance(serializer);

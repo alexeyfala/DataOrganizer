@@ -4542,7 +4542,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		sut.Initialize(windowSettings);
+		sut.Initialize(windowSettings, windowWidth: positiveValue);
 
 		// Assert
 		sut.NavigationColumnWidth
@@ -4552,6 +4552,68 @@ internal sealed class EditorViewModelTests
 		sut.IsReadOnly
 			.Should()
 			.Be(windowSettings.IsReadOnly);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Initialize" />: a stored width that cannot size a view gives the navigation column a third
+	/// of the window, while the read-only mode still comes from the settings.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(0.0)]
+	[TestCase(-10.0)]
+	[TestCase(double.PositiveInfinity)]
+	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(
+		double storedWidth)
+	{
+		// Arrange
+		EditorWindowSettings windowSettings = new()
+		{
+			IsReadOnly = true,
+			NavigationColumnWidth = storedWidth
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut.Initialize(windowSettings, windowWidth: 900.0);
+
+		// Assert
+		sut.NavigationColumnWidth
+			.Should()
+			.Be(300.0);
+
+		sut.IsReadOnly
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Initialize" />: without stored settings the navigation column takes a third of the
+	/// window.
+	/// </summary>
+	[AvaloniaTest]
+	public void Initialize_Without_Settings_Gives_The_Navigation_Column_A_Third_Of_The_Window()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut.Initialize(null, windowWidth: 900.0);
+
+		// Assert
+		sut.NavigationColumnWidth
+			.Should()
+			.Be(300.0);
 	}
 
 	/// <summary>

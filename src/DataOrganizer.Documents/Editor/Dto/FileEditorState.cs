@@ -81,6 +81,16 @@ public readonly struct FileEditorState
 
 	#region Data
 	/// <summary>
+	/// The largest <see cref="FontSize" />.
+	/// </summary>
+	public const double MaxFontSize = 64.0;
+
+	/// <summary>
+	/// The smallest <see cref="FontSize" />.
+	/// </summary>
+	public const double MinFontSize = 6.0;
+
+	/// <summary>
 	/// Value of <see cref="SyntaxLanguage" /> for a text kept plain, although the extension of its file has a grammar.
 	/// </summary>
 	public const string PlainTextLanguage = "plaintext";
