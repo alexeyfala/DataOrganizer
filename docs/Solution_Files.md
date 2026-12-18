@@ -1,9 +1,10 @@
 ﻿# Reference for the non-code files of the solution
 
-- 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell) and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
+- 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell), a C# program (file-based app) and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
   - 💻 [`bin-obj-clean.ps1`](../build/bin-obj-clean.ps1) — deletes `bin` and `obj` of every project, for a build from scratch.
+  - 💻 [`gen-app-icons.cs`](../build/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
   - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
   - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
@@ -18,6 +19,7 @@
     - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.
     - 📄 [`Encryption_Format.md`](Design/Encryption_Format.md) — the layout of encrypted data.
   - 📁 **`Development/`**
+    - 📄 [`App_Icon.md`](Development/App_Icon.md) — changing the application icon.
     - 📄 [`Code_Analysis.md`](Development/Code_Analysis.md) — the analyzers of the build, the levels of their rules and the report of their findings.
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
     - 📄 [`Debugging_Tests.md`](Development/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
@@ -98,7 +100,7 @@
 
 - ⚙️ [`Info.plist`](../src/DataOrganizer.MacOS/Info.plist) — `.app` bundle metadata.
 - ⚙️ [`Roots.xml`](../src/DataOrganizer.MacOS/Roots.xml) — trimmer roots for publishing.
-- 🖼️ `Logo.icns` — application icon for macOS.
+- 🖼️ `Logo.icns` — application icon for macOS; generated, never edited by hand, checked by a guard test.
 
 **`DataOrganizer.Shared`**
 
@@ -107,9 +109,9 @@
 
 **`DataOrganizer.UI`**
 
-- 🖼️ `Assets/Logo.ico` — application icon.
-- 🖼️ `Assets/Logo.svg` — vector icon for the Linux packages.
-- 🖼️ `Assets/Logo.256.png` — raster icon for AppImage.
+- 🖼️ `Assets/Logo.ico` — application icon; generated, never edited by hand, checked by a guard test.
+- 🖼️ `Assets/Logo.svg` — the source of the application icons; vector icon for the Linux packages.
+- 🖼️ `Assets/Logo.256.png` — raster icon for AppImage; generated, never edited by hand, checked by a guard test.
 - 🖼️ `Assets/Background.jpg` — background of a record card.
 
 ---

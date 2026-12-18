@@ -9,6 +9,7 @@
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
     <File Path="build/bin-obj-clean.ps1" />
+    <File Path="build/gen-app-icons.cs" />
     <File Path="build/gen-license-rtf.ps1" />
     <File Path="build/gen-release-notes.ps1" />
     <File Path="build/gen-third-party-notices.ps1" />
@@ -27,6 +28,7 @@
     <File Path="docs/Design/Encryption_Format.md" />
   </Folder>
   <Folder Name="/docs/Development/">
+    <File Path="docs/Development/App_Icon.md" />
     <File Path="docs/Development/Code_Analysis.md" />
     <File Path="docs/Development/Database_Migrations.md" />
     <File Path="docs/Development/Debugging_Tests.md" />
