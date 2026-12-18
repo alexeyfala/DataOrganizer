@@ -1,14 +1,18 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Shared.Interfaces;
+using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
+using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels.Windows;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using Serilog;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -60,6 +64,39 @@ internal sealed class ClipboardLogViewModelTests
 		sut.VisibleEntries
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogViewModel.ActiveFilter" />: a chosen filter is kept for the session.
+	/// </summary>
+	[Test]
+	public void ActiveFilter_Is_Written_To_The_Session_State()
+	{
+		// Arrange
+		ClipboardLogSessionState sessionState = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardLogService clipboardLog = Substitute.For<IClipboardLogService>();
+
+			clipboardLog
+				.Entries
+				.Returns([]);
+
+			builder.RegisterInstance(clipboardLog);
+
+			builder.RegisterInstance<IClipboardLogSessionState>(sessionState);
+		});
+
+		ClipboardLogViewModel sut = mock.Create<ClipboardLogViewModel>();
+
+		// Act
+		sut.ActiveFilter = ClipboardLogEntryFilter.Files;
+
+		// Assert
+		sessionState.ActiveFilter
+			.Should()
+			.Be(ClipboardLogEntryFilter.Files);
 	}
 
 	/// <summary>
@@ -320,6 +357,38 @@ internal sealed class ClipboardLogViewModelTests
 			.CanExecute(null)
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ClipboardLogViewModel(IClipboardLogService, IClipboardLogSessionState, IDispatcherAccessor, ILogger, IMessenger, IProcessLauncher, TimeProvider)" />:
+	/// a new view model starts from the filter kept for the session.
+	/// </summary>
+	[Test]
+	public void Constructor_Starts_From_The_Filter_Of_The_Session()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardLogService clipboardLog = Substitute.For<IClipboardLogService>();
+
+			ClipboardLogSessionState sessionState = new() { ActiveFilter = ClipboardLogEntryFilter.Image };
+
+			clipboardLog
+				.Entries
+				.Returns([]);
+
+			builder.RegisterInstance(clipboardLog);
+
+			builder.RegisterInstance<IClipboardLogSessionState>(sessionState);
+		});
+
+		// Act
+		ClipboardLogViewModel sut = mock.Create<ClipboardLogViewModel>();
+
+		// Assert
+		sut.ActiveFilter
+			.Should()
+			.Be(ClipboardLogEntryFilter.Image);
 	}
 
 	/// <summary>

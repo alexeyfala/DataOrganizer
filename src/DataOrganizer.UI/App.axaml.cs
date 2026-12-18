@@ -304,6 +304,7 @@ public sealed class App : Application
 		services.AddSingleton<IClipboardLogMerger>(static x => x.GetRequiredService<ClipboardLogService>());
 		services.AddSingleton<IClipboardLogRunner>(static x => x.GetRequiredService<ClipboardLogService>());
 		services.AddSingleton<IClipboardLogService>(static x => x.GetRequiredService<ClipboardLogService>());
+		services.AddSingleton<IClipboardLogSessionState, ClipboardLogSessionState>();
 		services.AddSingleton<IClipboardLogStore, ClipboardLogStore>();
 		services.AddSingleton<ICommandLineOptions>(_ => new CommandLineOptions(args));
 		services.AddSingleton<IConsoleLog, ConsoleLog>();

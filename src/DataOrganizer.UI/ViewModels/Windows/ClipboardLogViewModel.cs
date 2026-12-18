@@ -67,11 +67,13 @@ public sealed partial class ClipboardLogViewModel :
 
 	#region Partial
 	/// <summary>
-	/// Stashes the search query when switching to a filter whose entries have no searchable text (so a
-	/// leftover query does not leave the list empty), and restores it when returning to a searchable filter.
+	/// Keeps the filter for the session; stashes the search query when switching to a filter whose entries have no
+	/// searchable text (so a leftover query does not leave the list empty), and restores it on return.
 	/// </summary>
 	partial void OnActiveFilterChanged(ClipboardLogEntryFilter value)
 	{
+		_sessionState.ActiveFilter = value;
+
 		if (IsSearchEnabled)
 		{
 			if (_stashedSearchText is { } stashed)
@@ -181,6 +183,9 @@ public sealed partial class ClipboardLogViewModel :
 	/// <inheritdoc cref="IProcessLauncher" />
 	private readonly IProcessLauncher _processLauncher;
 
+	/// <inheritdoc cref="IClipboardLogSessionState" />
+	private readonly IClipboardLogSessionState _sessionState;
+
 	/// <summary>
 	/// Backing collection for <see cref="VisibleEntries" />.
 	/// </summary>
@@ -194,10 +199,12 @@ public sealed partial class ClipboardLogViewModel :
 
 	#region Constructors
 	/// <summary>
-	/// Registers for messages and refreshes the shown entries when the log, the search or the filter changes.
+	/// Starts from the filter of the session, registers for messages and refreshes the shown entries when the log, the
+	/// search or the filter changes.
 	/// </summary>
 	public ClipboardLogViewModel(
 		IClipboardLogService clipboardLog,
+		IClipboardLogSessionState sessionState,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
 		IMessenger messenger,
@@ -213,6 +220,10 @@ public sealed partial class ClipboardLogViewModel :
 		_messenger = messenger;
 
 		_processLauncher = processLauncher;
+
+		_sessionState = sessionState;
+
+		ActiveFilter = sessionState.ActiveFilter;
 
 		messenger.RegisterAll(this);
 
