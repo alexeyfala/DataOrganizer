@@ -4,7 +4,6 @@ using System;
 
 namespace DataOrganizer.MacOS;
 
-// ico To icns Converter: https://pcpartguide.com/ico-to-icns
 /// <summary>
 /// Entry point of the application on macOS.
 /// </summary>
