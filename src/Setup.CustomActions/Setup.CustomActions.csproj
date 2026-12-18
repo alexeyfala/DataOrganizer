@@ -9,6 +9,16 @@
 		<LangVersion>latest</LangVersion>
 	</PropertyGroup>
 
+	<!--
+		For .NET Framework the SDK turns the .NET analyzers off, sets no analysis level, without which AnalysisMode All does
+		nothing, and keeps the compiler warnings at level 4; here they are set as for the projects of the app's platform.
+	-->
+	<PropertyGroup>
+		<AnalysisLevel>latest</AnalysisLevel>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<WarningLevel>$(AppTargetFramework.Substring(3).Split('.')[0])</WarningLevel>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="PolySharp">
 			<PrivateAssets>all</PrivateAssets>
