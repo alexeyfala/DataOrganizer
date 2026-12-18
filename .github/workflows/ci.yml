@@ -73,6 +73,27 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
           exit $FAILED
 
+      # The bundle names its icon in Info.plist; the icon holds the ten images of an Apple icon set.
+      - name: Check the icon of the app
+        run: |
+          APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
+          ICON=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP/Contents/Info.plist")
+          if [[ "$ICON" != Logo.icns ]]; then
+            echo "::error::CFBundleIconFile is '$ICON' instead of Logo.icns"
+            exit 1
+          fi
+          if [[ ! -f "$APP/Contents/Resources/$ICON" ]]; then
+            echo "::error::Contents/Resources has no $ICON"
+            exit 1
+          fi
+          iconutil -c iconset -o "$RUNNER_TEMP/Logo.iconset" "$APP/Contents/Resources/$ICON"
+          ls "$RUNNER_TEMP/Logo.iconset"
+          COUNT=$(find "$RUNNER_TEMP/Logo.iconset" -type f | wc -l | tr -d ' ')
+          if [[ "$COUNT" != 10 ]]; then
+            echo "::error::$ICON holds $COUNT images instead of 10"
+            exit 1
+          fi
+
       - name: Start the app
         run: |
           APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
