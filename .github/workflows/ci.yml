@@ -56,7 +56,36 @@ jobs:
 
       # The registrar of the release builds, which are made on an Intel Mac (docs/Development/MacOS_Intel_Build.md).
       - name: Publish the universal app
-        run: dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic
+        run: | # DIAG: a one-line run before
+          mkdir -p smoke # DIAG
+          dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic -bl:smoke/publish.binlog # DIAG: -bl
+
+      # DIAG: backlog 5.20 - which dylibs of the two per-RID bundles differ, and in which slices and signatures.
+      - name: DIAG compare the dylibs of the per-RID bundles # DIAG
+        if: failure() # DIAG
+        run: | # DIAG
+          mkdir -p smoke # DIAG
+          R=src/DataOrganizer.MacOS/bin/Release/net11.0-macos # DIAG
+          { # DIAG
+            dotnet workload list # DIAG
+            find "$R/osx-x64/DataOrganizer.app" -name '*.dylib' | sort | while read -r F; do # DIAG
+              REL=${F#"$R/osx-x64/DataOrganizer.app/"} # DIAG
+              echo "== $REL" # DIAG
+              for RID in osx-x64 osx-arm64; do # DIAG
+                C="$R/$RID/DataOrganizer.app/$REL" # DIAG
+                if [[ ! -f "$C" ]]; then echo "-- $RID: missing"; continue; fi # DIAG
+                echo "-- $RID: $(wc -c < "$C" | tr -d ' ') bytes, archs $(lipo -archs "$C"), id $(otool -D "$C" | sed -n 2p)" # DIAG
+                for ARCH in $(lipo -archs "$C"); do # DIAG
+                  lipo "$C" -thin "$ARCH" -output "$RUNNER_TEMP/slice" 2> /dev/null || cp "$C" "$RUNNER_TEMP/slice" # DIAG
+                  SIGN=$(codesign -dv "$RUNNER_TEMP/slice" 2>&1 | grep -E '^(Identifier|CodeDirectory)' | tr '\n' ' ' || true) # DIAG
+                  echo "   $ARCH $(shasum -a 256 "$RUNNER_TEMP/slice" | cut -c1-16) ${SIGN:-unsigned}" # DIAG
+                done # DIAG
+              done # DIAG
+              if cmp -s "$F" "$R/osx-arm64/DataOrganizer.app/$REL"; then echo "   same bytes"; else echo "   bytes differ"; fi # DIAG
+            done # DIAG
+            echo "== libsodium.dylib of the package" # DIAG
+            for C in ~/.nuget/packages/libsodium/*/runtimes/osx-*/native/libsodium.dylib; do echo "$C $(shasum -a 256 "$C" | cut -c1-16)"; done # DIAG
+          } 2>&1 | tee smoke/dylibs.txt # DIAG
 
       - name: Check the architectures and the signature
         run: |
