@@ -75,11 +75,14 @@
 	<!--
 		Since macos 27.3.11109 the linker signature of a native library takes the random name of its temporary copy, so the
 		copies of the two RIDs differ and lipo cannot merge them. The install name set again under the real name evens them
-		out; remove once dotnet/macios fixes it.
+		out; its warnings on the broken signature stay quiet, as the app signing signs anew. Remove when dotnet/macios fixes it.
 	-->
 	<Target Name="ReidentifyNativeLibrariesUnderTheirNames" AfterTargets="_InstallNameTool" Condition="'$(IsMacEnabled)' == 'true'">
 		<Exec
 			Command="xcrun install_name_tool -id &quot;%(_DynamicLibraryToReidentify.UpdatedId)&quot; &quot;%(_DynamicLibraryToReidentify.ReidentifiedPath)&quot;"
-			Condition="'@(_DynamicLibraryToReidentify)' != ''" />
+			Condition="'@(_DynamicLibraryToReidentify)' != ''"
+			IgnoreStandardErrorWarningFormat="true"
+			StandardErrorImportance="low"
+			StandardOutputImportance="low" />
 	</Target>
 </Project>
