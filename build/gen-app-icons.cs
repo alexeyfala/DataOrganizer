@@ -40,8 +40,9 @@ string hash = Convert.ToHexStringLower(SHA256.HashData(svg));
 
 using LogoRenderer logo = new(svg, hash);
 
-// Windows takes an image by its size; a reader that takes the first image gets the largest and scales it down.
-File.WriteAllBytes(Path.Combine(assets, "Logo.ico"), IcoFile.Create([256, 48, 32, 24, 16], logo.Render));
+// The largest image goes last: GDI+, with which the theme of the bundle draws its logo, takes the last image and fails
+// on a small PNG image in that place. Windows itself takes an image by its size.
+File.WriteAllBytes(Path.Combine(assets, "Logo.ico"), IcoFile.Create([16, 24, 32, 48, 256], logo.Render));
 
 File.WriteAllBytes(Path.Combine(assets, "Logo.256.png"), logo.Render(256));
 
