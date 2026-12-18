@@ -4,7 +4,7 @@
 		<TargetFramework>$(AppTargetFramework)-macos</TargetFramework>
 		<ApplicationDisplayVersion>$(AppVersion)</ApplicationDisplayVersion>
 		<ApplicationVersion>$(AppVersion)</ApplicationVersion>
-		<!-- The .app folder takes this name, so it stays the one-word AppName of the recipe paths; users see AppDisplayName from InfoPlist.strings. -->
+		<!-- Names the .app folder of the recipe paths; users see AppDisplayName from InfoPlist.strings. -->
 		<ApplicationTitle>$(AppName)</ApplicationTitle>
 		<AssemblyName>$(AppName)</AssemblyName>
 		<NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
@@ -27,15 +27,13 @@
 		<Content Include="Logo.icns" />
 	</ItemGroup>
 
-	<!-- Ship license and attribution files inside the .app bundle (Contents/Resources). -->
 	<ItemGroup>
 		<BundleResource Include="..\..\LICENSE;..\..\NOTICE;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<!--
-		dotnet publish makes one universal app for Intel and Apple Silicon Macs, Release and Debug alike, for the packages;
-		a build, a run and F5 make it for this Mac only, as the VS Code debugger hangs on a universal app. Either way the
-		app lies without a RID folder in its output path.
+		A publish makes a universal app, a build one for this Mac only: the VS Code debugger hangs on a universal app. The
+		output path has no RID folder.
 	-->
 	<PropertyGroup>
 		<RuntimeIdentifiers Condition="'$(_IsPublishing)' == 'true'">osx-x64;osx-arm64</RuntimeIdentifiers>
@@ -43,6 +41,15 @@
 		<AppendRuntimeIdentifierToOutputPath Condition="'$(_IsPublishing)' != 'true'">false</AppendRuntimeIdentifierToOutputPath>
 		<MacInstallerName>$(OutputBaseName)-osx-universal$(_DebugSuffix)</MacInstallerName>
 		<MacPortableName>$(OutputBaseName)-osx-universal-portable$(_DebugSuffix)</MacPortableName>
+	</PropertyGroup>
+
+	<!--
+		Workload set of the macOS recipes of Development_Setup.md, read with sed: keep it on one line. 11.0.101.2 is macos
+		27.3.11109 for Xcode 27.3; another Xcode takes the set from the Installation section of its release notes on
+		https://github.com/dotnet/macios/releases. An Intel Mac builds with the workaround of MacOS_Intel_Build.md.
+	-->
+	<PropertyGroup>
+		<MacOSWorkloadSet>11.0.101.2</MacOSWorkloadSet>
 	</PropertyGroup>
 
 	<!--
@@ -66,9 +73,9 @@
 	</Target>
 
 	<!--
-		Since the macos workload 27.3.11109, install_name_tool signs the linker-signed slices of a native library with the
-		random name of its temporary copy, so the copies of the two RIDs differ and lipo cannot merge them. The install name
-		set again under the library's own name evens them out; remove once dotnet/macios fixes it.
+		Since macos 27.3.11109 the linker signature of a native library takes the random name of its temporary copy, so the
+		copies of the two RIDs differ and lipo cannot merge them. The install name set again under the real name evens them
+		out; remove once dotnet/macios fixes it.
 	-->
 	<Target Name="ReidentifyNativeLibrariesUnderTheirNames" AfterTargets="_InstallNameTool" Condition="'$(IsMacEnabled)' == 'true'">
 		<Exec
