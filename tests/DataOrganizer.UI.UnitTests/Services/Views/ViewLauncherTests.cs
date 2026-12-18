@@ -36,7 +36,6 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Dto;
-using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -3240,7 +3239,6 @@ internal sealed class ViewLauncherTests
 
 		ClipboardLogWindowSettings settings = new()
 		{
-			ActiveFilter = ClipboardLogEntryFilter.Image,
 			KeepOpen = true,
 			Size = new(positiveValue, positiveValue),
 			X = 10,
@@ -3317,11 +3315,6 @@ internal sealed class ViewLauncherTests
 			.KeepOpen
 			.Should()
 			.BeTrue();
-
-		window.ViewModel
-			.ActiveFilter
-			.Should()
-			.Be(ClipboardLogEntryFilter.Image);
 	}
 
 	/// <summary>
@@ -3903,84 +3896,6 @@ internal sealed class ViewLauncherTests
 		captured.KeepOpen
 			.Should()
 			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="ViewLauncher.ShowClipboardLogWindowAsync" />: closing the window saves its type filter.
-	/// </summary>
-	[AvaloniaTest]
-	public async Task ShowClipboardLogWindowAsync_Saves_The_Type_Filter_When_The_Window_Closes()
-	{
-		// Arrange
-		ClipboardLogWindowSettings? captured = null;
-
-		using AutoMock windowMock = AutoMock.GetLoose(builder =>
-		{
-			IClipboardLogService clipboardLogService = Substitute.For<IClipboardLogService>();
-
-			clipboardLogService
-				.Entries
-				.Returns([]);
-
-			builder.RegisterInstance(clipboardLogService);
-		});
-
-		ClipboardLogWindow window = windowMock.Create<ClipboardLogWindow>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IWindowFinder windowFinder = Substitute.For<IWindowFinder>();
-
-			IJsonFileStore jsonFileStore = Substitute.For<IJsonFileStore>();
-
-			IViewFactory viewFactory = Substitute.For<IViewFactory>();
-
-			jsonFileStore
-				.When(x => x.Write(
-					Arg.Any<ClipboardLogWindowSettings>(),
-					Arg.Any<string>()))
-				.Do(call => captured = call.Arg<ClipboardLogWindowSettings>());
-
-			viewFactory
-				.CreateViewModel<ClipboardLogViewModel>()
-				.Returns(window.ViewModel);
-
-			viewFactory
-				.CreateWindow<ClipboardLogWindow>(Arg.Any<object[]>())
-				.Returns(window);
-
-			windowFinder
-				.FindMainWindow()
-				.Returns(new Window());
-
-			builder.RegisterInstance(jsonFileStore);
-
-			builder.RegisterInstance(viewFactory);
-
-			builder
-				.RegisterType<WindowSettingsStore>()
-				.As<IWindowSettingsStore>();
-
-			builder.RegisterInstance(windowFinder);
-		});
-
-		ViewLauncher sut = mock.Create<ViewLauncher>();
-
-		await sut.ShowClipboardLogWindowAsync();
-
-		window.ViewModel.ActiveFilter = ClipboardLogEntryFilter.Image;
-
-		// Act
-		window.Close();
-
-		// Assert
-		captured
-			.Should()
-			.NotBeNull();
-
-		captured.ActiveFilter
-			.Should()
-			.Be(ClipboardLogEntryFilter.Image);
 	}
 
 	/// <summary>

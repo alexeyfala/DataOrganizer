@@ -335,8 +335,6 @@ public class ViewLauncher :
 
 		if (settings is not null)
 		{
-			viewModel.ActiveFilter = settings.ActiveFilter;
-
 			viewModel.KeepOpen = settings.KeepOpen;
 		}
 
@@ -396,7 +394,6 @@ public class ViewLauncher :
 		{
 			ClipboardLogWindowSettings settings = new()
 			{
-				ActiveFilter = window.ViewModel.ActiveFilter,
 				KeepOpen = window.ViewModel.KeepOpen,
 				Size = window.Placement.Size,
 				X = window.Placement.Position.X,
