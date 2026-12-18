@@ -64,4 +64,15 @@
 			<BundleResource Include="$(IntermediateOutputPath)InfoPlist.strings" LogicalName="en.lproj/InfoPlist.strings" />
 		</ItemGroup>
 	</Target>
+
+	<!--
+		Since the macos workload 27.3.11109, install_name_tool signs the linker-signed slices of a native library with the
+		random name of its temporary copy, so the copies of the two RIDs differ and lipo cannot merge them. The install name
+		set again under the library's own name evens them out; remove once dotnet/macios fixes it.
+	-->
+	<Target Name="ReidentifyNativeLibrariesUnderTheirNames" AfterTargets="_InstallNameTool" Condition="'$(IsMacEnabled)' == 'true'">
+		<Exec
+			Command="xcrun install_name_tool -id &quot;%(_DynamicLibraryToReidentify.UpdatedId)&quot; &quot;%(_DynamicLibraryToReidentify.ReidentifiedPath)&quot;"
+			Condition="'@(_DynamicLibraryToReidentify)' != ''" />
+	</Target>
 </Project>

@@ -62,7 +62,7 @@ jobs:
 
       # DIAG: backlog 5.20 - which dylibs of the two per-RID bundles differ, and in which slices and signatures.
       - name: DIAG compare the dylibs of the per-RID bundles # DIAG
-        if: failure() # DIAG
+        if: always() # DIAG
         run: | # DIAG
           mkdir -p smoke # DIAG
           R=src/DataOrganizer.MacOS/bin/Release/net11.0-macos # DIAG
@@ -86,6 +86,25 @@ jobs:
             echo "== libsodium.dylib of the package" # DIAG
             for C in ~/.nuget/packages/libsodium/*/runtimes/osx-*/native/libsodium.dylib; do echo "$C $(shasum -a 256 "$C" | cut -c1-16)"; done # DIAG
           } 2>&1 | tee smoke/dylibs.txt # DIAG
+
+      # DIAG: backlog 5.20 - the failure in a minimal app for the dotnet/macios issue; the step passes either way.
+      - name: DIAG reproduce the failure in a minimal app # DIAG
+        if: always() # DIAG
+        run: | # DIAG
+          mkdir -p smoke # DIAG
+          OUT="$GITHUB_WORKSPACE/smoke/repro.txt" # DIAG
+          mkdir -p "$RUNNER_TEMP/Repro" # DIAG
+          cp global.json "$RUNNER_TEMP/Repro/" # DIAG
+          cd "$RUNNER_TEMP/Repro" # DIAG
+          { # DIAG
+            dotnet --version # DIAG
+            dotnet new macos # DIAG
+            perl -0pi -e 's|</PropertyGroup>|  <RuntimeIdentifiers>osx-x64;osx-arm64</RuntimeIdentifiers>\n  </PropertyGroup>|' Repro.csproj # DIAG
+            dotnet add package libsodium --version 1.0.22 # DIAG
+            cat Repro.csproj # DIAG
+            if dotnet publish -c Release -p:CreatePackage=false; then echo "DIAG: the publish passed"; else echo "DIAG: the publish failed"; fi # DIAG
+          } > "$OUT" 2>&1 || true # DIAG
+          grep -E 'lipo|error|DIAG:|^[0-9]+\.[0-9]+\.[0-9]+' "$OUT" || true # DIAG
 
       - name: Check the architectures and the signature
         run: |
