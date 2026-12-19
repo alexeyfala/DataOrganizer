@@ -28,7 +28,7 @@ Copy each block whole. Close Visual Studio first, as for every recipe of [Publis
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 pupnet build/app.pupnet.conf -r linux-x64 -k deb -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Deb.amd64 && \
 ls -la artifacts/*.deb
@@ -42,7 +42,7 @@ One-time: `sudo apt install -y rpm`
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 pupnet build/app.pupnet.conf -r linux-x64 -k rpm -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Rpm.x86_64 && \
 ls -la artifacts/*.rpm
@@ -62,7 +62,7 @@ sudo chmod +x /usr/local/bin/appimagetool-x86_64.AppImage
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 APPIMAGE_EXTRACT_AND_RUN=1 pupnet build/app.pupnet.conf -r linux-x64 -k appimage -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.AppImage.x86_64 && \
 ls -la artifacts/*.AppImage
@@ -87,7 +87,7 @@ flatpak install -y --user flathub org.freedesktop.Platform//25.08 org.freedeskto
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 pupnet build/app.pupnet.conf -r linux-x64 -k flatpak -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Flatpak.x86_64 && \
 ls -la artifacts/*.flatpak
@@ -97,7 +97,7 @@ ls -la artifacts/*.flatpak
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 pupnet build/app.pupnet.conf -r linux-x64 -k zip -y --app-version "$(dataorg_ver)[1]" && \
 rm -rf artifacts/Artifacts.Zip.x86_64 && \
 ls -la artifacts/*.zip
@@ -111,7 +111,7 @@ PupNet expands the `${...}` macros of `build/app.metainfo.xml` at build time, so
 
 ```bash
 cd "$DATAORG_REPO" && \
-pwsh build/bin-obj-clean.ps1 && \
+dotnet build/Publishing/bin-obj-clean.cs && \
 sudo apt install -y appstream && \
 pupnet build/app.pupnet.conf -r linux-x64 -k deb -y --app-version "$(dataorg_ver)[1]" && \
 appstreamcli validate artifacts/Artifacts.Deb.amd64/com.alexeyfala.dataorganizer.metainfo.xml && \

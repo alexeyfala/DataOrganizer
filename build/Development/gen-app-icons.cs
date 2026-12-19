@@ -1,6 +1,4 @@
-// Pairs with docs/Development/App_Icon.md.
-//
-//   dotnet build/Development/gen-app-icons.cs
+// Pairs with App_Icon.md.
 
 #:package Svg.Skia
 #:package System.CommandLine

@@ -8,7 +8,6 @@
   <Folder Name="/build/">
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
-    <File Path="build/bin-obj-clean.ps1" />
     <File Path="build/gen-license-rtf.ps1" />
     <File Path="build/gen-release-notes.ps1" />
     <File Path="build/gen-third-party-notices.ps1" />
@@ -21,6 +20,9 @@
   </Folder>
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
+  </Folder>
+  <Folder Name="/build/Publishing/">
+    <File Path="build/Publishing/bin-obj-clean.cs" />
   </Folder>
   <Folder Name="/build/Shared/">
     <File Path="build/Shared/RepositoryPaths.cs" />

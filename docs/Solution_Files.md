@@ -3,11 +3,12 @@
 - 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell), C# programs (file-based apps) in folders by topic and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
+  - 📁 **`Publishing/`**
+    - 💻 [`bin-obj-clean.cs`](../build/Publishing/bin-obj-clean.cs) — deletes `bin` and `obj` of every project, for a build from scratch.
   - 📁 **`Shared/`** — code the programs include.
     - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
-  - 💻 [`bin-obj-clean.ps1`](../build/bin-obj-clean.ps1) — deletes `bin` and `obj` of every project, for a build from scratch.
   - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
   - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
   - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
