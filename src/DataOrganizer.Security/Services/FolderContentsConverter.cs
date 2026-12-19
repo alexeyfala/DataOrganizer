@@ -188,10 +188,12 @@ public sealed class FolderContentsConverter : IFolderContentsConverter
 					? _encryption.EncryptWithDek(note, parameters.Dek, ContentIdentity.Note)
 					: _encryption.DecryptWithDek(note, parameters.Dek, ContentIdentity.Note);
 
-				notes.Add(new NoteUpdate(
-					item.Id,
-					item.Kind,
-					processed));
+				notes.Add(new NoteUpdate
+				{
+					Id = item.Id,
+					Kind = item.Kind,
+					Note = processed
+				});
 			}
 		}
 		catch

@@ -266,26 +266,55 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// The line of a project in the table of scores.
 	/// </summary>
-	/// <param name="Project">Name of the project.</param>
-	/// <param name="Mutants">Every mutant planted, the ignored ones included.</param>
-	/// <param name="Killed">Mutants that the tests noticed.</param>
-	/// <param name="Survived">Mutants that the tests did not notice.</param>
-	/// <param name="NoCoverage">Mutants on lines that no test runs.</param>
-	/// <param name="Timeout">Mutants whose tests ran out of time.</param>
-	/// <param name="CompileError">Mutants that did not build, or whose method was dropped.</param>
-	/// <param name="Score">Score of Stryker, or a dash when no mutant was tested.</param>
-	/// <param name="WithoutFlips">The same score without the flips of ConfigureAwait.</param>
-	internal sealed record ProjectScore(
-		string Project,
-		int Mutants,
-		int Killed,
-		int Survived,
-		int NoCoverage,
-		int Timeout,
-		int CompileError,
-		string Score,
-		string WithoutFlips)
+	internal sealed record ProjectScore
 	{
+		#region Properties
+		/// <summary>
+		/// Mutants that did not build, or whose method was dropped.
+		/// </summary>
+		public required int CompileError { get; init; }
+
+		/// <summary>
+		/// Mutants that the tests noticed.
+		/// </summary>
+		public required int Killed { get; init; }
+
+		/// <summary>
+		/// Every mutant planted, the ignored ones included.
+		/// </summary>
+		public required int Mutants { get; init; }
+
+		/// <summary>
+		/// Mutants on lines that no test runs.
+		/// </summary>
+		public required int NoCoverage { get; init; }
+
+		/// <summary>
+		/// Name of the project.
+		/// </summary>
+		public required string Project { get; init; }
+
+		/// <summary>
+		/// Score of Stryker, or a dash when no mutant was tested.
+		/// </summary>
+		public required string Score { get; init; }
+
+		/// <summary>
+		/// Mutants that the tests did not notice.
+		/// </summary>
+		public required int Survived { get; init; }
+
+		/// <summary>
+		/// Mutants whose tests ran out of time.
+		/// </summary>
+		public required int Timeout { get; init; }
+
+		/// <summary>
+		/// The same score without the flips of ConfigureAwait.
+		/// </summary>
+		public required string WithoutFlips { get; init; }
+		#endregion
+
 		#region Methods
 		/// <summary>
 		/// Counts the mutants of a report by status and gives the scores with and without the flips.
@@ -303,16 +332,18 @@ namespace DataOrganizer.Build
 				withoutFlips[mutant.Status] = withoutFlips.GetValueOrDefault(mutant.Status) + (mutant.IsFlip ? 0 : 1);
 			}
 
-			return new ProjectScore(
-				project,
-				counts.Values.Sum(),
-				counts.GetValueOrDefault("Killed"),
-				counts.GetValueOrDefault("Survived"),
-				counts.GetValueOrDefault("NoCoverage"),
-				counts.GetValueOrDefault("Timeout"),
-				counts.GetValueOrDefault("CompileError"),
-				FormatScore(counts),
-				FormatScore(withoutFlips));
+			return new ProjectScore
+			{
+				CompileError = counts.GetValueOrDefault("CompileError"),
+				Killed = counts.GetValueOrDefault("Killed"),
+				Mutants = counts.Values.Sum(),
+				NoCoverage = counts.GetValueOrDefault("NoCoverage"),
+				Project = project,
+				Score = FormatScore(counts),
+				Survived = counts.GetValueOrDefault("Survived"),
+				Timeout = counts.GetValueOrDefault("Timeout"),
+				WithoutFlips = FormatScore(withoutFlips)
+			};
 		}
 		#endregion
 
@@ -410,7 +441,12 @@ namespace DataOrganizer.Build
 				}
 				else
 				{
-					paired.Add(new StrykerProject(folder.Name, folder.FullName, testProjects));
+					paired.Add(new StrykerProject
+					{
+						Folder = folder.FullName,
+						Name = folder.Name,
+						TestProjects = testProjects
+					});
 				}
 			}
 
@@ -531,10 +567,25 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A column of the table of scores.
 	/// </summary>
-	/// <param name="Header">Title of the column.</param>
-	/// <param name="IsNumber">Whether the column holds numbers, which stand to the right.</param>
-	/// <param name="Read">Gives the value of a line in the column.</param>
-	internal sealed record ScoreColumn(string Header, bool IsNumber, Func<ProjectScore, string> Read);
+	internal sealed record ScoreColumn
+	{
+		#region Properties
+		/// <summary>
+		/// Title of the column.
+		/// </summary>
+		public required string Header { get; init; }
+
+		/// <summary>
+		/// Whether the column holds numbers, which stand to the right.
+		/// </summary>
+		public required bool IsNumber { get; init; }
+
+		/// <summary>
+		/// Gives the value of a line in the column.
+		/// </summary>
+		public required Func<ProjectScore, string> Read { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// Prints the table of scores, one line per project.
@@ -547,15 +598,60 @@ namespace DataOrganizer.Build
 		/// </summary>
 		private static readonly ScoreColumn[] Columns =
 		[
-			new("Project", IsNumber: false, static x => x.Project),
-			new("Mutants", IsNumber: true, static x => x.Mutants.ToString(CultureInfo.InvariantCulture)),
-			new("Killed", IsNumber: true, static x => x.Killed.ToString(CultureInfo.InvariantCulture)),
-			new("Survived", IsNumber: true, static x => x.Survived.ToString(CultureInfo.InvariantCulture)),
-			new("NoCoverage", IsNumber: true, static x => x.NoCoverage.ToString(CultureInfo.InvariantCulture)),
-			new("Timeout", IsNumber: true, static x => x.Timeout.ToString(CultureInfo.InvariantCulture)),
-			new("CompileError", IsNumber: true, static x => x.CompileError.ToString(CultureInfo.InvariantCulture)),
-			new("Score", IsNumber: false, static x => x.Score),
-			new("Without flips", IsNumber: false, static x => x.WithoutFlips)
+			new()
+			{
+				Header = "Project",
+				IsNumber = false,
+				Read = static x => x.Project
+			},
+			new()
+			{
+				Header = "Mutants",
+				IsNumber = true,
+				Read = static x => x.Mutants.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "Killed",
+				IsNumber = true,
+				Read = static x => x.Killed.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "Survived",
+				IsNumber = true,
+				Read = static x => x.Survived.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "NoCoverage",
+				IsNumber = true,
+				Read = static x => x.NoCoverage.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "Timeout",
+				IsNumber = true,
+				Read = static x => x.Timeout.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "CompileError",
+				IsNumber = true,
+				Read = static x => x.CompileError.ToString(CultureInfo.InvariantCulture)
+			},
+			new()
+			{
+				Header = "Score",
+				IsNumber = false,
+				Read = static x => x.Score
+			},
+			new()
+			{
+				Header = "Without flips",
+				IsNumber = false,
+				Read = static x => x.WithoutFlips
+			}
 		];
 		#endregion
 
@@ -603,10 +699,25 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A project that Stryker can run, with its own test projects.
 	/// </summary>
-	/// <param name="Name">Name of the project, which its folder and project file share.</param>
-	/// <param name="Folder">Full path of the folder of the project.</param>
-	/// <param name="TestProjects">Full paths of its unit and integration test projects, whichever exist.</param>
-	internal sealed record StrykerProject(string Name, string Folder, IReadOnlyList<string> TestProjects);
+	internal sealed record StrykerProject
+	{
+		#region Properties
+		/// <summary>
+		/// Full path of the folder of the project.
+		/// </summary>
+		public required string Folder { get; init; }
+
+		/// <summary>
+		/// Name of the project, which its folder and project file share.
+		/// </summary>
+		public required string Name { get; init; }
+
+		/// <summary>
+		/// Full paths of its unit and integration test projects, whichever exist.
+		/// </summary>
+		public required IReadOnlyList<string> TestProjects { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// Runs Stryker on one project.

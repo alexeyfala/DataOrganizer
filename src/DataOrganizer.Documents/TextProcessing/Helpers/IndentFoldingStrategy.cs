@@ -173,7 +173,12 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 		// The lines are read upwards, as VS Code reads them; the bottom of the list lies under the last line.
 		List<OpenFoldingBlock> openBlocks =
 		[
-			new OpenFoldingBlock(Indent: NoIndent, EndAbove: lineCount + 1, Line: lineCount + 1)
+			new OpenFoldingBlock
+			{
+				EndAbove = lineCount + 1,
+				Indent = NoIndent,
+				Line = lineCount + 1
+			}
 		];
 
 		for (int number = lineCount; number > 0; number--)
@@ -213,7 +218,12 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 					openBlocks.RemoveRange(index + 1, openBlocks.Count - index - 1);
 
 					// The blocks above take the marked block for an ordinary line of its indentation.
-					openBlocks[index] = new OpenFoldingBlock(Indent: blockIndent, EndAbove: number, Line: number);
+					openBlocks[index] = new OpenFoldingBlock
+					{
+						EndAbove = number,
+						Indent = blockIndent,
+						Line = number
+					};
 
 					// Stryker disable once Statement : the steps below leave the marked block on top as it is
 					continue;
@@ -221,7 +231,12 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 			}
 			else if (_rules.EndMarker?.IsMatch(line) == true)
 			{
-				openBlocks.Add(new OpenFoldingBlock(Indent: EndMarkerIndent, EndAbove: number, Line: number));
+				openBlocks.Add(new OpenFoldingBlock
+				{
+					EndAbove = number,
+					Indent = EndMarkerIndent,
+					Line = number
+				});
 
 				// Stryker disable once Statement : a line above the end marker ends there either way, and its start marker drops it
 				continue;
@@ -264,7 +279,12 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 			}
 			else
 			{
-				openBlocks.Add(new OpenFoldingBlock(Indent: indent, EndAbove: number, Line: number));
+				openBlocks.Add(new OpenFoldingBlock
+				{
+					EndAbove = number,
+					Indent = indent,
+					Line = number
+				});
 			}
 		}
 

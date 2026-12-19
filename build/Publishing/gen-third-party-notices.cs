@@ -277,12 +277,35 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A grammar that TextMateSharp.Grammars bundles, as its component manifest describes it.
 	/// </summary>
-	/// <param name="Name">Name of the project the grammar comes from.</param>
-	/// <param name="Version">Version of the project, empty when the manifest gives none.</param>
-	/// <param name="License">License of the grammar.</param>
-	/// <param name="Url">Address of the project, without a slash at the end.</param>
-	/// <param name="LicenseDetail">Text of the license that the project gives with the grammar, one line per LF; empty when it gives none.</param>
-	internal sealed record GrammarComponent(string Name, string Version, string License, string Url, string LicenseDetail);
+	internal sealed record GrammarComponent
+	{
+		#region Properties
+		/// <summary>
+		/// License of the grammar.
+		/// </summary>
+		public required string License { get; init; }
+
+		/// <summary>
+		/// Text of the license that the project gives with the grammar, one line per LF; empty when it gives none.
+		/// </summary>
+		public required string LicenseDetail { get; init; }
+
+		/// <summary>
+		/// Name of the project the grammar comes from.
+		/// </summary>
+		public required string Name { get; init; }
+
+		/// <summary>
+		/// Address of the project, without a slash at the end.
+		/// </summary>
+		public required string Url { get; init; }
+
+		/// <summary>
+		/// Version of the project, empty when the manifest gives none.
+		/// </summary>
+		public required string Version { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// Reads the grammars of TextMateSharp.Grammars from the component manifests that its assembly embeds.
@@ -354,13 +377,15 @@ namespace DataOrganizer.Build
 				? string.Join('\n', lines.EnumerateArray().Select(static x => x.ToString()))
 				: string.Empty;
 
-			return new GrammarComponent(
-				ReadText(source, "name"),
-				ReadText(registration, "version"),
+			return new GrammarComponent
+			{
 				// Visual Studio Code names the Apache License 2.0 Apache2.
-				license.Equals("Apache2", StringComparison.OrdinalIgnoreCase) ? "Apache-2.0" : license,
-				ReadText(source, isGit ? "repositoryUrl" : "downloadUrl").Trim().TrimEnd('/'),
-				detail);
+				License = license.Equals("Apache2", StringComparison.OrdinalIgnoreCase) ? "Apache-2.0" : license,
+				LicenseDetail = detail,
+				Name = ReadText(source, "name"),
+				Url = ReadText(source, isGit ? "repositoryUrl" : "downloadUrl").Trim().TrimEnd('/'),
+				Version = ReadText(registration, "version")
+			};
 		}
 
 		/// <summary>
@@ -829,11 +854,30 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A package that ships with the application, with the license and authors its metadata gives.
 	/// </summary>
-	/// <param name="Id">Id of the package.</param>
-	/// <param name="Version">Version the restore resolved.</param>
-	/// <param name="License">SPDX expression of the license, or <see cref="LicenseTexts.Unknown" />.</param>
-	/// <param name="Authors">Authors of the package.</param>
-	internal sealed record PackageComponent(string Id, string Version, string License, string Authors);
+	internal sealed record PackageComponent
+	{
+		#region Properties
+		/// <summary>
+		/// Authors of the package.
+		/// </summary>
+		public required string Authors { get; init; }
+
+		/// <summary>
+		/// Id of the package.
+		/// </summary>
+		public required string Id { get; init; }
+
+		/// <summary>
+		/// SPDX expression of the license, or <see cref="LicenseTexts.Unknown" />.
+		/// </summary>
+		public required string License { get; init; }
+
+		/// <summary>
+		/// Version the restore resolved.
+		/// </summary>
+		public required string Version { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// The folders that hold the restored packages.
@@ -903,12 +947,14 @@ namespace DataOrganizer.Build
 
 			string? authors = FindChild(metadata, "authors")?.Value;
 
-			return new PackageComponent(
-				package.Id,
-				package.Version,
-				ReadExpression(metadata) ?? FindLicenseOverride(package.Id) ?? LicenseTexts.Unknown,
+			return new PackageComponent
+			{
 				// Runs of whitespace, line breaks among them, become one space.
-				string.IsNullOrEmpty(authors) ? UnnamedAuthors : string.Join(' ', authors.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+				Authors = string.IsNullOrEmpty(authors) ? UnnamedAuthors : string.Join(' ', authors.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)),
+				Id = package.Id,
+				License = ReadExpression(metadata) ?? FindLicenseOverride(package.Id) ?? LicenseTexts.Unknown,
+				Version = package.Version
+			};
 		}
 		#endregion
 

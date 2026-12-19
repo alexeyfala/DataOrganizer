@@ -434,8 +434,18 @@ internal sealed class FolderProtectionTests
 
 		NoteUpdate[] notes =
 		[
-			new(folder.Id, EntityKind.Folder, RandomValues.CreateBytes(10)),
-			new(files[0].Id, EntityKind.File, RandomValues.CreateBytes(10))
+			new()
+			{
+				Id = folder.Id,
+				Kind = EntityKind.Folder,
+				Note = RandomValues.CreateBytes(10)
+			},
+			new()
+			{
+				Id = files[0].Id,
+				Kind = EntityKind.File,
+				Note = RandomValues.CreateBytes(10)
+			}
 		];
 
 		IEncryptedContentWriter contentWriter = Substitute.For<IEncryptedContentWriter>();
@@ -722,7 +732,15 @@ internal sealed class FolderProtectionTests
 				{
 					Converted = [.. DatabaseFactory.CreateValidatedContents(files.Length, isValid: true)],
 					Loaded = [],
-					Notes = [new(folder.Id, EntityKind.Folder, decryptedNote)]
+					Notes =
+					[
+						new()
+						{
+							Id = folder.Id,
+							Kind = EntityKind.Folder,
+							Note = decryptedNote
+						}
+					]
 				});
 
 			IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
@@ -1031,7 +1049,15 @@ internal sealed class FolderProtectionTests
 						}
 					],
 					Loaded = [],
-					Notes = [new(folder.Id, EntityKind.Folder, decryptedNote)]
+					Notes =
+					[
+						new()
+						{
+							Id = folder.Id,
+							Kind = EntityKind.Folder,
+							Note = decryptedNote
+						}
+					]
 				});
 
 			builder.RegisterInstance(contentWriter);

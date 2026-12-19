@@ -13,18 +13,22 @@ internal static class Argon2SettingsFactory
 	/// The lowest supported cost: a test whose subject is not the cost pays milliseconds
 	/// instead of the memory a shipped blob is written with.
 	/// </summary>
-	public static Argon2Settings CreateLowestCost() => new(
-		MemorySize: 8192,
-		NumberOfPasses: 1,
-		DegreeOfParallelism: 1);
+	public static Argon2Settings CreateLowestCost() => new()
+	{
+		DegreeOfParallelism = 1,
+		MemorySize = 8192,
+		NumberOfPasses = 1
+	};
 
 	/// <summary>
 	/// A cost other than the lowest one and as cheap: what a blob written before a change
 	/// of the cost carries.
 	/// </summary>
-	public static Argon2Settings CreateOutdatedCost() => new(
-		MemorySize: 16384,
-		NumberOfPasses: 1,
-		DegreeOfParallelism: 1);
+	public static Argon2Settings CreateOutdatedCost() => new()
+	{
+		DegreeOfParallelism = 1,
+		MemorySize = 16384,
+		NumberOfPasses = 1
+	};
 	#endregion
 }

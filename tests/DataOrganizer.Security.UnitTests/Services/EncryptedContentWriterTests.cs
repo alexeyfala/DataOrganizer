@@ -111,7 +111,15 @@ internal sealed class EncryptedContentWriterTests
 			Files = [],
 			Folder = folder,
 			NewStatus = EncryptionStatus.Encrypted,
-			Notes = [new NoteUpdate(folder.Id, EntityKind.Folder, RandomValues.CreateBytes(10))]
+			Notes =
+			[
+				new NoteUpdate
+				{
+					Id = folder.Id,
+					Kind = EntityKind.Folder,
+					Note = RandomValues.CreateBytes(10)
+				}
+			]
 		};
 
 		bool isPosting = false;
@@ -317,7 +325,15 @@ internal sealed class EncryptedContentWriterTests
 			Files = [changed, unchanged],
 			Folder = keeper,
 			NewStatus = EncryptionStatus.Encrypted,
-			Notes = [new NoteUpdate(notedFolder.Id, EntityKind.Folder, RandomValues.CreateBytes(10))]
+			Notes =
+			[
+				new NoteUpdate
+				{
+					Id = notedFolder.Id,
+					Kind = EntityKind.Folder,
+					Note = RandomValues.CreateBytes(10)
+				}
+			]
 		};
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -392,9 +408,24 @@ internal sealed class EncryptedContentWriterTests
 			NewStatus = EncryptionStatus.Encrypted,
 			Notes =
 			[
-				new NoteUpdate(folder.Id, EntityKind.Folder, folderNote),
-				new NoteUpdate(subfolder.Id, EntityKind.Folder, subfolderNote),
-				new NoteUpdate(file.Id, EntityKind.File, fileNote)
+				new NoteUpdate
+				{
+					Id = folder.Id,
+					Kind = EntityKind.Folder,
+					Note = folderNote
+				},
+				new NoteUpdate
+				{
+					Id = subfolder.Id,
+					Kind = EntityKind.Folder,
+					Note = subfolderNote
+				},
+				new NoteUpdate
+				{
+					Id = file.Id,
+					Kind = EntityKind.File,
+					Note = fileNote
+				}
 			]
 		};
 
@@ -504,7 +535,15 @@ internal sealed class EncryptedContentWriterTests
 			Files = [file],
 			Folder = folder,
 			NewStatus = EncryptionStatus.Encrypted,
-			Notes = [new NoteUpdate(folder.Id, EntityKind.Folder, newNote)]
+			Notes =
+			[
+				new NoteUpdate
+				{
+					Id = folder.Id,
+					Kind = EntityKind.Folder,
+					Note = newNote
+				}
+			]
 		};
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -612,9 +651,24 @@ internal sealed class EncryptedContentWriterTests
 			NewStatus = EncryptionStatus.Encrypted,
 			Notes =
 			[
-				new NoteUpdate(subfolder.Id, EntityKind.Folder, subfolderNote),
-				new NoteUpdate(noted.Id, EntityKind.File, notedNote),
-				new NoteUpdate(untouched.Id, EntityKind.File, RandomValues.CreateBytes(10))
+				new NoteUpdate
+				{
+					Id = subfolder.Id,
+					Kind = EntityKind.Folder,
+					Note = subfolderNote
+				},
+				new NoteUpdate
+				{
+					Id = noted.Id,
+					Kind = EntityKind.File,
+					Note = notedNote
+				},
+				new NoteUpdate
+				{
+					Id = untouched.Id,
+					Kind = EntityKind.File,
+					Note = RandomValues.CreateBytes(10)
+				}
 			]
 		};
 

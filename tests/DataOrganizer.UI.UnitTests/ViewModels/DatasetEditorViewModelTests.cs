@@ -124,7 +124,10 @@ internal sealed class DatasetEditorViewModelTests
 			.AddGroupCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -210,7 +213,11 @@ internal sealed class DatasetEditorViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -552,7 +559,11 @@ internal sealed class DatasetEditorViewModelTests
 			.AddKeyValueCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -690,10 +701,12 @@ internal sealed class DatasetEditorViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(
-					RandomString.Create(10),
-					RandomString.Create(10),
-					isSecondary));
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10),
+					Value = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -922,7 +935,10 @@ internal sealed class DatasetEditorViewModelTests
 			.AddValueCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -1034,7 +1050,11 @@ internal sealed class DatasetEditorViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -2768,7 +2788,11 @@ internal sealed class DatasetEditorViewModelTests
 			.EditKeyValueCommand
 			.ExecuteAsync(record);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		});
 
 		await editing;
 
@@ -3328,7 +3352,10 @@ internal sealed class DatasetEditorViewModelTests
 			.EditValueCommand
 			.ExecuteAsync(record);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await editing;
 
@@ -4586,7 +4613,10 @@ internal sealed class DatasetEditorViewModelTests
 			.RenameGroupCommand
 			.ExecuteAsync(group);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await renaming;
 

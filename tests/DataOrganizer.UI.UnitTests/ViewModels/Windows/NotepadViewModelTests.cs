@@ -3520,7 +3520,10 @@ internal sealed class NotepadViewModelTests
 				.RequestKeyValueInputAsync(
 					Arg.Any<KeyValueInputParameters>(),
 					Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput("plan"));
+				.Returns(new KeyValueInput
+				{
+					Key = "plan"
+				});
 
 			builder.RegisterInstance<INotepadSessionState>(sessionState);
 
@@ -3577,7 +3580,10 @@ internal sealed class NotepadViewModelTests
 				.RequestKeyValueInputAsync(
 					Arg.Any<KeyValueInputParameters>(),
 					Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput("Notes"));
+				.Returns(new KeyValueInput
+				{
+					Key = "Notes"
+				});
 
 			builder.RegisterInstance(textInputPrompt);
 

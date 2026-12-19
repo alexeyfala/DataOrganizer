@@ -5828,7 +5828,10 @@ internal sealed class EditorViewModelTests
 			.RenameCommand
 			.ExecuteAsync(ItemDtoFactory.CreateFileDto());
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await renaming;
 

@@ -439,7 +439,11 @@ internal sealed class DialogServiceTests
 		// Assert
 		input
 			.Should()
-			.Be(new KeyValueInput("Name", IsSecondaryConfirmed: isSecondary));
+			.Be(new KeyValueInput
+			{
+				IsSecondaryConfirmed = isSecondary,
+				Key = "Name"
+			});
 	}
 
 	/// <summary>
