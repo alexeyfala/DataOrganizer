@@ -243,7 +243,7 @@ internal sealed class SyntaxFolding : IDisposable
 	/// </summary>
 	public string? FindHiddenText(Point point)
 	{
-		return FindBox(point) is { } box ? GetHiddenText(Document, box.Start, box.End) : null;
+		return FindBox(point) is { } box ? GetHiddenText(Document, box.Offset, box.EndOffset) : null;
 	}
 
 	/// <summary>
@@ -347,10 +347,10 @@ internal sealed class SyntaxFolding : IDisposable
 	}
 
 	/// <summary>
-	/// Returns the start and the end of the text that the box of a folded block hides at a point of the view; <c>null</c>
-	/// when no box is there.
+	/// Returns the part of the text that the box of a folded block hides at a point of the view; <c>null</c> when no box is
+	/// there.
 	/// </summary>
-	private (int Start, int End)? FindBox(Point point)
+	private SimpleSegment? FindBox(Point point)
 	{
 		// The visual lines stand in the coordinates of the document, which the view scrolls.
 		Point position = point + _textView.ScrollOffset;
@@ -380,7 +380,7 @@ internal sealed class SyntaxFolding : IDisposable
 			return null;
 		}
 
-		return (start, start + element.DocumentLength);
+		return new SimpleSegment(start, element.DocumentLength);
 	}
 
 	/// <summary>

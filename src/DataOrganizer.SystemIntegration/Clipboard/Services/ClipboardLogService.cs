@@ -233,12 +233,12 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 		try
 		{
-			// Touching Entries (and reading IsActive) must happen on the UI thread.
-			(bool wasActive, bool removed) = await _dispatcher
-				.PostAsync(() => (entry.IsActive, _history.Remove(entry)))
+			// Touching Entries (and reading IsActive) must happen on the UI thread; null when the entry is already gone.
+			bool? wasActive = await _dispatcher
+				.PostAsync(() => _history.Remove(entry) ? entry.IsActive : (bool?)null)
 				.ConfigureAwait(false);
 
-			if (!removed)
+			if (wasActive is not { } isActive)
 			{
 				return;
 			}
@@ -248,7 +248,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			NotifyEntryCountChanged();
 
 			// Only the active entry's content actually lives in the system clipboard.
-			isOnClipboard = wasActive;
+			isOnClipboard = isActive;
 		}
 		catch (Exception ex)
 		{

@@ -6,6 +6,7 @@ using DataOrganizer.Database.Repository.Enums;
 using DataOrganizer.Database.Repository.Services;
 using DataOrganizer.TestSupport.Database;
 using DataOrganizer.TestSupport.Models;
+using System;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Services;
@@ -181,6 +182,26 @@ internal sealed class FileRepositoryTests
 		file.EditorState
 			.Should()
 			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="FileRepository.GetAllAsync" />: a value with a property the repository does not know is refused.
+	/// </summary>
+	[Test]
+	public async Task GetAllAsync_Unknown_Property_Throws()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		FileRepository sut = mock.Create<FileRepository>();
+
+		// Act
+		Func<Task> act = () => sut.GetAllAsync(OptionalFileProperties.Contents | (OptionalFileProperties)(1 << 2));
+
+		// Assert
+		await act
+			.Should()
+			.ThrowAsync<ArgumentOutOfRangeException>();
 	}
 	#endregion
 }

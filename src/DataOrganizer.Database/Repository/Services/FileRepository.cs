@@ -28,13 +28,9 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 	/// <inheritdoc />
 	public Task<FileEntity[]> GetAllAsync(OptionalFileProperties optionalProperties, CancellationToken token = default)
 	{
-		bool includeContents = optionalProperties.HasFlag(OptionalFileProperties.Contents);
-
-		bool includeEditorState = optionalProperties.HasFlag(OptionalFileProperties.EditorState);
-
-		return (includeContents, includeEditorState) switch
+		return optionalProperties switch
 		{
-			(false, false) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.None => FindAll().Select(x => new FileEntity
 			{
 				CreatedAt = x.CreatedAt,
 				Hotkeys = x.Hotkeys,
@@ -48,7 +44,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(true, false) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.Contents => FindAll().Select(x => new FileEntity
 			{
 				Contents = x.Contents, // ← Include.
 				CreatedAt = x.CreatedAt,
@@ -63,7 +59,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(false, true) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.EditorState => FindAll().Select(x => new FileEntity
 			{
 				CreatedAt = x.CreatedAt,
 				EditorState = x.EditorState, // ← Include.
@@ -78,7 +74,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(true, true) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.Contents | OptionalFileProperties.EditorState => FindAll().Select(x => new FileEntity
 			{
 				Contents = x.Contents, // ← Include.
 				CreatedAt = x.CreatedAt,
@@ -93,7 +89,8 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				Note = x.Note,
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
-			}).ToArrayAsync(token)
+			}).ToArrayAsync(token),
+			_ => throw new ArgumentOutOfRangeException(nameof(optionalProperties))
 		};
 	}
 

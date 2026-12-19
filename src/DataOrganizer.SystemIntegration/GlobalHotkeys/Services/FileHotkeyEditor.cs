@@ -66,18 +66,15 @@ public sealed class FileHotkeyEditor : IFileHotkeyEditor
 		IEnumerable<ExplorerItemDtoBase> hierarchy,
 		CancellationToken token = default)
 	{
-		EqualityComparer<HotkeyDto> comparer = EqualityComparer<HotkeyDto>.Create(static x => (x?.Code, x?.Mask));
-
-		HotkeyDto[] newHotkeyDtos = [.. newHotkeys.ToHotkeyDtos()];
-
 		if (dto
 			.Hotkeys
-			.SequenceEqual(newHotkeyDtos, comparer))
+			.ToKeyStrokes()
+			.SequenceEqual(newHotkeys))
 		{
 			return OverwriteHotkeysOutcome.SameHotkeys;
 		}
 
-		if (newHotkeyDtos.IsNotEmpty() && hierarchy.FindFileBy(x => x.Hotkeys.SequenceEqual(newHotkeyDtos, comparer)) is { } existed)
+		if (newHotkeys.IsNotEmpty() && hierarchy.FindFileBy(x => x.Hotkeys.ToKeyStrokes().SequenceEqual(newHotkeys)) is { } existed)
 		{
 			string sequence = newHotkeys.GetHotkeysPresentation();
 

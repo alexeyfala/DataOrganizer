@@ -237,8 +237,8 @@ public static partial class SyntaxLanguageProfiles
 	{
 		// A language named in two rows fails here, as one of its profiles would be lost.
 		return rows
-			.SelectMany(static x => x.Languages, static (x, language) => (Language: language, x.Profile))
-			.ToFrozenDictionary(static x => x.Language, static x => x.Profile);
+			.SelectMany(static x => x.Languages, static (x, language) => KeyValuePair.Create(language, x.Profile))
+			.ToFrozenDictionary(static x => x.Key, static x => x.Value);
 	}
 
 	/// <summary>

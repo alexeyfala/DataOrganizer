@@ -15,16 +15,17 @@ internal static class NotepadSettingsMapper
 {
 	#region Methods
 	/// <summary>
-	/// Returns the files of the texts in the order of their settings, each with its settings; the files the settings do
-	/// not list go last in alphabetical order, and the settings of a file that is not there are dropped.
+	/// Returns settings for the files of the texts in the order of the kept ones, each under the name its file has now;
+	/// the files the kept settings do not list go last in alphabetical order with no state of their own, and the settings
+	/// of a file that is not there are dropped.
 	/// </summary>
-	public static (string FileName, NotepadTabSettings? Settings)[] Arrange(
+	public static NotepadTabSettings[] Arrange(
 		IEnumerable<string> fileNames,
 		IEnumerable<NotepadTabSettings?>? tabs)
 	{
 		List<string> unlisted = [.. fileNames];
 
-		List<(string FileName, NotepadTabSettings? Settings)> files = [];
+		List<NotepadTabSettings> files = [];
 
 		// Settings that cannot be read, of a file that is gone, or of a file taken by earlier settings give no tab.
 		foreach (NotepadTabSettings? tab in tabs ?? [])
@@ -36,7 +37,10 @@ internal static class NotepadSettingsMapper
 
 			unlisted.Remove(fileName);
 
-			files.Add((fileName, tab));
+			files.Add(tab with
+			{
+				FileName = fileName
+			});
 		}
 
 		return
@@ -44,7 +48,12 @@ internal static class NotepadSettingsMapper
 			.. files,
 			.. unlisted
 				.Order(StringComparer.CurrentCultureIgnoreCase)
-				.Select(static x => (x, (NotepadTabSettings?)null))
+				.Select(static x => new NotepadTabSettings
+				{
+					EditorState = null,
+					FileName = x,
+					Split = null
+				})
 		];
 	}
 

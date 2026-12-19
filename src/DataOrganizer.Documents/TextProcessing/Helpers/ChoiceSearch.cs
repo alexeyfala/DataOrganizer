@@ -17,7 +17,7 @@ public static class ChoiceSearch
 	public static SelectorChoice[] Find(IEnumerable<SelectorChoice> choices, string search)
 	{
 		return [.. choices
-			.Select(x => (Choice: x, Rank: Rank(x, search)))
+			.Select(x => new { Choice = x, Rank = Rank(x, search) })
 			.Where(static x => x.Rank is not null)
 			.OrderBy(static x => !x.Choice.IsAvailable)
 			.ThenBy(static x => x.Rank)

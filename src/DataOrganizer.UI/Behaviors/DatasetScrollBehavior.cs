@@ -336,7 +336,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// Returns the index of the realized record whose top edge is the closest one at or above the top of
 	/// <paramref name="scrollViewer" /> and how far the list is scrolled into it; <c>null</c> if no record qualifies.
 	/// </summary>
-	private static (int Index, double WithinRecordOffset)? TryGetTopVisibleRecord(ItemsControl list, ScrollViewer scrollViewer)
+	private static DatasetEditorState? TryGetTopVisibleRecord(ItemsControl list, ScrollViewer scrollViewer)
 	{
 		int topIndex = -1;
 
@@ -359,8 +359,17 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 			}
 		}
 
-		// Abs rather than a minus, so a record right at the top is scrolled 0 into, not -0.
-		return topIndex < 0 ? null : (topIndex, Math.Abs(bestViewportY));
+		if (topIndex < 0)
+		{
+			return null;
+		}
+
+		return new DatasetEditorState
+		{
+			TopRecordIndex = topIndex,
+			// Abs rather than a minus, so a record right at the top is scrolled 0 into, not -0.
+			WithinRecordOffset = Math.Abs(bestViewportY)
+		};
 	}
 
 	/// <summary>
@@ -396,16 +405,10 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 			return;
 		}
 
-		if (TryGetTopVisibleRecord(list, scrollViewer) is not { } anchor)
+		if (TryGetTopVisibleRecord(list, scrollViewer) is not { } state)
 		{
 			return;
 		}
-
-		DatasetEditorState state = new()
-		{
-			TopRecordIndex = anchor.Index,
-			WithinRecordOffset = anchor.WithinRecordOffset
-		};
 
 		SetCurrentValue(ViewStateProperty, state);
 	}

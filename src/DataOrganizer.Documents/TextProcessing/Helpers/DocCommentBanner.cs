@@ -1,6 +1,7 @@
 using DataOrganizer.Shared.Constants;
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace DataOrganizer.Documents.TextProcessing.Helpers;
@@ -43,14 +44,14 @@ internal static class DocCommentBanner
 	private const string SummaryTag = "<summary>";
 
 	/// <summary>
-	/// Starts and ends of the comments, the sections of character data and the processing instructions, which the banner
-	/// leaves out whole, as Visual Studio does.
+	/// Ends of the comments, the sections of character data and the processing instructions by their starts: the banner
+	/// leaves such markup out whole, as Visual Studio does.
 	/// </summary>
-	private static readonly (string Start, string End)[] MarkupLeftOut =
+	private static readonly KeyValuePair<string, string>[] MarkupLeftOut =
 	[
-		("<!--", "-->"),
-		("<![CDATA[", "]]>"),
-		("<?", "?>")
+		new("<!--", "-->"),
+		new("<![CDATA[", "]]>"),
+		new("<?", "?>")
 	];
 	#endregion
 
