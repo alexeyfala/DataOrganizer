@@ -29,9 +29,7 @@ static int WriteReleaseNotes()
 
 	string notes = template
 		.Replace("{version}", version, StringComparison.OrdinalIgnoreCase)
-		.Replace("\r\n", "\n", StringComparison.Ordinal)
-		.Replace('\r', '\n')
-		.Replace("\n", "\r\n", StringComparison.Ordinal);
+		.ReplaceLineEndings("\r\n");
 
 	string output = Path.Combine(RepositoryPaths.Root, "artifacts", "release-notes.md");
 
