@@ -29,6 +29,7 @@
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
     - 📄 [`Debugging_Tests.md`](Development/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
+    - 📄 [`File_Based_App_Package_Updates.md`](Development/File_Based_App_Package_Updates.md) — finding updates of the packages that only the programs of `build` take.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
     - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
