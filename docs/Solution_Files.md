@@ -3,6 +3,7 @@
 - 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell), C# programs (file-based apps) in folders by topic and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
+    - 💻 [`run-stryker.cs`](../build/Development/run-stryker.cs) — the mutation run.
   - 📁 **`Installer/`** — run by the builds of the installers.
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
     - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
@@ -19,7 +20,6 @@
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
   - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
   - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
-  - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.
 - 📁 **`docs/`**
   - 📁 **`Design/`**
     - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.

@@ -15,37 +15,43 @@ A survivor is a candidate for a new test, not a defect by itself.
 
 `dotnet-stryker` is a local tool. After cloning, from the solution root:
 
-    dotnet tool restore
+```shell
+dotnet tool restore
+```
 
 `stryker-config.json` at the solution root holds what every run shares: the calls left out as noise
 (see *What is noise*), the extra time for the tests of a mutant (see *Timeout*) and the reports.
-`build/run-stryker.ps1` decides which project is mutated and which tests must catch it.
+`build/Development/run-stryker.cs` decides which project is mutated and which tests must catch it.
 
 ## Running it
 
 From the solution root, every project:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1
+```shell
+dotnet build/Development/run-stryker.cs
+```
 
-Some projects, by folder name, comma-separated without spaces:
+Some projects, by folder name, separated by spaces:
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File build\run-stryker.ps1 -Project DataOrganizer.Hierarchy,DataOrganizer.Documents
+```shell
+dotnet build/Development/run-stryker.cs -- DataOrganizer.Hierarchy DataOrganizer.Documents
+```
 
-The script pairs `src/X/X.csproj` with `tests/X.UnitTests` and `tests/X.IntegrationTests`, whichever exist.
+The program pairs `src/X/X.csproj` with `tests/X.UnitTests` and `tests/X.IntegrationTests`, whichever exist.
 It skips a project without a test project, a project with Avalonia views (see below) and
 `Setup.CustomActions`: that targets .NET Framework, and its tests compile its files instead of
 referencing it, while Stryker mutates only a referenced project.
 
-Only the project's own tests catch its mutants, so the score says how well they pin it. The script
+Only the project's own tests catch its mutants, so the score says how well they pin it. The program
 starts Stryker from the project folder for that reason: from the solution root Stryker switches to
 solution mode and takes every test project that depends on the project, whatever `-tp` says — for
 `DataOrganizer.Hierarchy`, minutes instead of seconds.
 
-Stryker runs half as many test sessions as there are logical processors; `-Concurrency N` changes that,
+Stryker runs half as many test sessions as there are logical processors; `--concurrency N` changes that,
 and more sessions than processors are not faster (see *Timeout*). A run changes nothing in the
 repository.
 
-The script ends with a table, one line per project:
+The program ends with a table, one line per project:
 
 - **Mutants** — every mutant planted, the ignored ones included.
 - **Killed**, **Survived**, **NoCoverage**, **Timeout**, **CompileError** — see *Reading the report*.
@@ -70,7 +76,7 @@ A build error that cannot be pinned on one mutant makes Stryker drop every mutan
 Most often it is CS0165 from a variable declared in a condition, such as `if (… is not { } files)` or
 `while (reader.TryRead(out var item))`: a mutant that turns the condition around leaves the variable
 unassigned, and the compiler reports the line that uses it. Such mutants count as CompileError and stay
-out of the score, so the percentage hides the unchecked method. The script lists these methods after the
+out of the score, so the percentage hides the unchecked method. The program lists these methods after the
 table; the list depends on the whole set of mutants, so take it from the latest run. A method under
 `[ExcludeFromCodeCoverage]` may show up too and needs no check.
 
@@ -79,7 +85,7 @@ it with the copy.
 
 ## Reading the report
 
-The script joins the reports of all projects in `StrykerOutput/<time>/mutation-report.html` (not in git):
+The program joins the reports of all projects in `StrykerOutput/<time>/mutation-report.html` (not in git):
 a tree of projects with their scores, and the source with every mutant on its own line. Here the flips of
 `ConfigureAwait` are Ignored, with the reason, so its scores are the *Without flips* column;
 `mutation-report.json` next to it is the same for parsing. Each project's own reports, flips included,
@@ -93,7 +99,7 @@ Statuses, in the order worth looking at:
 - **Timeout** — counted as noticed. Usually the change made a loop endless or left a task waiting. A busy
   processor gives timeouts too: with Stryker's default five extra seconds, parallel sessions timed out
   mutants that pass or fail with fewer sessions. The config gives twenty (`additional-timeout`), and two
-  runs then agree mutant by mutant; a mutant that times out only with a high `-Concurrency` is still false.
+  runs then agree mutant by mutant; a mutant that times out only with a high `--concurrency` is still false.
 - **Ignored** — noise (see *What is noise*), or covered by a mutant that removes the whole block; the
   report gives the reason.
 - **CompileError** — the mutant did not build, or its method was dropped (see *Methods Stryker drops*).
@@ -155,9 +161,13 @@ language id. A literal that is only wording, such as a question to the user, sur
 Stryker runs the covering tests for each mutant, so a slow test makes a slow run. `dotnet test` prints the
 time per assembly — the cheapest check:
 
-    dotnet test DataOrganizerApp.slnx --no-build --nologo
+```shell
+dotnet test DataOrganizerApp.slnx --no-build --nologo
+```
 
 For per-test times, run with the trx logger and open the file in Visual Studio, where Test Explorer sorts by
 duration:
 
-    dotnet test DataOrganizerApp.slnx --no-build --logger trx
+```shell
+dotnet test DataOrganizerApp.slnx --no-build --logger trx
+```

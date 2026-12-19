@@ -11,10 +11,10 @@
     <File Path="build/post-publish.sh" />
     <File Path="build/PSScriptAnalyzerRules.psm1" />
     <File Path="build/report-analyzers.ps1" />
-    <File Path="build/run-stryker.ps1" />
   </Folder>
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
+    <File Path="build/Development/run-stryker.cs" />
   </Folder>
   <Folder Name="/build/Installer/">
     <File Path="build/Installer/gen-license-rtf.cs" />
