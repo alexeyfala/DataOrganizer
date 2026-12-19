@@ -12,7 +12,7 @@ using System.Text;
 namespace DataOrganizer.GuardTests.Guards.Solution;
 
 /// <summary>
-/// Guards that the icon files of the application are made from the current SVG of the logo.
+/// Guards that the icon files of the application are made from the current SVG of the logo, in the blocks macOS reads.
 /// </summary>
 [Guard]
 [TestFixture]
@@ -46,12 +46,41 @@ internal sealed class AppIconSourceHashTests
 	private const string SvgFilePath = "src/DataOrganizer.UI/Assets/Logo.svg";
 
 	/// <summary>
+	/// Block types of an .icns whose PNG macOS reads: the ones Apple's iconutil writes PNG into. The PNG of icp4 and icp5
+	/// macOS draws as noise.
+	/// </summary>
+	private static readonly string[] MacOSPngBlockTypes = ["ic07", "ic08", "ic09", "ic10", "ic11", "ic12", "ic13", "ic14"];
+
+	/// <summary>
 	/// First bytes of a PNG image.
 	/// </summary>
 	private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// The macOS icon holds its images only in block types whose PNG macOS reads.
+	/// </summary>
+	[Test]
+	public void App_Icon_For_MacOS_Holds_Only_Block_Types_That_MacOS_Reads_As_Png()
+	{
+		// Arrange
+		string[] places = [.. MacOSPngBlockTypes.Select(static x => $"{IcnsFilePath}, {x}")];
+
+		// Act
+		string[] violations =
+		[
+			.. EnumerateIcnsImages()
+				.Select(static x => x.Place)
+				.Where(x => !places.Contains(x))
+		];
+
+		// Assert
+		violations
+			.Should()
+			.HaveCount(0, "macOS draws the PNG of other block types, such as icp4 and icp5, as noise");
+	}
+
 	/// <summary>
 	/// Every image of the icon files is a PNG that carries the SHA-256 of the current SVG.
 	/// </summary>

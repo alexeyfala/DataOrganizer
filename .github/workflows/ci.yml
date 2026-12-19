@@ -73,7 +73,8 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
           exit $FAILED
 
-      # The bundle names its icon in Info.plist; the icon holds the ten images of an Apple icon set.
+      # The bundle names its icon in Info.plist; the icon holds the eight PNG images of an Apple icon set, without 16 and
+      # 32 at their own size, whose blocks macOS misreads.
       - name: Check the icon of the app
         run: |
           APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
@@ -89,8 +90,8 @@ jobs:
           iconutil -c iconset -o "$RUNNER_TEMP/Logo.iconset" "$APP/Contents/Resources/$ICON"
           ls "$RUNNER_TEMP/Logo.iconset"
           COUNT=$(find "$RUNNER_TEMP/Logo.iconset" -type f | wc -l | tr -d ' ')
-          if [[ "$COUNT" != 10 ]]; then
-            echo "::error::$ICON holds $COUNT images instead of 10"
+          if [[ "$COUNT" != 8 ]]; then
+            echo "::error::$ICON holds $COUNT images instead of 8"
             exit 1
           fi
 
