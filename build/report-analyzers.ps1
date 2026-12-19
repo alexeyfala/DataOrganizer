@@ -461,7 +461,7 @@ try {
     }
 
     # PSUseCorrectCasing runs apart: next to the other rules it reads command metadata from parallel threads and fails
-    # at random with a NullReferenceException (https://github.com/PowerShell/PSScriptAnalyzer/issues/1867).
+    # at random with a NullReferenceException.
     $analysis = @{ Path = $scriptFolder; Recurse = $true; Settings = $scriptSettings }
     $records = @(Invoke-ScriptAnalyzer @analysis -ExcludeRule PSUseCorrectCasing)
     $records += @(Invoke-ScriptAnalyzer @analysis -IncludeRule PSUseCorrectCasing)

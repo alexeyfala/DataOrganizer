@@ -6,7 +6,6 @@
 //
 //   dotnet build/gen-app-icons.cs
 
-#:package SkiaSharp.NativeAssets.Linux.NoDependencies
 #:package Svg.Skia
 #:package System.IO.Hashing
 
@@ -46,13 +45,12 @@ File.WriteAllBytes(Path.Combine(assets, "Logo.ico"), IcoFile.Create([16, 24, 32,
 
 File.WriteAllBytes(Path.Combine(assets, "Logo.256.png"), logo.Render(256));
 
-// The set of Apple's iconutil: 16 to 512, and each at twice the size.
+// The PNG blocks of Apple's iconutil: 16 to 512 at twice the size, 128 to 512 at their own. macOS draws the PNG of
+// icp4 and icp5 as noise, so 16 and 32 at their own size come from the larger images.
 File.WriteAllBytes(
 	Path.Combine(root, "src", "DataOrganizer.MacOS", "Logo.icns"),
 	IcnsFile.Create(
 		[
-			("icp4", 16),
-			("icp5", 32),
 			("ic11", 32),
 			("ic12", 64),
 			("ic07", 128),
