@@ -9,7 +9,6 @@
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
     <File Path="build/bin-obj-clean.ps1" />
-    <File Path="build/gen-app-icons.cs" />
     <File Path="build/gen-license-rtf.ps1" />
     <File Path="build/gen-release-notes.ps1" />
     <File Path="build/gen-third-party-notices.ps1" />
@@ -19,6 +18,12 @@
     <File Path="build/report-analyzers.ps1" />
     <File Path="build/run-stryker.ps1" />
     <File Path="build/update-dotnet-runtime.ps1" />
+  </Folder>
+  <Folder Name="/build/Development/">
+    <File Path="build/Development/gen-app-icons.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/">
+    <File Path="build/Shared/RepositoryPaths.cs" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/Solution_Files.md" />

@@ -823,3 +823,10 @@ dotnet_diagnostic.VSTHRD200.severity = none
 
 # EF Core writes them: the analyzers that skip generated code skip them too.
 generated_code = true
+
+# Programs of build (file-based apps)
+[build/**.cs]
+
+# CA2266 (entry point of a file-based program without #!): a program runs only as dotnet build/<topic>/<name>.cs, which
+# names its entry point; a #! line needs LF and no byte order mark, and the repository checks every file out with CRLF.
+dotnet_diagnostic.CA2266.severity = none
