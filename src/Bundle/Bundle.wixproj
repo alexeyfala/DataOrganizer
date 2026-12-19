@@ -65,7 +65,10 @@
 		variable for it, so it is read from the .msi that BuildSetupDependency has just built.
 	-->
 	<Target Name="ReadMsiProductCode" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
-		<Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File ..\..\build\get-msi-product-code.ps1 -MsiFile &quot;$(OutputPath)\$(MsiOutputName).msi&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low" WorkingDirectory="$(MSBuildProjectDirectory)">
+		<!-- The run that builds a program prints the warnings of the build before its output: the build goes first, apart. -->
+		<Exec Command="dotnet build ..\..\build\Installer\get-msi-product-code.cs -v q --nologo" WorkingDirectory="$(MSBuildProjectDirectory)" />
+		<!-- Without file, dotnet run takes the project of the working folder and passes the program to it. -->
+		<Exec Command="dotnet run --file ..\..\build\Installer\get-msi-product-code.cs --no-build -- &quot;$(OutputPath)\$(MsiOutputName).msi&quot;" ConsoleToMSBuild="true" StandardOutputImportance="low" WorkingDirectory="$(MSBuildProjectDirectory)">
 			<Output TaskParameter="ConsoleOutput" PropertyName="MsiProductCode" />
 		</Exec>
 		<PropertyGroup>
