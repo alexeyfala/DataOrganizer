@@ -10,8 +10,6 @@
 dotnet build/Publishing/gen-release-notes.cs
 ```
 
-It writes `artifacts/release-notes.md` and prints the tag and title to paste.
-
 3\. Open **Releases → Create a new release** (`https://github.com/alexeyfala/DataOrganizer/releases/new`).
 
 4\. **Choose a tag** → type the printed tag (`v{version}`) → **Create new tag on publish**. Target: `master`.

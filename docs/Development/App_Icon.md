@@ -1,8 +1,7 @@
 ﻿# Application icon
 
-The icon is drawn once, in `src/DataOrganizer.UI/Assets/Logo.svg`. `build/Development/gen-app-icons.cs` makes the
-icon files of Windows, Linux and macOS from it; they are kept in git, and a guard test fails when they were made from
-another SVG.
+The icon is drawn once, in `src/DataOrganizer.UI/Assets/Logo.svg`. The icon files of Windows, Linux and macOS made from
+it are kept in git, and a guard test fails when they were made from another SVG.
 
 ## Changing the icon
 

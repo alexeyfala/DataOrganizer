@@ -21,7 +21,6 @@ dotnet tool restore
 
 `stryker-config.json` at the solution root holds what every run shares: the calls left out as noise
 (see *What is noise*), the extra time for the tests of a mutant (see *Timeout*) and the reports.
-`build/Development/run-stryker.cs` decides which project is mutated and which tests must catch it.
 
 ## Running it
 

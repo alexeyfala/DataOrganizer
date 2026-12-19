@@ -54,17 +54,14 @@ The bundle embeds the installer of the .NET Runtime, `dotnet-runtime-<version>-w
 takes the file from `artifacts\` and downloads it from Microsoft when it is not there. Either way the
 file must match the checksum of the project, or the build fails.
 
-For a new patch of the .NET the application targets, run this program at the repository root. It writes the
-version of the latest patch and the checksum of its x64 Windows installer into `src\Bundle\Bundle.wixproj`
-(`DotNetVersion`, `DotNetInstallerSha512`), or changes nothing when the bundle has that patch already. Check the diff
-and commit it:
+For a new patch of the .NET the application targets, from the repository root:
 
 ```powershell
 dotnet build/Publishing/update-dotnet-runtime.cs
 ```
 
-The next build of the bundle brings the new installer. The old one in `artifacts\` may be deleted.
-The installer may also be put there by hand: the page of that .NET version at
+Check the diff and commit it. The next build of the bundle brings the new installer. The old one in
+`artifacts\` may be deleted. The installer may also be put there by hand: the page of that .NET version at
 <https://dotnet.microsoft.com/en-us/download/dotnet> has it as the x64 Windows installer of the .NET Runtime.
 
 ### Portable — Release
