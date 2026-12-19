@@ -1,4 +1,5 @@
 using DataOrganizer.Infrastructure.Settings.Enums;
+using Generator.Equals;
 using System;
 
 namespace DataOrganizer.Infrastructure.Settings.Dto;
@@ -7,9 +8,11 @@ namespace DataOrganizer.Infrastructure.Settings.Dto;
 /// Application settings.
 /// </summary>
 /// <remarks>
-/// <see cref="AppSettings" /> is a record for automatic implementation of equality methods.
+/// A class, as the settings change in place; compared by value, so a draft tells whether it differs from the stored
+/// settings.
 /// </remarks>
-public record AppSettings
+[Equatable]
+public sealed partial class AppSettings
 {
 	#region Properties
 	/// <summary>

@@ -318,10 +318,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastNotifiedVersion = "0.2.0"
-				});
+				.Returns(SettingsFactory.CreateSettings(lastNotifiedVersion: "0.2.0"));
 
 			versionProvider
 				.CurrentVersion
@@ -598,10 +595,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastUpdateCheckAt = time.GetUtcNow() - TimeSpan.FromDays(2.0)
-				});
+				.Returns(SettingsFactory.CreateSettings(lastUpdateCheckAt: time.GetUtcNow() - TimeSpan.FromDays(2.0)));
 
 			versionProvider
 				.CurrentVersion
@@ -787,10 +781,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastNotifiedVersion = "0.2.0"
-				});
+				.Returns(SettingsFactory.CreateSettings(lastNotifiedVersion: "0.2.0"));
 
 			versionProvider
 				.CurrentVersion
@@ -837,10 +828,7 @@ internal sealed class UpdateCheckServiceTests
 		{
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					CheckForUpdates = false
-				});
+				.Returns(SettingsFactory.CreateSettings(checkForUpdates: false));
 
 			builder.RegisterInstance(factory);
 
@@ -883,10 +871,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastUpdateCheckAt = time.GetUtcNow() - TimeSpan.FromHours(1.0)
-				});
+				.Returns(SettingsFactory.CreateSettings(lastUpdateCheckAt: time.GetUtcNow() - TimeSpan.FromHours(1.0)));
 
 			builder.RegisterInstance(factory);
 

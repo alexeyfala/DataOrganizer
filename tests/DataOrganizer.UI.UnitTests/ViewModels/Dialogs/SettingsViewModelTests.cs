@@ -513,7 +513,11 @@ internal sealed class SettingsViewModelTests
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
 
-		AppSettings defaults = AppSettingsDefaults.Create();
+		AppSettings expected = AppSettingsDefaults.Create();
+
+		expected.LastNotifiedVersion = settings.LastNotifiedVersion;
+
+		expected.LastUpdateCheckAt = settings.LastUpdateCheckAt;
 
 		// Act
 		sut
@@ -523,15 +527,11 @@ internal sealed class SettingsViewModelTests
 		// Assert
 		sut.TrackHotkeys
 			.Should()
-			.Be(defaults.TrackHotkeys);
+			.Be(expected.TrackHotkeys);
 
 		sut.CurrentSettings
 			.Should()
-			.Be(defaults with
-			{
-				LastNotifiedVersion = settings.LastNotifiedVersion,
-				LastUpdateCheckAt = settings.LastUpdateCheckAt
-			});
+			.Be(expected);
 
 		sut.IsDirty
 			.Should()
