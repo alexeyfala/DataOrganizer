@@ -8,17 +8,27 @@
   <Folder Name="/build/">
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
-    <File Path="build/bin-obj-clean.ps1" />
-    <File Path="build/gen-app-icons.cs" />
-    <File Path="build/gen-license-rtf.ps1" />
-    <File Path="build/gen-release-notes.ps1" />
-    <File Path="build/gen-third-party-notices.ps1" />
-    <File Path="build/get-msi-product-code.ps1" />
+    <File Path="build/Directory.Packages.props" />
     <File Path="build/post-publish.sh" />
-    <File Path="build/PSScriptAnalyzerRules.psm1" />
-    <File Path="build/report-analyzers.ps1" />
-    <File Path="build/run-stryker.ps1" />
-    <File Path="build/update-dotnet-runtime.ps1" />
+  </Folder>
+  <Folder Name="/build/Development/">
+    <File Path="build/Development/gen-app-icons.cs" />
+    <File Path="build/Development/report-analyzers.cs" />
+    <File Path="build/Development/run-stryker.cs" />
+  </Folder>
+  <Folder Name="/build/Installer/">
+    <File Path="build/Installer/gen-license-rtf.cs" />
+    <File Path="build/Installer/get-msi-product-code.cs" />
+  </Folder>
+  <Folder Name="/build/Publishing/">
+    <File Path="build/Publishing/bin-obj-clean.cs" />
+    <File Path="build/Publishing/gen-release-notes.cs" />
+    <File Path="build/Publishing/gen-third-party-notices.cs" />
+    <File Path="build/Publishing/update-dotnet-runtime.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/">
+    <File Path="build/Shared/BuildProperties.cs" />
+    <File Path="build/Shared/RepositoryPaths.cs" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/Solution_Files.md" />
@@ -33,9 +43,9 @@
     <File Path="docs/Development/Database_Migrations.md" />
     <File Path="docs/Development/Debugging_Tests.md" />
     <File Path="docs/Development/Development_Setup.md" />
+    <File Path="docs/Development/File_Based_App_Package_Updates.md" />
     <File Path="docs/Development/MacOS_Intel_Build.md" />
     <File Path="docs/Development/Markup_Formatting.md" />
-    <File Path="docs/Development/PSScriptAnalyzer.md" />
     <File Path="docs/Development/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/docs/Images/">
@@ -68,7 +78,6 @@
     <File Path="LICENSE" />
     <File Path="NOTICE" />
     <File Path="nuget.config" />
-    <File Path="PSScriptAnalyzerSettings.psd1" />
     <File Path="README.md" />
     <File Path="ResXManager.config.xml" />
     <File Path="Settings.XamlStyler" />

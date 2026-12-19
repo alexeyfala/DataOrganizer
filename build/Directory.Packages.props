@@ -1,0 +1,13 @@
+<Project>
+	<!--
+		Only the nearest Directory.Packages.props applies: the analyzers that Directory.Build.props adds take their
+		versions from the one at the repository root.
+	-->
+	<Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
+
+	<ItemGroup>
+		<PackageVersion Include="Svg.Skia" Version="5.2.5" />
+		<PackageVersion Include="System.CommandLine" Version="3.0.1" />
+		<PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
+	</ItemGroup>
+</Project>

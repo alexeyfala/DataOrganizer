@@ -15,6 +15,11 @@ public static class RepositoryFiles
 {
 	#region Data
 	/// <summary>
+	/// Folder of the programs that build and maintain the repository (file-based apps), relative to the repository root.
+	/// </summary>
+	public const string BuildFolder = "build";
+
+	/// <summary>
 	/// Folder of the application project, relative to the source folder.
 	/// </summary>
 	public const string ProjectFolder = "DataOrganizer.UI";
@@ -38,6 +43,11 @@ public static class RepositoryFiles
 	/// File of the central package versions, relative to the repository root.
 	/// </summary>
 	private const string PackageVersionsFileName = "Directory.Packages.props";
+
+	/// <summary>
+	/// Folders of the hand-written C# code, relative to the repository root.
+	/// </summary>
+	private static readonly string[] CodeFolders = [SourceFolder, TestsFolder, BuildFolder];
 	#endregion
 
 	#region Methods
@@ -57,6 +67,15 @@ public static class RepositoryFiles
 	{
 		return EnumerateProjectFiles("*.axaml")
 			.Select(path => (FilePath: path, Document: XDocument.Load(path, LoadOptions.SetLineInfo)));
+	}
+
+	/// <summary>
+	/// Reads every C# file of the projects of the application, of the test projects and of the programs of the build
+	/// folder, the build output left out, each paired with its repository-relative path written with forward slashes.
+	/// </summary>
+	public static IEnumerable<(string FilePath, string Text)> EnumerateRepositoryCode()
+	{
+		return CodeFolders.SelectMany(static folder => EnumerateCode(folder).Select(x => (FilePath: $"{folder}/{x.FilePath}", x.Text)));
 	}
 
 	/// <summary>

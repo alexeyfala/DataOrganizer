@@ -1,70 +1,81 @@
-// Makes the icon files of the application from src/DataOrganizer.UI/Assets/Logo.svg: Logo.ico and Logo.256.png beside
-// it and src/DataOrganizer.MacOS/Logo.icns. Every PNG in them carries the SHA-256 of the SVG in a tEXt chunk, which a
-// guard test compares with the current SVG.
-//
-// Pairs with docs/Development/App_Icon.md.
-//
-//   dotnet build/gen-app-icons.cs
+// Pairs with App_Icon.md.
 
 #:package Svg.Skia
+#:package System.CommandLine
 #:package System.IO.Hashing
+#:include ../Shared/RepositoryPaths.cs
 
 using DataOrganizer.Build;
 using SkiaSharp;
 using Svg.Skia;
 using System.Buffers.Binary;
+using System.CommandLine;
 using System.IO.Hashing;
 using System.Security.Cryptography;
 using System.Text;
 
-string root = Path.GetFullPath(Path.Combine((string)AppContext.GetData("EntryPointFileDirectoryPath")!, ".."));
+RootCommand command =
+[
+	with(
+		"Makes the icon files of the application from its SVG drawing: the Windows icon and the 256-pixel PNG beside " +
+		"the drawing and the icon of the macOS app. Every PNG in them carries the SHA-256 of the SVG in a tEXt chunk, " +
+		"which a guard test compares with the current SVG.")
+];
 
-string assets = Path.Combine(root, "src", "DataOrganizer.UI", "Assets");
+command.SetAction(static _ => MakeIcons());
 
-string source = Path.Combine(assets, "Logo.svg");
+return command.Parse(args).Invoke();
 
-byte[] svg = File.ReadAllBytes(source);
-
-string text = Encoding.UTF8.GetString(svg);
-
-// .gitattributes checks the SVG out with CRLF on every system: the hash of other line ends would not match the checkout.
-if (text.ReplaceLineEndings("\r\n") != text)
+static int MakeIcons()
 {
-	Console.Error.WriteLine($"{source} has a line end other than CRLF: save it with CRLF and run again.");
+	string assets = Path.Combine(RepositoryPaths.Root, "src", "DataOrganizer.UI", "Assets");
 
-	return 1;
+	string source = Path.Combine(assets, "Logo.svg");
+
+	byte[] svg = File.ReadAllBytes(source);
+
+	string text = Encoding.UTF8.GetString(svg);
+
+	// .gitattributes checks the SVG out with CRLF on every system: the hash of other line ends would not match the
+	// checkout.
+	if (text.ReplaceLineEndings("\r\n") != text)
+	{
+		Console.Error.WriteLine($"{source} has a line end other than CRLF: save it with CRLF and run again.");
+
+		return 1;
+	}
+
+	string hash = Convert.ToHexStringLower(SHA256.HashData(svg));
+
+	using LogoRenderer logo = new(svg, hash);
+
+	// The largest image goes last: GDI+, with which the theme of the bundle draws its logo, takes the last image and
+	// fails on a small PNG image in that place. Windows itself takes an image by its size.
+	File.WriteAllBytes(Path.Combine(assets, "Logo.ico"), IcoFile.Create([16, 24, 32, 48, 256], logo.Render));
+
+	File.WriteAllBytes(Path.Combine(assets, "Logo.256.png"), logo.Render(256));
+
+	// The PNG blocks of Apple's iconutil: 16 to 512 at twice the size, 128 to 512 at their own. macOS draws the PNG of
+	// icp4 and icp5 as noise, so 16 and 32 at their own size come from the larger images.
+	File.WriteAllBytes(
+		Path.Combine(RepositoryPaths.Root, "src", "DataOrganizer.MacOS", "Logo.icns"),
+		IcnsFile.Create(
+			[
+				("ic11", 32),
+				("ic12", 64),
+				("ic07", 128),
+				("ic13", 256),
+				("ic08", 256),
+				("ic14", 512),
+				("ic09", 512),
+				("ic10", 1024)
+			],
+			logo.Render));
+
+	Console.WriteLine($"Logo.ico, Logo.256.png and Logo.icns are made from {source}, SHA-256 {hash}.");
+
+	return 0;
 }
-
-string hash = Convert.ToHexStringLower(SHA256.HashData(svg));
-
-using LogoRenderer logo = new(svg, hash);
-
-// The largest image goes last: GDI+, with which the theme of the bundle draws its logo, takes the last image and fails
-// on a small PNG image in that place. Windows itself takes an image by its size.
-File.WriteAllBytes(Path.Combine(assets, "Logo.ico"), IcoFile.Create([16, 24, 32, 48, 256], logo.Render));
-
-File.WriteAllBytes(Path.Combine(assets, "Logo.256.png"), logo.Render(256));
-
-// The PNG blocks of Apple's iconutil: 16 to 512 at twice the size, 128 to 512 at their own. macOS draws the PNG of
-// icp4 and icp5 as noise, so 16 and 32 at their own size come from the larger images.
-File.WriteAllBytes(
-	Path.Combine(root, "src", "DataOrganizer.MacOS", "Logo.icns"),
-	IcnsFile.Create(
-		[
-			("ic11", 32),
-			("ic12", 64),
-			("ic07", 128),
-			("ic13", 256),
-			("ic08", 256),
-			("ic14", 512),
-			("ic09", 512),
-			("ic10", 1024)
-		],
-		logo.Render));
-
-Console.WriteLine($"Logo.ico, Logo.256.png and Logo.icns are made from {source}, SHA-256 {hash}.");
-
-return 0;
 
 namespace DataOrganizer.Build
 {

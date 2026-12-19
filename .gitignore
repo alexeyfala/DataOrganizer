@@ -430,7 +430,7 @@ FodyWeavers.xsd
 # template: an update replaces it and keeps this part.
 ###############################################################################
 
-# Generated from the plain-text LICENSE by build/gen-license-rtf.ps1 (single source of truth)
+# Generated from the plain-text LICENSE by the build of the installer (single source of truth)
 src/Setup/LICENSE.rtf
 
 # macOS Finder metadata
@@ -439,5 +439,5 @@ src/Setup/LICENSE.rtf
 # Mutation testing reports and sandboxes (dotnet-stryker)
 StrykerOutput/
 
-# Analyzer reports (build/report-analyzers.ps1, docs/Development/Code_Analysis.md)
+# Analyzer reports, saved by the recipes of the code analysis guide
 /Analyzers/

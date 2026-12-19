@@ -8,7 +8,7 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// The syntax trees of the hand-written C# files of the application and of the tests.
+/// The syntax trees of the hand-written C# files of the application, of the tests and of the programs of build.
 /// </summary>
 internal static class SourceSyntax
 {
@@ -54,23 +54,14 @@ internal static class SourceSyntax
 	}
 
 	/// <summary>
-	/// Parses every C# file of the source and tests folders, the generated ones left out.
+	/// Parses every C# file of the source, tests and build folders, the generated ones left out.
 	/// </summary>
 	private static SyntaxTree[] Parse()
 	{
-		(string FilePath, string Text)[] files =
-		[
-			.. RepositoryFiles
-				.EnumerateSourceCode()
-				.Select(static x => (FilePath: $"{RepositoryFiles.SourceFolder}/{x.FilePath}", x.Text)),
-			.. RepositoryFiles
-				.EnumerateTestCode()
-				.Select(static x => (FilePath: $"{RepositoryFiles.TestsFolder}/{x.FilePath}", x.Text))
-		];
-
 		return
 		[
-			.. files
+			.. RepositoryFiles
+				.EnumerateRepositoryCode()
 				.Where(static x => !x.FilePath.StartsWith(MigrationsFolder, StringComparison.Ordinal))
 				.Select(static x => CSharpSyntaxTree.ParseText(x.Text, ParseOptions, x.FilePath))
 				.Where(static x => !IsGenerated(x))

@@ -1,19 +1,25 @@
 ﻿# Reference for the non-code files of the solution
 
-- 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell), a C# program (file-based app) and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
+- 📁 **`build/`** — C# programs (file-based apps) in folders by topic, a POSIX shell script and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
+  - 📁 **`Development/`**
+    - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
+    - 💻 [`report-analyzers.cs`](../build/Development/report-analyzers.cs) — the findings of every analyzer, grouped by rule.
+    - 💻 [`run-stryker.cs`](../build/Development/run-stryker.cs) — the mutation run.
+  - 📁 **`Installer/`** — run by the builds of the installers.
+    - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
+    - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
+  - 📁 **`Publishing/`**
+    - 💻 [`bin-obj-clean.cs`](../build/Publishing/bin-obj-clean.cs) — deletes `bin` and `obj` of every project, for a build from scratch.
+    - 💻 [`gen-release-notes.cs`](../build/Publishing/gen-release-notes.cs) — release notes from the template.
+    - 💻 [`gen-third-party-notices.cs`](../build/Publishing/gen-third-party-notices.cs) — generates `THIRD-PARTY-NOTICES.txt`.
+    - 💻 [`update-dotnet-runtime.cs`](../build/Publishing/update-dotnet-runtime.cs) — pins the bundle to the latest .NET runtime patch.
+  - 📁 **`Shared/`** — code the programs include.
+    - 💻 [`BuildProperties.cs`](../build/Shared/BuildProperties.cs) — the properties of the application that `Directory.Build.props` sets.
+    - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
-  - 💻 [`bin-obj-clean.ps1`](../build/bin-obj-clean.ps1) — deletes `bin` and `obj` of every project, for a build from scratch.
-  - 💻 [`gen-app-icons.cs`](../build/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
-  - 💻 [`gen-license-rtf.ps1`](../build/gen-license-rtf.ps1) — `LICENSE` → `src/Setup/LICENSE.rtf`.
-  - 💻 [`gen-release-notes.ps1`](../build/gen-release-notes.ps1) — release notes from the template.
-  - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
-  - 💻 [`get-msi-product-code.ps1`](../build/get-msi-product-code.ps1) — the ProductCode of the `.msi`, for the bundle.
+  - ⚙️ [`Directory.Packages.props`](../build/Directory.Packages.props) — the version of every NuGet package that only the programs take.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
-  - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
-  - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
-  - 💻 [`run-stryker.ps1`](../build/run-stryker.ps1) — the mutation run.
-  - 💻 [`update-dotnet-runtime.ps1`](../build/update-dotnet-runtime.ps1) — pins the bundle to the latest .NET runtime patch.
 - 📁 **`docs/`**
   - 📁 **`Design/`**
     - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.
@@ -24,9 +30,9 @@
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
     - 📄 [`Debugging_Tests.md`](Development/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
+    - 📄 [`File_Based_App_Package_Updates.md`](Development/File_Based_App_Package_Updates.md) — finding updates of the packages that only the programs of `build` take.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
-    - 📄 [`PSScriptAnalyzer.md`](Development/PSScriptAnalyzer.md) — installing PSScriptAnalyzer and checking the scripts with it.
     - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📁 **`Images/`**
     - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
@@ -67,12 +73,11 @@
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
   - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
   - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
-  - ⚙️ [`Directory.Packages.props`](../Directory.Packages.props) — the version of every NuGet package.
+  - ⚙️ [`Directory.Packages.props`](../Directory.Packages.props) — the version of every NuGet package but those that only the programs of `build` take.
   - ⚙️ [`global.json`](../global.json) — the .NET SDK the repository builds with.
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
-  - ⚙️ [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) — the rules of PSScriptAnalyzer for the scripts.
   - 📄 [`README.md`](../README.md) — the repository front page.
   - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.

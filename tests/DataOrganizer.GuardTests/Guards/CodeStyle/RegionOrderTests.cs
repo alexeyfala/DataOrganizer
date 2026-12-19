@@ -38,22 +38,14 @@ internal sealed partial class RegionOrderTests
 
 	#region Methods
 	/// <summary>
-	/// The layout regions of every type of the code and of the tests follow <see cref="LayoutOrder" />; a nested type
-	/// keeps an order of its own.
+	/// The layout regions of every type of the code, of the tests and of the programs of build follow
+	/// <see cref="LayoutOrder" />; a nested type keeps an order of its own.
 	/// </summary>
 	[Test]
 	public void Layout_Regions_Of_A_Type_Follow_One_Order()
 	{
 		// Act
-		(string FilePath, string Text)[] files =
-		[
-			.. RepositoryFiles
-				.EnumerateSourceCode()
-				.Select(static x => (FilePath: $"src/{x.FilePath}", x.Text)),
-			.. RepositoryFiles
-				.EnumerateTestCode()
-				.Select(static x => (FilePath: $"tests/{x.FilePath}", x.Text))
-		];
+		(string FilePath, string Text)[] files = [.. RepositoryFiles.EnumerateRepositoryCode()];
 
 		string[] misplaced = [.. files.SelectMany(static x => FindMisplaced(x.FilePath, x.Text))];
 

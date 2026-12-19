@@ -112,19 +112,8 @@ dotnet tool install -g KuiperZone.PupNet
 dotnet tool list -g
 ```
 
-**11) Install PowerShell** (`pwsh`), which runs `build/bin-obj-clean.ps1` at the start of every recipe, from the Debian package of its GitHub release, as in Microsoft's [Install PowerShell on Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu); a newer release from [its releases page](https://github.com/PowerShell/PowerShell/releases) works the same. The .NET tool of PowerShell 7.7.0 does not start on Linux:
-
-```bash
-curl -fsSL -o /tmp/powershell.deb \
-  https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell_7.7.0-1.deb_amd64.deb && \
-sudo dpkg -i /tmp/powershell.deb && \
-sudo apt-get install -f -y && \
-rm /tmp/powershell.deb
-```
-
-**12) Verify PupNet and PowerShell work:**
+**11) Verify PupNet works:**
 
 ```bash
 pupnet --version
-pwsh --version
 ```

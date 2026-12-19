@@ -20,8 +20,8 @@ internal sealed class AppIconSourceHashTests
 {
 	#region Data
 	/// <summary>
-	/// Start of the tEXt chunk in which build/gen-app-icons.cs writes the SHA-256 of the SVG: the keyword and its null
-	/// separator.
+	/// Start of the tEXt chunk in which build/Development/gen-app-icons.cs writes the SHA-256 of the SVG: the keyword and
+	/// its null separator.
 	/// </summary>
 	private const string HashPrefix = "Source SHA-256\0";
 
@@ -106,7 +106,7 @@ internal sealed class AppIconSourceHashTests
 		// Assert
 		violations
 			.Should()
-			.HaveCount(0, "build/gen-app-icons.cs must make the icons again after a change of the SVG");
+			.HaveCount(0, "build/Development/gen-app-icons.cs must make the icons again after a change of the SVG");
 	}
 	#endregion
 
