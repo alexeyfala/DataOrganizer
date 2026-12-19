@@ -9,13 +9,13 @@
   - 📁 **`Publishing/`**
     - 💻 [`bin-obj-clean.cs`](../build/Publishing/bin-obj-clean.cs) — deletes `bin` and `obj` of every project, for a build from scratch.
     - 💻 [`gen-release-notes.cs`](../build/Publishing/gen-release-notes.cs) — release notes from the template.
+    - 💻 [`gen-third-party-notices.cs`](../build/Publishing/gen-third-party-notices.cs) — generates `THIRD-PARTY-NOTICES.txt`.
     - 💻 [`update-dotnet-runtime.cs`](../build/Publishing/update-dotnet-runtime.cs) — pins the bundle to the latest .NET runtime patch.
   - 📁 **`Shared/`** — code the programs include.
     - 💻 [`BuildProperties.cs`](../build/Shared/BuildProperties.cs) — the properties of the application that `Directory.Build.props` sets.
-    - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository.
+    - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
-  - 💻 [`gen-third-party-notices.ps1`](../build/gen-third-party-notices.ps1) — generates `THIRD-PARTY-NOTICES.txt`.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
   - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
   - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.

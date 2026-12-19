@@ -7,6 +7,12 @@ internal static class RepositoryPaths
 {
 	#region Properties
 	/// <summary>
+	/// Gets the path of the program that runs, relative to the root of the repository, with a slash between folders on
+	/// every system.
+	/// </summary>
+	public static string ProgramPath => Path.GetRelativePath(Root, ReadEntryPoint()).Replace('\\', '/');
+
+	/// <summary>
 	/// Gets the full path of the root of the repository: the nearest folder above the program that holds the solution
 	/// file.
 	/// </summary>
@@ -24,14 +30,12 @@ internal static class RepositoryPaths
 	/// <summary>
 	/// Walks up from the folder of the program to the folder that holds the solution file.
 	/// </summary>
-	/// <exception cref="InvalidOperationException">The program does not run as a file-based app.</exception>
 	/// <exception cref="DirectoryNotFoundException">No folder above the program holds the solution file.</exception>
 	private static string FindRoot()
 	{
-		string program = AppContext.GetData("EntryPointFileDirectoryPath") as string
-			?? throw new InvalidOperationException("The program does not run as a file-based app.");
+		string program = ReadEntryPoint();
 
-		for (DirectoryInfo? folder = new(program); folder is not null; folder = folder.Parent)
+		for (DirectoryInfo? folder = new FileInfo(program).Directory; folder is not null; folder = folder.Parent)
 		{
 			if (File.Exists(Path.Combine(folder.FullName, SolutionFileName)))
 			{
@@ -40,6 +44,16 @@ internal static class RepositoryPaths
 		}
 
 		throw new DirectoryNotFoundException($"No folder above {program} holds {SolutionFileName}.");
+	}
+
+	/// <summary>
+	/// Reads the full path of the program from the data that the SDK gives a file-based app.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">The program does not run as a file-based app.</exception>
+	private static string ReadEntryPoint()
+	{
+		return AppContext.GetData("EntryPointFilePath") as string
+			?? throw new InvalidOperationException("The program does not run as a file-based app.");
 	}
 	#endregion
 }

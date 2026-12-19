@@ -4,9 +4,9 @@
 > Once per release is enough: the notices do not depend on the platform. Restore first so `project.assets.json` is
 > current.
 >
-> ```powershell
+> ```shell
 > dotnet restore
-> powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-third-party-notices.ps1
+> dotnet build/Publishing/gen-third-party-notices.cs
 > ```
 >
 > Check the console summary for `UNKNOWN` licenses and commit the updated `THIRD-PARTY-NOTICES.txt`.

@@ -8,7 +8,6 @@
   <Folder Name="/build/">
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
-    <File Path="build/gen-third-party-notices.ps1" />
     <File Path="build/post-publish.sh" />
     <File Path="build/PSScriptAnalyzerRules.psm1" />
     <File Path="build/report-analyzers.ps1" />
@@ -24,6 +23,7 @@
   <Folder Name="/build/Publishing/">
     <File Path="build/Publishing/bin-obj-clean.cs" />
     <File Path="build/Publishing/gen-release-notes.cs" />
+    <File Path="build/Publishing/gen-third-party-notices.cs" />
     <File Path="build/Publishing/update-dotnet-runtime.cs" />
   </Folder>
   <Folder Name="/build/Shared/">
