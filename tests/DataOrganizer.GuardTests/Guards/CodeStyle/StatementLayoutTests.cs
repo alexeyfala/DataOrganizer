@@ -51,7 +51,7 @@ internal sealed class StatementLayoutTests
 	/// <summary>
 	/// Describes a statement by its file and its line.
 	/// </summary>
-	private static string Describe(SyntaxNode statement) => $"{statement.SyntaxTree.FilePath}:{GetLine(statement, statement.SpanStart) + 1}";
+	private static string Describe(SyntaxNode statement) => $"{statement.SyntaxTree.FilePath}:{SourceSyntax.GetLine(statement, statement.SpanStart) + 1}";
 
 	/// <summary>
 	/// Enumerates every pair of neighbouring statements of a block or of a switch section.
@@ -93,19 +93,6 @@ internal sealed class StatementLayoutTests
 	}
 
 	/// <summary>
-	/// Gets the zero-based line of a position in the file of a statement.
-	/// </summary>
-	private static int GetLine(SyntaxNode statement, int position)
-	{
-		return statement
-			.SyntaxTree
-			.GetText()
-			.Lines
-			.GetLineFromPosition(position)
-			.LineNumber;
-	}
-
-	/// <summary>
 	/// Tells whether a blank line stands anywhere between the end of one statement and the start of the next, a comment
 	/// or a directive between them left aside.
 	/// </summary>
@@ -117,9 +104,9 @@ internal sealed class StatementLayoutTests
 			.GetText()
 			.Lines;
 
-		int first = GetLine(neighbours.Previous, neighbours.Previous.GetLastToken().Span.End) + 1;
+		int first = SourceSyntax.GetLine(neighbours.Previous, neighbours.Previous.GetLastToken().Span.End) + 1;
 
-		int next = GetLine(neighbours.Next, neighbours.Next.SpanStart);
+		int next = SourceSyntax.GetLine(neighbours.Next, neighbours.Next.SpanStart);
 
 		// Two statements on one line have no line between them.
 		return Enumerable

@@ -58,12 +58,7 @@ internal sealed class TupleTests
 	/// </summary>
 	private static string Describe(SyntaxNode tuple)
 	{
-		int line = tuple
-			.SyntaxTree
-			.GetText()
-			.Lines
-			.GetLineFromPosition(tuple.SpanStart)
-			.LineNumber;
+		int line = SourceSyntax.GetLine(tuple, tuple.SpanStart);
 
 		string text = tuple
 			.ToString()

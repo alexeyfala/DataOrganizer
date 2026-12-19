@@ -77,12 +77,7 @@ internal sealed class RecordTests
 	/// </summary>
 	private static string Describe(RecordDeclarationSyntax record)
 	{
-		int line = record
-			.Identifier
-			.GetLocation()
-			.GetLineSpan()
-			.StartLinePosition
-			.Line;
+		int line = SourceSyntax.GetLine(record, record.Identifier.SpanStart);
 
 		return $"{record.SyntaxTree.FilePath}:{line + 1} {record.Identifier.ValueText} ({CountDataMembers(record)})";
 	}

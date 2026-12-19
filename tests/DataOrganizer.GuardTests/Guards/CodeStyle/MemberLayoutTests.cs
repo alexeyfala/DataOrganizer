@@ -80,7 +80,7 @@ internal sealed class MemberLayoutTests
 	/// <summary>
 	/// Describes a member by its file, its line and its name.
 	/// </summary>
-	private static string Describe(SyntaxNode member) => $"{member.SyntaxTree.FilePath}:{GetLine(member, member.SpanStart) + 1} {GetName(member)}";
+	private static string Describe(SyntaxNode member) => $"{member.SyntaxTree.FilePath}:{SourceSyntax.GetLine(member, member.SpanStart) + 1} {GetName(member)}";
 
 	/// <summary>
 	/// Enumerates the members of every type and the values of every enum, one list per type.
@@ -177,20 +177,7 @@ internal sealed class MemberLayoutTests
 
 		bool endsWithComma = member is EnumMemberDeclarationSyntax && separator.IsKind(SyntaxKind.CommaToken);
 
-		return GetLine(member, endsWithComma ? separator.SpanStart : last.SpanStart);
-	}
-
-	/// <summary>
-	/// Gets the zero-based line of a position in the file of a member.
-	/// </summary>
-	private static int GetLine(SyntaxNode member, int position)
-	{
-		return member
-			.SyntaxTree
-			.GetText()
-			.Lines
-			.GetLineFromPosition(position)
-			.LineNumber;
+		return SourceSyntax.GetLine(member, endsWithComma ? separator.SpanStart : last.SpanStart);
 	}
 
 	/// <summary>
@@ -213,7 +200,7 @@ internal sealed class MemberLayoutTests
 	{
 		SyntaxTrivia summary = FindSummary(member);
 
-		return GetLine(member, summary.IsKind(SyntaxKind.None) ? member.SpanStart : summary.SpanStart);
+		return SourceSyntax.GetLine(member, summary.IsKind(SyntaxKind.None) ? member.SpanStart : summary.SpanStart);
 	}
 
 	/// <summary>

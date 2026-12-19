@@ -71,11 +71,7 @@ internal sealed class DisposableFieldReleaseTests
 	/// </summary>
 	private static string Describe(SyntaxNode declaration, Type type, string name)
 	{
-		int line = declaration
-			.GetLocation()
-			.GetLineSpan()
-			.StartLinePosition
-			.Line;
+		int line = SourceSyntax.GetLine(declaration, declaration.SpanStart);
 
 		return $"{declaration.SyntaxTree.FilePath}:{line + 1} {type.Name}.{name}";
 	}
