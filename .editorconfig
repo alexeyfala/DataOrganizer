@@ -17,13 +17,6 @@ indent_size = 4
 tab_width = 4
 insert_final_newline = true
 
-# PowerShell scripts — spaces, as PSScriptAnalyzer checks them; the UTF-8 of all files, a byte order mark only for
-# a script with text beyond ASCII, which Windows PowerShell would read in the ANSI code page otherwise
-[*.{ps1,psd1,psm1}]
-indent_style = space
-indent_size = 4
-insert_final_newline = true
-
 # Shell scripts — LF, as a CR at the line end breaks them on Linux
 [*.sh]
 end_of_line = lf

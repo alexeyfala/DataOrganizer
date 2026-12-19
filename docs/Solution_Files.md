@@ -1,8 +1,9 @@
 ﻿# Reference for the non-code files of the solution
 
-- 📁 **`build/`** — scripts (PowerShell 5.1, one POSIX shell), C# programs (file-based apps) in folders by topic and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
+- 📁 **`build/`** — C# programs (file-based apps) in folders by topic, a POSIX shell script and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
+    - 💻 [`report-analyzers.cs`](../build/Development/report-analyzers.cs) — the findings of every analyzer, grouped by rule.
     - 💻 [`run-stryker.cs`](../build/Development/run-stryker.cs) — the mutation run.
   - 📁 **`Installer/`** — run by the builds of the installers.
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
@@ -18,8 +19,6 @@
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
-  - 💻 [`PSScriptAnalyzerRules.psm1`](../build/PSScriptAnalyzerRules.psm1) — own rules of PSScriptAnalyzer for the scripts.
-  - 💻 [`report-analyzers.ps1`](../build/report-analyzers.ps1) — the findings of every analyzer, grouped by rule.
 - 📁 **`docs/`**
   - 📁 **`Design/`**
     - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.
@@ -32,7 +31,6 @@
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
-    - 📄 [`PSScriptAnalyzer.md`](Development/PSScriptAnalyzer.md) — installing PSScriptAnalyzer and checking the scripts with it.
     - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📁 **`Images/`**
     - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
@@ -78,7 +76,6 @@
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.
   - ⚙️ [`nuget.config`](../nuget.config) — the package source.
-  - ⚙️ [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) — the rules of PSScriptAnalyzer for the scripts.
   - 📄 [`README.md`](../README.md) — the repository front page.
   - ⚙️ [`ResXManager.config.xml`](../ResXManager.config.xml) — settings of the ResXManager extension for this solution.
   - ⚙️ [`Settings.XamlStyler`](../Settings.XamlStyler) — XAML formatting rules; guard tests check the markup against them.

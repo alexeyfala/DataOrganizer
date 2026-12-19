@@ -9,11 +9,10 @@
     <File Path="build/app.metainfo.xml" />
     <File Path="build/app.pupnet.conf" />
     <File Path="build/post-publish.sh" />
-    <File Path="build/PSScriptAnalyzerRules.psm1" />
-    <File Path="build/report-analyzers.ps1" />
   </Folder>
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
+    <File Path="build/Development/report-analyzers.cs" />
     <File Path="build/Development/run-stryker.cs" />
   </Folder>
   <Folder Name="/build/Installer/">
@@ -45,7 +44,6 @@
     <File Path="docs/Development/Development_Setup.md" />
     <File Path="docs/Development/MacOS_Intel_Build.md" />
     <File Path="docs/Development/Markup_Formatting.md" />
-    <File Path="docs/Development/PSScriptAnalyzer.md" />
     <File Path="docs/Development/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/docs/Images/">
@@ -78,7 +76,6 @@
     <File Path="LICENSE" />
     <File Path="NOTICE" />
     <File Path="nuget.config" />
-    <File Path="PSScriptAnalyzerSettings.psd1" />
     <File Path="README.md" />
     <File Path="ResXManager.config.xml" />
     <File Path="Settings.XamlStyler" />
