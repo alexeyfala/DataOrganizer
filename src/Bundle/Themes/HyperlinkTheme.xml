@@ -314,8 +314,8 @@
 		</Page>
 		<Page Name="Failure">
 			<!--
-				When this very build is installed (Bundle.wxs), nothing failed: a header of its own, and the log link, whose
-				visibility WixStdBA keeps to itself, says where the build is installed instead.
+				When this very build is installed (ThisBuildInstalled), nothing failed: a header of its own, and the log
+				link, whose visibility WixStdBA keeps to itself, says where the build is installed instead.
 			-->
 			<Label X="11"
 				Y="80"

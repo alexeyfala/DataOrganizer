@@ -19,7 +19,7 @@ using System.Linq;
 namespace DataOrganizer.UI.UnitTests.Templates;
 
 /// <summary>
-/// Tests of <c>DatasetTemplates.axaml</c> resources.
+/// Tests of the dataset templates.
 /// </summary>
 [TestFixture]
 internal sealed class DatasetTemplatesTests

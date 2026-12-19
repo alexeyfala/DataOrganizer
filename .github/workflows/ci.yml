@@ -62,7 +62,7 @@ jobs:
           sudo xcode-select -s "/Applications/Xcode_${PACK##*_}.app"
           xcodebuild -version
 
-      # The registrar of the release builds, which are made on an Intel Mac (docs/Development/MacOS_Intel_Build.md).
+      # The registrar of the release builds, which are made on an Intel Mac (the document on the Intel Mac build).
       - name: Publish the universal app
         run: dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic
 

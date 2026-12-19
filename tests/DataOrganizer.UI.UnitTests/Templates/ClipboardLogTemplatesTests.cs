@@ -19,7 +19,7 @@ using System.Linq;
 namespace DataOrganizer.UI.UnitTests.Templates;
 
 /// <summary>
-/// Tests of <c>ClipboardLogTemplates.axaml</c> resources.
+/// Tests of the clipboard log templates.
 /// </summary>
 [TestFixture]
 internal sealed class ClipboardLogTemplatesTests

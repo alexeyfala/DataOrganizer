@@ -72,7 +72,7 @@ static int MakeIcons()
 			],
 			logo.Render));
 
-	Console.WriteLine($"Logo.ico, Logo.256.png and Logo.icns are made from {source}, SHA-256 {hash}.");
+	Console.WriteLine($"The icons are made from {source}, SHA-256 {hash}.");
 
 	return 0;
 }

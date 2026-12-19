@@ -21,7 +21,7 @@ using System.Linq;
 namespace DataOrganizer.UI.UnitTests.Templates;
 
 /// <summary>
-/// Tests of <c>ContextMenuTemplates.axaml</c> resources.
+/// Tests of the context menu templates.
 /// </summary>
 [TestFixture]
 internal sealed class ContextMenuTemplatesTests
