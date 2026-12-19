@@ -223,23 +223,29 @@ internal sealed class LargeSampleHierarchy
 			.Children
 			.AddRange(_records.CreateRandomRecords(GroupRecordCount));
 
-		// One row is one object, in the order of the folder.
-		(string Name, EntityKind Kind, string Text)[] files =
-		[
-			("Group", EntityKind.Dataset, SerializeRecords([group])),
-			("large.cs", EntityKind.File, CreateLongText()),
-			("minified.json", EntityKind.File, JsonSerializer.Serialize(_records.CreateValueRecords(MinifiedRecordCount))),
-			("Records", EntityKind.Dataset, SerializeRecords(_records.CreateRandomRecords(RecordCount)))
-		];
+		AddFile(
+			folder,
+			"Group",
+			EntityKind.Dataset,
+			TextDefaults.Encoding.GetBytes(SerializeRecords([group])));
 
-		foreach ((string name, EntityKind kind, string text) in files)
-		{
-			AddFile(
-				folder,
-				name,
-				kind,
-				TextDefaults.Encoding.GetBytes(text));
-		}
+		AddFile(
+			folder,
+			"large.cs",
+			EntityKind.File,
+			TextDefaults.Encoding.GetBytes(CreateLongText()));
+
+		AddFile(
+			folder,
+			"minified.json",
+			EntityKind.File,
+			TextDefaults.Encoding.GetBytes(JsonSerializer.Serialize(_records.CreateValueRecords(MinifiedRecordCount))));
+
+		AddFile(
+			folder,
+			"Records",
+			EntityKind.Dataset,
+			TextDefaults.Encoding.GetBytes(SerializeRecords(_records.CreateRandomRecords(RecordCount))));
 	}
 
 	/// <summary>

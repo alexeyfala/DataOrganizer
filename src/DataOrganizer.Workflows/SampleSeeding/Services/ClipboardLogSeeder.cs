@@ -68,16 +68,9 @@ public sealed class ClipboardLogSeeder : IClipboardLogSeeder
 		// The hashes are made as for a captured copy, so the history tells the samples apart in the same way.
 		ClipboardLogEntryBase[] entries =
 		[
+			.. SampleClipboardContents.CreateTexts(faker),
 			.. SampleClipboardContents
-				.CreateTexts(faker)
-				.Select(static x => ClipboardLogEntryFactory.CreateText(
-					x.Text,
-					x.Html,
-					x.Rtf,
-					ClipboardHistory.ComputeTextEntryHash(x.Text, x.Html, x.Rtf))),
-			.. SampleClipboardContents
-				.CreateImageShapes()
-				.Select(x => _pngPainter.Paint(x.Width, x.Height, x.Paint))
+				.CreateImages(_pngPainter)
 				.Select(static x => ClipboardLogEntryFactory.CreateImage(x, SHA256.HashData(x))),
 
 			.. SampleClipboardContents
