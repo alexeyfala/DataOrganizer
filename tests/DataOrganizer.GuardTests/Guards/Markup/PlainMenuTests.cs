@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using DataOrganizer.UI;
 using System;
 using System.Collections.Generic;
@@ -71,7 +72,7 @@ internal sealed class PlainMenuTests
 	public void Markup_Has_No_Plain_Menu()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		HashSet<string> typeNames = [.. PlainMenuTypes.Select(static x => x.Name)];
 

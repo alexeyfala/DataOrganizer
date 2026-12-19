@@ -54,13 +54,20 @@ internal sealed class FilePickerOptionsMapperTests
 			.Should()
 			.Be("Select");
 
-		result.FileTypeFilter!.Select(static x => (x.Name, x.MimeTypes, x.Patterns))
+		result.FileTypeFilter!.Select(static x => x.Name)
 			.Should()
-			.BeEquivalentTo(
-				[
-					("JSON File", (string[]?)["application/json"], (string[]?)["*.json"]),
-					("Executable", null, ["*.exe"])
-				],
+			.Equal("JSON File", "Executable");
+
+		result.FileTypeFilter!.Select(static x => x.MimeTypes)
+			.Should()
+			.BeEquivalentTo<string[]?>(
+				[["application/json"], null],
+				static x => x.WithStrictOrdering());
+
+		result.FileTypeFilter!.Select(static x => x.Patterns)
+			.Should()
+			.BeEquivalentTo<string[]?>(
+				[["*.json"], ["*.exe"]],
 				static x => x.WithStrictOrdering());
 	}
 
@@ -109,9 +116,17 @@ internal sealed class FilePickerOptionsMapperTests
 			.Should()
 			.Be("Save as");
 
-		result.FileTypeChoices!.Select(static x => (x.Name, string.Join(", ", x.Patterns!), string.Join(", ", x.MimeTypes!)))
+		result.FileTypeChoices!.Select(static x => x.Name)
 			.Should()
-			.Equal(("XML File", "*.xml", "application/xml"));
+			.Equal("XML File");
+
+		result.FileTypeChoices!.Select(static x => string.Join(", ", x.Patterns!))
+			.Should()
+			.Equal("*.xml");
+
+		result.FileTypeChoices!.Select(static x => string.Join(", ", x.MimeTypes!))
+			.Should()
+			.Equal("application/xml");
 	}
 	#endregion
 }

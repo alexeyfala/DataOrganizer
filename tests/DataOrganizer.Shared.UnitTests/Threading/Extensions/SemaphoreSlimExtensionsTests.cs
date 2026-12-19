@@ -30,9 +30,13 @@ internal sealed class SemaphoreSlimExtensionsTests
 		sut.Dispose();
 
 		// Assert
-		(heldCount, semaphore.CurrentCount)
+		heldCount
 			.Should()
-			.Be((0, 1));
+			.Be(0);
+
+		semaphore.CurrentCount
+			.Should()
+			.Be(1);
 	}
 	#endregion
 }

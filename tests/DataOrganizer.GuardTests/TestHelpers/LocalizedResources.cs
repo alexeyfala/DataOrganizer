@@ -47,15 +47,15 @@ internal static class LocalizedResources
 	}
 
 	/// <summary>
-	/// Reads the entries of a resource file, each as its name and value.
+	/// Reads the entries of a resource file, each as its name paired with its value.
 	/// </summary>
-	public static IEnumerable<(string Name, string Value)> ReadEntries(string relativePath)
+	public static IEnumerable<KeyValuePair<string, string>> ReadEntries(string relativePath)
 	{
 		return XDocument
 			.Parse(RepositoryFiles.ReadText(relativePath))
 			.Root!
 			.Elements("data")
-			.Select(static x => (Name: x.Attribute("name")!.Value, x.Element("value")!.Value));
+			.Select(static x => KeyValuePair.Create(x.Attribute("name")!.Value, x.Element("value")!.Value));
 	}
 	#endregion
 }

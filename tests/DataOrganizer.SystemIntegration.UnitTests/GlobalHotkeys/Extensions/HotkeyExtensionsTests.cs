@@ -301,9 +301,9 @@ internal sealed class HotkeyExtensionsTests
 		KeyStroke[] result = [.. hotkeys.ToKeyStrokes()];
 
 		// Assert
-		result.Select(static x => (x.Code, x.Mask))
+		result.Select(static x => new { x.Code, x.Mask })
 			.Should()
-			.Equal(hotkeys.Select(static x => (x.Code, x.Mask)));
+			.Equal(hotkeys.Select(static x => new { x.Code, x.Mask }));
 	}
 	#endregion
 }

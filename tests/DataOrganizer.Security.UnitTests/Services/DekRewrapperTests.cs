@@ -155,7 +155,7 @@ internal sealed class DekRewrapperTests
 
 		DekRewrapper sut = mock.Create<DekRewrapper>();
 
-		List<(byte[] Wrapper, CancellationToken Token)> written = [];
+		List<WriteCall> written = [];
 
 		using CancellationTokenSource source = new();
 
@@ -167,7 +167,7 @@ internal sealed class DekRewrapperTests
 			ContentIdentity.ClipboardDek,
 			(wrapper, token) =>
 			{
-				written.Add((wrapper, token));
+				written.Add(new(wrapper, token));
 
 				return Task.CompletedTask;
 			},
@@ -176,7 +176,7 @@ internal sealed class DekRewrapperTests
 		// Assert
 		written
 			.Should()
-			.Equal([(rewrapped, source.Token)]);
+			.Equal([new WriteCall(rewrapped, source.Token)]);
 	}
 
 	/// <summary>
@@ -224,5 +224,14 @@ internal sealed class DekRewrapperTests
 			.Should()
 			.BeEmpty();
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A call of the callback that writes a wrapper.
+	/// </summary>
+	/// <param name="Wrapper">Wrapper the call writes.</param>
+	/// <param name="Token">Token the call gets.</param>
+	private sealed record WriteCall(byte[] Wrapper, CancellationToken Token);
 	#endregion
 }

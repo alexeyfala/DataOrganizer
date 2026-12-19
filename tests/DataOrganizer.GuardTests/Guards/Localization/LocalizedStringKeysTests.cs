@@ -32,7 +32,7 @@ internal sealed partial class LocalizedStringKeysTests
 	public void Application_Uses_Every_Localized_String()
 	{
 		// Arrange
-		string[] keys = [.. LocalizedResources.ReadEntries(LocalizedResources.NeutralPath).Select(static x => x.Name)];
+		string[] keys = [.. LocalizedResources.ReadEntries(LocalizedResources.NeutralPath).Select(static x => x.Key)];
 
 		HashSet<string> used = [.. FindUsedKeys()];
 
@@ -56,7 +56,7 @@ internal sealed partial class LocalizedStringKeysTests
 	public void Translations_Hold_The_Keys_Of_The_Neutral_Resources()
 	{
 		// Arrange
-		string[] keys = [.. LocalizedResources.ReadEntries(LocalizedResources.NeutralPath).Select(static x => x.Name)];
+		string[] keys = [.. LocalizedResources.ReadEntries(LocalizedResources.NeutralPath).Select(static x => x.Key)];
 
 		string[] translations = [.. LocalizedResources.EnumerateTranslationPaths()];
 
@@ -80,7 +80,7 @@ internal sealed partial class LocalizedStringKeysTests
 	/// </summary>
 	private static IEnumerable<string> FindMismatches(string translationPath, string[] keys)
 	{
-		string[] translated = [.. LocalizedResources.ReadEntries(translationPath).Select(static x => x.Name)];
+		string[] translated = [.. LocalizedResources.ReadEntries(translationPath).Select(static x => x.Key)];
 
 		return keys
 			.Except(translated)

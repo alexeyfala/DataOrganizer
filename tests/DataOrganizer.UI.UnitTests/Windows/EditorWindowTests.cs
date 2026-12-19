@@ -3207,7 +3207,7 @@ internal sealed class EditorWindowTests
 				.RunJobs();
 		}
 
-		(ExplorerItemDtoBase Dto, int Count)[] shown =
+		ShownItem[] shown =
 		[
 			.. sut
 				.GetVisualDescendants()
@@ -3215,7 +3215,7 @@ internal sealed class EditorWindowTests
 				.Where(static x => x.IsEffectivelyVisible
 					&& x.DataContext is ExplorerItemDtoBase
 					&& x.ContextFlyout is LazyMenuFlyout)
-				.Select(static x => ((ExplorerItemDtoBase)x.DataContext!, x.FindAncestorOfType<TreeViewItem>()!.ItemCount))
+				.Select(static x => new ShownItem((ExplorerItemDtoBase)x.DataContext!, x.FindAncestorOfType<TreeViewItem>()!.ItemCount))
 		];
 
 		sut.Close();
@@ -3972,5 +3972,14 @@ internal sealed class EditorWindowTests
 			&& point.Y >= 0.0
 			&& point.Y + row.Bounds.Height <= tree.Bounds.Height;
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// An object the tree shows with the number of the items under its row.
+	/// </summary>
+	/// <param name="Dto">Object of the row.</param>
+	/// <param name="Count">Number of the items of the row of the tree.</param>
+	private sealed record ShownItem(ExplorerItemDtoBase Dto, int Count);
 	#endregion
 }

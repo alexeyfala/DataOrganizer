@@ -203,15 +203,18 @@ internal sealed class EnumerableExtensionsTests
 		// Arrange
 		string[] source = ["a", "b", "c"];
 
-		List<(string Item, int Index)> visited = [];
+		List<Visit> visited = [];
 
 		// Act
-		source.ForEachWithIndex((item, index) => visited.Add((item, index)));
+		source.ForEachWithIndex((item, index) => visited.Add(new(item, index)));
 
 		// Assert
 		visited
 			.Should()
-			.Equal(("a", 0), ("b", 1), ("c", 2));
+			.Equal(
+				new Visit("a", 0),
+				new Visit("b", 1),
+				new Visit("c", 2));
 	}
 
 	/// <summary>
@@ -375,5 +378,12 @@ internal sealed class EnumerableExtensionsTests
 	/// <param name="Id">Ordering key.</param>
 	/// <param name="Name">Label of the item.</param>
 	private sealed record Item(int Id, string Name);
+
+	/// <summary>
+	/// A call of the action of <see cref="EnumerableExtensions.ForEachWithIndex{T}" />.
+	/// </summary>
+	/// <param name="Item">Element the call gets.</param>
+	/// <param name="Index">Index the call gets.</param>
+	private sealed record Visit(string Item, int Index);
 	#endregion
 }

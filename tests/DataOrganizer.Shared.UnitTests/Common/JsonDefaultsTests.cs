@@ -25,9 +25,13 @@ internal sealed class JsonDefaultsTests
 			JsonDefaults.StrictReadOptions);
 
 		// Assert
-		(result!.Day, result.OptionalDay)
+		result!.Day
 			.Should()
-			.Be((DayOfWeek.Wednesday, DayOfWeek.Friday));
+			.Be(DayOfWeek.Wednesday);
+
+		result.OptionalDay
+			.Should()
+			.Be(DayOfWeek.Friday);
 	}
 
 	/// <summary>

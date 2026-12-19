@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +30,7 @@ internal sealed class LineEndingTests
 		[
 			.. EnumerateTextFiles()
 				.Where(x => HasSuffix(x.FilePath, suffixes))
-				.Select(static x => (x.FilePath, Count: x.Content.AsSpan().Count((byte)'\r')))
+				.Select(static x => new { x.FilePath, Count = x.Content.AsSpan().Count((byte)'\r') })
 				.Where(static x => x.Count > 0)
 				.Select(static x => $"{x.FilePath}: {x.Count} CR")
 		];
@@ -54,7 +55,7 @@ internal sealed class LineEndingTests
 		[
 			.. EnumerateTextFiles()
 				.Where(x => !HasSuffix(x.FilePath, suffixes))
-				.Select(static x => (x.FilePath, Count: CountLoneLineBreaks(x.Content)))
+				.Select(static x => new { x.FilePath, Count = CountLoneLineBreaks(x.Content) })
 				.Where(static x => x.Count > 0)
 				.Select(static x => $"{x.FilePath}: {x.Count} line ends without CRLF")
 		];
@@ -93,7 +94,7 @@ internal sealed class LineEndingTests
 	/// Reads the text files of the solution, each paired with its repository-relative path; a file with a zero byte
 	/// counts as binary.
 	/// </summary>
-	private static IEnumerable<(string FilePath, byte[] Content)> EnumerateTextFiles()
+	private static IEnumerable<BinaryFile> EnumerateTextFiles()
 	{
 		return RepositoryFiles
 			.EnumerateSolutionFileContents()

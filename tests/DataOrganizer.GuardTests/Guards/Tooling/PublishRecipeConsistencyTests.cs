@@ -128,7 +128,7 @@ internal sealed partial class PublishRecipeConsistencyTests
 	/// <summary>
 	/// Splits the guide at its headings and rules outside blocks of code; each part has its trimmed lines after the heading.
 	/// </summary>
-	private static IEnumerable<(string Heading, string Text)> ReadSections()
+	private static IEnumerable<GuideSection> ReadSections()
 	{
 		string heading = string.Empty;
 
@@ -140,7 +140,7 @@ internal sealed partial class PublishRecipeConsistencyTests
 		{
 			if (!inCode && (line.StartsWith('#', StringComparison.Ordinal) || line == RuleLine))
 			{
-				yield return (heading, string.Join('\n', lines).Trim());
+				yield return new(heading, string.Join('\n', lines).Trim());
 
 				heading = line;
 
@@ -157,7 +157,7 @@ internal sealed partial class PublishRecipeConsistencyTests
 			lines.Add(line);
 		}
 
-		yield return (heading, string.Join('\n', lines).Trim());
+		yield return new(heading, string.Join('\n', lines).Trim());
 	}
 
 	/// <summary>
@@ -165,5 +165,14 @@ internal sealed partial class PublishRecipeConsistencyTests
 	/// </summary>
 	[GeneratedRegex(@"^### (?<name>.+) — (?<configuration>Release|Debug)$")]
 	private static partial Regex RecipeHeadingRegex();
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A part of the guide under one heading or rule.
+	/// </summary>
+	/// <param name="Heading">Line of the heading or of the rule; empty for the part before the first one.</param>
+	/// <param name="Text">Trimmed lines of the part after the heading.</param>
+	private sealed record GuideSection(string Heading, string Text);
 	#endregion
 }

@@ -436,9 +436,13 @@ internal sealed class FlyoutButtonTests
 		// Assert
 		Visual[] shown = [.. sut.GetVisualDescendants()];
 
-		(shown.OfType<MaterialIcon>().Count(), shown.OfType<TextBlock>().Count(static x => x.Text == "Item"))
+		shown.OfType<MaterialIcon>()
 			.Should()
-			.Be((hasIcon ? 1 : 0, 1));
+			.HaveCount(hasIcon ? 1 : 0);
+
+		shown.OfType<TextBlock>().Where(static x => x.Text == "Item")
+			.Should()
+			.HaveCount(1);
 	}
 	#endregion
 

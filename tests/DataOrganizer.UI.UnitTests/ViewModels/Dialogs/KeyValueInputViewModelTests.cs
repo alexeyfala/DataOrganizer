@@ -58,9 +58,13 @@ internal sealed class KeyValueInputViewModelTests
 		});
 
 		// Assert
-		(sut.ConfirmCommand.CanExecute(null), sut.ConfirmSecondaryCommand.CanExecute(null))
+		sut.ConfirmCommand.CanExecute(null)
 			.Should()
-			.Be((false, false));
+			.BeFalse();
+
+		sut.ConfirmSecondaryCommand.CanExecute(null)
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -129,9 +133,13 @@ internal sealed class KeyValueInputViewModelTests
 		bool result = await sut.GetResultAsync(new TaskCompletionSource().Task);
 
 		// Assert
-		(result, sut.IsSecondaryConfirmed)
+		result
 			.Should()
-			.Be((true, isSecondary));
+			.BeTrue();
+
+		sut.IsSecondaryConfirmed
+			.Should()
+			.Be(isSecondary);
 	}
 
 	/// <summary>

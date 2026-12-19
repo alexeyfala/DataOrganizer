@@ -322,9 +322,17 @@ internal sealed class ConsoleWindowHostTests
 
 		PixelSize size = PixelSize.FromSize(consoleWindow.ClientSize, screen.Scaling);
 
-		(consoleWindow.Width, consoleWindow.Height, consoleWindow.Topmost)
+		consoleWindow.Width
 			.Should()
-			.Be(((double)defaults.Size.Width, (double)defaults.Size.Height, defaults.IsTopmost));
+			.Be(defaults.Size.Width);
+
+		consoleWindow.Height
+			.Should()
+			.Be(defaults.Size.Height);
+
+		consoleWindow.Topmost
+			.Should()
+			.Be(defaults.IsTopmost);
 
 		// A headless window has no frame, so its content is the whole window.
 		consoleWindow.Position

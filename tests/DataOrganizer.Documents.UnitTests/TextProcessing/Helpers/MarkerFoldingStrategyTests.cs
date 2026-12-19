@@ -2,7 +2,7 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
-using System.Collections.Generic;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -44,9 +44,9 @@ internal sealed partial class MarkerFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((document.GetLineByNumber(1).EndOffset, document.TextLength));
+			.Equal(new { StartOffset = document.GetLineByNumber(1).EndOffset, EndOffset = document.TextLength });
 	}
 
 	/// <summary>
@@ -107,9 +107,9 @@ internal sealed partial class MarkerFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings).Order()
+		FoldingLines.GetLines(document, foldings).OrderBy(static x => x.Start).ThenBy(static x => x.End)
 			.Should()
-			.Equal((1, 5), (2, 4));
+			.Equal(new LineRange(1, 5), new LineRange(2, 4));
 	}
 
 	/// <summary>
@@ -129,9 +129,9 @@ internal sealed partial class MarkerFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 4));
+			.Equal(new LineRange(2, 4));
 	}
 
 	/// <summary>
@@ -151,9 +151,9 @@ internal sealed partial class MarkerFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 4));
+			.Equal(new LineRange(2, 4));
 	}
 	#endregion
 
@@ -163,16 +163,6 @@ internal sealed partial class MarkerFoldingStrategyTests
 	/// </summary>
 	[GeneratedRegex(@"^\s*<!--\s*#endregion\b.*-->")]
 	private static partial Regex EndMarkerRegex();
-
-	/// <summary>
-	/// Returns the numbers of the first and the last lines of the blocks.
-	/// </summary>
-	private static (int Start, int End)[] GetLines(TextDocument document, IEnumerable<TextFolding> foldings)
-	{
-		return [.. foldings.Select(x => (
-			document.GetLineByOffset(x.StartOffset).LineNumber,
-			document.GetLineByOffset(x.EndOffset).LineNumber))];
-	}
 
 	/// <summary>
 	/// Matches the line that opens a region of XML.

@@ -54,9 +54,11 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(false);
 
-		(Window window, _, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
@@ -82,21 +84,27 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, Border target, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
-		window.MouseMove(Outside);
+		setup
+			.Window
+			.MouseMove(Outside);
 
 		// Act
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
 		// Assert
 		command
 			.Received(1)
-			.Execute(target);
+			.Execute(setup.Target);
 	}
 
 	/// <summary>
@@ -114,9 +122,11 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, Border target, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
@@ -124,7 +134,7 @@ internal sealed class PointerHoverCommandBehaviorTests
 		// Assert
 		command
 			.Received(1)
-			.Execute(target);
+			.Execute(setup.Target);
 	}
 
 	/// <summary>
@@ -144,9 +154,11 @@ internal sealed class PointerHoverCommandBehaviorTests
 
 		object parameter = new();
 
-		(Window window, _, _) = CreateSetup(command, time, parameter);
+		Setup setup = CreateSetup(command, time, parameter);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
@@ -172,12 +184,16 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, _, PointerHoverCommandBehavior behavior) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
-		behavior.Detach();
+		setup
+			.Behavior
+			.Detach();
 
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
@@ -202,15 +218,21 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, _, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		time.Advance(TimeSpan.FromMilliseconds(Delay * 0.75));
 
-		window.MouseMove(Outside);
+		setup
+			.Window
+			.MouseMove(Outside);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay * 0.75));
@@ -236,12 +258,16 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, _, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
-		window.MouseMove(Outside);
+		setup
+			.Window
+			.MouseMove(Outside);
 
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
@@ -266,12 +292,16 @@ internal sealed class PointerHoverCommandBehaviorTests
 			.CanExecute(Arg.Any<object?>())
 			.Returns(true);
 
-		(Window window, _, _) = CreateSetup(command, time);
+		Setup setup = CreateSetup(command, time);
 
-		window.MouseMove(Inside);
+		setup
+			.Window
+			.MouseMove(Inside);
 
 		// Act
-		window.Click(Inside);
+		setup
+			.Window
+			.Click(Inside);
 
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
@@ -286,7 +316,7 @@ internal sealed class PointerHoverCommandBehaviorTests
 	/// <summary>
 	/// Builds a hover target in a shown window and attaches the behavior to it, timed by <paramref name="time" />.
 	/// </summary>
-	private static (Window Window, Border Target, PointerHoverCommandBehavior Behavior) CreateSetup(
+	private static Setup CreateSetup(
 		ICommand command,
 		FakeTimeProvider time,
 		object? parameter = null)
@@ -323,7 +353,37 @@ internal sealed class PointerHoverCommandBehaviorTests
 
 		behavior.Attach(target);
 
-		return (window, target, behavior);
+		return new()
+		{
+			Behavior = behavior,
+			Target = target,
+			Window = window
+		};
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A hover target in a shown window with the behavior attached to it.
+	/// </summary>
+	private sealed record Setup
+	{
+		#region Properties
+		/// <summary>
+		/// Behavior attached to the target.
+		/// </summary>
+		public required PointerHoverCommandBehavior Behavior { get; init; }
+
+		/// <summary>
+		/// Element the pointer hovers.
+		/// </summary>
+		public required Border Target { get; init; }
+
+		/// <summary>
+		/// Shown window that holds the target.
+		/// </summary>
+		public required Window Window { get; init; }
+		#endregion
 	}
 	#endregion
 }

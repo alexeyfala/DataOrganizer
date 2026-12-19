@@ -76,7 +76,7 @@ internal sealed class XmlWhitespaceTests
 			.EnumerateRepositoryFiles(XmlFilePatterns)
 			.SelectMany(file => file.Text
 				.Split('\n')
-				.Select(static (line, index) => (Line: line.TrimEnd('\r'), Number: index + 1))
+				.Select(static (line, index) => new { Line = line.TrimEnd('\r'), Number = index + 1 })
 				.Where(x => predicate(x.Line))
 				.Select(x => $"{file.FilePath}:{x.Number}"));
 	}

@@ -2469,9 +2469,13 @@ internal sealed class DocumentEditorViewTests
 			.GetControl<SplitDocumentEditor>(EditorName)
 			.PrimaryEditor;
 
-		(editor.TextArea.Caret.Line, editor.TextArea.Caret.Column)
+		editor.TextArea.Caret.Line
 			.Should()
-			.Be((1, 1));
+			.Be(1);
+
+		editor.TextArea.Caret.Column
+			.Should()
+			.Be(1);
 
 		GetScrollViewer(sut).Offset
 			.Should()

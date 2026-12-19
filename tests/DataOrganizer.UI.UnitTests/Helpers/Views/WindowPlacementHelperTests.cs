@@ -368,9 +368,13 @@ internal sealed class WindowPlacementHelperTests
 			.Should()
 			.Equal(window);
 
-		(window.Width, window.Height)
+		window.Width
 			.Should()
-			.Be((640.0, 480.0));
+			.Be(640.0);
+
+		window.Height
+			.Should()
+			.Be(480.0);
 	}
 
 	/// <summary>

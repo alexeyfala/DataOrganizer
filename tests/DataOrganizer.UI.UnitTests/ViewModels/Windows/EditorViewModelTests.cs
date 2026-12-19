@@ -5885,7 +5885,7 @@ internal sealed class EditorViewModelTests
 	public void ResetSelectedObject_Saves_The_Object_As_Not_Selected()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto selected = ItemDtoFactory.CreateFileDto();
 
@@ -5902,7 +5902,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<ExplorerItemDtoBase>(),
 					Arg.Any<bool>(),
 					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -5933,7 +5933,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		saved
 			.Should()
-			.Equal((selected.Id, false));
+			.Equal(new SavedSelection(selected.Id, false));
 	}
 
 	/// <summary>
@@ -6355,7 +6355,7 @@ internal sealed class EditorViewModelTests
 	public void SelectedNode_Clears_The_Row_Left_That_The_Tree_Did_Not()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6374,7 +6374,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<ExplorerItemDtoBase>(),
 					Arg.Any<bool>(),
 					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6411,7 +6411,7 @@ internal sealed class EditorViewModelTests
 
 		saved
 			.Should()
-			.Equal((chosen.Id, true), (left.Id, false));
+			.Equal(new SavedSelection(chosen.Id, true), new SavedSelection(left.Id, false));
 	}
 
 	/// <summary>
@@ -6523,7 +6523,7 @@ internal sealed class EditorViewModelTests
 	public void SelectedNode_Saves_The_Object_Left_And_The_Object_Chosen()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6542,7 +6542,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<ExplorerItemDtoBase>(),
 					Arg.Any<bool>(),
 					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6580,7 +6580,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		saved
 			.Should()
-			.Equal((left.Id, false), (chosen.Id, true));
+			.Equal(new SavedSelection(left.Id, false), new SavedSelection(chosen.Id, true));
 	}
 
 	/// <summary>
@@ -6639,7 +6639,7 @@ internal sealed class EditorViewModelTests
 	public void SelectObjectCommand_Saves_The_Object_Left_As_Not_Selected()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6658,7 +6658,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<ExplorerItemDtoBase>(),
 					Arg.Any<bool>(),
 					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6686,7 +6686,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		saved
 			.Should()
-			.Equal((chosen.Id, true), (left.Id, false));
+			.Equal(new SavedSelection(chosen.Id, true), new SavedSelection(left.Id, false));
 	}
 
 	/// <summary>
@@ -7920,5 +7920,14 @@ internal sealed class EditorViewModelTests
 			.Received(1)
 			.Toggle(file);
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A selection of an object the view model saves.
+	/// </summary>
+	/// <param name="Id">Identifier of the object.</param>
+	/// <param name="IsSelected">Whether the object is saved as selected.</param>
+	private sealed record SavedSelection(Guid Id, bool IsSelected);
 	#endregion
 }

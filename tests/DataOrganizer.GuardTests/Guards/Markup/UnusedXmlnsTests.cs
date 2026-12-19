@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -25,7 +26,7 @@ internal sealed partial class UnusedXmlnsTests
 	public void Markup_Uses_Every_Prefix_It_Declares()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		// Act
 		string[] unused =

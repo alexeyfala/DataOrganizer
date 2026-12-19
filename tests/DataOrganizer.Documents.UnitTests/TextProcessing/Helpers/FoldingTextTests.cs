@@ -1,6 +1,7 @@
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using System;
 using System.Linq;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
@@ -25,13 +26,13 @@ internal sealed class FoldingTextTests
 		using FoldingText sut = new(text);
 
 		// Assert
-		(int Start, int End)[] bounds = [.. Enumerable
+		Range[] bounds = [.. Enumerable
 			.Range(1, sut.LineCount)
-			.Select(x => (sut.GetLineStart(x), sut.GetLineEnd(x)))];
+			.Select(x => new Range(sut.GetLineStart(x), sut.GetLineEnd(x)))];
 
 		bounds
 			.Should()
-			.Equal(document.Lines.Select(static x => (x.Offset, x.EndOffset)));
+			.Equal(document.Lines.Select(static x => new Range(x.Offset, x.EndOffset)));
 	}
 
 	/// <summary>

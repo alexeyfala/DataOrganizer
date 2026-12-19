@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -68,7 +69,7 @@ internal sealed partial class UnusedStylingTests
 	public void Markup_Uses_Every_Resource_Key_It_Declares()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		HashSet<string> used =
 		[
@@ -105,7 +106,7 @@ internal sealed partial class UnusedStylingTests
 	public void Markup_Uses_Every_Style_Class_It_Selects()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		HashSet<string> used =
 		[
@@ -178,7 +179,7 @@ internal sealed partial class UnusedStylingTests
 	/// <summary>
 	/// Reads the classes the style selectors of a markup file select, each with its selector.
 	/// </summary>
-	private static IEnumerable<(XAttribute Selector, string Name)> ReadSelectedClasses(XDocument document)
+	private static IEnumerable<SelectedClass> ReadSelectedClasses(XDocument document)
 	{
 		IEnumerable<XAttribute> selectors = document
 			.Descendants()
@@ -187,7 +188,7 @@ internal sealed partial class UnusedStylingTests
 
 		return selectors.SelectMany(static selector => SelectorClassRegex()
 			.Matches(selector.Value)
-			.Select(match => (Selector: selector, Name: match.Groups["class"].Value)));
+			.Select(match => new SelectedClass(selector, match.Groups["class"].Value)));
 	}
 
 	/// <summary>
@@ -218,5 +219,14 @@ internal sealed partial class UnusedStylingTests
 	/// </summary>
 	[GeneratedRegex(@"(?<!\[[^\]]*)\.(?<class>[A-Za-z_][\w-]*)")]
 	private static partial Regex SelectorClassRegex();
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A class a style selector selects.
+	/// </summary>
+	/// <param name="Selector">Selector attribute that names the class.</param>
+	/// <param name="Name">Name of the class.</param>
+	private sealed record SelectedClass(XAttribute Selector, string Name);
 	#endregion
 }

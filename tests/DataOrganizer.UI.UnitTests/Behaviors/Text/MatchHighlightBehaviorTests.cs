@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless.NUnit;
+using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Text;
@@ -38,11 +39,11 @@ internal sealed class MatchHighlightBehaviorTests
 		textBlock.Text = "Blog";
 
 		// Assert
-		textBlock.Inlines!
-			.Cast<Run>()
-			.Select(static x => (x.Text, x.Background))
+		textBlock.Inlines!.Cast<Run>().Select(static x => new { x.Text, x.Background })
 			.Should()
-			.Equal(("B", null), ("log", TextHighlight.Brush));
+			.Equal(
+				new { Text = (string?)"B", Background = (IBrush?)null },
+				new { Text = (string?)"log", Background = (IBrush?)TextHighlight.Brush });
 	}
 
 	/// <summary>

@@ -42,14 +42,14 @@ internal sealed class EfToolVersionConsistencyTests
 		string toolVersion = ReadToolVersion();
 
 		// Act
-		IEnumerable<(string Reference, string Version)> packages = [.. ReadPackageVersions()];
+		IEnumerable<KeyValuePair<string, string>> packages = [.. ReadPackageVersions()];
 
 		// Assert
 		packages
 			.Should()
 			.NotBeEmpty()
 			.And
-			.AllSatisfy(x => toolVersion.Should().Be(x.Version, $"{ToolName} must have the version of {x.Reference}"));
+			.AllSatisfy(x => toolVersion.Should().Be(x.Value, $"{ToolName} must have the version of {x.Key}"));
 	}
 	#endregion
 
@@ -57,12 +57,11 @@ internal sealed class EfToolVersionConsistencyTests
 	/// <summary>
 	/// Reads the central version of each EF Core package, with the package name.
 	/// </summary>
-	private static IEnumerable<(string Reference, string Version)> ReadPackageVersions()
+	private static IEnumerable<KeyValuePair<string, string>> ReadPackageVersions()
 	{
 		return RepositoryFiles
 			.ReadPackageVersions()
-			.Where(static x => x.Key.StartsWith(PackagePrefix, StringComparison.Ordinal))
-			.Select(static x => (Reference: x.Key, Version: x.Value));
+			.Where(static x => x.Key.StartsWith(PackagePrefix, StringComparison.Ordinal));
 	}
 
 	/// <summary>

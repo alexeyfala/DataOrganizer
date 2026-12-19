@@ -1300,9 +1300,13 @@ internal sealed class ViewLauncherTests
 		EditorWindow window = sut.CreateEditorWindow();
 
 		// Assert
-		(window.ViewModel.IsReadOnly, window.ViewModel.NavigationColumnWidth)
+		window.ViewModel.IsReadOnly
 			.Should()
-			.Be((settings.IsReadOnly, settings.NavigationColumnWidth));
+			.Be(settings.IsReadOnly);
+
+		window.ViewModel.NavigationColumnWidth
+			.Should()
+			.Be(settings.NavigationColumnWidth);
 	}
 
 	/// <summary>
@@ -1872,7 +1876,7 @@ internal sealed class ViewLauncherTests
 		[Values] bool isSelectedHidden)
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected, bool IsLoaded)> saved = [];
+		List<SavedSelection> saved = [];
 
 		EditorWindow? window = null;
 
@@ -1912,10 +1916,12 @@ internal sealed class ViewLauncherTests
 					Arg.Any<ExplorerItemDtoBase>(),
 					Arg.Any<bool>(),
 					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((
-					call.ArgAt<ExplorerItemDtoBase>(0).Id,
-					call.ArgAt<bool>(1),
-					window?.IsLoaded ?? false)));
+				.Do(call => saved.Add(new()
+				{
+					Id = call.ArgAt<ExplorerItemDtoBase>(0).Id,
+					IsLoaded = window?.IsLoaded ?? false,
+					IsSelected = call.ArgAt<bool>(1)
+				}));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -2772,9 +2778,13 @@ internal sealed class ViewLauncherTests
 		FavoritesWindow window = sut.CreateFavoritesWindow();
 
 		// Assert
-		(window.ViewModel.PopupWidth, window.ViewModel.PopupHeight)
+		window.ViewModel.PopupWidth
 			.Should()
-			.Be((settings.PopupWidth, settings.PopupHeight));
+			.Be(settings.PopupWidth);
+
+		window.ViewModel.PopupHeight
+			.Should()
+			.Be(settings.PopupHeight);
 	}
 
 	/// <summary>
@@ -6003,6 +6013,31 @@ internal sealed class ViewLauncherTests
 				.Any(y => y.Actions is { } actions
 					&& actions.OfType<CloseWindowAction>().Any()
 					&& actions.OfType<InvokeCommandAction>().Any() == asksFirst));
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A selection of an object the editor saves.
+	/// </summary>
+	private sealed record SavedSelection
+	{
+		#region Properties
+		/// <summary>
+		/// Identifier of the object.
+		/// </summary>
+		public required Guid Id { get; init; }
+
+		/// <summary>
+		/// Whether the window of the editor had loaded when the selection was saved.
+		/// </summary>
+		public required bool IsLoaded { get; init; }
+
+		/// <summary>
+		/// Whether the object is saved as selected.
+		/// </summary>
+		public required bool IsSelected { get; init; }
+		#endregion
 	}
 	#endregion
 }

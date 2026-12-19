@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using System.Collections.Generic;
@@ -33,7 +34,7 @@ internal sealed class NoteHostTests
 	public void Views_That_Show_A_Note_Have_Tests_Of_The_Input_Inside_It()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		string?[] tested =
 		[
@@ -65,7 +66,7 @@ internal sealed class NoteHostTests
 	/// Finds the types of the views whose markup holds a note or takes a resource that shows one, directly or through
 	/// other resources; the note and the views that hold one are left out.
 	/// </summary>
-	private static IEnumerable<string> FindViewsShowingNotes((string FilePath, XDocument Document)[] markup)
+	private static IEnumerable<string> FindViewsShowingNotes(MarkupFile[] markup)
 	{
 		XDocument[] documents = [.. markup.Select(static x => x.Document)];
 

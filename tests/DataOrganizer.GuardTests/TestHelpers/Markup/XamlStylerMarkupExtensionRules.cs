@@ -19,8 +19,18 @@ internal static class XamlStylerMarkupExtensionRules
 	public static string[] FindUnsupportedSettings(XamlStylerSettings settings)
 	{
 		return XamlStylerSettingsFile.FindUnsupported(
-			(nameof(settings.AttributeIndentationStyle), settings.AttributeIndentationStyle, "Spaces"),
-			(nameof(settings.FormatMarkupExtension), settings.FormatMarkupExtension, true));
+			new()
+			{
+				Key = nameof(settings.AttributeIndentationStyle),
+				Supported = "Spaces",
+				Value = settings.AttributeIndentationStyle
+			},
+			new()
+			{
+				Key = nameof(settings.FormatMarkupExtension),
+				Supported = true,
+				Value = settings.FormatMarkupExtension
+			});
 	}
 
 	/// <summary>

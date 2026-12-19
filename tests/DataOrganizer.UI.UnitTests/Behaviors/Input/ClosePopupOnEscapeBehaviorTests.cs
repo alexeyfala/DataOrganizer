@@ -22,19 +22,21 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	public void Another_Key_Is_Left_Alone()
 	{
 		// Arrange
-		(TextBox focused, Popup popup, _) = CreateSetup();
+		Setup setup = CreateSetup();
 
-		popup.Open();
+		setup
+			.Popup
+			.Open();
 
 		// Act
-		KeyEventArgs args = RaiseKeyDown(focused, Key.A);
+		KeyEventArgs args = RaiseKeyDown(setup.Focused, Key.A);
 
 		// Assert
 		args.Handled
 			.Should()
 			.BeFalse();
 
-		popup.IsOpen
+		setup.Popup.IsOpen
 			.Should()
 			.BeTrue();
 	}
@@ -46,19 +48,21 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	public void Escape_Closes_The_Open_Popup()
 	{
 		// Arrange
-		(TextBox focused, Popup popup, _) = CreateSetup();
+		Setup setup = CreateSetup();
 
-		popup.Open();
+		setup
+			.Popup
+			.Open();
 
 		// Act
-		KeyEventArgs args = RaiseKeyDown(focused, Key.Escape);
+		KeyEventArgs args = RaiseKeyDown(setup.Focused, Key.Escape);
 
 		// Assert
 		args.Handled
 			.Should()
 			.BeTrue();
 
-		popup.IsOpen
+		setup.Popup.IsOpen
 			.Should()
 			.BeFalse();
 	}
@@ -70,19 +74,21 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	public void Escape_From_Inside_The_Popup_Closes_It()
 	{
 		// Arrange
-		(_, Popup popup, _) = CreateSetup();
+		Setup setup = CreateSetup();
 
-		popup.Open();
+		setup
+			.Popup
+			.Open();
 
 		// Act
-		KeyEventArgs args = RaiseKeyDown(popup.Child!, Key.Escape);
+		KeyEventArgs args = RaiseKeyDown(setup.Popup.Child!, Key.Escape);
 
 		// Assert
 		args.Handled
 			.Should()
 			.BeTrue();
 
-		popup.IsOpen
+		setup.Popup.IsOpen
 			.Should()
 			.BeFalse();
 	}
@@ -94,21 +100,25 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	public void Escape_Is_Left_Alone_After_Detaching()
 	{
 		// Arrange
-		(TextBox focused, Popup popup, ClosePopupOnEscapeBehavior behavior) = CreateSetup();
+		Setup setup = CreateSetup();
 
-		popup.Open();
+		setup
+			.Popup
+			.Open();
 
-		behavior.Detach();
+		setup
+			.Behavior
+			.Detach();
 
 		// Act
-		KeyEventArgs args = RaiseKeyDown(focused, Key.Escape);
+		KeyEventArgs args = RaiseKeyDown(setup.Focused, Key.Escape);
 
 		// Assert
 		args.Handled
 			.Should()
 			.BeFalse();
 
-		popup.IsOpen
+		setup.Popup.IsOpen
 			.Should()
 			.BeTrue();
 	}
@@ -120,14 +130,18 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	public void Escape_Is_Left_Alone_After_The_Popup_Closes()
 	{
 		// Arrange
-		(TextBox focused, Popup popup, _) = CreateSetup();
+		Setup setup = CreateSetup();
 
-		popup.Open();
+		setup
+			.Popup
+			.Open();
 
-		popup.Close();
+		setup
+			.Popup
+			.Close();
 
 		// Act
-		KeyEventArgs args = RaiseKeyDown(focused, Key.Escape);
+		KeyEventArgs args = RaiseKeyDown(setup.Focused, Key.Escape);
 
 		// Assert
 		args.Handled
@@ -140,7 +154,7 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 	/// <summary>
 	/// Builds an input and a closed popup in a shown window, the popup carrying the behavior.
 	/// </summary>
-	private static (TextBox Focused, Popup Popup, ClosePopupOnEscapeBehavior Behavior) CreateSetup()
+	private static Setup CreateSetup()
 	{
 		TextBox focused = new();
 
@@ -159,7 +173,12 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 
 		behavior.Attach(popup);
 
-		return (focused, popup, behavior);
+		return new()
+		{
+			Behavior = behavior,
+			Focused = focused,
+			Popup = popup
+		};
 	}
 
 	/// <summary>
@@ -177,6 +196,31 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 		source.RaiseEvent(args);
 
 		return args;
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// An input and a popup in a shown window, the popup carrying the behavior.
+	/// </summary>
+	private sealed record Setup
+	{
+		#region Properties
+		/// <summary>
+		/// Behavior attached to the popup.
+		/// </summary>
+		public required ClosePopupOnEscapeBehavior Behavior { get; init; }
+
+		/// <summary>
+		/// Input next to the popup.
+		/// </summary>
+		public required TextBox Focused { get; init; }
+
+		/// <summary>
+		/// Popup that carries the behavior.
+		/// </summary>
+		public required Popup Popup { get; init; }
+		#endregion
 	}
 	#endregion
 }

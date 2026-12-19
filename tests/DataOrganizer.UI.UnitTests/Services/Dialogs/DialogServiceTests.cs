@@ -600,9 +600,13 @@ internal sealed class DialogServiceTests
 		window.Close();
 
 		// Assert
-		(viewModel.IsCancelButtonVisible, viewModel.IsNoButtonVisible)
+		viewModel.IsCancelButtonVisible
 			.Should()
-			.Be((isYesCancel, !isYesCancel));
+			.Be(isYesCancel);
+
+		viewModel.IsNoButtonVisible
+			.Should()
+			.Be(!isYesCancel);
 	}
 
 	/// <summary>

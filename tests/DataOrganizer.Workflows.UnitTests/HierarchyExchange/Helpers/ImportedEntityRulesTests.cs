@@ -64,9 +64,17 @@ internal sealed class ImportedEntityRulesTests
 		ImportedEntityRules.PlaceAfter([treeFile], [folder], [topFile, nestedFile]);
 
 		// Assert
-		(topFile.Index, folder.Index, nestedFile.Index)
+		topFile.Index
 			.Should()
-			.Be((8, 9, 5));
+			.Be(8);
+
+		folder.Index
+			.Should()
+			.Be(9);
+
+		nestedFile.Index
+			.Should()
+			.Be(5);
 	}
 
 	/// <summary>
@@ -107,9 +115,17 @@ internal sealed class ImportedEntityRulesTests
 			.Should()
 			.NotIntersectWith(oldIds);
 
-		(child.ParentId, file.ParentId, hotkey.OwnerId)
+		child.ParentId
 			.Should()
-			.Be((parent.Id, child.Id, file.Id));
+			.Be(parent.Id);
+
+		file.ParentId
+			.Should()
+			.Be(child.Id);
+
+		hotkey.OwnerId
+			.Should()
+			.Be(file.Id);
 	}
 
 	/// <summary>

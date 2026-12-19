@@ -42,7 +42,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", url, false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = url
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -105,7 +110,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -229,7 +239,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases((tag, "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = tag,
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -286,7 +301,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.3.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.3.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -497,7 +517,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -556,7 +581,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -619,8 +649,18 @@ internal sealed class UpdateCheckServiceTests
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
 				Releases(
-					("v0.3.0", "https://example.test/draft", true),
-					("v0.2.0", "https://example.test/published", false)));
+					new()
+					{
+						Draft = true,
+						Tag = "v0.3.0",
+						Url = "https://example.test/draft"
+					},
+					new()
+					{
+						Draft = false,
+						Tag = "v0.2.0",
+						Url = "https://example.test/published"
+					}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -730,7 +770,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -868,9 +913,9 @@ internal sealed class UpdateCheckServiceTests
 
 	#region Helpers
 	/// <summary>
-	/// Serializes a GitHub releases array from the given (tag, url, draft) tuples.
+	/// Serializes a GitHub releases array from the given releases.
 	/// </summary>
-	private static string Releases(params (string Tag, string Url, bool Draft)[] releases)
+	private static string Releases(params Release[] releases)
 	{
 		string items = string.Join(
 			",",
@@ -878,6 +923,31 @@ internal sealed class UpdateCheckServiceTests
 				$$"""{"tag_name":"{{x.Tag}}","html_url":"{{x.Url}}","draft":{{(x.Draft ? "true" : "false")}},"prerelease":true}"""));
 
 		return $"[{items}]";
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A release the stub of GitHub returns.
+	/// </summary>
+	private sealed record Release
+	{
+		#region Properties
+		/// <summary>
+		/// Whether the release is a draft.
+		/// </summary>
+		public required bool Draft { get; init; }
+
+		/// <summary>
+		/// Tag of the release, such as <c>v0.2.0</c>.
+		/// </summary>
+		public required string Tag { get; init; }
+
+		/// <summary>
+		/// Address of the page of the release.
+		/// </summary>
+		public required string Url { get; init; }
+		#endregion
 	}
 	#endregion
 }

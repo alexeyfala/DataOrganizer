@@ -18,6 +18,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Enums;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.UI.Controls.Text;
@@ -661,7 +662,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -684,7 +685,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((1, 7), (3, 6));
+			.Equal(new LineRange(1, 7), new LineRange(3, 6));
 	}
 
 	/// <summary>
@@ -877,7 +878,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -3226,7 +3227,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -3360,7 +3361,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((2, 3));
+			.Equal(new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -4343,7 +4344,7 @@ internal sealed class DocumentTextEditorTests
 		// Assert
 		GetFoldedLines(sut)
 			.Should()
-			.Equal((2, 3));
+			.Equal(new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -4412,11 +4413,11 @@ internal sealed class DocumentTextEditorTests
 	/// <summary>
 	/// Returns the numbers of the first and the last lines of the blocks that fold.
 	/// </summary>
-	private static (int Start, int End)[] GetFoldedLines(TextEditor editor)
+	private static LineRange[] GetFoldedLines(TextEditor editor)
 	{
 		TextDocument document = editor.Document;
 
-		return [.. GetFoldings(editor).Select(x => (
+		return [.. GetFoldings(editor).Select(x => new LineRange(
 			document.GetLineByOffset(x.StartOffset).LineNumber,
 			document.GetLineByOffset(x.EndOffset).LineNumber))];
 	}

@@ -32,11 +32,11 @@ internal sealed partial class FileBasedAppReferenceTests
 		string root = RepositoryFiles.LocateRoot();
 
 		// Act
-		(string FilePath, string ProgramPath)[] references = [.. RepositoryFiles
+		ProgramReference[] references = [.. RepositoryFiles
 			.EnumerateRepositoryFiles(CommandFilePatterns)
 			.SelectMany(static file => ProgramPathRegex()
 				.Matches(file.Text)
-				.Select(x => (file.FilePath, ProgramPath: x.Groups["path"].Value.Replace('\\', '/'))))];
+				.Select(x => new ProgramReference(file.FilePath, x.Groups["path"].Value.Replace('\\', '/'))))];
 
 		string[] missing = [.. references
 			.Where(x => !File.Exists(Path.Combine(root, RepositoryFiles.BuildFolder, x.ProgramPath)))
@@ -60,5 +60,14 @@ internal sealed partial class FileBasedAppReferenceTests
 	/// </summary>
 	[GeneratedRegex($@"\b{RepositoryFiles.BuildFolder}[\\/](?<path>[\w\\/.-]+?\.cs)\b")]
 	private static partial Regex ProgramPathRegex();
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A path of a program of the build folder that a file names.
+	/// </summary>
+	/// <param name="FilePath">Path of the file that names the program.</param>
+	/// <param name="ProgramPath">Path of the program inside the build folder, written with forward slashes.</param>
+	private sealed record ProgramReference(string FilePath, string ProgramPath);
 	#endregion
 }

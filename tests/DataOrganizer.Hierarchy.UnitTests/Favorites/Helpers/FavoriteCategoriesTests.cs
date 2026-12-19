@@ -60,18 +60,28 @@ internal sealed class FavoriteCategoriesTests
 		IReadOnlyList<FavoriteCategory> result = FavoriteCategories.Gather([empty, outer, rootFavorite]);
 
 		// Assert
-		result
+		result.Select(static x => x.Id)
 			.Should()
-			.SatisfyRespectively(
-				x => (x.Id, x.Name, x.EncryptionStatus, x.Index, x.Children.Single())
-					.Should()
-					.Be((Guid.Parse("210B84EF-06EA-4B70-97E8-DC4BE4DD6195"), "Root", EncryptionStatus.None, 0, rootFavorite)),
-				x => (x.Id, x.Name, x.EncryptionStatus, x.Index, x.Children.Single())
-					.Should()
-					.Be((outer.Id, outer.Name, EncryptionStatus.Decrypted, 1, outerFavorite)),
-				x => (x.Id, x.Name, x.EncryptionStatus, x.Index, x.Children.Single())
-					.Should()
-					.Be((inner.Id, inner.Name, EncryptionStatus.None, 2, innerFavorite)));
+			.Equal(
+				Guid.Parse("210B84EF-06EA-4B70-97E8-DC4BE4DD6195"),
+				outer.Id,
+				inner.Id);
+
+		result.Select(static x => x.Name)
+			.Should()
+			.Equal("Root", outer.Name, inner.Name);
+
+		result.Select(static x => x.EncryptionStatus)
+			.Should()
+			.Equal(EncryptionStatus.None, EncryptionStatus.Decrypted, EncryptionStatus.None);
+
+		result.Select(static x => x.Index)
+			.Should()
+			.Equal(0, 1, 2);
+
+		result.Select(static x => x.Children.Single())
+			.Should()
+			.Equal(rootFavorite, outerFavorite, innerFavorite);
 	}
 
 	/// <summary>

@@ -423,9 +423,13 @@ internal sealed class FavoritesViewModelTests
 		sut.Initialize(windowSettings, new FavoritesViewSettings());
 
 		// Assert
-		(sut.PopupWidth, sut.PopupHeight)
+		sut.PopupWidth
 			.Should()
-			.Be((500.0, 250.0));
+			.Be(500.0);
+
+		sut.PopupHeight
+			.Should()
+			.Be(250.0);
 	}
 
 	/// <summary>
@@ -505,9 +509,13 @@ internal sealed class FavoritesViewModelTests
 		sut.Initialize(null, favoritesSettings);
 
 		// Assert
-		(sut.PopupWidth, sut.PopupHeight)
+		sut.PopupWidth
 			.Should()
-			.Be((500.0, 250.0));
+			.Be(500.0);
+
+		sut.PopupHeight
+			.Should()
+			.Be(250.0);
 
 		// The categories come from the hierarchy, not from the settings being applied.
 		sut.FavoritesSettings

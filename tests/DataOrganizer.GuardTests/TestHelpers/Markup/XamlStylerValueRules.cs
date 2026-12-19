@@ -20,7 +20,12 @@ internal static partial class XamlStylerValueRules
 	/// </summary>
 	public static string[] FindUnsupportedSettings(XamlStylerSettings settings)
 	{
-		return XamlStylerSettingsFile.FindUnsupported((nameof(settings.ThicknessSeparator), settings.ThicknessSeparator, "Comma"));
+		return XamlStylerSettingsFile.FindUnsupported(new SettingCheck
+		{
+			Key = nameof(settings.ThicknessSeparator),
+			Supported = "Comma",
+			Value = settings.ThicknessSeparator
+		});
 	}
 
 	/// <summary>

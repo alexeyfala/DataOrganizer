@@ -93,7 +93,7 @@ internal sealed class WipeReplacedTextBehaviorTests
 	/// <summary>
 	/// Builds the behavior attached to an input.
 	/// </summary>
-	private static (WipeReplacedTextBehavior Sut, TextBox Input) CreateSetup()
+	private static Setup CreateSetup()
 	{
 		TextBox input = new();
 
@@ -101,7 +101,16 @@ internal sealed class WipeReplacedTextBehaviorTests
 
 		sut.Attach(input);
 
-		return (sut, input);
+		return new(sut, input);
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// The behavior attached to an input.
+	/// </summary>
+	/// <param name="Sut">Behavior under test.</param>
+	/// <param name="Input">Input the behavior is attached to.</param>
+	private sealed record Setup(WipeReplacedTextBehavior Sut, TextBox Input);
 	#endregion
 }

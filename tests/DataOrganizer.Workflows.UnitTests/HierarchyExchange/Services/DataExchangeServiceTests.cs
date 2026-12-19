@@ -295,12 +295,26 @@ internal sealed class DataExchangeServiceTests
 		await sut.ExportDataAsync([]);
 
 		// Assert
-		parameters!.FileTypes.Select(static x => (x.Name, string.Join(", ", x.Patterns), string.Join(", ", x.MimeTypes!)))
+		parameters!.FileTypes.Select(static x => x.Name)
 			.Should()
 			.Equal(
-				("JSON File", "*.json", "application/json"),
-				("XML File", "*.xml", "application/xml"),
-				("SQLite Database File", "*.sqlite", "application/x-sqlite3"));
+				"JSON File",
+				"XML File",
+				"SQLite Database File");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.Patterns))
+			.Should()
+			.Equal(
+				"*.json",
+				"*.xml",
+				"*.sqlite");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.MimeTypes!))
+			.Should()
+			.Equal(
+				"application/json",
+				"application/xml",
+				"application/x-sqlite3");
 
 		parameters.DefaultExtension
 			.Should()
@@ -1873,13 +1887,29 @@ internal sealed class DataExchangeServiceTests
 		await sut.ImportDataAsync([]);
 
 		// Assert
-		parameters!.FileTypes.Select(static x => (x.Name, string.Join(", ", x.Patterns), string.Join(", ", x.MimeTypes!)))
+		parameters!.FileTypes.Select(static x => x.Name)
 			.Should()
 			.Equal(
-				("All Supported Files", "*.json, *.xml, *.sqlite", "application/json, application/xml, application/x-sqlite3"),
-				("JSON File", "*.json", "application/json"),
-				("XML File", "*.xml", "application/xml"),
-				("SQLite Database File", "*.sqlite", "application/x-sqlite3"));
+				"All Supported Files",
+				"JSON File",
+				"XML File",
+				"SQLite Database File");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.Patterns))
+			.Should()
+			.Equal(
+				"*.json, *.xml, *.sqlite",
+				"*.json",
+				"*.xml",
+				"*.sqlite");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.MimeTypes!))
+			.Should()
+			.Equal(
+				"application/json, application/xml, application/x-sqlite3",
+				"application/json",
+				"application/xml",
+				"application/x-sqlite3");
 	}
 
 	/// <summary>

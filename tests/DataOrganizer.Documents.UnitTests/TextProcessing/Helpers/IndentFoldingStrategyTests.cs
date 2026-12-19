@@ -2,8 +2,8 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -100,9 +100,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		// Assert
 		// Two spaces and a tab reach the column of four spaces: the line of five folds under them, and the line of four ends
 		// their block.
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4), (2, 3));
+			.Equal(new LineRange(1, 4), new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -130,9 +130,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, end));
+			.Equal(new LineRange(1, end));
 	}
 
 	/// <summary>
@@ -157,9 +157,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -180,9 +180,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((document.GetLineByNumber(1).EndOffset, document.GetLineByNumber(3).EndOffset));
+			.Equal(new { StartOffset = document.GetLineByNumber(1).EndOffset, document.GetLineByNumber(3).EndOffset });
 	}
 
 	/// <summary>
@@ -251,9 +251,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4), (2, 3));
+			.Equal(new LineRange(1, 4), new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -280,9 +280,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 5));
+			.Equal(new LineRange(1, 2), new LineRange(3, 5));
 	}
 
 	/// <summary>
@@ -312,9 +312,12 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 8), (2, 4), (5, 7));
+			.Equal(
+				new LineRange(1, 8),
+				new LineRange(2, 4),
+				new LineRange(5, 7));
 	}
 
 	/// <summary>
@@ -340,9 +343,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 4));
+			.Equal(new LineRange(2, 4));
 	}
 
 	/// <summary>
@@ -370,9 +373,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 6), (3, 5));
+			.Equal(new LineRange(2, 6), new LineRange(3, 5));
 	}
 
 	/// <summary>
@@ -399,9 +402,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5), (2, 4));
+			.Equal(new LineRange(1, 5), new LineRange(2, 4));
 	}
 
 	/// <summary>
@@ -427,9 +430,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -454,9 +457,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -487,9 +490,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -510,9 +513,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4), (2, 3));
+			.Equal(new LineRange(1, 4), new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -537,9 +540,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 3));
+			.Equal(new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -572,9 +575,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5));
+			.Equal(new LineRange(1, 5));
 	}
 
 	/// <summary>
@@ -604,9 +607,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((4, 8));
+			.Equal(new LineRange(4, 8));
 	}
 
 	/// <summary>
@@ -633,9 +636,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5));
+			.Equal(new LineRange(1, 5));
 	}
 
 	/// <summary>
@@ -662,9 +665,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5));
+			.Equal(new LineRange(1, 5));
 	}
 
 	/// <summary>
@@ -699,9 +702,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 13), (3, 12));
+			.Equal(new LineRange(1, 13), new LineRange(3, 12));
 	}
 
 	/// <summary>
@@ -730,9 +733,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 7), (3, 6));
+			.Equal(new LineRange(1, 7), new LineRange(3, 6));
 	}
 
 	/// <summary>
@@ -762,9 +765,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 8), (4, 7));
+			.Equal(new LineRange(1, 8), new LineRange(4, 7));
 	}
 
 	/// <summary>
@@ -794,9 +797,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 8), (4, 7));
+			.Equal(new LineRange(1, 8), new LineRange(4, 7));
 	}
 
 	/// <summary>
@@ -850,9 +853,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5), (3, 4));
+			.Equal(new LineRange(1, 5), new LineRange(3, 4));
 	}
 
 	/// <summary>
@@ -878,9 +881,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -903,9 +906,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -931,9 +934,9 @@ internal sealed partial class IndentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 	#endregion
 
@@ -967,16 +970,6 @@ internal sealed partial class IndentFoldingStrategyTests
 	/// </summary>
 	[GeneratedRegex("^end$")]
 	private static partial Regex EndWordRegex();
-
-	/// <summary>
-	/// Returns the numbers of the first and the last lines of the blocks.
-	/// </summary>
-	private static (int Start, int End)[] GetLines(TextDocument document, IEnumerable<TextFolding> foldings)
-	{
-		return [.. foldings.Select(x => (
-			document.GetLineByOffset(x.StartOffset).LineNumber,
-			document.GetLineByOffset(x.EndOffset).LineNumber))];
-	}
 
 	/// <summary>
 	/// Matches the line that opens a block marked in the way of JavaScript.

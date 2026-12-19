@@ -200,7 +200,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddGroupCommand_Selects_The_Group_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -239,9 +239,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -249,7 +249,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -680,7 +680,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddKeyValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -722,9 +722,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -732,7 +732,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -1024,7 +1024,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -1063,9 +1063,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -1073,7 +1073,7 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
@@ -5565,5 +5565,14 @@ internal sealed class DatasetEditorViewModelTests
 			return new TestCaseData(command).SetArgDisplayNames(name);
 		}
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A record the view model signals to the view.
+	/// </summary>
+	/// <param name="IsScroll">Whether the signal scrolls to the record; <c>false</c> for a highlight.</param>
+	/// <param name="Record">Record the signal is about.</param>
+	private sealed record Signal(bool IsScroll, DatasetRecordBase Record);
 	#endregion
 }
