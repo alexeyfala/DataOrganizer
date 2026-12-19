@@ -6,7 +6,6 @@
 //
 //   dotnet build/gen-app-icons.cs
 
-#:package SkiaSharp.NativeAssets.Linux.NoDependencies
 #:package Svg.Skia
 #:package System.IO.Hashing
 
