@@ -4,6 +4,7 @@ using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
@@ -31,12 +32,7 @@ internal sealed class RecordTests
 	public void Positional_Records_Take_At_Most_Two_Data_Members()
 	{
 		// Act
-		RecordDeclarationSyntax[] records =
-		[
-			.. SourceSyntax
-				.GetTrees()
-				.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>())
-		];
+		RecordDeclarationSyntax[] records = [.. EnumerateRecords()];
 
 		string[] wide =
 		[
@@ -51,6 +47,36 @@ internal sealed class RecordTests
 			.NotBeEmpty();
 
 		wide
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
+	/// Every instance property a record declares with a setter takes <c>init</c>, not <c>set</c>; a static property
+	/// cannot take <c>init</c> and is left out.
+	/// </summary>
+	[Test]
+	public void Record_Properties_Are_Init_Only()
+	{
+		// Act
+		PropertyDeclarationSyntax[] properties =
+		[
+			.. EnumerateRecords().SelectMany(static x => x.Members.OfType<PropertyDeclarationSyntax>())
+		];
+
+		string[] mutable =
+		[
+			.. properties
+				.Where(static x => HasInstanceAccessor(x, SyntaxKind.SetAccessorDeclaration))
+				.Select(Describe)
+		];
+
+		// Assert
+		properties
+			.Should()
+			.NotBeEmpty();
+
+		mutable
 			.Should()
 			.HaveCount(0);
 	}
@@ -73,6 +99,16 @@ internal sealed class RecordTests
 	}
 
 	/// <summary>
+	/// Describes a property by its file, its line and its name.
+	/// </summary>
+	private static string Describe(PropertyDeclarationSyntax property)
+	{
+		int line = SourceSyntax.GetLine(property, property.Identifier.SpanStart);
+
+		return $"{property.SyntaxTree.FilePath}:{line + 1} {property.Identifier.ValueText}";
+	}
+
+	/// <summary>
 	/// Describes a record by its file, its line, its name and the number of its data members.
 	/// </summary>
 	private static string Describe(RecordDeclarationSyntax record)
@@ -83,14 +119,32 @@ internal sealed class RecordTests
 	}
 
 	/// <summary>
+	/// Enumerates the records of every hand-written source file.
+	/// </summary>
+	private static IEnumerable<RecordDeclarationSyntax> EnumerateRecords()
+	{
+		return SourceSyntax
+			.GetTrees()
+			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>());
+	}
+
+	/// <summary>
+	/// Tells whether an instance property has an accessor of one of the kinds.
+	/// </summary>
+	private static bool HasInstanceAccessor(PropertyDeclarationSyntax property, params SyntaxKind[] kinds)
+	{
+		return !property.Modifiers.Any(SyntaxKind.StaticKeyword)
+			&& property.AccessorList is { } accessors
+			&& accessors.Accessors.Any(x => kinds.Contains(x.Kind()));
+	}
+
+	/// <summary>
 	/// Tells whether a property holds data a caller sets: an instance property with a <c>set</c> or an <c>init</c>
 	/// accessor.
 	/// </summary>
 	private static bool IsSettable(PropertyDeclarationSyntax property)
 	{
-		return !property.Modifiers.Any(SyntaxKind.StaticKeyword)
-			&& property.AccessorList is { } accessors
-			&& accessors.Accessors.Any(static x => x.Kind() is SyntaxKind.SetAccessorDeclaration or SyntaxKind.InitAccessorDeclaration);
+		return HasInstanceAccessor(property, SyntaxKind.SetAccessorDeclaration, SyntaxKind.InitAccessorDeclaration);
 	}
 	#endregion
 }
