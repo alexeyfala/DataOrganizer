@@ -18,6 +18,7 @@
     - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
+  - ⚙️ [`Directory.Packages.props`](../build/Directory.Packages.props) — the version of every NuGet package that only the programs take.
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
 - 📁 **`docs/`**
   - 📁 **`Design/`**
@@ -72,7 +73,7 @@
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
   - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
   - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
-  - ⚙️ [`Directory.Packages.props`](../Directory.Packages.props) — the version of every NuGet package.
+  - ⚙️ [`Directory.Packages.props`](../Directory.Packages.props) — the version of every NuGet package but those that only the programs of `build` take.
   - ⚙️ [`global.json`](../global.json) — the .NET SDK the repository builds with.
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.
   - ⚖️ [`NOTICE`](../NOTICE) — the notice Apache 2.0 requires.

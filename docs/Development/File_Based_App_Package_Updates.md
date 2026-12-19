@@ -12,5 +12,5 @@ Get-ChildItem build -Recurse -Filter *.cs | Where-Object { $_.Directory.Name -ne
     Sort-Object id -Unique | Format-Table id, requestedVersion, latestVersion
 ```
 
-A new version goes into `Directory.Packages.props` by hand: `dotnet package update` rewrites the whole file in its own
-layout.
+A new version goes into `build/Directory.Packages.props` by hand: `dotnet package update` rewrites the whole file in its
+own layout.
