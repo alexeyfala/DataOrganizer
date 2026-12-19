@@ -6,11 +6,11 @@
 
 2\. **Generate the release text** — from the repository root, run:
 
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File build\gen-release-notes.ps1
+```powershell
+dotnet build/Publishing/gen-release-notes.cs
 ```
 
-It writes `artifacts/release-notes.md`, **copies the notes to the clipboard** and prints the tag and title to paste.
+It writes `artifacts/release-notes.md` and prints the tag and title to paste.
 
 3\. Open **Releases → Create a new release** (`https://github.com/alexeyfala/DataOrganizer/releases/new`).
 
@@ -20,7 +20,7 @@ It writes `artifacts/release-notes.md`, **copies the notes to the clipboard** an
 
 6\. Click **Generate release notes** first: GitHub fills **What's Changed** from the titles of the pull requests merged since the previous tag.
 
-7\. **Paste the clipboard** (the rendered notes) at the top of the description, above the generated section, and replace the highlights comment with 2–4 plain-language highlights.
+7\. **Paste the notes** from `artifacts/release-notes.md` at the top of the description, above the generated section, and replace the highlights comment with 2–4 plain-language highlights.
 
 8\. **Attach binaries:** drag the files from `artifacts/` into the assets area — but not `LICENSE`, `NOTICE` or `THIRD-PARTY-NOTICES.txt`, which ship in the repo and in each artifact, nor the scratch file `release-notes.md`.
 

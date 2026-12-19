@@ -17,9 +17,9 @@ using System.Text;
 RootCommand command =
 [
 	with(
-		"Makes the icon files of the application from src/DataOrganizer.UI/Assets/Logo.svg: Logo.ico and Logo.256.png " +
-		"beside it and src/DataOrganizer.MacOS/Logo.icns. Every PNG in them carries the SHA-256 of the SVG in a tEXt " +
-		"chunk, which a guard test compares with the current SVG.")
+		"Makes the icon files of the application from its SVG drawing: the Windows icon and the 256-pixel PNG beside " +
+		"the drawing and the icon of the macOS app. Every PNG in them carries the SHA-256 of the SVG in a tEXt chunk, " +
+		"which a guard test compares with the current SVG.")
 ];
 
 command.SetAction(static _ => MakeIcons());
