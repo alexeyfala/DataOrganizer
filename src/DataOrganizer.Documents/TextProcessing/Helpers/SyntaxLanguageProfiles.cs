@@ -26,142 +26,142 @@ public static partial class SyntaxLanguageProfiles
 	/// </summary>
 	private static readonly FrozenDictionary<string, SyntaxFoldingRules> Profiles = CreateProfiles(
 		// A remark of Batch is a word in any case or a label that nothing jumps to, beside the token of its settings.
-		(["bat"], new()
+		new(["bat"], new()
 		{
 			LineComment = BatchRemarkRegex()
 		}),
-		(["c", "cpp", "cuda-cpp", "hlsl", "shaderlab"], new()
+		new(["c", "cpp", "cuda-cpp", "hlsl", "shaderlab"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			ImportLine = CIncludeRegex(),
 			PreprocessorLine = CPreprocessorRegex()
 		}),
-		(["coffeescript", "javascript", "javascriptreact", "typescript", "typescriptreact"], new()
+		new(["coffeescript", "javascript", "javascriptreact", "typescript", "typescriptreact"], new()
 		{
 			ImportLine = JavaScriptImportRegex()
 		}),
 		// A directive of C#, F# and Visual Basic takes one line, so every line with a number sign holds one.
-		(["csharp"], new()
+		new(["csharp"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			DocComment = "///",
 			ImportLine = CSharpUsingRegex(),
 			PreprocessorLine = DirectiveRegex()
 		}),
-		(["css", "less", "scss"], new()
+		new(["css", "less", "scss"], new()
 		{
 			ImportLine = CssImportRegex()
 		}),
-		(["dart"], new()
+		new(["dart"], new()
 		{
 			ImportLine = DartImportRegex()
 		}),
-		(["fsharp"], new()
+		new(["fsharp"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			DocComment = "///",
 			ImportLine = FSharpOpenRegex(),
 			PreprocessorLine = DirectiveRegex()
 		}),
-		(["go"], new()
+		new(["go"], new()
 		{
 			ImportLine = GoImportRegex()
 		}),
-		(["groovy", "java"], new()
+		new(["groovy", "java"], new()
 		{
 			ImportLine = JavaImportRegex()
 		}),
-		(["html"], new()
+		new(["html"], new()
 		{
 			EndLine = HtmlEndTagRegex()
 		}),
-		(["jade"], new()
+		new(["jade"], new()
 		{
 			ImportLine = PugIncludeRegex()
 		}),
-		(["julia"], new()
+		new(["julia"], new()
 		{
 			EndLine = EndWordRegex(),
 			ImportLine = JuliaImportRegex()
 		}),
-		(["latex", "tex"], new()
+		new(["latex", "tex"], new()
 		{
 			EndLine = LatexEndRegex(),
 			ImportLine = LatexPackageRegex()
 		}),
-		(["lua"], new()
+		new(["lua"], new()
 		{
 			EndLine = EndWordRegex(),
 			ImportLine = LuaRequireRegex()
 		}),
-		(["makefile"], new()
+		new(["makefile"], new()
 		{
 			EndLine = MakefileEndRegex(),
 			ImportLine = MakefileIncludeRegex()
 		}),
-		(["markdown"], new()
+		new(["markdown"], new()
 		{
 			Kind = SyntaxFoldingKind.Headings
 		}),
-		(["objective-c", "objective-cpp"], new()
+		new(["objective-c", "objective-cpp"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			ImportLine = ObjectiveCImportRegex(),
 			PreprocessorLine = CPreprocessorRegex()
 		}),
-		(["perl", "perl6"], new()
+		new(["perl", "perl6"], new()
 		{
 			ImportLine = PerlUseRegex()
 		}),
 		// A number sign starts an attribute of PHP and Rust, which may span lines.
-		(["php"], new()
+		new(["php"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			ImportLine = PhpUseRegex()
 		}),
-		(["powershell"], new()
+		new(["powershell"], new()
 		{
 			ImportLine = PowerShellUsingRegex()
 		}),
-		(["python"], new()
+		new(["python"], new()
 		{
 			ImportLine = PythonImportRegex()
 		}),
-		(["r"], new()
+		new(["r"], new()
 		{
 			ImportLine = RLibraryRegex()
 		}),
-		(["razor"], new()
+		new(["razor"], new()
 		{
 			EndLine = HtmlEndTagRegex(),
 			ImportLine = RazorUsingRegex()
 		}),
-		(["ruby"], new()
+		new(["ruby"], new()
 		{
 			EndLine = EndWordRegex(),
 			ImportLine = RubyRequireRegex()
 		}),
-		(["rust"], new()
+		new(["rust"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			ImportLine = RustUseRegex()
 		}),
-		(["shellscript"], new()
+		new(["shellscript"], new()
 		{
 			EndLine = ShellEndRegex(),
 			ImportLine = ShellSourceRegex()
 		}),
-		(["swift"], new()
+		new(["swift"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			ImportLine = SwiftImportRegex(),
 			PreprocessorLine = SwiftDirectiveRegex()
 		}),
-		(["typst"], new()
+		new(["typst"], new()
 		{
 			ImportLine = TypstImportRegex()
 		}),
-		(["vb"], new()
+		new(["vb"], new()
 		{
 			DirectiveLine = DirectiveRegex(),
 			DocComment = "'''",
@@ -169,7 +169,7 @@ public static partial class SyntaxLanguageProfiles
 			ImportLine = VisualBasicImportsRegex(),
 			PreprocessorLine = DirectiveRegex()
 		}),
-		(["xml", "xsl"], new()
+		new(["xml", "xsl"], new()
 		{
 			Kind = SyntaxFoldingKind.Tags
 		}));
@@ -233,11 +233,11 @@ public static partial class SyntaxLanguageProfiles
 	/// Makes the table of the profiles, with the profile of each row under every language of the row.
 	/// </summary>
 	private static FrozenDictionary<string, SyntaxFoldingRules> CreateProfiles(
-		params (string[] Languages, SyntaxFoldingRules Profile)[] rows)
+		params LanguageFoldingRules[] rows)
 	{
 		// A language named in two rows fails here, as one of its profiles would be lost.
 		return rows
-			.SelectMany(static x => x.Languages, static (x, language) => KeyValuePair.Create(language, x.Profile))
+			.SelectMany(static x => x.Languages, static (x, language) => KeyValuePair.Create(language, x.Rules))
 			.ToFrozenDictionary(static x => x.Key, static x => x.Value);
 	}
 

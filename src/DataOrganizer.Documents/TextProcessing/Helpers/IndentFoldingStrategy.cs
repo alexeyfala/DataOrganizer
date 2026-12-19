@@ -66,7 +66,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 	/// <inheritdoc />
 	public TextFolding[] CreateNewFoldings(FoldingText text)
 	{
-		List<(int Start, int End)> blocks = FindBlocks(text);
+		List<LineRange> blocks = FindBlocks(text);
 
 		// A language of the off-side rule sets its blocks by indentation alone.
 		if (!_rules.IsOffSide)
@@ -132,7 +132,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 	/// Starts the block of a lone opening bracket on the line above it and takes the line that closes the block into it,
 	/// so that a folded block shows its head alone, as in Visual Studio.
 	/// </summary>
-	private void AttachHeadsAndEndLines(FoldingText text, List<(int Start, int End)> blocks)
+	private void AttachHeadsAndEndLines(FoldingText text, List<LineRange> blocks)
 	{
 		for (int i = 0; i < blocks.Count; i++)
 		{
@@ -157,16 +157,16 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 				end++;
 			}
 
-			blocks[i] = (start, end);
+			blocks[i] = new LineRange(start, end);
 		}
 	}
 
 	/// <summary>
 	/// Returns the blocks by indentation and by markers as the numbers of their first and last lines, sorted by the first.
 	/// </summary>
-	private List<(int Start, int End)> FindBlocks(FoldingText text)
+	private List<LineRange> FindBlocks(FoldingText text)
 	{
-		List<(int Start, int End)> blocks = [];
+		List<LineRange> blocks = [];
 
 		int lineCount = text.LineCount;
 
@@ -203,7 +203,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 				// A start without an end below it is an ordinary line.
 				if (index >= 0)
 				{
-					blocks.Add((number, openBlocks[index].Line));
+					blocks.Add(new LineRange(number, openBlocks[index].Line));
 
 					// A marker of a directive stays out of the indentation, so its block takes that of the lines it holds.
 					int blockIndent = IsPreprocessorLine(line) && index + 1 < openBlocks.Count
@@ -251,7 +251,7 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 				// A block needs a line to fold under its first one.
 				if (end > number)
 				{
-					blocks.Add((number, end));
+					blocks.Add(new LineRange(number, end));
 				}
 			}
 

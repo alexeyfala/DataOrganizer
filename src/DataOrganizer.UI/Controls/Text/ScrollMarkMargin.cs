@@ -14,6 +14,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.UI.Converters;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Messages.Documents;
 using System;
@@ -85,7 +86,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// Marks drawn last: the row of pixels of each and the first line it stands for.
 	/// </summary>
-	private readonly List<(double Row, int Line)> _marks = [];
+	private readonly List<ScrollMark> _marks = [];
 
 	/// <summary>
 	/// Row of pixels of the mark under the pointer.
@@ -220,7 +221,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 				continue;
 			}
 
-			_marks.Add((row, line));
+			_marks.Add(new ScrollMark(row, line));
 		}
 
 		foreach ((double row, _) in _marks)

@@ -4,6 +4,7 @@ using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.SystemIntegration.Clipboard.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
@@ -610,7 +611,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	/// Reads the payload of the clipboard the way the history keeps it: its hash and the factory of its entry; <c>null</c>
 	/// when the clipboard holds nothing to capture.
 	/// </summary>
-	private async Task<(byte[] Hash, Func<ClipboardLogEntryBase> CreateEntry)?> ReadPayloadAsync()
+	private async Task<ClipboardPayload?> ReadPayloadAsync()
 	{
 		if (await _clipboard
 			.TryReadFilesAsync()
@@ -618,7 +619,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
 		}
 
 		if (await _clipboard
@@ -627,7 +628,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			byte[] hash = SHA256.HashData(png);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
 		}
 
 		if (await _clipboard
@@ -646,7 +647,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 			byte[] hash = ClipboardHistory.ComputeTextEntryHash(text, html, rtf);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
 		}
 
 		return null;

@@ -498,7 +498,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// <summary>
 	/// Starts the change tracker of a file that is not read-only and registers its stop on <paramref name="scope" />.
 	/// </summary>
-	private (CancellationTokenSource Cancellation, Task TrackerTask) StartChangeTracker(
+	private ChangeTrackerRun StartChangeTracker(
 		ExecuteFileParameters parameters,
 		string fileName,
 		string filePath,
@@ -552,7 +552,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			parameters.File.Id,
 			CancellationToken.None));
 
-		return (cancellation, trackerTask);
+		return new ChangeTrackerRun(cancellation, trackerTask);
 	}
 
 	/// <summary>

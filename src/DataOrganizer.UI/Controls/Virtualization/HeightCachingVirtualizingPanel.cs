@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using DataOrganizer.UI.Dto;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -60,7 +61,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// <summary>
 	/// Item that came to the index of a removed anchor, with the top of the anchor it takes on the screen; <c>null</c> otherwise.
 	/// </summary>
-	private (Control Container, double Top)? _successor;
+	private HeldContainer? _successor;
 
 	/// <summary>
 	/// Part of the panel that the scroll viewer shows.
@@ -239,7 +240,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		// of the items above moving down.
 		if (removedAnchorTop is { } top && Realized.GetContainer(e.OldStartingIndex) is { } successor)
 		{
-			_successor = (successor, top);
+			_successor = new HeldContainer(successor, top);
 		}
 	}
 
@@ -306,7 +307,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// Returns the item at the top of the viewport by the heights and the estimate, and where it starts against the
 	/// viewport; at the end of the list, the last item, which is then placed at the bottom of the viewport.
 	/// </summary>
-	private (int Index, double Y, bool IsEnd) EstimateAnchor(
+	private AnchorEstimate EstimateAnchor(
 		IReadOnlyList<object?> items,
 		double viewportTop,
 		double viewportHeight)
@@ -318,18 +319,22 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		{
 			int last = items.Count - 1;
 
-			return (
-				last,
-				_heights.GetStart(items, last) - viewportTop,
-				true);
+			return new()
+			{
+				Index = last,
+				IsEnd = true,
+				Y = _heights.GetStart(items, last) - viewportTop
+			};
 		}
 
 		int index = _heights.IndexAt(items, viewportTop);
 
-		return (
-			index,
-			_heights.GetStart(items, index) - viewportTop,
-			false);
+		return new()
+		{
+			Index = index,
+			IsEnd = false,
+			Y = _heights.GetStart(items, index) - viewportTop
+		};
 	}
 
 	/// <summary>
@@ -450,7 +455,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 		Control? topItem = null;
 
-		(Control Container, double Top)? successor = _successor;
+		HeldContainer? successor = _successor;
 
 		_successor = null;
 
@@ -485,7 +490,16 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		}
 		else
 		{
-			(anchorIndex, anchorY, isEndAnchor) = EstimateAnchor(items, viewportTop, viewportHeight);
+			AnchorEstimate estimate = EstimateAnchor(
+				items,
+				viewportTop,
+				viewportHeight);
+
+			anchorIndex = estimate.Index;
+
+			anchorY = estimate.Y;
+
+			isEndAnchor = estimate.IsEnd;
 
 			// A jump has no anchor of the presenter: the panel seeds one where the estimate put it, so that the presenter
 			// follows it when the measured heights move it.

@@ -97,7 +97,7 @@ public sealed class CommentFoldingStrategy : ILineFoldingStrategy
 				{
 					blocks.Add(new TextFolding
 					{
-						EndOffset = close.End,
+						EndOffset = close.EndOffset,
 						Name = CommentBanner.Create(content),
 						StartOffset = text.GetLineStart(number) + indentLength
 					});
@@ -154,7 +154,7 @@ public sealed class CommentFoldingStrategy : ILineFoldingStrategy
 	/// Returns the line where a block comment that opens before an index of a line closes, with the offset after its end
 	/// token; <c>null</c> when the comment stays open to the end of the text.
 	/// </summary>
-	private static (int Line, int End)? FindBlockCommentEnd(FoldingText text, int number, int index, string end)
+	private static BlockCommentEnd? FindBlockCommentEnd(FoldingText text, int number, int index, string end)
 	{
 		for (int line = number; line <= text.LineCount; line++)
 		{
@@ -167,7 +167,7 @@ public sealed class CommentFoldingStrategy : ILineFoldingStrategy
 
 			if (found >= 0)
 			{
-				return (line, text.GetLineStart(line) + from + found + end.Length);
+				return new BlockCommentEnd(line, text.GetLineStart(line) + from + found + end.Length);
 			}
 		}
 

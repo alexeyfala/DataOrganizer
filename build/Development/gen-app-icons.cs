@@ -61,14 +61,14 @@ static int MakeIcons()
 		Path.Combine(RepositoryPaths.Root, "src", "DataOrganizer.MacOS", "Logo.icns"),
 		IcnsFile.Create(
 			[
-				("ic11", 32),
-				("ic12", 64),
-				("ic07", 128),
-				("ic13", 256),
-				("ic08", 256),
-				("ic14", 512),
-				("ic09", 512),
-				("ic10", 1024)
+				new("ic11", 32),
+				new("ic12", 64),
+				new("ic07", 128),
+				new("ic13", 256),
+				new("ic08", 256),
+				new("ic14", 512),
+				new("ic09", 512),
+				new("ic10", 1024)
 			],
 			logo.Render));
 
@@ -79,6 +79,13 @@ static int MakeIcons()
 
 namespace DataOrganizer.Build
 {
+	/// <summary>
+	/// Block of an Apple icon file.
+	/// </summary>
+	/// <param name="Type">Type of the block, four ASCII letters.</param>
+	/// <param name="Size">Width and height of the square image of the block, in pixels.</param>
+	internal sealed record IcnsBlock(string Type, int Size);
+
 	/// <summary>
 	/// Writes an Apple icon file of PNG images.
 	/// </summary>
@@ -95,7 +102,7 @@ namespace DataOrganizer.Build
 		/// <summary>
 		/// Makes an icon file of blocks of the types, each a square image of its size drawn by the render function.
 		/// </summary>
-		public static byte[] Create(IReadOnlyList<(string Type, int Size)> blocks, Func<int, byte[]> render)
+		public static byte[] Create(IReadOnlyList<IcnsBlock> blocks, Func<int, byte[]> render)
 		{
 			byte[][] images = [.. blocks.Select(x => render(x.Size))];
 
