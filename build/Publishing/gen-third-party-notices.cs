@@ -43,6 +43,18 @@ static int WriteNotices()
 
 	PackageIdentity[] shipped = [.. AssetsFile.ReadShippedPackages(assets.RootElement)];
 
+	string[] stale = [.. BundledComponents.FindStale(shipped)];
+
+	if (stale.Length > 0)
+	{
+		foreach (string message in stale)
+		{
+			Console.Error.WriteLine(message);
+		}
+
+		return 1;
+	}
+
 	PackageComponent[] packages = [.. shipped.Select(x => PackageMetadata.Describe(x, folders.Find(x)))];
 
 	string appLicense = BuildProperties.Read("License");
@@ -62,8 +74,6 @@ static int WriteNotices()
 	document.AddLibuiohook();
 
 	document.AddOniguruma();
-
-	document.AddFastExpressionCompiler();
 
 	PackageIdentity? grammarsPackage = shipped.FirstOrDefault(static x => x.Id.Equals(GrammarManifests.PackageId, StringComparison.OrdinalIgnoreCase));
 
@@ -166,6 +176,100 @@ namespace DataOrganizer.Build
 				.Select(static x => x.Split('/'))
 				.Where(x => !privateIds.Contains(x[0]))
 				.Select(static x => new PackageIdentity(x[0], x[1]));
+		}
+		#endregion
+	}
+
+	/// <summary>
+	/// A component built into a package, whose version the notices give by hand, with the version of the package it
+	/// was checked against.
+	/// </summary>
+	internal sealed record BundledComponent
+	{
+		#region Properties
+		/// <summary>
+		/// Version of the package that the version of the component was read from.
+		/// </summary>
+		public required string CheckedPackageVersion { get; init; }
+
+		/// <summary>
+		/// Name of the component.
+		/// </summary>
+		public required string Name { get; init; }
+
+		/// <summary>
+		/// Id of the package that builds the component in.
+		/// </summary>
+		public required string PackageId { get; init; }
+
+		/// <summary>
+		/// Where a release of the package gives the version of the component.
+		/// </summary>
+		public required string Source { get; init; }
+
+		/// <summary>
+		/// Version of the component.
+		/// </summary>
+		public required string Version { get; init; }
+		#endregion
+	}
+
+	/// <summary>
+	/// The components built into packages, which the dependency graph does not list, and the check of their versions
+	/// against the resolved packages.
+	/// </summary>
+	internal static class BundledComponents
+	{
+		#region Data
+		/// <summary>
+		/// libuiohook, which ships inside SharpHook.
+		/// </summary>
+		public static readonly BundledComponent Libuiohook = new()
+		{
+			CheckedPackageVersion = "8.0.3",
+			Name = "libuiohook",
+			PackageId = "SharpHook",
+			Source = "the tag of the libuiohook fork at the commit that the libuiohook submodule of the SharpHook release points to",
+			Version = "2.0.3"
+		};
+
+		/// <summary>
+		/// Oniguruma, whose data GregsEx builds into its own assembly.
+		/// </summary>
+		public static readonly BundledComponent Oniguruma = new()
+		{
+			CheckedPackageVersion = "0.7.2",
+			Name = "Oniguruma",
+			PackageId = "GregsEx",
+			Source = "the third-party notices in the licenses folder of the GregsEx package",
+			Version = "6.9.10"
+		};
+		#endregion
+
+		#region Methods
+		/// <summary>
+		/// Describes each component whose package the restore resolved in another version than the one the component
+		/// was checked against, or did not resolve; empty when every version still holds.
+		/// </summary>
+		public static IEnumerable<string> FindStale(IReadOnlyList<PackageIdentity> shipped)
+		{
+			BundledComponent[] components = [Libuiohook, Oniguruma];
+
+			foreach (BundledComponent component in components)
+			{
+				string? resolved = shipped.FirstOrDefault(x => x.Id.Equals(component.PackageId, StringComparison.OrdinalIgnoreCase))?.Version;
+
+				if (string.Equals(resolved, component.CheckedPackageVersion, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				string found = resolved is null ? $"no {component.PackageId}" : $"{component.PackageId} {resolved}";
+
+				yield return $"{component.Name} {component.Version} was checked against {component.PackageId} " +
+					$"{component.CheckedPackageVersion}, but the restore resolved {found}. Read the version of {component.Name} " +
+					$"from {component.Source}, then update it and the checked version of {component.PackageId} in the generator.";
+			}
 		}
 		#endregion
 	}
@@ -502,24 +606,6 @@ namespace DataOrganizer.Build
 	{
 		#region Data
 		/// <summary>
-		/// Version of FastExpressionCompiler, which GregsEx builds into its own assembly: the dependency graph does not
-		/// list it, so it changes together with GregsEx, as the notices of the GregsEx package give it.
-		/// </summary>
-		private const string FastExpressionCompilerVersion = "6.0.0";
-
-		/// <summary>
-		/// Version of libuiohook, which ships inside SharpHook: the dependency graph does not list it, so it changes
-		/// together with the SharpHook reference.
-		/// </summary>
-		private const string LibuiohookVersion = "2.0.0";
-
-		/// <summary>
-		/// Version of Oniguruma, whose data GregsEx builds into its own assembly: the dependency graph does not list it,
-		/// so it changes together with GregsEx, as the notices of the GregsEx package give it.
-		/// </summary>
-		private const string OnigurumaVersion = "6.9.10";
-
-		/// <summary>
 		/// Line above and below the title of a section.
 		/// </summary>
 		private const string SectionRule = "--------------------------------------------------------------------------";
@@ -536,29 +622,6 @@ namespace DataOrganizer.Build
 		#endregion
 
 		#region Methods
-		/// <summary>
-		/// Adds the section of FastExpressionCompiler, which GregsEx builds in.
-		/// </summary>
-		public void AddFastExpressionCompiler()
-		{
-			AddHeader("MIT License (MIT), built into GregsEx");
-
-			AddLine($"""
-				  * FastExpressionCompiler {FastExpressionCompilerVersion}
-				      Copyright (c) 2016-2026 Maksim Volkau
-				      https://github.com/dadhi/FastExpressionCompiler/tree/v{FastExpressionCompilerVersion}
-
-				FastExpressionCompiler compiles expression trees into delegates. GregsEx
-				builds its source, delivered by the FastExpressionCompiler.Internal.src package,
-				into its own assembly (GregsEx.dll) as internal types. No FastExpressionCompiler
-				assembly is shipped.
-
-				This component is licensed under the MIT License:
-
-				{LicenseTexts.Mit}
-				""");
-		}
-
 		/// <summary>
 		/// Adds the section of the grammars that TextMateSharp.Grammars bundles, with the license texts their projects
 		/// give.
@@ -618,11 +681,11 @@ namespace DataOrganizer.Build
 				comply with the attribution and notice requirements of those licenses.
 
 				This file is generated by {generator} from the resolved
-				NuGet dependency graph. The libuiohook (LGPL), Oniguruma (BSD-2-Clause) and
-				FastExpressionCompiler (MIT) sections below are maintained manually because
-				these components are built into other packages: libuiohook into SharpHook,
-				the other two into GregsEx. The section on the grammars is read from the
-				component manifests inside the TextMateSharp.Grammars package.
+				NuGet dependency graph. The libuiohook (LGPL) and Oniguruma (BSD-2-Clause)
+				sections below are maintained manually because these components are built
+				into other packages: libuiohook into SharpHook, Oniguruma into GregsEx. The
+				section on the grammars is read from the component manifests inside the
+				TextMateSharp.Grammars package.
 				""");
 		}
 
@@ -634,9 +697,9 @@ namespace DataOrganizer.Build
 			AddHeader("GNU Lesser General Public License, version 3.0 or later (LGPL-3.0-or-later)");
 
 			AddLine($"""
-				  * libuiohook {LibuiohookVersion}
+				  * libuiohook {BundledComponents.Libuiohook.Version}
 				      Copyright (c) 2006-2023 Alexander Barker.
-				      https://github.com/TolikPylypchuk/libuiohook/tree/{LibuiohookVersion}
+				      https://github.com/TolikPylypchuk/libuiohook/tree/{BundledComponents.Libuiohook.Version}
 
 				libuiohook is a native C library that provides the global keyboard/mouse
 				hooks used by this application. It is distributed as a native binary bundled
@@ -709,9 +772,9 @@ namespace DataOrganizer.Build
 			AddHeader("BSD 2-Clause License (BSD-2-Clause)");
 
 			AddLine($"""
-				  * Oniguruma {OnigurumaVersion}
+				  * Oniguruma {BundledComponents.Oniguruma.Version}
 				      Copyright (c) 2002-2021 K.Kosako <kkosako0@gmail.com>
-				      https://github.com/kkos/oniguruma/tree/v{OnigurumaVersion}
+				      https://github.com/kkos/oniguruma/tree/v{BundledComponents.Oniguruma.Version}
 
 				Oniguruma is a C library of regular expressions. The syntax highlighting runs
 				on GregsEx, a managed implementation of the Oniguruma regular expressions,
