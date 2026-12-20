@@ -17,6 +17,27 @@ internal sealed class PropertyReadReaderTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="PropertyReadReader.FindReads" />: only the files under the given path are searched.
+	/// </summary>
+	[TestCase("src/Sample.cs", 1)]
+	[TestCase("tests/Sample.cs", 0)]
+	public void FindReads_Searches_Only_The_Files_Under_The_Path(string filePath, int count)
+	{
+		// Arrange
+		MarkedSource sample = SourceMarkup.Parse("class C { public int P { get; set; } int M() => P; }");
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample, filePath: filePath);
+
+		// Act
+		PropertyRead[] reads = [.. PropertyReadReader.FindReads(compilation, ["P"], "src/")];
+
+		// Assert
+		reads
+			.Should()
+			.HaveCount(count);
+	}
+
+	/// <summary>
 	/// <see cref="PropertyReadReader.FindReads" />: a read in code outside a type has no reading type.
 	/// </summary>
 	[Test]

@@ -2,6 +2,7 @@ using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -22,14 +23,20 @@ internal static class PropertyReadReader
 
 	#region Methods
 	/// <summary>
-	/// Finds the reads of the properties of the given names; a read whose property the compilation cannot tell comes
+	/// Finds the reads of the properties of the given names in the files whose path starts with
+	/// <paramref name="pathPrefix" />, every file by default; a read whose property the compilation cannot tell comes
 	/// with its name only.
 	/// </summary>
-	public static IEnumerable<PropertyRead> FindReads(Compilation compilation, IReadOnlyCollection<string> names)
+	public static IEnumerable<PropertyRead> FindReads(
+		Compilation compilation,
+		IReadOnlyCollection<string> names,
+		string pathPrefix = "")
 	{
 		HashSet<string> wanted = [.. names];
 
-		foreach (SyntaxTree tree in compilation.SyntaxTrees)
+		foreach (SyntaxTree tree in compilation
+			.SyntaxTrees
+			.Where(x => x.FilePath.StartsWith(pathPrefix, StringComparison.Ordinal)))
 		{
 			SyntaxNode root = tree.GetRoot();
 
