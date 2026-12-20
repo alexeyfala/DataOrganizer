@@ -27,11 +27,6 @@ internal sealed class UnreadPropertyTests
 	private const string AsyncSuffix = "Async";
 
 	/// <summary>
-	/// Base type of the fields that register the properties of Avalonia.
-	/// </summary>
-	private const string AvaloniaPropertyName = "Avalonia.AvaloniaProperty";
-
-	/// <summary>
 	/// Suffix that the name of a command adds to the name of its method.
 	/// </summary>
 	private const string CommandSuffix = "Command";
@@ -40,11 +35,6 @@ internal sealed class UnreadPropertyTests
 	/// Prefix of a handler that the name of its command leaves out.
 	/// </summary>
 	private const string HandlerPrefix = "On";
-
-	/// <summary>
-	/// Suffix of the field that registers a property of Avalonia, after the name of the property that wraps it.
-	/// </summary>
-	private const string PropertyFieldSuffix = "Property";
 
 	/// <summary>
 	/// Attribute of a method for which a generator writes a command property.
@@ -138,22 +128,6 @@ internal sealed class UnreadPropertyTests
 
 	#region Helpers
 	/// <summary>
-	/// Tells whether a type is a field type of the properties of Avalonia.
-	/// </summary>
-	private static bool DerivesFromAvaloniaProperty(ITypeSymbol type)
-	{
-		for (ITypeSymbol? current = type; current is not null; current = current.BaseType)
-		{
-			if (current.ToDisplayString() == AvaloniaPropertyName)
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/// <summary>
 	/// Describes a member by its file, its line, its type and the name it gives.
 	/// </summary>
 	private static string Describe(ISymbol member, string name)
@@ -203,11 +177,18 @@ internal sealed class UnreadPropertyTests
 	/// </summary>
 	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation)
 	{
+		HashSet<IPropertySymbol> wrappers = new(
+			AvaloniaPropertyReader
+				.FindProperties(compilation, SourcePrefix)
+				.Select(static x => x.Wrapper)
+				.OfType<IPropertySymbol>(),
+			SymbolEqualityComparer.Default);
+
 		return EnumerateTypes(compilation)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
-			.Where(static x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
+			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
-				&& !IsAvaloniaWrapper(x)
+				&& !wrappers.Contains(x)
 				&& !ServesOutside(x));
 	}
 
@@ -242,19 +223,6 @@ internal sealed class UnreadPropertyTests
 		}
 
 		return name + CommandSuffix;
-	}
-
-	/// <summary>
-	/// Tells whether a property wraps a property of Avalonia: its type registers the property in a static field named
-	/// after it.
-	/// </summary>
-	private static bool IsAvaloniaWrapper(IPropertySymbol property)
-	{
-		return property
-			.ContainingType
-			.GetMembers(property.Name + PropertyFieldSuffix)
-			.OfType<IFieldSymbol>()
-			.Any(static x => x.IsStatic && DerivesFromAvaloniaProperty(x.Type));
 	}
 
 	/// <summary>

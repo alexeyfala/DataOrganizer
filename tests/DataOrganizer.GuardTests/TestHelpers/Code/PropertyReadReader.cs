@@ -14,13 +14,6 @@ namespace DataOrganizer.GuardTests.TestHelpers.Code;
 /// </summary>
 internal static class PropertyReadReader
 {
-	#region Data
-	/// <summary>
-	/// Name of the operator that only names a member.
-	/// </summary>
-	private const string NameofName = "nameof";
-	#endregion
-
 	#region Methods
 	/// <summary>
 	/// Finds the reads of the properties of the given names in the files whose path starts with
@@ -72,7 +65,7 @@ internal static class PropertyReadReader
 
 			HashSet<SimpleNameSyntax> assigned = [.. EnumerateAssignedNames(root)];
 
-			foreach (SimpleNameSyntax name in used.Where(x => !assigned.Contains(x) && !IsInNameof(x)))
+			foreach (SimpleNameSyntax name in used.Where(x => !assigned.Contains(x) && !NameofSyntax.IsInside(x)))
 			{
 				foreach (IPropertySymbol? property in PropertyNameBinder.FindProperties(model, name))
 				{
@@ -243,17 +236,6 @@ internal static class PropertyReadReader
 	private static bool IsDeconstruction(AssignmentExpressionSyntax assignment)
 	{
 		return assignment.Left is TupleExpressionSyntax or DeclarationExpressionSyntax;
-	}
-
-	/// <summary>
-	/// Tells whether a name stands inside a <c>nameof</c>, which only names it.
-	/// </summary>
-	private static bool IsInNameof(SimpleNameSyntax name)
-	{
-		return name
-			.Ancestors()
-			.OfType<InvocationExpressionSyntax>()
-			.Any(static x => x.Expression is IdentifierNameSyntax { Identifier.ValueText: NameofName });
 	}
 	#endregion
 }
