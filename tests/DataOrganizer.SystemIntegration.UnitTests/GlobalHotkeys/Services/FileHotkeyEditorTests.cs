@@ -342,7 +342,7 @@ internal sealed class FileHotkeyEditorTests
 
 		dto
 			.Hotkeys
-			.AddRange(newHotkeys.ToHotkeyDtos(id: Guid.NewGuid(), ownerId: dto.Id));
+			.AddRange(newHotkeys.ToHotkeyDtos(id: Guid.NewGuid()));
 
 		using AutoMock mock = AutoMock.GetLoose();
 

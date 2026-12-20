@@ -561,14 +561,6 @@ internal static class SampleText
 		""".ReplaceLineEndings();
 
 	/// <summary>
-	/// A paragraph of placeholder text, the same from run to run.
-	/// </summary>
-	public static string LoremIpsum { get; } = SampleFaker
-		.Create()
-		.Lorem
-		.Paragraph();
-
-	/// <summary>
 	/// A Lua script that prints a greeting and waits for Enter.
 	/// </summary>
 	public static string Lua { get; } = """

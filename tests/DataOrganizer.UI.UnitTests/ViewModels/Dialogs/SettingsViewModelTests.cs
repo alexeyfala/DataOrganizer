@@ -13,6 +13,7 @@ using Material.Colors;
 using NSubstitute;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
@@ -388,17 +389,26 @@ internal sealed class SettingsViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="SettingsViewModel.DiscardAndClose" />: marks the settings as discarded and closes the dialog.
+	/// <see cref="SettingsViewModel.DiscardAndClose" />: the changed settings neither ask for a confirmation on close nor
+	/// get saved, and the dialog closes.
 	/// </summary>
 	[Test]
-	public void DiscardAndClose_Marks_The_Settings_Discarded_And_Closes_The_Dialog()
+	public async Task DiscardAndClose_Drops_The_Changes_And_Closes_The_Dialog()
 	{
 		// Arrange
 		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
+			settingsStore
+				.Settings
+				.Returns(SettingsFactory.CreateSettings());
+
 			builder.RegisterInstance(dialogHostCloser);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<SettingsSession>()
@@ -408,13 +418,23 @@ internal sealed class SettingsViewModelTests
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
 
+		sut.CheckForUpdates = !sut.CheckForUpdates;
+
 		// Act
 		sut.DiscardAndClose();
 
+		AppSettings? saved = await mock
+			.Create<ISettingsCommit>()
+			.EndAsync();
+
 		// Assert
-		sut.IsDiscarded
+		mock.Create<ISettingsCloseGuard>().ShouldConfirmClose
 			.Should()
-			.BeTrue();
+			.BeFalse();
+
+		saved
+			.Should()
+			.BeNull();
 
 		dialogHostCloser
 			.Received(1)
@@ -547,17 +567,26 @@ internal sealed class SettingsViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="SettingsViewModel.SaveAndClose" />: marks the settings as saved and closes the dialog.
+	/// <see cref="SettingsViewModel.SaveAndClose" />: the session ends with the edited settings saved, and the dialog
+	/// closes.
 	/// </summary>
 	[Test]
-	public void SaveAndClose_Marks_The_Settings_Saved_And_Closes_The_Dialog()
+	public async Task SaveAndClose_Saves_The_Settings_And_Closes_The_Dialog()
 	{
 		// Arrange
 		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
+			settingsStore
+				.Settings
+				.Returns(SettingsFactory.CreateSettings());
+
 			builder.RegisterInstance(dialogHostCloser);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<SettingsSession>()
@@ -570,10 +599,14 @@ internal sealed class SettingsViewModelTests
 		// Act
 		sut.SaveAndClose();
 
+		AppSettings? saved = await mock
+			.Create<ISettingsCommit>()
+			.EndAsync();
+
 		// Assert
-		sut.IsSaved
+		saved
 			.Should()
-			.BeTrue();
+			.BeSameAs(sut.CurrentSettings);
 
 		dialogHostCloser
 			.Received(1)

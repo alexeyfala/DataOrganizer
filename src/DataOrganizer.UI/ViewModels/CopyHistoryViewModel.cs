@@ -33,11 +33,6 @@ public sealed partial class CopyHistoryViewModel :
 	public partial string? HistorySearch { get; set; }
 
 	/// <summary>
-	/// <c>True</c> when <see cref="Items" /> is empty.
-	/// </summary>
-	public bool IsEmpty => _filter.IsSourceEmpty;
-
-	/// <summary>
 	/// The copy-history files that pass the current filter.
 	/// </summary>
 	public ReadOnlyObservableCollection<FileDto> Items => _filter.Visible;

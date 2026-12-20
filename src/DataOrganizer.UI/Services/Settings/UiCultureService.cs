@@ -9,7 +9,9 @@ namespace DataOrganizer.UI.Services.Settings;
 public sealed class UiCultureService : IUiCultureService
 {
 	#region Properties
-	/// <inheritdoc />
+	/// <summary>
+	/// Currently applied UI culture.
+	/// </summary>
 	public CultureInfo Current { get; private set; } = CultureInfo.CurrentUICulture;
 	#endregion
 

@@ -1318,8 +1318,7 @@ internal sealed class DataExchangeServiceTests
 				Code = KeyCode.VcUndefined,
 				Id = Guid.NewGuid(),
 				Index = 0,
-				Mask = EventMask.LeftCtrl,
-				OwnerId = file.Id
+				Mask = EventMask.LeftCtrl
 			});
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1691,8 +1690,7 @@ internal sealed class DataExchangeServiceTests
 				Code = KeyCode.VcUndefined,
 				Id = Guid.NewGuid(),
 				Index = 0,
-				Mask = EventMask.LeftCtrl,
-				OwnerId = file.Id
+				Mask = EventMask.LeftCtrl
 			});
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>

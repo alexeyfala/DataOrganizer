@@ -752,6 +752,80 @@ internal sealed class UpdateCheckServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="UpdateCheckService.CheckAsync" />: skips the pre-release and uses the newest full release.
+	/// </summary>
+	[Test]
+	public async Task CheckAsync_Skips_Pre_Releases()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
+
+			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
+				HttpStatusCode.OK,
+				Releases(
+					new()
+					{
+						Draft = false,
+						Prerelease = true,
+						Tag = "v0.3.0",
+						Url = "https://example.test/prerelease"
+					},
+					new()
+					{
+						Draft = false,
+						Tag = "v0.2.0",
+						Url = "https://example.test/release"
+					}));
+
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
+			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
+
+			factory
+				.CreateClient(Arg.Any<string>())
+				.Returns(_ => new HttpClient(handler));
+
+			settingsStore
+				.Settings
+				.Returns(SettingsFactory.CreateSettings());
+
+			versionProvider
+				.CurrentVersion
+				.Returns("0.1.0");
+
+			builder.RegisterInstance(factory);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(versionProvider);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		UpdateCheckService sut = mock.Create<UpdateCheckService>();
+
+		// Act
+		UpdateCheckResult result = await sut.CheckAsync();
+
+		// Assert
+		result
+			.Should()
+			.BeOfType<UpdateAvailable>()
+			.Which
+			.LatestVersion
+			.Should()
+			.Be("0.2.0");
+	}
+
+	/// <summary>
 	/// <see cref="UpdateCheckService.CheckAsync" />: does not offer a version that was already offered.
 	/// </summary>
 	[Test]
@@ -905,7 +979,7 @@ internal sealed class UpdateCheckServiceTests
 		string items = string.Join(
 			",",
 			releases.Select(static x =>
-				$$"""{"tag_name":"{{x.Tag}}","html_url":"{{x.Url}}","draft":{{(x.Draft ? "true" : "false")}},"prerelease":true}"""));
+				$$"""{"tag_name":"{{x.Tag}}","html_url":"{{x.Url}}","draft":{{(x.Draft ? "true" : "false")}},"prerelease":{{(x.Prerelease ? "true" : "false")}}}"""));
 
 		return $"[{items}]";
 	}
@@ -922,6 +996,11 @@ internal sealed class UpdateCheckServiceTests
 		/// Whether the release is a draft.
 		/// </summary>
 		public required bool Draft { get; init; }
+
+		/// <summary>
+		/// Whether the release is a pre-release; a full release when not set.
+		/// </summary>
+		public bool Prerelease { get; init; }
 
 		/// <summary>
 		/// Tag of the release, such as <c>v0.2.0</c>.

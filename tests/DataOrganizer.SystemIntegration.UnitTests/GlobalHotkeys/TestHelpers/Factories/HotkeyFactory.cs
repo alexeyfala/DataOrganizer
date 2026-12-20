@@ -27,8 +27,7 @@ internal static class HotkeyFactory
 				Code = code,
 				Id = Guid.NewGuid(),
 				Index = 0,
-				Mask = mask,
-				OwnerId = file.Id
+				Mask = mask
 			});
 
 		return file;
@@ -46,8 +45,7 @@ internal static class HotkeyFactory
 				Code = RandomValues.CreateEnumValue<KeyCode>(),
 				Id = Guid.NewGuid(),
 				Index = default,
-				Mask = RandomValues.CreateEnumValue<EventMask>(),
-				OwnerId = Guid.NewGuid()
+				Mask = RandomValues.CreateEnumValue<EventMask>()
 			};
 		}
 	}

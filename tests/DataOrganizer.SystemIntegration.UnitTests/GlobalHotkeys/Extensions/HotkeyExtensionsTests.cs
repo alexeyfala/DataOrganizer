@@ -251,8 +251,6 @@ internal sealed class HotkeyExtensionsTests
 		// Arrange
 		Guid id = Guid.NewGuid();
 
-		Guid ownerId = Guid.NewGuid();
-
 		KeyStroke[] keyStrokes =
 		[
 			new() { Code = KeyCode.VcA, Mask = EventMask.LeftCtrl },
@@ -260,7 +258,7 @@ internal sealed class HotkeyExtensionsTests
 		];
 
 		// Act
-		HotkeyDto[] result = [.. keyStrokes.ToHotkeyDtos(id, ownerId)];
+		HotkeyDto[] result = [.. keyStrokes.ToHotkeyDtos(id)];
 
 		// Assert
 		result
@@ -277,7 +275,7 @@ internal sealed class HotkeyExtensionsTests
 
 		result
 			.Should()
-			.OnlyContain(x => x.Id == id && x.OwnerId == ownerId);
+			.OnlyContain(x => x.Id == id);
 
 		result[0].Code
 			.Should()

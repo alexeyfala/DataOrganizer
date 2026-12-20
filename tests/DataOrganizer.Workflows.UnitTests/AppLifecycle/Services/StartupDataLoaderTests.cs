@@ -94,8 +94,7 @@ internal sealed class StartupDataLoaderTests
 			Code = KeyCode.VcUndefined,
 			Id = Guid.NewGuid(),
 			Index = 0,
-			Mask = EventMask.LeftCtrl,
-			OwnerId = file.Id
+			Mask = EventMask.LeftCtrl
 		};
 
 		file

@@ -58,12 +58,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// <inheritdoc cref="ISettingsDraft.IsDirty" />
 	public bool IsDirty => _settingsDraft.IsDirty;
 
-	/// <inheritdoc cref="ISettingsDraft.IsDiscarded" />
-	public bool IsDiscarded => _settingsDraft.IsDiscarded;
-
-	/// <inheritdoc cref="ISettingsDraft.IsSaved" />
-	public bool IsSaved => _settingsDraft.IsSaved;
-
 	/// <inheritdoc cref="AppSettings.Language" />
 	[ObservableProperty]
 	public partial CultureInfo? Language { get; set; }

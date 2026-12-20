@@ -18,10 +18,14 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	/// <inheritdoc />
 	public bool IsDirty => !Equals(_draft, _settingsStore.Settings);
 
-	/// <inheritdoc />
+	/// <summary>
+	/// <c>True</c> when the edits are discarded.
+	/// </summary>
 	public bool IsDiscarded { get; private set; }
 
-	/// <inheritdoc />
+	/// <summary>
+	/// <c>True</c> when the edits are to be saved.
+	/// </summary>
 	public bool IsSaved { get; private set; }
 
 	/// <inheritdoc />

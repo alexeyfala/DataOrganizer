@@ -239,7 +239,7 @@ internal sealed class EntityLoaderTests
 
 		file
 			.Hotkeys
-			.AddRange([CreateHotkey(file.Id, 2), CreateHotkey(file.Id, 0), CreateHotkey(file.Id, 1)]);
+			.AddRange([CreateHotkey(2), CreateHotkey(0), CreateHotkey(1)]);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -272,13 +272,12 @@ internal sealed class EntityLoaderTests
 	/// <summary>
 	/// Creates a hotkey of a file at the given index.
 	/// </summary>
-	private static HotkeyDto CreateHotkey(Guid ownerId, int index) => new()
+	private static HotkeyDto CreateHotkey(int index) => new()
 	{
 		Code = KeyCode.VcA,
 		Id = Guid.NewGuid(),
 		Index = index,
-		Mask = EventMask.LeftCtrl,
-		OwnerId = ownerId
+		Mask = EventMask.LeftCtrl
 	};
 	#endregion
 }

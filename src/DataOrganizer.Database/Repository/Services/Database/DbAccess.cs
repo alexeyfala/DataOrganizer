@@ -42,10 +42,14 @@ public sealed class DbAccess :
 	IDisposable
 {
 	#region Properties
-	/// <inheritdoc />
+	/// <summary>
+	/// The outcome of the last <see cref="ConnectAsync" />.
+	/// </summary>
 	public DbConnectionStatus ConnectionStatus { get; private set; } = DbConnectionStatus.Connected;
 
-	/// <inheritdoc />
+	/// <summary>
+	/// <c>True</c> while the database accepts changes.
+	/// </summary>
 	public bool IsWritable => ConnectionStatus is DbConnectionStatus.Connected;
 	#endregion
 

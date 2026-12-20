@@ -102,8 +102,7 @@ public static class HotkeyExtensions
 	/// </summary>
 	public static IEnumerable<HotkeyDto> ToHotkeyDtos(
 		this KeyStroke[] hotkeys,
-		Guid id = default,
-		Guid ownerId = default)
+		Guid id = default)
 	{
 		for (int i = 0; i < hotkeys.Length; i++)
 		{
@@ -114,8 +113,7 @@ public static class HotkeyExtensions
 				Code = hotkey.Code,
 				Id = id,
 				Index = i,
-				Mask = hotkey.Mask,
-				OwnerId = ownerId
+				Mask = hotkey.Mask
 			};
 		}
 	}

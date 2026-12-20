@@ -189,7 +189,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	}
 
 	/// <summary>
-	/// Reads the newest published (non-draft) release from the answer of GitHub.
+	/// Reads the newest full release, neither a draft nor a pre-release, from the answer of GitHub.
 	/// </summary>
 	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response, CancellationToken token)
 	{
@@ -206,7 +206,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 				.DeserializeAsync<GitHubRelease[]>(stream, token)
 				.ConfigureAwait(false);
 
-			return releases?.FirstOrDefault(static x => !x.Draft);
+			return releases?.FirstOrDefault(static x => !x.Draft && !x.Prerelease);
 		}
 	}
 
