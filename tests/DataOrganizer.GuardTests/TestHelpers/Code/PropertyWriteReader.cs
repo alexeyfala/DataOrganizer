@@ -8,15 +8,14 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Reads from a compilation where its code writes properties after their object is created: outside an object
-/// initializer, a <c>with</c> expression and the constructors and <c>init</c> accessors of the object itself.
+/// Reads from a compilation where its code writes properties, at the creation of their object or after it.
 /// </summary>
 internal static class PropertyWriteReader
 {
 	#region Methods
 	/// <summary>
-	/// Finds the writes of the properties of the given names after the creation of their object; a write whose property
-	/// the compilation cannot tell comes with its name only.
+	/// Finds the writes of the properties of the given names; a write whose property the compilation cannot tell comes
+	/// with its name only.
 	/// </summary>
 	public static IEnumerable<PropertyWrite> FindWrites(Compilation compilation, IReadOnlyCollection<string> names)
 	{
@@ -29,7 +28,7 @@ internal static class PropertyWriteReader
 				.. tree
 					.GetRoot()
 					.DescendantNodes()
-					.SelectMany(EnumerateLaterTargets)
+					.SelectMany(EnumerateTargets)
 					.Where(x => wanted.Contains(x.Identifier.ValueText))
 			];
 
@@ -47,9 +46,11 @@ internal static class PropertyWriteReader
 					yield return new()
 					{
 						FilePath = tree.FilePath,
+						IsAtCreation = IsAtCreation(target),
 						Name = target.Identifier.ValueText,
 						Property = property,
-						Span = target.Span
+						Span = target.Span,
+						Writer = EnclosingTypeReader.Find(model, target)
 					};
 				}
 			}
@@ -70,26 +71,36 @@ internal static class PropertyWriteReader
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates the names a node writes after the creation of their object: the target of an assignment or of an
-	/// increment, each name of a deconstruction.
+	/// Enumerates the names a node writes: the target of an assignment or of an increment, each name of
+	/// a deconstruction.
 	/// </summary>
-	private static IEnumerable<SimpleNameSyntax> EnumerateLaterTargets(SyntaxNode node)
+	private static IEnumerable<SimpleNameSyntax> EnumerateTargets(SyntaxNode node)
 	{
-		IEnumerable<SimpleNameSyntax> names = node switch
+		return node switch
 		{
 			AssignmentExpressionSyntax assignment => WriteTargetReader.EnumerateWritten(assignment),
 			PrefixUnaryExpressionSyntax unary when IsIncrement(unary) => WriteTargetReader.EnumerateNames(unary.Operand),
 			PostfixUnaryExpressionSyntax unary when IsIncrement(unary) => WriteTargetReader.EnumerateNames(unary.Operand),
 			_ => []
 		};
+	}
+
+	/// <summary>
+	/// Tells whether a written name is written at the creation of its object.
+	/// </summary>
+	private static bool IsAtCreation(SimpleNameSyntax name)
+	{
+		SyntaxNode? write = name
+			.Ancestors()
+			.FirstOrDefault(static x => x is AssignmentExpressionSyntax or PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax);
 
 		// An initializer names the members of the object it fills, which is new only in a creation or a with expression.
-		if (node is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax initializer })
+		if (write is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax initializer })
 		{
-			return initializer.Parent is BaseObjectCreationExpressionSyntax or WithExpressionSyntax ? [] : names;
+			return initializer.Parent is BaseObjectCreationExpressionSyntax or WithExpressionSyntax;
 		}
 
-		return names.Where(static x => !IsOwnWriteAtCreation(x));
+		return IsOwnWriteAtCreation(name);
 	}
 
 	/// <summary>

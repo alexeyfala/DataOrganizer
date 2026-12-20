@@ -9,7 +9,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 
@@ -18,19 +17,13 @@ namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 /// </summary>
 [Guard]
 [TestFixture]
-internal sealed partial class InitOnlyPropertyTests
+internal sealed class InitOnlyPropertyTests
 {
 	#region Data
 	/// <summary>
 	/// Start of the path of a syntax tree of the application.
 	/// </summary>
 	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
-
-	/// <summary>
-	/// Types of the bindings whose source is a property of the code; a template binding has a property of its control as
-	/// its source.
-	/// </summary>
-	private static readonly string[] BindingNames = ["Binding", "CompiledBinding", "ReflectionBinding"];
 	#endregion
 
 	#region Methods
@@ -51,6 +44,7 @@ internal sealed partial class InitOnlyPropertyTests
 		// Act
 		ILookup<string, PropertyWrite> writes = PropertyWriteReader
 			.FindWrites(compilation, [.. properties.Select(static x => x.Name)])
+			.Where(static x => !x.IsAtCreation)
 			.ToLookup(static x => x.Name);
 
 		string[] initOnly =
@@ -108,35 +102,13 @@ internal sealed partial class InitOnlyPropertyTests
 	}
 
 	/// <summary>
-	/// Enumerates the names of the properties that a binding of the markup may write: the last name of the path of
-	/// a binding whose mode is not one-way, a binding without a mode included, as the default mode of its target may
-	/// write back.
+	/// Enumerates the names of the properties that a binding of the markup may write.
 	/// </summary>
 	private static IEnumerable<string> EnumerateWritingBindingNames()
 	{
 		return RepositoryFiles
 			.EnumerateProjectMarkup()
-			.SelectMany(static x => MarkupBindingReader.Read(x.Document))
-			.Where(static x => BindingNames.Contains(x.TypeName))
-			.Select(static x => FindWrittenName(x.Path, x.Mode))
-			.OfType<string>();
-	}
-
-	/// <summary>
-	/// Finds the name of the property a binding may write: the last name of its path, or <see langword="null" /> when
-	/// the binding is one-way or binds the source itself.
-	/// </summary>
-	private static string? FindWrittenName(string? path, string? mode)
-	{
-		if (path is null || mode is "OneTime" or "OneWay")
-		{
-			return null;
-		}
-
-		return IdentifierRegex()
-			.Matches(path)
-			.LastOrDefault()?
-			.Value;
+			.SelectMany(static x => MarkupWriteReader.EnumerateBoundNames(x.Document));
 	}
 
 	/// <summary>
@@ -150,12 +122,6 @@ internal sealed partial class InitOnlyPropertyTests
 			&& declaration.AccessorList is { } accessors
 			&& accessors.Accessors.Any(static x => x.IsKind(SyntaxKind.SetAccessorDeclaration) && x.Body is null && x.ExpressionBody is null);
 	}
-
-	/// <summary>
-	/// Matches a name in the path of a binding.
-	/// </summary>
-	[GeneratedRegex(@"[A-Za-z_]\w*")]
-	private static partial Regex IdentifierRegex();
 
 	/// <summary>
 	/// Tells whether a property implements the <c>set</c> of an interface, which the code writes through the interface.

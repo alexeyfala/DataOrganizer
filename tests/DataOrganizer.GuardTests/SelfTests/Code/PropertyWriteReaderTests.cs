@@ -33,17 +33,39 @@ internal sealed class PropertyWriteReaderTests
 		PropertyWrite[] writes = [.. PropertyWriteReader.FindWrites(compilation, ["P"])];
 
 		// Assert
-		writes.Where(x => PropertyWriteReader.Writes(x, property)).Select(static x => x.Span)
+		writes.Where(x => !x.IsAtCreation && PropertyWriteReader.Writes(x, property)).Select(static x => x.Span)
 			.Should()
 			.BeEquivalentTo(sample.Spans);
 	}
 
 	/// <summary>
-	/// <see cref="PropertyWriteReader.FindWrites" />: a property that is only read or set at the creation of its object
-	/// has no write.
+	/// <see cref="PropertyWriteReader.FindWrites" />: each write at the creation of the object is found at its place.
 	/// </summary>
-	[TestCaseSource(nameof(NoWriteAfterCreation))]
-	public void FindWrites_Leaves_A_Property_Set_Only_At_Creation(string source)
+	[TestCaseSource(nameof(WritesAtCreation))]
+	public void FindWrites_Finds_The_Writes_At_Creation(string source)
+	{
+		// Arrange
+		MarkedSource sample = SourceMarkup.Parse(source);
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample);
+
+		IPropertySymbol property = CompilationFactory.GetProperty(compilation);
+
+		// Act
+		PropertyWrite[] writes = [.. PropertyWriteReader.FindWrites(compilation, ["P"])];
+
+		// Assert
+		writes.Where(x => x.IsAtCreation && PropertyWriteReader.Writes(x, property)).Select(static x => x.Span)
+			.Should()
+			.BeEquivalentTo(sample.Spans);
+	}
+
+	/// <summary>
+	/// <see cref="PropertyWriteReader.FindWrites" />: a read, a local of the name and a write of another member are no write
+	/// of the property.
+	/// </summary>
+	[TestCaseSource(nameof(NoWriteSamples))]
+	public void FindWrites_Leaves_What_Writes_No_Property(string source)
 	{
 		// Arrange
 		MarkedSource sample = SourceMarkup.Parse(source);
@@ -60,13 +82,66 @@ internal sealed class PropertyWriteReaderTests
 			.Should()
 			.HaveCount(0);
 	}
+
+	/// <summary>
+	/// <see cref="PropertyWriteReader.FindWrites" />: a write in code outside a type has no writing type.
+	/// </summary>
+	[Test]
+	public void FindWrites_Takes_No_Type_For_A_Write_Outside_A_Type()
+	{
+		// Arrange
+		MarkedSource sample = SourceMarkup.Parse(
+			"""
+			new C().P = 1;
+
+			class C { public int P { get; set; } }
+			""");
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample, OutputKind.ConsoleApplication);
+
+		// Act
+		PropertyWrite[] writes = [.. PropertyWriteReader.FindWrites(compilation, ["P"])];
+
+		// Assert
+		writes.Select(static x => x.Writer)
+			.Should()
+			.ContainSingle()
+			.Which
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="PropertyWriteReader.FindWrites" />: a write comes with its file and with the innermost type whose code
+	/// writes: a nested one, or the one of a field initializer.
+	/// </summary>
+	[TestCaseSource(nameof(WriterSamples))]
+	public void FindWrites_Takes_The_File_And_The_Type_Of_A_Write(string source, string writer)
+	{
+		// Arrange
+		const string filePath = "src/Sample.cs";
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source), filePath: filePath);
+
+		// Act
+		PropertyWrite[] writes = [.. PropertyWriteReader.FindWrites(compilation, ["P"])];
+
+		// Assert
+		writes.Select(static x => x.Writer?.Name)
+			.Should()
+			.Equal(writer);
+
+		writes.Select(static x => x.FilePath)
+			.Should()
+			.Equal(filePath);
+	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Samples where the property <c>P</c> of <c>C</c> is not written after its object is created.
+	/// Samples where nothing writes the property <c>P</c> of <c>C</c>.
 	/// </summary>
-	private static IEnumerable<TestCaseData> NoWriteAfterCreation()
+	private static IEnumerable<TestCaseData> NoWriteSamples()
 	{
 		yield return new TestCaseData("class C { public int P { get; set; } int M() => P; }")
 			.SetName("{m}(read)");
@@ -83,48 +158,33 @@ internal sealed class PropertyWriteReaderTests
 
 		yield return new TestCaseData(
 			"""
-			class C { public int P { get; set; } }
-			class D { C M() => new C { P = 1 }; }
-			""")
-			.SetName("{m}(object initializer)");
-
-		yield return new TestCaseData(
-			"""
-			class C { public int P { get; set; } }
-			class D { C M() => new() { P = 1 }; }
-			""")
-			.SetName("{m}(target-typed object initializer)");
-
-		yield return new TestCaseData(
-			"""
-			struct C { public int P { get; set; } }
-			class D { C M(C c) => c with { P = 1 }; }
-			""")
-			.SetName("{m}(with expression)");
-
-		yield return new TestCaseData("class C { public int P { get; set; } C() { P = 1; } }")
-			.SetName("{m}(own constructor)");
-
-		yield return new TestCaseData("class C { public int P { get; set; } C() { this.P = 1; } }")
-			.SetName("{m}(own constructor through this)");
-
-		yield return new TestCaseData(
-			"""
-			class C { public int P { get; set; } }
-			class D : C { D() { base.P = 1; } }
-			""")
-			.SetName("{m}(constructor through base)");
-
-		yield return new TestCaseData("class C { public int P { get; set; } public int Q { get => 0; init => P = value; } }")
-			.SetName("{m}(init accessor)");
-
-		yield return new TestCaseData(
-			"""
 			class F { public int Q { get; set; } }
 			class C { public F P { get; set; } = new(); }
 			class D { public C C { get; } = new(); D M() => new() { C = { P = { Q = 1 } } }; }
 			""")
 			.SetName("{m}(member filled in place)");
+	}
+
+	/// <summary>
+	/// Samples where the property <c>P</c> of <c>C</c> is written once, each with the name of the type that writes it.
+	/// </summary>
+	private static IEnumerable<TestCaseData> WriterSamples()
+	{
+		yield return new TestCaseData(
+			"""
+			class C { public int P { get; set; } }
+			class D { class E { void M(C c) { c.P = 1; } } }
+			""",
+			"E")
+			.SetName("{m}(nested type)");
+
+		yield return new TestCaseData(
+			"""
+			class C { public int P { get; set; } }
+			class D { static C F = new() { P = 1 }; }
+			""",
+			"D")
+			.SetName("{m}(field initializer)");
 	}
 
 	/// <summary>
@@ -202,6 +262,49 @@ internal sealed class PropertyWriteReaderTests
 			class D { void M() { {|CS0103:Unknown|}.[|P|] = 1; } }
 			""")
 			.SetName("{m}(name the compilation cannot tell)");
+	}
+
+	/// <summary>
+	/// Samples where the property <c>P</c> of <c>C</c> is written at the creation of its object, each write marked.
+	/// </summary>
+	private static IEnumerable<TestCaseData> WritesAtCreation()
+	{
+		yield return new TestCaseData(
+			"""
+			class C { public int P { get; set; } }
+			class D { C M() => new C { [|P|] = 1 }; }
+			""")
+			.SetName("{m}(object initializer)");
+
+		yield return new TestCaseData(
+			"""
+			class C { public int P { get; set; } }
+			class D { C M() => new() { [|P|] = 1 }; }
+			""")
+			.SetName("{m}(target-typed object initializer)");
+
+		yield return new TestCaseData(
+			"""
+			struct C { public int P { get; set; } }
+			class D { C M(C c) => c with { [|P|] = 1 }; }
+			""")
+			.SetName("{m}(with expression)");
+
+		yield return new TestCaseData("class C { public int P { get; set; } C() { [|P|] = 1; } }")
+			.SetName("{m}(own constructor)");
+
+		yield return new TestCaseData("class C { public int P { get; set; } C() { this.[|P|] = 1; } }")
+			.SetName("{m}(own constructor through this)");
+
+		yield return new TestCaseData(
+			"""
+			class C { public int P { get; set; } }
+			class D : C { D() { base.[|P|] = 1; } }
+			""")
+			.SetName("{m}(constructor through base)");
+
+		yield return new TestCaseData("class C { public int P { get; set; } public int Q { get => 0; init => [|P|] = value; } }")
+			.SetName("{m}(init accessor)");
 	}
 	#endregion
 }

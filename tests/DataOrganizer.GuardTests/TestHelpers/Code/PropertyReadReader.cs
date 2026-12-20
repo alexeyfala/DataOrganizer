@@ -152,9 +152,7 @@ internal static class PropertyReadReader
 			FilePath = node.SyntaxTree.FilePath,
 			Name = name,
 			Property = property,
-			Reader = node.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } type
-				? model.GetDeclaredSymbol(type)
-				: null,
+			Reader = EnclosingTypeReader.Find(model, node),
 			Span = node.Span
 		};
 	}

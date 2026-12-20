@@ -5,7 +5,6 @@ using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -142,23 +141,10 @@ internal sealed class UnreadPropertyTests
 	/// </summary>
 	private static IEnumerable<IMethodSymbol> EnumerateCommandMethods(Compilation compilation)
 	{
-		return EnumerateTypes(compilation)
+		return DeclaredTypeReader
+			.FindTypes(compilation, SourcePrefix)
 			.SelectMany(static x => x.GetMembers().OfType<IMethodSymbol>())
 			.Where(static x => x.GetAttributes().Any(static attribute => attribute.AttributeClass?.ToDisplayString() == RelayCommandName));
-	}
-
-	/// <summary>
-	/// Enumerates the types that the tree of a semantic model declares, nested ones included.
-	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateDeclaredTypes(SemanticModel model)
-	{
-		return model
-			.SyntaxTree
-			.GetRoot()
-			.DescendantNodes()
-			.OfType<BaseTypeDeclarationSyntax>()
-			.Select(x => model.GetDeclaredSymbol(x))
-			.OfType<INamedTypeSymbol>();
 	}
 
 	/// <summary>
@@ -184,24 +170,13 @@ internal sealed class UnreadPropertyTests
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
-		return EnumerateTypes(compilation)
+		return DeclaredTypeReader
+			.FindTypes(compilation, SourcePrefix)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
 				&& !wrappers.Contains(x)
 				&& !ServesOutside(x));
-	}
-
-	/// <summary>
-	/// Enumerates the types declared in the application, a partial one once.
-	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateTypes(Compilation compilation)
-	{
-		return compilation
-			.SyntaxTrees
-			.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal))
-			.SelectMany(tree => EnumerateDeclaredTypes(compilation.GetSemanticModel(tree)))
-			.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
 	}
 
 	/// <summary>
