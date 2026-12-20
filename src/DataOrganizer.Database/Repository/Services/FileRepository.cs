@@ -28,13 +28,9 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 	/// <inheritdoc />
 	public Task<FileEntity[]> GetAllAsync(OptionalFileProperties optionalProperties, CancellationToken token = default)
 	{
-		bool includeContents = optionalProperties.HasFlag(OptionalFileProperties.Contents);
-
-		bool includeEditorState = optionalProperties.HasFlag(OptionalFileProperties.EditorState);
-
-		return (includeContents, includeEditorState) switch
+		return optionalProperties switch
 		{
-			(false, false) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.None => FindAll().Select(x => new FileEntity
 			{
 				CreatedAt = x.CreatedAt,
 				Hotkeys = x.Hotkeys,
@@ -48,7 +44,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(true, false) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.Contents => FindAll().Select(x => new FileEntity
 			{
 				Contents = x.Contents, // ← Include.
 				CreatedAt = x.CreatedAt,
@@ -63,7 +59,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(false, true) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.EditorState => FindAll().Select(x => new FileEntity
 			{
 				CreatedAt = x.CreatedAt,
 				EditorState = x.EditorState, // ← Include.
@@ -78,7 +74,7 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
 			}).ToArrayAsync(token),
-			(true, true) => FindAll().Select(x => new FileEntity
+			OptionalFileProperties.Contents | OptionalFileProperties.EditorState => FindAll().Select(x => new FileEntity
 			{
 				Contents = x.Contents, // ← Include.
 				CreatedAt = x.CreatedAt,
@@ -93,7 +89,8 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 				Note = x.Note,
 				ParentId = x.ParentId,
 				UpdatedAt = x.UpdatedAt
-			}).ToArrayAsync(token)
+			}).ToArrayAsync(token),
+			_ => throw new ArgumentOutOfRangeException(nameof(optionalProperties))
 		};
 	}
 
@@ -108,34 +105,34 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<string?> GetEditorStateAsync(Guid id, CancellationToken token = default)
+	public Task<string?> GetEditorStateAsync(Guid id)
 	{
 		return FindBy(x => x.Id == id)
 			.Select(x => x.EditorState)
-			.FirstOrDefaultAsync(token);
+			.FirstOrDefaultAsync();
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<Guid[]> GetFileIdsAsync(Guid[] parentIds, CancellationToken token = default)
+	public Task<Guid[]> GetFileIdsAsync(Guid[] parentIds)
 	{
 		return FindBy(x => x.ParentId.HasValue && parentIds.Contains(x.ParentId.Value))
 			.Select(x => x.Id)
-			.ToArrayAsync(token);
+			.ToArrayAsync();
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<int> RemoveAsync(Guid id, CancellationToken token = default)
+	public Task<int> RemoveAsync(Guid id)
 	{
-		return RemoveRangeByAsync(x => x.Id == id, token);
+		return RemoveRangeByAsync(x => x.Id == id, CancellationToken.None);
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<int> RemoveRangeByIdsAsync(Guid[] ids, CancellationToken token = default)
+	public Task<int> RemoveRangeByIdsAsync(Guid[] ids)
 	{
-		return RemoveRangeByAsync(x => ids.Contains(x.Id), token);
+		return RemoveRangeByAsync(x => ids.Contains(x.Id), CancellationToken.None);
 	}
 
 	/// <inheritdoc />

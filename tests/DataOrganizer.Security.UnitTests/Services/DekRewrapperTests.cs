@@ -9,10 +9,8 @@ using DataOrganizer.TestSupport.Common;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Serilog;
-using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.UnitTests.Services;
@@ -24,53 +22,6 @@ namespace DataOrganizer.Security.UnitTests.Services;
 internal sealed class DekRewrapperTests
 {
 	#region Methods
-	/// <summary>
-	/// <see cref="DekRewrapper.RewrapAsync" />: a cancelled write ends the rewrap quietly, with nothing in the log.
-	/// </summary>
-	[Test]
-	public async Task RewrapAsync_Ends_Quietly_When_The_Write_Is_Cancelled()
-	{
-		// Arrange
-		ILogger logger = Substitute.For<ILogger>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
-
-			encryption
-				.RewrapIfOutdated(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())
-				.Returns(RandomValues.CreateBytes(20));
-
-			builder.RegisterInstance(encryption);
-
-			builder.RegisterInstance(logger);
-		});
-
-		DekRewrapper sut = mock.Create<DekRewrapper>();
-
-		using PinnedBuffer dek = SecretFactory.CreateRandomKey();
-
-		using PinnedBuffer password = SecretFactory.CreatePassword("pw");
-
-		// Act
-		Func<Task> act = () => sut.RewrapAsync(
-			RandomValues.CreateBytes(20),
-			dek,
-			password,
-			ContentIdentity.Dek,
-			(_, _) => throw new OperationCanceledException());
-
-		// Assert
-		await act
-			.Should()
-			.NotThrowAsync();
-
-		logger
-			.ReceivedCalls()
-			.Should()
-			.BeEmpty();
-	}
-
 	/// <summary>
 	/// <see cref="DekRewrapper.RewrapAsync" />: a failed rewrap is logged and ends quietly, with nothing written.
 	/// </summary>
@@ -109,7 +60,7 @@ internal sealed class DekRewrapperTests
 			dek,
 			password,
 			ContentIdentity.Dek,
-			(wrapper, _) =>
+			wrapper =>
 			{
 				written.Add(wrapper);
 
@@ -155,9 +106,7 @@ internal sealed class DekRewrapperTests
 
 		DekRewrapper sut = mock.Create<DekRewrapper>();
 
-		List<(byte[] Wrapper, CancellationToken Token)> written = [];
-
-		using CancellationTokenSource source = new();
+		List<byte[]> written = [];
 
 		// Act
 		await sut.RewrapAsync(
@@ -165,18 +114,17 @@ internal sealed class DekRewrapperTests
 			dek,
 			password,
 			ContentIdentity.ClipboardDek,
-			(wrapper, token) =>
+			wrapper =>
 			{
-				written.Add((wrapper, token));
+				written.Add(wrapper);
 
 				return Task.CompletedTask;
-			},
-			source.Token);
+			});
 
 		// Assert
 		written
 			.Should()
-			.Equal([(rewrapped, source.Token)]);
+			.Equal([rewrapped]);
 	}
 
 	/// <summary>
@@ -212,7 +160,7 @@ internal sealed class DekRewrapperTests
 			dek,
 			password,
 			ContentIdentity.Dek,
-			(wrapper, _) =>
+			wrapper =>
 			{
 				written.Add(wrapper);
 

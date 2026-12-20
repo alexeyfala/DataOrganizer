@@ -3,7 +3,6 @@ using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Services;
@@ -38,8 +37,7 @@ public sealed class DekRewrapper : IDekRewrapper
 		PinnedBuffer dek,
 		PinnedBuffer password,
 		ContentIdentity identity,
-		Func<byte[], CancellationToken, Task> write,
-		CancellationToken token = default)
+		Func<byte[], Task> write)
 	{
 		try
 		{
@@ -52,11 +50,7 @@ public sealed class DekRewrapper : IDekRewrapper
 				return;
 			}
 
-			await write(rewrapped, token).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			// The unlock has already succeeded, so an interrupted rewrap is not worth reporting.
+			await write(rewrapped).ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{

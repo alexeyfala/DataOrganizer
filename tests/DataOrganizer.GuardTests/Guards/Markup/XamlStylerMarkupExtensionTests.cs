@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Markup;
@@ -25,7 +26,7 @@ internal sealed class XamlStylerMarkupExtensionTests
 		// Arrange
 		XamlStylerSettings settings = XamlStylerSettingsFile.Read();
 
-		(string FilePath, string Text)[] markup = [.. RepositoryFiles.EnumerateRepositoryFiles("*.axaml")];
+		TextFile[] markup = [.. RepositoryFiles.EnumerateRepositoryFiles("*.axaml")];
 
 		// Act
 		string[] violations =

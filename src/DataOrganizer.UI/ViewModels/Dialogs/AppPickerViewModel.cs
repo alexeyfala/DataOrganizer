@@ -6,7 +6,6 @@ using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -116,9 +115,9 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 
 	#region Methods
 	/// <inheritdoc cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />
-	public Task<AssociatedAppInfo?> GetResultAsync(Task dialogClosed, CancellationToken token = default)
+	public Task<AssociatedAppInfo?> GetResultAsync(Task dialogClosed)
 	{
-		return GetResultAsync(dialogClosed, defaultResult: null, token: token);
+		return GetResultAsync(dialogClosed, defaultResult: null);
 	}
 	#endregion
 

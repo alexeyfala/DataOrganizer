@@ -1,4 +1,5 @@
 using Bogus;
+using DataOrganizer.Workflows.SampleSeeding.Dto;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -830,7 +831,7 @@ internal static partial class SampleDocuments
 	/// <summary>
 	/// Returns made-up people.
 	/// </summary>
-	private static (string Name, string Email, string City, string Company, DateTime Birthday)[] CreatePeople(Faker faker, int count)
+	private static SamplePerson[] CreatePeople(Faker faker, int count)
 	{
 		return [.. Enumerable
 			.Range(0, count)
@@ -844,12 +845,15 @@ internal static partial class SampleDocuments
 					.Name
 					.LastName();
 
-				return (
-					$"{firstName} {lastName}",
-					faker.Internet.Email(firstName, lastName),
-					faker.Address.City(),
-					faker.Company.CompanyName(),
-					faker.Date.Past(60, DateReference.AddYears(-18)));
+				// The values are drawn in this order; another order would change every later sample of the same seed.
+				return new SamplePerson
+				{
+					Name = $"{firstName} {lastName}",
+					Email = faker.Internet.Email(firstName, lastName),
+					City = faker.Address.City(),
+					Company = faker.Company.CompanyName(),
+					Birthday = faker.Date.Past(60, DateReference.AddYears(-18))
+				};
 			})];
 	}
 

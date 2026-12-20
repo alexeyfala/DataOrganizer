@@ -35,10 +35,12 @@ internal sealed class Argon2SettingsTests
 		// Assert
 		result
 			.Should()
-			.Be(new Argon2Settings(
-				MemorySize: (int)memorySize,
-				NumberOfPasses: numberOfPasses,
-				DegreeOfParallelism: 1));
+			.Be(new Argon2Settings
+			{
+				DegreeOfParallelism = 1,
+				MemorySize = (int)memorySize,
+				NumberOfPasses = numberOfPasses
+			});
 	}
 
 	/// <summary>

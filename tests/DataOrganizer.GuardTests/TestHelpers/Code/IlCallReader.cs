@@ -8,9 +8,9 @@ using System.Reflection.Emit;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Reads from the compiled code of an assembly the classes it builds with <c>new</c>.
+/// Reads from the compiled code of an assembly the classes it builds with <c>new</c> and the methods it calls.
 /// </summary>
-internal static class ConstructorCallReader
+internal static class IlCallReader
 {
 	#region Data
 	/// <summary>
@@ -28,6 +28,23 @@ internal static class ConstructorCallReader
 	private const byte TwoByteOpCodePrefix = 0xFE;
 
 	/// <summary>
+	/// Operation codes that name a method the code calls or takes as a delegate or a handle.
+	/// </summary>
+	private static readonly OpCode[] CallOpCodes =
+	[
+		OpCodes.Call,
+		OpCodes.Callvirt,
+		OpCodes.Ldftn,
+		OpCodes.Ldtoken,
+		OpCodes.Ldvirtftn
+	];
+
+	/// <summary>
+	/// Operation code that builds an object with <c>new</c>.
+	/// </summary>
+	private static readonly OpCode[] NewObjectOpCodes = [OpCodes.Newobj];
+
+	/// <summary>
 	/// Every operation code of the intermediate language, by its value.
 	/// </summary>
 	private static readonly FrozenDictionary<short, OpCode> OpCodesByValue = typeof(OpCodes)
@@ -43,21 +60,44 @@ internal static class ConstructorCallReader
 	/// </summary>
 	public static IEnumerable<Type> ReadBuiltTypes(Assembly assembly)
 	{
-		return assembly
-			.GetTypes()
-			.SelectMany(static x => x.GetMethods(DeclaredMembers).Concat<MethodBase>(x.GetConstructors(DeclaredMembers)))
-			.SelectMany(ReadConstructorCalls)
+		return EnumerateMethods(assembly)
+			.SelectMany(static x => ReadMethodOperands(x, NewObjectOpCodes))
+			.OfType<ConstructorInfo>()
 			.Select(static x => x.DeclaringType!)
 			.Select(static x => x.IsGenericType ? x.GetGenericTypeDefinition() : x)
+			.Distinct();
+	}
+
+	/// <summary>
+	/// Enumerates the methods, constructors aside, that the code of an assembly calls, takes as a delegate or loads as
+	/// a handle, each as declared.
+	/// </summary>
+	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly)
+	{
+		return EnumerateMethods(assembly)
+			.SelectMany(static x => ReadMethodOperands(x, CallOpCodes))
+			.OfType<MethodInfo>()
+			.Where(static x => x.DeclaringType is { IsArray: false })
+			.Select(static x => (MethodInfo)x.Module.ResolveMethod(x.MetadataToken)!)
 			.Distinct();
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates the constructors a method calls with <c>new</c>.
+	/// Enumerates the methods and the constructors that the types of an assembly declare.
 	/// </summary>
-	private static IEnumerable<ConstructorInfo> ReadConstructorCalls(MethodBase method)
+	private static IEnumerable<MethodBase> EnumerateMethods(Assembly assembly)
+	{
+		return assembly
+			.GetTypes()
+			.SelectMany(static x => x.GetMethods(DeclaredMembers).Concat<MethodBase>(x.GetConstructors(DeclaredMembers)));
+	}
+
+	/// <summary>
+	/// Enumerates the methods and the constructors that the operations of the given codes in the body of a method name.
+	/// </summary>
+	private static IEnumerable<MethodBase> ReadMethodOperands(MethodBase method, OpCode[] opCodes)
 	{
 		byte[] code = method
 			.GetMethodBody()?
@@ -75,12 +115,13 @@ internal static class ConstructorCallReader
 
 			index += opCode.Size;
 
-			if (opCode == OpCodes.Newobj)
-			{
-				yield return (ConstructorInfo)method.Module.ResolveMethod(
+			if (opCodes.Contains(opCode)
+				&& method.Module.ResolveMember(
 					BitConverter.ToInt32(code, index),
 					method.DeclaringType!.IsGenericType ? method.DeclaringType.GetGenericArguments() : null,
-					method.IsGenericMethod ? method.GetGenericArguments() : null)!;
+					method.IsGenericMethod ? method.GetGenericArguments() : null) is MethodBase operand)
+			{
+				yield return operand;
 			}
 
 			index += ReadOperandSize(opCode, code, index);

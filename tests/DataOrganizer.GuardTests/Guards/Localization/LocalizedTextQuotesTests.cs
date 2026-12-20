@@ -94,7 +94,7 @@ internal sealed partial class LocalizedTextQuotesTests
 		return LocalizedResources
 			.ReadEntries(relativePath)
 			.Where(x => x.Value.IndexOfAny(quotes) >= 0)
-			.Select(static x => x.Name);
+			.Select(static x => x.Key);
 	}
 
 	/// <summary>

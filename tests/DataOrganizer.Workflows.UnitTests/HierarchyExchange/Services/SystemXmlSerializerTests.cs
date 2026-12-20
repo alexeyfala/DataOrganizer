@@ -51,7 +51,13 @@ internal sealed class SystemXmlSerializerTests
 			Number = 42
 		};
 
-		XDocument document = XDocument.Parse(sut.Serialize(sample));
+		using MemoryStream stream = new();
+
+		sut.Serialize(stream, sample);
+
+		stream.Position = 0;
+
+		XDocument document = XDocument.Load(stream);
 
 		// Act
 		XmlSample? result = sut.Deserialize<XmlSample>(document);
@@ -60,60 +66,6 @@ internal sealed class SystemXmlSerializerTests
 		result
 			.Should()
 			.BeEquivalentTo(sample);
-	}
-
-	/// <summary>
-	/// <see cref="SystemXmlSerializer.Deserialize{T}(Stream)" />: reads an object from a stream.
-	/// </summary>
-	[Test]
-	public void Deserialize_Reads_A_Stream()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		SystemXmlSerializer sut = mock.Create<SystemXmlSerializer>();
-
-		XmlSample sample = new()
-		{
-			Name = "name",
-			Number = 42
-		};
-
-		using MemoryStream stream = new();
-
-		sut.Serialize(stream, sample);
-
-		stream.Position = 0;
-
-		// Act
-		XmlSample? result = sut.Deserialize<XmlSample>(stream);
-
-		// Assert
-		result
-			.Should()
-			.BeEquivalentTo(sample);
-	}
-
-	/// <summary>
-	/// <see cref="SystemXmlSerializer.Deserialize{T}(string)" />: throws when the XML contains a DTD declaration.
-	/// </summary>
-	[Test]
-	public void Deserialize_Throws_When_Xml_Contains_DTD_Declaration()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		SystemXmlSerializer sut = mock.Create<SystemXmlSerializer>();
-
-		// Act
-		Action act = () => sut.Deserialize<XmlSample>(MaliciousXml);
-
-		// Assert
-		act
-			.Should()
-			.Throw<InvalidOperationException>()
-			.WithInnerException<XmlException>()
-			.WithMessage("*DTD*");
 	}
 
 	/// <summary>

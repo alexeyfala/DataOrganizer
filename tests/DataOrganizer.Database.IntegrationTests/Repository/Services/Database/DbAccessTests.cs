@@ -19,7 +19,6 @@ using System;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Testably.Abstractions;
 
@@ -54,7 +53,7 @@ internal sealed class DbAccessTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			dbContextService
-				.CanConnectAsync(Arg.Any<CancellationToken>())
+				.CanConnectAsync()
 				.Returns(true);
 
 			dbContextService
@@ -66,7 +65,7 @@ internal sealed class DbAccessTests
 				.Returns(true);
 
 			dbContextService
-				.GetAppliedMigrationsAsync(Arg.Any<CancellationToken>())
+				.GetAppliedMigrationsAsync()
 				.Returns([known]);
 
 			dbContextService
@@ -96,7 +95,7 @@ internal sealed class DbAccessTests
 
 		await dbContextService
 			.Received(1)
-			.MigrateAsync(Arg.Any<CancellationToken>());
+			.MigrateAsync();
 	}
 
 	/// <summary>
@@ -120,7 +119,7 @@ internal sealed class DbAccessTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			dbContextService
-				.CanConnectAsync(Arg.Any<CancellationToken>())
+				.CanConnectAsync()
 				.Returns(true);
 
 			dbContextService
@@ -132,7 +131,7 @@ internal sealed class DbAccessTests
 				.Returns(true);
 
 			dbContextService
-				.GetAppliedMigrationsAsync(Arg.Any<CancellationToken>())
+				.GetAppliedMigrationsAsync()
 				.Returns([known, "20991231235959_FromTheFuture"]);
 
 			dbContextService
@@ -162,7 +161,7 @@ internal sealed class DbAccessTests
 
 		await dbContextService
 			.DidNotReceive()
-			.MigrateAsync(Arg.Any<CancellationToken>());
+			.MigrateAsync();
 	}
 
 	/// <summary>
@@ -184,7 +183,7 @@ internal sealed class DbAccessTests
 			IDbContextService dbContextService = Substitute.For<IDbContextService>();
 
 			dbContextService
-				.CanConnectAsync(Arg.Any<CancellationToken>())
+				.CanConnectAsync()
 				.Returns(true);
 
 			dbContextService
@@ -196,7 +195,7 @@ internal sealed class DbAccessTests
 				.Returns(true);
 
 			dbContextService
-				.MigrateAsync(Arg.Any<CancellationToken>())
+				.MigrateAsync()
 				.ThrowsAsync(new InvalidOperationException(@"Table ""Payloads"" already exists"));
 
 			builder.RegisterInstance(dbContextService);

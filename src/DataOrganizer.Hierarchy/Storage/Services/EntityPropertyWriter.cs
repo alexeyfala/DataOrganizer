@@ -5,7 +5,6 @@ using DataOrganizer.Hierarchy.Storage.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.Storage.Services;
@@ -37,16 +36,13 @@ public sealed class EntityPropertyWriter : IEntityPropertyWriter
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<bool> UpdateIsExpandedAsync(
-		Guid folderId,
-		bool isExpanded,
-		CancellationToken token = default)
+	public Task<bool> UpdateIsExpandedAsync(Guid folderId, bool isExpanded)
 	{
-		return _dbAccess.UpdateIsExpandedAsync(folderId, isExpanded, token);
+		return _dbAccess.UpdateIsExpandedAsync(folderId, isExpanded);
 	}
 
 	/// <inheritdoc />
-	public Task<bool> UpdateIsFavoriteAsync(FileDto dto, CancellationToken token = default)
+	public Task<bool> UpdateIsFavoriteAsync(FileDto dto)
 	{
 		const string propertyName = nameof(FileDto.IsFavorite);
 
@@ -56,14 +52,11 @@ public sealed class EntityPropertyWriter : IEntityPropertyWriter
 			nameof(ExplorerItemDtoBase.Name),
 			propertyName)}");
 
-		return _dbAccess.UpdateIsFavoriteAsync(dto.Id, dto.IsFavorite, token);
+		return _dbAccess.UpdateIsFavoriteAsync(dto.Id, dto.IsFavorite);
 	}
 
 	/// <inheritdoc />
-	public Task<bool> UpdateIsSelectedAsync(
-		ExplorerItemDtoBase dto,
-		bool isSelected,
-		CancellationToken token = default)
+	public Task<bool> UpdateIsSelectedAsync(ExplorerItemDtoBase dto, bool isSelected)
 	{
 		const string propertyName = nameof(ExplorerItemBase.IsSelected);
 
@@ -84,8 +77,7 @@ public sealed class EntityPropertyWriter : IEntityPropertyWriter
 		return _dbAccess.UpdateIsSelectedAsync(
 			dto.Kind,
 			dto.Id,
-			isSelected,
-			token);
+			isSelected);
 	}
 	#endregion
 }

@@ -12,7 +12,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
@@ -89,7 +88,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<UpdateCheckResult> CheckAsync(CancellationToken token = default)
+	public async Task<UpdateCheckResult> CheckAsync()
 	{
 		AppSettings settings = _settingsStore.Settings;
 
@@ -112,7 +111,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 			HttpClient client = _httpClientFactory.CreateClient(HttpClientName);
 
 			using HttpResponseMessage response = await client
-				.GetAsync(ReleasesUrl, token)
+				.GetAsync(ReleasesUrl)
 				.ConfigureAwait(false);
 
 			// A shared address may have spent the hourly limit of anonymous requests; the next start tries again.
@@ -123,9 +122,9 @@ public sealed class UpdateCheckService : IUpdateCheckService
 				return new UpdateNotAvailable();
 			}
 
-			release = await ReadLatestReleaseAsync(response, token).ConfigureAwait(false);
+			release = await ReadLatestReleaseAsync(response).ConfigureAwait(false);
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex)
 		{
 			_logger.LogException(ex, breakInDebugger: false);
 
@@ -189,24 +188,24 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	}
 
 	/// <summary>
-	/// Reads the newest published (non-draft) release from the answer of GitHub.
+	/// Reads the newest full release, neither a draft nor a pre-release, from the answer of GitHub.
 	/// </summary>
-	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response, CancellationToken token)
+	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response)
 	{
 		response.EnsureSuccessStatusCode();
 
 		Stream stream = await response
 			.Content
-			.ReadAsStreamAsync(token)
+			.ReadAsStreamAsync()
 			.ConfigureAwait(false);
 
 		await using (stream.ConfigureAwait(false))
 		{
 			GitHubRelease[]? releases = await _jsonSerializer
-				.DeserializeAsync<GitHubRelease[]>(stream, token)
+				.DeserializeAsync<GitHubRelease[]>(stream)
 				.ConfigureAwait(false);
 
-			return releases?.FirstOrDefault(static x => !x.Draft);
+			return releases?.FirstOrDefault(static x => !x.Draft && !x.Prerelease);
 		}
 	}
 

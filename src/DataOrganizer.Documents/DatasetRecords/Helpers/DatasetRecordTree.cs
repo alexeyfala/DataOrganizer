@@ -282,14 +282,24 @@ public static class DatasetRecordTree
 	}
 
 	/// <summary>
-	/// The rank of the kind and the text by which a record is sorted: groups by name, then key and value records by key,
-	/// then value records by value.
+	/// The rank of the kind by which a record is sorted first: groups, then key and value records, then value records.
 	/// </summary>
-	private static (int Rank, string? Text) GetSortKey(DatasetRecordBase record) => record switch
+	private static int GetSortRank(DatasetRecordBase record) => record switch
 	{
-		RecordsGroup group => (0, group.Name),
-		KeyValueRecord keyValue => (1, keyValue.Key),
-		ValueRecord value => (2, value.Value)
+		RecordsGroup => 0,
+		KeyValueRecord => 1,
+		ValueRecord => 2
+	};
+
+	/// <summary>
+	/// The text by which a record is sorted within its kind: the name of a group, the key of a key and value record, the
+	/// value of a value record.
+	/// </summary>
+	private static string? GetSortText(DatasetRecordBase record) => record switch
+	{
+		RecordsGroup group => group.Name,
+		KeyValueRecord keyValue => keyValue.Key,
+		ValueRecord value => value.Value
 	};
 
 	/// <summary>
@@ -323,12 +333,12 @@ public static class DatasetRecordTree
 		IEnumerable<DatasetRecordBase> records,
 		ListSortDirection direction)
 	{
-		IOrderedEnumerable<DatasetRecordBase> byKind = records.OrderBy(static x => GetSortKey(x).Rank);
+		IOrderedEnumerable<DatasetRecordBase> byKind = records.OrderBy(GetSortRank);
 
 		return direction switch
 		{
-			ListSortDirection.Ascending => [.. byKind.ThenBy(static x => GetSortKey(x).Text)],
-			ListSortDirection.Descending => [.. byKind.ThenByDescending(static x => GetSortKey(x).Text)],
+			ListSortDirection.Ascending => [.. byKind.ThenBy(GetSortText)],
+			ListSortDirection.Descending => [.. byKind.ThenByDescending(GetSortText)],
 			_ => throw new ArgumentOutOfRangeException(nameof(direction))
 		};
 	}

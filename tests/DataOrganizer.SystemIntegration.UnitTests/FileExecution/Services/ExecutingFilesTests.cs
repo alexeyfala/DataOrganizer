@@ -12,7 +12,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Messages;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
@@ -38,7 +37,7 @@ internal sealed class ExecutingFilesTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder
@@ -66,7 +65,7 @@ internal sealed class ExecutingFilesTests
 
 		await engine
 			.Received(1)
-			.CloseAsync(file.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(file.Id);
 	}
 
 	/// <summary>
@@ -86,7 +85,7 @@ internal sealed class ExecutingFilesTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder.RegisterInstance(engine);
@@ -104,11 +103,11 @@ internal sealed class ExecutingFilesTests
 		// Assert
 		await engine
 			.Received(1)
-			.CloseAsync(file.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(file.Id);
 
 		await engine
 			.Received(1)
-			.CloseAsync(other.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(other.Id);
 
 		sut.Files
 			.Should()
@@ -133,7 +132,7 @@ internal sealed class ExecutingFilesTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(false);
 
 			builder.RegisterInstance(engine);
@@ -172,7 +171,7 @@ internal sealed class ExecutingFilesTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder.RegisterInstance(engine);
@@ -250,7 +249,7 @@ internal sealed class ExecutingFilesTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder
@@ -286,11 +285,11 @@ internal sealed class ExecutingFilesTests
 
 		await engine
 			.Received(1)
-			.CloseAsync(file.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(file.Id);
 
 		await engine
 			.DidNotReceive()
-			.CloseAsync(other.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(other.Id);
 	}
 	#endregion
 

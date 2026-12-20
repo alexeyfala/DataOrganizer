@@ -31,9 +31,21 @@ internal sealed class TextFoldingExtensionsTests
 		NewFolding result = folding.ToNewFolding();
 
 		// Assert
-		(result.StartOffset, result.EndOffset, result.Name, result.DefaultClosed)
+		result.StartOffset
 			.Should()
-			.Be((1, 3, "block", false));
+			.Be(1);
+
+		result.EndOffset
+			.Should()
+			.Be(3);
+
+		result.Name
+			.Should()
+			.Be("block");
+
+		result.DefaultClosed
+			.Should()
+			.BeFalse();
 	}
 	#endregion
 }

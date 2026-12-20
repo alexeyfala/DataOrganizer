@@ -1,5 +1,7 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -119,7 +121,7 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Buttons_Without_Text_Have_A_Tip_Or_A_Name()
 	{
 		// Arrange
-		(string FilePath, XElement Element)[] buttons = [.. FindElements(ButtonKinds)];
+		MarkupElement[] buttons = [.. FindElements(ButtonKinds)];
 
 		// Act
 		string[] unnamed = [.. buttons
@@ -143,7 +145,7 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Combo_Boxes_Have_A_Name()
 	{
 		// Arrange
-		(string FilePath, XElement Element)[] comboBoxes = [.. FindElements(["ComboBox"])];
+		MarkupElement[] comboBoxes = [.. FindElements(["ComboBox"])];
 
 		// Act
 		string[] unnamed = [.. comboBoxes
@@ -167,7 +169,7 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Items_Without_Text_Have_A_Name()
 	{
 		// Arrange
-		(string FilePath, XElement Element)[] items = [.. FindElements(ItemKinds)];
+		MarkupElement[] items = [.. FindElements(ItemKinds)];
 
 		// Act
 		string[] unnamed = [.. items
@@ -191,7 +193,7 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Status_Icons_Have_A_Tip_Or_A_Name()
 	{
 		// Arrange
-		(string FilePath, XElement Element)[] icons = [.. FindElements(["MaterialIcon"]).Where(static x => GetClasses(x.Element).Contains(StatusIconClass))];
+		MarkupElement[] icons = [.. FindElements(["MaterialIcon"]).Where(static x => GetClasses(x.Element).Contains(StatusIconClass))];
 
 		// Act
 		string[] unnamed = [.. icons
@@ -215,11 +217,11 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Text_Boxes_Have_A_Label_A_Placeholder_Or_A_Name()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		HashSet<string> namingClasses = [.. markup.SelectMany(x => FindNamingClasses(x.Document))];
 
-		(string FilePath, XElement Element)[] textBoxes = [.. FindElements(TextBoxKinds)];
+		MarkupElement[] textBoxes = [.. FindElements(TextBoxKinds)];
 
 		// Act
 		string[] unnamed = [.. textBoxes
@@ -244,7 +246,7 @@ internal sealed partial class AutomationNameMarkupTests
 	public void Toggles_Bind_Their_State_Or_Are_Read_By_Name()
 	{
 		// Arrange
-		(string FilePath, XElement Element)[] toggles = [.. FindElements(ToggleKinds)];
+		MarkupElement[] toggles = [.. FindElements(ToggleKinds)];
 
 		// Act
 		string[] stateless = [.. toggles
@@ -266,7 +268,7 @@ internal sealed partial class AutomationNameMarkupTests
 	/// <summary>
 	/// Returns the file and the line of an element with its kind.
 	/// </summary>
-	private static string Describe((string FilePath, XElement Element) item)
+	private static string Describe(MarkupElement item)
 	{
 		return $"{Path.GetFileName(item.FilePath)}:{((IXmlLineInfo)item.Element).LineNumber} {item.Element.Name.LocalName}";
 	}
@@ -274,7 +276,7 @@ internal sealed partial class AutomationNameMarkupTests
 	/// <summary>
 	/// Returns the elements of the given kinds in the markup of the application, each paired with its file.
 	/// </summary>
-	private static IEnumerable<(string FilePath, XElement Element)> FindElements(IReadOnlyCollection<string> kinds)
+	private static IEnumerable<MarkupElement> FindElements(IReadOnlyCollection<string> kinds)
 	{
 		return RepositoryFiles
 			.EnumerateProjectMarkup()
@@ -282,7 +284,7 @@ internal sealed partial class AutomationNameMarkupTests
 				.Document
 				.Descendants()
 				.Where(element => kinds.Contains(element.Name.LocalName))
-				.Select(element => (markup.FilePath, element)));
+				.Select(element => new MarkupElement(markup.FilePath, element)));
 	}
 
 	/// <summary>

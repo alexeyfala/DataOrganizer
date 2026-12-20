@@ -3,6 +3,10 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Workflows.HierarchyExchange.Services;
 using SharpHook.Data;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Services;
 
@@ -57,17 +61,22 @@ internal sealed class XmlExchangeFormatCompatibilityTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SystemXmlSerializer.Deserialize{T}(string)" />: the objects of an export that an earlier build wrote are
-	/// read whole, each as its own kind, the hotkeys of a file in their order.
+	/// <see cref="SystemXmlSerializer.Deserialize{T}(XDocument)" />, <see cref="SystemXmlSerializer.LoadDocumentAsync" />:
+	/// the objects of an export that an earlier build wrote are read whole, each as its own kind, the hotkeys of a file in
+	/// their order.
 	/// </summary>
 	[Test]
-	public void Deserialize_Reads_The_Export_Of_An_Earlier_Build()
+	public async Task Deserialize_Reads_The_Export_Of_An_Earlier_Build()
 	{
 		// Arrange
 		SystemXmlSerializer sut = new();
 
+		await using StringStream stream = new(RecordedExport, Encoding.UTF8);
+
+		XDocument document = await sut.LoadDocumentAsync(stream);
+
 		// Act
-		ExplorerItemBase[]? result = sut.Deserialize<ExplorerItemBase[]>(RecordedExport);
+		ExplorerItemBase[]? result = sut.Deserialize<ExplorerItemBase[]>(document);
 
 		// Assert
 		result

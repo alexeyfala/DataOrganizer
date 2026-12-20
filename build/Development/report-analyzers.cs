@@ -211,16 +211,35 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A finding at its place, with its rule and message.
 	/// </summary>
-	/// <param name="Key">What tells the finding apart from another: its place, rule and message as printed.</param>
-	/// <param name="Id">Id of the rule, empty when the tool gives none.</param>
-	/// <param name="Level">Level of the finding: info, warning or error.</param>
-	/// <param name="File">Place of the finding: a path relative to the root of the repository, or as printed when it is no
-	/// path on the disk.</param>
-	/// <param name="Line">Line of the place, 0 when there is none.</param>
-	/// <param name="Text">Message of the finding.</param>
-	internal sealed record Finding(string Key, string Id, string Level, string File, int Line, string Text)
+	internal sealed record Finding
 	{
 		#region Properties
+		/// <summary>
+		/// Place of the finding: a path relative to the root of the repository, or as printed when it is no path on the
+		/// disk.
+		/// </summary>
+		public required string File { get; init; }
+
+		/// <summary>
+		/// Id of the rule, empty when the tool gives none.
+		/// </summary>
+		public required string Id { get; init; }
+
+		/// <summary>
+		/// What tells the finding apart from another: its place, rule and message as printed.
+		/// </summary>
+		public required string Key { get; init; }
+
+		/// <summary>
+		/// Level of the finding: info, warning or error.
+		/// </summary>
+		public required string Level { get; init; }
+
+		/// <summary>
+		/// Line of the place, 0 when there is none.
+		/// </summary>
+		public required int Line { get; init; }
+
 		/// <summary>
 		/// Gets the names in the message, in their order.
 		/// </summary>
@@ -235,6 +254,11 @@ namespace DataOrganizer.Build
 		/// Gets the message with every name hidden, which tells its kind.
 		/// </summary>
 		public string Template => ReportPatterns.MessageName().Replace(Text, ReportPatterns.HiddenName);
+
+		/// <summary>
+		/// Message of the finding.
+		/// </summary>
+		public required string Text { get; init; }
 		#endregion
 	}
 
@@ -287,7 +311,17 @@ namespace DataOrganizer.Build
 
 			string message = ReportPatterns.MessageName().Replace(first.Text, x => varying.Contains(++index) ? ReportPatterns.HiddenName : x.Value);
 
-			return new MessageKind(message, [.. places.Select(x => new Place(x.File, x.Line, [.. varying.Select(i => x.Names.ElementAtOrDefault(i) ?? string.Empty)]))]);
+			Place[] placesOfKind =
+			[
+				.. places.Select(x => new Place
+				{
+					File = x.File,
+					Line = x.Line,
+					Names = [.. varying.Select(i => x.Names.ElementAtOrDefault(i) ?? string.Empty)]
+				})
+			];
+
+			return new MessageKind(message, placesOfKind);
 		}
 
 		/// <summary>
@@ -305,7 +339,14 @@ namespace DataOrganizer.Build
 
 			Finding first = rule.First();
 
-			return new RuleGroup(first.Id, first.Level, rule.Key, rule.Count(), kinds);
+			return new RuleGroup
+			{
+				Count = rule.Count(),
+				Id = first.Id,
+				Kinds = kinds,
+				Level = first.Level,
+				Rule = rule.Key
+			};
 		}
 		#endregion
 	}
@@ -363,13 +404,15 @@ namespace DataOrganizer.Build
 
 			string text = match.Groups["text"].Value;
 
-			return new Finding(
-				$"{where}|{line}|{match.Groups["column"].Value}|{id}|{text}",
-				id,
-				match.Groups["level"].Value,
-				ToRelativePlace(where),
-				line.Length > 0 ? int.Parse(line, CultureInfo.InvariantCulture) : 0,
-				text);
+			return new Finding
+			{
+				File = ToRelativePlace(where),
+				Id = id,
+				Key = $"{where}|{line}|{match.Groups["column"].Value}|{id}|{text}",
+				Level = match.Groups["level"].Value,
+				Line = line.Length > 0 ? int.Parse(line, CultureInfo.InvariantCulture) : 0,
+				Text = text
+			};
 		}
 
 		/// <summary>
@@ -554,10 +597,25 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A place of a finding, with the names its message differs in from the others of its kind.
 	/// </summary>
-	/// <param name="File">Place of the finding, as <see cref="Finding.File" /> gives it.</param>
-	/// <param name="Line">Line of the place, 0 when there is none.</param>
-	/// <param name="Names">Names of the message that the message of the kind hides, in their order.</param>
-	internal sealed record Place(string File, int Line, IReadOnlyList<string> Names);
+	internal sealed record Place
+	{
+		#region Properties
+		/// <summary>
+		/// Place of the finding, as <see cref="Finding.File" /> gives it.
+		/// </summary>
+		public required string File { get; init; }
+
+		/// <summary>
+		/// Line of the place, 0 when there is none.
+		/// </summary>
+		public required int Line { get; init; }
+
+		/// <summary>
+		/// Names of the message that the message of the kind hides, in their order.
+		/// </summary>
+		public required IReadOnlyList<string> Names { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// Patterns of the findings and of their messages.
@@ -592,12 +650,35 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// The findings of one rule, by kind of message.
 	/// </summary>
-	/// <param name="Id">Id of the rule, empty when the tool gives none.</param>
-	/// <param name="Level">Level of the findings.</param>
-	/// <param name="Rule">The rule with its level, as the report shows it.</param>
-	/// <param name="Count">Number of the findings.</param>
-	/// <param name="Kinds">Kinds of message, from the most frequent.</param>
-	internal sealed record RuleGroup(string Id, string Level, string Rule, int Count, IReadOnlyList<MessageKind> Kinds);
+	internal sealed record RuleGroup
+	{
+		#region Properties
+		/// <summary>
+		/// Number of the findings.
+		/// </summary>
+		public required int Count { get; init; }
+
+		/// <summary>
+		/// Id of the rule, empty when the tool gives none.
+		/// </summary>
+		public required string Id { get; init; }
+
+		/// <summary>
+		/// Kinds of message, from the most frequent.
+		/// </summary>
+		public required IReadOnlyList<MessageKind> Kinds { get; init; }
+
+		/// <summary>
+		/// Level of the findings.
+		/// </summary>
+		public required string Level { get; init; }
+
+		/// <summary>
+		/// The rule with its level, as the report shows it.
+		/// </summary>
+		public required string Rule { get; init; }
+		#endregion
+	}
 
 	/// <summary>
 	/// Makes the messages of one rule that differ in a few words one kind: each such word becomes a name in quotes.

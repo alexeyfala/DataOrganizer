@@ -118,7 +118,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task CloseAsync(Guid id, CancellationToken token = default)
+	public async Task CloseAsync(Guid id)
 	{
 		// Stryker disable once Block,Statement : a disposed engine has disposed its semaphore, which ends the call below
 		if (IsDisposed())
@@ -126,7 +126,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			return;
 		}
 
-		using SemaphoreLock held = await TryLockAsync(token).ConfigureAwait(false);
+		using SemaphoreLock held = await TryLockAsync().ConfigureAwait(false);
 
 		if (!held.IsHeld)
 		{
@@ -152,12 +152,11 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			await StopTrackerAndDisposeCancellationAsync(
 				info.Cancellation,
 				info.TrackerTask,
-				id,
-				token).ConfigureAwait(false);
+				id).ConfigureAwait(false);
 
 			KillFileProcesses(info, id);
 
-			await WaitUntilReleasedAsync(info.FilePath, id, token).ConfigureAwait(false);
+			await WaitUntilReleasedAsync(info.FilePath, id).ConfigureAwait(false);
 
 			TryEraseDirectory(info.DirectoryPath);
 		}
@@ -209,8 +208,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 					await StopTrackerAndDisposeCancellationAsync(
 						info.Cancellation,
 						info.TrackerTask,
-						id,
-						CancellationToken.None).ConfigureAwait(false);
+						id).ConfigureAwait(false);
 
 					KillFileProcesses(info, id);
 
@@ -235,11 +233,11 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters, CancellationToken token = default)
+	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters)
 	{
 		try
 		{
-			return await ExecuteCoreAsync(parameters, token).ConfigureAwait(false);
+			return await ExecuteCoreAsync(parameters).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -259,7 +257,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// <summary>
 	/// Body of <see cref="ExecuteAsync" />, run while the plain text is still owned here.
 	/// </summary>
-	private async Task<bool> ExecuteCoreAsync(ExecuteFileParameters parameters, CancellationToken token)
+	private async Task<bool> ExecuteCoreAsync(ExecuteFileParameters parameters)
 	{
 		if (IsDisposed())
 		{
@@ -284,7 +282,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		string filePath = Path.Combine(directoryPath, fileName);
 
 		AppResolution app = await _appResolver
-			.ResolveAsync(filePath, token)
+			.ResolveAsync(filePath)
 			.ConfigureAwait(false);
 
 		if (app is CancelledAppResolution)
@@ -292,7 +290,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			return false;
 		}
 
-		using SemaphoreLock held = await TryLockAsync(token).ConfigureAwait(false);
+		using SemaphoreLock held = await TryLockAsync().ConfigureAwait(false);
 
 		if (!held.IsHeld)
 		{
@@ -322,8 +320,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 					directoryPath,
 					filePath,
 					parameters,
-					scope,
-					token).ConfigureAwait(false);
+					scope).ConfigureAwait(false);
 
 				IExecutingFileProcess? process = StartFileProcess(
 					app,
@@ -336,8 +333,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 					parameters,
 					fileName,
 					filePath,
-					scope,
-					token);
+					scope);
 
 				// The check above ran under the same lock, so no other call has added the file since.
 				_executingFiles[parameters.File.Id] = new()
@@ -471,8 +467,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		string directoryPath,
 		string filePath,
 		ExecuteFileParameters parameters,
-		AsyncRollbackScope scope,
-		CancellationToken token)
+		AsyncRollbackScope scope)
 	{
 		scope.OnRollback(() => _fileSystem.Directory.Delete(directoryPath, recursive: true));
 
@@ -489,7 +484,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 		await _fileSystem
 			.File
-			.WriteAllBytesAsync(filePath, parameters.Contents, token)
+			.WriteAllBytesAsync(filePath, parameters.Contents)
 			.ConfigureAwait(false);
 
 		_fileSystem.SetFileReadOnly(filePath, parameters.IsReadOnly);
@@ -498,14 +493,13 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// <summary>
 	/// Starts the change tracker of a file that is not read-only and registers its stop on <paramref name="scope" />.
 	/// </summary>
-	private (CancellationTokenSource Cancellation, Task TrackerTask) StartChangeTracker(
+	private ChangeTrackerRun StartChangeTracker(
 		ExecuteFileParameters parameters,
 		string fileName,
 		string filePath,
-		AsyncRollbackScope scope,
-		CancellationToken token)
+		AsyncRollbackScope scope)
 	{
-		CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+		CancellationTokenSource cancellation = new();
 
 		Task trackerTask = Task.CompletedTask;
 
@@ -549,10 +543,9 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		scope.OnRollback(() => StopTrackerAndDisposeCancellationAsync(
 			cancellation,
 			trackerTask,
-			parameters.File.Id,
-			CancellationToken.None));
+			parameters.File.Id));
 
-		return (cancellation, trackerTask);
+		return new ChangeTrackerRun(cancellation, trackerTask);
 	}
 
 	/// <summary>
@@ -588,8 +581,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	private async Task StopTrackerAndDisposeCancellationAsync(
 		CancellationTokenSource cancellation,
 		Task trackerTask,
-		Guid fileId,
-		CancellationToken token)
+		Guid fileId)
 	{
 		try
 		{
@@ -600,7 +592,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			try
 			{
 				await trackerTask
-					.WaitAsync(TimeSpan.FromSeconds(5), _timeProvider, token)
+					.WaitAsync(TimeSpan.FromSeconds(5), _timeProvider)
 					.ConfigureAwait(false);
 			}
 			catch (TimeoutException)
@@ -609,7 +601,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			}
 			catch (OperationCanceledException)
 			{
-				// Expected — tracker observed Cancel() or the outer token was cancelled.
+				// Expected — the tracker observed Cancel().
 			}
 		}
 		// Stryker disable once Block,Statement : the disposal of the source cannot be observed
@@ -642,24 +634,22 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <summary>
-	/// Waits for the semaphore; a lock that holds nothing when the engine has been disposed meanwhile or the wait was
-	/// cancelled.
+	/// Waits for the semaphore; a lock that holds nothing when the engine has been disposed meanwhile.
 	/// </summary>
-	private async Task<SemaphoreLock> TryLockAsync(CancellationToken token)
+	private async Task<SemaphoreLock> TryLockAsync()
 	{
 		try
 		{
 			return await _semaphore
-				.LockAsync(token)
+				.LockAsync()
 				.ConfigureAwait(false);
 		}
 		// Stryker disable once Block : the block only logs and returns what an empty block returns
 		catch (Exception ex)
 		{
 			// ObjectDisposedException — service was disposed concurrently.
-			// OperationCanceledException — caller cancelled the token.
 			// Stryker disable once Equality,Logical : the branch only writes to the log
-			if (ex is not ObjectDisposedException and not OperationCanceledException)
+			if (ex is not ObjectDisposedException)
 			{
 				_logger.LogException(ex);
 			}
@@ -672,7 +662,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// Waits a bounded time for another process to release <paramref name="filePath" />; a failed check only goes to the
 	/// log, so the folder is erased all the same.
 	/// </summary>
-	private async Task WaitUntilReleasedAsync(string filePath, Guid fileId, CancellationToken token)
+	private async Task WaitUntilReleasedAsync(string filePath, Guid fileId)
 	{
 		try
 		{
@@ -690,12 +680,8 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 			using CancellationTokenSource timeoutSource = new(TimeSpan.FromSeconds(timeout), _timeProvider);
 
-			using CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(
-				token,
-				timeoutSource.Token);
-
 			bool unlocked = await _fileLockChecker
-				.WaitUntilUnlockedAsync(filePath, cancellation.Token)
+				.WaitUntilUnlockedAsync(filePath, timeoutSource.Token)
 				.ConfigureAwait(false);
 
 			// Stryker disable once Boolean : both branches only write to the log

@@ -4,7 +4,6 @@ using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Interfaces;
 using System.IO;
 using System.IO.Abstractions;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
@@ -45,18 +44,18 @@ public sealed class JsonExchangeFormat : SerializedExchangeFormatBase
 
 	#region Methods
 	/// <inheritdoc />
-	protected override Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream, CancellationToken token)
+	protected override Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream)
 	{
 		// Streaming deserialization: avoids loading the entire file into a string before parsing.
 		return _jsonSerializer
-			.DeserializeAsync<ExplorerItemBase[]>(stream, token)
+			.DeserializeAsync<ExplorerItemBase[]>(stream)
 			.AsTask();
 	}
 
 	/// <inheritdoc />
-	protected override Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities, CancellationToken token)
+	protected override Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities)
 	{
-		return _jsonSerializer.SerializeAsync(stream, entities, JsonDefaults.Options, token);
+		return _jsonSerializer.SerializeAsync(stream, entities, JsonDefaults.Options);
 	}
 	#endregion
 }

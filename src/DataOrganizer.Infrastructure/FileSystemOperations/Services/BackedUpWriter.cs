@@ -93,7 +93,7 @@ public sealed class BackedUpWriter : IBackedUpWriter
 		try
 		{
 			await _dbBackupService
-				.RestoreFromBackupAsync(backup.FilePath, CancellationToken.None)
+				.RestoreFromBackupAsync(backup.FilePath)
 				.ConfigureAwait(false);
 		}
 		catch (Exception ex)

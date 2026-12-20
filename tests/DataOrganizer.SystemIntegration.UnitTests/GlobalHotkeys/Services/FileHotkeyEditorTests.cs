@@ -10,7 +10,6 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Enums;
-using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
 using DataOrganizer.TestSupport.Common;
@@ -53,7 +52,7 @@ internal sealed class FileHotkeyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ReplaceHotkeysAsync(dto.Id, Arg.Any<KeyStroke[]>(), Arg.Any<CancellationToken>())
+				.ReplaceHotkeysAsync(dto.Id, Arg.Any<KeyStroke[]>())
 				.Returns(answer.Task);
 
 			// A substitute maps the empty result into an empty list, where a Moq fake gives null.
@@ -203,7 +202,7 @@ internal sealed class FileHotkeyEditorTests
 
 		owner
 			.Hotkeys
-			.AddRange(newHotkeys.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(newHotkeys));
 
 		using AutoMock mock = AutoMock.GetLoose();
 
@@ -281,7 +280,7 @@ internal sealed class FileHotkeyEditorTests
 
 		dto
 			.Hotkeys
-			.AddRange(oldHotkeys.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(oldHotkeys));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -313,36 +312,7 @@ internal sealed class FileHotkeyEditorTests
 
 		dto
 			.Hotkeys
-			.AddRange(newHotkeys.ToHotkeyDtos());
-
-		using AutoMock mock = AutoMock.GetLoose();
-
-		FileHotkeyEditor sut = mock.Create<FileHotkeyEditor>();
-
-		// Act
-		OverwriteHotkeysOutcome result = await sut.OverwriteAsync(dto, newHotkeys, []);
-
-		// Assert
-		result
-			.Should()
-			.Be(OverwriteHotkeysOutcome.SameHotkeys);
-	}
-
-	/// <summary>
-	/// <see cref="FileHotkeyEditor.OverwriteAsync" />: the file's stored hotkeys of the same keys are the same whatever
-	/// their ids, and SameHotkeys is returned.
-	/// </summary>
-	[Test]
-	public async Task OverwriteAsync_Returns_SameHotkeys_When_Only_Ids_Differ()
-	{
-		// Arrange
-		KeyStroke[] newHotkeys = [.. KeyStrokeFactory.CreateKeyStrokes(5)];
-
-		FileDto dto = ItemDtoFactory.CreateFileDto();
-
-		dto
-			.Hotkeys
-			.AddRange(newHotkeys.ToHotkeyDtos(id: Guid.NewGuid(), ownerId: dto.Id));
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(newHotkeys));
 
 		using AutoMock mock = AutoMock.GetLoose();
 

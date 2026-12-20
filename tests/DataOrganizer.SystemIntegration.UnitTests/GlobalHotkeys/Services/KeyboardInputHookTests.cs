@@ -21,12 +21,11 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
-using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Helpers;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Messages;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
-using DataOrganizer.TestSupport.Dto;
+using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using SharpHook;
@@ -37,7 +36,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
@@ -90,7 +88,7 @@ internal sealed class KeyboardInputHookTests
 	}
 
 	/// <summary>
-	/// <see cref="KeyboardInputHook.Dispose" />: the tracked hierarchy and input stack are cleared and the shared hook stays alive.
+	/// <see cref="KeyboardInputHook.Dispose" />: the tracked hierarchy is cleared and the shared hook stays alive.
 	/// </summary>
 	[Test]
 	public void Dispose_Clears_State_And_Keeps_Hook()
@@ -106,10 +104,6 @@ internal sealed class KeyboardInputHookTests
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
 
-		sut
-			.InputStack
-			.AddRange(KeyStrokeFactory.CreateKeyStrokes(5));
-
 		// Act
 		sut.Dispose();
 
@@ -121,10 +115,6 @@ internal sealed class KeyboardInputHookTests
 		sut.Hierarchy
 			.Should()
 			.BeNull();
-
-		sut.InputStack
-			.Should()
-			.BeEmpty();
 	}
 
 	/// <summary>
@@ -142,7 +132,7 @@ internal sealed class KeyboardInputHookTests
 		sut.Dispose();
 
 		// Assert
-		Func<Task> start = () => sut.StartTrackingAsync();
+		Func<Task> start = sut.StartTrackingAsync;
 
 		await start
 			.Should()
@@ -189,63 +179,43 @@ internal sealed class KeyboardInputHookTests
 	public async Task HandleKeyReleasedAsync_Clears_The_Input_After_A_Hotkey_Fires()
 	{
 		// Arrange
-		FileDto dto = ItemDtoFactory.CreateFileDto();
+		FileDto fired = CreateFileDto(KeyCode.VcQ);
 
-		KeyStroke[] hotkey =
-		[
-			new()
-			{
-				Code = KeyCode.VcA,
-				Mask = EventMask.LeftCtrl
-			}
-		];
+		FileDto longer = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
 
-		dto
-			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
-
-			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
-				.Returns(new FileContentsReading
-				{
-					Contents = TextDefaults.Encoding.GetBytes(LoremIpsum),
-					Status = FileContentsStatus.Opened
-				});
-
-			builder.RegisterInstance(fileContentsReader);
-
-			builder
-				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
-
-			builder
-				.RegisterType<FileTextCopier>()
-				.As<IFileTextCopier>();
+			builder.RegisterInstance(hotkeyContentCopier);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
 				.As<IDispatcherAccessor>();
 
+			// The clock stands still, so no pause breaks the input.
 			builder
-				.RegisterType<HotkeyContentCopier>()
-				.As<IHotkeyContentCopier>();
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
 		});
 
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
-		sut.Hierarchy = [dto];
+		sut.Hierarchy = [fired, longer];
+
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
 
 		// Act
 		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcA);
 
 		// Assert
-		sut.InputStack
-			.Should()
-			.BeEmpty();
+		await hotkeyContentCopier
+			.Received(1)
+			.CopyAsync(fired);
+
+		await hotkeyContentCopier
+			.DidNotReceive()
+			.CopyAsync(longer);
 	}
 
 	/// <summary>
@@ -257,23 +227,39 @@ internal sealed class KeyboardInputHookTests
 		[Values(EventMask.None, EventMask.CapsLock, EventMask.NumLock, EventMask.ScrollLock)] EventMask lockState)
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
+		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
+
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			// The clock stands still, so no pause breaks the input.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
 
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
-		sut.Hierarchy = [ItemDtoFactory.CreateFileDto()];
+		sut.Hierarchy = [dto];
 
-		sut
-			.InputStack
-			.AddRange(KeyStrokeFactory.CreateKeyStrokes(3));
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
 
 		// Act
 		await sut.HandleKeyReleasedAsync(lockState, KeyCode.VcK);
 
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcA);
+
 		// Assert
-		sut.InputStack
-			.Should()
-			.BeEmpty();
+		await hotkeyContentCopier
+			.DidNotReceive()
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -296,7 +282,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -371,7 +357,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -449,7 +435,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -530,7 +516,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -614,7 +600,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -694,7 +680,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -768,7 +754,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		ObservableCollection<ExplorerItemDtoBase> hierarchy = [];
 
@@ -831,15 +817,18 @@ internal sealed class KeyboardInputHookTests
 
 		const EventMask mask = EventMask.LeftCtrl;
 
-		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke
-		{
-			Code = code,
-			Mask = mask
-		}, 5)];
+		KeyStroke[] keyStrokes =
+		[
+			new()
+			{
+				Code = code,
+				Mask = mask
+			}
+		];
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -884,10 +873,6 @@ internal sealed class KeyboardInputHookTests
 
 		sut.Hierarchy = [dto];
 
-		sut
-			.InputStack
-			.AddRange(keyStrokes);
-
 		// Act
 		await sut.HandleKeyReleasedAsync(mask, code);
 
@@ -903,7 +888,7 @@ internal sealed class KeyboardInputHookTests
 
 	/// <summary>
 	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: the input keeps the latest keys up to the longest hotkey,
-	/// and the oldest key gives way to a new one.
+	/// and the oldest key gives way to a new one, so a longer hotkey never fires.
 	/// </summary>
 	[Test]
 	public async Task HandleKeyReleasedAsync_Keeps_Only_The_Latest_Strokes()
@@ -926,14 +911,27 @@ internal sealed class KeyboardInputHookTests
 			}.Take(HotkeyLimits.MaxHotkeys + 1)
 		];
 
-		// The clock stands still, so no pause breaks the input.
-		using AutoMock mock = AutoMock.GetLoose(builder => builder
-			.RegisterType<FakeTimeProvider>()
-			.As<TimeProvider>());
+		FileDto dto = CreateFileDto(codes);
+
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			// The clock stands still, so no pause breaks the input.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
 
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
-		sut.Hierarchy = [ItemDtoFactory.CreateFileDto()];
+		sut.Hierarchy = [dto];
 
 		// Act
 		foreach (KeyCode code in codes)
@@ -942,9 +940,9 @@ internal sealed class KeyboardInputHookTests
 		}
 
 		// Assert
-		sut.InputStack.Select(static x => x.Code)
-			.Should()
-			.Equal(codes[1..]);
+		await hotkeyContentCopier
+			.DidNotReceive()
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -957,53 +955,65 @@ internal sealed class KeyboardInputHookTests
 	public async Task HandleKeyReleasedAsync_Keeps_The_Input_On_A_Modifier_Key(KeyCode code, EventMask mask)
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
+		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
+
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			// The clock stands still, so no pause breaks the input.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
 
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
-		sut.Hierarchy = [ItemDtoFactory.CreateFileDto()];
+		sut.Hierarchy = [dto];
 
-		KeyStroke[] typed = [.. KeyStrokeFactory.CreateKeyStrokes(3)];
-
-		sut
-			.InputStack
-			.AddRange(typed);
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
 
 		// Act
 		await sut.HandleKeyReleasedAsync(mask, code);
 
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcA);
+
 		// Assert
-		sut.InputStack
-			.Should()
-			.Equal(typed);
+		await hotkeyContentCopier
+			.Received(1)
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
 	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: a long pause between two keys starts a new hotkey.
 	/// </summary>
-	[TestCase(2.5, 2)]
-	[TestCase(3.5, 1)]
-	public async Task HandleKeyReleasedAsync_Keeps_The_Input_Only_Within_The_Pause(double pause, int keyCount)
+	[TestCase(2.5, 1)]
+	[TestCase(3.5, 0)]
+	public async Task HandleKeyReleasedAsync_Keeps_The_Input_Only_Within_The_Pause(double pause, int copyCount)
 	{
 		// Arrange
-		FileDto dto = ItemDtoFactory.CreateFileDto();
-
-		KeyStroke[] hotkey =
-		[
-			new()
-			{
-				Code = KeyCode.VcZ,
-				Mask = EventMask.LeftCtrl
-			}
-		];
-
-		dto
-			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
 
 		FakeTimeProvider time = new();
 
-		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<TimeProvider>(time));
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
 
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
@@ -1017,9 +1027,9 @@ internal sealed class KeyboardInputHookTests
 		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcA);
 
 		// Assert
-		sut.InputStack
-			.Should()
-			.HaveCount(keyCount);
+		await hotkeyContentCopier
+			.Received(copyCount)
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -1035,15 +1045,18 @@ internal sealed class KeyboardInputHookTests
 
 		const EventMask mask = EventMask.LeftCtrl;
 
-		KeyStroke[] keyStrokes = [.. Enumerable.Repeat(new KeyStroke
-		{
-			Code = code,
-			Mask = mask
-		}, 5)];
+		KeyStroke[] keyStrokes =
+		[
+			new()
+			{
+				Code = code,
+				Mask = mask
+			}
+		];
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -1087,10 +1100,6 @@ internal sealed class KeyboardInputHookTests
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
 
 		sut.Hierarchy = [dto];
-
-		sut
-			.InputStack
-			.AddRange(keyStrokes);
 
 		// Act
 		await sut.HandleKeyReleasedAsync(mask, code);
@@ -1121,7 +1130,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		ObservableCollection<ExplorerItemDtoBase> hierarchy = [dto];
 
@@ -1160,7 +1169,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await fileContentsReader
 			.DidNotReceive()
-			.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -1184,7 +1193,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		byte[] decrypted = TextDefaults
 			.Encoding
@@ -1327,6 +1336,52 @@ internal sealed class KeyboardInputHookTests
 	}
 
 	/// <summary>
+	/// <see cref="KeyboardInputHook.StopTrackingAsync" />: the keys typed before the stop do not join the keys typed once the
+	/// tracking runs again.
+	/// </summary>
+	[Test]
+	public async Task StopTrackingAsync_Forgets_The_Typed_Keys()
+	{
+		// Arrange
+		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
+
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			// The clock stands still, so no pause breaks the input.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
+
+		sut.Hierarchy = [dto];
+
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
+
+		// Act
+		await sut.StopTrackingAsync();
+
+		// The tree comes back as a start of the tracking hands it over.
+		sut.Hierarchy = [dto];
+
+		await sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcA);
+
+		// Assert
+		await hotkeyContentCopier
+			.DidNotReceive()
+			.CopyAsync(dto);
+	}
+
+	/// <summary>
 	/// <see cref="KeyboardInputHook.StopTrackingAsync" />: a stop gives the lock back, so the next stop is not left waiting.
 	/// </summary>
 	[Test]
@@ -1343,10 +1398,11 @@ internal sealed class KeyboardInputHookTests
 
 		await sut.StopTrackingAsync();
 
-		using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2), TimeProvider.System);
-
 		// Act
-		Func<Task> stopAgain = () => sut.StopTrackingAsync(timeout.Token);
+		// The limit only guards against a hang: a lock not given back leaves the second stop waiting forever.
+		Func<Task> stopAgain = () => sut
+			.StopTrackingAsync()
+			.WaitAsync(TimeSpan.FromSeconds(5));
 
 		// Assert
 		await stopAgain
@@ -1355,7 +1411,7 @@ internal sealed class KeyboardInputHookTests
 	}
 
 	/// <summary>
-	/// <see cref="KeyboardInputHook.StopTrackingAsync" />: the running hook is stopped and the tracked hierarchy and input stack are cleared.
+	/// <see cref="KeyboardInputHook.StopTrackingAsync" />: the running hook is stopped and the tracked hierarchy is cleared.
 	/// </summary>
 	[Test]
 	public async Task StopTrackingAsync_Stops_Hook()
@@ -1370,10 +1426,6 @@ internal sealed class KeyboardInputHookTests
 		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
-
-		sut
-			.InputStack
-			.AddRange(KeyStrokeFactory.CreateKeyStrokes(5));
 
 		await runner.StartAsync();
 
@@ -1392,10 +1444,28 @@ internal sealed class KeyboardInputHookTests
 		sut.Hierarchy
 			.Should()
 			.BeNull();
+	}
+	#endregion
 
-		sut.InputStack
-			.Should()
-			.BeEmpty();
+	#region Helpers
+	/// <summary>
+	/// Creates a file whose hotkey is the keys pressed with the left Ctrl, in their order.
+	/// </summary>
+	private static FileDto CreateFileDto(params KeyCode[] hotkey)
+	{
+		FileDto dto = ItemDtoFactory.CreateFileDto();
+
+		KeyStroke[] keyStrokes = [.. hotkey.Select(static x => new KeyStroke
+		{
+			Code = x,
+			Mask = EventMask.LeftCtrl
+		})];
+
+		dto
+			.Hotkeys
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
+
+		return dto;
 	}
 	#endregion
 }

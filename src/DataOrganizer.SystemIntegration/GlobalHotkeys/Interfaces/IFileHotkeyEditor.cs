@@ -2,7 +2,6 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Enums;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
@@ -19,7 +18,6 @@ public interface IFileHotkeyEditor
 	Task<OverwriteHotkeysOutcome> OverwriteAsync(
 		FileDto dto,
 		KeyStroke[] newHotkeys,
-		IEnumerable<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default);
+		IEnumerable<ExplorerItemDtoBase> hierarchy);
 	#endregion
 }

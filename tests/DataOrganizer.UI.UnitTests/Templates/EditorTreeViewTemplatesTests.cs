@@ -18,7 +18,7 @@ using System.Linq;
 namespace DataOrganizer.UI.UnitTests.Templates;
 
 /// <summary>
-/// Tests of <c>EditorTreeViewTemplates.axaml</c> resources.
+/// Tests of the templates of the editor tree.
 /// </summary>
 [TestFixture]
 internal sealed class EditorTreeViewTemplatesTests

@@ -1,7 +1,6 @@
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
@@ -18,16 +17,14 @@ public interface IDeletionScenario
 	/// </summary>
 	Task<bool> DeleteAsync(
 		ExplorerItemDtoBase item,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default);
+		Collection<ExplorerItemDtoBase> hierarchy);
 
 	/// <summary>
-	/// Deletes objects as <see cref="DeleteAsync(ExplorerItemDtoBase, Collection{ExplorerItemDtoBase}, CancellationToken)" />
+	/// Deletes objects as <see cref="DeleteAsync(ExplorerItemDtoBase, Collection{ExplorerItemDtoBase})" />
 	/// does, one by one up to the first that fails; returns the deleted ones.
 	/// </summary>
 	Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
 		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default);
+		Collection<ExplorerItemDtoBase> hierarchy);
 	#endregion
 }

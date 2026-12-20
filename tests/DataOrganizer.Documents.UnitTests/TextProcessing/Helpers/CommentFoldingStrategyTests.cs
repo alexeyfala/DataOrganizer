@@ -2,9 +2,9 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using DataOrganizer.Shared.Constants;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -50,9 +50,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((2, document.Text.IndexOf("*/", StringComparison.Ordinal) + 2));
+			.Equal(new { StartOffset = 2, EndOffset = document.Text.IndexOf("*/", StringComparison.Ordinal) + 2 });
 	}
 
 	/// <summary>
@@ -73,9 +73,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (4, 5));
+			.Equal(new LineRange(1, 2), new LineRange(4, 5));
 	}
 
 	/// <summary>
@@ -96,9 +96,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 4));
+			.Equal(new LineRange(1, 2), new LineRange(3, 4));
 	}
 
 	/// <summary>
@@ -119,9 +119,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 4));
+			.Equal(new LineRange(1, 2), new LineRange(3, 4));
 	}
 
 	/// <summary>
@@ -142,9 +142,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (4, 5));
+			.Equal(new LineRange(1, 2), new LineRange(4, 5));
 	}
 
 	/// <summary>
@@ -165,9 +165,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((2, document.GetLineByNumber(2).EndOffset));
+			.Equal(new { StartOffset = 2, document.GetLineByNumber(2).EndOffset });
 	}
 
 	/// <summary>
@@ -188,9 +188,12 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 4), (5, 6));
+			.Equal(
+				new LineRange(1, 2),
+				new LineRange(3, 4),
+				new LineRange(5, 6));
 	}
 
 	/// <summary>
@@ -210,9 +213,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -276,9 +279,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -299,9 +302,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 4));
+			.Equal(new LineRange(1, 4));
 	}
 
 	/// <summary>
@@ -321,9 +324,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((2, 3));
+			.Equal(new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -350,9 +353,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -487,9 +490,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -533,9 +536,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -563,9 +566,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -586,9 +589,9 @@ internal sealed partial class CommentFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 4));
+			.Equal(new LineRange(1, 2), new LineRange(3, 4));
 	}
 
 	/// <summary>
@@ -620,16 +623,6 @@ internal sealed partial class CommentFoldingStrategyTests
 	/// </summary>
 	[GeneratedRegex(@"^\s*//\s*#endregion\b")]
 	private static partial Regex EndMarkerRegex();
-
-	/// <summary>
-	/// Returns the numbers of the first and the last lines of the blocks.
-	/// </summary>
-	private static (int Start, int End)[] GetLines(TextDocument document, IEnumerable<TextFolding> foldings)
-	{
-		return [.. foldings.Select(x => (
-			document.GetLineByOffset(x.StartOffset).LineNumber,
-			document.GetLineByOffset(x.EndOffset).LineNumber))];
-	}
 
 	/// <summary>
 	/// Matches the token of a line comment of C at the start of a text.

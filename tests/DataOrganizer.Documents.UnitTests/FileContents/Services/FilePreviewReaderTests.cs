@@ -17,7 +17,6 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Services;
@@ -225,7 +224,7 @@ internal sealed class FilePreviewReaderTests
 			IFileTextReader fileTextReader = Substitute.For<IFileTextReader>();
 
 			fileTextReader
-				.ReadUnlockedAsync(file, Arg.Any<CancellationToken>())
+				.ReadUnlockedAsync(file)
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(fileTextReader);

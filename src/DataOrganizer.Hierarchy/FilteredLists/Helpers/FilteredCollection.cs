@@ -27,11 +27,6 @@ public sealed class FilteredCollection<TModel> : IDisposable where TModel : INot
 {
 	#region Properties
 	/// <summary>
-	/// <c>True</c> when the source holds no items at all, including items hidden by an active filter.
-	/// </summary>
-	public bool IsSourceEmpty => _source.Items.Count == 0;
-
-	/// <summary>
 	/// Read-only projection of the source filtered by the current predicate.
 	/// </summary>
 	public ReadOnlyObservableCollection<TModel> Visible => _visible;

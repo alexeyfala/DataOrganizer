@@ -130,10 +130,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			builder.RegisterInstance(settingsStore);
 
@@ -257,10 +254,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -331,10 +325,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -405,10 +396,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
 				.IsUnlocked
@@ -460,10 +448,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -527,10 +512,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -605,10 +587,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
 				.IsUnlocked
@@ -726,10 +705,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
 				.IsUnlocked
@@ -789,10 +765,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -871,10 +844,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
 				.IsUnlocked
@@ -937,10 +907,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
 				.IsUnlocked
@@ -972,10 +939,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = false
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: false));
 
 			builder.RegisterInstance(settingsStore);
 
@@ -1028,10 +992,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			builder.RegisterInstance(settingsStore);
 
@@ -1089,10 +1050,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			clipboardLog
 				.Entries
@@ -1103,7 +1061,7 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 				.Returns(true);
 
 			store
-				.TryUnlockAsync(Arg.Any<PinnedBuffer>(), Arg.Any<CancellationToken>())
+				.TryUnlockAsync(Arg.Any<PinnedBuffer>())
 				.Returns(new ClipboardLogUnlockResult(ClipboardLogStatus.Unlocked, loaded));
 
 			builder.RegisterInstance(settingsStore);
@@ -1162,13 +1120,10 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					PersistClipboardHistory = true
-				});
+				.Returns(SettingsFactory.CreateSettings(persistClipboardHistory: true));
 
 			store
-				.TryUnlockAsync(Arg.Any<PinnedBuffer>(), Arg.Any<CancellationToken>())
+				.TryUnlockAsync(Arg.Any<PinnedBuffer>())
 				.Returns(new ClipboardLogUnlockResult(ClipboardLogStatus.WrongPassword, []));
 
 			builder.RegisterInstance(settingsStore);

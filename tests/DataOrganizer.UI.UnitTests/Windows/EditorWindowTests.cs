@@ -60,7 +60,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
@@ -120,8 +119,7 @@ internal sealed class EditorWindowTests
 					Arg.Any<string>(),
 					EntityKind.File,
 					folder,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					added.Parent = folder;
@@ -207,7 +205,7 @@ internal sealed class EditorWindowTests
 			IMapper mapper = Substitute.For<IMapper>();
 
 			dbAccess
-				.AddEntityAsync(Arg.Any<AddEntityParameters>(), Arg.Any<CancellationToken>())
+				.AddEntityAsync(Arg.Any<AddEntityParameters>())
 				.Returns(Substitute.For<ExplorerItemBase>());
 
 			mapper
@@ -265,7 +263,7 @@ internal sealed class EditorWindowTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(folder.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(folder.Id, true);
 	}
 
 	/// <summary>
@@ -306,11 +304,11 @@ internal sealed class EditorWindowTests
 			session.SetChecked(checkedFile.Id, true);
 
 			dbAccess
-				.AddEntityAsync(Arg.Any<AddEntityParameters>(), Arg.Any<CancellationToken>())
+				.AddEntityAsync(Arg.Any<AddEntityParameters>())
 				.Returns(Substitute.For<ExplorerItemBase>());
 
 			dialogService
-				.ShowEntityCreationAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+				.ShowEntityCreationAsync(Arg.Any<string?>())
 				.Returns(answer.Task);
 
 			mapper
@@ -1044,11 +1042,11 @@ internal sealed class EditorWindowTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -1228,7 +1226,7 @@ internal sealed class EditorWindowTests
 
 			// The scenario takes the object out of the tree before its answer comes.
 			deletion
-				.DeleteAsync(checkedFile, Arg.Any<Collection<ExplorerItemDtoBase>>(), Arg.Any<CancellationToken>())
+				.DeleteAsync(checkedFile, Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					folder
@@ -1327,15 +1325,14 @@ internal sealed class EditorWindowTests
 			session.SetChecked(checkedFile.Id, true);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			// The scenario takes the object out of the tree before its answer comes.
 			deletion
 				.DeleteManyAsync(
 					Arg.Is<IReadOnlyList<ExplorerItemDtoBase>>(x => x.Count == 1 && x[0] == checkedFile),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					folder
@@ -1419,7 +1416,7 @@ internal sealed class EditorWindowTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1465,8 +1462,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await deletion.Received(1).DeleteAsync(
 			file,
-			Arg.Any<Collection<ExplorerItemDtoBase>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<Collection<ExplorerItemDtoBase>>());
 	}
 
 	/// <summary>
@@ -2169,7 +2165,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(folder.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(folder.Id, true);
 	}
 
 	/// <summary>
@@ -2380,14 +2376,14 @@ internal sealed class EditorWindowTests
 		window.Show();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
 		// Assert
 		await propertyWriter
 			.DidNotReceive()
-			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -2429,14 +2425,14 @@ internal sealed class EditorWindowTests
 		window.Hide();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
 		// Assert
 		await propertyWriter
 			.DidNotReceive()
-			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -2476,14 +2472,14 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
 		// Assert
 		await propertyWriter
 			.Received(1)
-			.UpdateIsSelectedAsync(file, true, Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(file, true);
 	}
 
 	/// <summary>
@@ -3207,7 +3203,7 @@ internal sealed class EditorWindowTests
 				.RunJobs();
 		}
 
-		(ExplorerItemDtoBase Dto, int Count)[] shown =
+		ShownItem[] shown =
 		[
 			.. sut
 				.GetVisualDescendants()
@@ -3215,7 +3211,7 @@ internal sealed class EditorWindowTests
 				.Where(static x => x.IsEffectivelyVisible
 					&& x.DataContext is ExplorerItemDtoBase
 					&& x.ContextFlyout is LazyMenuFlyout)
-				.Select(static x => ((ExplorerItemDtoBase)x.DataContext!, x.FindAncestorOfType<TreeViewItem>()!.ItemCount))
+				.Select(static x => new ShownItem((ExplorerItemDtoBase)x.DataContext!, x.FindAncestorOfType<TreeViewItem>()!.ItemCount))
 		];
 
 		sut.Close();
@@ -3699,11 +3695,11 @@ internal sealed class EditorWindowTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(outer.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(outer.Id, true);
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(inner.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(inner.Id, true);
 	}
 
 	/// <summary>
@@ -3972,5 +3968,14 @@ internal sealed class EditorWindowTests
 			&& point.Y >= 0.0
 			&& point.Y + row.Bounds.Height <= tree.Bounds.Height;
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// An object the tree shows with the number of the items under its row.
+	/// </summary>
+	/// <param name="Dto">Object of the row.</param>
+	/// <param name="Count">Number of the items of the row of the tree.</param>
+	private sealed record ShownItem(ExplorerItemDtoBase Dto, int Count);
 	#endregion
 }

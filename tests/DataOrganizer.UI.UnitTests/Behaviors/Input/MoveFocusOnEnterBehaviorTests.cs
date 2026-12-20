@@ -107,7 +107,7 @@ internal sealed class MoveFocusOnEnterBehaviorTests
 	/// <summary>
 	/// Builds two inputs in a shown window, the first one carrying the behavior.
 	/// </summary>
-	private static (TextBox Source, TextBox Target) CreateSetup(bool isMoveAllowed)
+	private static Setup CreateSetup(bool isMoveAllowed)
 	{
 		TextBox source = new();
 
@@ -130,7 +130,7 @@ internal sealed class MoveFocusOnEnterBehaviorTests
 
 		behavior.Attach(source);
 
-		return (source, target);
+		return new(source, target);
 	}
 
 	/// <summary>
@@ -149,5 +149,14 @@ internal sealed class MoveFocusOnEnterBehaviorTests
 
 		return args;
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// Two inputs in a shown window, the first one carrying the behavior.
+	/// </summary>
+	/// <param name="Source">Input that carries the behavior.</param>
+	/// <param name="Target">Input the behavior moves the focus to.</param>
+	private sealed record Setup(TextBox Source, TextBox Target);
 	#endregion
 }

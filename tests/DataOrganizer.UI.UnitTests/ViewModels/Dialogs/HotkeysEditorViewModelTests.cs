@@ -16,7 +16,6 @@ using SharpHook;
 using SharpHook.Data;
 using SharpHook.Testing;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
@@ -315,7 +314,7 @@ internal sealed class HotkeysEditorViewModelTests
 		// Assert
 		await runner
 			.Received(1)
-			.StopAsync(Arg.Any<CancellationToken>());
+			.StopAsync();
 	}
 
 	/// <summary>

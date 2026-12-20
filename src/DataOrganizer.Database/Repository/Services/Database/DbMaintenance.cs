@@ -8,7 +8,6 @@ using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.IO.Abstractions;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.Repository.Services.Database;
@@ -57,7 +56,7 @@ public sealed class DbMaintenance : IDbMaintenance
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task EraseFreePagesOnceAsync(CancellationToken token = default)
+	public async Task EraseFreePagesOnceAsync()
 	{
 		DbConnection connection = _dbContextService.GetDbConnection();
 
@@ -66,13 +65,13 @@ public sealed class DbMaintenance : IDbMaintenance
 		if (wasClosed)
 		{
 			await connection
-				.OpenAsync(token)
+				.OpenAsync()
 				.ConfigureAwait(false);
 
 			// The interceptor sees only the connections the context opens itself.
 			// Stryker disable once Statement : the pragmas keep data off the disk while open, which a test cannot watch
 			await SqlitePragmas
-				.ApplyAsync(connection, token)
+				.ApplyAsync(connection)
 				.ConfigureAwait(false);
 		}
 
@@ -80,16 +79,14 @@ public sealed class DbMaintenance : IDbMaintenance
 		{
 			if (await ReadNumberAsync(
 				connection,
-				"PRAGMA user_version;",
-				token).ConfigureAwait(false) >= SecureDeleteVersion)
+				"PRAGMA user_version;").ConfigureAwait(false) >= SecureDeleteVersion)
 			{
 				return;
 			}
 
 			long freePages = await ReadNumberAsync(
 				connection,
-				"PRAGMA freelist_count;",
-				token).ConfigureAwait(false);
+				"PRAGMA freelist_count;").ConfigureAwait(false);
 
 			if (freePages > 0L)
 			{
@@ -97,14 +94,12 @@ public sealed class DbMaintenance : IDbMaintenance
 
 				await ExecuteAsync(
 					connection,
-					"VACUUM;",
-					token).ConfigureAwait(false);
+					"VACUUM;").ConfigureAwait(false);
 			}
 
 			await ExecuteAsync(
 				connection,
-				string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {SecureDeleteVersion};"),
-				token).ConfigureAwait(false);
+				string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {SecureDeleteVersion};")).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -151,8 +146,7 @@ public sealed class DbMaintenance : IDbMaintenance
 	/// </summary>
 	private static async Task ExecuteAsync(
 		DbConnection connection,
-		string sql,
-		CancellationToken token)
+		string sql)
 	{
 		DbCommand command = connection.CreateCommand();
 
@@ -161,7 +155,7 @@ public sealed class DbMaintenance : IDbMaintenance
 			command.CommandText = sql;
 
 			await command
-				.ExecuteNonQueryAsync(token)
+				.ExecuteNonQueryAsync()
 				.ConfigureAwait(false);
 		}
 	}
@@ -171,8 +165,7 @@ public sealed class DbMaintenance : IDbMaintenance
 	/// </summary>
 	private static async Task<long> ReadNumberAsync(
 		DbConnection connection,
-		string sql,
-		CancellationToken token)
+		string sql)
 	{
 		DbCommand command = connection.CreateCommand();
 
@@ -181,7 +174,7 @@ public sealed class DbMaintenance : IDbMaintenance
 			command.CommandText = sql;
 
 			object? value = await command
-				.ExecuteScalarAsync(token)
+				.ExecuteScalarAsync()
 				.ConfigureAwait(false);
 
 			return value is long number ? number : 0L;

@@ -1,7 +1,6 @@
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Security.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Services;
@@ -25,11 +24,10 @@ public sealed class KeeperDekWriter : IKeeperDekWriter
 	/// <inheritdoc />
 	public async Task<bool> WriteAsync(
 		IPasswordKeeper keeper,
-		byte[] wrappedDek,
-		CancellationToken token = default)
+		byte[] wrappedDek)
 	{
 		if (!await _dbAccess
-			.UpdateEncryptedDekAsync(keeper.Id, wrappedDek, token)
+			.UpdateEncryptedDekAsync(keeper.Id, wrappedDek)
 			.ConfigureAwait(false))
 		{
 			return false;

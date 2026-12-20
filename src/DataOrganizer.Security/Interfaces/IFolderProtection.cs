@@ -16,23 +16,17 @@ public interface IFolderProtection
 	/// Changes the password. The data encryption key stays the same, so a surviving copy of the old
 	/// wrapper keeps opening the contents with the old password, those written after the change too.
 	/// </summary>
-	Task ChangePasswordAsync(FolderDto folder, CancellationToken token = default);
+	Task ChangePasswordAsync(FolderDto folder);
 
 	/// <summary>
 	/// Decrypts the files in a folder.
 	/// </summary>
-	Task DecryptFolderAsync(
-		FolderDto folder,
-		FileDto[] files,
-		CancellationToken token = default);
+	Task DecryptFolderAsync(FolderDto folder, FileDto[] files);
 
 	/// <summary>
 	/// Encrypts the files in a folder with a password asked for.
 	/// </summary>
-	Task EncryptFolderAsync(
-		FolderDto folder,
-		FileDto[] files,
-		CancellationToken token = default);
+	Task EncryptFolderAsync(FolderDto folder, FileDto[] files);
 
 	/// <summary>
 	/// Encrypts the files in a folder with the given password; an empty one changes nothing.

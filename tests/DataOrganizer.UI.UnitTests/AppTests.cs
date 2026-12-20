@@ -97,7 +97,7 @@ internal sealed partial class AppTests
 		string[] duplicated =
 		[
 			.. services
-				.Select(static x => (x.ServiceType, Implementation: GetImplementationType(x)))
+				.Select(static x => new { x.ServiceType, Implementation = GetImplementationType(x) })
 				.Where(x => x.Implementation is { } implementation
 					&& implementation != x.ServiceType
 					&& shared.Contains(implementation))

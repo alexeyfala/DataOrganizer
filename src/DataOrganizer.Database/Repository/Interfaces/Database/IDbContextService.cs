@@ -16,7 +16,7 @@ public interface IDbContextService
 {
 	#region Methods
 	/// <inheritdoc cref="DatabaseFacade.CanConnectAsync(CancellationToken)" />
-	Task<bool> CanConnectAsync(CancellationToken token = default);
+	Task<bool> CanConnectAsync();
 
 	/// <summary>
 	/// Forgets every entity the context tracks, so that the objects of a failed save are not written by the next one.
@@ -24,10 +24,10 @@ public interface IDbContextService
 	void ClearTracking();
 
 	/// <inheritdoc cref="DatabaseFacade.EnsureCreatedAsync" />
-	Task EnsureCreatedAsync(CancellationToken token = default);
+	Task EnsureCreatedAsync();
 
 	/// <inheritdoc cref="DatabaseFacade.EnsureDeletedAsync" />
-	Task EnsureDeletedAsync(CancellationToken token = default);
+	Task EnsureDeletedAsync();
 
 	/// <summary>
 	/// Runs the action inside a single database transaction and commits it; a failure rolls back
@@ -36,7 +36,7 @@ public interface IDbContextService
 	Task ExecuteInTransactionAsync(Func<CancellationToken, Task> action, CancellationToken token = default);
 
 	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.GetAppliedMigrationsAsync(DatabaseFacade, CancellationToken)" />
-	Task<IEnumerable<string>> GetAppliedMigrationsAsync(CancellationToken token = default);
+	Task<IEnumerable<string>> GetAppliedMigrationsAsync();
 
 	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.GetDbConnection" />
 	DbConnection GetDbConnection();
@@ -51,16 +51,13 @@ public interface IDbContextService
 	/// </summary>
 	IEnumerable<string> GetKnownMigrations();
 
-	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.GetPendingMigrationsAsync(DatabaseFacade, CancellationToken)" />
-	Task<IEnumerable<string>> GetPendingMigrationsAsync(CancellationToken token = default);
-
 	/// <summary>
 	/// Determines whether the context's configured migrations assembly contains any migrations.
 	/// </summary>
 	bool HasMigrations();
 
 	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.MigrateAsync(DatabaseFacade, CancellationToken)" />
-	Task MigrateAsync(CancellationToken token = default);
+	Task MigrateAsync();
 
 	/// <inheritdoc cref="DbContext.SaveChangesAsync(CancellationToken)" />
 	Task<int> SaveChangesAsync(CancellationToken token = default);

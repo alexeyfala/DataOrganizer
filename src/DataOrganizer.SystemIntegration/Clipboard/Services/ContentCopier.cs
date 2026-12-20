@@ -9,7 +9,6 @@ using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -54,15 +53,12 @@ public sealed class ContentCopier : ContentCopierBase, IContentCopier
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> CopyAsync(
-		FileDto file,
-		bool showAtOnce,
-		CancellationToken token = default)
+	public async Task<bool> CopyAsync(FileDto file, bool showAtOnce)
 	{
 		try
 		{
 			if (!await _dbAccess
-				.ExistsAsync(file.Id, token)
+				.ExistsAsync(file.Id)
 				.ConfigureAwait(true))
 			{
 				_notification.ShowErrorSnackbar($"{QuoteBuilder.Build(file.Name)} {Strings.DoesNotExist}");
@@ -72,8 +68,7 @@ public sealed class ContentCopier : ContentCopierBase, IContentCopier
 
 			if (!await CopyTextAsync(
 				file,
-				ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name),
-				token).ConfigureAwait(true))
+				ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name)).ConfigureAwait(true))
 			{
 				return false;
 			}
@@ -81,11 +76,6 @@ public sealed class ContentCopier : ContentCopierBase, IContentCopier
 			_copyHistory.Add(file, showAtOnce);
 
 			return true;
-		}
-		catch (OperationCanceledException)
-		{
-			// The copy was given up on, which is normal flow.
-			return false;
 		}
 		catch (Exception ex)
 		{

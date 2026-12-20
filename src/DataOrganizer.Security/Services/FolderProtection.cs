@@ -51,7 +51,7 @@ public sealed class FolderProtection : IFolderProtection
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task ChangePasswordAsync(FolderDto folder, CancellationToken token = default)
+	public async Task ChangePasswordAsync(FolderDto folder)
 	{
 		if (!FolderProtectionRules.CanChangePassword(folder))
 		{
@@ -61,8 +61,7 @@ public sealed class FolderProtection : IFolderProtection
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: folder,
 			header: ObjectHeaderBuilder.Build(Strings.ChangePassword, folder.Name),
-			label: Strings.OldPassword,
-			token: token).ConfigureAwait(false);
+			label: Strings.OldPassword).ConfigureAwait(false);
 
 		if (dek is null)
 		{
@@ -72,8 +71,7 @@ public sealed class FolderProtection : IFolderProtection
 		using PinnedSecret newPassword = await _passwordPrompt.RequestPasswordAsync(
 			header: ObjectHeaderBuilder.Build(Strings.ChangePassword, folder.Name),
 			label: Strings.NewPassword,
-			mode: PasswordPromptMode.Create,
-			token: token).ConfigureAwait(false);
+			mode: PasswordPromptMode.Create).ConfigureAwait(false);
 
 		if (newPassword.IsEmpty)
 		{
@@ -84,16 +82,12 @@ public sealed class FolderProtection : IFolderProtection
 			.ChangePasswordAsync(
 				folder,
 				dek,
-				newPassword,
-				token)
+				newPassword)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task DecryptFolderAsync(
-		FolderDto folder,
-		FileDto[] files,
-		CancellationToken token = default)
+	public async Task DecryptFolderAsync(FolderDto folder, FileDto[] files)
 	{
 		if (!FolderProtectionRules.CanDecrypt(folder))
 		{
@@ -103,8 +97,7 @@ public sealed class FolderProtection : IFolderProtection
 		// Unwrapping is the password check, so a wrong password never pulls the contents into memory.
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: folder,
-			header: ObjectHeaderBuilder.Build(Strings.DecryptFiles, folder.Name),
-			token: token).ConfigureAwait(false);
+			header: ObjectHeaderBuilder.Build(Strings.DecryptFiles, folder.Name)).ConfigureAwait(false);
 
 		if (dek is null)
 		{
@@ -117,16 +110,12 @@ public sealed class FolderProtection : IFolderProtection
 			.DecryptFolderAsync(
 				folder,
 				files,
-				dek,
-				token)
+				dek)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task EncryptFolderAsync(
-		FolderDto folder,
-		FileDto[] files,
-		CancellationToken token = default)
+	public async Task EncryptFolderAsync(FolderDto folder, FileDto[] files)
 	{
 		if (!FolderProtectionRules.CanEncrypt(folder))
 		{
@@ -136,14 +125,12 @@ public sealed class FolderProtection : IFolderProtection
 		// A cancelled prompt returns an empty password, which changes nothing.
 		using PinnedSecret password = await _passwordPrompt.RequestPasswordAsync(
 			header: ObjectHeaderBuilder.Build(Strings.EncryptFiles, folder.Name),
-			mode: PasswordPromptMode.Create,
-			token: token).ConfigureAwait(false);
+			mode: PasswordPromptMode.Create).ConfigureAwait(false);
 
 		await EncryptFolderAsync(
 			folder,
 			files,
-			password,
-			token).ConfigureAwait(false);
+			password).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />

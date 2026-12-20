@@ -3,8 +3,8 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Shared.Extensions;
-using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Helpers;
+using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
 using SharpHook.Data;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Helpers;
@@ -29,8 +29,8 @@ internal sealed class HotkeyMatcherTests
 
 		file
 			.Hotkeys
-			.AddRange(new KeyStroke[]
-			{
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(
+			[
 				new()
 				{
 					Code = KeyCode.VcA,
@@ -41,7 +41,7 @@ internal sealed class HotkeyMatcherTests
 					Code = KeyCode.VcB,
 					Mask = EventMask.LeftCtrl
 				}
-			}.ToHotkeyDtos());
+			]));
 
 		folder
 			.Children
@@ -86,14 +86,14 @@ internal sealed class HotkeyMatcherTests
 
 		file
 			.Hotkeys
-			.AddRange(new KeyStroke[]
-			{
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(
+			[
 				new()
 				{
 					Code = KeyCode.VcA,
 					Mask = EventMask.LeftCtrl | EventMask.CapsLock
 				}
-			}.ToHotkeyDtos());
+			]));
 
 		KeyStroke[] typed =
 		[
@@ -151,14 +151,14 @@ internal sealed class HotkeyMatcherTests
 
 		file
 			.Hotkeys
-			.AddRange(new KeyStroke[]
-			{
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(
+			[
 				new()
 				{
 					Code = KeyCode.VcA,
 					Mask = EventMask.LeftCtrl
 				}
-			}.ToHotkeyDtos());
+			]));
 
 		KeyStroke[] typed =
 		[

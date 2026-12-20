@@ -1,6 +1,6 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
-using DataOrganizer.GuardTests.TestHelpers.TestStyle;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -71,11 +71,7 @@ internal sealed class DisposableFieldReleaseTests
 	/// </summary>
 	private static string Describe(SyntaxNode declaration, Type type, string name)
 	{
-		int line = declaration
-			.GetLocation()
-			.GetLineSpan()
-			.StartLinePosition
-			.Line;
+		int line = SourceSyntax.GetLine(declaration, declaration.SpanStart);
 
 		return $"{declaration.SyntaxTree.FilePath}:{line + 1} {type.Name}.{name}";
 	}
@@ -105,7 +101,14 @@ internal sealed class DisposableFieldReleaseTests
 				if (DisposableReleaseReader.FindDeclaration(parts, name) is { } declaration
 					&& DisposableReleaseReader.IsOwned(parts, name))
 				{
-					yield return new CreatedField(Describe(declaration, type, name), parts, name, field.FieldType, compositeNames);
+					yield return new CreatedField
+					{
+						CompositeNames = compositeNames,
+						Description = Describe(declaration, type, name),
+						Name = name,
+						Parts = parts,
+						Type = field.FieldType
+					};
 				}
 			}
 		}
@@ -176,16 +179,34 @@ internal sealed class DisposableFieldReleaseTests
 	/// <summary>
 	/// A field of a disposable type whose value its type creates.
 	/// </summary>
-	/// <param name="Description">File, line, type and name of the field.</param>
-	/// <param name="Parts">Hand-written parts of the type of the field.</param>
-	/// <param name="Name">Name of the member the field stands for.</param>
-	/// <param name="Type">Type of the field.</param>
-	/// <param name="CompositeNames">Composite disposables of the type of the field and of its bases.</param>
-	private sealed record CreatedField(
-		string Description,
-		TypeDeclarationSyntax[] Parts,
-		string Name,
-		Type Type,
-		string[] CompositeNames);
+	private sealed record CreatedField
+	{
+		#region Properties
+		/// <summary>
+		/// Composite disposables of the type of the field and of its bases.
+		/// </summary>
+		public required string[] CompositeNames { get; init; }
+
+		/// <summary>
+		/// File, line, type and name of the field.
+		/// </summary>
+		public required string Description { get; init; }
+
+		/// <summary>
+		/// Name of the member the field stands for.
+		/// </summary>
+		public required string Name { get; init; }
+
+		/// <summary>
+		/// Hand-written parts of the type of the field.
+		/// </summary>
+		public required TypeDeclarationSyntax[] Parts { get; init; }
+
+		/// <summary>
+		/// Type of the field.
+		/// </summary>
+		public required Type Type { get; init; }
+		#endregion
+	}
 	#endregion
 }

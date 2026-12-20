@@ -17,39 +17,6 @@ public static class GenericExtensions
 {
 	#region Methods
 	/// <summary>
-	/// Copies the values ​​of writable passed properties in objects of different types via reflection.
-	/// </summary>
-	public static void CopyPropertiesTo<TSource, TTarget>(
-		this TSource source,
-		TTarget target,
-		params string[] propertyNames) where TSource : class where TTarget : class
-	{
-		// Stryker disable once Block,Statement : the loop below finds no property among no names either
-		if (propertyNames.Length == 0)
-		{
-			return;
-		}
-
-		Type targetType = target.GetType();
-
-		foreach (PropertyInfo sourceProperty in source
-			.GetType()
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(x => propertyNames.Contains(x.Name)))
-		{
-			if (!TryGetWritableProperty(
-				targetType,
-				sourceProperty.Name,
-				out PropertyInfo? targetProperty))
-			{
-				continue;
-			}
-
-			targetProperty.SetValue(target, sourceProperty.GetValue(source));
-		}
-	}
-
-	/// <summary>
 	/// Copies the values ​​of writable properties of two objects of the same type via reflection.
 	/// </summary>
 	public static void CopyPropertiesTo<T>(this T source, T target)
@@ -75,26 +42,6 @@ public static class GenericExtensions
 
 			targetProperty.SetValue(target, sourceProperty.GetValue(source));
 		}
-	}
-
-	/// <summary>
-	/// Creates object and copies the values ​​of writable properties to it from source via reflection.
-	/// </summary>
-	public static T CopyPropertiesTo<T>(
-		this T source,
-		params string[] ignoredProperties) where T : class, new()
-	{
-		return CopyPropertiesTo(source, x => !ignoredProperties.Contains(x));
-	}
-
-	/// <summary>
-	/// Creates object and copies the values ​​of writable properties to it from source via reflection.
-	/// </summary>
-	public static T CopyPropertiesTo<T>(
-		this T source,
-		string ignoredProperty) where T : class, new()
-	{
-		return CopyPropertiesTo(source, x => !string.Equals(x, ignoredProperty, StringComparison.Ordinal));
 	}
 
 	/// <summary>
@@ -217,19 +164,6 @@ public static class GenericExtensions
 			yield return item;
 		}
 	}
-
-	/// <summary>
-	/// Converts an object into a sequence along with other objects.
-	/// </summary>
-	public static IEnumerable<T> ToEnumerable<T>(this T value, IEnumerable<T> others)
-	{
-		yield return value;
-
-		foreach (T item in others)
-		{
-			yield return item;
-		}
-	}
 	#endregion
 
 	#region Helpers
@@ -255,34 +189,6 @@ public static class GenericExtensions
 		}
 
 		builder.AppendLine(",");
-	}
-
-	/// <summary>
-	/// Creates object and copies the values ​​of writable properties to it from source via reflection.
-	/// </summary>
-	private static T CopyPropertiesTo<T>(T source, Predicate<string> isIncluded) where T : class, new()
-	{
-		T target = new();
-
-		Type targetType = target.GetType();
-
-		foreach (PropertyInfo sourceProperty in source
-			.GetType()
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(x => isIncluded(x.Name)))
-		{
-			if (!TryGetWritableProperty(
-				targetType,
-				sourceProperty.Name,
-				out PropertyInfo? targetProperty))
-			{
-				continue;
-			}
-
-			targetProperty.SetValue(target, sourceProperty.GetValue(source));
-		}
-
-		return target;
 	}
 
 	/// <summary>

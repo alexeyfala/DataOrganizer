@@ -376,7 +376,7 @@ internal sealed class ClipboardLogStoreTests
 			.WriteAllBytes(BinPath, [1, 2, 3]);
 
 		// Act
-		await sut.LoadEntriesAsync(default);
+		await sut.LoadEntriesAsync();
 
 		// Assert
 		plaintext
@@ -445,7 +445,7 @@ internal sealed class ClipboardLogStoreTests
 			.WriteAllBytes(BinPath, [1, 2, 3]);
 
 		// Act
-		IReadOnlyList<ClipboardLogEntryBase> result = await sut.LoadEntriesAsync(default);
+		IReadOnlyList<ClipboardLogEntryBase> result = await sut.LoadEntriesAsync();
 
 		// Assert
 		result

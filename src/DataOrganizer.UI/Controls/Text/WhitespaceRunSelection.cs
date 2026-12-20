@@ -29,7 +29,7 @@ internal static class WhitespaceRunSelection
 			return;
 		}
 
-		textArea.Selection = Selection.Create(textArea, run.Start, run.End);
+		textArea.Selection = Selection.Create(textArea, run.Offset, run.EndOffset);
 
 		e.Handled = true;
 	}
@@ -54,7 +54,7 @@ internal static class WhitespaceRunSelection
 	/// Returns the run of spaces and tabs around the character under a point of a text view, or <c>null</c> when that
 	/// character is neither.
 	/// </summary>
-	private static (int Start, int End)? FindWhitespaceRun(TextView textView, Point point)
+	private static SimpleSegment? FindWhitespaceRun(TextView textView, Point point)
 	{
 		if (textView.Document is not { } document
 			|| textView.GetPositionFloor(point + textView.ScrollOffset) is not { } position)
@@ -77,7 +77,7 @@ internal static class WhitespaceRunSelection
 			.GetWhitespaceAfter(document, offset)
 			.EndOffset;
 
-		return (start, end);
+		return new SimpleSegment(start, end - start);
 	}
 	#endregion
 }

@@ -12,7 +12,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using NSubstitute;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
@@ -137,7 +136,7 @@ internal sealed class OpenFilesCloserTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(isAgreed);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -161,7 +160,7 @@ internal sealed class OpenFilesCloserTests
 
 		await confirmationPrompt
 			.Received(1)
-			.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.RequestYesCancelAsync(Arg.Any<string>());
 	}
 	#endregion
 

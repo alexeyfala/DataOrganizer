@@ -90,8 +90,7 @@ public sealed class FolderCipher : IFolderCipher
 	public async Task ChangePasswordAsync(
 		FolderDto folder,
 		PinnedBuffer dek,
-		PinnedSecret newPassword,
-		CancellationToken token = default)
+		PinnedSecret newPassword)
 	{
 		try
 		{
@@ -104,7 +103,7 @@ public sealed class FolderCipher : IFolderCipher
 
 			// Stryker disable once Block,Statement,Boolean : the result only decides whether the change is announced
 			if (!await _keeperDekWriter
-				.WriteAsync(folder, encryptedDek, token)
+				.WriteAsync(folder, encryptedDek)
 				.ConfigureAwait(false))
 			{
 				return;
@@ -122,8 +121,7 @@ public sealed class FolderCipher : IFolderCipher
 	public async Task DecryptFolderAsync(
 		FolderDto folder,
 		FileDto[] files,
-		PinnedBuffer dek,
-		CancellationToken token = default)
+		PinnedBuffer dek)
 	{
 		FolderConversion? conversion = null;
 
@@ -139,8 +137,7 @@ public sealed class FolderCipher : IFolderCipher
 					Encrypt = false,
 					Files = files,
 					Folder = folder
-				},
-				token).ConfigureAwait(false);
+				}).ConfigureAwait(false);
 
 			// Stryker disable once Block,Statement : going on fails at once and only reports the failure
 			if (conversion is null)
@@ -159,7 +156,7 @@ public sealed class FolderCipher : IFolderCipher
 			};
 
 			if (!await _backedUpWriter
-				.WriteAsync(() => SaveAsync(parameters, token), token)
+				.WriteAsync(() => SaveAsync(parameters, CancellationToken.None))
 				.ConfigureAwait(false))
 			{
 				return;

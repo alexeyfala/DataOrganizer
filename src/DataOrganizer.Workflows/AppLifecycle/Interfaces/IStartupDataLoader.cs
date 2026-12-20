@@ -1,5 +1,4 @@
 using DataOrganizer.Hierarchy.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
@@ -14,6 +13,6 @@ public interface IStartupDataLoader
 	/// Reads the tree with its stored state, empty when the database is unavailable or unreadable; <c>null</c> when the
 	/// launch must end.
 	/// </summary>
-	Task<LoadedHierarchy?> LoadAsync(CancellationToken token = default);
+	Task<LoadedHierarchy?> LoadAsync();
 	#endregion
 }

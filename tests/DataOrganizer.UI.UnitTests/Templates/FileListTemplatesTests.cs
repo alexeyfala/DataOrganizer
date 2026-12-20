@@ -16,7 +16,7 @@ using System.Linq;
 namespace DataOrganizer.UI.UnitTests.Templates;
 
 /// <summary>
-/// Tests of <c>FileListTemplates.axaml</c> resources.
+/// Tests of the file list templates.
 /// </summary>
 [TestFixture]
 internal sealed class FileListTemplatesTests

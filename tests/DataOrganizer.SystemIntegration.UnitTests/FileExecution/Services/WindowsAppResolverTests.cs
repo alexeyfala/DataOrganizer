@@ -6,7 +6,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.TestSupport.Common;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
@@ -65,7 +64,7 @@ internal sealed class WindowsAppResolverTests
 
 		await appPicker
 			.DidNotReceive()
-			.PickAppAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.PickAppAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -84,7 +83,7 @@ internal sealed class WindowsAppResolverTests
 
 			// The user closes the picker without a program.
 			appPicker
-				.PickAppAsync(FilePath, Arg.Any<CancellationToken>())
+				.PickAppAsync(FilePath)
 				.Returns((AssociatedAppInfo?)null);
 
 			// No program is associated with the extension.
@@ -123,7 +122,7 @@ internal sealed class WindowsAppResolverTests
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
 			appPicker
-				.PickAppAsync(FilePath, Arg.Any<CancellationToken>())
+				.PickAppAsync(FilePath)
 				.Returns(new AssociatedAppInfo
 				{
 					AppName = "Picked",

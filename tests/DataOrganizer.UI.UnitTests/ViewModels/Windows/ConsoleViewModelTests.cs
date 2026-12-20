@@ -138,9 +138,13 @@ internal sealed class ConsoleViewModelTests
 		ConsoleViewModel sut = mock.Create<ConsoleViewModel>();
 
 		// Assert
-		(sut.FontSize, sut.WordWrap)
+		sut.FontSize
 			.Should()
-			.Be((defaults.FontSize, defaults.WordWrap));
+			.Be(defaults.FontSize);
+
+		sut.WordWrap
+			.Should()
+			.Be(defaults.WordWrap);
 	}
 
 	/// <summary>
@@ -176,9 +180,13 @@ internal sealed class ConsoleViewModelTests
 		ConsoleViewModel sut = mock.Create<ConsoleViewModel>();
 
 		// Assert
-		(sut.FontSize, sut.WordWrap)
+		sut.FontSize
 			.Should()
-			.Be((17.0, false));
+			.Be(17.0);
+
+		sut.WordWrap
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>

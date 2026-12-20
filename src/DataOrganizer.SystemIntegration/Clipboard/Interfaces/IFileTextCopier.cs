@@ -1,6 +1,5 @@
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -17,7 +16,6 @@ public interface IFileTextCopier
 	/// </summary>
 	Task<FileTextStatus> CopyAsync(
 		FileDto file,
-		string header,
-		CancellationToken token = default);
+		string header);
 	#endregion
 }

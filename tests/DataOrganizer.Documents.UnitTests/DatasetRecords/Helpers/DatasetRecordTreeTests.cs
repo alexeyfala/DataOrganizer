@@ -5,6 +5,7 @@ using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.TestSupport.Common;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 
@@ -180,9 +181,9 @@ internal sealed class DatasetRecordTreeTests
 
 		ObservableCollection<DatasetRecordBase> records = [first, second, third];
 
-		List<(int From, int To)> moves = [];
+		List<NotifyCollectionChangedEventArgs> moves = [];
 
-		records.CollectionChanged += (_, e) => moves.Add((e.OldStartingIndex, e.NewStartingIndex));
+		records.CollectionChanged += (_, e) => moves.Add(e);
 
 		// Act
 		bool result = DatasetRecordTree.ApplyOrders([new(records, [first, third, second])]);
@@ -192,9 +193,9 @@ internal sealed class DatasetRecordTreeTests
 			.Should()
 			.BeTrue();
 
-		moves
+		moves.Select(static x => new { x.OldStartingIndex, x.NewStartingIndex })
 			.Should()
-			.Equal((2, 1));
+			.Equal(new { OldStartingIndex = 2, NewStartingIndex = 1 });
 	}
 
 	/// <summary>

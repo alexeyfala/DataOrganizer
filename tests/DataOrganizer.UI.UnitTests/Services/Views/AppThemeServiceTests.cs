@@ -26,7 +26,7 @@ internal sealed class AppThemeServiceTests
 	/// <summary>
 	/// Theme of the application as it was before a test changed it.
 	/// </summary>
-	private (BaseThemeMode BaseTheme, PrimaryColor Primary, SecondaryColor Secondary, ThemeVariant Variant)? _saved;
+	private SavedTheme? _saved;
 	#endregion
 
 	#region Methods
@@ -92,7 +92,13 @@ internal sealed class AppThemeServiceTests
 
 		MaterialTheme theme = application.LocateMaterialTheme<MaterialTheme>();
 
-		_saved = (theme.BaseTheme, theme.PrimaryColor, theme.SecondaryColor, application.RequestedThemeVariant!);
+		_saved = new()
+		{
+			BaseTheme = theme.BaseTheme,
+			Primary = theme.PrimaryColor,
+			Secondary = theme.SecondaryColor,
+			Variant = application.RequestedThemeVariant!
+		};
 	}
 
 	/// <summary>
@@ -207,6 +213,36 @@ internal sealed class AppThemeServiceTests
 		application.RequestedThemeVariant!.Key
 			.Should()
 			.Be(expectedVariant);
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// Theme of the application that a test puts back.
+	/// </summary>
+	private sealed record SavedTheme
+	{
+		#region Properties
+		/// <summary>
+		/// Base theme of the Material theme.
+		/// </summary>
+		public required BaseThemeMode BaseTheme { get; init; }
+
+		/// <summary>
+		/// Primary color of the Material theme.
+		/// </summary>
+		public required PrimaryColor Primary { get; init; }
+
+		/// <summary>
+		/// Secondary color of the Material theme.
+		/// </summary>
+		public required SecondaryColor Secondary { get; init; }
+
+		/// <summary>
+		/// Theme variant the application requests.
+		/// </summary>
+		public required ThemeVariant Variant { get; init; }
+		#endregion
 	}
 	#endregion
 }

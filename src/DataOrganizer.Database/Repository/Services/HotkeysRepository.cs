@@ -29,9 +29,9 @@ public sealed class HotkeysRepository : RepositoryBase<HotkeyEntity>, IHotkeysRe
 	}
 
 	/// <inheritdoc />
-	public Task<int> RemoveRangeByOwnerIdsAsync(Guid[] ownerIds, CancellationToken token = default)
+	public Task<int> RemoveRangeByOwnerIdsAsync(Guid[] ownerIds)
 	{
-		return RemoveRangeByAsync(x => ownerIds.Contains(x.OwnerId), token);
+		return RemoveRangeByAsync(x => ownerIds.Contains(x.OwnerId), CancellationToken.None);
 	}
 	#endregion
 }

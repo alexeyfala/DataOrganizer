@@ -167,20 +167,5 @@ internal sealed class StringExtensionsTests
 			.Should()
 			.Be("hello");
 	}
-
-	/// <summary>
-	/// <see cref="StringExtensions.Truncate" />: uses the supplied custom suffix.
-	/// </summary>
-	[Test]
-	public void Truncate_Uses_Custom_Suffix()
-	{
-		// Act
-		string result = "hello world".Truncate(5, "~");
-
-		// Assert
-		result
-			.Should()
-			.Be("hello~");
-	}
 	#endregion
 }

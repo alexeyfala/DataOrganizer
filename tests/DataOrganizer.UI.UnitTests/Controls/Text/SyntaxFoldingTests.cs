@@ -61,9 +61,9 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, Language, Rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(2).EndOffset));
+			.Equal(new { StartOffset = textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(2).EndOffset });
 	}
 
 	/// <summary>
@@ -90,9 +90,19 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, language, rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset, x.Title))
+		FoldingSection[] blocks = GetFoldings(textArea);
+
+		blocks.Select(static x => x.StartOffset)
 			.Should()
-			.Equal((0, textArea.Document.GetLineByNumber(3).EndOffset, $"{token} <summary> Text."));
+			.Equal(0);
+
+		blocks.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(textArea.Document.GetLineByNumber(3).EndOffset);
+
+		blocks.Select(static x => x.Title)
+			.Should()
+			.Equal($"{token} <summary> Text.");
 	}
 
 	/// <summary>
@@ -116,9 +126,9 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, Language, rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.Title))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.Title })
 			.Should()
-			.Equal((0, $"/* {Glyphs.ThreeDots}"));
+			.Equal(new { StartOffset = 0, Title = $"/* {Glyphs.ThreeDots}" });
 	}
 
 	/// <summary>
@@ -142,9 +152,9 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, "markdown", rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(2).EndOffset));
+			.Equal(new { StartOffset = textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(2).EndOffset });
 	}
 
 	/// <summary>
@@ -181,12 +191,12 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, "cpp", rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
 			.Equal(
-				(textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(6).EndOffset),
-				(textArea.Document.GetLineByNumber(3).EndOffset, textArea.Document.GetLineByNumber(5).EndOffset),
-				(textArea.Document.GetLineByNumber(7).EndOffset, textArea.Document.TextLength));
+				new { StartOffset = textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.GetLineByNumber(6).EndOffset },
+				new { StartOffset = textArea.Document.GetLineByNumber(3).EndOffset, textArea.Document.GetLineByNumber(5).EndOffset },
+				new { StartOffset = textArea.Document.GetLineByNumber(7).EndOffset, EndOffset = textArea.Document.TextLength });
 	}
 
 	/// <summary>
@@ -210,9 +220,19 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, Language, rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset, x.Title))
+		FoldingSection[] blocks = GetFoldings(textArea);
+
+		blocks.Select(static x => x.StartOffset)
 			.Should()
-			.Equal((0, textArea.Document.GetLineByNumber(2).EndOffset, $"// a {Glyphs.ThreeDots}"));
+			.Equal(0);
+
+		blocks.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(textArea.Document.GetLineByNumber(2).EndOffset);
+
+		blocks.Select(static x => x.Title)
+			.Should()
+			.Equal($"// a {Glyphs.ThreeDots}");
 	}
 
 	/// <summary>
@@ -236,11 +256,11 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, "markdown", rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
 			.Equal(
-				(textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.TextLength),
-				(textArea.Document.GetLineByNumber(2).Offset, textArea.Document.GetLineByNumber(4).EndOffset));
+				new { StartOffset = textArea.Document.GetLineByNumber(1).EndOffset, EndOffset = textArea.Document.TextLength },
+				new { StartOffset = textArea.Document.GetLineByNumber(2).Offset, textArea.Document.GetLineByNumber(4).EndOffset });
 	}
 
 	/// <summary>
@@ -270,11 +290,11 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, "vb", rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
 			.Equal(
-				(textArea.Document.GetLineByNumber(1).EndOffset, textArea.Document.TextLength),
-				(textArea.Document.GetLineByNumber(2).EndOffset, textArea.Document.GetLineByNumber(4).EndOffset));
+				new { StartOffset = textArea.Document.GetLineByNumber(1).EndOffset, EndOffset = textArea.Document.TextLength },
+				new { StartOffset = textArea.Document.GetLineByNumber(2).EndOffset, textArea.Document.GetLineByNumber(4).EndOffset });
 	}
 
 	/// <summary>
@@ -298,11 +318,11 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, Language, rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
 			.Equal(
-				("using ".Length, textArea.Document.GetLineByNumber(2).EndOffset),
-				(textArea.Document.GetLineByNumber(3).EndOffset, textArea.Document.TextLength));
+				new { StartOffset = "using ".Length, textArea.Document.GetLineByNumber(2).EndOffset },
+				new { StartOffset = textArea.Document.GetLineByNumber(3).EndOffset, EndOffset = textArea.Document.TextLength });
 	}
 
 	/// <summary>
@@ -326,9 +346,9 @@ internal sealed class SyntaxFoldingTests
 		using SyntaxFolding sut = new(textArea, language, rules);
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((0, textArea.Document.TextLength));
+			.Equal(new { StartOffset = 0, EndOffset = textArea.Document.TextLength });
 	}
 
 	/// <summary>
@@ -903,9 +923,9 @@ internal sealed class SyntaxFoldingTests
 		sut.Update();
 
 		// Assert
-		GetFoldings(textArea).Select(static x => (x.StartOffset, x.EndOffset))
+		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((textArea.Document.GetLineByNumber(2).EndOffset, textArea.Document.GetLineByNumber(3).EndOffset));
+			.Equal(new { StartOffset = textArea.Document.GetLineByNumber(2).EndOffset, textArea.Document.GetLineByNumber(3).EndOffset });
 	}
 
 	/// <summary>

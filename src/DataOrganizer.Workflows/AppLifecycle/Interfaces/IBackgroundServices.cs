@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
@@ -13,7 +12,7 @@ public interface IBackgroundServices
 	/// <summary>
 	/// Starts the saving of the clipboard history and the services the settings turn on.
 	/// </summary>
-	void Start(CancellationToken token = default);
+	void Start();
 
 	/// <summary>
 	/// Stops the services.

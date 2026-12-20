@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace DataOrganizer.GuardTests.TestHelpers.TestStyle;
+namespace DataOrganizer.GuardTests.TestHelpers;
 
 /// <summary>
 /// The assemblies of the application a guard looks into.

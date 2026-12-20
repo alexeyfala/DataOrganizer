@@ -260,6 +260,22 @@ internal sealed class FileTextCodecTests
 	}
 
 	/// <summary>
+	/// <see cref="FileTextCodec.Detect(ReadOnlySpan{byte})" />: bytes without a mark that are not UTF-8 take a code page
+	/// that reads what UTF-8 cannot, never UTF-8 itself.
+	/// </summary>
+	[Test]
+	public void Detect_Takes_A_Code_Page_For_Bytes_That_Are_Not_UTF8()
+	{
+		// Act
+		FileEncoding? encoding = FileTextCodec.Detect([0xC0, 0xC1, 0xC2]);
+
+		// Assert
+		encoding!.Encoding.CodePage
+			.Should()
+			.NotBe(Encoding.UTF8.CodePage);
+	}
+
+	/// <summary>
 	/// <see cref="FileTextCodec.Detect(ReadOnlySpan{byte}, Encoding)" />: a text that is not UTF-8 takes the
 	/// fallback, with its tabs, line breaks, form feeds, end of file mark and terminal escapes.
 	/// </summary>
@@ -375,23 +391,6 @@ internal sealed class FileTextCodecTests
 		others
 			.Should()
 			.Equal(expected);
-	}
-
-	/// <summary>
-	/// <see cref="FileTextCodec.Fallback" />: the fallback is a code page that reads what UTF-8 cannot, never UTF-8 itself.
-	/// </summary>
-	[Test]
-	public void Fallback_Is_Not_UTF8()
-	{
-		// Act
-		int codePage = FileTextCodec
-			.Fallback
-			.CodePage;
-
-		// Assert
-		codePage
-			.Should()
-			.NotBe(Encoding.UTF8.CodePage);
 	}
 
 	/// <summary>

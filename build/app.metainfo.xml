@@ -9,7 +9,7 @@
 	<summary>${APP_SHORT_SUMMARY}</summary>
 	<url type="homepage">${PUBLISHER_LINK_URL}</url>
 
-	<!-- License of the application itself (SPDX id from AppLicenseId in app.pupnet.conf). -->
+	<!-- License of the application itself (SPDX id from AppLicenseId of the PupNet configuration). -->
 	<project_license>${APP_LICENSE_ID}</project_license>
 	<content_rating type="oars-1.1" />
 

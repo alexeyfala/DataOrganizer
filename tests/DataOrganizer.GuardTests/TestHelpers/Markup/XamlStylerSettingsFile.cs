@@ -22,7 +22,7 @@ internal static class XamlStylerSettingsFile
 	/// <summary>
 	/// Names each setting whose value is not the one a guard checks the markup by, as <c>file: key = value</c>.
 	/// </summary>
-	public static string[] FindUnsupported(params (string Key, object Value, object Supported)[] settings)
+	public static string[] FindUnsupported(params SettingCheck[] settings)
 	{
 		return
 		[

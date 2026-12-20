@@ -3,7 +3,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using Serilog;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -44,7 +43,7 @@ public sealed class WindowsAppResolver : IAppResolver
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<AppResolution> ResolveAsync(string filePath, CancellationToken token = default)
+	public async Task<AppResolution> ResolveAsync(string filePath)
 	{
 		string fileName = Path.GetFileName(filePath);
 
@@ -56,7 +55,7 @@ public sealed class WindowsAppResolver : IAppResolver
 		}
 
 		AssociatedAppInfo? selected = await _appPicker
-			.PickAppAsync(filePath, token)
+			.PickAppAsync(filePath)
 			.ConfigureAwait(false);
 
 		if (selected is null)

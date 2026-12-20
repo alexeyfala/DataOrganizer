@@ -11,11 +11,11 @@ internal sealed class ContentKindTemplate
 	/// <summary>
 	/// Kind of the content the template shows.
 	/// </summary>
-	public object? Kind { get; set; }
+	public object? Kind { get; init; }
 
 	/// <summary>
 	/// Template that shows the content.
 	/// </summary>
-	public IDataTemplate? Template { get; set; }
+	public IDataTemplate? Template { get; init; }
 	#endregion
 }

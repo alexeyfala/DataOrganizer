@@ -42,7 +42,7 @@
 
 	<!--
 		Skip during restore: WiX makes 'EnableDefaultCompileItems = false' global on the
-		restore phase, which would drop Program.cs from the Desktop build (CS5001).
+		restore phase, which would drop the sources from the Desktop build (CS5001).
 		Build the dependency only in the build phase ($(MSBuildRestoreSessionId) is empty).
 		Inside Visual Studio a nested build only looks up the outputs of the references of Setup;
 		BuildingInsideVisualStudio=false makes it build them, as on the command line.

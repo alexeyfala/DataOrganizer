@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
@@ -19,11 +18,11 @@ public interface IKeyboardInputHook
 	/// <summary>
 	/// Starts tracking global keyboard input for the hotkeys of the files in the tree of the work session.
 	/// </summary>
-	Task StartTrackingAsync(CancellationToken token = default);
+	Task StartTrackingAsync();
 
 	/// <summary>
 	/// Stops tracking global keyboard input.
 	/// </summary>
-	Task StopTrackingAsync(CancellationToken token = default);
+	Task StopTrackingAsync();
 	#endregion
 }

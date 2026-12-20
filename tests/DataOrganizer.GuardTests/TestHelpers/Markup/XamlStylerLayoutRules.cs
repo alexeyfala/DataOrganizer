@@ -41,16 +41,66 @@ internal static class XamlStylerLayoutRules
 	public static string[] FindUnsupportedSettings(XamlStylerSettings settings)
 	{
 		return XamlStylerSettingsFile.FindUnsupported(
-			(nameof(settings.AttributeIndentation), settings.AttributeIndentation, 0),
-			(nameof(settings.FirstLineAttributes), settings.FirstLineAttributes, string.Empty),
-			(nameof(settings.IndentWithTabs), settings.IndentWithTabs, true),
-			(nameof(settings.KeepFirstAttributeOnSameLine), settings.KeepFirstAttributeOnSameLine, false),
-			(nameof(settings.MaxAttributesPerLine), settings.MaxAttributesPerLine, 1),
-			(nameof(settings.PutEndingBracketOnNewLine), settings.PutEndingBracketOnNewLine, false),
-			(nameof(settings.RemoveEndingTagOfEmptyElement), settings.RemoveEndingTagOfEmptyElement, true),
-			(nameof(settings.RootElementLineBreakRule), settings.RootElementLineBreakRule, "Default"),
-			(nameof(settings.SpaceBeforeClosingSlash), settings.SpaceBeforeClosingSlash, true),
-			(nameof(settings.SuppressProcessing), settings.SuppressProcessing, false));
+			new()
+			{
+				Key = nameof(settings.AttributeIndentation),
+				Supported = 0,
+				Value = settings.AttributeIndentation
+			},
+			new()
+			{
+				Key = nameof(settings.FirstLineAttributes),
+				Supported = string.Empty,
+				Value = settings.FirstLineAttributes
+			},
+			new()
+			{
+				Key = nameof(settings.IndentWithTabs),
+				Supported = true,
+				Value = settings.IndentWithTabs
+			},
+			new()
+			{
+				Key = nameof(settings.KeepFirstAttributeOnSameLine),
+				Supported = false,
+				Value = settings.KeepFirstAttributeOnSameLine
+			},
+			new()
+			{
+				Key = nameof(settings.MaxAttributesPerLine),
+				Supported = 1,
+				Value = settings.MaxAttributesPerLine
+			},
+			new()
+			{
+				Key = nameof(settings.PutEndingBracketOnNewLine),
+				Supported = false,
+				Value = settings.PutEndingBracketOnNewLine
+			},
+			new()
+			{
+				Key = nameof(settings.RemoveEndingTagOfEmptyElement),
+				Supported = true,
+				Value = settings.RemoveEndingTagOfEmptyElement
+			},
+			new()
+			{
+				Key = nameof(settings.RootElementLineBreakRule),
+				Supported = "Default",
+				Value = settings.RootElementLineBreakRule
+			},
+			new()
+			{
+				Key = nameof(settings.SpaceBeforeClosingSlash),
+				Supported = true,
+				Value = settings.SpaceBeforeClosingSlash
+			},
+			new()
+			{
+				Key = nameof(settings.SuppressProcessing),
+				Supported = false,
+				Value = settings.SuppressProcessing
+			});
 	}
 
 	/// <summary>
@@ -175,9 +225,11 @@ internal static class XamlStylerLayoutRules
 
 		if (text[previousEnd..element.End] != closing)
 		{
-			(int line, string after) = element.Attributes.Length > 0
-				? (GetLastLine(text, element.Attributes[^1]), element.Attributes[^1].Name)
-				: (element.Line, $"<{element.Name}");
+			bool hasAttributes = element.Attributes.Length > 0;
+
+			int line = hasAttributes ? GetLastLine(text, element.Attributes[^1]) : element.Line;
+
+			string after = hasAttributes ? element.Attributes[^1].Name : $"<{element.Name}";
 
 			yield return new(line, $"\"{closing}\" right after {after}");
 		}

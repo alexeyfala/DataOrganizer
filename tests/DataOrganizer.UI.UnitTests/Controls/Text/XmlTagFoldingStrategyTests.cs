@@ -44,9 +44,9 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((0, document.GetLineByNumber(4).EndOffset));
+			.Equal(new { StartOffset = 0, document.GetLineByNumber(4).EndOffset });
 	}
 
 	/// <summary>
@@ -65,12 +65,18 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
 
 		// Assert
-		// A region shows the usual mark, which the engine draws for a block without a name.
-		foldings.Select(static x => (x.StartOffset, x.EndOffset, (string?)x.Name))
+		foldings.Select(static x => x.StartOffset)
 			.Should()
-			.Equal(
-				(0, document.TextLength, "<a>"),
-				(document.GetLineByNumber(2).EndOffset, document.GetLineByNumber(4).EndOffset, null));
+			.Equal(0, document.GetLineByNumber(2).EndOffset);
+
+		foldings.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(document.TextLength, document.GetLineByNumber(4).EndOffset);
+
+		// A region shows the usual mark, which the engine draws for a block without a name.
+		foldings.Select(static x => x.Name)
+			.Should()
+			.Equal("<a>", null);
 	}
 
 	/// <summary>
@@ -89,9 +95,17 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset, x.Name))
+		foldings.Select(static x => x.StartOffset)
 			.Should()
-			.Equal((0, document.TextLength, "<a>"));
+			.Equal(0);
+
+		foldings.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(document.TextLength);
+
+		foldings.Select(static x => x.Name)
+			.Should()
+			.Equal("<a>");
 	}
 
 	/// <summary>
@@ -109,9 +123,17 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset, x.Name))
+		foldings.Select(static x => x.StartOffset)
 			.Should()
-			.Equal((document.GetLineByNumber(2).Offset, document.TextLength, "<a>"));
+			.Equal(document.GetLineByNumber(2).Offset);
+
+		foldings.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(document.TextLength);
+
+		foldings.Select(static x => x.Name)
+			.Should()
+			.Equal("<a>");
 	}
 
 	/// <summary>
@@ -152,9 +174,9 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((document.GetLineByNumber(2).EndOffset, document.GetLineByNumber(4).EndOffset));
+			.Equal(new { StartOffset = document.GetLineByNumber(2).EndOffset, document.GetLineByNumber(4).EndOffset });
 	}
 
 	/// <summary>

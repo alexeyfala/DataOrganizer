@@ -115,9 +115,9 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 	/// <summary>
 	/// Returns the headings of a text, each with the number of its line and its level, in the order of the text.
 	/// </summary>
-	private static List<(int Line, int Level)> FindHeadings(FoldingText text)
+	private static List<MarkdownHeading> FindHeadings(FoldingText text)
 	{
-		List<(int Line, int Level)> headings = [];
+		List<MarkdownHeading> headings = [];
 
 		// The character of the fence of the block of code that the line is in; none outside such a block.
 		char fence = '\0';
@@ -157,7 +157,7 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 
 			if (GetHeadingLevel(mark) is { } level)
 			{
-				headings.Add((number, level));
+				headings.Add(new MarkdownHeading(number, level));
 
 				// Stryker disable once Statement : a heading is no underline either
 				continue;
@@ -168,7 +168,7 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 				&& GetUnderlineLevel(mark) is { } underlineLevel
 				&& IsParagraphLine(text.GetLine(number - 1)))
 			{
-				headings.Add((number - 1, underlineLevel));
+				headings.Add(new MarkdownHeading(number - 1, underlineLevel));
 			}
 		}
 
@@ -183,7 +183,7 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 		List<TextFolding> sections = [];
 
 		// The headings whose sections are still open; a heading closes those of its level and of the deeper ones.
-		List<(int Line, int Level)> openHeadings = [];
+		List<MarkdownHeading> openHeadings = [];
 
 		foreach ((int line, int level) in FindHeadings(text))
 		{
@@ -194,7 +194,7 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 				openHeadings.RemoveAt(openHeadings.Count - 1);
 			}
 
-			openHeadings.Add((line, level));
+			openHeadings.Add(new MarkdownHeading(line, level));
 		}
 
 		foreach ((int line, _) in openHeadings)

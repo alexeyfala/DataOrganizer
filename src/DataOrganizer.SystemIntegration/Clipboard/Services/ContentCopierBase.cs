@@ -2,7 +2,6 @@ using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -30,11 +29,10 @@ public abstract class ContentCopierBase
 	/// </summary>
 	protected async Task<bool> CopyTextAsync(
 		FileDto file,
-		string header,
-		CancellationToken token)
+		string header)
 	{
 		FileTextStatus status = await _fileTextCopier
-			.CopyAsync(file, header, token)
+			.CopyAsync(file, header)
 			.ConfigureAwait(true);
 
 		return FileTextStatusRules.HoldsText(

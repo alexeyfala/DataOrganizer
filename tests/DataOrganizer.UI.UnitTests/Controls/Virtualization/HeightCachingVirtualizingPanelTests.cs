@@ -965,7 +965,7 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		// Arrange
 		ObservableCollection<SizedItem> items = [.. SizedItemFactory.CreateSizedItems(Heights)];
 
-		List<(int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		HeightCachingVirtualizingPanel sut = new();
 
@@ -976,7 +976,7 @@ internal sealed class HeightCachingVirtualizingPanelTests
 			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
 		};
 
-		list.ContainerIndexChanged += (_, e) => changes.Add((e.OldIndex, e.NewIndex));
+		list.ContainerIndexChanged += (_, e) => changes.Add(e);
 
 		ScrollViewer scrollViewer = new()
 		{
@@ -989,9 +989,16 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		items.Insert(0, SizedItemFactory.CreateSizedItem(30.0));
 
 		// Assert
-		changes.Order()
+		changes.Select(static x => new { x.OldIndex, x.NewIndex }).OrderBy(static x => x.OldIndex).ThenBy(static x => x.NewIndex)
 			.Should()
-			.Equal((0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7));
+			.Equal(
+				new { OldIndex = 0, NewIndex = 1 },
+				new { OldIndex = 1, NewIndex = 2 },
+				new { OldIndex = 2, NewIndex = 3 },
+				new { OldIndex = 3, NewIndex = 4 },
+				new { OldIndex = 4, NewIndex = 5 },
+				new { OldIndex = 5, NewIndex = 6 },
+				new { OldIndex = 6, NewIndex = 7 });
 	}
 
 	/// <summary>
@@ -1269,7 +1276,7 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	/// <summary>
 	/// Returns the item shown at the top edge of <paramref name="scrollViewer" /> and the distance to its top edge.
 	/// </summary>
-	private static (int Index, double Top) FindTopItem(ItemsControl list, ScrollViewer scrollViewer)
+	private static TopItem FindTopItem(ItemsControl list, ScrollViewer scrollViewer)
 	{
 		foreach (Control container in list.GetRealizedContainers())
 		{
@@ -1277,7 +1284,7 @@ internal sealed class HeightCachingVirtualizingPanelTests
 
 			if (top <= 0.0 && top + container.Bounds.Height > 0.0)
 			{
-				return (list.IndexFromContainer(container), top);
+				return new(list.IndexFromContainer(container), top);
 			}
 		}
 
@@ -1308,5 +1315,14 @@ internal sealed class HeightCachingVirtualizingPanelTests
 			width: WindowWidth,
 			height: WindowHeight);
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// The item shown at the top edge of a scroll viewer.
+	/// </summary>
+	/// <param name="Index">Index of the item.</param>
+	/// <param name="Top">Top edge of the item relative to the top edge of the viewer.</param>
+	private sealed record TopItem(int Index, double Top);
 	#endregion
 }

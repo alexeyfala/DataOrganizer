@@ -248,7 +248,7 @@ internal sealed class BookmarkMarginTests
 		window.MouseMove(GetLinePoint(sut, line: 5, window));
 
 		// Assert
-		(Rect Bounds, double Opacity, IBrush? Brush) icon = GetIcons(sut.Draw())
+		PaintedIcon icon = GetIcons(sut.Draw())
 			.Should()
 			.ContainSingle()
 			.Which;
@@ -337,7 +337,7 @@ internal sealed class BookmarkMarginTests
 			.Toggle(4);
 
 		// Act
-		(Rect Bounds, double Opacity, IBrush? Brush)[] icons = GetIcons(sut.Draw());
+		PaintedIcon[] icons = GetIcons(sut.Draw());
 
 		// Assert
 		icons
@@ -361,21 +361,23 @@ internal sealed class BookmarkMarginTests
 	/// <summary>
 	/// Returns the bounds, the opacity and the brush of each icon the margin paints.
 	/// </summary>
-	private static (Rect Bounds, double Opacity, IBrush? Brush)[] GetIcons(DrawingGroup drawing)
+	private static PaintedIcon[] GetIcons(DrawingGroup drawing)
 	{
 		// An icon comes as a group with its opacity around a group with its transform.
 		return [.. drawing.Children
 			.OfType<DrawingGroup>()
-			.Select(static x => (
-				x.GetBounds(),
-				x.Opacity,
-				x.Children
+			.Select(static x => new PaintedIcon
+			{
+				Bounds = x.GetBounds(),
+				Brush = x.Children
 					.OfType<DrawingGroup>()
 					.Single()
 					.Children
 					.OfType<GeometryDrawing>()
 					.Single()
-					.Brush))];
+					.Brush,
+				Opacity = x.Opacity
+			})];
 	}
 
 	/// <summary>
@@ -410,6 +412,31 @@ internal sealed class BookmarkMarginTests
 			.LeftMargins
 			.OfType<BookmarkMargin>()
 			.Single();
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// An icon the margin paints.
+	/// </summary>
+	private sealed record PaintedIcon
+	{
+		#region Properties
+		/// <summary>
+		/// Bounds of the icon in the margin.
+		/// </summary>
+		public required Rect Bounds { get; init; }
+
+		/// <summary>
+		/// Brush the icon is painted with.
+		/// </summary>
+		public required IBrush? Brush { get; init; }
+
+		/// <summary>
+		/// Opacity of the icon: 1 for a bookmark, less for the preview under the pointer.
+		/// </summary>
+		public required double Opacity { get; init; }
+		#endregion
 	}
 	#endregion
 }

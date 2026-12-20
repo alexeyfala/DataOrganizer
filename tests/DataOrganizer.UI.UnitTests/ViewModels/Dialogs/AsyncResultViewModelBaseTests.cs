@@ -8,7 +8,6 @@ using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
@@ -138,33 +137,6 @@ internal sealed class AsyncResultViewModelBaseTests
 		exceptionHandler
 			.Received(1)
 			.Watch(dialogClosed);
-	}
-
-	/// <summary>
-	/// <see cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />: a cancelled token stops waiting for the answer.
-	/// </summary>
-	[Test]
-	public async Task GetResultAsync_Stops_Waiting_When_The_Token_Is_Cancelled()
-	{
-		// Arrange
-		using CancellationTokenSource cancellation = new();
-
-		cancellation.Cancel();
-
-		using AutoMock mock = AutoMock.GetLoose();
-
-		YesNoCancelBoxViewModel sut = mock.Create<YesNoCancelBoxViewModel>();
-
-		// Act
-		Func<Task> act = () => sut.GetResultAsync(
-			new TaskCompletionSource().Task,
-			YesNoCancelButtons.YesNoCancel,
-			cancellation.Token);
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<OperationCanceledException>();
 	}
 
 	/// <summary>

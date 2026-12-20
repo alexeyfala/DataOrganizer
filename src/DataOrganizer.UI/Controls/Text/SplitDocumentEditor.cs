@@ -83,11 +83,6 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	public DocumentTextEditor PrimaryEditor { get; }
 
 	/// <summary>
-	/// Editor of the lower half; <c>null</c> until the first split.
-	/// </summary>
-	public DocumentTextEditor? SecondaryEditor { get; private set; }
-
-	/// <summary>
 	/// <c>True</c> when line endings are shown.
 	/// </summary>
 	public bool ShowEndOfLine
@@ -273,6 +268,11 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 
 	/// <inheritdoc cref="ActiveEditor" />
 	private DocumentTextEditor _activeEditor;
+
+	/// <summary>
+	/// Editor of the lower half; <c>null</c> until the first split.
+	/// </summary>
+	private DocumentTextEditor? _secondaryEditor;
 	#endregion
 
 	#region Constructors
@@ -420,7 +420,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 			// The next split starts in the middle again.
 			SetCurrentValue(SplitShareProperty, UiConstants.MiddleSplitShare);
 
-			if (SecondaryEditor is not { } secondaryEditor)
+			if (_secondaryEditor is not { } secondaryEditor)
 			{
 				return;
 			}
@@ -440,16 +440,16 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 		}
 
 		// A document that is never split costs no second editor.
-		if (SecondaryEditor is null)
+		if (_secondaryEditor is null)
 		{
-			SecondaryEditor = CreateEditor(SecondaryEditorName, SecondaryRow);
+			_secondaryEditor = CreateEditor(SecondaryEditorName, SecondaryRow);
 
 			_grid
 				.Children
-				.Add(SecondaryEditor);
+				.Add(_secondaryEditor);
 		}
 
-		SecondaryEditor.IsVisible = true;
+		_secondaryEditor.IsVisible = true;
 
 		// The lower half gets its layout only once it is shown.
 		Dispatcher
@@ -479,7 +479,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	{
 		PrimaryEditor.Dispose();
 
-		SecondaryEditor?.Dispose();
+		_secondaryEditor?.Dispose();
 	}
 
 	/// <summary>
@@ -487,7 +487,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	/// </summary>
 	internal void CopyViewToSecondaryEditor()
 	{
-		if (!IsSplit || SecondaryEditor is not { } secondaryEditor)
+		if (!IsSplit || _secondaryEditor is not { } secondaryEditor)
 		{
 			return;
 		}

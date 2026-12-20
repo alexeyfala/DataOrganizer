@@ -71,11 +71,11 @@ internal sealed class CopyHistoryViewTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			copyHistory
@@ -135,7 +135,7 @@ internal sealed class CopyHistoryViewTests
 		// Assert
 		await fileTextCopier
 			.Received(1)
-			.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyAsync(file, Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -159,11 +159,11 @@ internal sealed class CopyHistoryViewTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			copyHistory

@@ -1,6 +1,5 @@
 using DataOrganizer.Security.Helpers;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Interfaces;
@@ -20,7 +19,6 @@ public interface IDekRewrapper
 		PinnedBuffer dek,
 		PinnedBuffer password,
 		ContentIdentity identity,
-		Func<byte[], CancellationToken, Task> write,
-		CancellationToken token = default);
+		Func<byte[], Task> write);
 	#endregion
 }

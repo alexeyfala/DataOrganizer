@@ -27,7 +27,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Services.Dialogs;
@@ -110,9 +109,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public async Task<AssociatedAppInfo?> PickAppAsync(
-		IEnumerable<AssociatedAppInfo> candidates,
-		CancellationToken token = default)
+	public async Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates)
 	{
 		AppPickerViewModel viewModel = _viewFactory.CreateViewModel<AppPickerViewModel>();
 
@@ -125,14 +122,12 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<AppPickerView>(viewModel);
 
 		return await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task<KeyValueInput?> RequestKeyValueInputAsync(
-		KeyValueInputParameters parameters,
-		CancellationToken token = default)
+	public async Task<KeyValueInput?> RequestKeyValueInputAsync(KeyValueInputParameters parameters)
 	{
 		KeyValueInputViewModel viewModel = _viewFactory.CreateViewModel<KeyValueInputViewModel>();
 
@@ -143,21 +138,25 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<KeyValueInputView>(viewModel, parameters.DialogHostIdentifier);
 
 		if (!await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false) || viewModel.Key is not { } key)
 		{
 			return null;
 		}
 
-		return new(key, viewModel.Value, viewModel.IsSecondaryConfirmed);
+		return new()
+		{
+			IsSecondaryConfirmed = viewModel.IsSecondaryConfirmed,
+			Key = key,
+			Value = viewModel.Value
+		};
 	}
 
 	/// <inheritdoc />
 	public async Task<TextInputResult> RequestMultilineTextAsync(
 		string? text,
 		string? name = null,
-		bool isSensitive = false,
-		CancellationToken token = default)
+		bool isSensitive = false)
 	{
 		MultilineTextEditViewModel viewModel = _viewFactory.CreateViewModel<MultilineTextEditViewModel>();
 
@@ -170,7 +169,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<MultilineTextEditView>(viewModel);
 
 		if (!await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false))
 		{
 			return new();
@@ -184,8 +183,7 @@ public sealed class DialogService :
 		string header,
 		string? label = null,
 		string? description = null,
-		PasswordPromptMode mode = PasswordPromptMode.Verify,
-		CancellationToken token = default)
+		PasswordPromptMode mode = PasswordPromptMode.Verify)
 	{
 		_logger.LogInformation("Show password box");
 
@@ -210,7 +208,7 @@ public sealed class DialogService :
 					DialogHostIdentifiers.Main);
 
 				bool confirmed = await viewModel
-					.GetResultAsync(dialogClosed, token)
+					.GetResultAsync(dialogClosed)
 					.ConfigureAwait(true);
 
 				return CapturePasswordAndScrub(
@@ -228,30 +226,27 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public Task<bool> RequestYesCancelAsync(string text, CancellationToken token = default)
+	public Task<bool> RequestYesCancelAsync(string text)
 	{
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesCancel,
-			DialogHostIdentifiers.Main,
-			token);
+			DialogHostIdentifiers.Main);
 	}
 
 	/// <inheritdoc />
 	public Task<bool> RequestYesNoAsync(
 		string text,
-		string dialogHostIdentifier = DialogHostIdentifiers.Main,
-		CancellationToken token = default)
+		string dialogHostIdentifier = DialogHostIdentifiers.Main)
 	{
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesNo,
-			dialogHostIdentifier,
-			token);
+			dialogHostIdentifier);
 	}
 
 	/// <inheritdoc />
-	public Task<ImportMode> SelectImportModeAsync(CancellationToken token = default)
+	public Task<ImportMode> SelectImportModeAsync()
 	{
 		ImportListSelectorViewModel viewModel = _viewFactory.CreateViewModel<ImportListSelectorViewModel>();
 
@@ -259,13 +254,11 @@ public sealed class DialogService :
 
 		Task dialogClosed = ShowDialogAsync<ImportListSelectorView>(viewModel);
 
-		return viewModel.GetResultAsync(dialogClosed, token);
+		return viewModel.GetResultAsync(dialogClosed);
 	}
 
 	/// <inheritdoc />
-	public async Task<EntityCreationResult?> ShowEntityCreationAsync(
-		string? folderName,
-		CancellationToken token = default)
+	public async Task<EntityCreationResult?> ShowEntityCreationAsync(string? folderName)
 	{
 		EntityCreationViewModel viewModel = _viewFactory.CreateViewModel<EntityCreationViewModel>();
 
@@ -278,7 +271,7 @@ public sealed class DialogService :
 		try
 		{
 			if (!await viewModel
-				.GetResultAsync(dialogClosed, token)
+				.GetResultAsync(dialogClosed)
 				.ConfigureAwait(false))
 			{
 				return null;
@@ -389,8 +382,7 @@ public sealed class DialogService :
 	private async Task<bool> RequestYesAsync(
 		string text,
 		YesNoCancelButtons buttons,
-		string dialogHostIdentifier,
-		CancellationToken token)
+		string dialogHostIdentifier)
 	{
 		YesNoCancelBoxViewModel viewModel = _viewFactory.CreateViewModel<YesNoCancelBoxViewModel>();
 
@@ -401,7 +393,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<YesNoCancelBoxView>(viewModel, dialogHostIdentifier);
 
 		YesNoCancelAnswer result = await viewModel
-			.GetResultAsync(dialogClosed, buttons, token)
+			.GetResultAsync(dialogClosed, buttons)
 			.ConfigureAwait(false);
 
 		return result == YesNoCancelAnswer.Yes;

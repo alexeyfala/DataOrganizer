@@ -29,7 +29,6 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -123,11 +122,11 @@ internal sealed class SelectedFavoritesViewTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);

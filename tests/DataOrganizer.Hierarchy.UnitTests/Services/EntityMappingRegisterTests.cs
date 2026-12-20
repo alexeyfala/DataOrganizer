@@ -194,8 +194,7 @@ internal sealed class EntityMappingRegisterTests
 			.BeEquivalentTo(new
 			{
 				hotkey.Code,
-				hotkey.Mask,
-				hotkey.OwnerId
+				hotkey.Mask
 			});
 	}
 	#endregion

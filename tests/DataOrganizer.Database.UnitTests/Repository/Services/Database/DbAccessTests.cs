@@ -170,9 +170,9 @@ internal sealed class DbAccessTests
 				.Should()
 				.BeOfType<FolderEntity>();
 
-			await folderRepository
+			folderRepository
 				.Received(1)
-				.AddAsync(Arg.Any<FolderEntity>());
+				.Add(Arg.Any<FolderEntity>());
 		}
 		else
 		{
@@ -180,9 +180,9 @@ internal sealed class DbAccessTests
 				.Should()
 				.BeOfType<FileEntity>();
 
-			await fileRepository
+			fileRepository
 				.Received(1)
-				.AddAsync(Arg.Any<FileEntity>());
+				.Add(Arg.Any<FileEntity>());
 		}
 	}
 
@@ -251,9 +251,9 @@ internal sealed class DbAccessTests
 		await sut.AddFilesAsync(files);
 
 		// Assert
-		await repository
+		repository
 			.Received(1)
-			.AddRangeAsync(Arg.Any<IEnumerable<FileEntity>>());
+			.AddRange(Arg.Any<IEnumerable<FileEntity>>());
 
 		await dbContextService
 			.Received(1)
@@ -353,9 +353,9 @@ internal sealed class DbAccessTests
 		await sut.AddFoldersAsync(folders);
 
 		// Assert
-		await repository
+		repository
 			.Received(1)
-			.AddRangeAsync(Arg.Any<IEnumerable<FolderEntity>>());
+			.AddRange(Arg.Any<IEnumerable<FolderEntity>>());
 
 		await dbContextService
 			.Received(1)
@@ -427,19 +427,19 @@ internal sealed class DbAccessTests
 		// Assert
 		await dbContextService
 			.Received(1)
-			.EnsureDeletedAsync(Arg.Any<CancellationToken>());
+			.EnsureDeletedAsync();
 
 		if (useMigrations)
 		{
 			await dbContextService
 				.Received(1)
-				.MigrateAsync(Arg.Any<CancellationToken>());
+				.MigrateAsync();
 		}
 		else
 		{
 			await dbContextService
 				.Received(1)
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>());
+				.EnsureCreatedAsync();
 		}
 	}
 
@@ -522,7 +522,7 @@ internal sealed class DbAccessTests
 
 		await dbMaintenance
 			.Received(1)
-			.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>());
+			.EraseFreePagesOnceAsync();
 	}
 
 	/// <summary>
@@ -554,45 +554,6 @@ internal sealed class DbAccessTests
 		dbMaintenance
 			.Received(1)
 			.ErasePendingBackups();
-	}
-
-	/// <summary>
-	/// <see cref="DbAccess.ConnectAsync" />: a schema update that the token cancelled leaves the database closed for
-	/// writing.
-	/// </summary>
-	[Test]
-	public async Task ConnectAsync_Leaves_The_Database_Closed_After_A_Cancelled_Schema_Update()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbContextService dbContextService = Substitute.For<IDbContextService>();
-
-			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
-				.ThrowsAsync(new OperationCanceledException());
-
-			builder.RegisterInstance(dbContextService);
-
-			builder
-				.RegisterType<MockFileSystem>()
-				.As<IFileSystem>()
-				.SingleInstance();
-		});
-
-		DbAccess sut = mock.Create<DbAccess>();
-
-		// Act
-		DbConnectionStatus result = await sut.ConnectAsync();
-
-		// Assert
-		result
-			.Should()
-			.Be(DbConnectionStatus.FileUnreadable);
-
-		sut.IsWritable
-			.Should()
-			.BeFalse();
 	}
 
 	/// <summary>
@@ -633,9 +594,10 @@ internal sealed class DbAccessTests
 			.Should()
 			.Be(DbConnectionStatus.FileUnreadable);
 
-		sut.ConnectionStatus
+		await sut
+			.Awaiting(static x => x.AddFilesAsync([]))
 			.Should()
-			.Be(DbConnectionStatus.FileUnreadable);
+			.ThrowExactlyAsync<DatabaseNotWritableException>();
 	}
 
 	/// <summary>
@@ -653,7 +615,7 @@ internal sealed class DbAccessTests
 			MockFileSystem files = new();
 
 			dbContextService
-				.CanConnectAsync(Arg.Any<CancellationToken>())
+				.CanConnectAsync()
 				.Returns(true);
 
 			dbContextService
@@ -690,7 +652,7 @@ internal sealed class DbAccessTests
 
 		await dbContextService
 			.DidNotReceive()
-			.MigrateAsync(Arg.Any<CancellationToken>());
+			.MigrateAsync();
 	}
 
 	/// <summary>
@@ -708,7 +670,7 @@ internal sealed class DbAccessTests
 			IDbContextService dbContextService = Substitute.For<IDbContextService>();
 
 			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
+				.EnsureCreatedAsync()
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbContextService);
@@ -733,11 +695,11 @@ internal sealed class DbAccessTests
 
 		await dbMaintenance
 			.DidNotReceive()
-			.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>());
+			.EraseFreePagesOnceAsync();
 	}
 
 	/// <summary>
-	/// <see cref="DbAccess.IsWritable" />: a failed connect closes the database for writing until the next one.
+	/// <see cref="DbAccess.ConnectAsync" />: a failed connect closes the database for writing.
 	/// </summary>
 	[Test]
 	public async Task ConnectAsync_Shuts_The_Writes_Down_After_A_Failure()
@@ -752,7 +714,7 @@ internal sealed class DbAccessTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
+				.EnsureCreatedAsync()
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbContextService);
@@ -769,21 +731,10 @@ internal sealed class DbAccessTests
 
 		DbAccess sut = mock.Create<DbAccess>();
 
-		// Assert
-		sut
-			.IsWritable
-			.Should()
-			.BeTrue();
-
 		// Act
 		await sut.ConnectAsync();
 
 		// Assert
-		sut
-			.IsWritable
-			.Should()
-			.BeFalse();
-
 		await AssertRefusedAsync(() => sut.AddEntityAsync(new()
 		{
 			Index = 0,
@@ -796,7 +747,7 @@ internal sealed class DbAccessTests
 
 		await AssertRefusedAsync(() => sut.AddFoldersAsync([]));
 
-		await AssertRefusedAsync(() => sut.ClearDatabaseAsync());
+		await AssertRefusedAsync(sut.ClearDatabaseAsync);
 
 		await AssertRefusedAsync(() => sut.DeleteAsync(EntityKind.File, Guid.NewGuid()));
 
@@ -845,13 +796,13 @@ internal sealed class DbAccessTests
 				.ThrowAsync<DatabaseNotWritableException>();
 		}
 
-		await fileRepository
+		fileRepository
 			.DidNotReceiveWithAnyArgs()
-			.AddRangeAsync(default!);
+			.AddRange(default!);
 
-		await folderRepository
+		folderRepository
 			.DidNotReceiveWithAnyArgs()
-			.AddAsync(default!);
+			.Add(default!);
 	}
 
 	/// <summary>
@@ -870,7 +821,7 @@ internal sealed class DbAccessTests
 				.Throw(new IOException());
 
 			dbMaintenance
-				.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>())
+				.EraseFreePagesOnceAsync()
 				.ThrowsAsync(new IOException());
 
 			builder.RegisterInstance(dbMaintenance);
@@ -1260,45 +1211,6 @@ internal sealed class DbAccessTests
 	}
 
 	/// <summary>
-	/// <see cref="DbAccess.ExistsAsync" />: reports a wait the token cancelled and stays usable afterwards.
-	/// </summary>
-	[Test]
-	public async Task ExistsAsync_Reports_A_Cancelled_Wait_And_Survives_It()
-	{
-		// Arrange
-		Guid id = Guid.NewGuid();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExplorerItemRepository repository = Substitute.For<IExplorerItemRepository>();
-
-			repository
-				.ExistsAsync(Arg.Any<Expression<Func<ExplorerItemBase, bool>>>())
-				.Returns(true);
-
-			builder.RegisterInstance(repository);
-		});
-
-		DbAccess sut = mock.Create<DbAccess>();
-
-		using CancellationTokenSource cancellation = new();
-
-		cancellation.Cancel();
-
-		// Act
-		Func<Task> act = () => sut.ExistsAsync(id, cancellation.Token);
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<OperationCanceledException>();
-
-		(await sut.ExistsAsync(id))
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
 	/// <see cref="DbAccess.ExistsAsync" />: returns true when an entity matches the id, and asks for that id alone.
 	/// </summary>
 	[Test]
@@ -1617,9 +1529,9 @@ internal sealed class DbAccessTests
 			.Received(1)
 			.RemoveRangeByOwnerIdAsync(fileId, Arg.Any<CancellationToken>());
 
-		await repository
+		repository
 			.Received(keyStrokes.Length)
-			.AddAsync(Arg.Any<HotkeyEntity>(), Arg.Any<CancellationToken>());
+			.Add(Arg.Any<HotkeyEntity>());
 
 		await dbContextService
 			.Received(1)
@@ -1664,9 +1576,9 @@ internal sealed class DbAccessTests
 			.DidNotReceive()
 			.RemoveRangeByOwnerIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
 
-		await repository
+		repository
 			.DidNotReceive()
-			.AddAsync(Arg.Any<HotkeyEntity>(), Arg.Any<CancellationToken>());
+			.Add(Arg.Any<HotkeyEntity>());
 
 		await dbContextService
 			.DidNotReceive()

@@ -33,7 +33,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
@@ -332,13 +331,11 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Is(DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is(DialogHostIdentifiers.Notepad));
 
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(tab.Name)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -377,8 +374,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.DidNotReceive().RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 
 		sut.Tabs
 			.Should()
@@ -399,8 +395,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -686,8 +681,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -910,8 +904,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Is(DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is(DialogHostIdentifiers.Notepad));
 	}
 
 	/// <summary>
@@ -960,8 +953,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.DidNotReceive().RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 
 		sut.Tabs
 			.Should()
@@ -1031,8 +1023,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1088,8 +1079,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1202,9 +1192,9 @@ internal sealed class NotepadViewModelTests
 		NotepadViewModel sut = mock.Create<NotepadViewModel>();
 
 		// Assert
-		sut.Tabs.Select(x => (x.Name, x.FileName))
+		sut.Tabs.Select(x => new { x.Name, x.FileName })
 			.Should()
-			.Equal((firstName, fileNames.GetFileName(firstName)));
+			.Equal(new { Name = firstName, FileName = fileNames.GetFileName(firstName) });
 
 		sut.SelectedTab
 			.Should()
@@ -1780,9 +1770,9 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
+		sut.Tabs.Select(x => new { x.FileName, x.Editor.IsSplit })
 			.Should()
-			.Equal(("b.txt", false), ("a.txt", false));
+			.Equal(new { FileName = "b.txt", IsSplit = false }, new { FileName = "a.txt", IsSplit = false });
 	}
 
 	/// <summary>
@@ -1883,9 +1873,9 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
+		sut.Tabs.Select(x => new { x.FileName, x.Editor.IsSplit })
 			.Should()
-			.Equal(("Notes.txt", true), ("notes.txt", false));
+			.Equal(new { FileName = "Notes.txt", IsSplit = true }, new { FileName = "notes.txt", IsSplit = false });
 	}
 
 	/// <summary>
@@ -2001,9 +1991,9 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => (x.FileName, x.Editor.IsSplit))
+		sut.Tabs.Select(x => new { x.FileName, x.Editor.IsSplit })
 			.Should()
-			.Equal(("Notes.TXT", true), ("a.txt", false));
+			.Equal(new { FileName = "Notes.TXT", IsSplit = true }, new { FileName = "a.txt", IsSplit = false });
 	}
 
 	/// <summary>
@@ -2043,9 +2033,9 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		sut.Tabs.Select(x => (x.Name, x.FileName))
+		sut.Tabs.Select(x => new { x.Name, x.FileName })
 			.Should()
-			.Equal(("notes", "notes.txt"), ("plan", "plan .txt"));
+			.Equal(new { Name = "notes", FileName = "notes.txt" }, new { Name = "plan", FileName = "plan .txt" });
 	}
 
 	/// <summary>
@@ -2854,9 +2844,13 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		(sut.Tabs[0].Editor.IsSplit, sut.Tabs[0].Editor.SplitShare)
+		sut.Tabs[0].Editor.IsSplit
 			.Should()
-			.Be((true, 0.5));
+			.BeTrue();
+
+		sut.Tabs[0].Editor.SplitShare
+			.Should()
+			.Be(0.5);
 	}
 
 	/// <summary>
@@ -3372,16 +3366,13 @@ internal sealed class NotepadViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.DialogHostIdentifier == DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.DialogHostIdentifier == DialogHostIdentifiers.Notepad));
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Name),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Name));
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Name))));
 	}
 
 	/// <summary>
@@ -3407,8 +3398,7 @@ internal sealed class NotepadViewModelTests
 			// The dialog is closed without a name.
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Do<KeyValueInputParameters>(x => parameters = x),
-					Arg.Any<CancellationToken>())
+					Arg.Do<KeyValueInputParameters>(x => parameters = x))
 				.Returns((KeyValueInput?)null);
 
 			builder.RegisterInstance(appEnvironment);
@@ -3462,8 +3452,7 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<KeyValueInputParameters>())
 				.Returns((KeyValueInput?)null);
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3514,9 +3503,11 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput("plan"));
+					Arg.Any<KeyValueInputParameters>())
+				.Returns(new KeyValueInput
+				{
+					Key = "plan"
+				});
 
 			builder.RegisterInstance<INotepadSessionState>(sessionState);
 
@@ -3571,9 +3562,11 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput("Notes"));
+					Arg.Any<KeyValueInputParameters>())
+				.Returns(new KeyValueInput
+				{
+					Key = "Notes"
+				});
 
 			builder.RegisterInstance(textInputPrompt);
 
@@ -3700,9 +3693,13 @@ internal sealed class NotepadViewModelTests
 		sut.SelectedTab = tab;
 
 		// Assert
-		(tab.IsReadOnly, tab.Editor.Document.Text)
+		tab.IsReadOnly
 			.Should()
-			.Be((false, "Text"));
+			.BeFalse();
+
+		tab.Editor.Document.Text
+			.Should()
+			.Be("Text");
 	}
 
 	/// <summary>

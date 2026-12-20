@@ -13,16 +13,6 @@ public interface ISettingsDraft
 	/// <c>True</c> when the edited settings differ from the saved ones.
 	/// </summary>
 	bool IsDirty { get; }
-
-	/// <summary>
-	/// <c>True</c> when the edits are discarded.
-	/// </summary>
-	bool IsDiscarded { get; }
-
-	/// <summary>
-	/// <c>True</c> when the edits are to be saved.
-	/// </summary>
-	bool IsSaved { get; }
 	#endregion
 
 	#region Methods

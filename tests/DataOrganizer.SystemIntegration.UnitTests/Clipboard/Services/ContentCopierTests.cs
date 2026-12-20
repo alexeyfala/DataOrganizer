@@ -20,7 +20,6 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
@@ -52,7 +51,7 @@ internal sealed class ContentCopierTests
 
 			// The file left the database.
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(false);
 
 			builder.RegisterInstance(copyHistory);
@@ -74,7 +73,7 @@ internal sealed class ContentCopierTests
 
 		await fileTextCopier
 			.DidNotReceive()
-			.CopyAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyAsync(Arg.Any<FileDto>(), Arg.Any<string>());
 
 		copyHistory
 			.DidNotReceive()
@@ -97,13 +96,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = [],
@@ -156,13 +155,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Status = FileContentsStatus.Damaged
@@ -214,14 +213,14 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			// The start of a PNG image
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D],
@@ -277,13 +276,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = contents,
@@ -342,13 +341,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetBytes(text),
@@ -409,13 +408,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = Encoding.UTF8.GetBytes(content),
@@ -470,37 +469,6 @@ internal sealed class ContentCopierTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentCopier.CopyAsync" />: a copy given up on reports that nothing was copied.
-	/// </summary>
-	[Test]
-	public async Task CopyAsync_Gives_Up_A_Cancelled_Copy()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
-				.ThrowsAsync(new OperationCanceledException());
-
-			builder.RegisterInstance(dbAccess);
-		});
-
-		ContentCopier sut = mock.Create<ContentCopier>();
-
-		// Act
-		bool result = await sut.CopyAsync(file, showAtOnce: false);
-
-		// Assert
-		result
-			.Should()
-			.BeFalse();
-	}
-
-	/// <summary>
 	/// <see cref="ContentCopier.CopyAsync" />: a failed check of the file reports that nothing was copied.
 	/// </summary>
 	[Test]
@@ -514,7 +482,7 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbAccess);
@@ -548,7 +516,7 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			builder.RegisterInstance(dbAccess);
@@ -564,8 +532,7 @@ internal sealed class ContentCopierTests
 		// Assert
 		await fileTextCopier.Received(1).CopyAsync(
 			file,
-			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))));
 	}
 
 	/// <summary>
@@ -585,13 +552,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(copyHistory);
@@ -633,13 +600,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(status);
 
 			builder.RegisterInstance(copyHistory);
@@ -683,13 +650,13 @@ internal sealed class ContentCopierTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = decrypted,

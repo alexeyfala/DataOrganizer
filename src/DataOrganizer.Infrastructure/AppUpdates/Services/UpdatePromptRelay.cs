@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Infrastructure.AppUpdates.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
@@ -25,9 +24,9 @@ public sealed class UpdatePromptRelay : IUpdatePrompt
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> ConfirmUpdateAsync(string text, CancellationToken token = default)
+	public async Task<bool> ConfirmUpdateAsync(string text)
 	{
-		ConfirmUpdateMessage request = _messenger.Send(new ConfirmUpdateMessage(text, token));
+		ConfirmUpdateMessage request = _messenger.Send(new ConfirmUpdateMessage(text));
 
 		if (!request.HasReceivedResponse)
 		{

@@ -183,11 +183,6 @@ public sealed partial class EditorViewModel :
 	[ObservableProperty]
 	public partial double NavigationColumnWidth { get; set; }
 
-	/// <summary>
-	/// Rows of the tree that show the objects of <see cref="ViewModelBase.Hierarchy" />.
-	/// </summary>
-	public ReadOnlyObservableCollection<ExplorerNodeViewModelBase> Nodes => _nodes;
-
 	/// <inheritdoc cref="RightSideSheetContentKind" />
 	[ObservableProperty]
 	public partial RightSideSheetContentKind RightSideSheetContent { get; set; }
@@ -201,7 +196,7 @@ public sealed partial class EditorViewModel :
 	public HierarchySearchViewModel Search { get; }
 
 	/// <summary>
-	/// The row selected in <see cref="Nodes" />.
+	/// The row selected in <see cref="_nodes" />.
 	/// </summary>
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
@@ -209,7 +204,7 @@ public sealed partial class EditorViewModel :
 	public partial ExplorerNodeViewModelBase? SelectedNode { get; set; }
 
 	/// <summary>
-	/// Rows of <see cref="Nodes" /> that the name filter of the tree shows.
+	/// Rows of <see cref="_nodes" /> that the name filter of the tree shows.
 	/// </summary>
 	public ReadOnlyObservableCollection<ExplorerNodeViewModelBase> ShownNodes => _shownNodes;
 
@@ -1026,7 +1021,9 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc cref="Lock" />
 	private readonly Lock _mutex = new();
 
-	/// <inheritdoc cref="Nodes" />
+	/// <summary>
+	/// Rows of the tree that show the objects of <see cref="ViewModelBase.Hierarchy" />.
+	/// </summary>
 	private readonly ReadOnlyObservableCollection<ExplorerNodeViewModelBase> _nodes;
 
 	/// <inheritdoc cref="INoteEditor" />
@@ -1235,12 +1232,12 @@ public sealed partial class EditorViewModel :
 			.DisposeWith(_disposables);
 
 		// The expanded folders and the selected object of the tree are kept for the next start.
-		Nodes
+		_nodes
 			.MergeManyInTree(x => x.WhenPropertyChanged(y => y.IsExpanded, notifyOnInitialValue: false))
 			.Subscribe(x => SaveIsExpanded(x.Sender.Model.Id, x.Value))
 			.DisposeWith(_disposables);
 
-		Nodes
+		_nodes
 			.MergeManyInTree(x => x.WhenPropertyChanged(y => y.IsSelected, notifyOnInitialValue: false))
 			.Subscribe(x => SaveIsSelected(x.Sender.Model, x.Value))
 			.DisposeWith(_disposables);
@@ -1290,7 +1287,7 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc />
 	public void Receive(CheckMarksChangedMessage message)
 	{
-		foreach (ExplorerNodeViewModelBase node in Nodes
+		foreach (ExplorerNodeViewModelBase node in _nodes
 			.Flatten(static x => x.Children)
 			.Where(x => message.Ids.Contains(x.Model.Id)))
 		{
@@ -1306,7 +1303,7 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc />
 	public void Receive(ConfirmUpdateMessage message)
 	{
-		message.Reply(_confirmationPrompt.RequestYesNoAsync(message.Text, token: message.Token));
+		message.Reply(_confirmationPrompt.RequestYesNoAsync(message.Text));
 	}
 
 	/// <inheritdoc />
@@ -1333,7 +1330,7 @@ public sealed partial class EditorViewModel :
 	public void RestoreSelection()
 	{
 		if (Hierarchy.FindBy(x => _sessionTreeState.IsSelected(x.Id)) is not { } selected
-			|| Nodes.FindNode(selected) is not { } node)
+			|| _nodes.FindNode(selected) is not { } node)
 		{
 			return;
 		}
@@ -1347,11 +1344,10 @@ public sealed partial class EditorViewModel :
 	internal async Task<ExplorerItemDtoBase?> AddCoreAsync(
 		string name,
 		EntityKind kind,
-		FolderDto? parent,
-		CancellationToken token = default)
+		FolderDto? parent)
 	{
 		ExplorerItemDtoBase? dto = await _hierarchyEditor
-			.AddAsync(name, kind, parent, Hierarchy, token)
+			.AddAsync(name, kind, parent, Hierarchy)
 			.ConfigureAwait(true);
 
 		if (dto is not null)
@@ -1360,7 +1356,7 @@ public sealed partial class EditorViewModel :
 			Search.Clear();
 
 			// The folder opens to show what was added to it.
-			if (parent is not null && Nodes.FindNode(parent) is { } folder)
+			if (parent is not null && _nodes.FindNode(parent) is { } folder)
 			{
 				folder.IsExpanded = true;
 			}
@@ -1380,14 +1376,12 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Deletes an object from the database and from <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
-	internal async Task<bool> DeleteCoreAsync(
-		ExplorerItemDtoBase dto,
-		CancellationToken token = default)
+	internal async Task<bool> DeleteCoreAsync(ExplorerItemDtoBase dto)
 	{
 		FolderDto? parent = dto.Parent;
 
 		if (!await _deletion
-			.DeleteAsync(dto, Hierarchy, token)
+			.DeleteAsync(dto, Hierarchy)
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -1424,7 +1418,7 @@ public sealed partial class EditorViewModel :
 		[
 			.. Hierarchy
 				.GetFolders()
-				.Select(Nodes.FindNode)
+				.Select(_nodes.FindNode)
 				.OfType<ExplorerNodeViewModelBase>()
 				.Where(x => x.IsExpanded != isExpanded)
 		];
@@ -1462,7 +1456,7 @@ public sealed partial class EditorViewModel :
 	internal void ShowObject(Guid id)
 	{
 		if (Hierarchy.FindById(id) is not { } found
-			|| Nodes.FindPath(found) is not [.. ExplorerNodeViewModelBase[] folders, _] path)
+			|| _nodes.FindPath(found) is not [.. ExplorerNodeViewModelBase[] folders, _] path)
 		{
 			return;
 		}
@@ -1567,7 +1561,7 @@ public sealed partial class EditorViewModel :
 		foreach (ExplorerNodeViewModelBase folder in Hierarchy
 			.GetFolders()
 			.Where(x => filter.ExpandedIds.Contains(x.Id))
-			.Select(Nodes.FindNode)
+			.Select(_nodes.FindNode)
 			.OfType<ExplorerNodeViewModelBase>())
 		{
 			folder.IsExpanded = true;
@@ -1585,7 +1579,7 @@ public sealed partial class EditorViewModel :
 			return;
 		}
 
-		_scrollSignal.OnNext(Nodes.FindPath(selected.Model));
+		_scrollSignal.OnNext(_nodes.FindPath(selected.Model));
 	}
 
 	/// <summary>
@@ -1805,7 +1799,7 @@ public sealed partial class EditorViewModel :
 	/// </summary>
 	private void Highlight(ExplorerItemDtoBase dto)
 	{
-		if (Nodes.FindNode(dto) is not { } node)
+		if (_nodes.FindNode(dto) is not { } node)
 		{
 			return;
 		}

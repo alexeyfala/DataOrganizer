@@ -99,7 +99,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -118,15 +117,13 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 
 		await passwordPrompt.Received(1).RequestPasswordAsync(
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			PasswordPromptMode.Create,
-			Arg.Any<CancellationToken>());
+			PasswordPromptMode.Create);
 	}
 
 	/// <summary>
@@ -154,7 +151,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -200,7 +196,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -224,15 +219,13 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 
 		await passwordPrompt.Received(1).RequestPasswordAsync(
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>
@@ -259,7 +252,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -320,7 +312,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -434,8 +425,18 @@ internal sealed class FolderProtectionTests
 
 		NoteUpdate[] notes =
 		[
-			new(folder.Id, EntityKind.Folder, RandomValues.CreateBytes(10)),
-			new(files[0].Id, EntityKind.File, RandomValues.CreateBytes(10))
+			new()
+			{
+				Id = folder.Id,
+				Kind = EntityKind.Folder,
+				Note = RandomValues.CreateBytes(10)
+			},
+			new()
+			{
+				Id = files[0].Id,
+				Kind = EntityKind.File,
+				Note = RandomValues.CreateBytes(10)
+			}
 		];
 
 		IEncryptedContentWriter contentWriter = Substitute.For<IEncryptedContentWriter>();
@@ -453,7 +454,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -527,7 +527,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -583,7 +582,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -656,7 +654,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -673,7 +670,6 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 	}
 
@@ -710,7 +706,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -722,7 +717,15 @@ internal sealed class FolderProtectionTests
 				{
 					Converted = [.. DatabaseFactory.CreateValidatedContents(files.Length, isValid: true)],
 					Loaded = [],
-					Notes = [new(folder.Id, EntityKind.Folder, decryptedNote)]
+					Notes =
+					[
+						new()
+						{
+							Id = folder.Id,
+							Kind = EntityKind.Folder,
+							Note = decryptedNote
+						}
+					]
 				});
 
 			IDbBackupService dbBackupService = Substitute.For<IDbBackupService>();
@@ -788,7 +791,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -852,7 +854,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(dek);
 
@@ -941,8 +942,7 @@ internal sealed class FolderProtectionTests
 				.When(x => x.DecryptFolderAsync(
 					folder,
 					Arg.Any<FileDto[]>(),
-					Arg.Any<PinnedBuffer>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<PinnedBuffer>()))
 				.Do(_ => whileDecrypting = [.. progress]);
 
 			unlocker
@@ -950,7 +950,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -1011,7 +1010,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -1031,7 +1029,15 @@ internal sealed class FolderProtectionTests
 						}
 					],
 					Loaded = [],
-					Notes = [new(folder.Id, EntityKind.Folder, decryptedNote)]
+					Notes =
+					[
+						new()
+						{
+							Id = folder.Id,
+							Kind = EntityKind.Folder,
+							Note = decryptedNote
+						}
+					]
 				});
 
 			builder.RegisterInstance(contentWriter);
@@ -1061,7 +1067,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: the password of a new keeper is asked for
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: the password of a new keeper is asked for
 	/// with a confirmation, so a typo cannot lock the files away.
 	/// </summary>
 	[Test]
@@ -1094,12 +1100,11 @@ internal sealed class FolderProtectionTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			PasswordPromptMode.Create,
-			Arg.Any<CancellationToken>());
+			PasswordPromptMode.Create);
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: a folder inside a
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: a folder inside a
 	/// keeper is left alone, and no password is asked for.
 	/// </summary>
 	[Test]
@@ -1130,7 +1135,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: nothing is persisted when a note cannot be encrypted.
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: nothing is persisted when a note cannot be encrypted.
 	/// </summary>
 	[Test]
 	public async Task EncryptFolderAsync_Does_Not_Persist_When_A_Note_Cannot_Be_Encrypted()
@@ -1191,7 +1196,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: the copy of the database is erased when the operation ends.
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: the copy of the database is erased when the operation ends.
 	/// </summary>
 	[Test]
 	public async Task EncryptFolderAsync_Erases_The_Database_Backup([Values] bool isUpdateFailing)
@@ -1287,7 +1292,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: the new password is
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: the new password is
 	/// asked for under a header that names the folder.
 	/// </summary>
 	[Test]
@@ -1318,8 +1323,7 @@ internal sealed class FolderProtectionTests
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>
@@ -1356,7 +1360,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: encrypts the folder and persists the updated file properties.
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: encrypts the folder and persists the updated file properties.
 	/// </summary>
 	[Test]
 	public async Task EncryptFolderAsync_Saves_The_Encrypted_Contents()
@@ -1503,7 +1507,7 @@ internal sealed class FolderProtectionTests
 	}
 
 	/// <summary>
-	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[], CancellationToken)" />: the plain text loaded for the conversion
+	/// <see cref="FolderProtection.EncryptFolderAsync(FolderDto, FileDto[])" />: the plain text loaded for the conversion
 	/// is wiped.
 	/// </summary>
 	[Test]

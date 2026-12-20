@@ -5,7 +5,6 @@ using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Properties;
 using System;
 using System.Globalization;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
@@ -43,10 +42,10 @@ public sealed class UpdateNotifier : IUpdateNotifier
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task NotifyIfUpdateAvailableAsync(CancellationToken token = default)
+	public async Task NotifyIfUpdateAvailableAsync()
 	{
 		UpdateCheckResult result = await _updateCheckService
-			.CheckAsync(token)
+			.CheckAsync()
 			.ConfigureAwait(true);
 
 		if (result is not UpdateAvailable { ReleaseUrl: { } url } update
@@ -62,7 +61,7 @@ public sealed class UpdateNotifier : IUpdateNotifier
 			update.LatestVersion);
 
 		if (!await _updatePrompt
-			.ConfirmUpdateAsync(text, token)
+			.ConfirmUpdateAsync(text)
 			.ConfigureAwait(true))
 		{
 			return;

@@ -1,5 +1,4 @@
 using DataOrganizer.Infrastructure.Settings.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.Settings.Interfaces;
@@ -16,7 +15,6 @@ public interface ISettingsApplier
 	Task ApplySettingsAsync(
 		AppSettings settings,
 		bool wasPersistingClipboard,
-		int previousAutoLockMinutes,
-		CancellationToken token = default);
+		int previousAutoLockMinutes);
 	#endregion
 }

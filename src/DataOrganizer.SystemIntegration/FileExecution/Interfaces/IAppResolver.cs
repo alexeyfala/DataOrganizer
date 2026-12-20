@@ -1,5 +1,4 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -13,6 +12,6 @@ public interface IAppResolver
 	/// <summary>
 	/// Returns the program that opens <paramref name="filePath" />, asking the user when the system has no usable one.
 	/// </summary>
-	Task<AppResolution> ResolveAsync(string filePath, CancellationToken token = default);
+	Task<AppResolution> ResolveAsync(string filePath);
 	#endregion
 }

@@ -79,11 +79,7 @@ internal sealed class MemberDocumentationTests
 	/// </summary>
 	private static string Describe(MemberDeclarationSyntax member)
 	{
-		int line = member
-			.GetLocation()
-			.GetLineSpan()
-			.StartLinePosition
-			.Line;
+		int line = SourceSyntax.GetLine(member, member.SpanStart);
 
 		return $"{member.SyntaxTree.FilePath}:{line + 1} {CodeMaidMemberOrder.GetName(member)}";
 	}

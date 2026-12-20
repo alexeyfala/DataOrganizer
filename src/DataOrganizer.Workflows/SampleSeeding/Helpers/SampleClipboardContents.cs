@@ -1,5 +1,8 @@
 using Bogus;
+using DataOrganizer.SystemIntegration.Clipboard.Helpers;
+using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
+using DataOrganizer.SystemIntegration.Clipboard.Services;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -98,25 +101,36 @@ internal static class SampleClipboardContents
 	}
 
 	/// <summary>
-	/// Returns images of several shapes, one of them with transparent pixels: the size of each and the ARGB color of a pixel
-	/// by its column and row and the size.
+	/// Returns in PNG images of several shapes, one of them with transparent pixels.
 	/// </summary>
-	public static (int Width, int Height, Func<int, int, int, int, uint> Paint)[] CreateImageShapes()
+	public static byte[][] CreateImages(IPngPainter painter)
 	{
-		// One row is one image.
 		return
 		[
-			(64, 64, PaintDisc),
-			(1600, 400, PaintBars),
-			(400, 1200, PaintVerticalGradient),
-			(1920, 1080, PaintDiagonalGradient)
+			painter.Paint(
+				64,
+				64,
+				PaintDisc),
+			painter.Paint(
+				1600,
+				400,
+				PaintBars),
+			painter.Paint(
+				400,
+				1200,
+				PaintVerticalGradient),
+			painter.Paint(
+				1920,
+				1080,
+				PaintDiagonalGradient)
 		];
 	}
 
 	/// <summary>
-	/// Returns texts of every kind the history tells apart: plain, formatted in HTML or RTF, secret, and links.
+	/// Returns the entries of texts of every kind the history tells apart: plain, formatted in HTML or RTF, secret, and
+	/// links.
 	/// </summary>
-	public static (string Text, string? Html, string? Rtf)[] CreateTexts(Faker faker)
+	public static ClipboardTextEntryBase[] CreateTexts(Faker faker)
 	{
 		string html = faker
 			.Lorem
@@ -132,22 +146,25 @@ internal static class SampleClipboardContents
 
 		return
 		[
-			(faker.Lorem.Sentence(), null, null),
-			(SampleDocuments.CreateText(faker), null, null),
-			(SampleDocuments.CreateRussianText(faker), null, null),
-			($"{faker.Lorem.Sentence()} \U0001F389 \U0001F44D", null, null),
-			(SampleText.CSharp, null, null),
-			(faker.Internet.Password(PasswordLength), null, null),
-			(html, CreateHtml(html), null),
-			(rtf, null, CreateRtf(rtf)),
-			(htmlAndRtf, CreateHtml(htmlAndRtf), CreateRtf(htmlAndRtf)),
+			CreateText(faker.Lorem.Sentence()),
+			CreateText(SampleDocuments.CreateText(faker)),
+			CreateText(SampleDocuments.CreateRussianText(faker)),
+			CreateText($"{faker.Lorem.Sentence()} \U0001F389 \U0001F44D"),
+			CreateText(SampleText.CSharp),
+			CreateText(faker.Internet.Password(PasswordLength)),
+			CreateText(html, html: CreateHtml(html)),
+			CreateText(rtf, rtf: CreateRtf(rtf)),
+			CreateText(
+				htmlAndRtf,
+				CreateHtml(htmlAndRtf),
+				CreateRtf(htmlAndRtf)),
 			// A link inside a sentence leaves it a text.
-			($"{faker.Lorem.Sentence()} {CreateLink(faker, "https")} {faker.Lorem.Sentence()}", null, null),
-			(CreateLink(faker, "https"), null, null),
-			($"{CreateLink(faker, "http")}?q={faker.Lorem.Word()}&lang=en", null, null),
-			($"https://{LinkDomain}/{string.Join('/', faker.Lorem.Words(LongLinkWordCount))}", null, null),
+			CreateText($"{faker.Lorem.Sentence()} {CreateLink(faker, "https")} {faker.Lorem.Sentence()}"),
+			CreateText(CreateLink(faker, "https")),
+			CreateText($"{CreateLink(faker, "http")}?q={faker.Lorem.Word()}&lang=en"),
+			CreateText($"https://{LinkDomain}/{string.Join('/', faker.Lorem.Words(LongLinkWordCount))}"),
 			// The spaces around a link are trimmed when it is recognized.
-			($"  {CreateLink(faker, "https")}  ", null, null)
+			CreateText($"  {CreateLink(faker, "https")}  ")
 		];
 	}
 	#endregion
@@ -181,6 +198,25 @@ internal static class SampleClipboardContents
 	/// Returns the RTF of a text in bold.
 	/// </summary>
 	private static string CreateRtf(string text) => $$"""{\rtf1\ansi {\b {{text}}}\par}""";
+
+	/// <summary>
+	/// Returns the entry of a text with the formats that come with it.
+	/// </summary>
+	private static ClipboardTextEntryBase CreateText(
+		string text,
+		string? html = null,
+		string? rtf = null)
+	{
+		// The hash is made as for a captured copy, so the history tells the samples apart in the same way.
+		return ClipboardLogEntryFactory.CreateText(
+			text,
+			html,
+			rtf,
+			ClipboardHistory.ComputeTextEntryHash(
+				text,
+				html,
+				rtf));
+	}
 
 	/// <summary>
 	/// Returns an opaque ARGB color.

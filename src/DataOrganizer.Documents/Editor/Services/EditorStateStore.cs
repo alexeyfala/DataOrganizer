@@ -4,7 +4,6 @@ using DataOrganizer.Shared.Extensions;
 using Serilog;
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.Editor.Services;
@@ -34,21 +33,20 @@ public sealed class EditorStateStore : IEditorStateStore
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<string?> ReadAsync(Guid fileId, CancellationToken token = default)
+	public Task<string?> ReadAsync(Guid fileId)
 	{
-		return _dbAccess.GetFileEditorStateAsync(fileId, token);
+		return _dbAccess.GetFileEditorStateAsync(fileId);
 	}
 
 	/// <inheritdoc />
 	public Task WriteAsync(
 		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		CancellationToken token = default)
+		[StringSyntax(StringSyntaxAttribute.Json)] string json)
 	{
 		_logger.LogDebug(
 			$@"Saving the editor state of ""{fileId}"" in the database:{json}");
 
-		return _dbAccess.UpdateFileEditorStateAsync(fileId, json, token);
+		return _dbAccess.UpdateFileEditorStateAsync(fileId, json);
 	}
 	#endregion
 }

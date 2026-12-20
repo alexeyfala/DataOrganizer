@@ -10,6 +10,7 @@ using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Services;
 using DataOrganizer.Infrastructure.UnitTests.Settings.TestHelpers.Factories;
@@ -439,7 +440,11 @@ internal sealed class DialogServiceTests
 		// Assert
 		input
 			.Should()
-			.Be(new KeyValueInput("Name", IsSecondaryConfirmed: isSecondary));
+			.Be(new KeyValueInput
+			{
+				IsSecondaryConfirmed = isSecondary,
+				Key = "Name"
+			});
 	}
 
 	/// <summary>
@@ -600,9 +605,13 @@ internal sealed class DialogServiceTests
 		window.Close();
 
 		// Assert
-		(viewModel.IsCancelButtonVisible, viewModel.IsNoButtonVisible)
+		viewModel.IsCancelButtonVisible
 			.Should()
-			.Be((isYesCancel, !isYesCancel));
+			.Be(isYesCancel);
+
+		viewModel.IsNoButtonVisible
+			.Should()
+			.Be(!isYesCancel);
 	}
 
 	/// <summary>
@@ -1183,9 +1192,13 @@ internal sealed class DialogServiceTests
 		// Closed before the assertion, otherwise the host leaks into the following tests.
 		window.Close();
 
-		viewModel.IsSaved
+		AppSettings? saved = await viewModelMock
+			.Create<SettingsSession>()
+			.EndAsync();
+
+		saved
 			.Should()
-			.BeFalse();
+			.BeNull();
 	}
 	#endregion
 }

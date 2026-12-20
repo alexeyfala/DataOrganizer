@@ -28,11 +28,6 @@ public sealed partial class EditingFilesViewModel : ObservableObject
 	public partial FileDto? PreviousFile { get; set; }
 
 	/// <summary>
-	/// File of the selected tab.
-	/// </summary>
-	public FileDto? SelectedFile => Items.ElementAtOrDefault(SelectedIndex);
-
-	/// <summary>
 	/// Index of the selected tab.
 	/// </summary>
 	[ObservableProperty]
@@ -46,7 +41,7 @@ public sealed partial class EditingFilesViewModel : ObservableObject
 		Files = [.. Items],
 		// A closed file is no way back.
 		PreviousFile = PreviousFile is { } file && Items.Contains(file) ? file : null,
-		SelectedFile = SelectedFile
+		SelectedFile = Items.ElementAtOrDefault(SelectedIndex)
 	};
 	#endregion
 

@@ -24,7 +24,9 @@ internal static class ItemDtoFactory
 		EntityKind kind = EntityKind.File,
 		string? editorState = null,
 		DateTime? createdAt = null,
-		byte[]? note = null)
+		byte[]? note = null,
+		int? index = null,
+		Guid? parentId = null)
 	{
 		DateTime created = createdAt ?? RandomValues.CreateUtcDateTime();
 
@@ -34,12 +36,13 @@ internal static class ItemDtoFactory
 			EditorState = editorState,
 			EncryptionStatus = encryptionStatus,
 			Id = id == default ? Guid.NewGuid() : id,
-			Index = RandomValues.CreateIntFrom10To100(),
+			Index = index ?? RandomValues.CreateIntFrom10To100(),
 			IsEditing = isEditing,
 			IsExecuting = isExecuting,
 			Kind = kind,
 			Name = RandomString.Create(10),
 			Note = note,
+			ParentId = parentId,
 			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(created)
 		};
 	}
@@ -71,7 +74,9 @@ internal static class ItemDtoFactory
 		in Guid id = default,
 		EncryptionStatus encryptionStatus = EncryptionStatus.None,
 		IEnumerable<ExplorerItemDtoBase>? children = null,
-		byte[]? note = null)
+		byte[]? note = null,
+		int? index = null,
+		Guid? parentId = null)
 	{
 		DateTime createdAt = RandomValues.CreateUtcDateTime();
 
@@ -80,10 +85,11 @@ internal static class ItemDtoFactory
 			CreatedAt = createdAt,
 			EncryptionStatus = encryptionStatus,
 			Id = id == default ? Guid.NewGuid() : id,
-			Index = RandomValues.CreateIntFrom10To100(),
+			Index = index ?? RandomValues.CreateIntFrom10To100(),
 			Kind = EntityKind.Folder,
 			Name = RandomString.Create(10),
 			Note = note,
+			ParentId = parentId,
 			UpdatedAt = RandomValues.CreateUtcDateTimeAfter(createdAt)
 		};
 

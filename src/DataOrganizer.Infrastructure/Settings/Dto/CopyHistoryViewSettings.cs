@@ -20,6 +20,6 @@ public sealed class CopyHistoryViewSettings
 	/// <summary>
 	/// The selected item identifier in <see cref="ItemIds" />.
 	/// </summary>
-	public Guid SelectedItemId { get; set; }
+	public Guid SelectedItemId { get; init; }
 	#endregion
 }

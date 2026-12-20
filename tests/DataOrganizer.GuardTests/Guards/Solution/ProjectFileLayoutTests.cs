@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,7 +40,7 @@ internal sealed class ProjectFileLayoutTests
 		string[] violations =
 		[
 			.. EnumerateProjects(BuildFilePatterns)
-				.SelectMany(static file => file.Project
+				.SelectMany(static file => file.Document.Root!
 					.Descendants("ItemGroup")
 					.SelectMany(FindUnsortedItems)
 					.Select(x => $"{file.FilePath}: {x}"))
@@ -61,7 +62,7 @@ internal sealed class ProjectFileLayoutTests
 		string[] violations =
 		[
 			.. EnumerateProjects("*.csproj")
-				.Select(static file => (file.FilePath, Ranks: ReadRanks(file.Project)))
+				.Select(static file => new { file.FilePath, Ranks = ReadRanks(file.Document.Root!) })
 				.Where(static x => !x.Ranks.SequenceEqual(x.Ranks.Order()))
 				.Select(static x => x.FilePath)
 		];
@@ -83,7 +84,7 @@ internal sealed class ProjectFileLayoutTests
 		string[] violations =
 		[
 			.. EnumerateProjects(BuildFilePatterns)
-				.SelectMany(static file => FindWrongGaps(file.Project)
+				.SelectMany(static file => FindWrongGaps(file.Document.Root!)
 					.Select(x => $"{file.FilePath}: {x}"))
 		];
 
@@ -99,11 +100,11 @@ internal sealed class ProjectFileLayoutTests
 	/// Parses the MSBuild files that match the patterns, whitespace and line numbers kept, each paired with its
 	/// repository-relative path.
 	/// </summary>
-	private static IEnumerable<(string FilePath, XElement Project)> EnumerateProjects(params string[] patterns)
+	private static IEnumerable<MarkupFile> EnumerateProjects(params string[] patterns)
 	{
 		return RepositoryFiles
 			.EnumerateRepositoryFiles(patterns)
-			.Select(static x => (x.FilePath, Project: XDocument.Parse(x.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!));
+			.Select(static x => new MarkupFile(x.FilePath, XDocument.Parse(x.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo)));
 	}
 
 	/// <summary>

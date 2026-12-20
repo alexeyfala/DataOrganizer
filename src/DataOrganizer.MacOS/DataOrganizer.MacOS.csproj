@@ -44,9 +44,10 @@
 	</PropertyGroup>
 
 	<!--
-		Workload set of the macOS recipes of Development_Setup.md, read with sed: keep it on one line. 11.0.101.2 is macos
+		Workload set of the macOS recipes of the setup document, read with sed: keep it on one line. 11.0.101.2 is macos
 		27.3.11109 for Xcode 27.3; another Xcode takes the set from the Installation section of its release notes on
-		https://github.com/dotnet/macios/releases. An Intel Mac builds with the workaround of MacOS_Intel_Build.md.
+		https://github.com/dotnet/macios/releases. An Intel Mac builds with the workaround of the document on the Intel
+		Mac build.
 	-->
 	<PropertyGroup>
 		<MacOSWorkloadSet>11.0.101.2</MacOSWorkloadSet>

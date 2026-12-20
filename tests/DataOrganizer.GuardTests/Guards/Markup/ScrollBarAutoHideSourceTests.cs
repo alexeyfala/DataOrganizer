@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.IO;
 using System.Linq;
@@ -34,7 +35,7 @@ internal sealed partial class ScrollBarAutoHideSourceTests
 	public void Code_Never_Lets_Scroll_Bars_Hide()
 	{
 		// Arrange
-		(string FilePath, string Text)[] code = [.. RepositoryFiles.EnumerateSourceCode()];
+		TextFile[] code = [.. RepositoryFiles.EnumerateSourceCode()];
 
 		// Act
 		string[] files = [.. code
@@ -58,7 +59,7 @@ internal sealed partial class ScrollBarAutoHideSourceTests
 	public void Markup_Never_Lets_Scroll_Bars_Hide()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		// Act
 		string[] places =

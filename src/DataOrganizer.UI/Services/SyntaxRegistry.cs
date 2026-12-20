@@ -156,10 +156,10 @@ internal sealed class SyntaxRegistry : IRegistryOptions, ISyntaxRegistry
 			.Folding;
 
 		// A token of blanks, as some languages have for the end, would close a block comment anywhere.
-		(string Start, string End)? blockComment = comments?.BlockComment is [var start, var end]
+		IList<string>? blockComment = comments?.BlockComment is [var start, var end]
 			&& !string.IsNullOrWhiteSpace(start)
 			&& !string.IsNullOrWhiteSpace(end)
-				? (start, end)
+				? comments.BlockComment
 				: null;
 
 		// A marker without its pair would open blocks that never close.
@@ -169,8 +169,8 @@ internal sealed class SyntaxRegistry : IRegistryOptions, ISyntaxRegistry
 		// They are compiled, as every pass tries them on each line.
 		return SyntaxLanguageProfiles.Find(language) with
 		{
-			BlockCommentEnd = blockComment?.End,
-			BlockCommentStart = blockComment?.Start,
+			BlockCommentEnd = blockComment?[1],
+			BlockCommentStart = blockComment?[0],
 			EndMarker = markers is null ? null : new Regex(markers.End, RegexOptions.Compiled),
 			IsOffSide = folding?.OffSide == true,
 			LineComment = SyntaxLanguageProfiles.FindLineComment(language, comments?.LineComment),

@@ -16,7 +16,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.Storage.Services;
@@ -76,8 +75,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		string name,
 		EntityKind kind,
 		FolderDto? parent,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		_logger.LogInformation($"Adding a {kind switch
 		{
@@ -104,7 +102,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		{
 			// The hierarchy may be bound to the UI, so it changes in the context of the caller.
 			entity = await _dbAccess
-				.AddEntityAsync(parameters, token)
+				.AddEntityAsync(parameters)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)
@@ -155,13 +153,11 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// <inheritdoc />
 	public async Task<bool> DeleteAsync(
 		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		if (!await DeleteEntityAsync(
 			dto,
-			hierarchy,
-			token).ConfigureAwait(false))
+			hierarchy).ConfigureAwait(false))
 		{
 			return false;
 		}
@@ -175,8 +171,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
 		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		List<ExplorerItemDtoBase> deleted = [];
 
@@ -185,8 +180,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 			// The first failure is reported and ends the deletion, as the database is likely out of reach.
 			if (!await DeleteEntityAsync(
 				item,
-				hierarchy,
-				token).ConfigureAwait(true))
+				hierarchy).ConfigureAwait(true))
 			{
 				break;
 			}
@@ -206,10 +200,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> RenameAsync(
-		ExplorerItemDtoBase dto,
-		string newName,
-		CancellationToken token = default)
+	public async Task<bool> RenameAsync(ExplorerItemDtoBase dto, string newName)
 	{
 		if (newName.Equals(dto.Name, StringComparison.Ordinal))
 		{
@@ -233,7 +224,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		try
 		{
 			result = await _dbAccess
-				.RenameAsync(dto.Kind, dto.Id, newName, updatedAt, token)
+				.RenameAsync(dto.Kind, dto.Id, newName, updatedAt)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)
@@ -295,8 +286,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// </summary>
 	private async Task<bool> DeleteEntityAsync(
 		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// Stryker disable once String : wording of a message
 		string errorText = $"{Strings.FailedToDelete} {QuoteBuilder.Build(dto.Name)}";
@@ -307,7 +297,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		{
 			// The hierarchy may be bound to the UI, so it changes in the context of the caller.
 			result = await _dbAccess
-				.DeleteAsync(dto.Kind, dto.Id, token)
+				.DeleteAsync(dto.Kind, dto.Id)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)

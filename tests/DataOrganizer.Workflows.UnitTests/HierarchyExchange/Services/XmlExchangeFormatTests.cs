@@ -61,7 +61,7 @@ internal sealed class XmlExchangeFormatTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -114,7 +114,7 @@ internal sealed class XmlExchangeFormatTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			// The file holds no array of objects.
@@ -167,7 +167,7 @@ internal sealed class XmlExchangeFormatTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(document);
 
 			serializer
@@ -219,7 +219,7 @@ internal sealed class XmlExchangeFormatTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath))
 				.Returns(document);
 
 			serializer

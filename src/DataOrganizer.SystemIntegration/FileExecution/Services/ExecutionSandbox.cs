@@ -6,7 +6,6 @@ using Serilog;
 using System;
 using System.IO;
 using System.IO.Abstractions;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -73,7 +72,7 @@ public sealed class ExecutionSandbox : IExecutionSandbox
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task EraseAsync(CancellationToken token = default)
+	public async Task EraseAsync()
 	{
 		for (int attempt = 1; attempt <= MaxAttemptCount; attempt++)
 		{
@@ -87,7 +86,7 @@ public sealed class ExecutionSandbox : IExecutionSandbox
 			if (attempt > 1)
 			{
 				await Task
-					.Delay(AttemptDelay, _timeProvider, token)
+					.Delay(AttemptDelay, _timeProvider)
 					.ConfigureAwait(false);
 			}
 

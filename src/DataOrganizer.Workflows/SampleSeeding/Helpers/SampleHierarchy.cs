@@ -400,83 +400,527 @@ internal sealed class SampleHierarchy
 	/// </summary>
 	private void AddKnownFiles(FolderEntity root)
 	{
-		// One row is one object; its place in the folder comes from its name.
-		(string Folder, string Name, EntityKind Kind, string Text)[] files =
+		// The place of an object in its folder comes from its name.
+		SampleFile[] files =
 		[
-			("Code", "Program.cs", EntityKind.File, SampleText.CSharp),
-			("Code", "Module.fs", EntityKind.File, SampleText.FSharp),
-			("Code", "Module.vb", EntityKind.File, SampleText.VisualBasic),
-			("Code", "main.c", EntityKind.File, SampleText.C),
-			("Code", "main.cpp", EntityKind.File, SampleText.CPlusPlus),
-			("Code", "Main.java", EntityKind.File, SampleText.Java),
-			("Code", "main.go", EntityKind.File, SampleText.Go),
-			("Code", "main.rs", EntityKind.File, SampleText.Rust),
-			("Code", "Main.swift", EntityKind.File, SampleText.Swift),
-			("Code", "main.dart", EntityKind.File, SampleText.Dart),
-			("Scripts", "script.py", EntityKind.File, SampleText.Python),
-			("Scripts", "script.js", EntityKind.File, SampleText.JavaScript),
-			("Scripts", "script.ps1", EntityKind.File, SampleText.PowerShell),
-			("Scripts", "script.sh", EntityKind.File, SampleText.Shell),
-			("Scripts", "script.bat", EntityKind.File, SampleText.Batch),
-			("Scripts", "script.rb", EntityKind.File, SampleText.Ruby),
-			("Scripts", "script.lua", EntityKind.File, SampleText.Lua),
-			("Scripts", "script.pl", EntityKind.File, SampleText.Perl),
-			("Scripts", "script.php", EntityKind.File, SampleText.Php),
-			("Web", "index.html", EntityKind.File, SampleDocuments.CreateHtml(_faker)),
-			("Web", "styles.css", EntityKind.File, SampleDocuments.CreateCss(_faker)),
-			("Web", "styles.scss", EntityKind.File, SampleDocuments.CreateScss(_faker)),
-			("Web", "app.ts", EntityKind.File, SampleText.TypeScript),
-			("Web", "App.tsx", EntityKind.File, SampleText.TypeScriptReact),
-			("Web", "Index.cshtml", EntityKind.File, SampleText.Razor),
-			("Data", "appsettings.json", EntityKind.File, SampleDocuments.CreateJson(_faker)),
-			("Data", "settings.jsonc", EntityKind.File, SampleDocuments.CreateJsonWithComments(_faker)),
-			("Data", "catalog.xml", EntityKind.File, SampleDocuments.CreateXml(_faker)),
-			("Data", "transform.xsl", EntityKind.File, SampleText.Xsl),
-			("Data", "config.yaml", EntityKind.File, SampleDocuments.CreateYaml(_faker)),
-			("Data", "settings.ini", EntityKind.File, SampleDocuments.CreateIni(_faker)),
-			("Data", "query.sql", EntityKind.File, SampleDocuments.CreateSql(_faker)),
-			("Data", "users.csv", EntityKind.File, SampleDocuments.CreateCsv(_faker)),
-			("Documents", "README.md", EntityKind.File, SampleDocuments.CreateMarkdown(_faker)),
-			("Documents", "notes.txt", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Documents", "app.log", EntityKind.File, SampleDocuments.CreateLog(_faker)),
-			("Documents", "article.tex", EntityKind.File, SampleDocuments.CreateLatex(_faker)),
-			("Documents", "changes.diff", EntityKind.File, SampleDocuments.CreateDiff(_faker)),
-			("Project", "App.csproj", EntityKind.File, SampleText.MsBuild),
-			("Project", "MainWindow.axaml", EntityKind.File, SampleText.Xaml),
-			("Project", "build.dockerfile", EntityKind.File, SampleText.Dockerfile),
-			("Project", "build.mk", EntityKind.File, SampleText.Makefile),
-			("Project", ".gitignore", EntityKind.File, SampleText.GitIgnore),
-			("Project", ".editorconfig", EntityKind.File, SampleText.EditorConfig),
-			("Datasets", "Values", EntityKind.Dataset, SerializeRecords(_records.CreateValueRecords(DatasetRecordCount))),
-			("Datasets", "Key values", EntityKind.Dataset, SerializeRecords(_records.CreateKeyValueRecords(DatasetRecordCount))),
-			("Datasets", "Groups", EntityKind.Dataset, SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))),
-			("Datasets", "Large", EntityKind.Dataset, SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))),
-			("Encrypted/Passwords", "recovery-codes.txt", EntityKind.File, SampleDocuments.CreateRecoveryCodes(_faker)),
-			("Encrypted/Passwords", "secrets.json", EntityKind.File, SampleDocuments.CreateSecrets(_faker)),
-			("Encrypted/Passwords", "Accounts", EntityKind.Dataset, SerializeRecords(_records.CreateAccounts(DatasetRecordCount))),
-			("Encrypted/Private/Documents", "diary.md", EntityKind.File, SampleDocuments.CreateMarkdown(_faker)),
-			("Encrypted/Private/Documents", "contacts.csv", EntityKind.File, SampleDocuments.CreateCsv(_faker)),
-			("Encrypted/Private/Scripts", "backup.bat", EntityKind.File, SampleText.Batch),
-			("Encrypted/Private", "Records", EntityKind.Dataset, SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))),
-			("Encrypted/Private", "Large", EntityKind.Dataset, SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))),
-			("Snippets", "address.txt", EntityKind.File, SampleSnippets.CreateAddress(_faker)),
-			("Snippets", "bank.txt", EntityKind.File, SampleSnippets.CreateBankDetails(_faker)),
-			("Snippets", "email.txt", EntityKind.File, SampleSnippets.CreateEmail(_faker)),
-			("Snippets", "phone.txt", EntityKind.File, SampleSnippets.CreatePhoneNumber(_faker)),
-			("Snippets", "signature.txt", EntityKind.File, SampleSnippets.CreateSignature(_faker)),
-			("Snippets/Secret", "card.txt", EntityKind.File, SampleSnippets.CreateCardPin(_faker)),
-			("Snippets/Secret", "door.txt", EntityKind.File, SampleSnippets.CreateDoorCode(_faker)),
-			("Snippets/Secret", "router.txt", EntityKind.File, SampleSnippets.CreateRouterPassword(_faker)),
-			("Snippets/Secret", "wifi.txt", EntityKind.File, SampleSnippets.CreateWifi(_faker)),
-			("Edge cases/Broken", "Records", EntityKind.Dataset, CutInHalf(SerializeRecords(_records.CreateValueRecords(DatasetRecordCount)))),
-			("Edge cases/Broken/Protected", "letter.txt", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", LongName, EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", "CON.txt", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", "copy.txt", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", "copy.txt", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", ForbiddenName, EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", "notes.txt.", EntityKind.File, SampleDocuments.CreateText(_faker)),
-			("Edge cases/Names", EmojiName, EntityKind.File, SampleDocuments.CreateText(_faker))
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "Program.cs",
+				Text = SampleText.CSharp
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "Module.fs",
+				Text = SampleText.FSharp
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "Module.vb",
+				Text = SampleText.VisualBasic
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "main.c",
+				Text = SampleText.C
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "main.cpp",
+				Text = SampleText.CPlusPlus
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "Main.java",
+				Text = SampleText.Java
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "main.go",
+				Text = SampleText.Go
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "main.rs",
+				Text = SampleText.Rust
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "Main.swift",
+				Text = SampleText.Swift
+			},
+			new()
+			{
+				Folder = "Code",
+				Kind = EntityKind.File,
+				Name = "main.dart",
+				Text = SampleText.Dart
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.py",
+				Text = SampleText.Python
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.js",
+				Text = SampleText.JavaScript
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.ps1",
+				Text = SampleText.PowerShell
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.sh",
+				Text = SampleText.Shell
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.bat",
+				Text = SampleText.Batch
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.rb",
+				Text = SampleText.Ruby
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.lua",
+				Text = SampleText.Lua
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.pl",
+				Text = SampleText.Perl
+			},
+			new()
+			{
+				Folder = "Scripts",
+				Kind = EntityKind.File,
+				Name = "script.php",
+				Text = SampleText.Php
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "index.html",
+				Text = SampleDocuments.CreateHtml(_faker)
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "styles.css",
+				Text = SampleDocuments.CreateCss(_faker)
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "styles.scss",
+				Text = SampleDocuments.CreateScss(_faker)
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "app.ts",
+				Text = SampleText.TypeScript
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "App.tsx",
+				Text = SampleText.TypeScriptReact
+			},
+			new()
+			{
+				Folder = "Web",
+				Kind = EntityKind.File,
+				Name = "Index.cshtml",
+				Text = SampleText.Razor
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "appsettings.json",
+				Text = SampleDocuments.CreateJson(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "settings.jsonc",
+				Text = SampleDocuments.CreateJsonWithComments(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "catalog.xml",
+				Text = SampleDocuments.CreateXml(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "transform.xsl",
+				Text = SampleText.Xsl
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "config.yaml",
+				Text = SampleDocuments.CreateYaml(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "settings.ini",
+				Text = SampleDocuments.CreateIni(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "query.sql",
+				Text = SampleDocuments.CreateSql(_faker)
+			},
+			new()
+			{
+				Folder = "Data",
+				Kind = EntityKind.File,
+				Name = "users.csv",
+				Text = SampleDocuments.CreateCsv(_faker)
+			},
+			new()
+			{
+				Folder = "Documents",
+				Kind = EntityKind.File,
+				Name = "README.md",
+				Text = SampleDocuments.CreateMarkdown(_faker)
+			},
+			new()
+			{
+				Folder = "Documents",
+				Kind = EntityKind.File,
+				Name = "notes.txt",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Documents",
+				Kind = EntityKind.File,
+				Name = "app.log",
+				Text = SampleDocuments.CreateLog(_faker)
+			},
+			new()
+			{
+				Folder = "Documents",
+				Kind = EntityKind.File,
+				Name = "article.tex",
+				Text = SampleDocuments.CreateLatex(_faker)
+			},
+			new()
+			{
+				Folder = "Documents",
+				Kind = EntityKind.File,
+				Name = "changes.diff",
+				Text = SampleDocuments.CreateDiff(_faker)
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = "App.csproj",
+				Text = SampleText.MsBuild
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = "MainWindow.axaml",
+				Text = SampleText.Xaml
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = "build.dockerfile",
+				Text = SampleText.Dockerfile
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = "build.mk",
+				Text = SampleText.Makefile
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = ".gitignore",
+				Text = SampleText.GitIgnore
+			},
+			new()
+			{
+				Folder = "Project",
+				Kind = EntityKind.File,
+				Name = ".editorconfig",
+				Text = SampleText.EditorConfig
+			},
+			new()
+			{
+				Folder = "Datasets",
+				Kind = EntityKind.Dataset,
+				Name = "Values",
+				Text = SerializeRecords(_records.CreateValueRecords(DatasetRecordCount))
+			},
+			new()
+			{
+				Folder = "Datasets",
+				Kind = EntityKind.Dataset,
+				Name = "Key values",
+				Text = SerializeRecords(_records.CreateKeyValueRecords(DatasetRecordCount))
+			},
+			new()
+			{
+				Folder = "Datasets",
+				Kind = EntityKind.Dataset,
+				Name = "Groups",
+				Text = SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
+			},
+			new()
+			{
+				Folder = "Datasets",
+				Kind = EntityKind.Dataset,
+				Name = "Large",
+				Text = SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
+			},
+			new()
+			{
+				Folder = "Encrypted/Passwords",
+				Kind = EntityKind.File,
+				Name = "recovery-codes.txt",
+				Text = SampleDocuments.CreateRecoveryCodes(_faker)
+			},
+			new()
+			{
+				Folder = "Encrypted/Passwords",
+				Kind = EntityKind.File,
+				Name = "secrets.json",
+				Text = SampleDocuments.CreateSecrets(_faker)
+			},
+			new()
+			{
+				Folder = "Encrypted/Passwords",
+				Kind = EntityKind.Dataset,
+				Name = "Accounts",
+				Text = SerializeRecords(_records.CreateAccounts(DatasetRecordCount))
+			},
+			new()
+			{
+				Folder = "Encrypted/Private/Documents",
+				Kind = EntityKind.File,
+				Name = "diary.md",
+				Text = SampleDocuments.CreateMarkdown(_faker)
+			},
+			new()
+			{
+				Folder = "Encrypted/Private/Documents",
+				Kind = EntityKind.File,
+				Name = "contacts.csv",
+				Text = SampleDocuments.CreateCsv(_faker)
+			},
+			new()
+			{
+				Folder = "Encrypted/Private/Scripts",
+				Kind = EntityKind.File,
+				Name = "backup.bat",
+				Text = SampleText.Batch
+			},
+			new()
+			{
+				Folder = "Encrypted/Private",
+				Kind = EntityKind.Dataset,
+				Name = "Records",
+				Text = SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
+			},
+			new()
+			{
+				Folder = "Encrypted/Private",
+				Kind = EntityKind.Dataset,
+				Name = "Large",
+				Text = SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
+			},
+			new()
+			{
+				Folder = "Snippets",
+				Kind = EntityKind.File,
+				Name = "address.txt",
+				Text = SampleSnippets.CreateAddress(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets",
+				Kind = EntityKind.File,
+				Name = "bank.txt",
+				Text = SampleSnippets.CreateBankDetails(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets",
+				Kind = EntityKind.File,
+				Name = "email.txt",
+				Text = SampleSnippets.CreateEmail(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets",
+				Kind = EntityKind.File,
+				Name = "phone.txt",
+				Text = SampleSnippets.CreatePhoneNumber(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets",
+				Kind = EntityKind.File,
+				Name = "signature.txt",
+				Text = SampleSnippets.CreateSignature(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets/Secret",
+				Kind = EntityKind.File,
+				Name = "card.txt",
+				Text = SampleSnippets.CreateCardPin(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets/Secret",
+				Kind = EntityKind.File,
+				Name = "door.txt",
+				Text = SampleSnippets.CreateDoorCode(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets/Secret",
+				Kind = EntityKind.File,
+				Name = "router.txt",
+				Text = SampleSnippets.CreateRouterPassword(_faker)
+			},
+			new()
+			{
+				Folder = "Snippets/Secret",
+				Kind = EntityKind.File,
+				Name = "wifi.txt",
+				Text = SampleSnippets.CreateWifi(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Broken",
+				Kind = EntityKind.Dataset,
+				Name = "Records",
+				Text = CutInHalf(SerializeRecords(_records.CreateValueRecords(DatasetRecordCount)))
+			},
+			new()
+			{
+				Folder = "Edge cases/Broken/Protected",
+				Kind = EntityKind.File,
+				Name = "letter.txt",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = LongName,
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = "CON.txt",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = "copy.txt",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = "copy.txt",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = ForbiddenName,
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = "notes.txt.",
+				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases/Names",
+				Kind = EntityKind.File,
+				Name = EmojiName,
+				Text = SampleDocuments.CreateText(_faker)
+			}
 		];
 
 		// The snippets are favorites with a hotkey: a first key, then two keys along a column of the keyboard, down it for
@@ -521,7 +965,7 @@ internal sealed class SampleHierarchy
 			["Encrypted/Private/Scripts/backup.bat"] = SampleNotes.EncryptedScript,
 			["Scripts"] = SampleNotes.Scripts,
 			["Snippets"] = SampleNotes.CreateSnippetsFolder(
-				hotkeys.Select(static x => (x.Key["Snippets/".Length..], x.Value)),
+				hotkeys.Select(static x => KeyValuePair.Create(x.Key["Snippets/".Length..], x.Value)),
 				KeeperPassword),
 			["Snippets/Secret"] = SampleNotes.Keeper
 		};
@@ -534,7 +978,62 @@ internal sealed class SampleHierarchy
 
 		Dictionary<string, FolderEntity> folders = [];
 
-		foreach ((string folderPath, string name, EntityKind kind, string text) in files)
+		foreach (SampleFile file in files)
+		{
+			AddFileAt(
+				file.Folder,
+				file.Name,
+				file.Kind,
+				TextDefaults.Encoding.GetBytes(file.Text));
+		}
+
+		// These contents are written byte for byte rather than as UTF-8 text.
+		string russianText = SampleDocuments.CreateRussianText(_faker);
+
+		AddFileAt(
+			"Edge cases/Broken",
+			"report.txt",
+			EntityKind.File,
+			_faker.Random.Bytes(BinaryLength));
+
+		// A script of the console, which takes its lines with Windows line breaks.
+		AddFileAt(
+			"Edge cases/Encodings",
+			"cp866.bat",
+			EntityKind.File,
+			Encode($"@echo off\r\necho {russianText}\r\npause\r\n", Cp866));
+
+		// Latin letters give the text the zero bytes by which it is found to be UTF-16 without a mark.
+		AddFileAt(
+			"Edge cases/Encodings",
+			"utf-16-no-bom.txt",
+			EntityKind.File,
+			Encode($"Hello, world! {russianText}", UnmarkedUtf16));
+
+		AddFileAt(
+			"Edge cases/Encodings",
+			"utf-16.txt",
+			EntityKind.File,
+			Encode(russianText, Encoding.Unicode));
+
+		AddFileAt(
+			"Edge cases/Encodings",
+			"utf-8-bom.txt",
+			EntityKind.File,
+			Encode(russianText, Encoding.UTF8));
+
+		AddFileAt(
+			"Edge cases/Encodings",
+			"windows-1251.txt",
+			EntityKind.File,
+			Encode(russianText, Windows1251));
+
+		// Adds an object to the folder of a path, with the note, the hotkey and the damage listed for its path.
+		void AddFileAt(
+			string folderPath,
+			string name,
+			EntityKind kind,
+			byte[] contents)
 		{
 			string path = $"{folderPath}/{name}";
 
@@ -542,40 +1041,17 @@ internal sealed class SampleHierarchy
 				GetOrAddFolder(folderPath),
 				name,
 				kind,
-				TextDefaults.Encoding.GetBytes(text),
+				contents,
 				notes.GetValueOrDefault(path),
 				snippets.ContainsKey(path),
 				hotkeys.GetValueOrDefault(path));
 
-			if (damaged.Contains(path))
+			if (!damaged.Contains(path))
 			{
-				_damagedFileIds.Add(file.Id);
+				return;
 			}
-		}
 
-		// These contents are written byte for byte rather than as UTF-8 text, so the files have a table of their own.
-		string russianText = SampleDocuments.CreateRussianText(_faker);
-
-		(string Folder, string Name, byte[] Contents)[] rawFiles =
-		[
-			("Edge cases/Broken", "report.txt", _faker.Random.Bytes(BinaryLength)),
-			// A script of the console, which takes its lines with Windows line breaks.
-			("Edge cases/Encodings", "cp866.bat", Encode($"@echo off\r\necho {russianText}\r\npause\r\n", Cp866)),
-			// Latin letters give the text the zero bytes by which it is found to be UTF-16 without a mark.
-			("Edge cases/Encodings", "utf-16-no-bom.txt", Encode($"Hello, world! {russianText}", UnmarkedUtf16)),
-			("Edge cases/Encodings", "utf-16.txt", Encode(russianText, Encoding.Unicode)),
-			("Edge cases/Encodings", "utf-8-bom.txt", Encode(russianText, Encoding.UTF8)),
-			("Edge cases/Encodings", "windows-1251.txt", Encode(russianText, Windows1251))
-		];
-
-		foreach ((string folderPath, string name, byte[] contents) in rawFiles)
-		{
-			AddFile(
-				GetOrAddFolder(folderPath),
-				name,
-				EntityKind.File,
-				contents,
-				notes.GetValueOrDefault($"{folderPath}/{name}"));
+			_damagedFileIds.Add(file.Id);
 		}
 
 		// Returns the folder of a path, made on first use after the folders above it.

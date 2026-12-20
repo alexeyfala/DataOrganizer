@@ -243,52 +243,6 @@ internal sealed class HotkeyExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="HotkeyExtensions.ToHotkeyDtos" />: maps keyStrokes to hotkey models with sequential indexes and shared ids.
-	/// </summary>
-	[Test]
-	public void ToHotkeyDtos_Maps_Pairs_With_Sequential_Indexes()
-	{
-		// Arrange
-		Guid id = Guid.NewGuid();
-
-		Guid ownerId = Guid.NewGuid();
-
-		KeyStroke[] keyStrokes =
-		[
-			new() { Code = KeyCode.VcA, Mask = EventMask.LeftCtrl },
-			new() { Code = KeyCode.VcB, Mask = EventMask.LeftShift }
-		];
-
-		// Act
-		HotkeyDto[] result = [.. keyStrokes.ToHotkeyDtos(id, ownerId)];
-
-		// Assert
-		result
-			.Should()
-			.HaveCount(2);
-
-		result[0].Index
-			.Should()
-			.Be(0);
-
-		result[1].Index
-			.Should()
-			.Be(1);
-
-		result
-			.Should()
-			.OnlyContain(x => x.Id == id && x.OwnerId == ownerId);
-
-		result[0].Code
-			.Should()
-			.Be(KeyCode.VcA);
-
-		result[1].Mask
-			.Should()
-			.Be(EventMask.LeftShift);
-	}
-
-	/// <summary>
 	/// <see cref="HotkeyExtensions.ToKeyStrokes" />: maps each hotkey to a key stroke preserving code and mask.
 	/// </summary>
 	[Test]
@@ -301,9 +255,9 @@ internal sealed class HotkeyExtensionsTests
 		KeyStroke[] result = [.. hotkeys.ToKeyStrokes()];
 
 		// Assert
-		result.Select(static x => (x.Code, x.Mask))
+		result.Select(static x => new { x.Code, x.Mask })
 			.Should()
-			.Equal(hotkeys.Select(static x => (x.Code, x.Mask)));
+			.Equal(hotkeys.Select(static x => new { x.Code, x.Mask }));
 	}
 	#endregion
 }

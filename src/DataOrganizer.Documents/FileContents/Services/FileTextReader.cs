@@ -10,7 +10,6 @@ using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.FileContents.Services;
@@ -50,24 +49,23 @@ public sealed class FileTextReader : IFileTextReader
 	/// <inheritdoc />
 	public async Task<FileTextReading> ReadAsync(
 		FileDto file,
-		string header,
-		CancellationToken token = default)
+		string header)
 	{
 		FileContentsReading reading = await _fileContentsReader
-			.ReadAsync(file, header, token)
+			.ReadAsync(file, header)
 			.ConfigureAwait(false);
 
-		return await DecodeAsync(file, reading, token).ConfigureAwait(false);
+		return await DecodeAsync(file, reading).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task<FileTextReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default)
+	public async Task<FileTextReading> ReadUnlockedAsync(FileDto file)
 	{
 		FileContentsReading reading = await _fileContentsReader
-			.ReadUnlockedAsync(file, token)
+			.ReadUnlockedAsync(file)
 			.ConfigureAwait(false);
 
-		return await DecodeAsync(file, reading, token).ConfigureAwait(false);
+		return await DecodeAsync(file, reading).ConfigureAwait(false);
 	}
 	#endregion
 
@@ -77,8 +75,7 @@ public sealed class FileTextReader : IFileTextReader
 	/// </summary>
 	private async Task<FileTextReading> DecodeAsync(
 		FileDto file,
-		FileContentsReading reading,
-		CancellationToken token)
+		FileContentsReading reading)
 	{
 		if (reading.Status == FileContentsStatus.Damaged)
 		{
@@ -100,7 +97,7 @@ public sealed class FileTextReader : IFileTextReader
 
 		try
 		{
-			string? encoding = await FindChosenEncodingAsync(file, token).ConfigureAwait(false);
+			string? encoding = await FindChosenEncodingAsync(file).ConfigureAwait(false);
 
 			if (FileTextCodec.TryRead(contents, encoding) is not { Text: var text })
 			{
@@ -131,11 +128,11 @@ public sealed class FileTextReader : IFileTextReader
 	/// Returns the web name of the encoding chosen for the text of a file, from its state or, for a file not opened yet,
 	/// from the stored one; <c>null</c> when the text takes the encoding found from the contents.
 	/// </summary>
-	private async Task<string?> FindChosenEncodingAsync(FileDto file, CancellationToken token)
+	private async Task<string?> FindChosenEncodingAsync(FileDto file)
 	{
 		// The tree carries no editor states, so a file not opened in the session has its own read on demand.
 		string? json = file.EditorState ?? await _editorStateStore
-			.ReadAsync(file.Id, token)
+			.ReadAsync(file.Id)
 			.ConfigureAwait(false);
 
 		if (json is null)

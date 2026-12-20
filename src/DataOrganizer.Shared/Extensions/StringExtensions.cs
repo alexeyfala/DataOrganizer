@@ -44,17 +44,11 @@ public static partial class StringExtensions
 	}
 
 	/// <summary>
-	/// Performs text trimming.
+	/// Cuts <paramref name="value" /> to <paramref name="maxLength" /> characters and ends a cut text with <c>...</c>.
 	/// </summary>
-	/// <param name="value">Original string.</param>
-	/// <param name="maxLength">Maximum length.</param>
-	/// <param name="suffix">Placeholder suffix for the trimmed string (usually an ellipsis ...)</param>
-	public static string Truncate(
-		this string value,
-		int maxLength,
-		string suffix = "...")
+	public static string Truncate(this string value, int maxLength)
 	{
-		return value[..Math.Min(value.Length, maxLength)] + (value.Length > maxLength ? suffix : string.Empty);
+		return value[..Math.Min(value.Length, maxLength)] + (value.Length > maxLength ? "..." : string.Empty);
 	}
 	#endregion
 

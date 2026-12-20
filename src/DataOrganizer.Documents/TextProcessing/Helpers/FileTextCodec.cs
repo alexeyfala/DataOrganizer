@@ -21,11 +21,6 @@ public static class FileTextCodec
 	/// Encodings that a text can be read in, as a list offers them: Unicode first, then the others by description.
 	/// </summary>
 	public static IReadOnlyList<SelectorChoice> EncodingChoices { get; } = CreateEncodingChoices();
-
-	/// <summary>
-	/// Encoding of the bytes that have no byte order mark and are not UTF-8: the code page of programs without Unicode.
-	/// </summary>
-	public static Encoding Fallback { get; } = FindFallback();
 	#endregion
 
 	#region Data
@@ -58,6 +53,11 @@ public static class FileTextCodec
 		.ToFrozenDictionary(
 			static x => x.WebName,
 			StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>
+	/// Encoding of the bytes that have no byte order mark and are not UTF-8: the code page of programs without Unicode.
+	/// </summary>
+	private static readonly Encoding Fallback = FindFallback();
 
 	/// <summary>
 	/// Encodings that a byte order mark tells; the mark of UTF-32 LE starts with that of UTF-16 LE, so it comes first.

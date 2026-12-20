@@ -5,6 +5,7 @@ using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Factories;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
 
@@ -156,7 +157,7 @@ internal sealed class RealizedItemsTests
 
 		Border third = new();
 
-		List<(Control Container, int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		RealizedItems sut = new();
 
@@ -169,12 +170,23 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[2], items[0], items[1]],
-			(container, oldIndex, newIndex) => changes.Add((container, oldIndex, newIndex)));
+			(container, oldIndex, newIndex) => changes.Add(new(
+				container,
+				oldIndex,
+				newIndex)));
 
 		// Assert
-		changes
+		changes.Select(static x => x.Container)
 			.Should()
-			.Equal((first, 0, 1), (second, 1, 2), (third, 2, 0));
+			.Equal(first, second, third);
+
+		changes.Select(static x => x.OldIndex)
+			.Should()
+			.Equal(0, 1, 2);
+
+		changes.Select(static x => x.NewIndex)
+			.Should()
+			.Equal(1, 2, 0);
 
 		gone
 			.Should()
@@ -195,7 +207,7 @@ internal sealed class RealizedItemsTests
 
 		Border third = new();
 
-		List<(Control Container, int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		RealizedItems sut = new();
 
@@ -208,16 +220,27 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[0], items[2]],
-			(container, oldIndex, newIndex) => changes.Add((container, oldIndex, newIndex)));
+			(container, oldIndex, newIndex) => changes.Add(new(
+				container,
+				oldIndex,
+				newIndex)));
 
 		// Assert
 		gone
 			.Should()
 			.Equal(second);
 
-		changes
+		changes.Select(static x => x.Container)
 			.Should()
-			.Equal((third, 2, 1));
+			.Equal(third);
+
+		changes.Select(static x => x.OldIndex)
+			.Should()
+			.Equal(2);
+
+		changes.Select(static x => x.NewIndex)
+			.Should()
+			.Equal(1);
 
 		sut.GetIndex(second)
 			.Should()
@@ -240,7 +263,7 @@ internal sealed class RealizedItemsTests
 
 		Border third = new();
 
-		List<(Control Container, int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		RealizedItems sut = new();
 
@@ -253,16 +276,27 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[1], items[3]],
-			(container, oldIndex, newIndex) => changes.Add((container, oldIndex, newIndex)));
+			(container, oldIndex, newIndex) => changes.Add(new(
+				container,
+				oldIndex,
+				newIndex)));
 
 		// Assert
 		gone
 			.Should()
 			.Equal(first, third);
 
-		changes
+		changes.Select(static x => x.Container)
 			.Should()
-			.Equal((second, 1, 0));
+			.Equal(second);
+
+		changes.Select(static x => x.OldIndex)
+			.Should()
+			.Equal(1);
+
+		changes.Select(static x => x.NewIndex)
+			.Should()
+			.Equal(0);
 	}
 
 	/// <summary>
@@ -279,7 +313,7 @@ internal sealed class RealizedItemsTests
 
 		Border third = new();
 
-		List<(Control Container, int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		RealizedItems sut = new();
 
@@ -292,12 +326,23 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[0], items[3], items[1], items[2]],
-			(container, oldIndex, newIndex) => changes.Add((container, oldIndex, newIndex)));
+			(container, oldIndex, newIndex) => changes.Add(new(
+				container,
+				oldIndex,
+				newIndex)));
 
 		// Assert
-		changes
+		changes.Select(static x => x.Container)
 			.Should()
-			.Equal((second, 1, 2), (third, 2, 3));
+			.Equal(second, third);
+
+		changes.Select(static x => x.OldIndex)
+			.Should()
+			.Equal(1, 2);
+
+		changes.Select(static x => x.NewIndex)
+			.Should()
+			.Equal(2, 3);
 
 		gone
 			.Should()

@@ -10,7 +10,6 @@ using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.FileContents.Services;
@@ -68,34 +67,27 @@ public sealed class FileContentsReader : IFileContentsReader
 	/// <inheritdoc />
 	public Task<FileContentsReading> ReadAsync(
 		FileDto file,
-		string header,
-		CancellationToken token = default)
+		string header)
 	{
 		return ReadAndOpenAsync(
 			file.Id,
-			contents => OpenAsync(file, contents, header, token),
-			token);
+			contents => OpenAsync(file, contents, header));
 	}
 
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default)
+	public Task<FileContentsReading> ReadUnlockedAsync(FileDto file)
 	{
 		return ReadAndOpenAsync(
 			file.Id,
-			contents => Task.FromResult(OpenUnlocked(file, contents)),
-			token);
+			contents => Task.FromResult(OpenUnlocked(file, contents)));
 	}
 
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadUnlockedAsync(
-		Guid fileId,
-		Guid? keeperId,
-		CancellationToken token = default)
+	public Task<FileContentsReading> ReadUnlockedAsync(Guid fileId, Guid? keeperId)
 	{
 		return ReadAndOpenAsync(
 			fileId,
-			contents => Task.FromResult(Open(keeperId, contents)),
-			token);
+			contents => Task.FromResult(Open(keeperId, contents)));
 	}
 	#endregion
 
@@ -123,8 +115,7 @@ public sealed class FileContentsReader : IFileContentsReader
 	private async Task<byte[]?> OpenAsync(
 		FileDto file,
 		byte[] contents,
-		string header,
-		CancellationToken token)
+		string header)
 	{
 		// Empty content is written without encryption, so neither a password nor a key is needed.
 		if (contents.IsEmpty())
@@ -141,8 +132,7 @@ public sealed class FileContentsReader : IFileContentsReader
 
 			using PinnedBuffer? decryptedDek = await _keeperUnlocker.RequestDekAsync(
 				keeper: root,
-				header: header,
-				token: token).ConfigureAwait(false);
+				header: header).ConfigureAwait(false);
 
 			if (decryptedDek is null)
 			{
@@ -215,11 +205,10 @@ public sealed class FileContentsReader : IFileContentsReader
 	/// </summary>
 	private async Task<FileContentsReading> ReadAndOpenAsync(
 		Guid fileId,
-		Func<byte[], Task<byte[]?>> open,
-		CancellationToken token)
+		Func<byte[], Task<byte[]?>> open)
 	{
 		ValidatedContents result = await _dbAccess
-			.GetFileContentsAsync(fileId, token)
+			.GetFileContentsAsync(fileId)
 			.ConfigureAwait(false);
 
 		if (!result.IsValid)

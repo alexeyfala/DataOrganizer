@@ -28,21 +28,21 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Create_Accepts_The_Password_While_The_Confirmation_Is_Empty()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, _) = CreateSetup(isConfirmationRequired: true);
+		Setup setup = CreateSetup(isConfirmationRequired: true);
 
 		// Act
-		password.Text = new('a', MinimumLength);
+		setup.Password.Text = new('a', MinimumLength);
 
 		// Assert
-		sut.IsPasswordAccepted
+		setup.Sut.IsPasswordAccepted
 			.Should()
 			.BeTrue();
 
-		sut.IsConfirmationMismatched
+		setup.Sut.IsConfirmationMismatched
 			.Should()
 			.BeFalse();
 
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeFalse();
 	}
@@ -58,13 +58,13 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Create_Rates_The_Password(string typed, PasswordStrength expected)
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, _) = CreateSetup(isConfirmationRequired: true);
+		Setup setup = CreateSetup(isConfirmationRequired: true);
 
 		// Act
-		password.Text = typed;
+		setup.Password.Text = typed;
 
 		// Assert
-		sut.Strength
+		setup.Sut.Strength
 			.Should()
 			.Be(expected);
 	}
@@ -77,19 +77,19 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Create_Refuses_A_Differing_Confirmation()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, TextBox confirmation) = CreateSetup(isConfirmationRequired: true);
+		Setup setup = CreateSetup(isConfirmationRequired: true);
 
 		// Act
-		password.Text = new('a', MinimumLength);
+		setup.Password.Text = new('a', MinimumLength);
 
-		confirmation.Text = new('b', MinimumLength);
+		setup.Confirmation.Text = new('b', MinimumLength);
 
 		// Assert
-		sut.IsConfirmationMismatched
+		setup.Sut.IsConfirmationMismatched
 			.Should()
 			.BeTrue();
 
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeFalse();
 	}
@@ -102,23 +102,23 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Create_Refuses_A_Password_Below_The_Minimum_Length()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, TextBox confirmation) = CreateSetup(isConfirmationRequired: true);
+		Setup setup = CreateSetup(isConfirmationRequired: true);
 
 		// Act
-		password.Text = new('a', MinimumLength - 1);
+		setup.Password.Text = new('a', MinimumLength - 1);
 
-		confirmation.Text = password.Text;
+		setup.Confirmation.Text = setup.Password.Text;
 
 		// Assert
-		sut.IsPasswordTooShort
+		setup.Sut.IsPasswordTooShort
 			.Should()
 			.BeTrue();
 
-		sut.IsPasswordAccepted
+		setup.Sut.IsPasswordAccepted
 			.Should()
 			.BeFalse();
 
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeFalse();
 	}
@@ -131,23 +131,23 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Create_Takes_A_Password_Of_The_Minimum_Length()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, TextBox confirmation) = CreateSetup(isConfirmationRequired: true);
+		Setup setup = CreateSetup(isConfirmationRequired: true);
 
 		// Act
-		password.Text = new('a', MinimumLength);
+		setup.Password.Text = new('a', MinimumLength);
 
-		confirmation.Text = password.Text;
+		setup.Confirmation.Text = setup.Password.Text;
 
 		// Assert
-		sut.IsPasswordTooShort
+		setup.Sut.IsPasswordTooShort
 			.Should()
 			.BeFalse();
 
-		sut.IsConfirmationMismatched
+		setup.Sut.IsConfirmationMismatched
 			.Should()
 			.BeFalse();
 
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeTrue();
 	}
@@ -161,13 +161,13 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Edge_Spaces_Are_Refused(string typed)
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, _) = CreateSetup(isConfirmationRequired: false);
+		Setup setup = CreateSetup(isConfirmationRequired: false);
 
 		// Act
-		password.Text = typed;
+		setup.Password.Text = typed;
 
 		// Assert
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeFalse();
 	}
@@ -180,13 +180,13 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Verify_Does_Not_Rate_The_Password()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, _) = CreateSetup(isConfirmationRequired: false);
+		Setup setup = CreateSetup(isConfirmationRequired: false);
 
 		// Act
-		password.Text = "aB3#kL9%mZ2^qT";
+		setup.Password.Text = "aB3#kL9%mZ2^qT";
 
 		// Assert
-		sut.Strength
+		setup.Sut.Strength
 			.Should()
 			.Be(PasswordStrength.None);
 	}
@@ -199,17 +199,17 @@ internal sealed class PasswordValidityBehaviorTests
 	public void Verify_Ignores_The_Minimum_Length()
 	{
 		// Arrange
-		(PasswordValidityBehavior sut, TextBox password, _) = CreateSetup(isConfirmationRequired: false);
+		Setup setup = CreateSetup(isConfirmationRequired: false);
 
 		// Act
-		password.Text = "a";
+		setup.Password.Text = "a";
 
 		// Assert
-		sut.IsPasswordTooShort
+		setup.Sut.IsPasswordTooShort
 			.Should()
 			.BeFalse();
 
-		sut.IsValid
+		setup.Sut.IsValid
 			.Should()
 			.BeTrue();
 	}
@@ -219,7 +219,7 @@ internal sealed class PasswordValidityBehaviorTests
 	/// <summary>
 	/// Builds the behavior attached to a password input and bound to a confirmation input.
 	/// </summary>
-	private static (PasswordValidityBehavior Sut, TextBox Password, TextBox Confirmation) CreateSetup(bool isConfirmationRequired)
+	private static Setup CreateSetup(bool isConfirmationRequired)
 	{
 		TextBox password = new();
 
@@ -234,7 +234,37 @@ internal sealed class PasswordValidityBehaviorTests
 
 		sut.Attach(password);
 
-		return (sut, password, confirmation);
+		return new()
+		{
+			Confirmation = confirmation,
+			Password = password,
+			Sut = sut
+		};
+	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// The behavior attached to a password input and bound to a confirmation input.
+	/// </summary>
+	private sealed record Setup
+	{
+		#region Properties
+		/// <summary>
+		/// Input of the confirmation.
+		/// </summary>
+		public required TextBox Confirmation { get; init; }
+
+		/// <summary>
+		/// Input of the password, which carries the behavior.
+		/// </summary>
+		public required TextBox Password { get; init; }
+
+		/// <summary>
+		/// Behavior under test.
+		/// </summary>
+		public required PasswordValidityBehavior Sut { get; init; }
+		#endregion
 	}
 	#endregion
 }

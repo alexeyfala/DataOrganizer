@@ -13,6 +13,7 @@ using Material.Colors;
 using NSubstitute;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Dialogs;
 
@@ -24,20 +25,25 @@ internal sealed class SettingsViewModelTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="SettingsViewModel.AutoLockMinutes" />: selecting a delay updates the current settings value.
+	/// <see cref="SettingsViewModel.AutoLockMinutes" />: selecting a delay writes it into the draft.
 	/// </summary>
 	[Test]
-	public void CurrentSettings_Applies_AutoLockMinutes()
+	public void AutoLockMinutes_Writes_The_Draft()
 	{
 		// Arrange
 		const int minutes = 5;
 
+		AppSettings draft = SettingsFactory.CreateSettings();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
 		});
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
@@ -46,21 +52,51 @@ internal sealed class SettingsViewModelTests
 		sut.AutoLockMinutes = minutes;
 
 		// Assert
-		sut.CurrentSettings.AutoLockMinutes
+		draft.AutoLockMinutes
 			.Should()
 			.Be(minutes);
 	}
 
 	/// <summary>
-	/// <see cref="SettingsViewModel.CheckForUpdates" />: toggling the flag updates the current settings value.
+	/// <see cref="SettingsViewModel.CheckForUpdates" />: toggling the flag writes it into the draft.
 	/// </summary>
 	[Test]
-	public void CurrentSettings_Applies_CheckForUpdates()
+	public void CheckForUpdates_Writes_The_Draft()
 	{
 		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
+		AppSettings draft = SettingsFactory.CreateSettings(checkForUpdates: false);
 
-		settings.CheckForUpdates = false;
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.CheckForUpdates = true;
+
+		// Assert
+		draft.CheckForUpdates
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.DiscardAndClose" />: the changed settings neither ask for a confirmation on close nor
+	/// get saved, and the dialog closes.
+	/// </summary>
+	[Test]
+	public async Task DiscardAndClose_Drops_The_Changes_And_Closes_The_Dialog()
+	{
+		// Arrange
+		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -68,7 +104,9 @@ internal sealed class SettingsViewModelTests
 
 			settingsStore
 				.Settings
-				.Returns(settings);
+				.Returns(SettingsFactory.CreateSettings());
+
+			builder.RegisterInstance(dialogHostCloser);
 
 			builder.RegisterInstance(settingsStore);
 
@@ -80,48 +118,67 @@ internal sealed class SettingsViewModelTests
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
 
+		sut.CheckForUpdates = !sut.CheckForUpdates;
+
 		// Act
-		sut.CheckForUpdates = true;
+		sut.DiscardAndClose();
+
+		AppSettings? saved = await mock
+			.Create<ISettingsCommit>()
+			.EndAsync();
 
 		// Assert
-		sut.CurrentSettings.CheckForUpdates
+		mock.Create<ISettingsCloseGuard>().ShouldConfirmClose
 			.Should()
-			.BeTrue();
+			.BeFalse();
+
+		saved
+			.Should()
+			.BeNull();
+
+		dialogHostCloser
+			.Received(1)
+			.Close();
 	}
 
 	/// <summary>
-	/// <see cref="SettingsViewModel.Language" />: setting the language updates the current settings language.
+	/// <see cref="SettingsViewModel.Language" />: choosing a language writes its name into the draft.
 	/// </summary>
 	[Test]
-	public void CurrentSettings_Applies_Language()
+	public void Language_Writes_The_Draft()
 	{
 		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
+		const string language = "ja-JP";
+
+		AppSettings draft = SettingsFactory.CreateSettings(language: "en-US");
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
 		});
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
 
 		// Act
-		sut.Language = new(settings.Language);
+		sut.Language = new(language);
 
 		// Assert
-		sut.CurrentSettings.Language
+		draft.Language
 			.Should()
-			.Be(settings.Language);
+			.Be(language);
 	}
 
 	/// <summary>
 	/// <see cref="SettingsViewModel.PrimaryColor" />: setting the primary color applies it and triggers a material theme update.
 	/// </summary>
 	[Test]
-	public void CurrentSettings_Applies_PrimaryColor()
+	public void PrimaryColor_Previews_The_Theme()
 	{
 		// Arrange
 		const ThemePrimaryColor primaryColor = ThemePrimaryColor.Red;
@@ -152,273 +209,6 @@ internal sealed class SettingsViewModelTests
 			Arg.Any<ThemeMode>(),
 			Arg.Any<ThemePrimaryColor>(),
 			Arg.Any<ThemeSecondaryColor>());
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.SecondaryColor" />: setting the secondary color applies it and triggers a material theme update.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Applies_SecondaryColor()
-	{
-		// Arrange
-		const ThemeSecondaryColor secondaryColor = ThemeSecondaryColor.Red;
-
-		IAppThemeService themeService = Substitute.For<IAppThemeService>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(themeService);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Act
-		sut.SecondaryColor = secondaryColor;
-
-		// Assert
-		sut.SecondaryColor
-			.Should()
-			.Be(secondaryColor);
-
-		themeService.Received().SetTheme(
-			Arg.Any<ThemeMode>(),
-			Arg.Any<ThemePrimaryColor>(),
-			Arg.Any<ThemeSecondaryColor>());
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.ShowFavoritesOnHover" />: enabling the flag updates the current settings value.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Applies_ShowFavoritesOnHover()
-	{
-		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
-
-		settings.ShowFavoritesOnHover = false;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
-
-			settingsStore
-				.Settings
-				.Returns(settings);
-
-			builder.RegisterInstance(settingsStore);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Act
-		sut.ShowFavoritesOnHover = true;
-
-		// Assert
-		sut.CurrentSettings.ShowFavoritesOnHover
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.Theme" />: choosing a theme sets the current settings theme and triggers a material theme
-	/// update.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Applies_Theme([Values] ThemeMode theme)
-	{
-		// Arrange
-		IAppThemeService themeService = Substitute.For<IAppThemeService>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(themeService);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Another theme first, so that the chosen one is a change.
-		sut.Theme = theme == ThemeMode.Dark
-			? ThemeMode.Light
-			: ThemeMode.Dark;
-
-		themeService.ClearReceivedCalls();
-
-		// Act
-		sut.Theme = theme;
-
-		// Assert
-		sut.CurrentSettings.Theme
-			.Should()
-			.Be(theme);
-
-		themeService.Received(1).SetTheme(
-			theme,
-			Arg.Any<ThemePrimaryColor>(),
-			Arg.Any<ThemeSecondaryColor>());
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.TrackClipboardHistory" />: enabling the flag updates the current settings value.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Applies_TrackClipboardHistory()
-	{
-		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
-
-		settings.TrackClipboardHistory = false;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
-
-			settingsStore
-				.Settings
-				.Returns(settings);
-
-			builder.RegisterInstance(settingsStore);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Act
-		sut.TrackClipboardHistory = true;
-
-		// Assert
-		sut.CurrentSettings.TrackClipboardHistory
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.TrackHotkeys" />: enabling the flag updates the current settings value.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Applies_TrackHotkeys()
-	{
-		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
-
-		settings.TrackHotkeys = false;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
-
-			settingsStore
-				.Settings
-				.Returns(settings);
-
-			builder.RegisterInstance(settingsStore);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Act
-		sut.TrackHotkeys = true;
-
-		// Assert
-		sut.CurrentSettings.TrackHotkeys
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.CurrentSettings" />: current settings are a copy of the settings manager values.
-	/// </summary>
-	[Test]
-	public void CurrentSettings_Is_Initialized_From_The_Settings_Manager()
-	{
-		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings();
-
-		settings.ShowFavoritesOnHover = true;
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
-
-			settingsStore
-				.Settings
-				.Returns(settings);
-
-			builder.RegisterInstance(settingsStore);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		// Act
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Assert
-		// The view edits a copy: every value is taken over, but never the stored instance itself.
-		sut.CurrentSettings
-			.Should()
-			.Be(settings)
-			.And
-			.NotBeSameAs(settings);
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.DiscardAndClose" />: marks the settings as discarded and closes the dialog.
-	/// </summary>
-	[Test]
-	public void DiscardAndClose_Marks_The_Settings_Discarded_And_Closes_The_Dialog()
-	{
-		// Arrange
-		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(dialogHostCloser);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
-
-		// Act
-		sut.DiscardAndClose();
-
-		// Assert
-		sut.IsDiscarded
-			.Should()
-			.BeTrue();
-
-		dialogHostCloser
-			.Received(1)
-			.Close();
 	}
 
 	/// <summary>
@@ -482,26 +272,75 @@ internal sealed class SettingsViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="SettingsViewModel.RestoreDefaultSettingsCommand" />: fills the view with the default values,
+	/// <see cref="SettingsViewModel.RestoreDefaultSettingsCommand" />: fills the view and the draft with the default values,
 	/// keeps the update bookkeeping and leaves the result unsaved.
 	/// </summary>
 	[Test]
 	public void RestoreDefaultSettingsCommand_Fills_Defaults_Without_Saving()
 	{
 		// Arrange
-		AppSettings settings = SettingsFactory.CreateSettings(trackHotkeys: true);
+		AppSettings draft = SettingsFactory.CreateSettings(
+			trackHotkeys: true,
+			lastNotifiedVersion: "9.9.9",
+			lastUpdateCheckAt: DateTimeOffset.UnixEpoch);
 
-		settings.LastNotifiedVersion = "9.9.9";
-
-		settings.LastUpdateCheckAt = DateTimeOffset.UnixEpoch;
-
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		AppSettings expected = AppSettingsDefaults.Create();
+
+		expected.LastNotifiedVersion = draft.LastNotifiedVersion;
+
+		expected.LastUpdateCheckAt = draft.LastUpdateCheckAt;
+
+		// Act
+		sut
+			.RestoreDefaultSettingsCommand
+			.Execute(null);
+
+		// Assert
+		sut.TrackHotkeys
+			.Should()
+			.Be(expected.TrackHotkeys);
+
+		draft
+			.Should()
+			.Be(expected);
+
+		settingsDraft
+			.DidNotReceive()
+			.Save();
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.SaveAndClose" />: the session ends with the edited settings saved, and the dialog
+	/// closes.
+	/// </summary>
+	[Test]
+	public async Task SaveAndClose_Saves_The_Settings_And_Closes_The_Dialog()
+	{
+		// Arrange
+		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
 			settingsStore
 				.Settings
-				.Returns(settings);
+				.Returns(SettingsFactory.CreateSettings());
+
+			builder.RegisterInstance(dialogHostCloser);
 
 			builder.RegisterInstance(settingsStore);
 
@@ -513,67 +352,19 @@ internal sealed class SettingsViewModelTests
 
 		SettingsViewModel sut = mock.Create<SettingsViewModel>();
 
-		AppSettings defaults = AppSettingsDefaults.Create();
-
-		// Act
-		sut
-			.RestoreDefaultSettingsCommand
-			.Execute(null);
-
-		// Assert
-		sut.TrackHotkeys
-			.Should()
-			.Be(defaults.TrackHotkeys);
-
-		sut.CurrentSettings
-			.Should()
-			.Be(defaults with
-			{
-				LastNotifiedVersion = settings.LastNotifiedVersion,
-				LastUpdateCheckAt = settings.LastUpdateCheckAt
-			});
-
-		sut.IsDirty
-			.Should()
-			.BeTrue();
-
-		settingsStore
-			.DidNotReceive()
-			.Save();
-
-		settingsStore
-			.DidNotReceive()
-			.Overwrite(Arg.Any<AppSettings>());
-	}
-
-	/// <summary>
-	/// <see cref="SettingsViewModel.SaveAndClose" />: marks the settings as saved and closes the dialog.
-	/// </summary>
-	[Test]
-	public void SaveAndClose_Marks_The_Settings_Saved_And_Closes_The_Dialog()
-	{
-		// Arrange
-		IDialogHostCloser dialogHostCloser = Substitute.For<IDialogHostCloser>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(dialogHostCloser);
-
-			builder
-				.RegisterType<SettingsSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+		sut.CheckForUpdates = !sut.CheckForUpdates;
 
 		// Act
 		sut.SaveAndClose();
 
+		AppSettings? saved = await mock
+			.Create<ISettingsCommit>()
+			.EndAsync();
+
 		// Assert
-		sut.IsSaved
+		saved!.CheckForUpdates
 			.Should()
-			.BeTrue();
+			.Be(sut.CheckForUpdates);
 
 		dialogHostCloser
 			.Received(1)
@@ -661,6 +452,43 @@ internal sealed class SettingsViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="SettingsViewModel.SecondaryColor" />: setting the secondary color applies it and triggers a material theme update.
+	/// </summary>
+	[Test]
+	public void SecondaryColor_Previews_The_Theme()
+	{
+		// Arrange
+		const ThemeSecondaryColor secondaryColor = ThemeSecondaryColor.Red;
+
+		IAppThemeService themeService = Substitute.For<IAppThemeService>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(themeService);
+
+			builder
+				.RegisterType<SettingsSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.SecondaryColor = secondaryColor;
+
+		// Assert
+		sut.SecondaryColor
+			.Should()
+			.Be(secondaryColor);
+
+		themeService.Received().SetTheme(
+			Arg.Any<ThemeMode>(),
+			Arg.Any<ThemePrimaryColor>(),
+			Arg.Any<ThemeSecondaryColor>());
+	}
+
+	/// <summary>
 	/// <see cref="SettingsViewModel.SecondaryColors" />: the choice holds the accent colors of Material design, in its order.
 	/// </summary>
 	[Test]
@@ -717,6 +545,144 @@ internal sealed class SettingsViewModelTests
 		sessionState.LastCategoryIndex
 			.Should()
 			.Be(3);
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.ShowFavoritesOnHover" />: enabling the flag writes it into the draft.
+	/// </summary>
+	[Test]
+	public void ShowFavoritesOnHover_Writes_The_Draft()
+	{
+		// Arrange
+		AppSettings draft = SettingsFactory.CreateSettings();
+
+		draft.ShowFavoritesOnHover = false;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.ShowFavoritesOnHover = true;
+
+		// Assert
+		draft.ShowFavoritesOnHover
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.Theme" />: choosing a theme writes it into the draft and shows it at once.
+	/// </summary>
+	[Test]
+	public void Theme_Writes_The_Draft_And_Previews_It([Values] ThemeMode theme)
+	{
+		// Arrange
+		AppSettings draft = SettingsFactory.CreateSettings();
+
+		// Another theme first, so that the chosen one is a change.
+		draft.Theme = theme == ThemeMode.Dark
+			? ThemeMode.Light
+			: ThemeMode.Dark;
+
+		ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.Theme = theme;
+
+		// Assert
+		draft.Theme
+			.Should()
+			.Be(theme);
+
+		settingsDraft.Received(1).PreviewTheme(
+			theme,
+			Arg.Any<ThemePrimaryColor>(),
+			Arg.Any<ThemeSecondaryColor>());
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.TrackClipboardHistory" />: enabling the flag writes it into the draft.
+	/// </summary>
+	[Test]
+	public void TrackClipboardHistory_Writes_The_Draft()
+	{
+		// Arrange
+		AppSettings draft = SettingsFactory.CreateSettings();
+
+		draft.TrackClipboardHistory = false;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.TrackClipboardHistory = true;
+
+		// Assert
+		draft.TrackClipboardHistory
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="SettingsViewModel.TrackHotkeys" />: enabling the flag writes it into the draft.
+	/// </summary>
+	[Test]
+	public void TrackHotkeys_Writes_The_Draft()
+	{
+		// Arrange
+		AppSettings draft = SettingsFactory.CreateSettings(trackHotkeys: false);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ISettingsDraft settingsDraft = Substitute.For<ISettingsDraft>();
+
+			settingsDraft
+				.Begin()
+				.Returns(draft);
+
+			builder.RegisterInstance(settingsDraft);
+		});
+
+		SettingsViewModel sut = mock.Create<SettingsViewModel>();
+
+		// Act
+		sut.TrackHotkeys = true;
+
+		// Assert
+		draft.TrackHotkeys
+			.Should()
+			.BeTrue();
 	}
 	#endregion
 }

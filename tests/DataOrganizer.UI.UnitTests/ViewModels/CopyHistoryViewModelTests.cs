@@ -108,11 +108,11 @@ internal sealed class CopyHistoryViewModelTests
 			WorkSession session = new();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			session
@@ -185,11 +185,11 @@ internal sealed class CopyHistoryViewModelTests
 			WorkSession session = new();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			session
@@ -294,9 +294,9 @@ internal sealed class CopyHistoryViewModelTests
 		sut.Dispose();
 
 		// Assert
-		sut.IsEmpty
+		sut.Items
 			.Should()
-			.BeTrue();
+			.BeEmpty();
 
 		sut.SelectedItem
 			.Should()
@@ -420,17 +420,26 @@ internal sealed class CopyHistoryViewModelTests
 
 		CopyHistoryViewModel sut = mock.Create<CopyHistoryViewModel>();
 
-		sut.Dispose();
+		IMessenger messenger = mock.Create<IMessenger>();
 
 		// Act
-		mock
-			.Create<IMessenger>()
-			.Send(new CopyHistoryFileAddedMessage(ItemDtoFactory.CreateFileDto()));
+		sut.Dispose();
 
 		// Assert
-		sut.IsEmpty
+		messenger
+			.IsRegistered<CopyHistoryClearedMessage>(sut)
 			.Should()
-			.BeTrue();
+			.BeFalse();
+
+		messenger
+			.IsRegistered<CopyHistoryFileAddedMessage>(sut)
+			.Should()
+			.BeFalse();
+
+		messenger
+			.IsRegistered<CopyHistoryFileRemovedMessage>(sut)
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -488,9 +497,9 @@ internal sealed class CopyHistoryViewModelTests
 			.Send(new CopyHistoryClearedMessage());
 
 		// Assert
-		sut.IsEmpty
+		sut.Items
 			.Should()
-			.BeTrue();
+			.BeEmpty();
 
 		sut.HistorySearch
 			.Should()

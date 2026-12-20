@@ -1,6 +1,5 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -12,7 +11,7 @@ public sealed class SystemAppResolver : IAppResolver
 {
 	#region Methods
 	/// <inheritdoc />
-	public Task<AppResolution> ResolveAsync(string filePath, CancellationToken token = default)
+	public Task<AppResolution> ResolveAsync(string filePath)
 	{
 		return Task.FromResult<AppResolution>(new SystemAppResolution());
 	}

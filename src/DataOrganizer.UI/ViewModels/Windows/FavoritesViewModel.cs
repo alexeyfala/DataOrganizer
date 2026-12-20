@@ -25,7 +25,6 @@ using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using Serilog;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Windows;
@@ -316,7 +315,7 @@ public sealed partial class FavoritesViewModel :
 	}
 
 	/// <inheritdoc />
-	public void Receive(ConfirmUpdateMessage message) => message.Reply(ConfirmUpdateAsync(message.Text, message.Token));
+	public void Receive(ConfirmUpdateMessage message) => message.Reply(ConfirmUpdateAsync(message.Text));
 
 	/// <inheritdoc />
 	public void Receive(SessionAutoLockedMessage message) => _exceptionHandler.Watch(_protectionScenarios.LockAsync());
@@ -395,7 +394,7 @@ public sealed partial class FavoritesViewModel :
 	/// <summary>
 	/// Asks whether to open the page of a newer application version, over the favorites shown in the popup.
 	/// </summary>
-	private Task<bool> ConfirmUpdateAsync(string text, CancellationToken token)
+	private Task<bool> ConfirmUpdateAsync(string text)
 	{
 		bool wasPopupOpen = IsPopupOpen;
 
@@ -406,7 +405,7 @@ public sealed partial class FavoritesViewModel :
 			try
 			{
 				return await _confirmationPrompt
-					.RequestYesNoAsync(text, token: token)
+					.RequestYesNoAsync(text)
 					.ConfigureAwait(true);
 			}
 			finally

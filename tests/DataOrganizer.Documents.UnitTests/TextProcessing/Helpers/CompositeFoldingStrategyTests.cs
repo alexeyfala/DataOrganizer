@@ -2,6 +2,7 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Fakes;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,9 +41,9 @@ internal sealed class CompositeFoldingStrategyTests
 		IEnumerable<TextFolding> foldings = sut.CreateNewFoldings(document.Text, []);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -61,9 +62,9 @@ internal sealed class CompositeFoldingStrategyTests
 		IEnumerable<TextFolding> foldings = sut.CreateNewFoldings(document.Text, [CreateBlock(document, 3, 4)]);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (3, 4));
+			.Equal(new LineRange(1, 2), new LineRange(3, 4));
 	}
 
 	/// <summary>
@@ -84,9 +85,9 @@ internal sealed class CompositeFoldingStrategyTests
 		IEnumerable<TextFolding> foldings = sut.CreateNewFoldings(document.Text, []);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (2, 3));
+			.Equal(new LineRange(1, 2), new LineRange(2, 3));
 	}
 
 	/// <summary>
@@ -138,9 +139,12 @@ internal sealed class CompositeFoldingStrategyTests
 		IEnumerable<TextFolding> foldings = sut.CreateNewFoldings(document.Text, []);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 5), (2, 3), (4, 5));
+			.Equal(
+				new LineRange(1, 5),
+				new LineRange(2, 3),
+				new LineRange(4, 5));
 	}
 
 	/// <summary>
@@ -220,9 +224,9 @@ internal sealed class CompositeFoldingStrategyTests
 		IEnumerable<TextFolding> foldings = sut.CreateNewFoldings(document.Text, []);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 3));
+			.Equal(new LineRange(1, 3));
 	}
 
 	/// <summary>
@@ -264,16 +268,6 @@ internal sealed class CompositeFoldingStrategyTests
 			EndOffset = document.GetLineByNumber(endLine).EndOffset,
 			StartOffset = document.GetLineByNumber(startLine).EndOffset
 		};
-	}
-
-	/// <summary>
-	/// Returns the numbers of the first and the last lines of the blocks.
-	/// </summary>
-	private static (int Start, int End)[] GetLines(TextDocument document, IEnumerable<TextFolding> foldings)
-	{
-		return [.. foldings.Select(x => (
-			document.GetLineByOffset(x.StartOffset).LineNumber,
-			document.GetLineByOffset(x.EndOffset).LineNumber))];
 	}
 	#endregion
 }

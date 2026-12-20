@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Xml.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Guards;
 
@@ -30,7 +30,7 @@ internal sealed class ResourceKeyConsistencyTests
 	public void Referenced_Resource_Keys_Are_Declared_Or_Served_By_A_Theme()
 	{
 		// Arrange
-		(string FilePath, XDocument Document)[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
+		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
 		HashSet<string> declared =
 		[
@@ -39,11 +39,11 @@ internal sealed class ResourceKeyConsistencyTests
 				.Select(static key => key.Value))
 		];
 
-		(string FilePath, string Key)[] references =
+		KeyReference[] references =
 		[
 			.. markup.SelectMany(static x => MarkupResourceKeys
 				.ReadReferenced(x.Document)
-				.Select(key => (x.FilePath, Key: key)))
+				.Select(key => new KeyReference(x.FilePath, key)))
 		];
 
 		// Act
@@ -74,5 +74,14 @@ internal sealed class ResourceKeyConsistencyTests
 
 		return application.TryGetResource(key, application.ActualThemeVariant, out _);
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A resource key a markup file references.
+	/// </summary>
+	/// <param name="FilePath">Path of the markup file.</param>
+	/// <param name="Key">Key the file references.</param>
+	private sealed record KeyReference(string FilePath, string Key);
 	#endregion
 }

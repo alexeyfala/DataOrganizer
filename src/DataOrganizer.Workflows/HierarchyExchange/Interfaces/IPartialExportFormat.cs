@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
@@ -14,9 +13,6 @@ public interface IPartialExportFormat : IExchangeFormat
 	/// <summary>
 	/// Writes the objects of the database whose identifiers are in <paramref name="ids" /> to <paramref name="filePath" />.
 	/// </summary>
-	Task ExportPartAsync(
-		string filePath,
-		IReadOnlySet<Guid> ids,
-		CancellationToken token = default);
+	Task ExportPartAsync(string filePath, IReadOnlySet<Guid> ids);
 	#endregion
 }

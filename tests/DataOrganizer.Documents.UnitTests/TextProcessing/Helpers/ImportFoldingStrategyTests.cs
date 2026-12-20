@@ -2,7 +2,7 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
-using System.Collections.Generic;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -52,9 +52,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (4, 5));
+			.Equal(new LineRange(1, 2), new LineRange(4, 5));
 	}
 
 	/// <summary>
@@ -75,9 +75,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2), (4, 5));
+			.Equal(new LineRange(1, 2), new LineRange(4, 5));
 	}
 
 	/// <summary>
@@ -98,9 +98,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -126,9 +126,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset))
+		foldings.Select(static x => new { x.StartOffset, x.EndOffset })
 			.Should()
-			.Equal((start, document.TextLength));
+			.Equal(new { StartOffset = start, EndOffset = document.TextLength });
 	}
 
 	/// <summary>
@@ -179,9 +179,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, lastLine));
+			.Equal(new LineRange(1, lastLine));
 	}
 
 	/// <summary>
@@ -232,9 +232,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -262,9 +262,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, document.LineCount));
+			.Equal(new LineRange(1, document.LineCount));
 	}
 
 	/// <summary>
@@ -285,9 +285,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -315,9 +315,9 @@ internal sealed partial class ImportFoldingStrategyTests
 		TextFolding[] foldings = sut.CreateNewFoldings(text);
 
 		// Assert
-		GetLines(document, foldings)
+		FoldingLines.GetLines(document, foldings)
 			.Should()
-			.Equal((1, 2));
+			.Equal(new LineRange(1, 2));
 	}
 
 	/// <summary>
@@ -437,16 +437,6 @@ internal sealed partial class ImportFoldingStrategyTests
 	/// </summary>
 	[GeneratedRegex(@"^\s*//\s*#endregion\b")]
 	private static partial Regex EndMarkerRegex();
-
-	/// <summary>
-	/// Returns the numbers of the first and the last lines of the blocks.
-	/// </summary>
-	private static (int Start, int End)[] GetLines(TextDocument document, IEnumerable<TextFolding> foldings)
-	{
-		return [.. foldings.Select(x => (
-			document.GetLineByOffset(x.StartOffset).LineNumber,
-			document.GetLineByOffset(x.EndOffset).LineNumber))];
-	}
 
 	/// <summary>
 	/// Matches a line that starts with the word import.

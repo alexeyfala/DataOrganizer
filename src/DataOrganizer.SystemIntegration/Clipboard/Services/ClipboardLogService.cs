@@ -4,6 +4,7 @@ using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.SystemIntegration.Clipboard.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
@@ -108,7 +109,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	private CancellationTokenSource? _pendingClear;
 
 	/// <summary>
-	/// Linked cancellation source created on start from the user token.
+	/// Cancellation source of the polling loop, created on start.
 	/// </summary>
 	private CancellationTokenSource? _stopCts;
 	#endregion
@@ -233,12 +234,12 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 		try
 		{
-			// Touching Entries (and reading IsActive) must happen on the UI thread.
-			(bool wasActive, bool removed) = await _dispatcher
-				.PostAsync(() => (entry.IsActive, _history.Remove(entry)))
+			// Touching Entries (and reading IsActive) must happen on the UI thread; null when the entry is already gone.
+			bool? wasActive = await _dispatcher
+				.PostAsync(() => _history.Remove(entry) ? entry.IsActive : (bool?)null)
 				.ConfigureAwait(false);
 
-			if (!removed)
+			if (wasActive is not { } isActive)
 			{
 				return;
 			}
@@ -248,7 +249,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			NotifyEntryCountChanged();
 
 			// Only the active entry's content actually lives in the system clipboard.
-			isOnClipboard = wasActive;
+			isOnClipboard = isActive;
 		}
 		catch (Exception ex)
 		{
@@ -348,7 +349,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	}
 
 	/// <inheritdoc />
-	public Task StartAsync(CancellationToken token = default)
+	public Task StartAsync()
 	{
 		_logger.LogInformation($"{nameof(ClipboardLogService)}.{nameof(StartAsync)} requested.");
 
@@ -357,7 +358,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			return Task.CompletedTask;
 		}
 
-		CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+		CancellationTokenSource cancellation = new();
 
 		Interlocked
 			.Exchange(ref _stopCts, cancellation)?
@@ -610,7 +611,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	/// Reads the payload of the clipboard the way the history keeps it: its hash and the factory of its entry; <c>null</c>
 	/// when the clipboard holds nothing to capture.
 	/// </summary>
-	private async Task<(byte[] Hash, Func<ClipboardLogEntryBase> CreateEntry)?> ReadPayloadAsync()
+	private async Task<ClipboardPayload?> ReadPayloadAsync()
 	{
 		if (await _clipboard
 			.TryReadFilesAsync()
@@ -618,7 +619,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
 		}
 
 		if (await _clipboard
@@ -627,7 +628,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 		{
 			byte[] hash = SHA256.HashData(png);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
 		}
 
 		if (await _clipboard
@@ -646,7 +647,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 
 			byte[] hash = ClipboardHistory.ComputeTextEntryHash(text, html, rtf);
 
-			return (hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
+			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
 		}
 
 		return null;

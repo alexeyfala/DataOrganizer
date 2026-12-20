@@ -18,8 +18,7 @@ public interface IFolderCipher
 	Task ChangePasswordAsync(
 		FolderDto folder,
 		PinnedBuffer dek,
-		PinnedSecret newPassword,
-		CancellationToken token = default);
+		PinnedSecret newPassword);
 
 	/// <summary>
 	/// Decrypts the files of the keeper with its unwrapped data encryption key.
@@ -27,8 +26,7 @@ public interface IFolderCipher
 	Task DecryptFolderAsync(
 		FolderDto folder,
 		FileDto[] files,
-		PinnedBuffer dek,
-		CancellationToken token = default);
+		PinnedBuffer dek);
 
 	/// <summary>
 	/// Encrypts the files of the folder with a new data encryption key wrapped by the password.

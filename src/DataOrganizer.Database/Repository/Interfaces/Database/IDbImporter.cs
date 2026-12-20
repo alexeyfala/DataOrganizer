@@ -1,8 +1,6 @@
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Exceptions;
 using Microsoft.Data.Sqlite;
-using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.Repository.Interfaces.Database;
@@ -17,9 +15,8 @@ public interface IDbImporter
 	/// Completely clears the database.
 	/// </summary>
 	/// <exception cref="DatabaseNotWritableException">The database does not accept changes.</exception>
-	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be dropped and laid out anew.</exception>
-	Task ClearDatabaseAsync(CancellationToken token = default);
+	Task ClearDatabaseAsync();
 
 	/// <summary>
 	/// <c>True</c> when a SQLite database is valid.

@@ -183,10 +183,17 @@ internal sealed class DialogButtonsTests
 		// Assert
 		Button[] buttons = [.. sut.GetVisualDescendants().OfType<Button>()];
 
-		buttons
-			.Select(static x => (x.Command, x.IsDefault, x.IsCancel))
+		buttons.Select(static x => x.Command)
 			.Should()
-			.Equal((command, true, false), (cancelCommand, false, true));
+			.Equal(command, cancelCommand);
+
+		buttons.Select(static x => x.IsDefault)
+			.Should()
+			.Equal(true, false);
+
+		buttons.Select(static x => x.IsCancel)
+			.Should()
+			.Equal(false, true);
 
 		buttons[0].Content
 			.Should()
@@ -303,17 +310,37 @@ internal sealed class DialogButtonsTests
 			.OfType<Button>()
 			.Single(static x => x.Name == "Confirm");
 
-		(main.IsVisible, confirm.IsVisible)
+		main.IsVisible
 			.Should()
-			.Be((true, false));
+			.BeTrue();
 
-		(main.Command, main.Content, main.Classes.Contains("down"))
+		confirm.IsVisible
 			.Should()
-			.Be((command, "Apply", true));
+			.BeFalse();
 
-		(item.Command, item.Header, item.GetVisualDescendants().OfType<MaterialIcon>().Any())
+		main.Command
 			.Should()
-			.Be((secondaryCommand, "Apply and show", false));
+			.Be(command);
+
+		main.Content
+			.Should()
+			.Be("Apply");
+
+		main.Classes
+			.Should()
+			.Contain("down");
+
+		item.Command
+			.Should()
+			.Be(secondaryCommand);
+
+		item.Header
+			.Should()
+			.Be("Apply and show");
+
+		item.GetVisualDescendants().OfType<MaterialIcon>()
+			.Should()
+			.BeEmpty();
 	}
 	#endregion
 }

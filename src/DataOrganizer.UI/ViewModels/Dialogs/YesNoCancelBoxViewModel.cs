@@ -4,7 +4,6 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -81,8 +80,7 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 	/// <inheritdoc cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />
 	public Task<YesNoCancelAnswer> GetResultAsync(
 		Task dialogClosed,
-		YesNoCancelButtons variant,
-		CancellationToken token = default)
+		YesNoCancelButtons variant)
 	{
 		switch (variant)
 		{
@@ -112,8 +110,7 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 
 		return GetResultAsync(
 			dialogClosed,
-			defaultResult: YesNoCancelAnswer.Cancel,
-			token: token);
+			defaultResult: YesNoCancelAnswer.Cancel);
 	}
 	#endregion
 }

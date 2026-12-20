@@ -11,7 +11,6 @@ using System.IO.Abstractions;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Threading;
 using System.Threading.Tasks;
 using DrawingBitmap = System.Drawing.Bitmap;
 using Icon = System.Drawing.Icon;
@@ -91,7 +90,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath, CancellationToken token = default)
+	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath)
 	{
 		string extension = Path.GetExtension(filePath);
 
@@ -119,7 +118,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 		}
 
 		return await _appPickerPrompt
-			.PickAppAsync(candidates, token)
+			.PickAppAsync(candidates)
 			.ConfigureAwait(false);
 	}
 
@@ -386,9 +385,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 	/// so a single broken registry record does not crash the picker.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	private AssociatedAppInfo[] EnumerateCandidates(
-		string extension,
-		NativeMethods.AssocFilter filter = NativeMethods.AssocFilter.None)
+	private AssociatedAppInfo[] EnumerateCandidates(string extension)
 	{
 		NativeMethods.IEnumAssocHandlers? enumerator = null;
 
@@ -396,7 +393,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 		{
 			int hr = NativeMethods.SHAssocEnumHandlers(
 				string.IsNullOrEmpty(extension) ? null : extension,
-				filter,
+				NativeMethods.AssocFilter.None,
 				out enumerator);
 
 			if (hr != HResultOk || enumerator is null)
@@ -537,12 +534,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 			/// <summary>
 			/// All handlers registered for the file type.
 			/// </summary>
-			None = 0,
-
-			/// <summary>
-			/// Only the handlers recommended for the file type.
-			/// </summary>
-			Recommended = 1
+			None = 0
 		}
 
 		/// <summary>

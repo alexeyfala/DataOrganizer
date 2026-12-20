@@ -18,7 +18,6 @@ using SharpHook.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
@@ -30,36 +29,6 @@ namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
 internal sealed class EntityLoaderTests
 {
 	#region Methods
-	/// <summary>
-	/// <see cref="EntityLoader.LoadHierarchyAsync" />: a cancelled load is the caller giving up,
-	/// so it leaves as a cancellation.
-	/// </summary>
-	[Test]
-	public async Task LoadHierarchyAsync_Passes_A_Cancellation_On()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
-				.ThrowsAsync(new OperationCanceledException());
-
-			builder.RegisterInstance(dbAccess);
-		});
-
-		EntityLoader sut = mock.Create<EntityLoader>();
-
-		// Act
-		Func<Task> act = () => sut.LoadHierarchyAsync();
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<OperationCanceledException>();
-	}
-
 	/// <summary>
 	/// <see cref="EntityLoader.LoadHierarchyAsync" />: a database that cannot be read is reported
 	/// as such, not as a database without objects.
@@ -185,9 +154,7 @@ internal sealed class EntityLoaderTests
 
 		FolderDto plainFolder = ItemDtoFactory.CreateFolderDto();
 
-		FileDto keptFile = ItemDtoFactory.CreateFileDto();
-
-		keptFile.ParentId = keeper.Id;
+		FileDto keptFile = ItemDtoFactory.CreateFileDto(parentId: keeper.Id);
 
 		FileDto plainFile = ItemDtoFactory.CreateFileDto();
 
@@ -241,7 +208,7 @@ internal sealed class EntityLoaderTests
 
 		file
 			.Hotkeys
-			.AddRange([CreateHotkey(file.Id, 2), CreateHotkey(file.Id, 0), CreateHotkey(file.Id, 1)]);
+			.AddRange([CreateHotkey(2), CreateHotkey(0), CreateHotkey(1)]);
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -274,13 +241,12 @@ internal sealed class EntityLoaderTests
 	/// <summary>
 	/// Creates a hotkey of a file at the given index.
 	/// </summary>
-	private static HotkeyDto CreateHotkey(Guid ownerId, int index) => new()
+	private static HotkeyDto CreateHotkey(int index) => new()
 	{
 		Code = KeyCode.VcA,
 		Id = Guid.NewGuid(),
 		Index = index,
-		Mask = EventMask.LeftCtrl,
-		OwnerId = ownerId
+		Mask = EventMask.LeftCtrl
 	};
 	#endregion
 }

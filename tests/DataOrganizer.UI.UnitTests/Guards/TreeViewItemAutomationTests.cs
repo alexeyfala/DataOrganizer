@@ -5,6 +5,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
+using DataOrganizer.UI.UnitTests.Guards.TestHelpers.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using System.Linq;
 
@@ -36,7 +37,7 @@ internal sealed class TreeViewItemAutomationTests
 		Show(row);
 
 		// Act
-		(string? Name, object? Tip)[] result =
+		AutomationLabel[] result =
 		[
 			ReadExpander(row, isExpanded: false),
 			ReadExpander(row, isExpanded: true)
@@ -98,7 +99,7 @@ internal sealed class TreeViewItemAutomationTests
 	/// <summary>
 	/// Expands or collapses the row and returns the automation name and the tip of its expander.
 	/// </summary>
-	private static (string? Name, object? Tip) ReadExpander(TreeViewItem row, bool isExpanded)
+	private static AutomationLabel ReadExpander(TreeViewItem row, bool isExpanded)
 	{
 		row.IsExpanded = isExpanded;
 
@@ -108,7 +109,7 @@ internal sealed class TreeViewItemAutomationTests
 
 		ToggleButton expander = GetExpander(row);
 
-		return (ControlAutomationPeer.CreatePeerForElement(expander).GetName(), ToolTip.GetTip(expander));
+		return new(ControlAutomationPeer.CreatePeerForElement(expander).GetName(), ToolTip.GetTip(expander));
 	}
 
 	/// <summary>

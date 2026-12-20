@@ -525,7 +525,7 @@ internal sealed class NotepadTabViewTests
 			.Bounds
 			.Height;
 
-		(upperHeight / (upperHeight + editor.SecondaryEditor!.Bounds.Height))
+		(upperHeight / (upperHeight + editor.FindSecondaryEditor()!.Bounds.Height))
 			.Should()
 			.BeApproximately(0.5, 0.01);
 	}

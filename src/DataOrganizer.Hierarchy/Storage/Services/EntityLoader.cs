@@ -11,7 +11,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.Storage.Services;
@@ -51,16 +50,16 @@ public sealed class EntityLoader : IEntityLoader
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<LoadedHierarchy?> LoadHierarchyAsync(CancellationToken token = default)
+	public async Task<LoadedHierarchy?> LoadHierarchyAsync()
 	{
 		try
 		{
 			FolderEntity[] folders = await _dbAccess
-				.GetAllFoldersAsync(token)
+				.GetAllFoldersAsync()
 				.ConfigureAwait(false);
 
 			FileEntity[] files = await _dbAccess
-				.GetAllFilesAsync(OptionalFileProperties.None, token)
+				.GetAllFilesAsync(OptionalFileProperties.None)
 				.ConfigureAwait(false);
 
 			_logger.LogInformation(
@@ -69,11 +68,6 @@ public sealed class EntityLoader : IEntityLoader
 				$"Files = {files.Length}");
 
 			return Map(folders, files);
-		}
-		catch (OperationCanceledException)
-		{
-			// A cancelled load is the caller giving up, not a database that cannot be read.
-			throw;
 		}
 		// Stryker disable once Block : the block only logs and returns what an empty block returns
 		catch (Exception ex)

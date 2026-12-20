@@ -43,7 +43,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -93,7 +92,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -124,7 +123,10 @@ internal sealed class DatasetEditorViewModelTests
 			.AddGroupCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -153,7 +155,7 @@ internal sealed class DatasetEditorViewModelTests
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(x =>
 				{
 					headers.Add(x.Arg<KeyValueInputParameters>().Header);
@@ -200,7 +202,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddGroupCommand_Selects_The_Group_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -209,8 +211,12 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -239,9 +245,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -249,11 +255,10 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null));
 
 		signals
 			.Should()
@@ -521,7 +526,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -552,7 +557,11 @@ internal sealed class DatasetEditorViewModelTests
 			.AddKeyValueCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -586,8 +595,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted));
 	}
 
 	/// <summary>
@@ -607,7 +615,7 @@ internal sealed class DatasetEditorViewModelTests
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(x =>
 				{
 					headers.Add(x.Arg<KeyValueInputParameters>().Header);
@@ -668,8 +676,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x!.MaskValueInput == isEncrypted),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x!.MaskValueInput == isEncrypted));
 	}
 
 	/// <summary>
@@ -680,7 +687,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddKeyValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -689,11 +696,13 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(
-					RandomString.Create(10),
-					RandomString.Create(10),
-					isSecondary));
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10),
+					Value = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -722,9 +731,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -732,11 +741,10 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null));
 
 		signals
 			.Should()
@@ -891,7 +899,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -922,7 +930,10 @@ internal sealed class DatasetEditorViewModelTests
 			.AddValueCommand
 			.ExecuteAsync(null);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await adding;
 
@@ -951,7 +962,7 @@ internal sealed class DatasetEditorViewModelTests
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(x =>
 				{
 					headers.Add(x.Arg<KeyValueInputParameters>().Header);
@@ -1012,8 +1023,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x!.MaskKeyInput == isEncrypted),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x!.MaskKeyInput == isEncrypted));
 	}
 
 	/// <summary>
@@ -1024,7 +1034,7 @@ internal sealed class DatasetEditorViewModelTests
 	public async Task AddValueCommand_Selects_The_Record_Scrolling_To_It_Only_The_Second_Way([Values] bool isSecondary)
 	{
 		// Arrange
-		List<(bool IsScroll, DatasetRecordBase Record)> signals = [];
+		List<Signal> signals = [];
 
 		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
@@ -1033,8 +1043,12 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
-				.Returns(new KeyValueInput(RandomString.Create(10), IsSecondaryConfirmed: isSecondary));
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
+				.Returns(new KeyValueInput
+				{
+					IsSecondaryConfirmed = isSecondary,
+					Key = RandomString.Create(10)
+				});
 
 			serializer
 				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
@@ -1063,9 +1077,9 @@ internal sealed class DatasetEditorViewModelTests
 
 		sut.SelectedRecord = new ValueRecord();
 
-		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add((true, x)));
+		using IDisposable scrolls = sut.ScrollToRecordSignal.Subscribe(x => signals.Add(new(true, x)));
 
-		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add((false, x)));
+		using IDisposable highlights = sut.HighlightSignal.Subscribe(x => signals.Add(new(false, x)));
 
 		// Act
 		await sut
@@ -1073,11 +1087,10 @@ internal sealed class DatasetEditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		(bool, DatasetRecordBase)[] expected = isSecondary ? [(true, sut.Records[0])] : [];
+		Signal[] expected = isSecondary ? [new(true, sut.Records[0])] : [];
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(static x => x.SecondaryConfirmText != null));
 
 		signals
 			.Should()
@@ -1683,7 +1696,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -1944,7 +1957,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await editorStateStore
 			.ReceivedWithAnyArgs(isReadOnly ? 0 : 1)
-			.WriteAsync(default, default!, default);
+			.WriteAsync(default, default!);
 	}
 
 	/// <summary>
@@ -1985,7 +1998,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The store answers on a thread of the pool, as a read from the database may, once the test lets it.
 			editorStateStore
-				.ReadAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<Guid>())
 				.Returns(_ => answer.Task.ContinueWith<string?>(_ => state, TaskScheduler.Default));
 
 			builder.RegisterInstance(dbAccess);
@@ -2287,8 +2300,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(group.Name), StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2321,8 +2333,7 @@ internal sealed class DatasetEditorViewModelTests
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
 				&& !x.Contains(record.Value!, StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2578,8 +2589,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(mask, StringComparison.Ordinal) && !x.Contains(value, StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2602,7 +2612,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(answer.Task);
 
 			serializer
@@ -2705,8 +2715,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x!.IsSensitive == isEncrypted),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x!.IsSensitive == isEncrypted));
 	}
 
 	/// <summary>
@@ -2729,7 +2738,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -2768,7 +2777,11 @@ internal sealed class DatasetEditorViewModelTests
 			.EditKeyValueCommand
 			.ExecuteAsync(record);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10), RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		});
 
 		await editing;
 
@@ -2809,8 +2822,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
-				&& !x.Header.Contains(record.Value!, StringComparison.Ordinal)),
-			Arg.Any<CancellationToken>());
+				&& !x.Header.Contains(record.Value!, StringComparison.Ordinal)));
 	}
 
 	/// <summary>
@@ -2840,8 +2852,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x!.MaskValueInput == isHidden),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x!.MaskValueInput == isHidden));
 	}
 
 	/// <summary>
@@ -2922,8 +2933,7 @@ internal sealed class DatasetEditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2948,8 +2958,7 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			isEncrypted,
-			Arg.Any<CancellationToken>());
+			isEncrypted);
 	}
 
 	/// <summary>
@@ -2975,8 +2984,7 @@ internal sealed class DatasetEditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(answer.Task);
 
 			serializer
@@ -3038,8 +3046,7 @@ internal sealed class DatasetEditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3062,8 +3069,7 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			record.Note,
 			record.Name,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -3081,8 +3087,7 @@ internal sealed class DatasetEditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3106,8 +3111,7 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			record.Note,
 			record.Key,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -3126,8 +3130,7 @@ internal sealed class DatasetEditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3157,8 +3160,7 @@ internal sealed class DatasetEditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			record.Note,
 			header,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -3290,7 +3292,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -3328,7 +3330,10 @@ internal sealed class DatasetEditorViewModelTests
 			.EditValueCommand
 			.ExecuteAsync(record);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await editing;
 
@@ -3372,8 +3377,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
 			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(mask), StringComparison.Ordinal)
-				&& !x.Header.Contains(value, StringComparison.Ordinal)),
-			Arg.Any<CancellationToken>());
+				&& !x.Header.Contains(value, StringComparison.Ordinal)));
 	}
 
 	/// <summary>
@@ -3402,8 +3406,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x!.MaskKeyInput == isHidden),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x!.MaskKeyInput == isHidden));
 	}
 
 	/// <summary>
@@ -4495,8 +4498,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted));
 	}
 
 	/// <summary>
@@ -4524,8 +4526,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(group.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Header.EndsWith(QuoteBuilder.Build(group.Name))));
 	}
 
 	/// <summary>
@@ -4548,7 +4549,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			serializer
@@ -4586,7 +4587,10 @@ internal sealed class DatasetEditorViewModelTests
 			.RenameGroupCommand
 			.ExecuteAsync(group);
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await renaming;
 
@@ -4793,7 +4797,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			serializer
@@ -4853,7 +4857,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			serializer
@@ -4914,7 +4918,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(answer.Task);
 
 			serializer
@@ -5150,7 +5154,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			serializer
@@ -5244,7 +5248,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -5294,7 +5298,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -5340,7 +5344,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -5400,7 +5404,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -5456,7 +5460,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -5511,7 +5515,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(sut.FileId, reported!, Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(sut.FileId, reported!);
 	}
 	#endregion
 
@@ -5565,5 +5569,14 @@ internal sealed class DatasetEditorViewModelTests
 			return new TestCaseData(command).SetArgDisplayNames(name);
 		}
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A record the view model signals to the view.
+	/// </summary>
+	/// <param name="IsScroll">Whether the signal scrolls to the record; <c>false</c> for a highlight.</param>
+	/// <param name="Record">Record the signal is about.</param>
+	private sealed record Signal(bool IsScroll, DatasetRecordBase Record);
 	#endregion
 }

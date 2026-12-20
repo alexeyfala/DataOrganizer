@@ -47,8 +47,7 @@ internal sealed class HotkeysEditingScenarioTests
 				.When(x => x.OverwriteAsync(
 					Arg.Any<FileDto>(),
 					Arg.Any<KeyStroke[]>(),
-					Arg.Any<IEnumerable<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<IEnumerable<ExplorerItemDtoBase>>()))
 				.Do(_ => savedOn.Add(SynchronizationContext.Current));
 
 			hotkeysPrompt

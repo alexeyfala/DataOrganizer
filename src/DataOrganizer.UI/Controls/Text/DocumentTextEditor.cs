@@ -716,16 +716,16 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 
 		// Collected before the edits and replaced from the end: a carriage return next to the line feed
 		// of the next line joins the two lines for a while, so line numbers would drift, but offsets hold.
-		(int Offset, int Length)[] lineBreaks = [.. Document.Lines
+		SimpleSegment[] lineBreaks = [.. Document.Lines
 			.Reverse()
 			.Where(x => x.DelimiterLength > 0 && Document.GetText(x.EndOffset, x.DelimiterLength) != newLine)
-			.Select(static x => (Offset: x.EndOffset, Length: x.DelimiterLength))];
+			.Select(static x => new SimpleSegment(x.EndOffset, x.DelimiterLength))];
 
 		using (Document.RunUpdate())
 		{
-			foreach ((int offset, int length) in lineBreaks)
+			foreach (SimpleSegment lineBreak in lineBreaks)
 			{
-				Document.Replace(offset, length, newLine);
+				Document.Replace(lineBreak, newLine);
 			}
 		}
 

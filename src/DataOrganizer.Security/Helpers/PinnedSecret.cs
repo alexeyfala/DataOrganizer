@@ -17,11 +17,6 @@ public sealed class PinnedSecret : IDisposable
 	/// <c>True</c> when the buffer holds no characters.
 	/// </summary>
 	public bool IsEmpty => _buffer.Length == 0;
-
-	/// <summary>
-	/// Number of characters the buffer holds.
-	/// </summary>
-	public int Length => _buffer.Length;
 	#endregion
 
 	#region Data

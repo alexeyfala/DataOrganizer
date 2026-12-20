@@ -50,7 +50,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
@@ -423,9 +422,13 @@ internal sealed class FavoritesViewModelTests
 		sut.Initialize(windowSettings, new FavoritesViewSettings());
 
 		// Assert
-		(sut.PopupWidth, sut.PopupHeight)
+		sut.PopupWidth
 			.Should()
-			.Be((500.0, 250.0));
+			.Be(500.0);
+
+		sut.PopupHeight
+			.Should()
+			.Be(250.0);
 	}
 
 	/// <summary>
@@ -505,9 +508,13 @@ internal sealed class FavoritesViewModelTests
 		sut.Initialize(null, favoritesSettings);
 
 		// Assert
-		(sut.PopupWidth, sut.PopupHeight)
+		sut.PopupWidth
 			.Should()
-			.Be((500.0, 250.0));
+			.Be(500.0);
+
+		sut.PopupHeight
+			.Should()
+			.Be(250.0);
 
 		// The categories come from the hierarchy, not from the settings being applied.
 		sut.FavoritesSettings
@@ -783,7 +790,7 @@ internal sealed class FavoritesViewModelTests
 
 		// The popup content is read while the question is open: closing the popup clears it.
 		confirmationPrompt
-			.RequestYesNoAsync(text, Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.RequestYesNoAsync(text, Arg.Any<string>())
 			.Returns(_ =>
 			{
 				askedOver = sut.PopupContent;
@@ -792,7 +799,7 @@ internal sealed class FavoritesViewModelTests
 			});
 
 		// Act
-		bool answer = await messenger.Send(new ConfirmUpdateMessage(text, CancellationToken.None));
+		bool answer = await messenger.Send(new ConfirmUpdateMessage(text));
 
 		// Assert
 		answer
@@ -837,7 +844,7 @@ internal sealed class FavoritesViewModelTests
 			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			exceptionHandler

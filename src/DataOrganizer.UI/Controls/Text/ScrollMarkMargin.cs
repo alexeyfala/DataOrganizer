@@ -14,6 +14,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.UI.Converters;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Messages.Documents;
 using System;
@@ -85,7 +86,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// Marks drawn last: the row of pixels of each and the first line it stands for.
 	/// </summary>
-	private readonly List<(double Row, int Line)> _marks = [];
+	private readonly List<ScrollMark> _marks = [];
 
 	/// <summary>
 	/// Row of pixels of the mark under the pointer.
@@ -191,10 +192,14 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 			return;
 		}
 
-		(double top, double height) = GetTrackRange();
+		Rect track = GetTrackBounds();
 
 		// The bookmarks lie under the occurrences, whose narrower marks leave the edges of a bookmark in view.
-		DrawBookmarkMarks(context, textView, top, height);
+		DrawBookmarkMarks(
+			context,
+			textView,
+			track.Top,
+			track.Height);
 
 		foreach (int line in _markLines)
 		{
@@ -204,7 +209,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 				break;
 			}
 
-			double row = GetRow(textView, line, top, height);
+			double row = GetRow(
+				textView,
+				line,
+				track.Top,
+				track.Height);
 
 			// The marks of one row of pixels are drawn once.
 			if (_marks.Count > 0 && _marks[^1].Row == row)
@@ -212,7 +221,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 				continue;
 			}
 
-			_marks.Add((row, line));
+			_marks.Add(new ScrollMark(row, line));
 		}
 
 		foreach ((double row, _) in _marks)
@@ -231,7 +240,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 			DrawMark(context, hoveredRow, 0.0, HoveredMarkHeight);
 		}
 
-		double caretRow = GetRow(textView, TextArea.Caret.Line, top, height);
+		double caretRow = GetRow(
+			textView,
+			TextArea.Caret.Line,
+			track.Top,
+			track.Height);
 
 		context.FillRectangle(
 			TextArea.Foreground ?? Brushes.Gray,
@@ -308,9 +321,12 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 
 		e.Handled = true;
 
-		(double top, double height) = GetTrackRange();
+		Rect track = GetTrackBounds();
 
-		double fraction = Math.Clamp((e.GetPosition(this).Y - top) / height, 0.0, 1.0);
+		double fraction = Math.Clamp(
+			(e.GetPosition(this).Y - track.Top) / track.Height,
+			0.0,
+			1.0);
 
 		// The place comes to the middle of the view, as in the map mode of Visual Studio, and the caret stays.
 		double offset = (fraction * textView.DocumentHeight) - (scrollViewer.Viewport.Height / 2.0);
@@ -510,9 +526,10 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	}
 
 	/// <summary>
-	/// Returns the top and the height of the track of the vertical scroll bar, or of the whole margin without it.
+	/// Returns the bounds of the track of the vertical scroll bar in the margin, or the bounds of the whole margin without
+	/// the track.
 	/// </summary>
-	private (double Top, double Height) GetTrackRange()
+	private Rect GetTrackBounds()
 	{
 		Track? track = _editor
 			.ScrollViewer?
@@ -526,10 +543,10 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 		if (track is { IsEffectivelyVisible: true, Bounds.Height: > 0.0 }
 			&& track.TranslatePoint(default, this) is { } origin)
 		{
-			return (origin.Y, track.Bounds.Height);
+			return new Rect(origin, track.Bounds.Size);
 		}
 
-		return (0.0, Bounds.Height);
+		return new Rect(Bounds.Size);
 	}
 
 	/// <summary>

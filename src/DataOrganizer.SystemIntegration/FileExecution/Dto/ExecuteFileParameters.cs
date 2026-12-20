@@ -14,6 +14,6 @@ public sealed class ExecuteFileParameters : ExecuteFileParametersBase
 	/// <summary>
 	/// <c>True</c> when the file is read-only.
 	/// </summary>
-	public required bool IsReadOnly { get; set; }
+	public required bool IsReadOnly { get; init; }
 	#endregion
 }

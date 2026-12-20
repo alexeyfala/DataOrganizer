@@ -45,7 +45,7 @@ internal sealed class DispatcherAccessorTests
 	}
 
 	/// <summary>
-	/// <see cref="DispatcherAccessor.PostAsync(Func{Task}, UiPriority)" />: a lambda that returns a task, posted through
+	/// <see cref="DispatcherAccessor.PostAsync(Func{Task})" />: a lambda that returns a task, posted through
 	/// the interface, gives a task that ends with that task and carries its failure.
 	/// </summary>
 	[Test]

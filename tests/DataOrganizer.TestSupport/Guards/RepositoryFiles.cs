@@ -1,3 +1,4 @@
+using DataOrganizer.TestSupport.Guards.Dto;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -54,53 +55,53 @@ public static class RepositoryFiles
 	/// <summary>
 	/// Reads every C# file of the application project, each paired with its path.
 	/// </summary>
-	public static IEnumerable<(string FilePath, string Text)> EnumerateProjectCode()
+	public static IEnumerable<TextFile> EnumerateProjectCode()
 	{
 		return EnumerateProjectFiles("*.cs")
-			.Select(path => (FilePath: path, Text: File.ReadAllText(path)));
+			.Select(path => new TextFile(path, File.ReadAllText(path)));
 	}
 
 	/// <summary>
 	/// Parses every markup file of the application project with the line of each element, each paired with its path.
 	/// </summary>
-	public static IEnumerable<(string FilePath, XDocument Document)> EnumerateProjectMarkup()
+	public static IEnumerable<MarkupFile> EnumerateProjectMarkup()
 	{
 		return EnumerateProjectFiles("*.axaml")
-			.Select(path => (FilePath: path, Document: XDocument.Load(path, LoadOptions.SetLineInfo)));
+			.Select(path => new MarkupFile(path, XDocument.Load(path, LoadOptions.SetLineInfo)));
 	}
 
 	/// <summary>
 	/// Reads every C# file of the projects of the application, of the test projects and of the programs of the build
 	/// folder, the build output left out, each paired with its repository-relative path written with forward slashes.
 	/// </summary>
-	public static IEnumerable<(string FilePath, string Text)> EnumerateRepositoryCode()
+	public static IEnumerable<TextFile> EnumerateRepositoryCode()
 	{
-		return CodeFolders.SelectMany(static folder => EnumerateCode(folder).Select(x => (FilePath: $"{folder}/{x.FilePath}", x.Text)));
+		return CodeFolders.SelectMany(static folder => EnumerateCode(folder).Select(x => new TextFile($"{folder}/{x.FilePath}", x.Text)));
 	}
 
 	/// <summary>
 	/// Reads every file of the solution whose name matches one of the patterns, each paired with its repository-relative
 	/// path written with forward slashes.
 	/// </summary>
-	public static IEnumerable<(string FilePath, string Text)> EnumerateRepositoryFiles(params string[] patterns)
+	public static IEnumerable<TextFile> EnumerateRepositoryFiles(params string[] patterns)
 	{
 		string root = LocateRoot();
 
 		return EnumerateSolutionFiles()
 			.Where(path => patterns.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(path))))
-			.Select(path => (FilePath: path, Text: File.ReadAllText(Path.Combine(root, path))));
+			.Select(path => new TextFile(path, File.ReadAllText(Path.Combine(root, path))));
 	}
 
 	/// <summary>
 	/// Reads the bytes of every file of the solution, each paired with its repository-relative path written with forward
 	/// slashes.
 	/// </summary>
-	public static IEnumerable<(string FilePath, byte[] Content)> EnumerateSolutionFileContents()
+	public static IEnumerable<BinaryFile> EnumerateSolutionFileContents()
 	{
 		string root = LocateRoot();
 
 		return EnumerateSolutionFiles()
-			.Select(path => (FilePath: path, Content: File.ReadAllBytes(Path.Combine(root, path))));
+			.Select(path => new BinaryFile(path, File.ReadAllBytes(Path.Combine(root, path))));
 	}
 
 	/// <summary>
@@ -135,13 +136,13 @@ public static class RepositoryFiles
 	/// Reads every C# file of the projects of the application, the build output left out, each paired with its path
 	/// inside the source folder, written with forward slashes.
 	/// </summary>
-	public static IEnumerable<(string FilePath, string Text)> EnumerateSourceCode() => EnumerateCode(SourceFolder);
+	public static IEnumerable<TextFile> EnumerateSourceCode() => EnumerateCode(SourceFolder);
 
 	/// <summary>
 	/// Reads every C# file of the test projects, the build output left out, each paired with its path inside the tests
 	/// folder, written with forward slashes.
 	/// </summary>
-	public static IEnumerable<(string FilePath, string Text)> EnumerateTestCode() => EnumerateCode(TestsFolder);
+	public static IEnumerable<TextFile> EnumerateTestCode() => EnumerateCode(TestsFolder);
 
 	/// <summary>
 	/// Tells whether a relative path lies in the build output of a project or in the results of a test run.
@@ -205,7 +206,7 @@ public static class RepositoryFiles
 	/// Reads every C# file of a folder of the repository, the build output left out, each paired with its path inside
 	/// that folder, written with forward slashes.
 	/// </summary>
-	private static IEnumerable<(string FilePath, string Text)> EnumerateCode(string folder)
+	private static IEnumerable<TextFile> EnumerateCode(string folder)
 	{
 		string root = Path.Combine(LocateRoot(), folder);
 
@@ -213,7 +214,7 @@ public static class RepositoryFiles
 			.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
 			.Select(path => Path.GetRelativePath(root, path))
 			.Where(static x => !IsBuildOutput(x))
-			.Select(x => (FilePath: x.Replace(Path.DirectorySeparatorChar, '/'), Text: File.ReadAllText(Path.Combine(root, x))));
+			.Select(x => new TextFile(x.Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllText(Path.Combine(root, x))));
 	}
 
 	/// <summary>

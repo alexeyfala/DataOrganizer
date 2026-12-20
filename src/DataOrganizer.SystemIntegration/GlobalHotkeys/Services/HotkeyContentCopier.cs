@@ -14,7 +14,6 @@ using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using Serilog;
 using System.Globalization;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
@@ -71,7 +70,7 @@ public sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopie
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task CopyAsync(FileDto file, CancellationToken token = default)
+	public async Task CopyAsync(FileDto file)
 	{
 		// The password of a locked keeper is asked for over the main window.
 		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
@@ -82,8 +81,7 @@ public sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopie
 		// Stryker disable once String : wording of the description
 		if (!await CopyTextAsync(
 			file,
-			ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name),
-			token).ConfigureAwait(false))
+			ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name)).ConfigureAwait(false))
 		{
 			return;
 		}

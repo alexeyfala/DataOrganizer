@@ -7,7 +7,6 @@ using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Models;
 using DataOrganizer.Workflows.HierarchyExchange.Services;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Services;
@@ -45,7 +44,7 @@ internal sealed class SqliteExchangeFormatTests
 		// Assert
 		await dbBackupService
 			.Received(1)
-			.CopyToAsync(FilePath, Arg.Any<CancellationToken>());
+			.CopyToAsync(FilePath);
 	}
 
 	/// <summary>

@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +46,7 @@ internal sealed partial class RegionOrderTests
 	public void Layout_Regions_Of_A_Type_Follow_One_Order()
 	{
 		// Act
-		(string FilePath, string Text)[] files = [.. RepositoryFiles.EnumerateRepositoryCode()];
+		TextFile[] files = [.. RepositoryFiles.EnumerateRepositoryCode()];
 
 		string[] misplaced = [.. files.SelectMany(static x => FindMisplaced(x.FilePath, x.Text))];
 
@@ -91,23 +92,28 @@ internal sealed partial class RegionOrderTests
 	{
 		string code = CodeText.WithoutCommentsAndLiterals(text);
 
-		(int Open, int Close, string Name)[] types =
+		TypeBody[] types =
 		[
 			.. TypeRegex()
 				.Matches(code)
-				.Select(x => (Open: FindBody(code, x.Index + x.Length), Name: x.Groups["name"].Value))
+				.Select(x => new { Open = FindBody(code, x.Index + x.Length), Name = x.Groups["name"].Value })
 				.Where(static x => x.Open >= 0)
-				.Select(x => (x.Open, Close: CodeText.FindClosing(code, x.Open), x.Name))
+				.Select(x => new TypeBody
+				{
+					Close = CodeText.FindClosing(code, x.Open),
+					Name = x.Name,
+					Open = x.Open
+				})
 		];
 
-		IEnumerable<IGrouping<(int Open, int Close, string Name), Match>> regionsByType = RegionRegex()
+		IEnumerable<IGrouping<TypeBody, Match>> regionsByType = RegionRegex()
 			.Matches(code)
 			.Where(static x => LayoutOrder.Contains(x.Groups["name"].Value))
-			.Select(x => (Region: x, Owner: types.LastOrDefault(type => type.Open < x.Index && x.Index < type.Close)))
-			.Where(static x => x.Owner.Name is not null)
-			.GroupBy(static x => x.Owner, static x => x.Region);
+			.Select(x => new { Region = x, Owner = types.LastOrDefault(type => type.Open < x.Index && x.Index < type.Close) })
+			.Where(static x => x.Owner is not null)
+			.GroupBy(static x => x.Owner!, static x => x.Region);
 
-		foreach (IGrouping<(int Open, int Close, string Name), Match> regions in regionsByType)
+		foreach (IGrouping<TypeBody, Match> regions in regionsByType)
 		{
 			string previous = string.Empty;
 
@@ -136,5 +142,30 @@ internal sealed partial class RegionOrderTests
 	/// </summary>
 	[GeneratedRegex(@"^[ \t]*(?:(?:public|internal|private|protected|static|sealed|abstract|partial|file|readonly|ref|unsafe|new)\s+)*(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+(?<name>\w+)", RegexOptions.Multiline)]
 	private static partial Regex TypeRegex();
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A type declared in the code: its name and the braces of its body.
+	/// </summary>
+	private sealed record TypeBody
+	{
+		#region Properties
+		/// <summary>
+		/// Index of the closing brace of the body in the code.
+		/// </summary>
+		public required int Close { get; init; }
+
+		/// <summary>
+		/// Name of the type.
+		/// </summary>
+		public required string Name { get; init; }
+
+		/// <summary>
+		/// Index of the opening brace of the body in the code.
+		/// </summary>
+		public required int Open { get; init; }
+		#endregion
+	}
 	#endregion
 }

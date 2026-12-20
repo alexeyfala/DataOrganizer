@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,12 +26,10 @@ public sealed class FolderRepository : RepositoryBase<FolderEntity>, IFolderRepo
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<FolderEntity[]> GetAllAsync(CancellationToken token = default) => FindAll().ToArrayAsync(token);
+	public Task<FolderEntity[]> GetAllAsync() => FindAll().ToArrayAsync();
 
 	/// <inheritdoc />
-	public async IAsyncEnumerable<Guid> GetFolderSubtreeIdsAsync(
-		Guid rootId,
-		[EnumeratorCancellation] CancellationToken token = default)
+	public async IAsyncEnumerable<Guid> GetFolderSubtreeIdsAsync(Guid rootId)
 	{
 		Queue<Guid> queue = new();
 
@@ -44,7 +41,7 @@ public sealed class FolderRepository : RepositoryBase<FolderEntity>, IFolderRepo
 
 			Guid[] childIds = await FindBy(x => x.ParentId == parentId)
 				.Select(x => x.Id)
-				.ToArrayAsync(token)
+				.ToArrayAsync()
 				.ConfigureAwait(false);
 
 			foreach (Guid childId in childIds)
@@ -56,9 +53,9 @@ public sealed class FolderRepository : RepositoryBase<FolderEntity>, IFolderRepo
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<int> RemoveRangeByIdsAsync(Guid[] ids, CancellationToken token = default)
+	public Task<int> RemoveRangeByIdsAsync(Guid[] ids)
 	{
-		return RemoveRangeByAsync(x => ids.Contains(x.Id), token);
+		return RemoveRangeByAsync(x => ids.Contains(x.Id), CancellationToken.None);
 	}
 
 	/// <inheritdoc />

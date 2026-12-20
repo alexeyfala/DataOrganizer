@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -10,23 +11,23 @@ internal sealed class QueueingSynchronizationContext : SynchronizationContext
 {
 	#region Data
 	/// <summary>
-	/// Callbacks posted and not run yet, in their order.
+	/// Callbacks posted and not run yet, each bound to its state, in their order.
 	/// </summary>
-	private readonly Queue<(SendOrPostCallback Callback, object? State)> _posted = new();
+	private readonly Queue<Action> _posted = new();
 	#endregion
 
 	#region Methods
 	/// <inheritdoc />
-	public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue((d, state));
+	public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue(() => d(state));
 
 	/// <summary>
 	/// Runs the callbacks posted so far, in their order.
 	/// </summary>
 	public void RunPosted()
 	{
-		while (_posted.TryDequeue(out (SendOrPostCallback Callback, object? State) posted))
+		while (_posted.TryDequeue(out Action? posted))
 		{
-			posted.Callback(posted.State);
+			posted();
 		}
 	}
 	#endregion

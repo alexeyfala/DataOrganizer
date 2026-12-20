@@ -4,7 +4,6 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -36,11 +35,10 @@ public sealed class FileTextCopier : IFileTextCopier
 	/// <inheritdoc />
 	public async Task<FileTextStatus> CopyAsync(
 		FileDto file,
-		string header,
-		CancellationToken token = default)
+		string header)
 	{
 		FileTextReading reading = await _fileTextReader
-			.ReadAsync(file, header, token)
+			.ReadAsync(file, header)
 			.ConfigureAwait(false);
 
 		if (reading.Status != FileTextStatus.Text)

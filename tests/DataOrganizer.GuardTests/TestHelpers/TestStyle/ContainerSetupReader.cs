@@ -24,18 +24,16 @@ internal static partial class ContainerSetupReader
 		{
 			Match[] setups = [.. SetupRegex().Matches(method.Code).AsEnumerable()];
 
-			(int Open, int Close)[] spans =
+			Range[] spans =
 			[
-				.. setups.Select(x => (x.Groups["open"].Index, CodeText.FindClosing(method.Code, x.Groups["open"].Index)))
+				.. setups.Select(x => x.Groups["open"].Index..(CodeText.FindClosing(method.Code, x.Groups["open"].Index) + 1))
 			];
 
 			string outside = WithoutSetups(method.Code, spans);
 
 			for (int i = 0; i < setups.Length; i++)
 			{
-				(int open, int close) = spans[i];
-
-				string lambda = method.Code[open..(close + 1)];
+				string lambda = method.Code[spans[i]];
 
 				string builder = setups[i]
 					.Groups["builder"]
@@ -45,8 +43,8 @@ internal static partial class ContainerSetupReader
 				{
 					Builder = builder,
 					BuiltTypes = [.. ReadBuiltTypes(method.Code, setups[i].Groups["mock"].Value)],
-					CodeAfter = outside[(close + 1)..],
-					CodeBefore = outside[..open],
+					CodeAfter = outside[spans[i].End..],
+					CodeBefore = outside[..spans[i].Start],
 					FilePath = filePath,
 					Method = method.Name,
 					Registrations = [.. ReadRegistrations(lambda, builder, method.Code, code)],
@@ -311,13 +309,15 @@ internal static partial class ContainerSetupReader
 	/// <summary>
 	/// Returns the code of a method with the spans of its setups replaced by spaces.
 	/// </summary>
-	private static string WithoutSetups(string code, (int Open, int Close)[] spans)
+	private static string WithoutSetups(string code, Range[] spans)
 	{
 		char[] characters = code.ToCharArray();
 
-		foreach ((int open, int close) in spans)
+		foreach (Range span in spans)
 		{
-			Array.Fill(characters, ' ', open, close - open + 1);
+			characters
+				.AsSpan(span)
+				.Fill(' ');
 		}
 
 		return new string(characters);

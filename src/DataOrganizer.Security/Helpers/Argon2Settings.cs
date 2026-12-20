@@ -8,22 +8,33 @@ namespace DataOrganizer.Security.Helpers;
 /// Cost of the password based key derivation, recorded within the blob it produced,
 /// so a later change of the cost leaves earlier blobs readable.
 /// </summary>
-/// <param name="MemorySize">Memory of a single derivation, in kibibytes.</param>
-/// <param name="NumberOfPasses">Number of passes over that memory.</param>
-/// <param name="DegreeOfParallelism">Number of lanes the derivation runs in.</param>
-public readonly record struct Argon2Settings(
-	int MemorySize,
-	int NumberOfPasses,
-	int DegreeOfParallelism)
+public readonly record struct Argon2Settings
 {
 	#region Properties
 	/// <summary>
 	/// Cost every new blob is written with: the moderate level of libsodium.
 	/// </summary>
-	public static Argon2Settings Current => new(
-		MemorySize: 262144,
-		NumberOfPasses: 3,
-		DegreeOfParallelism: 1);
+	public static Argon2Settings Current => new()
+	{
+		DegreeOfParallelism = 1,
+		MemorySize = 262144,
+		NumberOfPasses = 3
+	};
+
+	/// <summary>
+	/// Number of lanes the derivation runs in.
+	/// </summary>
+	public required int DegreeOfParallelism { get; init; }
+
+	/// <summary>
+	/// Memory of a single derivation, in kibibytes.
+	/// </summary>
+	public required int MemorySize { get; init; }
+
+	/// <summary>
+	/// Number of passes over that memory.
+	/// </summary>
+	public required int NumberOfPasses { get; init; }
 	#endregion
 
 	#region Data
@@ -69,10 +80,12 @@ public readonly record struct Argon2Settings(
 				$"A key derivation layout of {header.Length} bytes is too short.");
 		}
 
-		Argon2Settings result = new(
-			MemorySize: (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(header), int.MaxValue),
-			NumberOfPasses: header[4],
-			DegreeOfParallelism: header[5]);
+		Argon2Settings result = new()
+		{
+			DegreeOfParallelism = header[5],
+			MemorySize = (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(header), int.MaxValue),
+			NumberOfPasses = header[4]
+		};
 
 		// The values steer an allocation, so they are bounded before they reach the algorithm.
 		if (result.MemorySize is < MinMemorySize or > MaxMemorySize

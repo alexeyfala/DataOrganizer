@@ -55,10 +55,6 @@ public sealed partial class ClipboardLogViewModel :
 	[ObservableProperty]
 	public partial string? SearchText { get; set; }
 
-	/// <inheritdoc cref="ClipboardLogEntryBase" />
-	[ObservableProperty]
-	public partial ClipboardLogEntryBase? SelectedEntry { get; set; }
-
 	/// <summary>
 	/// History entries matching the current search query.
 	/// </summary>

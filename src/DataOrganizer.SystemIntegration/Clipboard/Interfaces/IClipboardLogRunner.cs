@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -24,7 +23,7 @@ public interface IClipboardLogRunner
 	/// <summary>
 	/// Starts background polling. Safe to call more than once.
 	/// </summary>
-	Task StartAsync(CancellationToken token = default);
+	Task StartAsync();
 
 	/// <summary>
 	/// Stops background polling without disposing the service.

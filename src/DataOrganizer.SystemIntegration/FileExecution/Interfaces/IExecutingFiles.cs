@@ -2,7 +2,6 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using System;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -33,7 +32,7 @@ public interface IExecutingFiles
 	/// <summary>
 	/// Runs a file in the operating system; <c>false</c> when it does not run.
 	/// </summary>
-	Task<bool> ExecuteAsync(ExecuteFileParameters parameters, CancellationToken token = default);
+	Task<bool> ExecuteAsync(ExecuteFileParameters parameters);
 
 	/// <summary>
 	/// <c>True</c> when the operating system already runs the file.

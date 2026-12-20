@@ -25,7 +25,7 @@ internal sealed class RecordingNotificationService : INotificationService
 	}
 
 	/// <inheritdoc />
-	public void ShowInformationSnackbar(string text, string snackbarHostIdentifier = SnackbarHostIdentifiers.Main)
+	public void ShowInformationSnackbar(string text)
 	{
 		Show(text, SnackbarMessageLevel.Information);
 	}

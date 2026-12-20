@@ -8,7 +8,6 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.Notes.Services;
@@ -64,10 +63,7 @@ public sealed class NoteEditor : INoteEditor
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> EditAsync(
-		ExplorerItemDtoBase item,
-		string? note,
-		CancellationToken token = default)
+	public async Task<bool> EditAsync(ExplorerItemDtoBase item, string? note)
 	{
 		_logger.LogInformation("Editing a note of an object");
 
@@ -102,8 +98,7 @@ public sealed class NoteEditor : INoteEditor
 				item.Kind,
 				item.Id,
 				encoded,
-				updatedAt,
-				token).ConfigureAwait(true);
+				updatedAt).ConfigureAwait(true);
 		}
 		catch (Exception ex)
 		{

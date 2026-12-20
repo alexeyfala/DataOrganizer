@@ -77,39 +77,6 @@ public static partial class SerilogExtensions
 	}
 
 	/// <summary>
-	/// Logs an entry of level <see cref="LogEventLevel.Debug" /> using a template,
-	/// without any information about the calling code.
-	/// </summary>
-	public static void LogDebugWithTemplate(
-		this ILogger logger,
-		[InterpolatedStringHandlerArgument(nameof(logger))]
-		LogDebugInterpolatedStringHandler message)
-	{
-		if (!logger.IsEnabled(LogEventLevel.Debug))
-		{
-			return;
-		}
-
-		logger.Debug("{0}", message.ToStringAndClear());
-	}
-
-	/// <summary>
-	/// Logs an entry of level <see cref="LogEventLevel.Debug" /> using a template,
-	/// without any information about the calling code.
-	/// </summary>
-	public static void LogDebugWithTemplate(
-		this ILogger logger,
-		string message)
-	{
-		if (!logger.IsEnabled(LogEventLevel.Debug))
-		{
-			return;
-		}
-
-		logger.Debug("{0}", message);
-	}
-
-	/// <summary>
 	/// Logs a <see cref="LogEventLevel.Error" /> level entry.
 	/// </summary>
 	public static void LogError(

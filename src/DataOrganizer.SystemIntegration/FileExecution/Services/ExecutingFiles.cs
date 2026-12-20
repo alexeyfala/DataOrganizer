@@ -10,7 +10,6 @@ using Serilog;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -93,10 +92,10 @@ public sealed class ExecutingFiles : IExecutingFiles, IRecipient<CloseExecutingF
 		.ForEachAsync(x => _executionEngine.CloseAsync(x.Id));
 
 	/// <inheritdoc />
-	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters, CancellationToken token = default)
+	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters)
 	{
 		if (!await _executionEngine
-			.ExecuteAsync(parameters, token)
+			.ExecuteAsync(parameters)
 			.ConfigureAwait(true))
 		{
 			return false;

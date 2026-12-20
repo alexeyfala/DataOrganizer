@@ -246,12 +246,12 @@ internal static class SampleNotes
 		""".ReplaceLineEndings();
 
 	/// <summary>
-	/// Returns the note that lists the hotkeys of the snippets by the names of their files and gives the password of
-	/// their encrypted folder.
+	/// Returns the note that lists the hotkeys of the snippets by the paths of their files in the folder, <c>null</c> for a
+	/// snippet left without one, and gives the password of their encrypted folder.
 	/// </summary>
-	public static string CreateSnippetsFolder(IEnumerable<(string Name, KeyStroke[]? Hotkey)> snippets, string password)
+	public static string CreateSnippetsFolder(IEnumerable<KeyValuePair<string, KeyStroke[]?>> snippets, string password)
 	{
-		IEnumerable<string> hotkeys = snippets.Select(static x => $"{x.Hotkey?.GetHotkeysPresentation() ?? "No free hotkey"}  {x.Name}");
+		IEnumerable<string> hotkeys = snippets.Select(static x => $"{x.Value?.GetHotkeysPresentation() ?? "No free hotkey"}  {x.Key}");
 
 		return string.Join(
 			Environment.NewLine,

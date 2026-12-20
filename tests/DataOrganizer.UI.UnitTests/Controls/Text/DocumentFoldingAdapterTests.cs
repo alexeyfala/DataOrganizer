@@ -36,9 +36,21 @@ internal sealed class DocumentFoldingAdapterTests
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(new TextDocument("a\nb\nc"), out _);
 
 		// Assert
-		foldings.Select(static x => (x.StartOffset, x.EndOffset, x.Name, x.DefaultClosed))
+		foldings.Select(static x => x.StartOffset)
 			.Should()
-			.Equal((1, 3, "block", false));
+			.Equal(1);
+
+		foldings.Select(static x => x.EndOffset)
+			.Should()
+			.Equal(3);
+
+		foldings.Select(static x => x.Name)
+			.Should()
+			.Equal("block");
+
+		foldings.Select(static x => x.DefaultClosed)
+			.Should()
+			.Equal(false);
 	}
 
 	/// <summary>

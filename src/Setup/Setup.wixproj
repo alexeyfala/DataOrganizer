@@ -5,10 +5,10 @@
 		<OutputPath>..\..\artifacts</OutputPath>
 		<ProjectReferenceName>$(AppName).Desktop</ProjectReferenceName>
 		<Cultures>$(SetupCulture)</Cultures>
-		<!-- WIX1101: the neutral language of e_sqlite3.dll is supplied by hand, as Components.wxs explains. -->
+		<!-- WIX1101: the neutral language of e_sqlite3.dll is supplied by hand, as its component explains. -->
 		<SuppressSpecificWarnings>1101</SuppressSpecificWarnings>
 		<!--
-			ICE61 expects a major upgrade to remove only older versions. MajorUpgrade in Package.wxs
+			ICE61 expects a major upgrade to remove only older versions. MajorUpgrade of the package
 			deliberately removes the same version too, so a rebuild replaces the installed one.
 		-->
 		<SuppressIces>ICE61</SuppressIces>

@@ -129,7 +129,7 @@ internal sealed class AppSettingsStoreTests
 
 			jsonFileStore
 				.Read<AppSettings>(Arg.Any<string>())
-				.Returns(SettingsFactory.CreateSettings() with { Language = "RU-ru" });
+				.Returns(SettingsFactory.CreateSettings(language: "RU-ru"));
 
 			builder.RegisterInstance(jsonFileStore);
 		});
@@ -186,7 +186,7 @@ internal sealed class AppSettingsStoreTests
 
 			jsonFileStore
 				.Read<AppSettings>(Arg.Any<string>())
-				.Returns(SettingsFactory.CreateSettings() with { Language = "xx-yy" });
+				.Returns(SettingsFactory.CreateSettings(language: "xx-yy"));
 
 			builder.RegisterInstance(jsonFileStore);
 		});

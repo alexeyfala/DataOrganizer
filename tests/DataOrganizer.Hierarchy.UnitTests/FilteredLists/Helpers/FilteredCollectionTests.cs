@@ -24,7 +24,7 @@ internal sealed class FilteredCollectionTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="FilteredCollection{TModel}.AddRange" /> and <see cref="FilteredCollection{TModel}.IsSourceEmpty" />: added items populate both the source and the visible sequence.
+	/// <see cref="FilteredCollection{TModel}.AddRange" />: added items populate both the source and the visible sequence.
 	/// </summary>
 	[Test]
 	public void AddRange_Populates_Source_And_Visible_Sequence()
@@ -38,9 +38,9 @@ internal sealed class FilteredCollectionTests
 		sut.AddRange(items);
 
 		// Assert
-		sut.IsSourceEmpty
+		sut.SelectFromSource(static x => x)
 			.Should()
-			.BeFalse();
+			.Equal(items);
 
 		sut.Visible
 			.Should()
@@ -62,9 +62,9 @@ internal sealed class FilteredCollectionTests
 		sut.Clear();
 
 		// Assert
-		sut.IsSourceEmpty
+		sut.SelectFromSource(static x => x)
 			.Should()
-			.BeTrue();
+			.BeEmpty();
 
 		sut.Visible
 			.Should()

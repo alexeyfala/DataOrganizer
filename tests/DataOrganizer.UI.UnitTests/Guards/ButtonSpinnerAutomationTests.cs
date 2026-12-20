@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
+using DataOrganizer.UI.UnitTests.Guards.TestHelpers.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using System.Linq;
 
@@ -44,12 +45,12 @@ internal sealed class ButtonSpinnerAutomationTests
 		}
 
 		// Act
-		(string? Name, object? Tip)[] result =
+		AutomationLabel[] result =
 		[
 			.. spinner
 				.GetVisualDescendants()
 				.OfType<RepeatButton>()
-				.Select(static x => (ControlAutomationPeer.CreatePeerForElement(x).GetName(), ToolTip.GetTip(x)))
+				.Select(static x => new AutomationLabel(ControlAutomationPeer.CreatePeerForElement(x).GetName(), ToolTip.GetTip(x)))
 		];
 
 		// Assert

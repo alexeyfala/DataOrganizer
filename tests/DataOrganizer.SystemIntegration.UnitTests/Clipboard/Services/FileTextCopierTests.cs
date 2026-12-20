@@ -10,7 +10,6 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
@@ -47,7 +46,7 @@ internal sealed class FileTextCopierTests
 			IFileTextReader fileTextReader = Substitute.For<IFileTextReader>();
 
 			fileTextReader
-				.ReadAsync(file, Header, Arg.Any<CancellationToken>())
+				.ReadAsync(file, Header)
 				.Returns(new FileTextReading
 				{
 					Status = status
@@ -92,7 +91,7 @@ internal sealed class FileTextCopierTests
 			IFileTextReader fileTextReader = Substitute.For<IFileTextReader>();
 
 			fileTextReader
-				.ReadAsync(file, Header, Arg.Any<CancellationToken>())
+				.ReadAsync(file, Header)
 				.Returns(new FileTextReading
 				{
 					Status = FileTextStatus.Text,

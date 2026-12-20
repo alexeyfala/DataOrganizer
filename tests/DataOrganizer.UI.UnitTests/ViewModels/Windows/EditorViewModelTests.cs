@@ -132,7 +132,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await dialogService
 			.Received(1)
-			.ShowEntityCreationAsync(toFolder ? folder.Name : null, Arg.Any<CancellationToken>());
+			.ShowEntityCreationAsync(toFolder ? folder.Name : null);
 	}
 
 	/// <summary>
@@ -156,8 +156,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					Arg.Any<FolderDto>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isAdded ? ItemDtoFactory.CreateFileDto() : null);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -208,8 +207,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					Arg.Any<FolderDto>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(created);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -238,8 +236,7 @@ internal sealed class EditorViewModelTests
 			name,
 			type,
 			parent,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 
 		sut.HierarchySummary
 			.Should()
@@ -267,8 +264,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					parent,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isAdded ? ItemDtoFactory.CreateFileDto() : null);
 
 			builder.RegisterInstance(checkMarks);
@@ -323,7 +319,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -449,7 +445,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await confirmationPrompt
 			.DidNotReceive()
-			.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.RequestYesCancelAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -470,7 +466,7 @@ internal sealed class EditorViewModelTests
 
 			// The question is answered on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -531,7 +527,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -618,7 +614,7 @@ internal sealed class EditorViewModelTests
 
 			// The question is answered on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(answer.Task);
 
 			executingFiles
@@ -676,7 +672,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder
@@ -788,11 +784,11 @@ internal sealed class EditorViewModelTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -855,11 +851,11 @@ internal sealed class EditorViewModelTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -986,7 +982,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1121,7 +1117,7 @@ internal sealed class EditorViewModelTests
 				.Returns([first, second]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			builder.RegisterInstance(checkMarks);
@@ -1145,8 +1141,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await deletion.Received(isConfirmed ? 1 : 0).DeleteManyAsync(
 			Arg.Is<IReadOnlyList<ExplorerItemDtoBase>>(x => x.SequenceEqual(new ExplorerItemDtoBase[] { first, second })),
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -1186,7 +1181,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -1234,14 +1229,13 @@ internal sealed class EditorViewModelTests
 				.Returns([file]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			deletion
 				.DeleteManyAsync(
 					Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns([file]);
 
 			builder.RegisterInstance(checkMarks);
@@ -1302,14 +1296,13 @@ internal sealed class EditorViewModelTests
 				.Returns([file]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			deletion
 				.DeleteManyAsync(
 					Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns([file]);
 
 			builder.RegisterInstance(checkMarks);
@@ -1364,7 +1357,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1386,14 +1379,13 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await deletion
 			.Received(1)
-			.DeleteAsync(file, sut.Hierarchy, Arg.Any<CancellationToken>());
+			.DeleteAsync(file, sut.Hierarchy);
 
 		await deletion
 			.DidNotReceive()
 			.DeleteManyAsync(
 				Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-				Arg.Any<Collection<ExplorerItemDtoBase>>(),
-				Arg.Any<CancellationToken>());
+				Arg.Any<Collection<ExplorerItemDtoBase>>());
 	}
 
 	/// <summary>
@@ -1421,7 +1413,7 @@ internal sealed class EditorViewModelTests
 
 		// Act
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Assert
@@ -1450,14 +1442,13 @@ internal sealed class EditorViewModelTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder
@@ -1516,8 +1507,7 @@ internal sealed class EditorViewModelTests
 
 		await hierarchyEditor.Received(1).DeleteAsync(
 			file,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -1553,7 +1543,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			executionEngine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -1561,8 +1551,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder
@@ -1630,7 +1619,7 @@ internal sealed class EditorViewModelTests
 
 		await executionEngine
 			.Received(1)
-			.CloseAsync(executingFile.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(executingFile.Id);
 	}
 
 	/// <summary>
@@ -1652,8 +1641,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					deleted,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(x => Task.FromResult(x
 					.ArgAt<Collection<ExplorerItemDtoBase>>(1)
 					.Remove(deleted)));
@@ -1700,7 +1688,7 @@ internal sealed class EditorViewModelTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -1708,8 +1696,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(false);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -1780,8 +1767,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteAsync(
 					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isDeleted);
 
 			builder.RegisterInstance(checkMarks);
@@ -1824,8 +1810,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteAsync(
 					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder.RegisterInstance(deletion);
@@ -1879,8 +1864,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -1940,7 +1924,7 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([ItemDtoFactory.CreateFolderDto(), ItemDtoFactory.CreateFileDto()]);
 
-		ExplorerNodeViewModelBase[] rows = [.. sut.Nodes];
+		ExplorerNodeViewModelBase[] rows = [.. sut.ShownNodes];
 
 		// Act
 		sut.Dispose();
@@ -2054,7 +2038,7 @@ internal sealed class EditorViewModelTests
 
 			// The password dialog answers on the UI thread once the test closes it.
 			protectionScenarios
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(protectionScenarios);
@@ -2101,8 +2085,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2122,8 +2105,7 @@ internal sealed class EditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			encryptionStatus != EncryptionStatus.None,
-			Arg.Any<CancellationToken>());
+			encryptionStatus != EncryptionStatus.None);
 	}
 
 	/// <summary>
@@ -2149,8 +2131,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult(true, editedNote));
 
 			INoteReader noteReader = Substitute.For<INoteReader>();
@@ -2180,13 +2161,11 @@ internal sealed class EditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			storedNote,
 			file.Name,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 
 		await noteEditor.Received(1).EditAsync(
 			file,
-			editedNote,
-			Arg.Any<CancellationToken>());
+			editedNote);
 	}
 
 	/// <summary>
@@ -2208,8 +2187,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2230,8 +2208,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await noteEditor.DidNotReceive().EditAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2257,15 +2234,13 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(answer.Task);
 
 			noteEditor
 				.When(x => x.EditAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<string>()))
 				.Do(_ => storedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2375,7 +2350,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3267,7 +3242,7 @@ internal sealed class EditorViewModelTests
 			.AddRange(folders);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single(x => x.Model == selectedFolder);
 
 		// Act
@@ -3384,11 +3359,11 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await dataExchange
 			.Received(hasChecked ? 1 : 0)
-			.ExportPartAsync(sut.Hierarchy, ids, Arg.Any<CancellationToken>());
+			.ExportPartAsync(sut.Hierarchy, ids);
 
 		await dataExchange
 			.Received(hasChecked ? 0 : 1)
-			.ExportDataAsync(sut.Hierarchy, Arg.Any<CancellationToken>());
+			.ExportDataAsync(sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -3415,7 +3390,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3525,7 +3500,7 @@ internal sealed class EditorViewModelTests
 
 		await confirmationPrompt
 			.DidNotReceive()
-			.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.RequestYesCancelAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -3542,7 +3517,7 @@ internal sealed class EditorViewModelTests
 			IProtectionScenarios protectionScenarios = Substitute.For<IProtectionScenarios>();
 
 			protectionScenarios
-				.HideAllContentsAsync(Arg.Any<CancellationToken>())
+				.HideAllContentsAsync()
 				.Returns(true);
 
 			builder.RegisterInstance(protectionScenarios);
@@ -3627,7 +3602,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3710,7 +3685,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3980,7 +3955,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4166,7 +4141,7 @@ internal sealed class EditorViewModelTests
 
 		// Assert
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		row.Model
@@ -4197,7 +4172,7 @@ internal sealed class EditorViewModelTests
 
 			// The user keeps the files open.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4356,7 +4331,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4493,10 +4468,10 @@ internal sealed class EditorViewModelTests
 		// Assert
 		bool[] states =
 		[
-			sut.Nodes[0].IsExpanded,
-			sut.Nodes[1].IsSelected,
-			sut.Nodes[0].IsSelected,
-			sut.Nodes[1].IsExpanded
+			sut.ShownNodes[0].IsExpanded,
+			sut.ShownNodes[1].IsSelected,
+			sut.ShownNodes[0].IsSelected,
+			sut.ShownNodes[1].IsExpanded
 		];
 
 		states
@@ -4505,13 +4480,11 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
 			Arg.Any<Guid>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -4818,295 +4791,6 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: the row of an object that leaves the tree is disposed.
-	/// </summary>
-	[Test]
-	public void Nodes_Dispose_The_Row_Of_An_Object_That_Leaves_The_Tree()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		using AutoMock mock = AutoMock.GetLoose(builder => builder
-			.RegisterType<WorkSession>()
-			.AsImplementedInterfaces()
-			.SingleInstance());
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		ExplorerNodeViewModelBase row = sut
-			.Nodes
-			.Single();
-
-		// Act
-		sut
-			.Hierarchy
-			.Remove(folder);
-
-		// Assert
-		row.IsDisposed
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: in read-only mode an expanded folder is not saved.
-	/// </summary>
-	[Test]
-	public async Task Nodes_In_Read_Only_Mode_Saves_No_Expanded_Folder()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		sut.IsReadOnly = true;
-
-		// Act
-		sut.Nodes.Single().IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder added to the tree after it was shown is saved when it is expanded.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Folder_Added_Later_When_It_Is_Expanded()
-	{
-		// Arrange
-		FolderDto parent = ItemDtoFactory.CreateFolderDto();
-
-		FolderDto child = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(parent);
-
-		child.Parent = parent;
-
-		parent
-			.Children
-			.Add(child);
-
-		// Act
-		sut.Nodes.FindNode(child)!.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder of the tree is saved in the state it is turned to, expanded or
-	/// collapsed.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Folder_Expanded_Or_Collapsed([Values] bool isExpanded)
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			WorkSession session = new();
-
-			session.SetExpanded(folder.Id, !isExpanded);
-
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterInstance(session)
-				.AsImplementedInterfaces();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		// Act
-		sut.Nodes.Single().IsExpanded = isExpanded;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			folder.Id,
-			isExpanded,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder inside another folder is saved when it is expanded.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Nested_Folder_When_It_Is_Expanded()
-	{
-		// Arrange
-		FolderDto parent = ItemDtoFactory.CreateFolderDto();
-
-		FolderDto child = ItemDtoFactory.CreateFolderDto();
-
-		child.Parent = parent;
-
-		parent
-			.Children
-			.Add(child);
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(parent);
-
-		// Act
-		sut.Nodes.FindNode(child)!.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder that left the tree is not saved any more.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_No_Folder_After_It_Left_The_Tree()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		ExplorerNodeViewModelBase row = sut
-			.Nodes
-			.Single();
-
-		sut
-			.Hierarchy
-			.Remove(folder);
-
-		// Act
-		row.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: while an action runs, an expanded folder is not saved.
-	/// </summary>
-	[Test]
-	public async Task Nodes_While_An_Action_Runs_Saves_No_Expanded_Folder()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		sut.Receive(new ShowProgressBarMessage(true));
-
-		// Act
-		sut.Nodes.Single().IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
 	/// <see cref="EditorViewModel.NotifyDecryptedContentsChanged" />: decrypted contents keep the countdown running.
 	/// </summary>
 	[Test]
@@ -5247,7 +4931,7 @@ internal sealed class EditorViewModelTests
 		List<Guid> refreshed = [];
 
 		using IDisposable subscription = sut
-			.Nodes
+			.ShownNodes
 			.Flatten(static x => x.Children)
 			.Select(static x => x.WhenPropertyChanged(y => y.IsChecked, notifyOnInitialValue: false))
 			.Merge()
@@ -5312,7 +4996,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(text, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(text, Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -5328,7 +5012,7 @@ internal sealed class EditorViewModelTests
 		_ = mock.Create<EditorViewModel>();
 
 		// Act
-		bool answer = await messenger.Send(new ConfirmUpdateMessage(text, CancellationToken.None));
+		bool answer = await messenger.Send(new ConfirmUpdateMessage(text));
 
 		// Assert
 		answer
@@ -5777,8 +5461,7 @@ internal sealed class EditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(file.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(file.Name))));
 	}
 
 	/// <summary>
@@ -5801,14 +5484,13 @@ internal sealed class EditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			hierarchyEditor
 				.When(x => x.RenameAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<string>()))
 				.Do(_ => renamedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
 
 			builder.RegisterInstance(textInputPrompt);
@@ -5828,7 +5510,10 @@ internal sealed class EditorViewModelTests
 			.RenameCommand
 			.ExecuteAsync(ItemDtoFactory.CreateFileDto());
 
-		answer.SetResult(new KeyValueInput(RandomString.Create(10)));
+		answer.SetResult(new KeyValueInput
+		{
+			Key = RandomString.Create(10)
+		});
 
 		await renaming;
 
@@ -5862,7 +5547,7 @@ internal sealed class EditorViewModelTests
 			.Add(dto);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -5885,7 +5570,7 @@ internal sealed class EditorViewModelTests
 	public void ResetSelectedObject_Saves_The_Object_As_Not_Selected()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto selected = ItemDtoFactory.CreateFileDto();
 
@@ -5900,9 +5585,8 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+					Arg.Any<bool>()))
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -5921,7 +5605,7 @@ internal sealed class EditorViewModelTests
 			.Add(selected);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Only what the reset saves counts.
@@ -5933,7 +5617,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		saved
 			.Should()
-			.Equal((selected.Id, false));
+			.Equal(new SavedSelection(selected.Id, false));
 	}
 
 	/// <summary>
@@ -5960,7 +5644,7 @@ internal sealed class EditorViewModelTests
 
 		// Act
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Assert
@@ -6087,8 +5771,7 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6130,7 +5813,7 @@ internal sealed class EditorViewModelTests
 			.Add(folder);
 
 		ExplorerNodeViewModelBase folderRow = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		ExplorerNodeViewModelBase fileRow = folderRow
@@ -6187,7 +5870,7 @@ internal sealed class EditorViewModelTests
 			.Add(ItemDtoFactory.CreateNamedFileDto("other"));
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		sut.Search.Text = "needle";
@@ -6284,7 +5967,7 @@ internal sealed class EditorViewModelTests
 			.Add(outer);
 
 		ExplorerNodeViewModelBase outerRow = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		ExplorerNodeViewModelBase innerRow = outerRow
@@ -6355,7 +6038,7 @@ internal sealed class EditorViewModelTests
 	public void SelectedNode_Clears_The_Row_Left_That_The_Tree_Did_Not()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6372,9 +6055,8 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+					Arg.Any<bool>()))
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6392,9 +6074,9 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
+		ExplorerNodeViewModelBase leftRow = sut.ShownNodes[0];
 
-		ExplorerNodeViewModelBase chosenRow = sut.Nodes[1];
+		ExplorerNodeViewModelBase chosenRow = sut.ShownNodes[1];
 
 		sut.SelectedNode = leftRow;
 
@@ -6411,7 +6093,7 @@ internal sealed class EditorViewModelTests
 
 		saved
 			.Should()
-			.Equal((chosen.Id, true), (left.Id, false));
+			.Equal(new SavedSelection(chosen.Id, true), new SavedSelection(left.Id, false));
 	}
 
 	/// <summary>
@@ -6447,7 +6129,7 @@ internal sealed class EditorViewModelTests
 		sut.IsReadOnly = true;
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -6458,8 +6140,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6497,7 +6178,7 @@ internal sealed class EditorViewModelTests
 			.Add(removed);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		sut
@@ -6511,8 +6192,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6523,7 +6203,7 @@ internal sealed class EditorViewModelTests
 	public void SelectedNode_Saves_The_Object_Left_And_The_Object_Chosen()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6540,9 +6220,8 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+					Arg.Any<bool>()))
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6560,9 +6239,9 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
+		ExplorerNodeViewModelBase leftRow = sut.ShownNodes[0];
 
-		ExplorerNodeViewModelBase chosenRow = sut.Nodes[1];
+		ExplorerNodeViewModelBase chosenRow = sut.ShownNodes[1];
 
 		sut.SelectedNode = leftRow;
 
@@ -6580,7 +6259,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		saved
 			.Should()
-			.Equal((left.Id, false), (chosen.Id, true));
+			.Equal(new SavedSelection(left.Id, false), new SavedSelection(chosen.Id, true));
 	}
 
 	/// <summary>
@@ -6616,7 +6295,7 @@ internal sealed class EditorViewModelTests
 		sut.Receive(new ShowProgressBarMessage(true));
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -6627,8 +6306,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6639,7 +6317,7 @@ internal sealed class EditorViewModelTests
 	public void SelectObjectCommand_Saves_The_Object_Left_As_Not_Selected()
 	{
 		// Arrange
-		List<(Guid Id, bool IsSelected)> saved = [];
+		List<SavedSelection> saved = [];
 
 		FileDto left = ItemDtoFactory.CreateFileDto();
 
@@ -6656,9 +6334,8 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
-				.Do(call => saved.Add((call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
+					Arg.Any<bool>()))
+				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -6676,17 +6353,17 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		sut.SelectedNode = sut.Nodes[0];
+		sut.SelectedNode = sut.ShownNodes[0];
 
 		// Act
 		sut
 			.SelectObjectCommand
-			.Execute(sut.Nodes[1]);
+			.Execute(sut.ShownNodes[1]);
 
 		// Assert
 		saved
 			.Should()
-			.Equal((chosen.Id, true), (left.Id, false));
+			.Equal(new SavedSelection(chosen.Id, true), new SavedSelection(left.Id, false));
 	}
 
 	/// <summary>
@@ -6711,7 +6388,7 @@ internal sealed class EditorViewModelTests
 			.Add(dto);
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -6895,7 +6572,7 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsFavoriteAsync(dto, Arg.Any<CancellationToken>());
+			.UpdateIsFavoriteAsync(dto);
 	}
 
 	/// <summary>
@@ -7203,7 +6880,7 @@ internal sealed class EditorViewModelTests
 			IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
 
 			contentVisibility
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(isShown);
 
 			builder.RegisterInstance(autoLockControl);
@@ -7261,7 +6938,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -7416,11 +7093,11 @@ internal sealed class EditorViewModelTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			_ = hook.StopTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StopTrackingAsync();
 
 			_ = hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 
-			_ = hook.StartTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StartTrackingAsync();
 		});
 	}
 
@@ -7481,8 +7158,252 @@ internal sealed class EditorViewModelTests
 		await fileHotkeyEditor.Received(isSaved ? 1 : 0).OverwriteAsync(
 			dto,
 			newHotkeys,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: the row of an object that leaves the tree is disposed.
+	/// </summary>
+	[Test]
+	public void ShownNodes_Dispose_The_Row_Of_An_Object_That_Leaves_The_Tree()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		ExplorerNodeViewModelBase row = sut
+			.ShownNodes
+			.Single();
+
+		// Act
+		sut
+			.Hierarchy
+			.Remove(folder);
+
+		// Assert
+		row.IsDisposed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: in read-only mode an expanded folder is not saved.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_In_Read_Only_Mode_Saves_No_Expanded_Folder()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		sut.IsReadOnly = true;
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder added to the tree after it was shown is saved when it is expanded.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Folder_Added_Later_When_It_Is_Expanded()
+	{
+		// Arrange
+		FolderDto parent = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto child = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(parent);
+
+		child.Parent = parent;
+
+		parent
+			.Children
+			.Add(child);
+
+		// Act
+		sut.ShownNodes.FindNode(child)!.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			child.Id,
+			true);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder of the tree is saved in the state it is turned to, expanded or
+	/// collapsed.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Folder_Expanded_Or_Collapsed([Values] bool isExpanded)
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			WorkSession session = new();
+
+			session.SetExpanded(folder.Id, !isExpanded);
+
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = isExpanded;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			folder.Id,
+			isExpanded);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder inside another folder is saved when it is expanded.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Nested_Folder_When_It_Is_Expanded()
+	{
+		// Arrange
+		FolderDto parent = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto child = ItemDtoFactory.CreateFolderDto();
+
+		child.Parent = parent;
+
+		parent
+			.Children
+			.Add(child);
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(parent);
+
+		// Act
+		sut.ShownNodes.FindNode(child)!.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			child.Id,
+			true);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder that left the tree is not saved any more.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_No_Folder_After_It_Left_The_Tree()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		ExplorerNodeViewModelBase row = sut
+			.ShownNodes
+			.Single();
+
+		sut
+			.Hierarchy
+			.Remove(folder);
+
+		// Act
+		row.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -7527,6 +7448,44 @@ internal sealed class EditorViewModelTests
 		sut.ShownNodes.Select(static x => x.Model)
 			.Should()
 			.Equal(shown);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: while an action runs, an expanded folder is not saved.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_While_An_Action_Runs_Saves_No_Expanded_Folder()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		sut.Receive(new ShowProgressBarMessage(true));
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -7920,5 +7879,14 @@ internal sealed class EditorViewModelTests
 			.Received(1)
 			.Toggle(file);
 	}
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A selection of an object the view model saves.
+	/// </summary>
+	/// <param name="Id">Identifier of the object.</param>
+	/// <param name="IsSelected">Whether the object is saved as selected.</param>
+	private sealed record SavedSelection(Guid Id, bool IsSelected);
 	#endregion
 }

@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Interfaces;
@@ -12,6 +11,6 @@ public interface IUpdatePrompt
 	/// <summary>
 	/// Asks whether to open the page of a newer application version.
 	/// </summary>
-	Task<bool> ConfirmUpdateAsync(string text, CancellationToken token = default);
+	Task<bool> ConfirmUpdateAsync(string text);
 	#endregion
 }

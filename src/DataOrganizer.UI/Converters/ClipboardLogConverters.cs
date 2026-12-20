@@ -273,11 +273,11 @@ internal static class ClipboardLogConverters
 
 		const string plainTextGlyph = Glyphs.InputLatinLetters;
 
-		return (text.IsHtml, text.IsRtf) switch
+		return text switch
 		{
-			(true, true) => $"{htmlGlyph} {formattedTextGlyph}",
-			(true, false) => htmlGlyph,
-			(false, true) => formattedTextGlyph,
+			{ IsHtml: true, IsRtf: true } => $"{htmlGlyph} {formattedTextGlyph}",
+			{ IsHtml: true } => htmlGlyph,
+			{ IsRtf: true } => formattedTextGlyph,
 			_ => plainTextGlyph
 		};
 	}
@@ -287,11 +287,11 @@ internal static class ClipboardLogConverters
 	/// </summary>
 	private static string GetTextTypeToolTip(ClipboardTextEntry text)
 	{
-		return (text.IsHtml, text.IsRtf) switch
+		return text switch
 		{
-			(true, true) => $"HTML + {Strings.FormattedText}",
-			(true, false) => "HTML",
-			(false, true) => Strings.FormattedText,
+			{ IsHtml: true, IsRtf: true } => $"HTML + {Strings.FormattedText}",
+			{ IsHtml: true } => "HTML",
+			{ IsRtf: true } => Strings.FormattedText,
 			_ => Strings.PlainText
 		};
 	}

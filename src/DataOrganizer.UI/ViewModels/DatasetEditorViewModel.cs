@@ -569,8 +569,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	internal Task AddGroupCoreAsync(
 		string name,
 		RecordsGroup? group,
-		bool scrollToRecord = false,
-		CancellationToken token = default)
+		bool scrollToRecord = false)
 	{
 		_logger.LogInformation("Adding a records group");
 
@@ -582,8 +581,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			token);
+			scrollToRecord);
 	}
 
 	/// <inheritdoc cref="AddKeyValueAsync" />
@@ -591,8 +589,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		string key,
 		string? value,
 		RecordsGroup? group,
-		bool scrollToRecord = false,
-		CancellationToken token = default)
+		bool scrollToRecord = false)
 	{
 		_logger.LogInformation("Adding a key & value record");
 
@@ -606,16 +603,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			token);
+			scrollToRecord);
 	}
 
 	/// <inheritdoc cref="AddValueAsync" />
 	internal Task AddValueCoreAsync(
 		string value,
 		RecordsGroup? group,
-		bool scrollToRecord = false,
-		CancellationToken token = default)
+		bool scrollToRecord = false)
 	{
 		_logger.LogInformation("Adding a value record");
 
@@ -628,14 +623,13 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			token);
+			scrollToRecord);
 	}
 
 	/// <summary>
 	/// Deletes a record from <see cref="Records" />.
 	/// </summary>
-	internal Task DeleteRecordAsync(DatasetRecordBase record, CancellationToken token = default)
+	internal Task DeleteRecordAsync(DatasetRecordBase record)
 	{
 		_logger.LogInformation("Deleting a record");
 
@@ -647,15 +641,14 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			SelectedRecord = null;
 		}
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <inheritdoc cref="EditKeyValueAsync" />
 	internal Task EditKeyValueCoreAsync(
 		KeyValueRecord target,
 		string key,
-		string? value,
-		CancellationToken token = default)
+		string? value)
 	{
 		if (string.Equals(key, target.Key, StringComparison.Ordinal) && string.Equals(value, target.Value, StringComparison.Ordinal))
 		{
@@ -670,14 +663,13 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		target.Value = value;
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <inheritdoc cref="EditNoteAsync(DatasetRecordBase?)" />
 	internal Task EditNoteCoreAsync(
 		DatasetRecordBase record,
-		string? note,
-		CancellationToken token = default)
+		string? note)
 	{
 		// A record without a note and an empty note show the same.
 		if (string.Equals(note ?? string.Empty, record.Note ?? string.Empty, StringComparison.Ordinal))
@@ -691,14 +683,13 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		record.Note = note;
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <inheritdoc cref="EditValueAsync(ValueRecord?)" />
 	internal Task EditValueCoreAsync(
 		ValueRecord target,
-		string value,
-		CancellationToken token = default)
+		string value)
 	{
 		if (string.Equals(value, target.Value, StringComparison.Ordinal))
 		{
@@ -711,7 +702,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		target.Value = value;
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <summary>
@@ -719,8 +710,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	internal async Task ExpandCollapseCoreAsync(
 		RecordsGroup? group,
-		bool expand,
-		CancellationToken token = default)
+		bool expand)
 	{
 		IEnumerable<DatasetRecordBase> source = group is not null ? [group] : Records;
 
@@ -740,14 +730,13 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			.ForEachAsync(x => _dispatcher.PostAsync(() => x.IsExpanded = expand, UiPriority.Background))
 			.ConfigureAwait(false);
 
-		await SaveContentsAsync(FileContentsChange.View, token).ConfigureAwait(false);
+		await SaveContentsAsync(FileContentsChange.View).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc cref="RenameGroupAsync" />
 	internal Task RenameGroupCoreAsync(
 		RecordsGroup group,
-		string name,
-		CancellationToken token = default)
+		string name)
 	{
 		if (string.Equals(name, group.Name, StringComparison.Ordinal))
 		{
@@ -760,7 +749,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		_logger.LogInformation("Renaming a group");
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <summary>
@@ -768,8 +757,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	internal Task ShowHideCoreAsync(
 		RecordsGroup? group,
-		bool hide,
-		CancellationToken token = default)
+		bool hide)
 	{
 		ValueRecordBase[] records = [.. DatasetRecordTree
 			.Flatten(group is not null ? group.Children : Records)
@@ -785,7 +773,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 
 		records.ForEach(x => x.IsHidden = hide);
 
-		return SaveContentsAsync(FileContentsChange.View, token);
+		return SaveContentsAsync(FileContentsChange.View);
 	}
 
 	/// <summary>
@@ -793,8 +781,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// </summary>
 	internal Task SortAsync(
 		RecordsGroup? group,
-		ListSortDirection direction,
-		CancellationToken token = default)
+		ListSortDirection direction)
 	{
 		_logger.LogInformation("Sort records");
 
@@ -807,7 +794,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			return Task.CompletedTask;
 		}
 
-		return SaveContentsAsync(FileContentsChange.Edit, token);
+		return SaveContentsAsync(FileContentsChange.Edit);
 	}
 
 	/// <inheritdoc />
@@ -883,8 +870,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	private async Task AddRecordAsync(
 		DatasetRecordBase record,
 		RecordsGroup? group,
-		bool scrollToRecord,
-		CancellationToken token)
+		bool scrollToRecord)
 	{
 		DatasetRecordTree.Add(Records, record, group);
 
@@ -895,7 +881,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			? _dispatcher.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
 			: Task.CompletedTask;
 
-		await SaveContentsAsync(FileContentsChange.Edit, token).ConfigureAwait(false);
+		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
 
 		await shown.ConfigureAwait(false);
 	}
@@ -922,20 +908,19 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		await SortAsync(group, direction).ConfigureAwait(false);
 	}
 
-	/// <inheritdoc cref="DeleteRecordAsync(DatasetRecordBase, CancellationToken)" />
+	/// <inheritdoc cref="DeleteRecordAsync(DatasetRecordBase)" />
 	private async Task DeleteRecordAsync(
 		DatasetRecordBase record,
-		string? questionText,
-		CancellationToken token = default)
+		string? questionText)
 	{
 		if (!await _confirmationPrompt
-			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?", token: token)
+			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?")
 			.ConfigureAwait(true))
 		{
 			return;
 		}
 
-		await DeleteRecordAsync(record, token).ConfigureAwait(false);
+		await DeleteRecordAsync(record).ConfigureAwait(false);
 	}
 
 	/// <summary>

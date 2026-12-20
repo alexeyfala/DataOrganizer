@@ -106,7 +106,7 @@ internal sealed class DataExchangeServiceTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -145,8 +145,7 @@ internal sealed class DataExchangeServiceTests
 		await serializer.Received(1).SerializeAsync(
 			Arg.Is<Stream>(x => ((FileSystemStream)x).Name == fileSystem.Path.GetFullPath(filePath)),
 			Arg.Is<ExplorerItemBase[]>(x => x.SequenceEqual(entities)),
-			JsonDefaults.Options,
-			Arg.Any<CancellationToken>());
+			JsonDefaults.Options);
 	}
 
 	/// <summary>
@@ -185,7 +184,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await dbBackupService
 			.Received(1)
-			.CopyToAsync(filePath, Arg.Any<CancellationToken>());
+			.CopyToAsync(filePath);
 	}
 
 	/// <summary>
@@ -213,7 +212,7 @@ internal sealed class DataExchangeServiceTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -295,12 +294,26 @@ internal sealed class DataExchangeServiceTests
 		await sut.ExportDataAsync([]);
 
 		// Assert
-		parameters!.FileTypes.Select(static x => (x.Name, string.Join(", ", x.Patterns), string.Join(", ", x.MimeTypes!)))
+		parameters!.FileTypes.Select(static x => x.Name)
 			.Should()
 			.Equal(
-				("JSON File", "*.json", "application/json"),
-				("XML File", "*.xml", "application/xml"),
-				("SQLite Database File", "*.sqlite", "application/x-sqlite3"));
+				"JSON File",
+				"XML File",
+				"SQLite Database File");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.Patterns))
+			.Should()
+			.Equal(
+				"*.json",
+				"*.xml",
+				"*.sqlite");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.MimeTypes!))
+			.Should()
+			.Equal(
+				"application/json",
+				"application/xml",
+				"application/x-sqlite3");
 
 		parameters.DefaultExtension
 			.Should()
@@ -399,7 +412,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.DidNotReceive()
-			.CopyToAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyToAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -441,7 +454,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await format
 			.Received(1)
-			.ExportPartAsync(filePath, ids, Arg.Any<CancellationToken>());
+			.ExportPartAsync(filePath, ids);
 	}
 
 	/// <summary>
@@ -575,7 +588,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await dbBackupService
 			.DidNotReceive()
-			.CopyToAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyToAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -621,7 +634,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -777,7 +790,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbImporter
 			.DidNotReceive()
-			.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			.ClearDatabaseAsync();
 
 		entities.Select(static x => x.Id)
 			.Should()
@@ -835,7 +848,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -879,7 +892,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbImporter
 			.DidNotReceive()
-			.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			.ClearDatabaseAsync();
 
 		hierarchy
 			.Should()
@@ -947,7 +960,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns(default(ExplorerItemBase[]));
 
 			builder.RegisterInstance<IFileSystem>(fileSystem);
@@ -1063,7 +1076,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -1148,7 +1161,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns(entities);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1238,7 +1251,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([folder, subfolder, file]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1304,8 +1317,7 @@ internal sealed class DataExchangeServiceTests
 				Code = KeyCode.VcUndefined,
 				Id = Guid.NewGuid(),
 				Index = 0,
-				Mask = EventMask.LeftCtrl,
-				OwnerId = file.Id
+				Mask = EventMask.LeftCtrl
 			});
 
 		IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -1325,7 +1337,7 @@ internal sealed class DataExchangeServiceTests
 				.Returns(DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>()));
 
 			dbAccess
-				.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>())
+				.DeleteHotkeysAsync(file.Id)
 				.Returns(true);
 
 			IDbImporter dbImporter = Substitute.For<IDbImporter>();
@@ -1337,7 +1349,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy([file]));
 
 			builder.RegisterInstance(dbAccess);
@@ -1384,7 +1396,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbAccess
 			.Received(1)
-			.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>());
+			.DeleteHotkeysAsync(file.Id);
 	}
 
 	/// <summary>
@@ -1419,7 +1431,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1490,7 +1502,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -1677,8 +1689,7 @@ internal sealed class DataExchangeServiceTests
 				Code = KeyCode.VcUndefined,
 				Id = Guid.NewGuid(),
 				Index = 0,
-				Mask = EventMask.LeftCtrl,
-				OwnerId = file.Id
+				Mask = EventMask.LeftCtrl
 			});
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -1698,7 +1709,7 @@ internal sealed class DataExchangeServiceTests
 				.Returns(DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>()));
 
 			dbAccess
-				.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>())
+				.DeleteHotkeysAsync(file.Id)
 				.Returns(false);
 
 			IDbImporter dbImporter = Substitute.For<IDbImporter>();
@@ -1710,7 +1721,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy([file]));
 
 			builder.RegisterInstance(dbAccess);
@@ -1790,7 +1801,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([.. EntityFactory.CreateFolders(2)]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1873,13 +1884,29 @@ internal sealed class DataExchangeServiceTests
 		await sut.ImportDataAsync([]);
 
 		// Assert
-		parameters!.FileTypes.Select(static x => (x.Name, string.Join(", ", x.Patterns), string.Join(", ", x.MimeTypes!)))
+		parameters!.FileTypes.Select(static x => x.Name)
 			.Should()
 			.Equal(
-				("All Supported Files", "*.json, *.xml, *.sqlite", "application/json, application/xml, application/x-sqlite3"),
-				("JSON File", "*.json", "application/json"),
-				("XML File", "*.xml", "application/xml"),
-				("SQLite Database File", "*.sqlite", "application/x-sqlite3"));
+				"All Supported Files",
+				"JSON File",
+				"XML File",
+				"SQLite Database File");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.Patterns))
+			.Should()
+			.Equal(
+				"*.json, *.xml, *.sqlite",
+				"*.json",
+				"*.xml",
+				"*.sqlite");
+
+		parameters.FileTypes.Select(static x => string.Join(", ", x.MimeTypes!))
+			.Should()
+			.Equal(
+				"application/json, application/xml, application/x-sqlite3",
+				"application/json",
+				"application/xml",
+				"application/x-sqlite3");
 	}
 
 	/// <summary>
@@ -1917,7 +1944,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(loaded);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1949,7 +1976,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.Received(1)
-			.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
+			.RestoreFromBackupAsync(filePath);
 
 		dbImporter
 			.DidNotReceive()
@@ -1964,13 +1991,9 @@ internal sealed class DataExchangeServiceTests
 	public async Task ImportDataAsync_Puts_The_Appended_Objects_After_The_Tree()
 	{
 		// Arrange
-		FolderDto first = ItemDtoFactory.CreateFolderDto();
+		FolderDto first = ItemDtoFactory.CreateFolderDto(index: 3);
 
-		first.Index = 3;
-
-		FolderDto last = ItemDtoFactory.CreateFolderDto();
-
-		last.Index = 7;
+		FolderDto last = ItemDtoFactory.CreateFolderDto(index: 7);
 
 		FolderEntity folder = EntityFactory.CreateFolder();
 
@@ -2015,7 +2038,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([folder, file, child]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -2103,7 +2126,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([.. folders, .. files]);
 
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
@@ -2153,7 +2176,7 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			_ = dbImporter.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			_ = dbImporter.ClearDatabaseAsync();
 
 			_ = dbAccess.AddFoldersAsync(
 				Arg.Is<IEnumerable<FolderEntity>>(x => x.SequenceEqual(folders)),
@@ -2204,7 +2227,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(document);
 
 			serializer
@@ -2300,7 +2323,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.Received(1)
-			.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
+			.RestoreFromBackupAsync(backup.FilePath);
 	}
 
 	/// <summary>
@@ -2339,7 +2362,7 @@ internal sealed class DataExchangeServiceTests
 
 			// The database in place cannot be read.
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns((LoadedHierarchy?)null);
 
 			builder.RegisterInstance(dbBackupService);
@@ -2371,9 +2394,9 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			_ = dbBackupService.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(filePath);
 
-			_ = dbBackupService.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(backup.FilePath);
 		});
 	}
 	#endregion

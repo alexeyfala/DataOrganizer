@@ -15,7 +15,6 @@ using System;
 using System.IO;
 using System.IO.Abstractions;
 using System.Runtime.Versioning;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Services;
@@ -196,7 +195,7 @@ public sealed class AppController :
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task LaunchAppAsync(CancellationToken token = default)
+	public async Task LaunchAppAsync()
 	{
 		try
 		{
@@ -215,7 +214,7 @@ public sealed class AppController :
 			}
 
 			await _sandbox
-				.EraseAsync(token)
+				.EraseAsync()
 				.ConfigureAwait(true);
 
 			if (_options.ShowConsole)
@@ -229,7 +228,7 @@ public sealed class AppController :
 			_startupInfo.Log();
 
 			if (await _startupData
-				.LoadAsync(token)
+				.LoadAsync()
 				.ConfigureAwait(true) is not { } loaded)
 			{
 				// There is no window left to keep the application alive, and nothing to save.
@@ -238,7 +237,7 @@ public sealed class AppController :
 				return;
 			}
 
-			_backgroundServices.Start(token);
+			_backgroundServices.Start();
 
 			_sessionTreeState.Remember(loaded);
 
@@ -250,7 +249,7 @@ public sealed class AppController :
 
 			_mainWindowLauncher.ShowMainWindow();
 
-			_exceptionHandler.Watch(_updateNotifier.NotifyIfUpdateAvailableAsync(token));
+			_exceptionHandler.Watch(_updateNotifier.NotifyIfUpdateAvailableAsync());
 		}
 		catch (Exception ex)
 		{

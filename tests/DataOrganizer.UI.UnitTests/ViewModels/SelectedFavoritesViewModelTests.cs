@@ -114,11 +114,11 @@ internal sealed class SelectedFavoritesViewModelTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(copyHistory);
@@ -206,21 +206,21 @@ internal sealed class SelectedFavoritesViewModelTests
 			orderedCategoryIds: [.. categories.Select(x => x.Id)],
 			selectedPairs: [.. FavoriteFactory.CreateFavoriteSelections(count)]);
 
-		sut.IsFavoritesEmpty
+		sut.Favorites
 			.Should()
-			.BeFalse();
+			.NotBeEmpty();
 
 		// Act
 		sut.Dispose();
 
 		// Assert
-		sut.IsCategoriesEmpty
+		sut.Categories
 			.Should()
-			.BeTrue();
+			.BeEmpty();
 
-		sut.IsFavoritesEmpty
+		sut.Favorites
 			.Should()
-			.BeTrue();
+			.BeEmpty();
 
 		sut.OrderedCategoryIds
 			.Should()
@@ -401,9 +401,9 @@ internal sealed class SelectedFavoritesViewModelTests
 			.Should()
 			.NotBeNull();
 
-		sut.IsCategoriesEmpty
+		sut.Categories
 			.Should()
-			.BeFalse();
+			.NotBeEmpty();
 
 		sut.OrderedCategoryIds
 			.Should()

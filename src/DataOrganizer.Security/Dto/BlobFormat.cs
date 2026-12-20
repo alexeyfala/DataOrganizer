@@ -8,7 +8,7 @@ namespace DataOrganizer.Security.Dto;
 /// The whole prefix up to the nonce enters the associated data of the encryption, and the nonce is
 /// authenticated by the algorithm itself, so no field of a blob can be swapped for the field of another.
 /// Every layout, and the rule that a change of one takes a new <see cref="Version" />, is written down
-/// in "docs/Design/Encryption_Format.md".
+/// in the document on the encryption format.
 /// </remarks>
 public readonly record struct BlobFormat
 {

@@ -34,11 +34,6 @@ public sealed class KeyboardInputHook :
 	/// Objects whose files are searched for a typed hotkey; <c>null</c> while tracking is stopped.
 	/// </summary>
 	internal IEnumerable<ExplorerItemDtoBase>? Hierarchy { get; set; }
-
-	/// <summary>
-	/// Stack of pressed keys.
-	/// </summary>
-	internal List<KeyStroke> InputStack { get; } = [];
 	#endregion
 
 	#region Data
@@ -58,6 +53,11 @@ public sealed class KeyboardInputHook :
 
 	/// <inheritdoc cref="IHotkeyContentCopier" />
 	private readonly IHotkeyContentCopier _hotkeyContentCopier;
+
+	/// <summary>
+	/// Stack of pressed keys.
+	/// </summary>
+	private readonly List<KeyStroke> _inputStack = [];
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -135,7 +135,7 @@ public sealed class KeyboardInputHook :
 
 		Hierarchy = null;
 
-		InputStack.Clear();
+		_inputStack.Clear();
 	}
 
 	/// <inheritdoc />
@@ -147,10 +147,10 @@ public sealed class KeyboardInputHook :
 	}
 
 	/// <inheritdoc />
-	public async Task StartTrackingAsync(CancellationToken token = default)
+	public async Task StartTrackingAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -158,7 +158,7 @@ public sealed class KeyboardInputHook :
 			_logger.LogInformation("Start global keyboard input tracking");
 
 			await _hookRunner
-				.StartAsync(token)
+				.StartAsync()
 				.ConfigureAwait(false);
 
 			if (!IsRunning)
@@ -175,20 +175,20 @@ public sealed class KeyboardInputHook :
 	}
 
 	/// <inheritdoc />
-	public async Task StopTrackingAsync(CancellationToken token = default)
+	public async Task StopTrackingAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		_logger.LogInformation("Stop global keyboard input tracking");
 
 		Hierarchy = null;
 
-		InputStack.Clear();
+		_inputStack.Clear();
 
 		await _hookRunner
-			.StopAsync(token)
+			.StopAsync()
 			.ConfigureAwait(false);
 	}
 
@@ -197,11 +197,10 @@ public sealed class KeyboardInputHook :
 	/// </summary>
 	internal async Task HandleKeyReleasedAsync(
 		EventMask rawMask,
-		KeyCode code,
-		CancellationToken token = default)
+		KeyCode code)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -222,7 +221,7 @@ public sealed class KeyboardInputHook :
 			// A key typed without a modifier ends the hotkey being typed.
 			if (mask.IsDefault())
 			{
-				InputStack.Clear();
+				_inputStack.Clear();
 
 				return;
 			}
@@ -231,23 +230,23 @@ public sealed class KeyboardInputHook :
 
 			if (_lastStrokeTimestamp is { } lastTimestamp && _timeProvider.GetElapsedTime(lastTimestamp, timestamp) > StrokeTimeout)
 			{
-				InputStack.Clear();
+				_inputStack.Clear();
 			}
 
 			_lastStrokeTimestamp = timestamp;
 
-			if (InputStack.Count == HotkeyLimits.MaxHotkeys)
+			if (_inputStack.Count == HotkeyLimits.MaxHotkeys)
 			{
-				InputStack.RemoveAt(0);
+				_inputStack.RemoveAt(0);
 			}
 
-			InputStack.Add(new()
+			_inputStack.Add(new()
 			{
 				Code = code,
 				Mask = mask
 			});
 
-			KeyStroke[] typed = [.. InputStack];
+			KeyStroke[] typed = [.. _inputStack];
 
 			// The tree is read on the UI thread that changes it, so it cannot change during the search.
 			if (await _dispatcher
@@ -258,10 +257,10 @@ public sealed class KeyboardInputHook :
 			}
 
 			// The keys of a hotkey that fired do not start the next one.
-			InputStack.Clear();
+			_inputStack.Clear();
 
 			await _hotkeyContentCopier
-				.CopyAsync(file, token)
+				.CopyAsync(file)
 				.ConfigureAwait(false);
 		}
 		catch (Exception ex)

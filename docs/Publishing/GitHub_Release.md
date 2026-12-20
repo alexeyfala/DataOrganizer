@@ -22,7 +22,7 @@ dotnet build/Publishing/gen-release-notes.cs
 
 8\. **Attach binaries:** drag the files from `artifacts/` into the assets area — but not `LICENSE`, `NOTICE` or `THIRD-PARTY-NOTICES.txt`, which ship in the repo and in each artifact, nor the scratch file `release-notes.md`.
 
-9\. **Release label:** **Pre-release** while the project is early; switch to **Latest** once a build is production-ready.
+9\. **Release label:** **Pre-release** while the project is early; switch to **Latest** once a build is production-ready. The update check of the app skips pre-releases: it tells users of no release before the first **Latest**.
 
 10\. **Save draft** to keep editing (invisible to the public, no tag created yet), or **Publish release** to go live (creates the tag `v{version}`).
 

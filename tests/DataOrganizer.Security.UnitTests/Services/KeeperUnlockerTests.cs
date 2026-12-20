@@ -21,7 +21,6 @@ using NSubstitute.ExceptionExtensions;
 using System;
 using System.Security.Authentication;
 using System.Security.Cryptography;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.UnitTests.Services;
@@ -64,8 +63,7 @@ internal sealed class KeeperUnlockerTests
 			"header",
 			"label",
 			Arg.Any<string>(),
-			PasswordPromptMode.Verify,
-			Arg.Any<CancellationToken>());
+			PasswordPromptMode.Verify);
 	}
 
 	/// <summary>
@@ -235,7 +233,7 @@ internal sealed class KeeperUnlockerTests
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateEncryptedDekAsync(default, default!, default);
+			.UpdateEncryptedDekAsync(default, default!);
 	}
 
 	/// <summary>

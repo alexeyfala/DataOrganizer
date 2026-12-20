@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.Editor.Interfaces;
@@ -14,14 +13,13 @@ public interface IEditorStateStore
 	/// <summary>
 	/// Returns the stored editor state of a file; <c>null</c> when it has none.
 	/// </summary>
-	Task<string?> ReadAsync(Guid fileId, CancellationToken token = default);
+	Task<string?> ReadAsync(Guid fileId);
 
 	/// <summary>
 	/// Writes the editor state of a file.
 	/// </summary>
 	Task WriteAsync(
 		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		CancellationToken token = default);
+		[StringSyntax(StringSyntaxAttribute.Json)] string json);
 	#endregion
 }

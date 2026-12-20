@@ -66,7 +66,7 @@ internal sealed class RealizedItems
 
 		List<Control> gone = [];
 
-		List<(Control Container, int OldIndex, int NewIndex)> changes = [];
+		List<ContainerIndexChangedEventArgs> changes = [];
 
 		foreach ((Control container, RealizedItem realized) in _items.ToArray())
 		{
@@ -80,14 +80,20 @@ internal sealed class RealizedItems
 			{
 				_items[container] = realized with { Index = index };
 
-				changes.Add((container, realized.Index, index));
+				changes.Add(new(
+					container,
+					realized.Index,
+					index));
 			}
 		}
 
 		// Told once every container has its new index, so a listener that looks up another one finds it.
-		foreach ((Control container, int oldIndex, int newIndex) in changes)
+		foreach (ContainerIndexChangedEventArgs change in changes)
 		{
-			indexChanged(container, oldIndex, newIndex);
+			indexChanged(
+				change.Container,
+				change.OldIndex,
+				change.NewIndex);
 		}
 
 		return gone;

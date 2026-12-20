@@ -9,7 +9,7 @@ public readonly record struct CaretPosition
 	/// <summary>
 	/// Column of the caret, counted from one.
 	/// </summary>
-	public int Column { get; init; }
+	public required int Column { get; init; }
 
 	/// <summary>
 	/// <c>True</c> when the caret stands at the end of a wrapped line, not at the start of the line that follows.
@@ -19,11 +19,11 @@ public readonly record struct CaretPosition
 	/// <summary>
 	/// Line of the caret, counted from one.
 	/// </summary>
-	public int Line { get; init; }
+	public required int Line { get; init; }
 
 	/// <summary>
 	/// Column of the caret as shown, where a tab counts by its width; <c>-1</c> when it is not known.
 	/// </summary>
-	public int VisualColumn { get; init; }
+	public required int VisualColumn { get; init; }
 	#endregion
 }

@@ -42,7 +42,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", url, false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = url
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -105,7 +110,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -229,7 +239,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases((tag, "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = tag,
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -286,7 +301,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.3.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.3.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -298,10 +318,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastNotifiedVersion = "0.2.0"
-				});
+				.Returns(SettingsFactory.CreateSettings(lastNotifiedVersion: "0.2.0"));
 
 			versionProvider
 				.CurrentVersion
@@ -432,10 +449,12 @@ internal sealed class UpdateCheckServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="UpdateCheckService.CheckAsync" />: reports no update and leaves the timestamp untouched on a transport error.
+	/// <see cref="UpdateCheckService.CheckAsync" />: reports no update and leaves the timestamp untouched on a transport error
+	/// or a timeout of the request.
 	/// </summary>
 	[Test]
-	public async Task CheckAsync_Returns_None_On_Transport_Error()
+	[TestCaseSource(nameof(TransportFailures))]
+	public async Task CheckAsync_Returns_None_On_Transport_Error(Exception failure)
 	{
 		// Arrange
 		AppSettings settings = SettingsFactory.CreateSettings();
@@ -446,7 +465,7 @@ internal sealed class UpdateCheckServiceTests
 		{
 			IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
 
-			StubHttpMessageHandler handler = new(static _ => throw new HttpRequestException("boom"));
+			StubHttpMessageHandler handler = new(_ => throw failure);
 
 			factory
 				.CreateClient(Arg.Any<string>())
@@ -497,7 +516,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -556,7 +580,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -568,10 +597,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastUpdateCheckAt = time.GetUtcNow() - TimeSpan.FromDays(2.0)
-				});
+				.Returns(SettingsFactory.CreateSettings(lastUpdateCheckAt: time.GetUtcNow() - TimeSpan.FromDays(2.0)));
 
 			versionProvider
 				.CurrentVersion
@@ -619,8 +645,18 @@ internal sealed class UpdateCheckServiceTests
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
 				Releases(
-					("v0.3.0", "https://example.test/draft", true),
-					("v0.2.0", "https://example.test/published", false)));
+					new()
+					{
+						Draft = true,
+						Tag = "v0.3.0",
+						Url = "https://example.test/draft"
+					},
+					new()
+					{
+						Draft = false,
+						Tag = "v0.2.0",
+						Url = "https://example.test/published"
+					}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -718,6 +754,80 @@ internal sealed class UpdateCheckServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="UpdateCheckService.CheckAsync" />: skips the pre-release and uses the newest full release.
+	/// </summary>
+	[Test]
+	public async Task CheckAsync_Skips_Pre_Releases()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
+
+			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
+				HttpStatusCode.OK,
+				Releases(
+					new()
+					{
+						Draft = false,
+						Prerelease = true,
+						Tag = "v0.3.0",
+						Url = "https://example.test/prerelease"
+					},
+					new()
+					{
+						Draft = false,
+						Tag = "v0.2.0",
+						Url = "https://example.test/release"
+					}));
+
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
+			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
+
+			factory
+				.CreateClient(Arg.Any<string>())
+				.Returns(_ => new HttpClient(handler));
+
+			settingsStore
+				.Settings
+				.Returns(SettingsFactory.CreateSettings());
+
+			versionProvider
+				.CurrentVersion
+				.Returns("0.1.0");
+
+			builder.RegisterInstance(factory);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(versionProvider);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		UpdateCheckService sut = mock.Create<UpdateCheckService>();
+
+		// Act
+		UpdateCheckResult result = await sut.CheckAsync();
+
+		// Assert
+		result
+			.Should()
+			.BeOfType<UpdateAvailable>()
+			.Which
+			.LatestVersion
+			.Should()
+			.Be("0.2.0");
+	}
+
+	/// <summary>
 	/// <see cref="UpdateCheckService.CheckAsync" />: does not offer a version that was already offered.
 	/// </summary>
 	[Test]
@@ -730,7 +840,12 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(
 				HttpStatusCode.OK,
-				Releases(("v0.2.0", "https://example.test/release", false)));
+				Releases(new Release
+				{
+					Draft = false,
+					Tag = "v0.2.0",
+					Url = "https://example.test/release"
+				}));
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
 
@@ -742,10 +857,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastNotifiedVersion = "0.2.0"
-				});
+				.Returns(SettingsFactory.CreateSettings(lastNotifiedVersion: "0.2.0"));
 
 			versionProvider
 				.CurrentVersion
@@ -792,10 +904,7 @@ internal sealed class UpdateCheckServiceTests
 		{
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					CheckForUpdates = false
-				});
+				.Returns(SettingsFactory.CreateSettings(checkForUpdates: false));
 
 			builder.RegisterInstance(factory);
 
@@ -838,10 +947,7 @@ internal sealed class UpdateCheckServiceTests
 
 			settingsStore
 				.Settings
-				.Returns(SettingsFactory.CreateSettings() with
-				{
-					LastUpdateCheckAt = time.GetUtcNow() - TimeSpan.FromHours(1.0)
-				});
+				.Returns(SettingsFactory.CreateSettings(lastUpdateCheckAt: time.GetUtcNow() - TimeSpan.FromHours(1.0)));
 
 			builder.RegisterInstance(factory);
 
@@ -868,16 +974,55 @@ internal sealed class UpdateCheckServiceTests
 
 	#region Helpers
 	/// <summary>
-	/// Serializes a GitHub releases array from the given (tag, url, draft) tuples.
+	/// Serializes a GitHub releases array from the given releases.
 	/// </summary>
-	private static string Releases(params (string Tag, string Url, bool Draft)[] releases)
+	private static string Releases(params Release[] releases)
 	{
 		string items = string.Join(
 			",",
 			releases.Select(static x =>
-				$$"""{"tag_name":"{{x.Tag}}","html_url":"{{x.Url}}","draft":{{(x.Draft ? "true" : "false")}},"prerelease":true}"""));
+				$$"""{"tag_name":"{{x.Tag}}","html_url":"{{x.Url}}","draft":{{(x.Draft ? "true" : "false")}},"prerelease":{{(x.Prerelease ? "true" : "false")}}}"""));
 
 		return $"[{items}]";
+	}
+
+	/// <summary>
+	/// Failures a request to GitHub can end with: a transport error and a timeout.
+	/// </summary>
+	private static Exception[] TransportFailures() =>
+	[
+		new HttpRequestException("boom"),
+		new TaskCanceledException("timeout")
+	];
+	#endregion
+
+	#region Nested Types
+	/// <summary>
+	/// A release the stub of GitHub returns.
+	/// </summary>
+	private sealed record Release
+	{
+		#region Properties
+		/// <summary>
+		/// Whether the release is a draft.
+		/// </summary>
+		public required bool Draft { get; init; }
+
+		/// <summary>
+		/// Whether the release is a pre-release; a full release when not set.
+		/// </summary>
+		public bool Prerelease { get; init; }
+
+		/// <summary>
+		/// Tag of the release, such as <c>v0.2.0</c>.
+		/// </summary>
+		public required string Tag { get; init; }
+
+		/// <summary>
+		/// Address of the page of the release.
+		/// </summary>
+		public required string Url { get; init; }
+		#endregion
 	}
 	#endregion
 }

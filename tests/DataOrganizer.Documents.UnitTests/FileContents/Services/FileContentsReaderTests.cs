@@ -79,7 +79,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -287,7 +286,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -352,7 +350,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -540,7 +537,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto, CancellationToken)" />: the contents under an unlocked keeper
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: the contents under an unlocked keeper
 	/// are opened with the key of the session.
 	/// </summary>
 	[Test]
@@ -592,7 +589,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?, CancellationToken)" />: empty contents are stored
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?)" />: empty contents are stored
 	/// unencrypted, so they come back untouched although a keeper is given.
 	/// </summary>
 	[Test]
@@ -640,7 +637,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?, CancellationToken)" />: the contents come back as they
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?)" />: the contents come back as they
 	/// are stored when no keeper is given.
 	/// </summary>
 	[Test]
@@ -690,7 +687,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto, CancellationToken)" />: the contents of a file that is not
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: the contents of a file that is not
 	/// encrypted come back as they are stored.
 	/// </summary>
 	[Test]
@@ -740,7 +737,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto, CancellationToken)" />: the contents under a locked keeper
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: the contents under a locked keeper
 	/// stay closed, and no password is asked for.
 	/// </summary>
 	[Test]
@@ -794,7 +791,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?, CancellationToken)" />: the contents stay closed when
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?)" />: the contents stay closed when
 	/// the key of the keeper given refuses them.
 	/// </summary>
 	[Test]
@@ -839,7 +836,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto, CancellationToken)" />: contents the key of the session cannot
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: contents the key of the session cannot
 	/// open stay closed instead of throwing.
 	/// </summary>
 	[Test]
@@ -884,7 +881,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?, CancellationToken)" />: the contents are opened with the
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?)" />: the contents are opened with the
 	/// key of the keeper given.
 	/// </summary>
 	[Test]
@@ -938,7 +935,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto, CancellationToken)" />: contents that fail their check are
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: contents that fail their check are
 	/// never decrypted.
 	/// </summary>
 	[Test]
@@ -982,7 +979,7 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?, CancellationToken)" />: contents that fail their check
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(Guid, Guid?)" />: contents that fail their check
 	/// are never decrypted by the keeper given.
 	/// </summary>
 	[Test]

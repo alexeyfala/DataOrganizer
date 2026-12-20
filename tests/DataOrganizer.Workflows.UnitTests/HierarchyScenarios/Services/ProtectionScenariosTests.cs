@@ -16,7 +16,6 @@ using NSubstitute;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyScenarios.Services;
@@ -51,7 +50,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(folderProtection);
@@ -66,12 +65,11 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)));
 
 		await folderProtection
 			.Received(1)
-			.ChangePasswordAsync(folder, Arg.Any<CancellationToken>());
+			.ChangePasswordAsync(folder);
 	}
 
 	/// <summary>
@@ -95,7 +93,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(folderProtection);
@@ -111,7 +109,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection
 			.DidNotReceive()
-			.ChangePasswordAsync(Arg.Any<FolderDto>(), Arg.Any<CancellationToken>());
+			.ChangePasswordAsync(Arg.Any<FolderDto>());
 	}
 
 	/// <summary>
@@ -141,7 +139,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(folderProtection);
@@ -156,13 +154,11 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)));
 
 		await folderProtection.Received(1).DecryptFolderAsync(
 			folder,
-			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)));
 	}
 
 	/// <summary>
@@ -186,7 +182,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(folderProtection);
@@ -202,8 +198,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection.DidNotReceive().DecryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -222,7 +217,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(folderProtection);
@@ -237,13 +232,11 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.DidNotReceive().TryCloseAsync(
-			Arg.Any<IReadOnlyCollection<FileDto>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<IReadOnlyCollection<FileDto>>());
 
 		await folderProtection.DidNotReceive().DecryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -273,7 +266,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(folderProtection);
@@ -288,13 +281,11 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)));
 
 		await folderProtection.Received(1).EncryptFolderAsync(
 			folder,
-			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)));
 	}
 
 	/// <summary>
@@ -318,7 +309,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(folderProtection);
@@ -334,8 +325,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection.DidNotReceive().EncryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -363,7 +353,7 @@ internal sealed class ProtectionScenariosTests
 			ISessionHierarchy sessionHierarchy = Substitute.For<ISessionHierarchy>();
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			sessionHierarchy
@@ -382,8 +372,7 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openDecrypted)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openDecrypted)));
 	}
 
 	/// <summary>
@@ -410,7 +399,7 @@ internal sealed class ProtectionScenariosTests
 			ISessionHierarchy sessionHierarchy = Substitute.For<ISessionHierarchy>();
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			sessionHierarchy
@@ -469,7 +458,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			sessionHierarchy
@@ -535,8 +524,7 @@ internal sealed class ProtectionScenariosTests
 			.BeFalse();
 
 		await openFilesCloser.DidNotReceive().TryCloseAsync(
-			Arg.Any<IReadOnlyCollection<FileDto>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<IReadOnlyCollection<FileDto>>());
 
 		contentVisibility
 			.DidNotReceive()
@@ -561,7 +549,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(openFilesCloser);
@@ -574,8 +562,7 @@ internal sealed class ProtectionScenariosTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.SequenceEqual(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.SequenceEqual(expected)));
 	}
 
 	/// <summary>
@@ -597,7 +584,7 @@ internal sealed class ProtectionScenariosTests
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(autoLockControl);
@@ -667,8 +654,7 @@ internal sealed class ProtectionScenariosTests
 			.BeFalse();
 
 		await openFilesCloser.DidNotReceive().TryCloseAsync(
-			Arg.Any<IReadOnlyCollection<FileDto>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<IReadOnlyCollection<FileDto>>());
 
 		contentVisibility
 			.DidNotReceive()
@@ -694,7 +680,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(contentVisibility);
@@ -744,7 +730,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(autoLockControl);
@@ -765,8 +751,7 @@ internal sealed class ProtectionScenariosTests
 			.BeTrue();
 
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)));
 
 		contentVisibility
 			.Received(1)
@@ -800,7 +785,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(contentVisibility);
@@ -868,8 +853,7 @@ internal sealed class ProtectionScenariosTests
 			.BeFalse();
 
 		await openFilesCloser.DidNotReceive().TryCloseAsync(
-			Arg.Any<IReadOnlyCollection<FileDto>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<IReadOnlyCollection<FileDto>>());
 
 		contentVisibility
 			.DidNotReceive()
@@ -1097,7 +1081,7 @@ internal sealed class ProtectionScenariosTests
 			IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
 
 			contentVisibility
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(isShown);
 
 			builder.RegisterInstance(autoLockControl);
@@ -1141,7 +1125,7 @@ internal sealed class ProtectionScenariosTests
 
 			// The file stays open
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(contentVisibility);
@@ -1161,7 +1145,7 @@ internal sealed class ProtectionScenariosTests
 
 		await contentVisibility
 			.DidNotReceive()
-			.ShowFolderContentsAsync(Arg.Any<FolderDto>(), Arg.Any<CancellationToken>());
+			.ShowFolderContentsAsync(Arg.Any<FolderDto>());
 	}
 
 	/// <summary>
@@ -1189,7 +1173,7 @@ internal sealed class ProtectionScenariosTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(autoLockControl);
@@ -1210,12 +1194,11 @@ internal sealed class ProtectionScenariosTests
 			.BeTrue();
 
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openFile)));
 
 		await contentVisibility
 			.Received(1)
-			.ShowFolderContentsAsync(folder, Arg.Any<CancellationToken>());
+			.ShowFolderContentsAsync(folder);
 
 		autoLockControl
 			.Received()

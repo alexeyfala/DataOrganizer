@@ -26,10 +26,6 @@ internal sealed class StringWiperTests
 		using PinnedSecret secret = StringWiper.CaptureAndWipe(source);
 
 		// Assert
-		secret.Length
-			.Should()
-			.Be(sample.Length);
-
 		secret.AsReadOnlySpan().ToArray()
 			.Should()
 			.BeEquivalentTo(sample.ToCharArray());

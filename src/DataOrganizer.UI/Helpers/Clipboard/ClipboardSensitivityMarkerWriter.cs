@@ -14,9 +14,10 @@ internal static class ClipboardSensitivityMarkerWriter
 {
 	#region Data
 	/// <summary>
-	/// Sensitivity marker formats written alongside a sensitive payload; platform-specific, empty on unsupported platforms.
+	/// Values of the sensitivity markers by their formats, written alongside a sensitive payload; platform-specific, empty
+	/// on unsupported platforms.
 	/// </summary>
-	private static readonly (DataFormat<byte[]> Format, byte[] Value)[] MarkersToWrite = BuildMarkersToWrite();
+	private static readonly KeyValuePair<DataFormat<byte[]>, byte[]>[] MarkersToWrite = BuildMarkersToWrite();
 
 	/// <summary>
 	/// Application-scoped ownership marker format identifying a sensitive payload this application placed.
@@ -51,7 +52,7 @@ internal static class ClipboardSensitivityMarkerWriter
 	/// <summary>
 	/// Builds the platform-specific sensitivity markers.
 	/// </summary>
-	private static (DataFormat<byte[]> Format, byte[] Value)[] BuildMarkersToWrite()
+	private static KeyValuePair<DataFormat<byte[]>, byte[]>[] BuildMarkersToWrite()
 	{
 		// Presence is enough for most markers; the Cloud Clipboard ones expect a DWORD 0.
 		byte[] presenceMarker = [0];
@@ -62,21 +63,21 @@ internal static class ClipboardSensitivityMarkerWriter
 		{
 			return
 			[
-				(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ExcludeFromMonitorProcessing), presenceMarker),
-				(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanIncludeInClipboardHistory), dwordZero),
-				(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanUploadToCloudClipboard), dwordZero),
-				(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ClipboardViewerIgnore), presenceMarker)
+				new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ExcludeFromMonitorProcessing), presenceMarker),
+				new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanIncludeInClipboardHistory), dwordZero),
+				new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.CanUploadToCloudClipboard), dwordZero),
+				new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.ClipboardViewerIgnore), presenceMarker)
 			];
 		}
 
 		if (OperatingSystem.IsLinux())
 		{
-			return [(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.KdePasswordManagerHint), TextDefaults.Encoding.GetBytes("secret"))];
+			return [new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.KdePasswordManagerHint), TextDefaults.Encoding.GetBytes("secret"))];
 		}
 
 		if (OperatingSystem.IsMacOS())
 		{
-			return [(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.NsPasteboardConcealedType), presenceMarker)];
+			return [new(DataFormat.CreateBytesPlatformFormat(ClipboardSensitivityMarkers.NsPasteboardConcealedType), presenceMarker)];
 		}
 
 		return [];

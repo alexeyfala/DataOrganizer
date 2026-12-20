@@ -320,10 +320,10 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		// A choice of another encoding reads the text of its tab again.
 		Tabs
 			.ToObservableChangeSet()
-			.MergeMany(x => x.Editor
+			.SubscribeMany(x => x.Editor
 				.WhenValueChanged(y => y.Encoding, notifyOnInitialValue: false)
-				.Select(y => (Tab: x, Encoding: y)))
-			.Subscribe(x => _exceptionHandler.Watch(ChangeEncodingAsync(x.Tab, x.Encoding)))
+				.Subscribe(y => _exceptionHandler.Watch(ChangeEncodingAsync(x, y))))
+			.Subscribe()
 			.DisposeWith(_disposables);
 
 		AddTab();
@@ -340,7 +340,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	{
 		NotepadViewSettings? settings = _store.ReadSettings();
 
-		(string FileName, NotepadTabSettings? Settings)[] files = NotepadSettingsMapper.Arrange(
+		NotepadTabSettings[] files = NotepadSettingsMapper.Arrange(
 			_store.FindFileNames(),
 			settings?.Tabs);
 
@@ -465,7 +465,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// Opens a tab for each file in the given order with the state kept for it, selects the saved one, or the first one
 	/// when it is missing, and gives Ctrl+Tab the way back kept for the session.
 	/// </summary>
-	private void RestoreTabs((string FileName, NotepadTabSettings? Settings)[] files, string? selectedFileName)
+	private void RestoreTabs(NotepadTabSettings[] files, string? selectedFileName)
 	{
 		string[] names = _fileNames.GetNames([.. files.Select(x => x.FileName)]);
 
@@ -476,7 +476,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 			Tabs.Add(NotepadSettingsMapper.CreateTab(
 				files[i].FileName,
 				names[i],
-				files[i].Settings,
+				files[i],
 				_documentTextFactory.Create(),
 				_syntaxRegistry));
 		}

@@ -36,6 +36,19 @@ internal static class SourceSyntax
 
 	#region Methods
 	/// <summary>
+	/// Gets the zero-based line of a position in the file of a node.
+	/// </summary>
+	public static int GetLine(SyntaxNode node, int position)
+	{
+		return node
+			.SyntaxTree
+			.GetText()
+			.Lines
+			.GetLineFromPosition(position)
+			.LineNumber;
+	}
+
+	/// <summary>
 	/// Gets the syntax trees, each with its repository-relative path written with forward slashes as its file path.
 	/// </summary>
 	public static IReadOnlyList<SyntaxTree> GetTrees() => Trees.Value;

@@ -8,6 +8,6 @@ public sealed class ProcessTerminator : IProcessTerminator
 {
 	#region Methods
 	/// <inheritdoc />
-	public void Terminate(int exitCode = 0) => Environment.Exit(exitCode);
+	public void Terminate() => Environment.Exit(0);
 	#endregion
 }

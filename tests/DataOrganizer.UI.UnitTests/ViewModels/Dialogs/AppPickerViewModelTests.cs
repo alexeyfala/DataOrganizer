@@ -47,9 +47,9 @@ internal sealed class AppPickerViewModelTests
 			.Should()
 			.BeFalse();
 
-		parameters.FileTypes.Select(static x => (x.Name, string.Join(", ", x.Patterns)))
+		parameters.FileTypes.Select(static x => new { x.Name, Patterns = string.Join(", ", x.Patterns) })
 			.Should()
-			.Equal(("Executable", "*.exe"));
+			.Equal(new { Name = "Executable", Patterns = "*.exe" });
 	}
 	#endregion
 }

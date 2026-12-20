@@ -242,7 +242,7 @@ internal sealed class DesktopAccessorTests
 		// Assert
 		processTerminator
 			.Received(1)
-			.Terminate(Arg.Any<int>());
+			.Terminate();
 	}
 
 	/// <summary>
