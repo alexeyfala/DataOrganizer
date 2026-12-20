@@ -137,7 +137,7 @@ internal sealed class DocumentEditorViewTests
 
 		SplitDocumentEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName);
 
-		DocumentTextEditor splitEditor = editor.SecondaryEditor!;
+		DocumentTextEditor splitEditor = editor.FindSecondaryEditor()!;
 
 		// Act
 		splitEditor
@@ -175,7 +175,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		Panel caretBlock = sut.GetControl<Panel>(CaretBlockName);
 
@@ -218,7 +218,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		// Act
 		splitEditor
@@ -285,7 +285,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		splitEditor.Select(40, 3);
 
@@ -578,7 +578,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		splitEditor
 			.TextArea
@@ -1484,7 +1484,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		splitEditor
 			.TextArea
@@ -1798,7 +1798,7 @@ internal sealed class DocumentEditorViewTests
 		// Act
 		sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!
+			.FindSecondaryEditor()!
 			.FoldAllCommand
 			.Execute(null);
 
@@ -1861,7 +1861,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentTextEditor splitEditor = sut
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!;
+			.FindSecondaryEditor()!;
 
 		// Act
 		splitEditor
@@ -2775,7 +2775,7 @@ internal sealed class DocumentEditorViewTests
 			.RunJobs();
 
 		// Assert
-		sut.GetControl<SplitDocumentEditor>(EditorName).SecondaryEditor!.Bookmarks.GetLines()
+		sut.GetControl<SplitDocumentEditor>(EditorName).FindSecondaryEditor()!.Bookmarks.GetLines()
 			.Should()
 			.Equal(2, 4);
 	}
@@ -2925,7 +2925,7 @@ internal sealed class DocumentEditorViewTests
 			.RunJobs();
 
 		// Assert
-		editor.SecondaryEditor!.GetBlockStarts(isFolded: true)
+		editor.FindSecondaryEditor()!.GetBlockStarts(isFolded: true)
 			.Should()
 			.Equal(start);
 	}
@@ -3172,7 +3172,7 @@ internal sealed class DocumentEditorViewTests
 		// Assert
 		SplitDocumentEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName);
 
-		DocumentTextEditor secondaryEditor = editor.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = editor.FindSecondaryEditor()!;
 
 		editor.PrimaryEditor.SelectionLength
 			.Should()
@@ -3488,7 +3488,7 @@ internal sealed class DocumentEditorViewTests
 	{
 		return editor
 			.GetControl<SplitDocumentEditor>(EditorName)
-			.SecondaryEditor!
+			.FindSecondaryEditor()!
 			.GetVisualDescendants()
 			.OfType<ScrollViewer>()
 			.First(static x => x.Name == ScrollViewerName);

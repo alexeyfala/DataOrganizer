@@ -181,6 +181,8 @@ internal sealed class EmbeddedEditorViewModelBaseTests
 
 		DateTime updatedAt = new(2026, 10, 12, 18, 30, 0);
 
+		Guid keeperId = Guid.NewGuid();
+
 		IFileContentsWriter writer = Substitute.For<IFileContentsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -202,7 +204,7 @@ internal sealed class EmbeddedEditorViewModelBaseTests
 
 		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(
 			fileId: Guid.NewGuid(),
-			keeperId: Guid.NewGuid(),
+			keeperId: keeperId,
 			setUpdatedAtCallback: x => reported = x));
 
 		// Act
@@ -219,7 +221,7 @@ internal sealed class EmbeddedEditorViewModelBaseTests
 
 		await writer.Received(1).WriteAsync(
 			sut.FileId,
-			sut.KeeperId,
+			keeperId,
 			contents,
 			FileContentsChange.Edit,
 			Arg.Any<CancellationToken>());

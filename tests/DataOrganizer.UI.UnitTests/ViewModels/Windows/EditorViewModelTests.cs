@@ -1186,7 +1186,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -1421,7 +1421,7 @@ internal sealed class EditorViewModelTests
 
 		// Act
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Assert
@@ -1940,7 +1940,7 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([ItemDtoFactory.CreateFolderDto(), ItemDtoFactory.CreateFileDto()]);
 
-		ExplorerNodeViewModelBase[] rows = [.. sut.Nodes];
+		ExplorerNodeViewModelBase[] rows = [.. sut.ShownNodes];
 
 		// Act
 		sut.Dispose();
@@ -3267,7 +3267,7 @@ internal sealed class EditorViewModelTests
 			.AddRange(folders);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single(x => x.Model == selectedFolder);
 
 		// Act
@@ -4166,7 +4166,7 @@ internal sealed class EditorViewModelTests
 
 		// Assert
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		row.Model
@@ -4493,10 +4493,10 @@ internal sealed class EditorViewModelTests
 		// Assert
 		bool[] states =
 		[
-			sut.Nodes[0].IsExpanded,
-			sut.Nodes[1].IsSelected,
-			sut.Nodes[0].IsSelected,
-			sut.Nodes[1].IsExpanded
+			sut.ShownNodes[0].IsExpanded,
+			sut.ShownNodes[1].IsSelected,
+			sut.ShownNodes[0].IsSelected,
+			sut.ShownNodes[1].IsExpanded
 		];
 
 		states
@@ -4818,295 +4818,6 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: the row of an object that leaves the tree is disposed.
-	/// </summary>
-	[Test]
-	public void Nodes_Dispose_The_Row_Of_An_Object_That_Leaves_The_Tree()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		using AutoMock mock = AutoMock.GetLoose(builder => builder
-			.RegisterType<WorkSession>()
-			.AsImplementedInterfaces()
-			.SingleInstance());
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		ExplorerNodeViewModelBase row = sut
-			.Nodes
-			.Single();
-
-		// Act
-		sut
-			.Hierarchy
-			.Remove(folder);
-
-		// Assert
-		row.IsDisposed
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: in read-only mode an expanded folder is not saved.
-	/// </summary>
-	[Test]
-	public async Task Nodes_In_Read_Only_Mode_Saves_No_Expanded_Folder()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		sut.IsReadOnly = true;
-
-		// Act
-		sut.Nodes.Single().IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder added to the tree after it was shown is saved when it is expanded.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Folder_Added_Later_When_It_Is_Expanded()
-	{
-		// Arrange
-		FolderDto parent = ItemDtoFactory.CreateFolderDto();
-
-		FolderDto child = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(parent);
-
-		child.Parent = parent;
-
-		parent
-			.Children
-			.Add(child);
-
-		// Act
-		sut.Nodes.FindNode(child)!.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder of the tree is saved in the state it is turned to, expanded or
-	/// collapsed.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Folder_Expanded_Or_Collapsed([Values] bool isExpanded)
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			WorkSession session = new();
-
-			session.SetExpanded(folder.Id, !isExpanded);
-
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterInstance(session)
-				.AsImplementedInterfaces();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		// Act
-		sut.Nodes.Single().IsExpanded = isExpanded;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			folder.Id,
-			isExpanded,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder inside another folder is saved when it is expanded.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_A_Nested_Folder_When_It_Is_Expanded()
-	{
-		// Arrange
-		FolderDto parent = ItemDtoFactory.CreateFolderDto();
-
-		FolderDto child = ItemDtoFactory.CreateFolderDto();
-
-		child.Parent = parent;
-
-		parent
-			.Children
-			.Add(child);
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(parent);
-
-		// Act
-		sut.Nodes.FindNode(child)!.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.Received(1).UpdateIsExpandedAsync(
-			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: a folder that left the tree is not saved any more.
-	/// </summary>
-	[Test]
-	public async Task Nodes_Saves_No_Folder_After_It_Left_The_Tree()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		ExplorerNodeViewModelBase row = sut
-			.Nodes
-			.Single();
-
-		sut
-			.Hierarchy
-			.Remove(folder);
-
-		// Act
-		row.IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Nodes" />: while an action runs, an expanded folder is not saved.
-	/// </summary>
-	[Test]
-	public async Task Nodes_While_An_Action_Runs_Saves_No_Expanded_Folder()
-	{
-		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
-
-		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(propertyWriter);
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.Add(folder);
-
-		sut.Receive(new ShowProgressBarMessage(true));
-
-		// Act
-		sut.Nodes.Single().IsExpanded = true;
-
-		// Assert
-		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
-			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
-	}
-
-	/// <summary>
 	/// <see cref="EditorViewModel.NotifyDecryptedContentsChanged" />: decrypted contents keep the countdown running.
 	/// </summary>
 	[Test]
@@ -5247,7 +4958,7 @@ internal sealed class EditorViewModelTests
 		List<Guid> refreshed = [];
 
 		using IDisposable subscription = sut
-			.Nodes
+			.ShownNodes
 			.Flatten(static x => x.Children)
 			.Select(static x => x.WhenPropertyChanged(y => y.IsChecked, notifyOnInitialValue: false))
 			.Merge()
@@ -5865,7 +5576,7 @@ internal sealed class EditorViewModelTests
 			.Add(dto);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -5924,7 +5635,7 @@ internal sealed class EditorViewModelTests
 			.Add(selected);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Only what the reset saves counts.
@@ -5963,7 +5674,7 @@ internal sealed class EditorViewModelTests
 
 		// Act
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Assert
@@ -6133,7 +5844,7 @@ internal sealed class EditorViewModelTests
 			.Add(folder);
 
 		ExplorerNodeViewModelBase folderRow = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		ExplorerNodeViewModelBase fileRow = folderRow
@@ -6190,7 +5901,7 @@ internal sealed class EditorViewModelTests
 			.Add(ItemDtoFactory.CreateNamedFileDto("other"));
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		sut.Search.Text = "needle";
@@ -6287,7 +5998,7 @@ internal sealed class EditorViewModelTests
 			.Add(outer);
 
 		ExplorerNodeViewModelBase outerRow = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		ExplorerNodeViewModelBase innerRow = outerRow
@@ -6395,9 +6106,9 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
+		ExplorerNodeViewModelBase leftRow = sut.ShownNodes[0];
 
-		ExplorerNodeViewModelBase chosenRow = sut.Nodes[1];
+		ExplorerNodeViewModelBase chosenRow = sut.ShownNodes[1];
 
 		sut.SelectedNode = leftRow;
 
@@ -6450,7 +6161,7 @@ internal sealed class EditorViewModelTests
 		sut.IsReadOnly = true;
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -6500,7 +6211,7 @@ internal sealed class EditorViewModelTests
 			.Add(removed);
 
 		sut.SelectedNode = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		sut
@@ -6563,9 +6274,9 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		ExplorerNodeViewModelBase leftRow = sut.Nodes[0];
+		ExplorerNodeViewModelBase leftRow = sut.ShownNodes[0];
 
-		ExplorerNodeViewModelBase chosenRow = sut.Nodes[1];
+		ExplorerNodeViewModelBase chosenRow = sut.ShownNodes[1];
 
 		sut.SelectedNode = leftRow;
 
@@ -6619,7 +6330,7 @@ internal sealed class EditorViewModelTests
 		sut.Receive(new ShowProgressBarMessage(true));
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -6679,12 +6390,12 @@ internal sealed class EditorViewModelTests
 			.Hierarchy
 			.AddRange([left, chosen]);
 
-		sut.SelectedNode = sut.Nodes[0];
+		sut.SelectedNode = sut.ShownNodes[0];
 
 		// Act
 		sut
 			.SelectObjectCommand
-			.Execute(sut.Nodes[1]);
+			.Execute(sut.ShownNodes[1]);
 
 		// Assert
 		saved
@@ -6714,7 +6425,7 @@ internal sealed class EditorViewModelTests
 			.Add(dto);
 
 		ExplorerNodeViewModelBase row = sut
-			.Nodes
+			.ShownNodes
 			.Single();
 
 		// Act
@@ -7489,6 +7200,256 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: the row of an object that leaves the tree is disposed.
+	/// </summary>
+	[Test]
+	public void ShownNodes_Dispose_The_Row_Of_An_Object_That_Leaves_The_Tree()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		ExplorerNodeViewModelBase row = sut
+			.ShownNodes
+			.Single();
+
+		// Act
+		sut
+			.Hierarchy
+			.Remove(folder);
+
+		// Assert
+		row.IsDisposed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: in read-only mode an expanded folder is not saved.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_In_Read_Only_Mode_Saves_No_Expanded_Folder()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		sut.IsReadOnly = true;
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder added to the tree after it was shown is saved when it is expanded.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Folder_Added_Later_When_It_Is_Expanded()
+	{
+		// Arrange
+		FolderDto parent = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto child = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(parent);
+
+		child.Parent = parent;
+
+		parent
+			.Children
+			.Add(child);
+
+		// Act
+		sut.ShownNodes.FindNode(child)!.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			child.Id,
+			true,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder of the tree is saved in the state it is turned to, expanded or
+	/// collapsed.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Folder_Expanded_Or_Collapsed([Values] bool isExpanded)
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			WorkSession session = new();
+
+			session.SetExpanded(folder.Id, !isExpanded);
+
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = isExpanded;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			folder.Id,
+			isExpanded,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder inside another folder is saved when it is expanded.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_A_Nested_Folder_When_It_Is_Expanded()
+	{
+		// Arrange
+		FolderDto parent = ItemDtoFactory.CreateFolderDto();
+
+		FolderDto child = ItemDtoFactory.CreateFolderDto();
+
+		child.Parent = parent;
+
+		parent
+			.Children
+			.Add(child);
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(parent);
+
+		// Act
+		sut.ShownNodes.FindNode(child)!.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.Received(1).UpdateIsExpandedAsync(
+			child.Id,
+			true,
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: a folder that left the tree is not saved any more.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_Saves_No_Folder_After_It_Left_The_Tree()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		ExplorerNodeViewModelBase row = sut
+			.ShownNodes
+			.Single();
+
+		sut
+			.Hierarchy
+			.Remove(folder);
+
+		// Act
+		row.IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>(),
+			Arg.Any<CancellationToken>());
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.ShownNodes" />: only the rows of the objects the search shows are shown.
 	/// </summary>
 	[Test]
@@ -7530,6 +7491,45 @@ internal sealed class EditorViewModelTests
 		sut.ShownNodes.Select(static x => x.Model)
 			.Should()
 			.Equal(shown);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ShownNodes" />: while an action runs, an expanded folder is not saved.
+	/// </summary>
+	[Test]
+	public async Task ShownNodes_While_An_Action_Runs_Saves_No_Expanded_Folder()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IEntityPropertyWriter propertyWriter = Substitute.For<IEntityPropertyWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(propertyWriter);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(folder);
+
+		sut.Receive(new ShowProgressBarMessage(true));
+
+		// Act
+		sut.ShownNodes.Single().IsExpanded = true;
+
+		// Assert
+		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
+			folder.Id,
+			Arg.Any<bool>(),
+			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>

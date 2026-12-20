@@ -8,29 +8,22 @@ namespace DataOrganizer.UI.Services.Settings;
 /// <inheritdoc cref="IUiCultureService" />
 public sealed class UiCultureService : IUiCultureService
 {
-	#region Properties
-	/// <summary>
-	/// Currently applied UI culture.
-	/// </summary>
-	public CultureInfo Current { get; private set; } = CultureInfo.CurrentUICulture;
-	#endregion
-
 	#region Methods
 	/// <inheritdoc />
 	public void Apply(string language)
 	{
-		Current = CultureInfo.GetCultureInfo(language);
+		CultureInfo culture = CultureInfo.GetCultureInfo(language);
 
 		// The only writer of the resource culture; must run before any XAML is parsed.
-		Strings.Culture = Current;
+		Strings.Culture = culture;
 
 		// The search panel of the text editors reads its texts when it opens.
-		SR.Culture = Current;
+		SR.Culture = culture;
 
 		// The current thread keeps the culture it was started with, hence both assignments.
-		CultureInfo.CurrentUICulture = Current;
+		CultureInfo.CurrentUICulture = culture;
 
-		CultureInfo.DefaultThreadCurrentUICulture = Current;
+		CultureInfo.DefaultThreadCurrentUICulture = culture;
 	}
 	#endregion
 }

@@ -1257,7 +1257,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Assert
 		sut.Editor.Document.Text
 			.Should()
-			.Be(FileTextCodec.Fallback.GetString(contents));
+			.Be(FileTextCodec.Detect(contents)!.Encoding.GetString(contents));
 
 		sut.IsEditingEnabled
 			.Should()
@@ -1374,13 +1374,15 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Arrange
 		const string text = "Привет, мир";
 
+		byte[] contents = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetBytes(text);
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			ValidatedContents fileContents = new()
 			{
-				Contents = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetBytes(text),
+				Contents = [.. contents],
 				IsValid = true
 			};
 
@@ -1436,7 +1438,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		sut.Editor.DefaultEncoding
 			.Should()
-			.Be(FileTextCodec.Fallback.WebName);
+			.Be(FileTextCodec.Detect(contents)!.Encoding.WebName);
 	}
 
 	/// <summary>

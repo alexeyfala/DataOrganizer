@@ -41,18 +41,6 @@ public sealed class DbAccess :
 	IDbImporter,
 	IDisposable
 {
-	#region Properties
-	/// <summary>
-	/// The outcome of the last <see cref="ConnectAsync" />.
-	/// </summary>
-	public DbConnectionStatus ConnectionStatus { get; private set; } = DbConnectionStatus.Connected;
-
-	/// <summary>
-	/// <c>True</c> while the database accepts changes.
-	/// </summary>
-	public bool IsWritable => ConnectionStatus is DbConnectionStatus.Connected;
-	#endregion
-
 	#region Data
 	/// <inheritdoc cref="IDbContextService" />
 	private readonly IDbContextService _dbContextService;
@@ -86,6 +74,12 @@ public sealed class DbAccess :
 
 	/// <inheritdoc cref="TimeProvider" />
 	private readonly TimeProvider _timeProvider;
+
+	/// <summary>
+	/// The outcome of the last <see cref="ConnectAsync" />; the database accepts changes only while it is
+	/// <see cref="DbConnectionStatus.Connected" />.
+	/// </summary>
+	private DbConnectionStatus _connectionStatus = DbConnectionStatus.Connected;
 
 	/// <summary>
 	/// <c>True</c> when the service has already been disposed.
@@ -258,7 +252,7 @@ public sealed class DbAccess :
 				status = await TryUpdateSchemaAsync(failureStatus, token).ConfigureAwait(false);
 			}
 
-			ConnectionStatus = status;
+			_connectionStatus = status;
 
 			if (status is not DbConnectionStatus.Connected)
 			{
@@ -275,9 +269,9 @@ public sealed class DbAccess :
 		{
 			_logger.LogException(ex, breakInDebugger: false);
 
-			ConnectionStatus = DbConnectionStatus.FileUnreadable;
+			_connectionStatus = DbConnectionStatus.FileUnreadable;
 
-			return ConnectionStatus;
+			return _connectionStatus;
 		}
 	}
 
@@ -1085,12 +1079,12 @@ public sealed class DbAccess :
 	/// </summary>
 	private void ThrowIfWriteRefused([CallerMemberName] string callerName = "")
 	{
-		if (IsWritable)
+		if (_connectionStatus is DbConnectionStatus.Connected)
 		{
 			return;
 		}
 
-		throw new DatabaseNotWritableException(ConnectionStatus, callerName);
+		throw new DatabaseNotWritableException(_connectionStatus, callerName);
 	}
 
 	/// <summary>

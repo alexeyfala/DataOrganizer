@@ -18,18 +18,8 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	/// <inheritdoc />
 	public bool IsDirty => !Equals(_draft, _settingsStore.Settings);
 
-	/// <summary>
-	/// <c>True</c> when the edits are discarded.
-	/// </summary>
-	public bool IsDiscarded { get; private set; }
-
-	/// <summary>
-	/// <c>True</c> when the edits are to be saved.
-	/// </summary>
-	public bool IsSaved { get; private set; }
-
 	/// <inheritdoc />
-	public bool ShouldConfirmClose => !IsSaved && !IsDiscarded && IsDirty;
+	public bool ShouldConfirmClose => !_isSaved && !_isDiscarded && IsDirty;
 	#endregion
 
 	#region Data
@@ -46,6 +36,16 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	/// Copy of the saved settings that the session edits.
 	/// </summary>
 	private AppSettings? _draft;
+
+	/// <summary>
+	/// <c>True</c> when the edits are discarded.
+	/// </summary>
+	private bool _isDiscarded;
+
+	/// <summary>
+	/// <c>True</c> when the edits are to be saved.
+	/// </summary>
+	private bool _isSaved;
 	#endregion
 
 	#region Constructors
@@ -71,20 +71,20 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	{
 		_draft = _settingsStore.Settings.DeepCopy() ?? AppSettingsDefaults.Create();
 
-		IsDiscarded = false;
+		_isDiscarded = false;
 
-		IsSaved = false;
+		_isSaved = false;
 
 		return _draft;
 	}
 
 	/// <inheritdoc />
-	public void Discard() => IsDiscarded = true;
+	public void Discard() => _isDiscarded = true;
 
 	/// <inheritdoc />
 	public async Task<AppSettings?> EndAsync(CancellationToken token = default)
 	{
-		if (!IsSaved || _draft is not { } settings)
+		if (!_isSaved || _draft is not { } settings)
 		{
 			_themeService.ApplyFromSettings();
 
@@ -125,6 +125,6 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	}
 
 	/// <inheritdoc />
-	public void Save() => IsSaved = true;
+	public void Save() => _isSaved = true;
 	#endregion
 }

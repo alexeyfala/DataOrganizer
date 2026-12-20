@@ -42,11 +42,6 @@ internal sealed class SplitDocumentEditorTests
 	private const string PrimaryEditorName = "PrimaryEditor";
 
 	/// <summary>
-	/// Name of the editor of the lower half.
-	/// </summary>
-	private const string SecondaryEditorName = "SecondaryEditor";
-
-	/// <summary>
 	/// Resource key of the theme of the splitter between the halves.
 	/// </summary>
 	private const string SplitterThemeKey = "DoubleLineGridSplitterTheme";
@@ -68,7 +63,7 @@ internal sealed class SplitDocumentEditorTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		ScrollMarkMargin scrollMarks = sut.SecondaryEditor!
+		ScrollMarkMargin scrollMarks = sut.FindSecondaryEditor()!
 			.GetVisualDescendants()
 			.OfType<ScrollMarkMargin>()
 			.Single();
@@ -85,7 +80,7 @@ internal sealed class SplitDocumentEditorTests
 		// Assert
 		sut.ActiveEditor.Name
 			.Should()
-			.Be(SecondaryEditorName);
+			.Be(SplitDocumentEditorExtensions.SecondaryEditorName);
 	}
 
 	/// <summary>
@@ -102,7 +97,7 @@ internal sealed class SplitDocumentEditorTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		Point point = window.CenterOf(sut.SecondaryEditor!);
+		Point point = window.CenterOf(sut.FindSecondaryEditor()!);
 
 		// Act
 		window.Click(point, MouseButton.Right);
@@ -114,7 +109,7 @@ internal sealed class SplitDocumentEditorTests
 		// Assert
 		sut.ActiveEditor.Name
 			.Should()
-			.Be(SecondaryEditorName);
+			.Be(SplitDocumentEditorExtensions.SecondaryEditorName);
 	}
 
 	/// <summary>
@@ -131,7 +126,7 @@ internal sealed class SplitDocumentEditorTests
 
 		HeadlessWindow.Show(sut);
 
-		sut.SecondaryEditor!
+		sut.FindSecondaryEditor()!
 			.TextArea
 			.Focus();
 
@@ -161,14 +156,14 @@ internal sealed class SplitDocumentEditorTests
 		HeadlessWindow.Show(sut);
 
 		// Act
-		sut.SecondaryEditor!
+		sut.FindSecondaryEditor()!
 			.TextArea
 			.Focus();
 
 		// Assert
 		sut.ActiveEditor.Name
 			.Should()
-			.Be(SecondaryEditorName);
+			.Be(SplitDocumentEditorExtensions.SecondaryEditorName);
 	}
 
 	/// <summary>
@@ -185,7 +180,7 @@ internal sealed class SplitDocumentEditorTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		secondaryEditor
 			.TextArea
@@ -230,7 +225,7 @@ internal sealed class SplitDocumentEditorTests
 
 		DocumentTextEditor primaryEditor = sut.PrimaryEditor;
 
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		primaryEditor.Select(0, 3);
 
@@ -293,7 +288,7 @@ internal sealed class SplitDocumentEditorTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		Point point = window.CenterOf(sut.SecondaryEditor!);
+		Point point = window.CenterOf(sut.FindSecondaryEditor()!);
 
 		// Act
 		window.Click(point, MouseButton.Right);
@@ -368,7 +363,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.BeFalse();
 
-		sut.SecondaryEditor!.HasHighlighting()
+		sut.FindSecondaryEditor()!.HasHighlighting()
 			.Should()
 			.BeFalse();
 	}
@@ -396,7 +391,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.BeSameAs(document);
 
-		sut.SecondaryEditor!.Document
+		sut.FindSecondaryEditor()!.Document
 			.Should()
 			.BeSameAs(document);
 	}
@@ -418,7 +413,7 @@ internal sealed class SplitDocumentEditorTests
 		Window window = HeadlessWindow.Show(sut);
 
 		// Act
-		window.MouseWheel(window.CenterOf(sut.SecondaryEditor!), new(0.0, 1.0), RawInputModifiers.Control);
+		window.MouseWheel(window.CenterOf(sut.FindSecondaryEditor()!), new(0.0, 1.0), RawInputModifiers.Control);
 
 		// Assert
 		sut.FontSize
@@ -446,13 +441,13 @@ internal sealed class SplitDocumentEditorTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		window.MouseWheel(window.CenterOf(sut.SecondaryEditor!), new(0.0, 1.0), RawInputModifiers.Control);
+		window.MouseWheel(window.CenterOf(sut.FindSecondaryEditor()!), new(0.0, 1.0), RawInputModifiers.Control);
 
 		// Act
 		sut.FontSize = 20.0;
 
 		// Assert
-		sut.SecondaryEditor!.FontSize
+		sut.FindSecondaryEditor()!.FontSize
 			.Should()
 			.Be(20.0);
 	}
@@ -478,7 +473,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(20.0);
 
-		sut.SecondaryEditor!.FontSize
+		sut.FindSecondaryEditor()!.FontSize
 			.Should()
 			.Be(20.0);
 	}
@@ -506,7 +501,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.BeSameAs(brush);
 
-		sut.SecondaryEditor!.Foreground
+		sut.FindSecondaryEditor()!.Foreground
 			.Should()
 			.BeSameAs(brush);
 	}
@@ -532,9 +527,27 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(isReadOnly);
 
-		sut.SecondaryEditor!.IsReadOnly
+		sut.FindSecondaryEditor()!.IsReadOnly
 			.Should()
 			.Be(isReadOnly);
+	}
+
+	/// <summary>
+	/// <see cref="SplitDocumentEditor.IsSplit" />: a document that is never split gets no lower half.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsSplit_Builds_No_Lower_Half_Before_The_First_Split()
+	{
+		// Arrange
+		SplitDocumentEditor sut = new();
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		sut.FindSecondaryEditor()
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>
@@ -556,7 +569,7 @@ internal sealed class SplitDocumentEditorTests
 			.RunJobs();
 
 		// Assert
-		sut.SecondaryEditor!.Bounds.Height
+		sut.FindSecondaryEditor()!.Bounds.Height
 			.Should()
 			.BeApproximately(sut.PrimaryEditor.Bounds.Height, 1.0);
 	}
@@ -591,7 +604,7 @@ internal sealed class SplitDocumentEditorTests
 			.RunJobs();
 
 		// Assert
-		DocumentTextEditor editor = isUpward ? sut.PrimaryEditor : sut.SecondaryEditor!;
+		DocumentTextEditor editor = isUpward ? sut.PrimaryEditor : sut.FindSecondaryEditor()!;
 
 		editor.Bounds.Height
 			.Should()
@@ -618,7 +631,7 @@ internal sealed class SplitDocumentEditorTests
 		sut.IsSplit = isSplit;
 
 		// Assert
-		sut.SecondaryEditor!.HasHighlighting()
+		sut.FindSecondaryEditor()!.HasHighlighting()
 			.Should()
 			.Be(isSplit);
 	}
@@ -675,7 +688,7 @@ internal sealed class SplitDocumentEditorTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		secondaryEditor
 			.TextArea
@@ -737,7 +750,7 @@ internal sealed class SplitDocumentEditorTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		secondaryEditor
 			.TextArea
@@ -805,7 +818,7 @@ internal sealed class SplitDocumentEditorTests
 
 		sut.PrimaryEditor.ScrollViewer!.Offset = offset;
 
-		sut.SecondaryEditor!.ScrollViewer!.Offset = new(0.0, 700.0);
+		sut.FindSecondaryEditor()!.ScrollViewer!.Offset = new(0.0, 700.0);
 
 		Dispatcher
 			.UIThread
@@ -841,7 +854,7 @@ internal sealed class SplitDocumentEditorTests
 		sut.IsSplit = false;
 
 		// Assert
-		sut.SecondaryEditor!.OccurrenceSource
+		sut.FindSecondaryEditor()!.OccurrenceSource
 			.Should()
 			.BeNull();
 	}
@@ -890,7 +903,7 @@ internal sealed class SplitDocumentEditorTests
 			}
 		});
 
-		sut.SecondaryEditor!
+		sut.FindSecondaryEditor()!
 			.TextArea
 			.Focus();
 
@@ -947,7 +960,7 @@ internal sealed class SplitDocumentEditorTests
 			.RunJobs();
 
 		// Assert
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		secondaryEditor.SelectionLength
 			.Should()
@@ -998,7 +1011,7 @@ internal sealed class SplitDocumentEditorTests
 			.RunJobs();
 
 		// Assert
-		DocumentTextEditor secondaryEditor = sut.SecondaryEditor!;
+		DocumentTextEditor secondaryEditor = sut.FindSecondaryEditor()!;
 
 		secondaryEditor.GetBlockStarts(isFolded: true)
 			.Should()
@@ -1034,7 +1047,7 @@ internal sealed class SplitDocumentEditorTests
 		sut.IsSplit = isSplit;
 
 		// Assert
-		sut.SecondaryEditor!.IsVisible
+		sut.FindSecondaryEditor()!.IsVisible
 			.Should()
 			.Be(isSplit);
 
@@ -1059,9 +1072,9 @@ internal sealed class SplitDocumentEditorTests
 
 		HeadlessWindow.Show(sut);
 
-		DocumentTextEditor activeEditor = isLowerActive ? sut.SecondaryEditor! : sut.PrimaryEditor;
+		DocumentTextEditor activeEditor = isLowerActive ? sut.FindSecondaryEditor()! : sut.PrimaryEditor;
 
-		DocumentTextEditor otherEditor = isLowerActive ? sut.PrimaryEditor : sut.SecondaryEditor!;
+		DocumentTextEditor otherEditor = isLowerActive ? sut.PrimaryEditor : sut.FindSecondaryEditor()!;
 
 		activeEditor
 			.TextArea
@@ -1122,7 +1135,7 @@ internal sealed class SplitDocumentEditorTests
 			.RunJobs();
 
 		// Assert
-		sut.SecondaryEditor!.Bounds.Height
+		sut.FindSecondaryEditor()!.Bounds.Height
 			.Should()
 			.BeApproximately(sut.PrimaryEditor.Bounds.Height, 1.0);
 	}
@@ -1150,29 +1163,6 @@ internal sealed class SplitDocumentEditorTests
 	}
 
 	/// <summary>
-	/// <see cref="SplitDocumentEditor.SecondaryEditor" />: a document that is never split gets no lower half.
-	/// </summary>
-	[AvaloniaTest]
-	public void SecondaryEditor_Waits_For_The_First_Split()
-	{
-		// Arrange
-		SplitDocumentEditor sut = new();
-
-		// Act
-		HeadlessWindow.Show(sut);
-
-		// Assert
-		// A local keeps the assertion from being skipped by the null-conditional operator when there is no lower half.
-		string? name = sut
-			.SecondaryEditor?
-			.Name;
-
-		name
-			.Should()
-			.BeNull();
-	}
-
-	/// <summary>
 	/// <see cref="SplitDocumentEditor.ShowEndOfLine" />: the glyphs of line endings reach both halves.
 	/// </summary>
 	[AvaloniaTest]
@@ -1193,7 +1183,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(isShown);
 
-		sut.SecondaryEditor!.Options.ShowEndOfLine
+		sut.FindSecondaryEditor()!.Options.ShowEndOfLine
 			.Should()
 			.Be(isShown);
 	}
@@ -1219,7 +1209,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(isShown);
 
-		sut.SecondaryEditor!.Options.ShowSpaces
+		sut.FindSecondaryEditor()!.Options.ShowSpaces
 			.Should()
 			.Be(isShown);
 	}
@@ -1245,7 +1235,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(isShown);
 
-		sut.SecondaryEditor!.Options.ShowTabs
+		sut.FindSecondaryEditor()!.Options.ShowTabs
 			.Should()
 			.Be(isShown);
 	}
@@ -1272,7 +1262,7 @@ internal sealed class SplitDocumentEditorTests
 			.Bounds
 			.Height;
 
-		(upperHeight / (upperHeight + sut.SecondaryEditor!.Bounds.Height))
+		(upperHeight / (upperHeight + sut.FindSecondaryEditor()!.Bounds.Height))
 			.Should()
 			.BeApproximately(0.25, 0.01);
 	}
@@ -1314,7 +1304,7 @@ internal sealed class SplitDocumentEditorTests
 
 		sut.SplitShare
 			.Should()
-			.BeApproximately(upperHeight / (upperHeight + sut.SecondaryEditor!.Bounds.Height), 0.01);
+			.BeApproximately(upperHeight / (upperHeight + sut.FindSecondaryEditor()!.Bounds.Height), 0.01);
 	}
 
 	/// <summary>
@@ -1383,7 +1373,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(PowerShellLanguage);
 
-		sut.SecondaryEditor!.SyntaxLanguage
+		sut.FindSecondaryEditor()!.SyntaxLanguage
 			.Should()
 			.Be(PowerShellLanguage);
 	}
@@ -1409,7 +1399,7 @@ internal sealed class SplitDocumentEditorTests
 			.Should()
 			.Be(isWrapped);
 
-		sut.SecondaryEditor!.WordWrap
+		sut.FindSecondaryEditor()!.WordWrap
 			.Should()
 			.Be(isWrapped);
 	}

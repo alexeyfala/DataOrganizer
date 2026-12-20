@@ -580,14 +580,16 @@ internal sealed class EmbeddedFileEditorViewTests
 	public async Task EncodingBlock_Takes_Back_A_Choice_While_The_Text_Has_No_Bytes_In_Its_Encoding()
 	{
 		// Arrange
+		// Not UTF-8, so in the fallback code page, which has no emoji
+		byte[] contents = [0xC0, 0xC1, 0xC2];
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			ValidatedContents fileContents = new()
 			{
-				// Not UTF-8, so in the fallback code page, which has no emoji
-				Contents = [0xC0, 0xC1, 0xC2],
+				Contents = [.. contents],
 				IsValid = true
 			};
 
@@ -657,7 +659,7 @@ internal sealed class EmbeddedFileEditorViewTests
 		// Assert
 		encodings.SelectedChoice
 			.Should()
-			.Be(FileTextCodec.Fallback.WebName);
+			.Be(FileTextCodec.Detect(contents)!.Encoding.WebName);
 	}
 
 	/// <summary>

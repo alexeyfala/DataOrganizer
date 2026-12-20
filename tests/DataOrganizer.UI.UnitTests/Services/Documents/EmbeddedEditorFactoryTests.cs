@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
 using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
@@ -129,50 +130,6 @@ internal sealed class EmbeddedEditorFactoryTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedEditorFactory.Create" />: the editor of a file that is not decrypted gets no keeper, even under
-	/// one, so its contents are read and written as they are stored.
-	/// </summary>
-	[AvaloniaTest]
-	public void Create_Gives_No_Keeper_To_A_File_That_Is_Not_Decrypted(
-		[Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
-
-		file.Parent = ItemDtoFactory.CreateKeeperDto(isUnlocked: true);
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		EmbeddedFileEditorViewModel viewModel = viewModelMock.Create<EmbeddedFileEditorViewModel>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IViewModelFactory viewFactory = Substitute.For<IViewModelFactory>();
-
-			viewFactory
-				.CreateViewModel<EmbeddedFileEditorViewModel>()
-				.Returns(viewModel);
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		EmbeddedEditorFactory sut = mock.Create<EmbeddedEditorFactory>();
-
-		// Act
-		sut.Create(file);
-
-		// Assert
-		viewModel.KeeperId
-			.Should()
-			.BeNull();
-	}
-
-	/// <summary>
 	/// <see cref="EmbeddedEditorFactory.Create" />: the editor gets the file it edits.
 	/// </summary>
 	[AvaloniaTest]
@@ -210,51 +167,6 @@ internal sealed class EmbeddedEditorFactoryTests
 		viewModel.FileId
 			.Should()
 			.Be(file.Id);
-	}
-
-	/// <summary>
-	/// <see cref="EmbeddedEditorFactory.Create" />: the editor of a decrypted file gets the keeper whose session key opens
-	/// and encrypts its contents.
-	/// </summary>
-	[AvaloniaTest]
-	public void Create_Gives_The_Editor_The_Keeper_Of_A_Decrypted_File()
-	{
-		// Arrange
-		FolderDto keeper = ItemDtoFactory.CreateKeeperDto(isUnlocked: true);
-
-		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
-
-		file.Parent = keeper;
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		EmbeddedFileEditorViewModel viewModel = viewModelMock.Create<EmbeddedFileEditorViewModel>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IViewModelFactory viewFactory = Substitute.For<IViewModelFactory>();
-
-			viewFactory
-				.CreateViewModel<EmbeddedFileEditorViewModel>()
-				.Returns(viewModel);
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		EmbeddedEditorFactory sut = mock.Create<EmbeddedEditorFactory>();
-
-		// Act
-		sut.Create(file);
-
-		// Assert
-		viewModel.KeeperId
-			.Should()
-			.Be(keeper.Id);
 	}
 
 	/// <summary>
@@ -296,137 +208,6 @@ internal sealed class EmbeddedEditorFactoryTests
 		viewModel.FileName
 			.Should()
 			.Be(file.Name);
-	}
-
-	/// <summary>
-	/// <see cref="EmbeddedEditorFactory.Create" />: the date of change that the editor of a file reports reaches the file.
-	/// </summary>
-	[AvaloniaTest]
-	public void Create_Hands_The_Date_Of_Change_To_The_File()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		DateTime updatedAt = new(2026, 10, 12, 18, 30, 0);
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		EmbeddedFileEditorViewModel viewModel = viewModelMock.Create<EmbeddedFileEditorViewModel>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IViewModelFactory viewFactory = Substitute.For<IViewModelFactory>();
-
-			viewFactory
-				.CreateViewModel<EmbeddedFileEditorViewModel>()
-				.Returns(viewModel);
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		EmbeddedEditorFactory sut = mock.Create<EmbeddedEditorFactory>();
-
-		sut.Create(file);
-
-		// Act
-		viewModel.SetUpdatedAtCallback!(updatedAt);
-
-		// Assert
-		file.UpdatedAt
-			.Should()
-			.Be(updatedAt);
-	}
-
-	/// <summary>
-	/// <see cref="EmbeddedEditorFactory.Create" />: the editor state that the editor of a file reports reaches the file.
-	/// </summary>
-	[AvaloniaTest]
-	public void Create_Hands_The_Editor_State_To_The_File()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		string state = RandomString.Create(10);
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		EmbeddedFileEditorViewModel viewModel = viewModelMock.Create<EmbeddedFileEditorViewModel>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IViewModelFactory viewFactory = Substitute.For<IViewModelFactory>();
-
-			viewFactory
-				.CreateViewModel<EmbeddedFileEditorViewModel>()
-				.Returns(viewModel);
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		EmbeddedEditorFactory sut = mock.Create<EmbeddedEditorFactory>();
-
-		sut.Create(file);
-
-		// Act
-		viewModel.SetEditorStateCallback!(state);
-
-		// Assert
-		file.EditorState
-			.Should()
-			.Be(state);
-	}
-
-	/// <summary>
-	/// <see cref="EmbeddedEditorFactory.Create" />: the editor of a file starts from the editor state that the file keeps
-	/// from an earlier editor.
-	/// </summary>
-	[AvaloniaTest]
-	public void Create_Starts_The_Editor_From_The_State_Of_The_File()
-	{
-		// Arrange
-		string state = RandomString.Create(10);
-
-		FileDto file = ItemDtoFactory.CreateFileDto(editorState: state);
-
-		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
-		{
-			builder
-				.RegisterType<DocumentTextFactory>()
-				.As<IDocumentTextFactory>();
-		});
-
-		EmbeddedFileEditorViewModel viewModel = viewModelMock.Create<EmbeddedFileEditorViewModel>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IViewModelFactory viewFactory = Substitute.For<IViewModelFactory>();
-
-			viewFactory
-				.CreateViewModel<EmbeddedFileEditorViewModel>()
-				.Returns(viewModel);
-
-			builder.RegisterInstance(viewFactory);
-		});
-
-		EmbeddedEditorFactory sut = mock.Create<EmbeddedEditorFactory>();
-
-		// Act
-		sut.Create(file);
-
-		// Assert
-		viewModel.InitialEditorState
-			.Should()
-			.Be(state);
 	}
 
 	/// <summary>
@@ -475,6 +256,118 @@ internal sealed class EmbeddedEditorFactoryTests
 		viewModel.IsReadOnly
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorFactory.CreateSetup" />: the editor of a file that is not decrypted gets no keeper, even
+	/// under one, so its contents are read and written as they are stored.
+	/// </summary>
+	[Test]
+	public void CreateSetup_Gives_No_Keeper_To_A_File_That_Is_Not_Decrypted(
+		[Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
+
+		file.Parent = ItemDtoFactory.CreateKeeperDto(isUnlocked: true);
+
+		// Act
+		EmbeddedEditorSetup result = EmbeddedEditorFactory.CreateSetup(file);
+
+		// Assert
+		result.KeeperId
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorFactory.CreateSetup" />: the editor of a decrypted file gets the keeper whose session key
+	/// opens and encrypts its contents.
+	/// </summary>
+	[Test]
+	public void CreateSetup_Gives_The_Keeper_Of_A_Decrypted_File()
+	{
+		// Arrange
+		FolderDto keeper = ItemDtoFactory.CreateKeeperDto(isUnlocked: true);
+
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
+
+		file.Parent = keeper;
+
+		// Act
+		EmbeddedEditorSetup result = EmbeddedEditorFactory.CreateSetup(file);
+
+		// Assert
+		result.KeeperId
+			.Should()
+			.Be(keeper.Id);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorFactory.CreateSetup" />: the date of change that the editor of a file reports reaches the
+	/// file.
+	/// </summary>
+	[Test]
+	public void CreateSetup_Hands_The_Date_Of_Change_To_The_File()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		DateTime updatedAt = new(2026, 10, 12, 18, 30, 0);
+
+		EmbeddedEditorSetup setup = EmbeddedEditorFactory.CreateSetup(file);
+
+		// Act
+		setup.SetUpdatedAtCallback!(updatedAt);
+
+		// Assert
+		file.UpdatedAt
+			.Should()
+			.Be(updatedAt);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorFactory.CreateSetup" />: the editor state that the editor of a file reports reaches the
+	/// file.
+	/// </summary>
+	[Test]
+	public void CreateSetup_Hands_The_Editor_State_To_The_File()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		string state = RandomString.Create(10);
+
+		EmbeddedEditorSetup setup = EmbeddedEditorFactory.CreateSetup(file);
+
+		// Act
+		setup.SetEditorStateCallback!(state);
+
+		// Assert
+		file.EditorState
+			.Should()
+			.Be(state);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorFactory.CreateSetup" />: the editor of a file starts from the editor state that the file
+	/// keeps from an earlier editor.
+	/// </summary>
+	[Test]
+	public void CreateSetup_Starts_From_The_State_Of_The_File()
+	{
+		// Arrange
+		string state = RandomString.Create(10);
+
+		FileDto file = ItemDtoFactory.CreateFileDto(editorState: state);
+
+		// Act
+		EmbeddedEditorSetup result = EmbeddedEditorFactory.CreateSetup(file);
+
+		// Assert
+		result.InitialEditorState
+			.Should()
+			.Be(state);
 	}
 	#endregion
 }

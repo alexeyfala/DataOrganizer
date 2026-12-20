@@ -21,8 +21,41 @@ internal sealed class SettingsSessionTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="SettingsSession.Begin" />: the draft takes over every saved value, but is never the saved instance itself.
+	/// </summary>
+	[Test]
+	public void Begin_Returns_A_Copy_Of_The_Saved_Settings()
+	{
+		// Arrange
+		AppSettings settings = SettingsFactory.CreateSettings();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+
+			settingsStore
+				.Settings
+				.Returns(settings);
+
+			builder.RegisterInstance(settingsStore);
+		});
+
+		SettingsSession sut = mock.Create<SettingsSession>();
+
+		// Act
+		AppSettings result = sut.Begin();
+
+		// Assert
+		result
+			.Should()
+			.Be(settings)
+			.And
+			.NotBeSameAs(settings);
+	}
+
+	/// <summary>
 	/// <see cref="SettingsSession.Begin" />: a new session starts neither saved nor discarded, whatever the last one ended
-	/// with.
+	/// with, so its edits ask for a confirmation of the close.
 	/// </summary>
 	[Test]
 	public void Begin_Starts_Neither_Saved_Nor_Discarded()
@@ -48,14 +81,14 @@ internal sealed class SettingsSessionTests
 		sut.Discard();
 
 		// Act
-		sut.Begin();
+		AppSettings draft = sut.Begin();
+
+		draft.CheckForUpdates = !draft.CheckForUpdates;
 
 		// Assert
-		bool[] flags = [sut.IsSaved, sut.IsDiscarded];
-
-		flags
+		sut.ShouldConfirmClose
 			.Should()
-			.OnlyContain(static x => !x);
+			.BeTrue();
 	}
 
 	/// <summary>

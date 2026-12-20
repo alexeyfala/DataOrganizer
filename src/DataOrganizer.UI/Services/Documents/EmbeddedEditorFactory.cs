@@ -1,4 +1,5 @@
 using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.UI.Interfaces.Documents;
 using DataOrganizer.UI.Interfaces.Views;
@@ -37,7 +38,17 @@ public sealed class EmbeddedEditorFactory : IEmbeddedEditorFactory
 			return null;
 		}
 
-		viewModel.Initialize(new()
+		viewModel.Initialize(CreateSetup(file));
+
+		return viewModel;
+	}
+
+	/// <summary>
+	/// Returns what the editor of a file starts from, with the callbacks that report its changes back to the file.
+	/// </summary>
+	internal static EmbeddedEditorSetup CreateSetup(FileDto file)
+	{
+		return new()
 		{
 			FileId = file.Id,
 			FileName = file.Name,
@@ -46,9 +57,7 @@ public sealed class EmbeddedEditorFactory : IEmbeddedEditorFactory
 			Kind = file.Kind,
 			SetEditorStateCallback = state => file.EditorState = state,
 			SetUpdatedAtCallback = updatedAt => file.UpdatedAt = updatedAt
-		});
-
-		return viewModel;
+		};
 	}
 	#endregion
 }

@@ -34,28 +34,6 @@ internal sealed class UiCultureServiceTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="UiCultureService.Apply" />: exposes the applied culture through
-	/// <see cref="UiCultureService.Current" />.
-	/// </summary>
-	[Test]
-	public void Apply_Exposes_Applied_Culture()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		UiCultureService sut = mock.Create<UiCultureService>();
-
-		// Act
-		sut.Apply("ru-ru");
-
-		// Assert
-		sut.Current
-			.Name
-			.Should()
-			.Be("ru-RU");
-	}
-
-	/// <summary>
 	/// <see cref="UiCultureService.Apply" />: Russian leaves no text of the search panel of the editors in English, as the
 	/// package brings no Russian texts of its own.
 	/// </summary>
@@ -97,9 +75,9 @@ internal sealed class UiCultureServiceTests
 		sut.Apply("ru-ru");
 
 		// Assert
-		CultureInfo.DefaultThreadCurrentUICulture
+		CultureInfo.DefaultThreadCurrentUICulture!.Name
 			.Should()
-			.BeSameAs(sut.Current);
+			.Be("ru-RU");
 	}
 
 	/// <summary>
@@ -117,9 +95,29 @@ internal sealed class UiCultureServiceTests
 		sut.Apply("ru-ru");
 
 		// Assert
-		Strings.Culture
+		Strings.Culture!.Name
 			.Should()
-			.BeSameAs(sut.Current);
+			.Be("ru-RU");
+	}
+
+	/// <summary>
+	/// <see cref="UiCultureService.Apply" />: the thread that applies the culture reads in it at once.
+	/// </summary>
+	[Test]
+	public void Apply_Sets_Culture_For_The_Current_Thread()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		UiCultureService sut = mock.Create<UiCultureService>();
+
+		// Act
+		sut.Apply("ru-ru");
+
+		// Assert
+		CultureInfo.CurrentUICulture.Name
+			.Should()
+			.Be("ru-RU");
 	}
 
 	/// <summary>
@@ -137,27 +135,9 @@ internal sealed class UiCultureServiceTests
 		sut.Apply("ru-ru");
 
 		// Assert
-		SR.Culture
+		SR.Culture!.Name
 			.Should()
-			.BeSameAs(sut.Current);
-	}
-
-	/// <summary>
-	/// <see cref="UiCultureService.Current" />: falls back to the ambient UI culture until applied.
-	/// </summary>
-	[Test]
-	public void Current_Falls_Back_To_Ambient_Culture()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		// Act
-		UiCultureService sut = mock.Create<UiCultureService>();
-
-		// Assert
-		sut.Current
-			.Should()
-			.BeSameAs(CultureInfo.CurrentUICulture);
+			.Be("ru-RU");
 	}
 
 	/// <summary>

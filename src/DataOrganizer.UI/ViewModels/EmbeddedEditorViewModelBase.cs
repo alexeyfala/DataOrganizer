@@ -45,11 +45,6 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	public string? FileName { get; private set; }
 
 	/// <summary>
-	/// Editor state to start from.
-	/// </summary>
-	public string? InitialEditorState { get; private set; }
-
-	/// <summary>
 	/// <c>True</c> when the contents could not be read, which closes the editor for changes
 	/// so that nothing is written over what was not read.
 	/// </summary>
@@ -66,7 +61,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	/// <summary>
 	/// <c>True</c> when the file contents are encrypted with a session key.
 	/// </summary>
-	public bool IsEncrypted => KeeperId is not null;
+	public bool IsEncrypted => _keeperId is not null;
 
 	/// <summary>
 	/// <c>True</c> when the editor has been initialized at least once.
@@ -83,24 +78,9 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	public partial bool IsReadOnly { get; set; }
 
 	/// <summary>
-	/// Identifier of the password keeper holding the key of the file.
-	/// </summary>
-	public Guid? KeeperId { get; private set; }
-
-	/// <summary>
 	/// Kind of the file: a text file or a dataset.
 	/// </summary>
 	public EntityKind Kind { get; private set; }
-
-	/// <summary>
-	/// Callback that reports the editor state.
-	/// </summary>
-	public Action<string>? SetEditorStateCallback { get; private set; }
-
-	/// <summary>
-	/// Callback that reports the date of change written with an edit of the contents.
-	/// </summary>
-	public Action<DateTime>? SetUpdatedAtCallback { get; private set; }
 
 	/// <summary>
 	/// <c>True</c> while a change of the editor state is saved: the contents are loaded and readable, and the editor is
@@ -165,10 +145,30 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	private readonly ISessionReadOnlyMode _sessionReadOnlyMode;
 
 	/// <summary>
+	/// Editor state to start from.
+	/// </summary>
+	private string? _initialEditorState;
+
+	/// <summary>
+	/// Identifier of the password keeper holding the key of the file.
+	/// </summary>
+	private Guid? _keeperId;
+
+	/// <summary>
 	/// The editor state last persisted to the database.
 	/// Intended to skip persistence when the state matches what is already stored.
 	/// </summary>
 	private string? _lastSavedEditorState;
+
+	/// <summary>
+	/// Callback that reports the editor state.
+	/// </summary>
+	private Action<string>? _setEditorStateCallback;
+
+	/// <summary>
+	/// Callback that reports the date of change written with an edit of the contents.
+	/// </summary>
+	private Action<DateTime>? _setUpdatedAtCallback;
 	#endregion
 
 	#region Constructors
@@ -221,15 +221,15 @@ public abstract partial class EmbeddedEditorViewModelBase :
 
 		FileName = setup.FileName;
 
-		InitialEditorState = setup.InitialEditorState;
+		_initialEditorState = setup.InitialEditorState;
 
-		KeeperId = setup.KeeperId;
+		_keeperId = setup.KeeperId;
 
 		Kind = setup.Kind;
 
-		SetEditorStateCallback = setup.SetEditorStateCallback;
+		_setEditorStateCallback = setup.SetEditorStateCallback;
 
-		SetUpdatedAtCallback = setup.SetUpdatedAtCallback;
+		_setUpdatedAtCallback = setup.SetUpdatedAtCallback;
 
 		IsReadOnly = _sessionReadOnlyMode.IsReadOnly;
 	}
@@ -270,7 +270,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 		try
 		{
 			byte[]? contents = await _fileContentsOpener
-				.OpenAsync(FileId, KeeperId, FileName, Kind)
+				.OpenAsync(FileId, _keeperId, FileName, Kind)
 				.ConfigureAwait(true);
 
 			if (contents is null)
@@ -320,7 +320,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	protected async Task<TState?> ReadEditorStateAsync<TState>(TState replacement, CancellationToken token = default)
 		where TState : struct
 	{
-		string? value = InitialEditorState ?? await _editorStateStore
+		string? value = _initialEditorState ?? await _editorStateStore
 			.ReadAsync(FileId, token)
 			.ConfigureAwait(false);
 
@@ -362,7 +362,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 		try
 		{
 			writing = await _fileContentsWriter
-				.WriteAsync(FileId, KeeperId, contents, change, token)
+				.WriteAsync(FileId, _keeperId, contents, change, token)
 				.ConfigureAwait(false);
 		}
 		catch (Exception ex)
@@ -374,7 +374,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 
 		if (writing.UpdatedAt is { } updatedAt)
 		{
-			SetUpdatedAtCallback?.Invoke(updatedAt);
+			_setUpdatedAtCallback?.Invoke(updatedAt);
 		}
 
 		switch (writing.Status)
@@ -405,7 +405,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	{
 		string json = _jsonSerializer.Serialize(state, JsonDefaults.Options);
 
-		SetEditorStateCallback?.Invoke(json);
+		_setEditorStateCallback?.Invoke(json);
 
 		if (IsReadOnly || IsLastEditorStateEqualTo(json))
 		{

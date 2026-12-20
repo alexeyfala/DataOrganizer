@@ -257,6 +257,7 @@ public sealed class App : Application
 		services.AddTransient<ITaskExceptionHandler, TaskExceptionHandler>();
 		services.AddTransient<ITextInputPrompt, DialogService>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
+		services.AddTransient<IUiCultureService, UiCultureService>();
 		services.AddTransient<IUiTimer, UiTimer>();
 		services.AddTransient<IUnreadableHotkeysFinder, UnreadableHotkeysFinder>();
 		services.AddTransient<IUpdateCheckService, UpdateCheckService>();
@@ -337,7 +338,6 @@ public sealed class App : Application
 		services.AddSingleton<ISyntaxRegistry>(static _ => SyntaxRegistry.Instance);
 		services.AddSingleton<IToastNotifier>(static x => x.GetRequiredService<INotificationService>());
 		services.AddSingleton<IToastPresenter, ToastPresenter>();
-		services.AddSingleton<IUiCultureService, UiCultureService>();
 		services.AddSingleton<ClipboardLogService>();
 		services.AddSingleton<CopyHistory>();
 		services.AddSingleton<SettingsSession>();

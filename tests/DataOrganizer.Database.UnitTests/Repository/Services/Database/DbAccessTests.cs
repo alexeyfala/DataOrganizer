@@ -590,9 +590,10 @@ internal sealed class DbAccessTests
 			.Should()
 			.Be(DbConnectionStatus.FileUnreadable);
 
-		sut.IsWritable
+		await sut
+			.Awaiting(static x => x.AddFilesAsync([]))
 			.Should()
-			.BeFalse();
+			.ThrowExactlyAsync<DatabaseNotWritableException>();
 	}
 
 	/// <summary>
@@ -633,9 +634,10 @@ internal sealed class DbAccessTests
 			.Should()
 			.Be(DbConnectionStatus.FileUnreadable);
 
-		sut.ConnectionStatus
+		await sut
+			.Awaiting(static x => x.AddFilesAsync([]))
 			.Should()
-			.Be(DbConnectionStatus.FileUnreadable);
+			.ThrowExactlyAsync<DatabaseNotWritableException>();
 	}
 
 	/// <summary>
@@ -737,7 +739,7 @@ internal sealed class DbAccessTests
 	}
 
 	/// <summary>
-	/// <see cref="DbAccess.IsWritable" />: a failed connect closes the database for writing until the next one.
+	/// <see cref="DbAccess.ConnectAsync" />: a failed connect closes the database for writing.
 	/// </summary>
 	[Test]
 	public async Task ConnectAsync_Shuts_The_Writes_Down_After_A_Failure()
@@ -769,21 +771,10 @@ internal sealed class DbAccessTests
 
 		DbAccess sut = mock.Create<DbAccess>();
 
-		// Assert
-		sut
-			.IsWritable
-			.Should()
-			.BeTrue();
-
 		// Act
 		await sut.ConnectAsync();
 
 		// Assert
-		sut
-			.IsWritable
-			.Should()
-			.BeFalse();
-
 		await AssertRefusedAsync(() => sut.AddEntityAsync(new()
 		{
 			Index = 0,

@@ -45,18 +45,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 	public partial bool CheckForUpdates { get; set; }
 
 	/// <summary>
-	/// Current settings for user to change.
-	/// </summary>
-	public AppSettings CurrentSettings { get; }
-
-	/// <summary>
 	/// <c>True</c> when the confirmation of closing with unsaved changes is displayed.
 	/// </summary>
 	[ObservableProperty]
 	public partial bool IsConfirmingClose { get; set; }
-
-	/// <inheritdoc cref="ISettingsDraft.IsDirty" />
-	public bool IsDirty => _settingsDraft.IsDirty;
 
 	/// <inheritdoc cref="AppSettings.Language" />
 	[ObservableProperty]
@@ -103,7 +95,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnAutoLockMinutesChanged(int value)
 	{
-		CurrentSettings.AutoLockMinutes = value;
+		_currentSettings.AutoLockMinutes = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -113,7 +105,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnCheckForUpdatesChanged(bool value)
 	{
-		CurrentSettings.CheckForUpdates = value;
+		_currentSettings.CheckForUpdates = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -128,7 +120,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 			return;
 		}
 
-		CurrentSettings.Language = value.Name;
+		_currentSettings.Language = value.Name;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -138,7 +130,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnPersistClipboardHistoryChanged(bool value)
 	{
-		CurrentSettings.PersistClipboardHistory = value;
+		_currentSettings.PersistClipboardHistory = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -148,12 +140,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnPrimaryColorChanged(ThemePrimaryColor value)
 	{
-		CurrentSettings.PrimaryColor = value;
+		_currentSettings.PrimaryColor = value;
 
 		NotifyCommandsCanExecuteChanged();
 
 		_settingsDraft.PreviewTheme(
-			CurrentSettings.Theme,
+			_currentSettings.Theme,
 			value,
 			SecondaryColor);
 	}
@@ -163,12 +155,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnSecondaryColorChanged(ThemeSecondaryColor value)
 	{
-		CurrentSettings.SecondaryColor = value;
+		_currentSettings.SecondaryColor = value;
 
 		NotifyCommandsCanExecuteChanged();
 
 		_settingsDraft.PreviewTheme(
-			CurrentSettings.Theme,
+			_currentSettings.Theme,
 			PrimaryColor,
 			value);
 	}
@@ -183,7 +175,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnShowFavoritesOnHoverChanged(bool value)
 	{
-		CurrentSettings.ShowFavoritesOnHover = value;
+		_currentSettings.ShowFavoritesOnHover = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -193,7 +185,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnThemeChanged(ThemeMode value)
 	{
-		CurrentSettings.Theme = value;
+		_currentSettings.Theme = value;
 
 		NotifyCommandsCanExecuteChanged();
 
@@ -208,7 +200,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnTrackClipboardHistoryChanged(bool value)
 	{
-		CurrentSettings.TrackClipboardHistory = value;
+		_currentSettings.TrackClipboardHistory = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -218,7 +210,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	partial void OnTrackHotkeysChanged(bool value)
 	{
-		CurrentSettings.TrackHotkeys = value;
+		_currentSettings.TrackHotkeys = value;
 
 		NotifyCommandsCanExecuteChanged();
 	}
@@ -274,6 +266,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 	#endregion
 
 	#region Data
+	/// <summary>
+	/// The draft of the settings that the view edits.
+	/// </summary>
+	private readonly AppSettings _currentSettings;
+
 	/// <inheritdoc cref="IDialogHostCloser" />
 	private readonly IDialogHostCloser _dialogHostCloser;
 
@@ -301,9 +298,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
 		SelectedCategoryIndex = sessionState.LastCategoryIndex;
 
-		CurrentSettings = settingsDraft.Begin();
+		_currentSettings = settingsDraft.Begin();
 
-		ApplySettings(CurrentSettings);
+		ApplySettings(_currentSettings);
 	}
 	#endregion
 
@@ -337,12 +334,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// <summary>
 	/// Validates <see cref="RestoreDefaultSettingsCommand" />.
 	/// </summary>
-	private bool CanRestoreDefaultSettings() => !Equals(CurrentSettings, CreateDefaults());
+	private bool CanRestoreDefaultSettings() => !Equals(_currentSettings, CreateDefaults());
 
 	/// <summary>
 	/// Validates <see cref="SaveAndCloseCommand" />.
 	/// </summary>
-	private bool CanSaveAndClose() => IsDirty;
+	private bool CanSaveAndClose() => _settingsDraft.IsDirty;
 
 	/// <summary>
 	/// Builds the default settings, keeping the values that the view does not display.
@@ -351,9 +348,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 	{
 		AppSettings defaults = AppSettingsDefaults.Create();
 
-		defaults.LastNotifiedVersion = CurrentSettings.LastNotifiedVersion;
+		defaults.LastNotifiedVersion = _currentSettings.LastNotifiedVersion;
 
-		defaults.LastUpdateCheckAt = CurrentSettings.LastUpdateCheckAt;
+		defaults.LastUpdateCheckAt = _currentSettings.LastUpdateCheckAt;
 
 		return defaults;
 	}

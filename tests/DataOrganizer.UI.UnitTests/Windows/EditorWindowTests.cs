@@ -2380,7 +2380,7 @@ internal sealed class EditorWindowTests
 		window.Show();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
@@ -2429,7 +2429,7 @@ internal sealed class EditorWindowTests
 		window.Hide();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
@@ -2476,7 +2476,7 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		viewModel.Nodes.Single().IsSelected = true;
+		viewModel.ShownNodes.Single().IsSelected = true;
 
 		window.Close();
 
