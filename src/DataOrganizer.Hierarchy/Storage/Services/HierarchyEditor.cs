@@ -76,8 +76,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		string name,
 		EntityKind kind,
 		FolderDto? parent,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		_logger.LogInformation($"Adding a {kind switch
 		{
@@ -104,7 +103,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		{
 			// The hierarchy may be bound to the UI, so it changes in the context of the caller.
 			entity = await _dbAccess
-				.AddEntityAsync(parameters, token)
+				.AddEntityAsync(parameters)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)
@@ -155,13 +154,12 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// <inheritdoc />
 	public async Task<bool> DeleteAsync(
 		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		if (!await DeleteEntityAsync(
 			dto,
 			hierarchy,
-			token).ConfigureAwait(false))
+			CancellationToken.None).ConfigureAwait(false))
 		{
 			return false;
 		}
@@ -175,8 +173,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
 		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		List<ExplorerItemDtoBase> deleted = [];
 
@@ -186,7 +183,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 			if (!await DeleteEntityAsync(
 				item,
 				hierarchy,
-				token).ConfigureAwait(true))
+				CancellationToken.None).ConfigureAwait(true))
 			{
 				break;
 			}
@@ -206,10 +203,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> RenameAsync(
-		ExplorerItemDtoBase dto,
-		string newName,
-		CancellationToken token = default)
+	public async Task<bool> RenameAsync(ExplorerItemDtoBase dto, string newName)
 	{
 		if (newName.Equals(dto.Name, StringComparison.Ordinal))
 		{
@@ -233,7 +227,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		try
 		{
 			result = await _dbAccess
-				.RenameAsync(dto.Kind, dto.Id, newName, updatedAt, token)
+				.RenameAsync(dto.Kind, dto.Id, newName, updatedAt)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)

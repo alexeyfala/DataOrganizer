@@ -45,6 +45,6 @@ public interface IClipboardLogStore
 	/// Unlocks an existing key with <paramref name="password" /> (loading the previous journal),
 	/// or creates and stores a new key when none exists yet.
 	/// </summary>
-	Task<ClipboardLogUnlockResult> TryUnlockAsync(PinnedBuffer password, CancellationToken token = default);
+	Task<ClipboardLogUnlockResult> TryUnlockAsync(PinnedBuffer password);
 	#endregion
 }

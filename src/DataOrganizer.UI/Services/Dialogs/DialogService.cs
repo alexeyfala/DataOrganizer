@@ -130,9 +130,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public async Task<KeyValueInput?> RequestKeyValueInputAsync(
-		KeyValueInputParameters parameters,
-		CancellationToken token = default)
+	public async Task<KeyValueInput?> RequestKeyValueInputAsync(KeyValueInputParameters parameters)
 	{
 		KeyValueInputViewModel viewModel = _viewFactory.CreateViewModel<KeyValueInputViewModel>();
 
@@ -143,7 +141,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<KeyValueInputView>(viewModel, parameters.DialogHostIdentifier);
 
 		if (!await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false) || viewModel.Key is not { } key)
 		{
 			return null;
@@ -161,8 +159,7 @@ public sealed class DialogService :
 	public async Task<TextInputResult> RequestMultilineTextAsync(
 		string? text,
 		string? name = null,
-		bool isSensitive = false,
-		CancellationToken token = default)
+		bool isSensitive = false)
 	{
 		MultilineTextEditViewModel viewModel = _viewFactory.CreateViewModel<MultilineTextEditViewModel>();
 
@@ -175,7 +172,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<MultilineTextEditView>(viewModel);
 
 		if (!await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false))
 		{
 			return new();
@@ -256,7 +253,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public Task<ImportMode> SelectImportModeAsync(CancellationToken token = default)
+	public Task<ImportMode> SelectImportModeAsync()
 	{
 		ImportListSelectorViewModel viewModel = _viewFactory.CreateViewModel<ImportListSelectorViewModel>();
 
@@ -264,13 +261,11 @@ public sealed class DialogService :
 
 		Task dialogClosed = ShowDialogAsync<ImportListSelectorView>(viewModel);
 
-		return viewModel.GetResultAsync(dialogClosed, token);
+		return viewModel.GetResultAsync(dialogClosed);
 	}
 
 	/// <inheritdoc />
-	public async Task<EntityCreationResult?> ShowEntityCreationAsync(
-		string? folderName,
-		CancellationToken token = default)
+	public async Task<EntityCreationResult?> ShowEntityCreationAsync(string? folderName)
 	{
 		EntityCreationViewModel viewModel = _viewFactory.CreateViewModel<EntityCreationViewModel>();
 
@@ -283,7 +278,7 @@ public sealed class DialogService :
 		try
 		{
 			if (!await viewModel
-				.GetResultAsync(dialogClosed, token)
+				.GetResultAsync(dialogClosed)
 				.ConfigureAwait(false))
 			{
 				return null;

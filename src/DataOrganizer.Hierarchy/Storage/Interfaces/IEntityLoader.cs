@@ -1,7 +1,6 @@
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.Storage.Interfaces;
@@ -16,7 +15,7 @@ public interface IEntityLoader
 	/// Loads all entities from the database and maps them to the <see cref="ExplorerItemDtoBase" /> hierarchy with its stored
 	/// tree state. <c>Null</c> stands for a database that could not be read, which an empty hierarchy does not tell apart.
 	/// </summary>
-	Task<LoadedHierarchy?> LoadHierarchyAsync(CancellationToken token = default);
+	Task<LoadedHierarchy?> LoadHierarchyAsync();
 
 	/// <summary>
 	/// Maps entities from the database to DTO objects, with the ones stored expanded and selected.

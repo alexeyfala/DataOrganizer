@@ -21,7 +21,6 @@ public interface IEditorStateStore
 	/// </summary>
 	Task WriteAsync(
 		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		CancellationToken token = default);
+		[StringSyntax(StringSyntaxAttribute.Json)] string json);
 	#endregion
 }

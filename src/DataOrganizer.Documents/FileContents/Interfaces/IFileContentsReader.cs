@@ -23,15 +23,12 @@ public interface IFileContentsReader
 	/// <summary>
 	/// Reads the contents of a file without asking for a password: the contents under a locked keeper stay closed.
 	/// </summary>
-	Task<FileContentsReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default);
+	Task<FileContentsReading> ReadUnlockedAsync(FileDto file);
 
 	/// <summary>
 	/// Reads the contents of a file without asking for a password, opening them with the session key of the keeper when
 	/// one is given.
 	/// </summary>
-	Task<FileContentsReading> ReadUnlockedAsync(
-		Guid fileId,
-		Guid? keeperId,
-		CancellationToken token = default);
+	Task<FileContentsReading> ReadUnlockedAsync(Guid fileId, Guid? keeperId);
 	#endregion
 }

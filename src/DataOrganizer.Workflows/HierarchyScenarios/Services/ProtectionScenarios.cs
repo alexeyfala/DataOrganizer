@@ -87,10 +87,10 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task ChangePasswordAsync(FolderDto folder, CancellationToken token = default)
+	public async Task ChangePasswordAsync(FolderDto folder)
 	{
 		if (!await _openFilesCloser
-			.TryCloseAsync([.. folder.Children.GetFilesBy(static x => x.IsOpened())], token)
+			.TryCloseAsync([.. folder.Children.GetFilesBy(static x => x.IsOpened())])
 			.ConfigureAwait(true))
 		{
 			return;
@@ -99,14 +99,14 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 		_logger.LogInformation("Change password of the folder");
 
 		await _folderProtection
-			.ChangePasswordAsync(folder, token)
+			.ChangePasswordAsync(folder)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task DecryptFolderAsync(FolderDto folder, CancellationToken token = default)
+	public async Task DecryptFolderAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, token).ConfigureAwait(true) is not { } files)
+		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is not { } files)
 		{
 			return;
 		}
@@ -114,14 +114,14 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 		_logger.LogInformation("Decrypt files in a folder");
 
 		await _folderProtection
-			.DecryptFolderAsync(folder, files, token)
+			.DecryptFolderAsync(folder, files)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task EncryptFolderAsync(FolderDto folder, CancellationToken token = default)
+	public async Task EncryptFolderAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, token).ConfigureAwait(true) is not { } files)
+		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is not { } files)
 		{
 			return;
 		}
@@ -129,14 +129,14 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 		_logger.LogInformation("Encrypt files in a folder");
 
 		await _folderProtection
-			.EncryptFolderAsync(folder, files, token)
+			.EncryptFolderAsync(folder, files)
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> HideAllContentsAsync(CancellationToken token = default)
+	public async Task<bool> HideAllContentsAsync()
 	{
-		if (!await TryFlushEditorsAsync(token).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
 		{
 			return false;
 		}
@@ -146,7 +146,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 			.GetFilesBy(static x => x.IsOpened() && x.EncryptionStatus == EncryptionStatus.Decrypted)];
 
 		if (!await _openFilesCloser
-			.TryCloseAsync(openedFiles, token)
+			.TryCloseAsync(openedFiles)
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -160,15 +160,15 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> HideFileContentsAsync(FileDto file, CancellationToken token = default)
+	public async Task<bool> HideFileContentsAsync(FileDto file)
 	{
-		if (!await TryFlushEditorsAsync(token).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
 		{
 			return false;
 		}
 
 		if (!await _openFilesCloser
-			.TryCloseAsync(file.IsOpened() ? [file] : [], token)
+			.TryCloseAsync(file.IsOpened() ? [file] : [])
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -184,15 +184,15 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> HideFolderContentsAsync(FolderDto folder, CancellationToken token = default)
+	public async Task<bool> HideFolderContentsAsync(FolderDto folder)
 	{
-		if (!await TryFlushEditorsAsync(token).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
 		{
 			return false;
 		}
 
 		if (!await _openFilesCloser
-			.TryCloseAsync([.. folder.Children.GetFilesBy(static x => x.IsOpened())], token)
+			.TryCloseAsync([.. folder.Children.GetFilesBy(static x => x.IsOpened())])
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -208,13 +208,13 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	}
 
 	/// <inheritdoc />
-	public async Task LockAsync(CancellationToken token = default)
+	public async Task LockAsync()
 	{
 		_logger.LogInformation("Auto-lock: hiding the decrypted contents");
 
 		// Unlike hiding by hand, the lock is not called off by an editor that failed to persist its changes.
 		await _messenger
-			.FlushEditorsAsync(token)
+			.FlushEditorsAsync()
 			.ConfigureAwait(true);
 
 		_openFilesCloser.Close([.. _sessionHierarchy
@@ -237,12 +237,12 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ShowFileContentsAsync(FileDto file, CancellationToken token = default)
+	public async Task<bool> ShowFileContentsAsync(FileDto file)
 	{
 		_logger.LogInformation("Show file contents");
 
 		if (!await _contentVisibility
-			.ShowFileContentsAsync(file, token)
+			.ShowFileContentsAsync(file)
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -254,9 +254,9 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ShowFolderContentsAsync(FolderDto folder, CancellationToken token = default)
+	public async Task<bool> ShowFolderContentsAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, token).ConfigureAwait(true) is null)
+		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is null)
 		{
 			return false;
 		}
@@ -264,7 +264,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 		_logger.LogInformation("Show file contents in a folder");
 
 		await _contentVisibility
-			.ShowFolderContentsAsync(folder, token)
+			.ShowFolderContentsAsync(folder)
 			.ConfigureAwait(true);
 
 		_autoLockControl.RefreshAutoLock();

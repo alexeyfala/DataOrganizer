@@ -2,7 +2,6 @@ using Cysharp.Text;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Shared.Extensions;
@@ -80,14 +79,12 @@ public static class EnumerableExtensions
 	public static Task ForEachAsync<T>(
 		this IEnumerable<T> sequence,
 		Action<T> action,
-		int maxDegreeOfParallelism,
-		CancellationToken token = default)
+		int maxDegreeOfParallelism)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxDegreeOfParallelism);
 
 		ParallelOptions options = new()
 		{
-			CancellationToken = token,
 			MaxDegreeOfParallelism = maxDegreeOfParallelism
 		};
 
@@ -115,10 +112,7 @@ public static class EnumerableExtensions
 	/// <summary>
 	/// Converts a sequence to a delimited string.
 	/// </summary>
-	public static string JoinAsString<T>(
-		this IEnumerable<T> sequence,
-		string separator,
-		bool addSeparatorToEnd = false)
+	public static string JoinAsString<T>(this IEnumerable<T> sequence, string separator)
 	{
 		using Utf16ValueStringBuilder builder = ZString.CreateStringBuilder();
 
@@ -130,11 +124,6 @@ public static class EnumerableExtensions
 			}
 
 			builder.Append(item);
-		}
-
-		if (addSeparatorToEnd && builder.Length > 0)
-		{
-			builder.Append(separator);
 		}
 
 		return builder.ToString();

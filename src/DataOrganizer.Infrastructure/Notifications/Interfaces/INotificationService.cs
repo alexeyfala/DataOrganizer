@@ -14,9 +14,9 @@ public interface INotificationService : IToastNotifier
 	void ShowErrorSnackbar(string text, string snackbarHostIdentifier = SnackbarHostIdentifiers.Main);
 
 	/// <summary>
-	/// Shows a message about a completed action inside a window, by default the main one.
+	/// Shows a message about a completed action inside the main window.
 	/// </summary>
-	void ShowInformationSnackbar(string text, string snackbarHostIdentifier = SnackbarHostIdentifiers.Main);
+	void ShowInformationSnackbar(string text);
 
 	/// <summary>
 	/// Shows a message about something that needs attention inside a window, by default the main one.

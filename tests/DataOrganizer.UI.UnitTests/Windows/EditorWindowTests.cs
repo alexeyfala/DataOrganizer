@@ -120,8 +120,7 @@ internal sealed class EditorWindowTests
 					Arg.Any<string>(),
 					EntityKind.File,
 					folder,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					added.Parent = folder;
@@ -207,7 +206,7 @@ internal sealed class EditorWindowTests
 			IMapper mapper = Substitute.For<IMapper>();
 
 			dbAccess
-				.AddEntityAsync(Arg.Any<AddEntityParameters>(), Arg.Any<CancellationToken>())
+				.AddEntityAsync(Arg.Any<AddEntityParameters>())
 				.Returns(Substitute.For<ExplorerItemBase>());
 
 			mapper
@@ -265,7 +264,7 @@ internal sealed class EditorWindowTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(folder.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(folder.Id, true);
 	}
 
 	/// <summary>
@@ -306,11 +305,11 @@ internal sealed class EditorWindowTests
 			session.SetChecked(checkedFile.Id, true);
 
 			dbAccess
-				.AddEntityAsync(Arg.Any<AddEntityParameters>(), Arg.Any<CancellationToken>())
+				.AddEntityAsync(Arg.Any<AddEntityParameters>())
 				.Returns(Substitute.For<ExplorerItemBase>());
 
 			dialogService
-				.ShowEntityCreationAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+				.ShowEntityCreationAsync(Arg.Any<string?>())
 				.Returns(answer.Task);
 
 			mapper
@@ -1044,7 +1043,7 @@ internal sealed class EditorWindowTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
@@ -1228,7 +1227,7 @@ internal sealed class EditorWindowTests
 
 			// The scenario takes the object out of the tree before its answer comes.
 			deletion
-				.DeleteAsync(checkedFile, Arg.Any<Collection<ExplorerItemDtoBase>>(), Arg.Any<CancellationToken>())
+				.DeleteAsync(checkedFile, Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					folder
@@ -1334,8 +1333,7 @@ internal sealed class EditorWindowTests
 			deletion
 				.DeleteManyAsync(
 					Arg.Is<IReadOnlyList<ExplorerItemDtoBase>>(x => x.Count == 1 && x[0] == checkedFile),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(_ =>
 				{
 					folder
@@ -1465,8 +1463,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await deletion.Received(1).DeleteAsync(
 			file,
-			Arg.Any<Collection<ExplorerItemDtoBase>>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<Collection<ExplorerItemDtoBase>>());
 	}
 
 	/// <summary>
@@ -2169,7 +2166,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(folder.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(folder.Id, true);
 	}
 
 	/// <summary>
@@ -2387,7 +2384,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await propertyWriter
 			.DidNotReceive()
-			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -2436,7 +2433,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await propertyWriter
 			.DidNotReceive()
-			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(Arg.Any<ExplorerItemDtoBase>(), Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -2483,7 +2480,7 @@ internal sealed class EditorWindowTests
 		// Assert
 		await propertyWriter
 			.Received(1)
-			.UpdateIsSelectedAsync(file, true, Arg.Any<CancellationToken>());
+			.UpdateIsSelectedAsync(file, true);
 	}
 
 	/// <summary>
@@ -3699,11 +3696,11 @@ internal sealed class EditorWindowTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(outer.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(outer.Id, true);
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsExpandedAsync(inner.Id, true, Arg.Any<CancellationToken>());
+			.UpdateIsExpandedAsync(inner.Id, true);
 	}
 
 	/// <summary>

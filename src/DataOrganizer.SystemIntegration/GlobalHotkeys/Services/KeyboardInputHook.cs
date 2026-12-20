@@ -147,10 +147,10 @@ public sealed class KeyboardInputHook :
 	}
 
 	/// <inheritdoc />
-	public async Task StartTrackingAsync(CancellationToken token = default)
+	public async Task StartTrackingAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -158,7 +158,7 @@ public sealed class KeyboardInputHook :
 			_logger.LogInformation("Start global keyboard input tracking");
 
 			await _hookRunner
-				.StartAsync(token)
+				.StartAsync()
 				.ConfigureAwait(false);
 
 			if (!IsRunning)
@@ -197,11 +197,10 @@ public sealed class KeyboardInputHook :
 	/// </summary>
 	internal async Task HandleKeyReleasedAsync(
 		EventMask rawMask,
-		KeyCode code,
-		CancellationToken token = default)
+		KeyCode code)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -261,7 +260,7 @@ public sealed class KeyboardInputHook :
 			_inputStack.Clear();
 
 			await _hotkeyContentCopier
-				.CopyAsync(file, token)
+				.CopyAsync(file)
 				.ConfigureAwait(false);
 		}
 		catch (Exception ex)

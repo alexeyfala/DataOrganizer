@@ -78,24 +78,21 @@ public sealed class FileContentsReader : IFileContentsReader
 	}
 
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default)
+	public Task<FileContentsReading> ReadUnlockedAsync(FileDto file)
 	{
 		return ReadAndOpenAsync(
 			file.Id,
 			contents => Task.FromResult(OpenUnlocked(file, contents)),
-			token);
+			CancellationToken.None);
 	}
 
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadUnlockedAsync(
-		Guid fileId,
-		Guid? keeperId,
-		CancellationToken token = default)
+	public Task<FileContentsReading> ReadUnlockedAsync(Guid fileId, Guid? keeperId)
 	{
 		return ReadAndOpenAsync(
 			fileId,
 			contents => Task.FromResult(Open(keeperId, contents)),
-			token);
+			CancellationToken.None);
 	}
 	#endregion
 

@@ -1344,11 +1344,10 @@ public sealed partial class EditorViewModel :
 	internal async Task<ExplorerItemDtoBase?> AddCoreAsync(
 		string name,
 		EntityKind kind,
-		FolderDto? parent,
-		CancellationToken token = default)
+		FolderDto? parent)
 	{
 		ExplorerItemDtoBase? dto = await _hierarchyEditor
-			.AddAsync(name, kind, parent, Hierarchy, token)
+			.AddAsync(name, kind, parent, Hierarchy)
 			.ConfigureAwait(true);
 
 		if (dto is not null)
@@ -1377,14 +1376,12 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Deletes an object from the database and from <see cref="ViewModelBase.Hierarchy" />.
 	/// </summary>
-	internal async Task<bool> DeleteCoreAsync(
-		ExplorerItemDtoBase dto,
-		CancellationToken token = default)
+	internal async Task<bool> DeleteCoreAsync(ExplorerItemDtoBase dto)
 	{
 		FolderDto? parent = dto.Parent;
 
 		if (!await _deletion
-			.DeleteAsync(dto, Hierarchy, token)
+			.DeleteAsync(dto, Hierarchy)
 			.ConfigureAwait(true))
 		{
 			return false;

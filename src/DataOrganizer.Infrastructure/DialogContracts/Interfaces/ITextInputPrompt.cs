@@ -1,5 +1,4 @@
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -13,9 +12,7 @@ public interface ITextInputPrompt
 	/// <summary>
 	/// Requests the user to enter a string key and optionally a value.
 	/// </summary>
-	Task<KeyValueInput?> RequestKeyValueInputAsync(
-		KeyValueInputParameters parameters,
-		CancellationToken token = default);
+	Task<KeyValueInput?> RequestKeyValueInputAsync(KeyValueInputParameters parameters);
 
 	/// <summary>
 	/// Requests the user to enter a multiline text; <paramref name="name" /> is put into the header of the dialog.
@@ -24,7 +21,6 @@ public interface ITextInputPrompt
 	Task<TextInputResult> RequestMultilineTextAsync(
 		string? text,
 		string? name = null,
-		bool isSensitive = false,
-		CancellationToken token = default);
+		bool isSensitive = false);
 	#endregion
 }

@@ -1,5 +1,4 @@
 using DataOrganizer.Database.Repository.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
@@ -36,11 +35,11 @@ public interface IExchangeFormat
 	/// <summary>
 	/// Writes every object of the database to <paramref name="filePath" />.
 	/// </summary>
-	Task ExportAsync(string filePath, CancellationToken token = default);
+	Task ExportAsync(string filePath);
 
 	/// <summary>
 	/// Reads the folders and files of <paramref name="filePath" />; <c>null</c> when the file holds none that can be read.
 	/// </summary>
-	Task<LoadedEntities?> ReadAsync(string filePath, CancellationToken token = default);
+	Task<LoadedEntities?> ReadAsync(string filePath);
 	#endregion
 }

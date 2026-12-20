@@ -14,7 +14,6 @@ using DataOrganizer.Workflows.AppLifecycle.Services;
 using NSubstitute;
 using SharpHook.Data;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
@@ -46,7 +45,7 @@ internal sealed class StartupDataLoaderTests
 			IDbConnector dbConnector = Substitute.For<IDbConnector>();
 
 			dbConnector
-				.ConnectAsync(Arg.Any<CancellationToken>())
+				.ConnectAsync()
 				.Returns(status);
 
 			dbConnector
@@ -76,7 +75,7 @@ internal sealed class StartupDataLoaderTests
 
 		await entityLoader
 			.DidNotReceive()
-			.LoadHierarchyAsync(Arg.Any<CancellationToken>());
+			.LoadHierarchyAsync();
 	}
 
 	/// <summary>
@@ -108,11 +107,11 @@ internal sealed class StartupDataLoaderTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			dbConnector
-				.ConnectAsync(Arg.Any<CancellationToken>())
+				.ConnectAsync()
 				.Returns(DbConnectionStatus.Connected);
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy([file]));
 
 			builder.RegisterInstance(dbConnector);
@@ -154,7 +153,7 @@ internal sealed class StartupDataLoaderTests
 			IDbConnector dbConnector = Substitute.For<IDbConnector>();
 
 			dbConnector
-				.ConnectAsync(Arg.Any<CancellationToken>())
+				.ConnectAsync()
 				.Returns(DbConnectionStatus.FileUnreadable);
 
 			builder.RegisterInstance(dbConnector);
@@ -174,7 +173,7 @@ internal sealed class StartupDataLoaderTests
 
 		await entityLoader
 			.DidNotReceive()
-			.LoadHierarchyAsync(Arg.Any<CancellationToken>());
+			.LoadHierarchyAsync();
 	}
 
 	/// <summary>
@@ -191,11 +190,11 @@ internal sealed class StartupDataLoaderTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			dbConnector
-				.ConnectAsync(Arg.Any<CancellationToken>())
+				.ConnectAsync()
 				.Returns(DbConnectionStatus.Connected);
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns((LoadedHierarchy?)null);
 
 			builder.RegisterInstance(dbConnector);
@@ -230,11 +229,11 @@ internal sealed class StartupDataLoaderTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			dbConnector
-				.ConnectAsync(Arg.Any<CancellationToken>())
+				.ConnectAsync()
 				.Returns(DbConnectionStatus.Connected);
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(loaded);
 
 			builder.RegisterInstance(dbConnector);
@@ -254,7 +253,7 @@ internal sealed class StartupDataLoaderTests
 
 		await dbConnector
 			.Received(1)
-			.ConnectAsync(Arg.Any<CancellationToken>());
+			.ConnectAsync();
 	}
 	#endregion
 }

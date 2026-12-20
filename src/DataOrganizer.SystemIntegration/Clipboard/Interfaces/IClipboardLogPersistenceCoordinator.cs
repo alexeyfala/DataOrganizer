@@ -1,6 +1,5 @@
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -42,6 +41,6 @@ public interface IClipboardLogPersistenceCoordinator
 	/// Unlocks (or creates) the on-disk history with <paramref name="password" />, merges the
 	/// loaded entries into the service and enables persistence for the session.
 	/// </summary>
-	Task<ClipboardLogStatus> TryUnlockAndMergeAsync(PinnedBuffer password, CancellationToken token = default);
+	Task<ClipboardLogStatus> TryUnlockAndMergeAsync(PinnedBuffer password);
 	#endregion
 }

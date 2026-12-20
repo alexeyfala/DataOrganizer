@@ -1,5 +1,4 @@
 using DataOrganizer.Hierarchy.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
@@ -14,6 +13,6 @@ public interface IHotkeyContentCopier
 	/// <summary>
 	/// Copies the contents of a file, bringing back the main window first for the password of a locked keeper.
 	/// </summary>
-	Task CopyAsync(FileDto file, CancellationToken token = default);
+	Task CopyAsync(FileDto file);
 	#endregion
 }

@@ -51,7 +51,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			builder.RegisterInstance(updateNotifier);
@@ -75,7 +75,7 @@ internal sealed class AppControllerTests
 		// Assert
 		await updateNotifier
 			.Received(1)
-			.NotifyIfUpdateAvailableAsync(Arg.Any<CancellationToken>());
+			.NotifyIfUpdateAvailableAsync();
 	}
 
 	/// <summary>
@@ -97,7 +97,7 @@ internal sealed class AppControllerTests
 			IStartupDataLoader startupData = Substitute.For<IStartupDataLoader>();
 
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns((LoadedHierarchy?)null);
 
 			builder.RegisterInstance(appShutdown);
@@ -124,7 +124,7 @@ internal sealed class AppControllerTests
 
 		backgroundServices
 			.DidNotReceive()
-			.Start(Arg.Any<CancellationToken>());
+			.Start();
 
 		mainWindowLauncher
 			.DidNotReceive()
@@ -153,7 +153,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			IAppEnvironment appEnvironment = Substitute.For<IAppEnvironment>();
@@ -185,7 +185,7 @@ internal sealed class AppControllerTests
 				.Directory
 				.CreateDirectory(appDataFolder);
 
-			_ = sandbox.EraseAsync(Arg.Any<CancellationToken>());
+			_ = sandbox.EraseAsync();
 
 			mainWindowLauncher.ShowMainWindow();
 		});
@@ -212,7 +212,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			fileSystem
@@ -263,7 +263,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
@@ -333,7 +333,7 @@ internal sealed class AppControllerTests
 				.Do(call => loaded = [.. call.Arg<IEnumerable<ExplorerItemDtoBase>>()]);
 
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy(hierarchy));
 
 			builder.RegisterInstance(copyHistory);
@@ -487,7 +487,7 @@ internal sealed class AppControllerTests
 				]);
 
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy(
 					[folder, file],
 					expandedIds: [folder.Id],
@@ -542,7 +542,7 @@ internal sealed class AppControllerTests
 				.Do(_ => shown = [.. session.Hierarchy]);
 
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy(hierarchy));
 
 			builder.RegisterInstance(mainWindowLauncher);
@@ -589,7 +589,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
@@ -692,7 +692,7 @@ internal sealed class AppControllerTests
 
 			// An empty tree read at launch, so that the launch goes on; a faked loader gives none and ends it.
 			startupData
-				.LoadAsync(Arg.Any<CancellationToken>())
+				.LoadAsync()
 				.Returns(LoadedHierarchy.Empty);
 
 			mainWindowLauncher
@@ -813,7 +813,7 @@ internal sealed class AppControllerTests
 
 			startupInfo.Log();
 
-			_ = startupData.LoadAsync(Arg.Any<CancellationToken>());
+			_ = startupData.LoadAsync();
 		});
 	}
 
@@ -986,7 +986,7 @@ internal sealed class AppControllerTests
 
 			_ = executingFiles.CloseAllAsync();
 
-			_ = sandbox.EraseAsync(Arg.Any<CancellationToken>());
+			_ = sandbox.EraseAsync();
 
 			appShutdown.Shutdown();
 		});

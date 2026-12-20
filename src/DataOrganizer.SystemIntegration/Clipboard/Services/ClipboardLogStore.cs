@@ -181,7 +181,7 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 	}
 
 	/// <inheritdoc />
-	public async Task<ClipboardLogUnlockResult> TryUnlockAsync(PinnedBuffer password, CancellationToken token = default)
+	public async Task<ClipboardLogUnlockResult> TryUnlockAsync(PinnedBuffer password)
 	{
 		bool hasKey = _fileSystem
 			.File
@@ -190,8 +190,8 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 		try
 		{
 			return hasKey
-				? await UnlockExistingAsync(password, token).ConfigureAwait(false)
-				: await CreateNewKeyAsync(password, token).ConfigureAwait(false);
+				? await UnlockExistingAsync(password, CancellationToken.None).ConfigureAwait(false)
+				: await CreateNewKeyAsync(password, CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (InvalidCredentialException)
 		{

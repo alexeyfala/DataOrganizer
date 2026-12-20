@@ -71,7 +71,7 @@ public sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopie
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task CopyAsync(FileDto file, CancellationToken token = default)
+	public async Task CopyAsync(FileDto file)
 	{
 		// The password of a locked keeper is asked for over the main window.
 		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
@@ -83,7 +83,7 @@ public sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopie
 		if (!await CopyTextAsync(
 			file,
 			ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name),
-			token).ConfigureAwait(false))
+			CancellationToken.None).ConfigureAwait(false))
 		{
 			return;
 		}

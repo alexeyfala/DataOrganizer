@@ -18,7 +18,6 @@ using SharpHook.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
@@ -30,36 +29,6 @@ namespace DataOrganizer.Hierarchy.UnitTests.Storage.Services;
 internal sealed class EntityLoaderTests
 {
 	#region Methods
-	/// <summary>
-	/// <see cref="EntityLoader.LoadHierarchyAsync" />: a cancelled load is the caller giving up,
-	/// so it leaves as a cancellation.
-	/// </summary>
-	[Test]
-	public async Task LoadHierarchyAsync_Passes_A_Cancellation_On()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
-				.ThrowsAsync(new OperationCanceledException());
-
-			builder.RegisterInstance(dbAccess);
-		});
-
-		EntityLoader sut = mock.Create<EntityLoader>();
-
-		// Act
-		Func<Task> act = () => sut.LoadHierarchyAsync();
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<OperationCanceledException>();
-	}
-
 	/// <summary>
 	/// <see cref="EntityLoader.LoadHierarchyAsync" />: a database that cannot be read is reported
 	/// as such, not as a database without objects.

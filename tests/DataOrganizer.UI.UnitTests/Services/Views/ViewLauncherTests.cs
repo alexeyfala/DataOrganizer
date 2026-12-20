@@ -64,7 +64,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
@@ -1914,8 +1913,7 @@ internal sealed class ViewLauncherTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<bool>()))
 				.Do(call => saved.Add(new()
 				{
 					Id = call.ArgAt<ExplorerItemDtoBase>(0).Id,
@@ -2317,8 +2315,7 @@ internal sealed class ViewLauncherTests
 
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -2337,7 +2334,7 @@ internal sealed class ViewLauncherTests
 				IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 				engine
-					.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+					.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 					.Returns(true);
 
 				windowBuilder.RegisterInstance(engine);

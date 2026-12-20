@@ -845,7 +845,7 @@ internal sealed class FavoritesViewModelTests
 			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			exceptionHandler

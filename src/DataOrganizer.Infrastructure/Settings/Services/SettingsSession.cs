@@ -3,7 +3,6 @@ using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Enums;
 using DataOrganizer.Infrastructure.Settings.Helpers;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.Settings.Services;
@@ -82,7 +81,7 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	public void Discard() => _isDiscarded = true;
 
 	/// <inheritdoc />
-	public async Task<AppSettings?> EndAsync(CancellationToken token = default)
+	public async Task<AppSettings?> EndAsync()
 	{
 		if (!_isSaved || _draft is not { } settings)
 		{
@@ -108,8 +107,7 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 			.ApplySettingsAsync(
 				settings,
 				wasPersistingClipboard,
-				previousAutoLockMinutes,
-				token)
+				previousAutoLockMinutes)
 			.ConfigureAwait(false);
 
 		return settings;

@@ -630,7 +630,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Assert
 		await editorStateStore
 			.DidNotReceiveWithAnyArgs()
-			.WriteAsync(default, default!, default);
+			.WriteAsync(default, default!);
 	}
 
 	/// <summary>
@@ -1141,7 +1141,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 
 	/// <summary>
@@ -1207,7 +1207,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 
 	/// <summary>
@@ -2778,7 +2778,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await editorStateStore
 			.DidNotReceiveWithAnyArgs()
-			.WriteAsync(default, default!, default);
+			.WriteAsync(default, default!);
 	}
 
 	/// <summary>
@@ -2831,7 +2831,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await dbAccess
 			.ReceivedWithAnyArgs(1)
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 
 	/// <summary>
@@ -2908,7 +2908,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await dbAccess
 			.ReceivedWithAnyArgs(1)
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 
 	/// <summary>
@@ -4674,7 +4674,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Assert
 		await editorStateStore
 			.ReceivedWithAnyArgs(1)
-			.WriteAsync(default, default!, default);
+			.WriteAsync(default, default!);
 	}
 
 	/// <summary>
@@ -4740,7 +4740,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await editorStateStore
 			.DidNotReceiveWithAnyArgs()
-			.WriteAsync(default, default!, default);
+			.WriteAsync(default, default!);
 	}
 
 	/// <summary>
@@ -4863,7 +4863,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		// Assert
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 
 	/// <summary>
@@ -4995,8 +4995,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await editorStateStore.Received(1).WriteAsync(
 			fileId,
-			expected,
-			Arg.Any<CancellationToken>());
+			expected);
 	}
 
 	/// <summary>
@@ -5111,7 +5110,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		await dbAccess
 			.ReceivedWithAnyArgs(1)
-			.UpdateFileEditorStateAsync(default, default!, default);
+			.UpdateFileEditorStateAsync(default, default!);
 	}
 	#endregion
 

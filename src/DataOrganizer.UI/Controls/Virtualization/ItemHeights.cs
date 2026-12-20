@@ -109,11 +109,6 @@ internal sealed class ItemHeights
 	}
 
 	/// <summary>
-	/// Height of an item: the measured one, else the average of the measured heights in whole device pixels.
-	/// </summary>
-	public double GetHeight(object? item) => item is not null && _heights.TryGetValue(item, out double height) ? height : Estimate;
-
-	/// <summary>
 	/// Distance from the top of the list to the top edge of the item at <paramref name="index" />.
 	/// </summary>
 	public double GetStart(IReadOnlyList<object?> items, int index)

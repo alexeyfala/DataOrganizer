@@ -27,7 +27,7 @@ public interface IDbContextService
 	Task EnsureCreatedAsync(CancellationToken token = default);
 
 	/// <inheritdoc cref="DatabaseFacade.EnsureDeletedAsync" />
-	Task EnsureDeletedAsync(CancellationToken token = default);
+	Task EnsureDeletedAsync();
 
 	/// <summary>
 	/// Runs the action inside a single database transaction and commits it; a failure rolls back
@@ -50,9 +50,6 @@ public interface IDbContextService
 	/// Identifiers of every migration the context's migrations assembly contains.
 	/// </summary>
 	IEnumerable<string> GetKnownMigrations();
-
-	/// <inheritdoc cref="RelationalDatabaseFacadeExtensions.GetPendingMigrationsAsync(DatabaseFacade, CancellationToken)" />
-	Task<IEnumerable<string>> GetPendingMigrationsAsync(CancellationToken token = default);
 
 	/// <summary>
 	/// Determines whether the context's configured migrations assembly contains any migrations.

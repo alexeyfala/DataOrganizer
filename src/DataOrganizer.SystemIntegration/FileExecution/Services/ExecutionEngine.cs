@@ -118,7 +118,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task CloseAsync(Guid id, CancellationToken token = default)
+	public async Task CloseAsync(Guid id)
 	{
 		// Stryker disable once Block,Statement : a disposed engine has disposed its semaphore, which ends the call below
 		if (IsDisposed())
@@ -126,7 +126,7 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			return;
 		}
 
-		using SemaphoreLock held = await TryLockAsync(token).ConfigureAwait(false);
+		using SemaphoreLock held = await TryLockAsync(CancellationToken.None).ConfigureAwait(false);
 
 		if (!held.IsHeld)
 		{
@@ -153,11 +153,11 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 				info.Cancellation,
 				info.TrackerTask,
 				id,
-				token).ConfigureAwait(false);
+				CancellationToken.None).ConfigureAwait(false);
 
 			KillFileProcesses(info, id);
 
-			await WaitUntilReleasedAsync(info.FilePath, id, token).ConfigureAwait(false);
+			await WaitUntilReleasedAsync(info.FilePath, id, CancellationToken.None).ConfigureAwait(false);
 
 			TryEraseDirectory(info.DirectoryPath);
 		}
@@ -235,11 +235,11 @@ public sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters, CancellationToken token = default)
+	public async Task<bool> ExecuteAsync(ExecuteFileParameters parameters)
 	{
 		try
 		{
-			return await ExecuteCoreAsync(parameters, token).ConfigureAwait(false);
+			return await ExecuteCoreAsync(parameters, CancellationToken.None).ConfigureAwait(false);
 		}
 		finally
 		{

@@ -1,5 +1,4 @@
 using DataOrganizer.Hierarchy.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -14,9 +13,6 @@ public interface IContentCopier
 	/// Copies the contents of a file that is still in the database; <c>true</c> when they reached the clipboard. A shown
 	/// copy history moves the file to its top at once only when <paramref name="showAtOnce" />.
 	/// </summary>
-	Task<bool> CopyAsync(
-		FileDto file,
-		bool showAtOnce,
-		CancellationToken token = default);
+	Task<bool> CopyAsync(FileDto file, bool showAtOnce);
 	#endregion
 }

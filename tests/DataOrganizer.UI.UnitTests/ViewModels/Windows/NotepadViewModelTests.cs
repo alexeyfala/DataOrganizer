@@ -3376,16 +3376,13 @@ internal sealed class NotepadViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.DialogHostIdentifier == DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.DialogHostIdentifier == DialogHostIdentifiers.Notepad));
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Name),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Key == tab.Name));
 
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(tab.Name))));
 	}
 
 	/// <summary>
@@ -3411,8 +3408,7 @@ internal sealed class NotepadViewModelTests
 			// The dialog is closed without a name.
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Do<KeyValueInputParameters>(x => parameters = x),
-					Arg.Any<CancellationToken>())
+					Arg.Do<KeyValueInputParameters>(x => parameters = x))
 				.Returns((KeyValueInput?)null);
 
 			builder.RegisterInstance(appEnvironment);
@@ -3466,8 +3462,7 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<KeyValueInputParameters>())
 				.Returns((KeyValueInput?)null);
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3518,8 +3513,7 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<KeyValueInputParameters>())
 				.Returns(new KeyValueInput
 				{
 					Key = "plan"
@@ -3578,8 +3572,7 @@ internal sealed class NotepadViewModelTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<KeyValueInputParameters>())
 				.Returns(new KeyValueInput
 				{
 					Key = "Notes"

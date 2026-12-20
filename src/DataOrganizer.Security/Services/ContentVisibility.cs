@@ -13,7 +13,6 @@ using DataOrganizer.Shared.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Services;
@@ -125,7 +124,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ShowFileContentsAsync(FileDto file, CancellationToken token = default)
+	public async Task<bool> ShowFileContentsAsync(FileDto file)
 	{
 		if (file.FindPasswordKeeper() is not { } root || root.EncryptedDek is null)
 		{
@@ -134,8 +133,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: root,
-			header: ObjectHeaderBuilder.Build(Strings.ShowContents, file.Name),
-			token: token).ConfigureAwait(true);
+			header: ObjectHeaderBuilder.Build(Strings.ShowContents, file.Name)).ConfigureAwait(true);
 
 		if (dek is null)
 		{
@@ -166,7 +164,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 	}
 
 	/// <inheritdoc />
-	public async Task ShowFolderContentsAsync(FolderDto folder, CancellationToken token = default)
+	public async Task ShowFolderContentsAsync(FolderDto folder)
 	{
 		if (folder.FindPasswordKeeper() is not { } root || root.EncryptedDek is null)
 		{
@@ -175,8 +173,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 
 		using PinnedBuffer? dek = await _keeperUnlocker.RequestDekAsync(
 			keeper: root,
-			header: ObjectHeaderBuilder.Build(Strings.ShowContents, folder.Name),
-			token: token).ConfigureAwait(true);
+			header: ObjectHeaderBuilder.Build(Strings.ShowContents, folder.Name)).ConfigureAwait(true);
 
 		if (dek is null)
 		{

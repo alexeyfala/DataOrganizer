@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
@@ -12,6 +11,6 @@ public interface IAppController
 	/// <summary>
 	/// Launches the application.
 	/// </summary>
-	Task LaunchAppAsync(CancellationToken token = default);
+	Task LaunchAppAsync();
 	#endregion
 }

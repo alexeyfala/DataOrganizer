@@ -86,7 +86,7 @@ internal sealed class GlobalHookRunnerTests
 		sut.Dispose();
 
 		// Assert
-		Func<Task> start = () => sut.StartAsync();
+		Func<Task> start = sut.StartAsync;
 
 		await start
 			.Should()

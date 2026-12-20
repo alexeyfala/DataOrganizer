@@ -1,5 +1,4 @@
 using DataOrganizer.Workflows.HierarchyExchange.Enums;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
@@ -13,6 +12,6 @@ public interface IImportModePrompt
 	/// <summary>
 	/// Selects import variant.
 	/// </summary>
-	Task<ImportMode> SelectImportModeAsync(CancellationToken token = default);
+	Task<ImportMode> SelectImportModeAsync();
 	#endregion
 }

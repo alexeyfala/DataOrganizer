@@ -135,10 +135,10 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 	}
 
 	/// <inheritdoc />
-	public async Task StartAsync(CancellationToken token = default)
+	public async Task StartAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -169,7 +169,7 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 			// The native hook is installed asynchronously.
 			bool isStarted = await WaitForAsync(
 				started.Task,
-				token).ConfigureAwait(false);
+				CancellationToken.None).ConfigureAwait(false);
 
 			// Stryker disable once Boolean,Block,Statement : the branch only keeps a warning out of the log
 			if (isStarted)

@@ -60,7 +60,7 @@ internal sealed class NoteEditorTests
 				.Returns(encoded);
 
 			dbAccess
-				.UpdateNoteAsync(file.Kind, file.Id, encoded, Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.UpdateNoteAsync(file.Kind, file.Id, encoded, Arg.Any<DateTime>())
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(dbAccess);
@@ -327,7 +327,7 @@ internal sealed class NoteEditorTests
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateNoteAsync(default, default, default, default, default);
+			.UpdateNoteAsync(default, default, default, default);
 	}
 
 	/// <summary>
@@ -368,7 +368,7 @@ internal sealed class NoteEditorTests
 
 		await dbAccess
 			.DidNotReceiveWithAnyArgs()
-			.UpdateNoteAsync(default, default, default, default, default);
+			.UpdateNoteAsync(default, default, default, default);
 	}
 
 	/// <summary>

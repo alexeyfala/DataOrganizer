@@ -89,7 +89,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<UpdateCheckResult> CheckAsync(CancellationToken token = default)
+	public async Task<UpdateCheckResult> CheckAsync()
 	{
 		AppSettings settings = _settingsStore.Settings;
 
@@ -112,7 +112,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 			HttpClient client = _httpClientFactory.CreateClient(HttpClientName);
 
 			using HttpResponseMessage response = await client
-				.GetAsync(ReleasesUrl, token)
+				.GetAsync(ReleasesUrl)
 				.ConfigureAwait(false);
 
 			// A shared address may have spent the hourly limit of anonymous requests; the next start tries again.
@@ -123,7 +123,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 				return new UpdateNotAvailable();
 			}
 
-			release = await ReadLatestReleaseAsync(response, token).ConfigureAwait(false);
+			release = await ReadLatestReleaseAsync(response, CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{

@@ -78,8 +78,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 	public async Task ApplySettingsAsync(
 		AppSettings settings,
 		bool wasPersistingClipboard,
-		int previousAutoLockMinutes,
-		CancellationToken token = default)
+		int previousAutoLockMinutes)
 	{
 		// A changed delay takes effect at once: the countdown restarts from it, and no auto-lock stops it.
 		if (settings.AutoLockMinutes != previousAutoLockMinutes)
@@ -89,21 +88,21 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 
 		await ApplyClipboardHistorySettingAsync(
 			settings.TrackClipboardHistory,
-			token).ConfigureAwait(false);
+			CancellationToken.None).ConfigureAwait(false);
 
 		if (wasPersistingClipboard && (!settings.PersistClipboardHistory || !settings.TrackClipboardHistory))
 		{
 			_clipboardLogPersistence.DisablePersistence();
 		}
 
-		await PauseHotkeyTrackingAsync(token).ConfigureAwait(false);
+		await PauseHotkeyTrackingAsync().ConfigureAwait(false);
 
 		if (!settings.TrackHotkeys)
 		{
 			return;
 		}
 
-		_exceptionHandler.Watch(_keyboardInputHook.Value.StartTrackingAsync(token));
+		_exceptionHandler.Watch(_keyboardInputHook.Value.StartTrackingAsync());
 	}
 
 	/// <inheritdoc />
@@ -139,7 +138,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 	}
 
 	/// <inheritdoc />
-	public void Start(CancellationToken token = default)
+	public void Start()
 	{
 		_clipboardLogPersistence.Start();
 
@@ -147,7 +146,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 
 		if (settings.TrackClipboardHistory)
 		{
-			_exceptionHandler.Watch(_clipboardLog.StartAsync(token));
+			_exceptionHandler.Watch(_clipboardLog.StartAsync());
 		}
 
 		if (settings.IsDefault() || !settings.TrackHotkeys)
@@ -155,7 +154,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 			return;
 		}
 
-		_exceptionHandler.Watch(_keyboardInputHook.Value.StartTrackingAsync(token));
+		_exceptionHandler.Watch(_keyboardInputHook.Value.StartTrackingAsync());
 	}
 
 	/// <inheritdoc />

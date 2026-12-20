@@ -41,68 +41,6 @@ internal sealed class ExecutionEngineTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="ExecutionEngine.CloseAsync" />: a wait for the engine that the caller cancels closes nothing and ends
-	/// quietly.
-	/// </summary>
-	[Test]
-	public async Task CloseAsync_Closes_Nothing_When_The_Wait_Is_Cancelled()
-	{
-		// Arrange
-		FileDto dto = ItemDtoFactory.CreateFileDto(id: Guid.NewGuid());
-
-		IExecutingFileProcess process = Substitute.For<IExecutingFileProcess>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
-
-			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
-
-			sandbox
-				.GetFileDirectoryPath(Arg.Any<Guid>())
-				.Returns(RandomValues.CreateDirectoryName());
-
-			processLauncher
-				.OpenFile(Arg.Any<string>())
-				.Returns(process);
-
-			builder.RegisterInstance(processLauncher);
-
-			builder.RegisterInstance(sandbox);
-
-			// Moq fakes the file system with no folders behind it, and the start writes the file into one.
-			builder.RegisterInstance(Substitute.For<IFileSystem>());
-		});
-
-		ExecutionEngine sut = mock.Create<ExecutionEngine>();
-
-		ExecuteFileParameters parameters = new()
-		{
-			Contents = [],
-			File = dto,
-			IsReadOnly = true
-		};
-
-		await sut.ExecuteAsync(parameters);
-
-		// Act
-		await sut.CloseAsync(dto.Id, new CancellationToken(canceled: true));
-
-		// Assert
-		sut.IsExecuting(dto.Id)
-			.Should()
-			.BeTrue();
-
-		process
-			.DidNotReceive()
-			.Kill();
-
-		process
-			.DidNotReceive()
-			.Dispose();
-	}
-
-	/// <summary>
 	/// <see cref="ExecutionEngine.CloseAsync" />: a process that cannot be killed is still released, and the folder of the
 	/// file is erased all the same.
 	/// </summary>
@@ -1812,50 +1750,6 @@ internal sealed class ExecutionEngineTests
 
 		processLauncher
 			.Received(1)
-			.OpenFile(Arg.Any<string>());
-	}
-
-	/// <summary>
-	/// <see cref="ExecutionEngine.ExecuteAsync" />: a wait for the engine that the caller cancels starts nothing.
-	/// </summary>
-	[Test]
-	public async Task ExecuteAsync_Returns_False_When_The_Wait_Is_Cancelled()
-	{
-		// Arrange
-		IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
-
-			sandbox
-				.GetFileDirectoryPath(Arg.Any<Guid>())
-				.Returns(RandomValues.CreateDirectoryName());
-
-			builder.RegisterInstance(sandbox);
-
-			builder.RegisterInstance(processLauncher);
-		});
-
-		ExecutionEngine sut = mock.Create<ExecutionEngine>();
-
-		ExecuteFileParameters parameters = new()
-		{
-			Contents = [],
-			File = ItemDtoFactory.CreateFileDto(id: Guid.NewGuid()),
-			IsReadOnly = true
-		};
-
-		// Act
-		bool result = await sut.ExecuteAsync(parameters, new CancellationToken(canceled: true));
-
-		// Assert
-		result
-			.Should()
-			.BeFalse();
-
-		processLauncher
-			.DidNotReceive()
 			.OpenFile(Arg.Any<string>());
 	}
 

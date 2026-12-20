@@ -19,6 +19,6 @@ public interface IExplorerItemRepository
 		CancellationToken token = default);
 
 	/// <inheritdoc cref="RepositoryBase{T}.ExistsAsync" />
-	Task<bool> ExistsAsync(Expression<Func<ExplorerItemBase, bool>> condition, CancellationToken token = default);
+	Task<bool> ExistsAsync(Expression<Func<ExplorerItemBase, bool>> condition);
 	#endregion
 }

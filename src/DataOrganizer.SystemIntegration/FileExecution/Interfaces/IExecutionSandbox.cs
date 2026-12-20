@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -13,7 +12,7 @@ public interface IExecutionSandbox
 	/// <summary>
 	/// Overwrites the contents of the folder and deletes it, repeating the attempt while the files stay locked.
 	/// </summary>
-	Task EraseAsync(CancellationToken token = default);
+	Task EraseAsync();
 
 	/// <summary>
 	/// Returns the path of the folder holding the copy of the given file.

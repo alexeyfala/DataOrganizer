@@ -16,7 +16,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
@@ -63,8 +62,7 @@ public sealed class FileHotkeyEditor : IFileHotkeyEditor
 	public async Task<OverwriteHotkeysOutcome> OverwriteAsync(
 		FileDto dto,
 		KeyStroke[] newHotkeys,
-		IEnumerable<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		IEnumerable<ExplorerItemDtoBase> hierarchy)
 	{
 		if (dto
 			.Hotkeys
@@ -88,7 +86,7 @@ public sealed class FileHotkeyEditor : IFileHotkeyEditor
 		try
 		{
 			createdHotkeys = await _dbAccess
-				.ReplaceHotkeysAsync(dto.Id, newHotkeys, token)
+				.ReplaceHotkeysAsync(dto.Id, newHotkeys)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)

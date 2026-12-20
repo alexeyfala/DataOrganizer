@@ -71,7 +71,7 @@ internal sealed class ProtectionScenariosTests
 
 		await folderProtection
 			.Received(1)
-			.ChangePasswordAsync(folder, Arg.Any<CancellationToken>());
+			.ChangePasswordAsync(folder);
 	}
 
 	/// <summary>
@@ -111,7 +111,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection
 			.DidNotReceive()
-			.ChangePasswordAsync(Arg.Any<FolderDto>(), Arg.Any<CancellationToken>());
+			.ChangePasswordAsync(Arg.Any<FolderDto>());
 	}
 
 	/// <summary>
@@ -161,8 +161,7 @@ internal sealed class ProtectionScenariosTests
 
 		await folderProtection.Received(1).DecryptFolderAsync(
 			folder,
-			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)));
 	}
 
 	/// <summary>
@@ -202,8 +201,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection.DidNotReceive().DecryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -242,8 +240,7 @@ internal sealed class ProtectionScenariosTests
 
 		await folderProtection.DidNotReceive().DecryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -293,8 +290,7 @@ internal sealed class ProtectionScenariosTests
 
 		await folderProtection.Received(1).EncryptFolderAsync(
 			folder,
-			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<FileDto[]>(x => x.ToHashSet().SetEquals(expected)));
 	}
 
 	/// <summary>
@@ -334,8 +330,7 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		await folderProtection.DidNotReceive().EncryptFolderAsync(
 			Arg.Any<FolderDto>(),
-			Arg.Any<FileDto[]>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<FileDto[]>());
 	}
 
 	/// <summary>
@@ -1097,7 +1092,7 @@ internal sealed class ProtectionScenariosTests
 			IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
 
 			contentVisibility
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(isShown);
 
 			builder.RegisterInstance(autoLockControl);
@@ -1161,7 +1156,7 @@ internal sealed class ProtectionScenariosTests
 
 		await contentVisibility
 			.DidNotReceive()
-			.ShowFolderContentsAsync(Arg.Any<FolderDto>(), Arg.Any<CancellationToken>());
+			.ShowFolderContentsAsync(Arg.Any<FolderDto>());
 	}
 
 	/// <summary>
@@ -1215,7 +1210,7 @@ internal sealed class ProtectionScenariosTests
 
 		await contentVisibility
 			.Received(1)
-			.ShowFolderContentsAsync(folder, Arg.Any<CancellationToken>());
+			.ShowFolderContentsAsync(folder);
 
 		autoLockControl
 			.Received()

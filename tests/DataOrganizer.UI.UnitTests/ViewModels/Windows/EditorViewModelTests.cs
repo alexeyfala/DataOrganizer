@@ -132,7 +132,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await dialogService
 			.Received(1)
-			.ShowEntityCreationAsync(toFolder ? folder.Name : null, Arg.Any<CancellationToken>());
+			.ShowEntityCreationAsync(toFolder ? folder.Name : null);
 	}
 
 	/// <summary>
@@ -156,8 +156,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					Arg.Any<FolderDto>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isAdded ? ItemDtoFactory.CreateFileDto() : null);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -208,8 +207,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					Arg.Any<FolderDto>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(created);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -238,8 +236,7 @@ internal sealed class EditorViewModelTests
 			name,
 			type,
 			parent,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 
 		sut.HierarchySummary
 			.Should()
@@ -267,8 +264,7 @@ internal sealed class EditorViewModelTests
 					Arg.Any<string>(),
 					Arg.Any<EntityKind>(),
 					parent,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isAdded ? ItemDtoFactory.CreateFileDto() : null);
 
 			builder.RegisterInstance(checkMarks);
@@ -676,7 +672,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			builder
@@ -788,7 +784,7 @@ internal sealed class EditorViewModelTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier
@@ -855,7 +851,7 @@ internal sealed class EditorViewModelTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			dbAccess
-				.ExistsAsync(file.Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(file.Id)
 				.Returns(true);
 
 			fileTextCopier
@@ -1145,8 +1141,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await deletion.Received(isConfirmed ? 1 : 0).DeleteManyAsync(
 			Arg.Is<IReadOnlyList<ExplorerItemDtoBase>>(x => x.SequenceEqual(new ExplorerItemDtoBase[] { first, second })),
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -1240,8 +1235,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteManyAsync(
 					Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns([file]);
 
 			builder.RegisterInstance(checkMarks);
@@ -1308,8 +1302,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteManyAsync(
 					Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns([file]);
 
 			builder.RegisterInstance(checkMarks);
@@ -1386,14 +1379,13 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await deletion
 			.Received(1)
-			.DeleteAsync(file, sut.Hierarchy, Arg.Any<CancellationToken>());
+			.DeleteAsync(file, sut.Hierarchy);
 
 		await deletion
 			.DidNotReceive()
 			.DeleteManyAsync(
 				Arg.Any<IReadOnlyList<ExplorerItemDtoBase>>(),
-				Arg.Any<Collection<ExplorerItemDtoBase>>(),
-				Arg.Any<CancellationToken>());
+				Arg.Any<Collection<ExplorerItemDtoBase>>());
 	}
 
 	/// <summary>
@@ -1450,14 +1442,13 @@ internal sealed class EditorViewModelTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder
@@ -1516,8 +1507,7 @@ internal sealed class EditorViewModelTests
 
 		await hierarchyEditor.Received(1).DeleteAsync(
 			file,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -1553,7 +1543,7 @@ internal sealed class EditorViewModelTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			executionEngine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -1561,8 +1551,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder
@@ -1630,7 +1619,7 @@ internal sealed class EditorViewModelTests
 
 		await executionEngine
 			.Received(1)
-			.CloseAsync(executingFile.Id, Arg.Any<CancellationToken>());
+			.CloseAsync(executingFile.Id);
 	}
 
 	/// <summary>
@@ -1652,8 +1641,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					deleted,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(x => Task.FromResult(x
 					.ArgAt<Collection<ExplorerItemDtoBase>>(1)
 					.Remove(deleted)));
@@ -1700,7 +1688,7 @@ internal sealed class EditorViewModelTests
 			IExecutionEngine engine = Substitute.For<IExecutionEngine>();
 
 			engine
-				.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>())
+				.ExecuteAsync(Arg.Any<ExecuteFileParameters>())
 				.Returns(true);
 
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -1708,8 +1696,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(false);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -1780,8 +1767,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteAsync(
 					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(isDeleted);
 
 			builder.RegisterInstance(checkMarks);
@@ -1824,8 +1810,7 @@ internal sealed class EditorViewModelTests
 			deletion
 				.DeleteAsync(
 					file,
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder.RegisterInstance(deletion);
@@ -1879,8 +1864,7 @@ internal sealed class EditorViewModelTests
 			hierarchyEditor
 				.DeleteAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<Collection<ExplorerItemDtoBase>>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Collection<ExplorerItemDtoBase>>())
 				.Returns(true);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -2054,7 +2038,7 @@ internal sealed class EditorViewModelTests
 
 			// The password dialog answers on the UI thread once the test closes it.
 			protectionScenarios
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(protectionScenarios);
@@ -2101,8 +2085,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2122,8 +2105,7 @@ internal sealed class EditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			encryptionStatus != EncryptionStatus.None,
-			Arg.Any<CancellationToken>());
+			encryptionStatus != EncryptionStatus.None);
 	}
 
 	/// <summary>
@@ -2149,8 +2131,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult(true, editedNote));
 
 			INoteReader noteReader = Substitute.For<INoteReader>();
@@ -2180,13 +2161,11 @@ internal sealed class EditorViewModelTests
 		await textInputPrompt.Received(1).RequestMultilineTextAsync(
 			storedNote,
 			file.Name,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 
 		await noteEditor.Received(1).EditAsync(
 			file,
-			editedNote,
-			Arg.Any<CancellationToken>());
+			editedNote);
 	}
 
 	/// <summary>
@@ -2208,8 +2187,7 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(new TextInputResult());
 
 			builder.RegisterInstance(textInputPrompt);
@@ -2230,8 +2208,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await noteEditor.DidNotReceive().EditAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2257,15 +2234,13 @@ internal sealed class EditorViewModelTests
 				.RequestMultilineTextAsync(
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<bool>())
 				.Returns(answer.Task);
 
 			noteEditor
 				.When(x => x.EditAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<string>()))
 				.Do(_ => storedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
 
 			builder.RegisterInstance(textInputPrompt);
@@ -3384,11 +3359,11 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await dataExchange
 			.Received(hasChecked ? 1 : 0)
-			.ExportPartAsync(sut.Hierarchy, ids, Arg.Any<CancellationToken>());
+			.ExportPartAsync(sut.Hierarchy, ids);
 
 		await dataExchange
 			.Received(hasChecked ? 0 : 1)
-			.ExportDataAsync(sut.Hierarchy, Arg.Any<CancellationToken>());
+			.ExportDataAsync(sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -3542,7 +3517,7 @@ internal sealed class EditorViewModelTests
 			IProtectionScenarios protectionScenarios = Substitute.For<IProtectionScenarios>();
 
 			protectionScenarios
-				.HideAllContentsAsync(Arg.Any<CancellationToken>())
+				.HideAllContentsAsync()
 				.Returns(true);
 
 			builder.RegisterInstance(protectionScenarios);
@@ -4505,13 +4480,11 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
 			Arg.Any<Guid>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -5488,8 +5461,7 @@ internal sealed class EditorViewModelTests
 
 		// Assert
 		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
-			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(file.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<KeyValueInputParameters>(x => x.Header != null && x.Header.EndsWith(QuoteBuilder.Build(file.Name))));
 	}
 
 	/// <summary>
@@ -5512,14 +5484,13 @@ internal sealed class EditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			textInputPrompt
-				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>(), Arg.Any<CancellationToken>())
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
 				.Returns(answer.Task);
 
 			hierarchyEditor
 				.When(x => x.RenameAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<string>()))
 				.Do(_ => renamedOnUiThread.Add(Dispatcher.UIThread.CheckAccess()));
 
 			builder.RegisterInstance(textInputPrompt);
@@ -5614,8 +5585,7 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<bool>()))
 				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
@@ -5801,8 +5771,7 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6086,8 +6055,7 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<bool>()))
 				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
@@ -6172,8 +6140,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6225,8 +6192,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6254,8 +6220,7 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<bool>()))
 				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
@@ -6341,8 +6306,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsSelectedAsync(
 			Arg.Any<ExplorerItemDtoBase>(),
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -6370,8 +6334,7 @@ internal sealed class EditorViewModelTests
 			propertyWriter
 				.When(x => x.UpdateIsSelectedAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<bool>(),
-					Arg.Any<CancellationToken>()))
+					Arg.Any<bool>()))
 				.Do(call => saved.Add(new(call.ArgAt<ExplorerItemDtoBase>(0).Id, call.ArgAt<bool>(1))));
 
 			builder.RegisterInstance(propertyWriter);
@@ -6609,7 +6572,7 @@ internal sealed class EditorViewModelTests
 
 		await propertyWriter
 			.Received(1)
-			.UpdateIsFavoriteAsync(dto, Arg.Any<CancellationToken>());
+			.UpdateIsFavoriteAsync(dto);
 	}
 
 	/// <summary>
@@ -6917,7 +6880,7 @@ internal sealed class EditorViewModelTests
 			IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
 
 			contentVisibility
-				.ShowFileContentsAsync(file, Arg.Any<CancellationToken>())
+				.ShowFileContentsAsync(file)
 				.Returns(isShown);
 
 			builder.RegisterInstance(autoLockControl);
@@ -7134,7 +7097,7 @@ internal sealed class EditorViewModelTests
 
 			_ = hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 
-			_ = hook.StartTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StartTrackingAsync();
 		});
 	}
 
@@ -7195,8 +7158,7 @@ internal sealed class EditorViewModelTests
 		await fileHotkeyEditor.Received(isSaved ? 1 : 0).OverwriteAsync(
 			dto,
 			newHotkeys,
-			sut.Hierarchy,
-			Arg.Any<CancellationToken>());
+			sut.Hierarchy);
 	}
 
 	/// <summary>
@@ -7269,8 +7231,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
 			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -7314,8 +7275,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.Received(1).UpdateIsExpandedAsync(
 			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
+			true);
 	}
 
 	/// <summary>
@@ -7355,8 +7315,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.Received(1).UpdateIsExpandedAsync(
 			folder.Id,
-			isExpanded,
-			Arg.Any<CancellationToken>());
+			isExpanded);
 	}
 
 	/// <summary>
@@ -7400,8 +7359,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.Received(1).UpdateIsExpandedAsync(
 			child.Id,
-			true,
-			Arg.Any<CancellationToken>());
+			true);
 	}
 
 	/// <summary>
@@ -7445,8 +7403,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
 			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -7528,8 +7485,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await propertyWriter.DidNotReceive().UpdateIsExpandedAsync(
 			folder.Id,
-			Arg.Any<bool>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<bool>());
 	}
 
 	/// <summary>

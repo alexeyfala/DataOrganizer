@@ -19,7 +19,7 @@ public interface IGlobalHookRunner
 	/// <summary>
 	/// Starts the hook and waits until it is actually running.
 	/// </summary>
-	Task StartAsync(CancellationToken token = default);
+	Task StartAsync();
 
 	/// <summary>
 	/// Stops the hook and waits until it is actually stopped.

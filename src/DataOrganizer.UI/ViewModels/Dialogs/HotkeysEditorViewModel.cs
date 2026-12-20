@@ -18,7 +18,6 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -132,7 +131,7 @@ public sealed partial class HotkeysEditorViewModel :
 	/// <summary>
 	/// Stops the global hook and waits until it is actually stopped.
 	/// </summary>
-	public Task StopHookAsync(CancellationToken token = default) => _hookRunner.StopAsync(token);
+	public Task StopHookAsync() => _hookRunner.StopAsync();
 
 	/// <summary>
 	/// Handles a released key.

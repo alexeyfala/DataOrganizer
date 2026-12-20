@@ -1,6 +1,5 @@
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Interfaces;
@@ -29,11 +28,11 @@ public interface IContentVisibility
 	/// <summary>
 	/// Shows file contents.
 	/// </summary>
-	Task<bool> ShowFileContentsAsync(FileDto file, CancellationToken token = default);
+	Task<bool> ShowFileContentsAsync(FileDto file);
 
 	/// <summary>
 	/// Shows the file contents in a folder.
 	/// </summary>
-	Task ShowFolderContentsAsync(FolderDto folder, CancellationToken token = default);
+	Task ShowFolderContentsAsync(FolderDto folder);
 	#endregion
 }

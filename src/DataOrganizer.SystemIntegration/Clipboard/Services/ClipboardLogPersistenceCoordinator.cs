@@ -203,12 +203,10 @@ public sealed class ClipboardLogPersistenceCoordinator :
 	}
 
 	/// <inheritdoc />
-	public async Task<ClipboardLogStatus> TryUnlockAndMergeAsync(
-		PinnedBuffer password,
-		CancellationToken token = default)
+	public async Task<ClipboardLogStatus> TryUnlockAndMergeAsync(PinnedBuffer password)
 	{
 		ClipboardLogUnlockResult result = await _store
-			.TryUnlockAsync(password, token)
+			.TryUnlockAsync(password)
 			.ConfigureAwait(false);
 
 		if (result.Status != ClipboardLogStatus.Unlocked)
@@ -222,7 +220,7 @@ public sealed class ClipboardLogPersistenceCoordinator :
 			.PostAsync(() => _clipboardLog.Merge(result.Entries))
 			.ConfigureAwait(false);
 
-		await SaveSnapshotAsync(token).ConfigureAwait(false);
+		await SaveSnapshotAsync(CancellationToken.None).ConfigureAwait(false);
 
 		return ClipboardLogStatus.Unlocked;
 	}

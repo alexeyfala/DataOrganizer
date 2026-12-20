@@ -8,7 +8,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyScenarios.Services;
@@ -60,12 +59,11 @@ public sealed class DeletionScenario : IDeletionScenario
 	/// <inheritdoc />
 	public async Task<bool> DeleteAsync(
 		ExplorerItemDtoBase item,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		if (!await _hierarchyEditor
-			.DeleteAsync(item, hierarchy, token)
+			.DeleteAsync(item, hierarchy)
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -81,12 +79,11 @@ public sealed class DeletionScenario : IDeletionScenario
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
 		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token = default)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		IReadOnlyList<ExplorerItemDtoBase> deleted = await _hierarchyEditor
-			.DeleteManyAsync(items, hierarchy, token)
+			.DeleteManyAsync(items, hierarchy)
 			.ConfigureAwait(true);
 
 		foreach (ExplorerItemDtoBase item in deleted)

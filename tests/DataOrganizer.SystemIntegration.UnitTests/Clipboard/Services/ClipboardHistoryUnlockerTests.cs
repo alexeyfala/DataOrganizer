@@ -43,7 +43,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 				.Returns(true);
 
 			persistence
-				.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>(), Arg.Any<CancellationToken>())
+				.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>())
 				.Returns(ClipboardLogStatus.WrongPassword, ClipboardLogStatus.Unlocked);
 
 			passwordPrompt
@@ -164,7 +164,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 				.Returns(true);
 
 			persistence
-				.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>(), Arg.Any<CancellationToken>())
+				.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>())
 				.Returns(ClipboardLogStatus.Damaged, ClipboardLogStatus.Unlocked);
 
 			passwordPrompt
@@ -230,7 +230,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 		// Assert
 		await persistence
 			.DidNotReceive()
-			.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>(), Arg.Any<CancellationToken>());
+			.TryUnlockAndMergeAsync(Arg.Any<PinnedBuffer>());
 	}
 	#endregion
 }

@@ -1584,7 +1584,7 @@ internal sealed class DatasetEditorViewTests
 		// Assert
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -1953,7 +1953,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -3806,7 +3806,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -3899,7 +3899,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -3997,7 +3997,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -4092,7 +4092,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.DidNotReceive()
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -4201,7 +4201,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(viewModel.FileId, reported!, Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(viewModel.FileId, reported!);
 	}
 
 	/// <summary>
@@ -4282,7 +4282,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(viewModel.FileId, reported!, Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(viewModel.FileId, reported!);
 	}
 
 	/// <summary>
@@ -4382,7 +4382,7 @@ internal sealed class DatasetEditorViewTests
 
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(viewModel.FileId, reported!, Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(viewModel.FileId, reported!);
 	}
 
 	/// <summary>
@@ -4484,7 +4484,7 @@ internal sealed class DatasetEditorViewTests
 		// Assert
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(Arg.Any<Guid>(), Arg.Any<string>());
 	}
 
 	/// <summary>

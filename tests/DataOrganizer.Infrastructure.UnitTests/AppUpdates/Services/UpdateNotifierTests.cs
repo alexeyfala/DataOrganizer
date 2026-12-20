@@ -5,7 +5,6 @@ using DataOrganizer.Infrastructure.AppUpdates.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Services;
 using DataOrganizer.Shared.Interfaces;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.AppUpdates.Services;
@@ -46,11 +45,11 @@ internal sealed class UpdateNotifierTests
 			IUpdateCheckService updateCheckService = Substitute.For<IUpdateCheckService>();
 
 			updateCheckService
-				.CheckAsync(Arg.Any<CancellationToken>())
+				.CheckAsync()
 				.Returns(result);
 
 			prompt
-				.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ConfirmUpdateAsync(Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(updateCheckService);
@@ -68,7 +67,7 @@ internal sealed class UpdateNotifierTests
 		// Assert
 		await prompt
 			.Received(1)
-			.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ConfirmUpdateAsync(Arg.Any<string>());
 
 		processLauncher
 			.DidNotReceive()
@@ -91,7 +90,7 @@ internal sealed class UpdateNotifierTests
 			IUpdateCheckService updateCheckService = Substitute.For<IUpdateCheckService>();
 
 			updateCheckService
-				.CheckAsync(Arg.Any<CancellationToken>())
+				.CheckAsync()
 				.Returns(new UpdateNotAvailable());
 
 			builder.RegisterInstance(updateCheckService);
@@ -109,7 +108,7 @@ internal sealed class UpdateNotifierTests
 		// Assert
 		await prompt
 			.DidNotReceive()
-			.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ConfirmUpdateAsync(Arg.Any<string>());
 
 		processLauncher
 			.DidNotReceive()
@@ -136,7 +135,7 @@ internal sealed class UpdateNotifierTests
 			IUpdateCheckService updateCheckService = Substitute.For<IUpdateCheckService>();
 
 			updateCheckService
-				.CheckAsync(Arg.Any<CancellationToken>())
+				.CheckAsync()
 				.Returns(result);
 
 			builder.RegisterInstance(updateCheckService);
@@ -152,7 +151,7 @@ internal sealed class UpdateNotifierTests
 		// Assert
 		await prompt
 			.DidNotReceive()
-			.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ConfirmUpdateAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -177,7 +176,7 @@ internal sealed class UpdateNotifierTests
 			IUpdateCheckService updateCheckService = Substitute.For<IUpdateCheckService>();
 
 			updateCheckService
-				.CheckAsync(Arg.Any<CancellationToken>())
+				.CheckAsync()
 				.Returns(result);
 
 			builder.RegisterInstance(updateCheckService);
@@ -195,7 +194,7 @@ internal sealed class UpdateNotifierTests
 		// Assert
 		await prompt
 			.DidNotReceive()
-			.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ConfirmUpdateAsync(Arg.Any<string>());
 
 		processLauncher
 			.DidNotReceive()
@@ -224,11 +223,11 @@ internal sealed class UpdateNotifierTests
 			IUpdateCheckService updateCheckService = Substitute.For<IUpdateCheckService>();
 
 			updateCheckService
-				.CheckAsync(Arg.Any<CancellationToken>())
+				.CheckAsync()
 				.Returns(result);
 
 			prompt
-				.ConfirmUpdateAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ConfirmUpdateAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(updateCheckService);
@@ -246,7 +245,7 @@ internal sealed class UpdateNotifierTests
 		// Assert
 		await prompt
 			.Received(1)
-			.ConfirmUpdateAsync(Arg.Is<string>(static x => x != null && x.Contains("0.2.0")), Arg.Any<CancellationToken>());
+			.ConfirmUpdateAsync(Arg.Is<string>(static x => x != null && x.Contains("0.2.0")));
 
 		processLauncher
 			.Received(1)

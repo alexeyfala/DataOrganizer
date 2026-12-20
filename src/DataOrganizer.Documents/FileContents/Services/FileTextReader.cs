@@ -61,13 +61,13 @@ public sealed class FileTextReader : IFileTextReader
 	}
 
 	/// <inheritdoc />
-	public async Task<FileTextReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default)
+	public async Task<FileTextReading> ReadUnlockedAsync(FileDto file)
 	{
 		FileContentsReading reading = await _fileContentsReader
-			.ReadUnlockedAsync(file, token)
+			.ReadUnlockedAsync(file)
 			.ConfigureAwait(false);
 
-		return await DecodeAsync(file, reading, token).ConfigureAwait(false);
+		return await DecodeAsync(file, reading, CancellationToken.None).ConfigureAwait(false);
 	}
 	#endregion
 

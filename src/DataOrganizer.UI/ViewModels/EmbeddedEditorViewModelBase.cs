@@ -317,11 +317,11 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	/// Reads the stored editor state; <c>null</c> when there is none or it cannot be read, and then
 	/// <paramref name="replacement" /> takes its place unless the read-only mode is on.
 	/// </summary>
-	protected async Task<TState?> ReadEditorStateAsync<TState>(TState replacement, CancellationToken token = default)
+	protected async Task<TState?> ReadEditorStateAsync<TState>(TState replacement)
 		where TState : struct
 	{
 		string? value = _initialEditorState ?? await _editorStateStore
-			.ReadAsync(FileId, token)
+			.ReadAsync(FileId)
 			.ConfigureAwait(false);
 
 		if (value is null)
@@ -341,7 +341,7 @@ public abstract partial class EmbeddedEditorViewModelBase :
 			{
 				string json = _jsonSerializer.Serialize(replacement, JsonDefaults.Options);
 
-				await SaveEditorStateAsync(json, token).ConfigureAwait(false);
+				await SaveEditorStateAsync(json).ConfigureAwait(false);
 			}
 
 			return null;
@@ -420,11 +420,9 @@ public abstract partial class EmbeddedEditorViewModelBase :
 	/// <summary>
 	/// Saves <see cref="FileEntity.EditorState" /> in the database.
 	/// </summary>
-	protected Task SaveEditorStateAsync(
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		CancellationToken token = default)
+	protected Task SaveEditorStateAsync([StringSyntax(StringSyntaxAttribute.Json)] string json)
 	{
-		return _editorStateStore.WriteAsync(FileId, json, token);
+		return _editorStateStore.WriteAsync(FileId, json);
 	}
 	#endregion
 

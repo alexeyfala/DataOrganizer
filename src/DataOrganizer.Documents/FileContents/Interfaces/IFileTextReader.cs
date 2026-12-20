@@ -22,6 +22,6 @@ public interface IFileTextReader
 	/// <summary>
 	/// Reads the text of a file without asking for a password: the contents under a locked keeper stay closed.
 	/// </summary>
-	Task<FileTextReading> ReadUnlockedAsync(FileDto file, CancellationToken token = default);
+	Task<FileTextReading> ReadUnlockedAsync(FileDto file);
 	#endregion
 }

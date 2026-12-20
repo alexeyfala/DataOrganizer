@@ -427,7 +427,7 @@ internal sealed class DbAccessTests
 		// Assert
 		await dbContextService
 			.Received(1)
-			.EnsureDeletedAsync(Arg.Any<CancellationToken>());
+			.EnsureDeletedAsync();
 
 		if (useMigrations)
 		{
@@ -554,46 +554,6 @@ internal sealed class DbAccessTests
 		dbMaintenance
 			.Received(1)
 			.ErasePendingBackups();
-	}
-
-	/// <summary>
-	/// <see cref="DbAccess.ConnectAsync" />: a schema update that the token cancelled leaves the database closed for
-	/// writing.
-	/// </summary>
-	[Test]
-	public async Task ConnectAsync_Leaves_The_Database_Closed_After_A_Cancelled_Schema_Update()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDbContextService dbContextService = Substitute.For<IDbContextService>();
-
-			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
-				.ThrowsAsync(new OperationCanceledException());
-
-			builder.RegisterInstance(dbContextService);
-
-			builder
-				.RegisterType<MockFileSystem>()
-				.As<IFileSystem>()
-				.SingleInstance();
-		});
-
-		DbAccess sut = mock.Create<DbAccess>();
-
-		// Act
-		DbConnectionStatus result = await sut.ConnectAsync();
-
-		// Assert
-		result
-			.Should()
-			.Be(DbConnectionStatus.FileUnreadable);
-
-		await sut
-			.Awaiting(static x => x.AddFilesAsync([]))
-			.Should()
-			.ThrowExactlyAsync<DatabaseNotWritableException>();
 	}
 
 	/// <summary>
@@ -787,7 +747,7 @@ internal sealed class DbAccessTests
 
 		await AssertRefusedAsync(() => sut.AddFoldersAsync([]));
 
-		await AssertRefusedAsync(() => sut.ClearDatabaseAsync());
+		await AssertRefusedAsync(sut.ClearDatabaseAsync);
 
 		await AssertRefusedAsync(() => sut.DeleteAsync(EntityKind.File, Guid.NewGuid()));
 
@@ -1248,45 +1208,6 @@ internal sealed class DbAccessTests
 		await act
 			.Should()
 			.ThrowAsync<ObjectDisposedException>();
-	}
-
-	/// <summary>
-	/// <see cref="DbAccess.ExistsAsync" />: reports a wait the token cancelled and stays usable afterwards.
-	/// </summary>
-	[Test]
-	public async Task ExistsAsync_Reports_A_Cancelled_Wait_And_Survives_It()
-	{
-		// Arrange
-		Guid id = Guid.NewGuid();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IExplorerItemRepository repository = Substitute.For<IExplorerItemRepository>();
-
-			repository
-				.ExistsAsync(Arg.Any<Expression<Func<ExplorerItemBase, bool>>>())
-				.Returns(true);
-
-			builder.RegisterInstance(repository);
-		});
-
-		DbAccess sut = mock.Create<DbAccess>();
-
-		using CancellationTokenSource cancellation = new();
-
-		cancellation.Cancel();
-
-		// Act
-		Func<Task> act = () => sut.ExistsAsync(id, cancellation.Token);
-
-		// Assert
-		await act
-			.Should()
-			.ThrowAsync<OperationCanceledException>();
-
-		(await sut.ExistsAsync(id))
-			.Should()
-			.BeTrue();
 	}
 
 	/// <summary>

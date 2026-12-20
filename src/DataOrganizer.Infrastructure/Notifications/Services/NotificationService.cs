@@ -79,9 +79,9 @@ public sealed class NotificationService : INotificationService
 	}
 
 	/// <inheritdoc />
-	public void ShowInformationSnackbar(string text, string snackbarHostIdentifier = SnackbarHostIdentifiers.Main)
+	public void ShowInformationSnackbar(string text)
 	{
-		ShowSnackbar(text, SnackbarMessageLevel.Information, snackbarHostIdentifier);
+		ShowSnackbar(text, SnackbarMessageLevel.Information, SnackbarHostIdentifiers.Main);
 	}
 
 	/// <inheritdoc />

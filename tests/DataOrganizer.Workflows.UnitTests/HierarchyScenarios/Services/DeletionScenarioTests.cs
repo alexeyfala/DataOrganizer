@@ -14,7 +14,6 @@ using NSubstitute;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyScenarios.Services;
@@ -44,7 +43,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(file, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(file, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -95,7 +94,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(folder, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(folder, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -136,7 +135,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(folder, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(folder, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(contentKeys);
@@ -174,7 +173,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(item, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(item, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(contentKeys);
@@ -211,7 +210,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(file, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(file, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(contentKeys);
@@ -259,7 +258,7 @@ internal sealed class DeletionScenarioTests
 
 			// The database keeps the object
 			hierarchyEditor
-				.DeleteAsync(folder, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(folder, hierarchy)
 				.Returns(false);
 
 			builder.RegisterInstance(contentKeys);
@@ -322,7 +321,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(folder, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(folder, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(autoLockControl);
@@ -359,7 +358,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(file, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(file, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(copyHistoryRecorder);
@@ -411,7 +410,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(folder, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(folder, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(copyHistoryRecorder);
@@ -450,7 +449,7 @@ internal sealed class DeletionScenarioTests
 			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
 
 			hierarchyEditor
-				.DeleteAsync(file, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteAsync(file, hierarchy)
 				.Returns(true);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -490,7 +489,7 @@ internal sealed class DeletionScenarioTests
 
 			// The database fails on the second object.
 			hierarchyEditor
-				.DeleteManyAsync(items, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteManyAsync(items, hierarchy)
 				.Returns([deleted]);
 
 			builder.RegisterInstance(hierarchyEditor);
@@ -541,7 +540,7 @@ internal sealed class DeletionScenarioTests
 
 			// The database fails on the second object.
 			hierarchyEditor
-				.DeleteManyAsync(items, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteManyAsync(items, hierarchy)
 				.Returns([deleted]);
 
 			builder.RegisterInstance(contentKeys);
@@ -592,7 +591,7 @@ internal sealed class DeletionScenarioTests
 
 			// The database fails on the last object.
 			hierarchyEditor
-				.DeleteManyAsync(items, hierarchy, Arg.Any<CancellationToken>())
+				.DeleteManyAsync(items, hierarchy)
 				.Returns([first, second]);
 
 			builder.RegisterInstance(autoLockControl);

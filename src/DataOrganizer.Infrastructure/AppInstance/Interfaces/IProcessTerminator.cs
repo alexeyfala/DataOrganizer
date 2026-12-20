@@ -7,8 +7,8 @@ public interface IProcessTerminator
 {
 	#region Methods
 	/// <summary>
-	/// Ends the process with the given exit code.
+	/// Ends the process with exit code 0.
 	/// </summary>
-	void Terminate(int exitCode = 0);
+	void Terminate();
 	#endregion
 }

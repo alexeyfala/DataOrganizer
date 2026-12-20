@@ -58,7 +58,7 @@ internal sealed class HierarchyEditorTests
 			IMapper mapper = Substitute.For<IMapper>();
 
 			dbAccess
-				.AddEntityAsync(Arg.Any<AddEntityParameters>(), Arg.Any<CancellationToken>())
+				.AddEntityAsync(Arg.Any<AddEntityParameters>())
 				.Returns(answer.Task);
 
 			mapper
@@ -760,7 +760,7 @@ internal sealed class HierarchyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.RenameAsync(file.Kind, file.Id, Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.RenameAsync(file.Kind, file.Id, Arg.Any<string>(), Arg.Any<DateTime>())
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(dbAccess);
@@ -858,7 +858,7 @@ internal sealed class HierarchyEditorTests
 
 			// The database finds no such object.
 			dbAccess
-				.RenameAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.RenameAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<DateTime>())
 				.Returns(false);
 
 			builder.RegisterInstance(dbAccess);
@@ -899,7 +899,7 @@ internal sealed class HierarchyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.RenameAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+				.RenameAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<DateTime>())
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbAccess);

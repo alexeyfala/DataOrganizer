@@ -8,7 +8,6 @@ using DataOrganizer.Infrastructure.Settings.Services;
 using DataOrganizer.Infrastructure.UnitTests.Settings.TestHelpers.Factories;
 using DataOrganizer.Shared.Extensions;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Settings.Services;
@@ -152,8 +151,7 @@ internal sealed class SettingsSessionTests
 		await settingsApplier.Received(1).ApplySettingsAsync(
 			draft,
 			wasPersistingClipboard: true,
-			previousAutoLockMinutes: 3,
-			Arg.Any<CancellationToken>());
+			previousAutoLockMinutes: 3);
 	}
 
 	/// <summary>

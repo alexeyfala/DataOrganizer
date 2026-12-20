@@ -71,11 +71,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public Task EnsureDeletedAsync(CancellationToken token = default)
+	public Task EnsureDeletedAsync()
 	{
 		return _dbContext
 			.Database
-			.EnsureDeletedAsync(token);
+			.EnsureDeletedAsync();
 	}
 
 	/// <inheritdoc />
@@ -130,14 +130,6 @@ public sealed class DbContextService : IDbContextService, IDisposable
 			.GetService<IMigrationsAssembly>()
 			.Migrations
 			.Keys;
-	}
-
-	/// <inheritdoc />
-	public Task<IEnumerable<string>> GetPendingMigrationsAsync(CancellationToken token = default)
-	{
-		return _dbContext
-			.Database
-			.GetPendingMigrationsAsync(token);
 	}
 
 	/// <inheritdoc />

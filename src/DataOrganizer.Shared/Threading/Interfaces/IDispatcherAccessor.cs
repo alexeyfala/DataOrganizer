@@ -22,10 +22,10 @@ public interface IDispatcherAccessor
 	Task PostAsync(Action action, UiPriority priority = default);
 
 	/// <summary>
-	/// Posts an asynchronous <paramref name="func"/> that is started on the dispatcher thread at the specified
-	/// <paramref name="priority"/>; the task ends with the task of <paramref name="func"/> and carries its failure.
+	/// Posts an asynchronous <paramref name="func"/> that is started on the dispatcher thread; the task ends with the task
+	/// of <paramref name="func"/> and carries its failure.
 	/// </summary>
-	Task PostAsync(Func<Task> func, UiPriority priority = default);
+	Task PostAsync(Func<Task> func);
 
 	/// <summary>
 	/// Posts a function that will be invoked on the dispatcher thread asynchronously

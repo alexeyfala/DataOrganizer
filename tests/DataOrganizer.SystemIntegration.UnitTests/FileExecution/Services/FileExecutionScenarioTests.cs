@@ -165,7 +165,7 @@ internal sealed class FileExecutionScenarioTests
 		// Assert
 		await executingFiles
 			.DidNotReceive()
-			.ExecuteAsync(Arg.Any<ExecuteFileParameters>(), Arg.Any<CancellationToken>());
+			.ExecuteAsync(Arg.Any<ExecuteFileParameters>());
 	}
 
 	/// <summary>
@@ -209,8 +209,7 @@ internal sealed class FileExecutionScenarioTests
 			Arg.Is<ExecuteFileParameters>(x => x.Contents == contents
 				&& x.File == file
 				&& x.IsReadOnly == isReadOnly
-				&& x.KeeperId == keeper.Id),
-			Arg.Any<CancellationToken>());
+				&& x.KeeperId == keeper.Id));
 	}
 	#endregion
 }

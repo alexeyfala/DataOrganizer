@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,17 +12,6 @@ public interface IXmlSerializer
 {
 	#region Methods
 	/// <summary>
-	/// Deserializes a XML string into <typeparamref name="T"/>.
-	/// </summary>
-	T? Deserialize<T>([StringSyntax(StringSyntaxAttribute.Xml)] string xml);
-
-	/// <summary>
-	/// Deserializes XML content directly from a stream into <typeparamref name="T"/>,
-	/// avoiding the materialization of an intermediate string in memory.
-	/// </summary>
-	T? Deserialize<T>(Stream stream);
-
-	/// <summary>
 	/// Deserializes a document that has already been read into <typeparamref name="T"/>.
 	/// </summary>
 	T? Deserialize<T>(XDocument document);
@@ -33,11 +21,6 @@ public interface IXmlSerializer
 	/// definitions and external resources turned off.
 	/// </summary>
 	Task<XDocument> LoadDocumentAsync(Stream stream, CancellationToken token = default);
-
-	/// <summary>
-	/// Serializes data into an XML string.
-	/// </summary>
-	string Serialize<T>(T value);
 
 	/// <summary>
 	/// Serializes <paramref name="value"/> directly into <paramref name="stream"/>,

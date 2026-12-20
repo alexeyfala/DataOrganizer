@@ -249,50 +249,6 @@ internal sealed class HierarchyExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="HierarchyExtensions.ContainsId" />: returns false when no object with the given id is present.
-	/// </summary>
-	[Test]
-	public void ContainsId_Returns_False_When_No_Object_With_Given_Id()
-	{
-		// Arrange
-		ExplorerItemDtoBase[] hierarchy = [.. ItemDtoFactory.CreateFolderDtos(3)];
-
-		// Act
-		bool result = hierarchy.ContainsId(Guid.NewGuid());
-
-		// Assert
-		result
-			.Should()
-			.BeFalse();
-	}
-
-	/// <summary>
-	/// <see cref="HierarchyExtensions.ContainsId" />: returns true when the hierarchy contains an object with the given id.
-	/// </summary>
-	[Test]
-	public void ContainsId_Returns_True_When_Hierarchy_Contains_Object_With_Given_Id()
-	{
-		// Arrange
-		FolderDto root = ItemDtoFactory.CreateFolderDto();
-
-		FileDto target = ItemDtoFactory.CreateFileDto();
-
-		root
-			.Children
-			.Add(target);
-
-		ExplorerItemDtoBase[] hierarchy = [root];
-
-		// Act
-		bool result = hierarchy.ContainsId(target.Id);
-
-		// Assert
-		result
-			.Should()
-			.BeTrue();
-	}
-
-	/// <summary>
 	/// <see cref="HierarchyExtensions.FilterBy" />: lists the objects in the order of the walk, the last top object first,
 	/// each folder before its children and the last child first.
 	/// </summary>
@@ -589,56 +545,6 @@ internal sealed class HierarchyExtensionsTests
 
 		// Act
 		FileDto? result = hierarchy.FindFileBy(x => x.IsEditing);
-
-		// Assert
-		result
-			.Should()
-			.BeNull();
-	}
-
-	/// <summary>
-	/// <see cref="HierarchyExtensions.FindFolderBy" />: returns the first folder matching the condition.
-	/// </summary>
-	[Test]
-	public void FindFolderBy_Returns_First_Folder_Matching_Condition()
-	{
-		// Arrange
-		FolderDto root = ItemDtoFactory.CreateFolderDto();
-
-		FolderDto target = ItemDtoFactory.CreateFolderDto();
-
-		root
-			.Children
-			.Add(target);
-
-		ExplorerItemDtoBase[] hierarchy = [root];
-
-		// Act
-		FolderDto? result = hierarchy.FindFolderBy(x => x.Id == target.Id);
-
-		// Assert
-		result
-			.Should()
-			.Be(target);
-	}
-
-	/// <summary>
-	/// <see cref="HierarchyExtensions.FindFolderBy" />: returns nothing when no folder matches the condition.
-	/// </summary>
-	[Test]
-	public void FindFolderBy_Returns_Null_When_No_Folder_Matches()
-	{
-		// Arrange
-		FolderDto root = ItemDtoFactory.CreateFolderDto();
-
-		root
-			.Children
-			.Add(ItemDtoFactory.CreateFolderDto());
-
-		ExplorerItemDtoBase[] hierarchy = [root];
-
-		// Act
-		FolderDto? result = hierarchy.FindFolderBy(static x => x.Id == Guid.Empty);
 
 		// Assert
 		result

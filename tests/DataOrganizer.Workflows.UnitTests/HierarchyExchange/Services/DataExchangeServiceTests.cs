@@ -185,7 +185,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await dbBackupService
 			.Received(1)
-			.CopyToAsync(filePath, Arg.Any<CancellationToken>());
+			.CopyToAsync(filePath);
 	}
 
 	/// <summary>
@@ -413,7 +413,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.DidNotReceive()
-			.CopyToAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyToAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -455,7 +455,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await format
 			.Received(1)
-			.ExportPartAsync(filePath, ids, Arg.Any<CancellationToken>());
+			.ExportPartAsync(filePath, ids);
 	}
 
 	/// <summary>
@@ -589,7 +589,7 @@ internal sealed class DataExchangeServiceTests
 		// Assert
 		await dbBackupService
 			.DidNotReceive()
-			.CopyToAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyToAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -791,7 +791,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbImporter
 			.DidNotReceive()
-			.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			.ClearDatabaseAsync();
 
 		entities.Select(static x => x.Id)
 			.Should()
@@ -893,7 +893,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbImporter
 			.DidNotReceive()
-			.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			.ClearDatabaseAsync();
 
 		hierarchy
 			.Should()
@@ -1338,7 +1338,7 @@ internal sealed class DataExchangeServiceTests
 				.Returns(DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>()));
 
 			dbAccess
-				.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>())
+				.DeleteHotkeysAsync(file.Id)
 				.Returns(true);
 
 			IDbImporter dbImporter = Substitute.For<IDbImporter>();
@@ -1350,7 +1350,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy([file]));
 
 			builder.RegisterInstance(dbAccess);
@@ -1397,7 +1397,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbAccess
 			.Received(1)
-			.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>());
+			.DeleteHotkeysAsync(file.Id);
 	}
 
 	/// <summary>
@@ -1710,7 +1710,7 @@ internal sealed class DataExchangeServiceTests
 				.Returns(DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>()));
 
 			dbAccess
-				.DeleteHotkeysAsync(file.Id, Arg.Any<CancellationToken>())
+				.DeleteHotkeysAsync(file.Id)
 				.Returns(false);
 
 			IDbImporter dbImporter = Substitute.For<IDbImporter>();
@@ -1722,7 +1722,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(ItemDtoFactory.CreateLoadedHierarchy([file]));
 
 			builder.RegisterInstance(dbAccess);
@@ -1945,7 +1945,7 @@ internal sealed class DataExchangeServiceTests
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
 
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns(loaded);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1977,7 +1977,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.Received(1)
-			.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
+			.RestoreFromBackupAsync(filePath);
 
 		dbImporter
 			.DidNotReceive()
@@ -2177,7 +2177,7 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			_ = dbImporter.ClearDatabaseAsync(Arg.Any<CancellationToken>());
+			_ = dbImporter.ClearDatabaseAsync();
 
 			_ = dbAccess.AddFoldersAsync(
 				Arg.Is<IEnumerable<FolderEntity>>(x => x.SequenceEqual(folders)),
@@ -2324,7 +2324,7 @@ internal sealed class DataExchangeServiceTests
 
 		await dbBackupService
 			.Received(1)
-			.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
+			.RestoreFromBackupAsync(backup.FilePath);
 	}
 
 	/// <summary>
@@ -2363,7 +2363,7 @@ internal sealed class DataExchangeServiceTests
 
 			// The database in place cannot be read.
 			entityLoader
-				.LoadHierarchyAsync(Arg.Any<CancellationToken>())
+				.LoadHierarchyAsync()
 				.Returns((LoadedHierarchy?)null);
 
 			builder.RegisterInstance(dbBackupService);
@@ -2395,9 +2395,9 @@ internal sealed class DataExchangeServiceTests
 
 		Received.InOrder(() =>
 		{
-			_ = dbBackupService.RestoreFromBackupAsync(filePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(filePath);
 
-			_ = dbBackupService.RestoreFromBackupAsync(backup.FilePath, Arg.Any<CancellationToken>());
+			_ = dbBackupService.RestoreFromBackupAsync(backup.FilePath);
 		});
 	}
 	#endregion

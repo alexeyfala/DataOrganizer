@@ -4,7 +4,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Shared.UnitTests.Extensions;
@@ -130,7 +129,7 @@ internal sealed class EnumerableExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="EnumerableExtensions.ForEachAsync{T}(IEnumerable{T}, Action{T}, int, CancellationToken)" />:
+	/// <see cref="EnumerableExtensions.ForEachAsync{T}(IEnumerable{T}, Action{T}, int)" />:
 	/// a degree of parallelism that is not positive is refused instead of reaching the loop.
 	/// </summary>
 	[Test]
@@ -174,7 +173,7 @@ internal sealed class EnumerableExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="EnumerableExtensions.ForEachAsync{T}(IEnumerable{T}, Action{T}, int, CancellationToken)" />: the action
+	/// <see cref="EnumerableExtensions.ForEachAsync{T}(IEnumerable{T}, Action{T}, int)" />: the action
 	/// runs on each item within the degree of parallelism.
 	/// </summary>
 	[Test]
@@ -215,42 +214,6 @@ internal sealed class EnumerableExtensionsTests
 				new Visit("a", 0),
 				new Visit("b", 1),
 				new Visit("c", 2));
-	}
-
-	/// <summary>
-	/// <see cref="EnumerableExtensions.JoinAsString{T}" />: an empty sequence gets no trailing separator.
-	/// </summary>
-	[Test]
-	public void JoinAsString_Adds_No_Trailing_Separator_To_An_Empty_Sequence()
-	{
-		// Arrange
-		int[] source = [];
-
-		// Act
-		string result = source.JoinAsString("-", addSeparatorToEnd: true);
-
-		// Assert
-		result
-			.Should()
-			.BeEmpty();
-	}
-
-	/// <summary>
-	/// <see cref="EnumerableExtensions.JoinAsString{T}" />: appends a trailing separator when requested.
-	/// </summary>
-	[Test]
-	public void JoinAsString_Appends_Trailing_Separator_When_Requested()
-	{
-		// Arrange
-		int[] source = [1, 2];
-
-		// Act
-		string result = source.JoinAsString("-", addSeparatorToEnd: true);
-
-		// Assert
-		result
-			.Should()
-			.Be("1-2-");
 	}
 
 	/// <summary>

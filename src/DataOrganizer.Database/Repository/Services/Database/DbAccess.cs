@@ -128,23 +128,22 @@ public sealed class DbAccess :
 	#region Methods
 	/// <inheritdoc />
 	public async Task<ExplorerItemBase> AddEntityAsync(
-		AddEntityParameters parameters,
-		CancellationToken token = default)
+		AddEntityParameters parameters)
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
 		{
 			ExplorerItemBase entity = IsFolder(parameters.Kind)
-				? await AddFolderAsync(parameters, token).ConfigureAwait(false)
-				: await AddFileAsync(parameters, token).ConfigureAwait(false);
+				? await AddFolderAsync(parameters, CancellationToken.None).ConfigureAwait(false)
+				: await AddFileAsync(parameters, CancellationToken.None).ConfigureAwait(false);
 
 			await _dbContextService
-				.SaveChangesAsync(token)
+				.SaveChangesAsync()
 				.ConfigureAwait(false);
 
 			return entity;
@@ -206,26 +205,26 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task ClearDatabaseAsync(CancellationToken token = default)
+	public async Task ClearDatabaseAsync()
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		await _dbContextService
-			.EnsureDeletedAsync(token)
+			.EnsureDeletedAsync()
 			.ConfigureAwait(false);
 
-		await UpdateSchemaAsync(token).ConfigureAwait(false);
+		await UpdateSchemaAsync(CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public async Task<DbConnectionStatus> ConnectAsync(CancellationToken token = default)
+	public async Task<DbConnectionStatus> ConnectAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -239,7 +238,7 @@ public sealed class DbAccess :
 				.Exists(_dbContextService.GetDbFilePath());
 
 			DbConnectionStatus status = hasDatabaseFile
-				? await GetSchemaStatusAsync(token).ConfigureAwait(false)
+				? await GetSchemaStatusAsync(CancellationToken.None).ConfigureAwait(false)
 				: DbConnectionStatus.Connected;
 
 			if (status is DbConnectionStatus.Connected)
@@ -249,7 +248,7 @@ public sealed class DbAccess :
 					: DbConnectionStatus.FileUnreadable;
 
 				// A database that has just been read holds data, so a failure here is about its schema.
-				status = await TryUpdateSchemaAsync(failureStatus, token).ConfigureAwait(false);
+				status = await TryUpdateSchemaAsync(failureStatus, CancellationToken.None).ConfigureAwait(false);
 			}
 
 			_connectionStatus = status;
@@ -261,7 +260,7 @@ public sealed class DbAccess :
 				return status;
 			}
 
-			await TryEraseFreePagesOnceAsync(token).ConfigureAwait(false);
+			await TryEraseFreePagesOnceAsync(CancellationToken.None).ConfigureAwait(false);
 
 			return status;
 		}
@@ -276,10 +275,10 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task CopyToAsync(string filePath, CancellationToken token = default)
+	public async Task CopyToAsync(string filePath)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		CopyDatabaseParameters parameters = new()
@@ -371,16 +370,16 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> DeleteHotkeysAsync(Guid fileId, CancellationToken token = default)
+	public async Task<bool> DeleteHotkeysAsync(Guid fileId)
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		int count = await _hotkeysRepository
-			.RemoveRangeByOwnerIdAsync(fileId, token)
+			.RemoveRangeByOwnerIdAsync(fileId)
 			.ConfigureAwait(false);
 
 		return count > 0;
@@ -399,14 +398,14 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> ExistsAsync(Guid id, CancellationToken token = default)
+	public async Task<bool> ExistsAsync(Guid id)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		return await _explorerItemRepository
-			.ExistsAsync(x => x.Id == id, token)
+			.ExistsAsync(x => x.Id == id)
 			.ConfigureAwait(false);
 	}
 
@@ -583,12 +582,11 @@ public sealed class DbAccess :
 		EntityKind kind,
 		Guid id,
 		string name,
-		DateTime updatedAt,
-		CancellationToken token = default)
+		DateTime updatedAt)
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetName, SetName, token).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetName, SetName, CancellationToken.None).ConfigureAwait(false);
 
 		void SetName<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -599,15 +597,12 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<HotkeyEntity[]> ReplaceHotkeysAsync(
-		Guid fileId,
-		KeyStroke[] hotkeys,
-		CancellationToken token = default)
+	public async Task<HotkeyEntity[]> ReplaceHotkeysAsync(Guid fileId, KeyStroke[] hotkeys)
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -630,7 +625,7 @@ public sealed class DbAccess :
 				await _dbContextService
 					.SaveChangesAsync(innerToken)
 					.ConfigureAwait(false);
-			}, token).ConfigureAwait(false);
+			}).ConfigureAwait(false);
 
 			return entities;
 		}
@@ -641,12 +636,12 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task RestoreFromBackupAsync(string backupFilePath, CancellationToken token = default)
+	public async Task RestoreFromBackupAsync(string backupFilePath)
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		DbConnection connection = _dbContextService.GetDbConnection();
@@ -710,55 +705,51 @@ public sealed class DbAccess :
 	/// <inheritdoc />
 	public async Task<bool> UpdateFileEditorStateAsync(
 		Guid fileId,
-		string editorState,
-		CancellationToken token = default)
+		string editorState)
 	{
 		ThrowIfWriteRefused();
 
 		return await UpdateFileAsync(
 			fileId,
 			x => x.SetProperty(x => x.EditorState, editorState),
-			token).ConfigureAwait(false);
+			CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
 	public async Task<bool> UpdateIsExpandedAsync(
 		Guid folderId,
-		bool isExpanded,
-		CancellationToken token = default)
+		bool isExpanded)
 	{
 		ThrowIfWriteRefused();
 
 		return await UpdateFolderAsync(
 			folderId,
 			x => x.SetProperty(x => x.IsExpanded, isExpanded),
-			token).ConfigureAwait(false);
+			CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
 	public async Task<bool> UpdateIsFavoriteAsync(
 		Guid fileId,
-		bool isFavorite,
-		CancellationToken token = default)
+		bool isFavorite)
 	{
 		ThrowIfWriteRefused();
 
 		return await UpdateFileAsync(
 			fileId,
 			x => x.SetProperty(x => x.IsFavorite, isFavorite),
-			token).ConfigureAwait(false);
+			CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
 	public async Task<bool> UpdateIsSelectedAsync(
 		EntityKind kind,
 		Guid id,
-		bool isSelected,
-		CancellationToken token = default)
+		bool isSelected)
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetIsSelected, SetIsSelected, token).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetIsSelected, SetIsSelected, CancellationToken.None).ConfigureAwait(false);
 
 		void SetIsSelected<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -771,12 +762,11 @@ public sealed class DbAccess :
 		EntityKind kind,
 		Guid id,
 		byte[]? note,
-		DateTime updatedAt,
-		CancellationToken token = default)
+		DateTime updatedAt)
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetNote, SetNote, token).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetNote, SetNote, CancellationToken.None).ConfigureAwait(false);
 
 		void SetNote<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -1131,11 +1121,6 @@ public sealed class DbAccess :
 			await UpdateSchemaAsync(token).ConfigureAwait(false);
 
 			return DbConnectionStatus.Connected;
-		}
-		catch (OperationCanceledException)
-		{
-			// A cancelled connect is the caller giving up, not a schema that cannot be updated.
-			throw;
 		}
 		catch (Exception ex)
 		{

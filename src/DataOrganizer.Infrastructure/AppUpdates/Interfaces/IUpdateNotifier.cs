@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Interfaces;
@@ -12,6 +11,6 @@ public interface IUpdateNotifier
 	/// <summary>
 	/// Shows the update notification when a newer version is available.
 	/// </summary>
-	Task NotifyIfUpdateAvailableAsync(CancellationToken token = default);
+	Task NotifyIfUpdateAvailableAsync();
 	#endregion
 }

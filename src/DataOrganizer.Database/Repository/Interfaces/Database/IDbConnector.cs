@@ -1,5 +1,4 @@
 using DataOrganizer.Database.Repository.Enums;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Database.Repository.Interfaces.Database;
@@ -15,7 +14,7 @@ public interface IDbConnector
 	/// Tells apart a file that cannot be opened and a schema that does not match this version;
 	/// housekeeping failures are logged and do not affect the result.
 	/// </summary>
-	Task<DbConnectionStatus> ConnectAsync(CancellationToken token = default);
+	Task<DbConnectionStatus> ConnectAsync();
 
 	/// <inheritdoc cref="IDbContextService.GetDbFilePath" />
 	string GetDbFilePath();

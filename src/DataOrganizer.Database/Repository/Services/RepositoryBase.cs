@@ -47,30 +47,12 @@ public abstract class RepositoryBase<T> where T : class
 
 	/// <inheritdoc cref="EntityFrameworkQueryableExtensions.AnyAsync{TSource}(IQueryable{TSource},Expression{Func{TSource,bool}},CancellationToken)" />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<bool> ExistsAsync(Expression<Func<T, bool>> condition, CancellationToken token)
+	public Task<bool> ExistsAsync(Expression<Func<T, bool>> condition)
 	{
 		return _context
 			.Set<T>()
 			.AsNoTracking()
-			.AnyAsync(condition, token);
-	}
-
-	/// <inheritdoc cref="DbSet{T}.Remove(T)" />
-	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public EntityEntry<T> Remove(T entity)
-	{
-		return _context
-			.Set<T>()
-			.Remove(entity);
-	}
-
-	/// <inheritdoc cref="DbSet{T}.RemoveRange(IEnumerable{T})" />
-	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public void RemoveRange(IEnumerable<T> entities)
-	{
-		_context
-			.Set<T>()
-			.RemoveRange(entities);
+			.AnyAsync(condition);
 	}
 
 	/// <inheritdoc cref="EntityFrameworkQueryableExtensions.CountAsync{TSource}(IQueryable{TSource},Expression{Func{TSource,bool}},CancellationToken)" />
@@ -117,22 +99,23 @@ public abstract class RepositoryBase<T> where T : class
 	/// Searches for all <typeparamref name="T" /> entities in the database.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	protected IQueryable<T> FindAll(bool trackChanges = false)
+	protected IQueryable<T> FindAll()
 	{
-		return trackChanges
-			? _context.Set<T>()
-			: _context.Set<T>().AsNoTracking();
+		return _context
+			.Set<T>()
+			.AsNoTracking();
 	}
 
 	/// <summary>
 	/// Searches for a <typeparamref name="T" /> entity in the database according to a specific condition.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	protected IQueryable<T> FindBy(Expression<Func<T, bool>> condition, bool trackChanges = false)
+	protected IQueryable<T> FindBy(Expression<Func<T, bool>> condition)
 	{
-		return trackChanges
-			? _context.Set<T>().Where(condition)
-			: _context.Set<T>().Where(condition).AsNoTracking();
+		return _context
+			.Set<T>()
+			.Where(condition)
+			.AsNoTracking();
 	}
 
 	/// <summary>

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Workflows.HierarchyExchange.Enums;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -73,12 +72,9 @@ internal sealed partial class ImportListSelectorViewModel : AsyncResultViewModel
 
 	#region Methods
 	/// <inheritdoc cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />
-	public Task<ImportMode> GetResultAsync(Task dialogClosed, CancellationToken token = default)
+	public Task<ImportMode> GetResultAsync(Task dialogClosed)
 	{
-		return GetResultAsync(
-			dialogClosed,
-			defaultResult: ImportMode.None,
-			token: token);
+		return GetResultAsync(dialogClosed, defaultResult: ImportMode.None);
 	}
 	#endregion
 }

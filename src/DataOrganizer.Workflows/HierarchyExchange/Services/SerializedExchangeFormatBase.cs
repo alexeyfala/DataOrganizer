@@ -59,28 +59,25 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ExportAsync(string filePath, CancellationToken token = default)
+	public Task ExportAsync(string filePath)
 	{
 		return WriteAsync(
 			filePath,
 			static _ => true,
-			token);
+			CancellationToken.None);
 	}
 
 	/// <inheritdoc />
-	public Task ExportPartAsync(
-		string filePath,
-		IReadOnlySet<Guid> ids,
-		CancellationToken token = default)
+	public Task ExportPartAsync(string filePath, IReadOnlySet<Guid> ids)
 	{
 		return WriteAsync(
 			filePath,
 			x => ids.Contains(x.Id),
-			token);
+			CancellationToken.None);
 	}
 
 	/// <inheritdoc />
-	public async Task<LoadedEntities?> ReadAsync(string filePath, CancellationToken token = default)
+	public async Task<LoadedEntities?> ReadAsync(string filePath)
 	{
 		ExplorerItemBase[]? entities;
 
@@ -95,7 +92,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 
 		await using (stream.ConfigureAwait(false))
 		{
-			entities = await ReadDocumentAsync(stream, token).ConfigureAwait(false);
+			entities = await ReadDocumentAsync(stream, CancellationToken.None).ConfigureAwait(false);
 		}
 
 		if (entities is null)

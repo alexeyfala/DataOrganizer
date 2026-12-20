@@ -42,13 +42,12 @@ public sealed class EditorStateStore : IEditorStateStore
 	/// <inheritdoc />
 	public Task WriteAsync(
 		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		CancellationToken token = default)
+		[StringSyntax(StringSyntaxAttribute.Json)] string json)
 	{
 		_logger.LogDebug(
 			$@"Saving the editor state of ""{fileId}"" in the database:{json}");
 
-		return _dbAccess.UpdateFileEditorStateAsync(fileId, json, token);
+		return _dbAccess.UpdateFileEditorStateAsync(fileId, json);
 	}
 	#endregion
 }

@@ -98,27 +98,6 @@ public static class HotkeyExtensions
 	}
 
 	/// <summary>
-	/// Transforms a sequence of <see cref="KeyStroke" /> to a sequence of <see cref="HotkeyDto" />.
-	/// </summary>
-	public static IEnumerable<HotkeyDto> ToHotkeyDtos(
-		this KeyStroke[] hotkeys,
-		Guid id = default)
-	{
-		for (int i = 0; i < hotkeys.Length; i++)
-		{
-			KeyStroke hotkey = hotkeys[i];
-
-			yield return new()
-			{
-				Code = hotkey.Code,
-				Id = id,
-				Index = i,
-				Mask = hotkey.Mask
-			};
-		}
-	}
-
-	/// <summary>
 	/// Transforms a sequence of <see cref="HotkeyDto" /> to a sequence of <see cref="KeyStroke" />.
 	/// </summary>
 	public static IEnumerable<KeyStroke> ToKeyStrokes(this IEnumerable<HotkeyDto> sequence)

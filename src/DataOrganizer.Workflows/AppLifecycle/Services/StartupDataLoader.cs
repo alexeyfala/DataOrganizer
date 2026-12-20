@@ -10,7 +10,6 @@ using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.Workflows.AppLifecycle.Interfaces;
 using Serilog;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Services;
@@ -66,10 +65,10 @@ public sealed class StartupDataLoader : IStartupDataLoader
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<LoadedHierarchy?> LoadAsync(CancellationToken token = default)
+	public async Task<LoadedHierarchy?> LoadAsync()
 	{
 		DbConnectionStatus status = await _dbConnector
-			.ConnectAsync(token)
+			.ConnectAsync()
 			.ConfigureAwait(true);
 
 		if (status is DbConnectionStatus.SchemaTooOld or DbConnectionStatus.SchemaTooNew)
@@ -95,7 +94,7 @@ public sealed class StartupDataLoader : IStartupDataLoader
 		}
 
 		if (await _entityLoader
-			.LoadHierarchyAsync(token)
+			.LoadHierarchyAsync()
 			.ConfigureAwait(true) is not { } loaded)
 		{
 			_logger.LogError(

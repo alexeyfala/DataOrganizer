@@ -358,7 +358,7 @@ internal sealed class NotificationServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="NotificationService.ShowInformationSnackbar" />: each window has a queue of its own, so a message of one
+	/// <see cref="NotificationService.ShowWarningSnackbar" />: each window has a queue of its own, so a message of one
 	/// window does not wait while another window shows one.
 	/// </summary>
 	[Test]
@@ -400,7 +400,7 @@ internal sealed class NotificationServiceTests
 		sut.ShowInformationSnackbar("first");
 
 		// Act
-		sut.ShowInformationSnackbar("second", SnackbarHostIdentifiers.Notepad);
+		sut.ShowWarningSnackbar("second", SnackbarHostIdentifiers.Notepad);
 
 		// Assert
 		notepadPresenter
@@ -1037,7 +1037,7 @@ internal sealed class NotificationServiceTests
 
 		sut.ShowInformationSnackbar("first");
 
-		sut.ShowInformationSnackbar("second", SnackbarHostIdentifiers.Notepad);
+		sut.ShowWarningSnackbar("second", SnackbarHostIdentifiers.Notepad);
 
 		time.Advance(WholeTurn);
 

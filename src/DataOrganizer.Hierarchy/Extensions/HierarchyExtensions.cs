@@ -52,16 +52,6 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
-	/// <c>True</c> when the hierarchy contains an object with the given identifier.
-	/// </summary>
-	public static bool ContainsId(this IEnumerable<ExplorerItemDtoBase> hierarchy, Guid id)
-	{
-		return hierarchy
-			.Flatten()
-			.Any(x => x.Id == id);
-	}
-
-	/// <summary>
 	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by condition.
 	/// </summary>
 	/// <returns>Flat sequence <see cref="ExplorerItemDtoBase" />.</returns>
@@ -120,16 +110,6 @@ public static class HierarchyExtensions
 		Func<FileDto, bool> condition)
 	{
 		return GetFiles(hierarchy).FirstOrDefault(condition);
-	}
-
-	/// <summary>
-	/// Performs a search for the <see cref="FolderDto" /> object in a sequence with a condition.
-	/// </summary>
-	public static FolderDto? FindFolderBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Func<FolderDto, bool> condition)
-	{
-		return GetFolders(hierarchy).FirstOrDefault(condition);
 	}
 
 	/// <summary>

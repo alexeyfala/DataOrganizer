@@ -24,7 +24,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
@@ -124,27 +123,21 @@ public sealed class DataExchangeService : IDataExchangeService
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ExportDataAsync(IEnumerable<ExplorerItemDtoBase> hierarchy, CancellationToken token = default)
+	public Task ExportDataAsync(IEnumerable<ExplorerItemDtoBase> hierarchy)
 	{
 		return ExportAsync(
 			_formats,
 			hierarchy.GetCount(),
-			(format, filePath) => format.ExportAsync(filePath, token));
+			(format, filePath) => format.ExportAsync(filePath));
 	}
 
 	/// <inheritdoc />
-	public Task ExportPartAsync(
-		IEnumerable<ExplorerItemDtoBase> hierarchy,
-		IReadOnlySet<Guid> ids,
-		CancellationToken token = default)
+	public Task ExportPartAsync(IEnumerable<ExplorerItemDtoBase> hierarchy, IReadOnlySet<Guid> ids)
 	{
 		return ExportAsync(
 			[.. _formats.OfType<IPartialExportFormat>()],
 			hierarchy.GetCount(ids),
-			(format, filePath) => format.ExportPartAsync(
-				filePath,
-				ids,
-				token));
+			(format, filePath) => format.ExportPartAsync(filePath, ids));
 	}
 
 	/// <inheritdoc />

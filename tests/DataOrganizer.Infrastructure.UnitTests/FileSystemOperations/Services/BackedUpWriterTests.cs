@@ -94,7 +94,7 @@ internal sealed class BackedUpWriterTests
 
 		await backupService
 			.DidNotReceiveWithAnyArgs()
-			.RestoreFromBackupAsync(default!, default);
+			.RestoreFromBackupAsync(default!);
 	}
 
 	/// <summary>
@@ -117,7 +117,7 @@ internal sealed class BackedUpWriterTests
 				.Returns(DatabaseFactory.CreateDatabaseBackup(Substitute.For<IFileEraser>(), Substitute.For<IFileSystem>()));
 
 			backupService
-				.RestoreFromBackupAsync(default!, default)
+				.RestoreFromBackupAsync(default!)
 				.ThrowsAsyncForAnyArgs(failure);
 
 			builder.RegisterInstance(backupService);
@@ -190,7 +190,7 @@ internal sealed class BackedUpWriterTests
 
 		await backupService
 			.Received(1)
-			.RestoreFromBackupAsync(backup.FilePath, CancellationToken.None);
+			.RestoreFromBackupAsync(backup.FilePath);
 	}
 
 	/// <summary>

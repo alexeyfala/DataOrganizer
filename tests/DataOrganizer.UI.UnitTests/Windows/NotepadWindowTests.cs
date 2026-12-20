@@ -444,8 +444,7 @@ internal sealed class NotepadWindowTests
 
 			textInputPrompt
 				.RequestKeyValueInputAsync(
-					Arg.Any<KeyValueInputParameters>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<KeyValueInputParameters>())
 				.Returns(new KeyValueInput
 				{
 					Key = "Notes"

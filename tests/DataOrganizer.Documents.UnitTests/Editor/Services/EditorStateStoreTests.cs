@@ -74,7 +74,7 @@ internal sealed class EditorStateStoreTests
 		// Assert
 		await dbAccess
 			.Received(1)
-			.UpdateFileEditorStateAsync(fileId, state, Arg.Any<CancellationToken>());
+			.UpdateFileEditorStateAsync(fileId, state);
 	}
 	#endregion
 }

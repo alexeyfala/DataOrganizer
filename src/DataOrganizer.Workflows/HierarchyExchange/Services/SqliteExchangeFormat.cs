@@ -2,7 +2,6 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Shared.Common;
 using DataOrganizer.Workflows.HierarchyExchange.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
@@ -48,13 +47,13 @@ public sealed class SqliteExchangeFormat : IExchangeFormat
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ExportAsync(string filePath, CancellationToken token = default)
+	public Task ExportAsync(string filePath)
 	{
-		return _dbBackupService.CopyToAsync(filePath, token);
+		return _dbBackupService.CopyToAsync(filePath);
 	}
 
 	/// <inheritdoc />
-	public Task<LoadedEntities?> ReadAsync(string filePath, CancellationToken token = default)
+	public Task<LoadedEntities?> ReadAsync(string filePath)
 	{
 		LoadedEntities? result = _dbImporter.IsValidSqliteDatabase(filePath)
 			? _dbImporter.LoadEntities(filePath)

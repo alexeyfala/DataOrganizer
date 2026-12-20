@@ -108,7 +108,7 @@ internal sealed class CopyHistoryViewModelTests
 			WorkSession session = new();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier
@@ -185,7 +185,7 @@ internal sealed class CopyHistoryViewModelTests
 			WorkSession session = new();
 
 			dbAccess
-				.ExistsAsync(files[1].Id, Arg.Any<CancellationToken>())
+				.ExistsAsync(files[1].Id)
 				.Returns(true);
 
 			fileTextCopier

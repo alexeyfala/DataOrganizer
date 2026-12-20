@@ -21,11 +21,11 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
-using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Helpers;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Messages;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
+using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using SharpHook;
@@ -133,7 +133,7 @@ internal sealed class KeyboardInputHookTests
 		sut.Dispose();
 
 		// Assert
-		Func<Task> start = () => sut.StartTrackingAsync();
+		Func<Task> start = sut.StartTrackingAsync;
 
 		await start
 			.Should()
@@ -212,11 +212,11 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.Received(1)
-			.CopyAsync(fired, Arg.Any<CancellationToken>());
+			.CopyAsync(fired);
 
 		await hotkeyContentCopier
 			.DidNotReceive()
-			.CopyAsync(longer, Arg.Any<CancellationToken>());
+			.CopyAsync(longer);
 	}
 
 	/// <summary>
@@ -260,7 +260,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.DidNotReceive()
-			.CopyAsync(dto, Arg.Any<CancellationToken>());
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -283,7 +283,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -358,7 +358,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -436,7 +436,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -517,7 +517,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -601,7 +601,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -681,7 +681,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -755,7 +755,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		ObservableCollection<ExplorerItemDtoBase> hierarchy = [];
 
@@ -829,7 +829,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -943,7 +943,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.DidNotReceive()
-			.CopyAsync(dto, Arg.Any<CancellationToken>());
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -988,7 +988,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.Received(1)
-			.CopyAsync(dto, Arg.Any<CancellationToken>());
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -1030,7 +1030,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.Received(copyCount)
-			.CopyAsync(dto, Arg.Any<CancellationToken>());
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -1057,7 +1057,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		IClipboardAccessor clipboard = Substitute.For<IClipboardAccessor>();
 
@@ -1131,7 +1131,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		ObservableCollection<ExplorerItemDtoBase> hierarchy = [dto];
 
@@ -1194,7 +1194,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(hotkey.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(hotkey));
 
 		byte[] decrypted = TextDefaults
 			.Encoding
@@ -1379,7 +1379,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await hotkeyContentCopier
 			.DidNotReceive()
-			.CopyAsync(dto, Arg.Any<CancellationToken>());
+			.CopyAsync(dto);
 	}
 
 	/// <summary>
@@ -1463,7 +1463,7 @@ internal sealed class KeyboardInputHookTests
 
 		dto
 			.Hotkeys
-			.AddRange(keyStrokes.ToHotkeyDtos());
+			.AddRange(HotkeyFactory.CreateHotkeyDtos(keyStrokes));
 
 		return dto;
 	}

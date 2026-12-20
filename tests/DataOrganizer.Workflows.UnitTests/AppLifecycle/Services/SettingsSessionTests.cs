@@ -194,7 +194,7 @@ internal sealed class SettingsSessionTests
 
 			await hook
 				.Received(1)
-				.StartTrackingAsync(Arg.Any<CancellationToken>());
+				.StartTrackingAsync();
 
 			settingsStore
 				.Received(1)
