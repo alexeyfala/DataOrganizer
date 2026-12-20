@@ -76,43 +76,21 @@ internal static class PropertyWriteReader
 	/// </summary>
 	private static IEnumerable<SimpleNameSyntax> EnumerateLaterTargets(SyntaxNode node)
 	{
-		ExpressionSyntax? target = node switch
+		IEnumerable<SimpleNameSyntax> names = node switch
 		{
-			// A member that an initializer fills in place is read, not written.
-			AssignmentExpressionSyntax { Right: InitializerExpressionSyntax } => null,
-			AssignmentExpressionSyntax assignment => assignment.Left,
-			PrefixUnaryExpressionSyntax unary when IsIncrement(unary) => unary.Operand,
-			PostfixUnaryExpressionSyntax unary when IsIncrement(unary) => unary.Operand,
-			_ => null
+			AssignmentExpressionSyntax assignment => WriteTargetReader.EnumerateWritten(assignment),
+			PrefixUnaryExpressionSyntax unary when IsIncrement(unary) => WriteTargetReader.EnumerateNames(unary.Operand),
+			PostfixUnaryExpressionSyntax unary when IsIncrement(unary) => WriteTargetReader.EnumerateNames(unary.Operand),
+			_ => []
 		};
-
-		if (target is null)
-		{
-			return [];
-		}
 
 		// An initializer names the members of the object it fills, which is new only in a creation or a with expression.
 		if (node is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax initializer })
 		{
-			return initializer.Parent is BaseObjectCreationExpressionSyntax or WithExpressionSyntax ? [] : EnumerateNames(target);
+			return initializer.Parent is BaseObjectCreationExpressionSyntax or WithExpressionSyntax ? [] : names;
 		}
 
-		return EnumerateNames(target).Where(static x => !IsOwnWriteAtCreation(x));
-	}
-
-	/// <summary>
-	/// Enumerates the names a target of a write writes: the name of a member or of a local, or each name of a tuple.
-	/// </summary>
-	private static IEnumerable<SimpleNameSyntax> EnumerateNames(ExpressionSyntax target)
-	{
-		return target switch
-		{
-			SimpleNameSyntax name => [name],
-			MemberAccessExpressionSyntax access => [access.Name],
-			MemberBindingExpressionSyntax binding => [binding.Name],
-			TupleExpressionSyntax tuple => tuple.Arguments.SelectMany(static x => EnumerateNames(x.Expression)),
-			_ => []
-		};
+		return names.Where(static x => !IsOwnWriteAtCreation(x));
 	}
 
 	/// <summary>

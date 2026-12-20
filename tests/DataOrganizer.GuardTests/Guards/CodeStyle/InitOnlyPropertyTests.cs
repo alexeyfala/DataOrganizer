@@ -9,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 
@@ -27,9 +26,10 @@ internal sealed partial class InitOnlyPropertyTests
 	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 
 	/// <summary>
-	/// Names of a binding as a markup extension and as an element.
+	/// Types of the bindings whose source is a property of the code; a template binding has a property of its control as
+	/// its source.
 	/// </summary>
-	private static readonly string[] BindingNames = ["Binding", "CompiledBinding"];
+	private static readonly string[] BindingNames = ["Binding", "CompiledBinding", "ReflectionBinding"];
 	#endregion
 
 	#region Methods
@@ -111,26 +111,12 @@ internal sealed partial class InitOnlyPropertyTests
 	/// </summary>
 	private static IEnumerable<string> EnumerateWritingBindingNames()
 	{
-		foreach (XElement element in RepositoryFiles.EnumerateProjectMarkup().SelectMany(static x => x.Document.Descendants()))
-		{
-			if (BindingNames.Contains(element.Name.LocalName)
-				&& FindWrittenName(element.Attribute("Path")?.Value, element.Attribute("Mode")?.Value) is { } elementName)
-			{
-				yield return elementName;
-			}
-
-			foreach (XAttribute attribute in element.Attributes())
-			{
-				if (MarkupExtensionParser.Parse(attribute.Value) is { } extension
-					&& BindingNames.Contains(extension.TypeName)
-					&& FindWrittenName(
-						extension.Arguments.FirstOrDefault(static x => x.Name is null or "Path")?.Literal,
-						extension.Arguments.FirstOrDefault(static x => x.Name == "Mode")?.Literal) is { } attributeName)
-				{
-					yield return attributeName;
-				}
-			}
-		}
+		return RepositoryFiles
+			.EnumerateProjectMarkup()
+			.SelectMany(static x => MarkupBindingReader.Read(x.Document))
+			.Where(static x => BindingNames.Contains(x.TypeName))
+			.Select(static x => FindWrittenName(x.Path, x.Mode))
+			.OfType<string>();
 	}
 
 	/// <summary>
