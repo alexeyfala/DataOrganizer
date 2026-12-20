@@ -1,7 +1,7 @@
 using Avalonia;
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
-using DataOrganizer.GuardTests.TestHelpers.TestStyle;
 using DataOrganizer.TestSupport.Guards;
 using System;
 using System.Collections.Generic;
@@ -82,7 +82,7 @@ internal sealed partial class ContainerBuiltClassTests
 	{
 		Assembly[] assemblies = AppAssemblies.Enumerate();
 
-		HashSet<Type> builtByApp = [.. assemblies.SelectMany(ConstructorCallReader.ReadBuiltTypes)];
+		HashSet<Type> builtByApp = [.. assemblies.SelectMany(IlCallReader.ReadBuiltTypes)];
 
 		return assemblies
 			.SelectMany(static x => x.GetTypes())

@@ -65,7 +65,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 		[
 			.. properties
 				.Where(x => !markupNames.Contains(x.Name) && !referenced.Contains(x) && !ReadsWrapper(x, reads[x.Name]))
-				.Select(Describe)
+				.Select(static x => SymbolDescription.Describe(x.Field))
 		];
 
 		// Assert
@@ -99,16 +99,6 @@ internal sealed class UnreadAvaloniaPropertyTests
 			.GetSymbolInfo(access.Expression)
 			.Symbol is IFieldSymbol owned
 			&& owned.Locations.All(static x => x.IsInMetadata);
-	}
-
-	/// <summary>
-	/// Describes a property by the file and the line of its field, its type and the name of its field.
-	/// </summary>
-	private static string Describe(AvaloniaPropertyDeclaration property)
-	{
-		FileLinePositionSpan span = property.Field.Locations[0].GetLineSpan();
-
-		return $"{span.Path}:{span.StartLinePosition.Line + 1} {property.Field.ContainingType.Name}.{property.Field.Name}";
 	}
 
 	/// <summary>

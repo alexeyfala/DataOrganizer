@@ -51,7 +51,7 @@ internal sealed class InitOnlyPropertyTests
 		[
 			.. properties
 				.Where(x => !boundNames.Contains(x.Name) && !writes[x.Name].Any(write => PropertyWriteReader.Writes(write, x)))
-				.Select(Describe)
+				.Select(static x => SymbolDescription.Describe(x))
 		];
 
 		// Assert
@@ -66,16 +66,6 @@ internal sealed class InitOnlyPropertyTests
 	#endregion
 
 	#region Helpers
-	/// <summary>
-	/// Describes a property by its file, its line, its type and its name.
-	/// </summary>
-	private static string Describe(IPropertySymbol property)
-	{
-		FileLinePositionSpan span = property.Locations[0].GetLineSpan();
-
-		return $"{span.Path}:{span.StartLinePosition.Line + 1} {property.ContainingType.Name}.{property.Name}";
-	}
-
 	/// <summary>
 	/// Enumerates the auto-properties of the classes and the structs of the application whose <c>set</c> is open to other
 	/// types: no static, overriding or partial property, none that implements the <c>set</c> of an interface.

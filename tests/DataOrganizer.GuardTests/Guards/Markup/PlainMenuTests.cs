@@ -47,7 +47,7 @@ internal sealed class PlainMenuTests
 	public void Code_Builds_No_Plain_Menu()
 	{
 		// Arrange
-		Type[] built = [.. ConstructorCallReader.ReadBuiltTypes(typeof(App).Assembly)];
+		Type[] built = [.. IlCallReader.ReadBuiltTypes(typeof(App).Assembly)];
 
 		// Act
 		string[] plainMenus = [.. built

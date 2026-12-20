@@ -75,7 +75,7 @@ internal sealed class UnreadPropertyTests
 		[
 			.. methods
 				.Where(x => !markupNames.Contains(GetCommandName(x)) && !codeNames.Contains(GetCommandName(x)))
-				.Select(static x => Describe(x, GetCommandName(x)))
+				.Select(static x => SymbolDescription.Describe(x, GetCommandName(x)))
 		];
 
 		// Assert
@@ -111,7 +111,7 @@ internal sealed class UnreadPropertyTests
 		[
 			.. properties
 				.Where(x => !markupNames.Contains(x.Name) && !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x)))
-				.Select(static x => Describe(x, x.Name))
+				.Select(static x => SymbolDescription.Describe(x))
 		];
 
 		// Assert
@@ -126,16 +126,6 @@ internal sealed class UnreadPropertyTests
 	#endregion
 
 	#region Helpers
-	/// <summary>
-	/// Describes a member by its file, its line, its type and the name it gives.
-	/// </summary>
-	private static string Describe(ISymbol member, string name)
-	{
-		FileLinePositionSpan span = member.Locations[0].GetLineSpan();
-
-		return $"{span.Path}:{span.StartLinePosition.Line + 1} {member.ContainingType.Name}.{name}";
-	}
-
 	/// <summary>
 	/// Enumerates the methods of the application marked with <c>[RelayCommand]</c>.
 	/// </summary>

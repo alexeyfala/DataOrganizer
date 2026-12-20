@@ -62,7 +62,7 @@ internal sealed class PropertyAccessibilityTests
 		[
 			.. readInside
 				.Where(x => !IsWrittenOutside(x, writes[x.Name]))
-				.Select(Describe)
+				.Select(static x => SymbolDescription.Describe(x))
 		];
 
 		// Assert
@@ -77,16 +77,6 @@ internal sealed class PropertyAccessibilityTests
 	#endregion
 
 	#region Helpers
-	/// <summary>
-	/// Describes a property by its file, its line, its type and its name.
-	/// </summary>
-	private static string Describe(IPropertySymbol property)
-	{
-		FileLinePositionSpan span = property.Locations[0].GetLineSpan();
-
-		return $"{span.Path}:{span.StartLinePosition.Line + 1} {property.ContainingType.Name}.{property.Name}";
-	}
-
 	/// <summary>
 	/// Enumerates the names of the properties the markup of the application reads, may write through a binding or sets.
 	/// </summary>
