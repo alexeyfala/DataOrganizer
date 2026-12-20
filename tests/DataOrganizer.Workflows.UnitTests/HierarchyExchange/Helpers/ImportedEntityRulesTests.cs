@@ -44,9 +44,7 @@ internal sealed class ImportedEntityRulesTests
 	public void PlaceAfter_Puts_The_Top_Level_Objects_After_The_Tree()
 	{
 		// Arrange
-		FileDto treeFile = ItemDtoFactory.CreateFileDto();
-
-		treeFile.Index = 7;
+		FileDto treeFile = ItemDtoFactory.CreateFileDto(index: 7);
 
 		FolderEntity folder = EntityFactory.CreateFolder();
 

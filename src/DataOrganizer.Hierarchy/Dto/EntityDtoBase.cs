@@ -11,6 +11,6 @@ public abstract class EntityDtoBase
 	public required Guid Id { get; init; }
 
 	/// <inheritdoc cref="EntityBase.Index" />
-	public required int Index { get; set; }
+	public required int Index { get; init; }
 	#endregion
 }

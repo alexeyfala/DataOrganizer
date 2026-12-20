@@ -936,17 +936,11 @@ internal sealed class HierarchyExtensionsTests
 	public void SortByIndexRecursively_Sorts_Top_Level_And_Nested_Children_By_Index()
 	{
 		// Arrange
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(index: 1);
 
-		folder.Index = 1;
+		FileDto child1 = ItemDtoFactory.CreateFileDto(index: 30);
 
-		FileDto child1 = ItemDtoFactory.CreateFileDto();
-
-		child1.Index = 30;
-
-		FileDto child2 = ItemDtoFactory.CreateFileDto();
-
-		child2.Index = 10;
+		FileDto child2 = ItemDtoFactory.CreateFileDto(index: 10);
 
 		folder
 			.Children
@@ -956,9 +950,7 @@ internal sealed class HierarchyExtensionsTests
 			.Children
 			.Add(child2);
 
-		FileDto rootFile = ItemDtoFactory.CreateFileDto();
-
-		rootFile.Index = 0;
+		FileDto rootFile = ItemDtoFactory.CreateFileDto(index: 0);
 
 		ExplorerItemDtoBase[] hierarchy = [folder, rootFile];
 
@@ -987,13 +979,9 @@ internal sealed class HierarchyExtensionsTests
 
 		FolderDto subfolder = ItemDtoFactory.CreateFolderDto();
 
-		FileDto later = ItemDtoFactory.CreateFileDto();
+		FileDto later = ItemDtoFactory.CreateFileDto(index: 30);
 
-		later.Index = 30;
-
-		FileDto earlier = ItemDtoFactory.CreateFileDto();
-
-		earlier.Index = 10;
+		FileDto earlier = ItemDtoFactory.CreateFileDto(index: 10);
 
 		subfolder
 			.Children
@@ -1025,15 +1013,11 @@ internal sealed class HierarchyExtensionsTests
 		// Arrange
 		FolderDto rootFolder = ItemDtoFactory.CreateFolderDto();
 
-		FolderDto childFolder = ItemDtoFactory.CreateFolderDto();
-
-		childFolder.ParentId = rootFolder.Id;
+		FolderDto childFolder = ItemDtoFactory.CreateFolderDto(parentId: rootFolder.Id);
 
 		FileDto rootFile = ItemDtoFactory.CreateFileDto();
 
-		FileDto childFile = ItemDtoFactory.CreateFileDto();
-
-		childFile.ParentId = childFolder.Id;
+		FileDto childFile = ItemDtoFactory.CreateFileDto(parentId: childFolder.Id);
 
 		FolderDto[] folders = [rootFolder, childFolder];
 
@@ -1074,13 +1058,9 @@ internal sealed class HierarchyExtensionsTests
 		// Arrange
 		Guid missingParentId = Guid.NewGuid();
 
-		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(parentId: missingParentId);
 
-		folder.ParentId = missingParentId;
-
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		file.ParentId = missingParentId;
+		FileDto file = ItemDtoFactory.CreateFileDto(parentId: missingParentId);
 
 		FolderDto[] folders = [folder];
 

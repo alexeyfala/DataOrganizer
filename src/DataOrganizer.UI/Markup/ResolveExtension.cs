@@ -13,14 +13,13 @@ public sealed class ResolveExtension : MarkupExtension
 	/// <summary>
 	/// Key of a service registered under one; <c>null</c> for a service registered without a key.
 	/// </summary>
-	public object? Key { get; set; }
+	public object? Key { get; init; }
 
 	/// <summary>
-	/// Type to resolve. The public setter is required by the XAML markup-extension contract: the parser may assign the
-	/// value positionally through the constructor (<c>{markup:Resolve {x:Type …}}</c>) or by name through the setter
+	/// Type to resolve, given positionally through the constructor (<c>{markup:Resolve {x:Type …}}</c>) or by name
 	/// (<c>{markup:Resolve Type={x:Type …}}</c>).
 	/// </summary>
-	public Type? Type { get; set; }
+	public Type? Type { get; init; }
 	#endregion
 
 	#region Constructors

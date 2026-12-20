@@ -185,9 +185,7 @@ internal sealed class EntityLoaderTests
 
 		FolderDto plainFolder = ItemDtoFactory.CreateFolderDto();
 
-		FileDto keptFile = ItemDtoFactory.CreateFileDto();
-
-		keptFile.ParentId = keeper.Id;
+		FileDto keptFile = ItemDtoFactory.CreateFileDto(parentId: keeper.Id);
 
 		FileDto plainFile = ItemDtoFactory.CreateFileDto();
 

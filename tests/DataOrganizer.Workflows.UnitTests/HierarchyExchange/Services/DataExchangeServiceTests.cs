@@ -1994,13 +1994,9 @@ internal sealed class DataExchangeServiceTests
 	public async Task ImportDataAsync_Puts_The_Appended_Objects_After_The_Tree()
 	{
 		// Arrange
-		FolderDto first = ItemDtoFactory.CreateFolderDto();
+		FolderDto first = ItemDtoFactory.CreateFolderDto(index: 3);
 
-		first.Index = 3;
-
-		FolderDto last = ItemDtoFactory.CreateFolderDto();
-
-		last.Index = 7;
+		FolderDto last = ItemDtoFactory.CreateFolderDto(index: 7);
 
 		FolderEntity folder = EntityFactory.CreateFolder();
 

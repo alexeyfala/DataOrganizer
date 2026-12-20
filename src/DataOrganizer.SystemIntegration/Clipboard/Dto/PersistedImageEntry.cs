@@ -9,6 +9,6 @@ public sealed class PersistedImageEntry : PersistedClipboardEntryBase
 	/// <summary>
 	/// Original full-size PNG bytes.
 	/// </summary>
-	public byte[] OriginalPng { get; set; } = [];
+	public byte[] OriginalPng { get; init; } = [];
 	#endregion
 }

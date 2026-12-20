@@ -16,7 +16,7 @@ public sealed class PersistedClipboardLog
 	/// <summary>
 	/// Payload schema version (see <see cref="CurrentVersion" />).
 	/// </summary>
-	public int Version { get; set; } = CurrentVersion;
+	public int Version { get; init; } = CurrentVersion;
 	#endregion
 
 	#region Data

@@ -40,7 +40,7 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 	/// Runs a tick at an interval until the tick returns <c>false</c>, <see cref="DispatcherTimer.Run" /> by default;
 	/// disposing the result stops it.
 	/// </summary>
-	internal Func<Func<bool>, TimeSpan, IDisposable> RunTimer { get; set; } =
+	internal Func<Func<bool>, TimeSpan, IDisposable> RunTimer { get; init; } =
 		static (tick, interval) => DispatcherTimer.Run(tick, interval);
 	#endregion
 

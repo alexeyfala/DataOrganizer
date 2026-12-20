@@ -11,11 +11,11 @@ public sealed class XmlSample
 	/// <summary>
 	/// Name kept in the sample.
 	/// </summary>
-	public string Name { get; set; } = string.Empty;
+	public string Name { get; init; } = string.Empty;
 
 	/// <summary>
 	/// Number kept in the sample.
 	/// </summary>
-	public int Number { get; set; }
+	public int Number { get; init; }
 	#endregion
 }

@@ -43,7 +43,7 @@ public closed partial class ExplorerItemDtoBase : EntityDtoBase, INamed
 	public FolderDto? Parent { get; set; }
 
 	/// <inheritdoc cref="ExplorerItemBase.ParentId" />
-	public Guid? ParentId { get; set; }
+	public Guid? ParentId { get; init; }
 
 	/// <inheritdoc cref="ExplorerItemBase.UpdatedAt" />
 	public required DateTime UpdatedAt { get; set; }
