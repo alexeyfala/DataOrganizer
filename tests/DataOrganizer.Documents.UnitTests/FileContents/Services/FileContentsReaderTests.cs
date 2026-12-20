@@ -79,7 +79,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -287,7 +286,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -352,7 +350,6 @@ internal sealed class FileContentsReaderTests
 					folder,
 					Header,
 					Arg.Any<string?>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 

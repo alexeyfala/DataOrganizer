@@ -8,7 +8,6 @@ using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
@@ -65,8 +64,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>
@@ -112,8 +110,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			expected,
-			Arg.Any<CancellationToken>());
+			expected);
 	}
 
 	/// <summary>
@@ -137,8 +134,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>
@@ -186,8 +182,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>

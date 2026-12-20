@@ -581,8 +581,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			CancellationToken.None);
+			scrollToRecord);
 	}
 
 	/// <inheritdoc cref="AddKeyValueAsync" />
@@ -604,8 +603,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			CancellationToken.None);
+			scrollToRecord);
 	}
 
 	/// <inheritdoc cref="AddValueAsync" />
@@ -625,8 +623,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 		return AddRecordAsync(
 			record,
 			group,
-			scrollToRecord,
-			CancellationToken.None);
+			scrollToRecord);
 	}
 
 	/// <summary>
@@ -873,8 +870,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	private async Task AddRecordAsync(
 		DatasetRecordBase record,
 		RecordsGroup? group,
-		bool scrollToRecord,
-		CancellationToken token)
+		bool scrollToRecord)
 	{
 		DatasetRecordTree.Add(Records, record, group);
 
@@ -885,7 +881,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 			? _dispatcher.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
 			: Task.CompletedTask;
 
-		await SaveContentsAsync(FileContentsChange.Edit, token).ConfigureAwait(false);
+		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
 
 		await shown.ConfigureAwait(false);
 	}

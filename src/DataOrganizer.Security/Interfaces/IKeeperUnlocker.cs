@@ -1,7 +1,6 @@
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Security.Helpers;
 using System.Runtime.CompilerServices;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Interfaces;
@@ -25,7 +24,6 @@ public interface IKeeperUnlocker
 		IPasswordKeeper keeper,
 		string header,
 		string? label = null,
-		CancellationToken token = default,
 		[CallerMemberName] string callerName = "");
 	#endregion
 }

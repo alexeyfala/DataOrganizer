@@ -106,7 +106,7 @@ internal sealed class DataExchangeServiceTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -145,8 +145,7 @@ internal sealed class DataExchangeServiceTests
 		await serializer.Received(1).SerializeAsync(
 			Arg.Is<Stream>(x => ((FileSystemStream)x).Name == fileSystem.Path.GetFullPath(filePath)),
 			Arg.Is<ExplorerItemBase[]>(x => x.SequenceEqual(entities)),
-			JsonDefaults.Options,
-			Arg.Any<CancellationToken>());
+			JsonDefaults.Options);
 	}
 
 	/// <summary>
@@ -213,7 +212,7 @@ internal sealed class DataExchangeServiceTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -635,7 +634,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -849,7 +848,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -961,7 +960,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns(default(ExplorerItemBase[]));
 
 			builder.RegisterInstance<IFileSystem>(fileSystem);
@@ -1077,7 +1076,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -1162,7 +1161,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns(entities);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1252,7 +1251,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([folder, subfolder, file]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1432,7 +1431,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -1503,7 +1502,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(new XDocument(new XElement("ArrayOfEntry")));
 
 			serializer
@@ -1802,7 +1801,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([.. EntityFactory.CreateFolders(2)]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -2039,7 +2038,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([folder, file, child]);
 
 			builder.RegisterInstance(dbBackupService);
@@ -2127,7 +2126,7 @@ internal sealed class DataExchangeServiceTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns([.. folders, .. files]);
 
 			IEntityLoader entityLoader = Substitute.For<IEntityLoader>();
@@ -2228,7 +2227,7 @@ internal sealed class DataExchangeServiceTests
 			IXmlSerializer serializer = Substitute.For<IXmlSerializer>();
 
 			serializer
-				.LoadDocumentAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.LoadDocumentAsync(Arg.Any<Stream>())
 				.Returns(document);
 
 			serializer

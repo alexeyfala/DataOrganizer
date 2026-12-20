@@ -1,6 +1,5 @@
 using DataOrganizer.Security.Enums;
 using DataOrganizer.Security.Helpers;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Interfaces;
@@ -18,7 +17,6 @@ public interface IPasswordPrompt
 		string header,
 		string? label = null,
 		string? description = null,
-		PasswordPromptMode mode = PasswordPromptMode.Verify,
-		CancellationToken token = default);
+		PasswordPromptMode mode = PasswordPromptMode.Verify);
 	#endregion
 }

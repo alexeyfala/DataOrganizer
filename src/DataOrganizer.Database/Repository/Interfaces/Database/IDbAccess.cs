@@ -53,9 +53,8 @@ public interface IDbAccess
 	/// Deletes a folder with everything in it, or a file with its hotkeys; <c>false</c> when there is no such object.
 	/// </summary>
 	/// <exception cref="DatabaseNotWritableException">The database does not accept changes.</exception>
-	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The rows could not be deleted.</exception>
-	Task<bool> DeleteAsync(EntityKind kind, Guid id, CancellationToken token = default);
+	Task<bool> DeleteAsync(EntityKind kind, Guid id);
 
 	/// <summary>
 	/// Deletes <see cref="FileEntity.Hotkeys" /> from the database by file identifier.
@@ -78,9 +77,8 @@ public interface IDbAccess
 		CancellationToken token = default);
 
 	/// <inheritdoc cref="IFolderRepository.GetAllAsync" />
-	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be read.</exception>
-	Task<FolderEntity[]> GetAllFoldersAsync(CancellationToken token = default);
+	Task<FolderEntity[]> GetAllFoldersAsync();
 
 	/// <summary>
 	/// Returns <see cref="ValidatedContents" />.
@@ -101,9 +99,8 @@ public interface IDbAccess
 	/// <summary>
 	/// Returns <see cref="FileEntity.EditorState" />.
 	/// </summary>
-	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be read.</exception>
-	Task<string?> GetFileEditorStateAsync(Guid id, CancellationToken token = default);
+	Task<string?> GetFileEditorStateAsync(Guid id);
 
 	/// <summary>
 	/// Gives a folder or a file a new name and date of change; <c>false</c> when there is no such object.
@@ -129,9 +126,8 @@ public interface IDbAccess
 	/// Writes <see cref="FolderEntity.EncryptedDek" />; <c>false</c> when there is no such folder.
 	/// </summary>
 	/// <exception cref="DatabaseNotWritableException">The database does not accept changes.</exception>
-	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The property could not be written.</exception>
-	Task<bool> UpdateEncryptedDekAsync(Guid folderId, byte[] encryptedDek, CancellationToken token = default);
+	Task<bool> UpdateEncryptedDekAsync(Guid folderId, byte[] encryptedDek);
 
 	/// <summary>
 	/// Writes <see cref="FileEntity.Contents" /> with the date of change; a <c>null</c> date keeps the one the file has.

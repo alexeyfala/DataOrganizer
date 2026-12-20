@@ -175,10 +175,10 @@ public sealed class KeyboardInputHook :
 	}
 
 	/// <inheritdoc />
-	public async Task StopTrackingAsync(CancellationToken token = default)
+	public async Task StopTrackingAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		_logger.LogInformation("Stop global keyboard input tracking");
@@ -188,7 +188,7 @@ public sealed class KeyboardInputHook :
 		_inputStack.Clear();
 
 		await _hookRunner
-			.StopAsync(token)
+			.StopAsync()
 			.ConfigureAwait(false);
 	}
 

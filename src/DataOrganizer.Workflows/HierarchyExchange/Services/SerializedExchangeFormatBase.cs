@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
@@ -63,8 +62,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 	{
 		return WriteAsync(
 			filePath,
-			static _ => true,
-			CancellationToken.None);
+			static _ => true);
 	}
 
 	/// <inheritdoc />
@@ -72,8 +70,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 	{
 		return WriteAsync(
 			filePath,
-			x => ids.Contains(x.Id),
-			CancellationToken.None);
+			x => ids.Contains(x.Id));
 	}
 
 	/// <inheritdoc />
@@ -92,7 +89,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 
 		await using (stream.ConfigureAwait(false))
 		{
-			entities = await ReadDocumentAsync(stream, CancellationToken.None).ConfigureAwait(false);
+			entities = await ReadDocumentAsync(stream).ConfigureAwait(false);
 		}
 
 		if (entities is null)
@@ -110,12 +107,12 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 	/// <summary>
 	/// Reads the objects of the document in <paramref name="stream" />; <c>null</c> when it holds none.
 	/// </summary>
-	protected abstract Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream, CancellationToken token);
+	protected abstract Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream);
 
 	/// <summary>
 	/// Writes <paramref name="entities" /> into <paramref name="stream" /> as a document.
 	/// </summary>
-	protected abstract Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities, CancellationToken token);
+	protected abstract Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities);
 	#endregion
 
 	#region Helpers
@@ -124,15 +121,14 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 	/// </summary>
 	private async Task WriteAsync(
 		string filePath,
-		Func<ExplorerItemBase, bool> isExported,
-		CancellationToken token)
+		Func<ExplorerItemBase, bool> isExported)
 	{
 		FolderEntity[] folders = await _dbAccess
-			.GetAllFoldersAsync(token)
+			.GetAllFoldersAsync()
 			.ConfigureAwait(false);
 
 		FileEntity[] files = await _dbAccess
-			.GetAllFilesAsync(OptionalFileProperties.Contents | OptionalFileProperties.EditorState, token)
+			.GetAllFilesAsync(OptionalFileProperties.Contents | OptionalFileProperties.EditorState)
 			.ConfigureAwait(false);
 
 		// Streaming serialization: the document goes directly to the file without being
@@ -149,8 +145,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 		{
 			await WriteDocumentAsync(
 				stream,
-				[.. folders.Concat<ExplorerItemBase>(files).Where(isExported)],
-				token).ConfigureAwait(false);
+				[.. folders.Concat<ExplorerItemBase>(files).Where(isExported)]).ConfigureAwait(false);
 		}
 	}
 	#endregion

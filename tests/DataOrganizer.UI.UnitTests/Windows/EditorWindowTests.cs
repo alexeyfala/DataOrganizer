@@ -60,7 +60,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
@@ -1047,7 +1046,7 @@ internal sealed class EditorWindowTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -1326,7 +1325,7 @@ internal sealed class EditorWindowTests
 			session.SetChecked(checkedFile.Id, true);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			// The scenario takes the object out of the tree before its answer comes.
@@ -1417,7 +1416,7 @@ internal sealed class EditorWindowTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);

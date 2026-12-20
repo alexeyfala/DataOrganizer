@@ -43,7 +43,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -1999,7 +1998,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The store answers on a thread of the pool, as a read from the database may, once the test lets it.
 			editorStateStore
-				.ReadAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<Guid>())
 				.Returns(_ => answer.Task.ContinueWith<string?>(_ => state, TaskScheduler.Default));
 
 			builder.RegisterInstance(dbAccess);
@@ -2301,8 +2300,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(group.Name), StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2335,8 +2333,7 @@ internal sealed class DatasetEditorViewModelTests
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(QuoteBuilder.Build(record.Key), StringComparison.Ordinal)
 				&& !x.Contains(record.Value!, StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2592,8 +2589,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(mask, StringComparison.Ordinal) && !x.Contains(value, StringComparison.Ordinal)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -2616,7 +2612,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(answer.Task);
 
 			serializer
@@ -4801,7 +4797,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			serializer
@@ -4861,7 +4857,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			serializer
@@ -4922,7 +4918,7 @@ internal sealed class DatasetEditorViewModelTests
 
 			// The dialog answers on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(answer.Task);
 
 			serializer
@@ -5158,7 +5154,7 @@ internal sealed class DatasetEditorViewModelTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			serializer

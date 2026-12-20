@@ -6,7 +6,6 @@ using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -58,7 +57,7 @@ public sealed class OpenFilesCloser : IOpenFilesCloser
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> TryCloseAsync(IReadOnlyCollection<FileDto> openedFiles, CancellationToken token = default)
+	public async Task<bool> TryCloseAsync(IReadOnlyCollection<FileDto> openedFiles)
 	{
 		if (openedFiles.Count == 0)
 		{
@@ -67,7 +66,7 @@ public sealed class OpenFilesCloser : IOpenFilesCloser
 
 		// Stryker disable once String : wording of a question
 		if (!await _confirmationPrompt
-			.RequestYesCancelAsync($"{Strings.CloseFilesBeingEdited}?", token)
+			.RequestYesCancelAsync($"{Strings.CloseFilesBeingEdited}?")
 			.ConfigureAwait(true))
 		{
 			return false;

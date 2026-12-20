@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Collections.Generic;
@@ -29,20 +28,31 @@ public abstract class RepositoryBase<T> where T : class
 	#endregion
 
 	#region Methods
-	/// <inheritdoc cref="DbSet{T}.AddAsync" />
-	public ValueTask<EntityEntry<T>> AddAsync(T entity, CancellationToken token)
+	/// <summary>
+	/// Starts tracking <paramref name="entity" /> as added; the next save writes it.
+	/// </summary>
+	/// <remarks>
+	/// Synchronous on purpose: EF Core makes an add asynchronous only for value generators that query the database, and
+	/// the keys here are <see cref="Guid" /> values made in memory.
+	/// </remarks>
+	public void Add(T entity)
 	{
-		return _context
+		_context
 			.Set<T>()
-			.AddAsync(entity, token);
+			.Add(entity);
 	}
 
-	/// <inheritdoc cref="DbSet{T}.AddRangeAsync(IEnumerable{T},CancellationToken)" />
-	public Task AddRangeAsync(IEnumerable<T> entities, CancellationToken token)
+	/// <summary>
+	/// Starts tracking <paramref name="entities" /> as added; the next save writes them.
+	/// </summary>
+	/// <remarks>
+	/// Synchronous for the reason given at <see cref="Add" />.
+	/// </remarks>
+	public void AddRange(IEnumerable<T> entities)
 	{
-		return _context
+		_context
 			.Set<T>()
-			.AddRangeAsync(entities, token);
+			.AddRange(entities);
 	}
 
 	/// <inheritdoc cref="EntityFrameworkQueryableExtensions.AnyAsync{TSource}(IQueryable{TSource},Expression{Func{TSource,bool}},CancellationToken)" />

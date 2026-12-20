@@ -14,7 +14,6 @@ using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.Workflows.AppLifecycle.Services;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
@@ -190,7 +189,7 @@ internal sealed class SettingsSessionTests
 		{
 			await hook
 				.Received(1)
-				.StopTrackingAsync(Arg.Any<CancellationToken>());
+				.StopTrackingAsync();
 
 			await hook
 				.Received(1)
@@ -254,7 +253,7 @@ internal sealed class SettingsSessionTests
 		// Assert
 		await clipboardLog
 			.Received(1)
-			.StartAsync(Arg.Any<CancellationToken>());
+			.StartAsync();
 	}
 
 	/// <summary>

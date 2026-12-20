@@ -118,7 +118,7 @@ internal sealed class SelectedFavoritesViewModelTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(copyHistory);

@@ -1,5 +1,4 @@
 using DataOrganizer.Hierarchy.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Interfaces;
@@ -15,7 +14,6 @@ public interface IKeeperDekWriter
 	/// </summary>
 	Task<bool> WriteAsync(
 		IPasswordKeeper keeper,
-		byte[] wrappedDek,
-		CancellationToken token = default);
+		byte[] wrappedDek);
 	#endregion
 }

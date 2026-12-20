@@ -6,7 +6,6 @@ using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.TestSupport.Common;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Services;
@@ -34,7 +33,7 @@ internal sealed class EditorStateStoreTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetFileEditorStateAsync(fileId, Arg.Any<CancellationToken>())
+				.GetFileEditorStateAsync(fileId)
 				.Returns(state);
 
 			builder.RegisterInstance(dbAccess);

@@ -109,7 +109,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	private CancellationTokenSource? _pendingClear;
 
 	/// <summary>
-	/// Linked cancellation source created on start from the user token.
+	/// Cancellation source of the polling loop, created on start.
 	/// </summary>
 	private CancellationTokenSource? _stopCts;
 	#endregion
@@ -349,7 +349,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 	}
 
 	/// <inheritdoc />
-	public Task StartAsync(CancellationToken token = default)
+	public Task StartAsync()
 	{
 		_logger.LogInformation($"{nameof(ClipboardLogService)}.{nameof(StartAsync)} requested.");
 
@@ -358,7 +358,7 @@ public sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger,
 			return Task.CompletedTask;
 		}
 
-		CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+		CancellationTokenSource cancellation = new();
 
 		Interlocked
 			.Exchange(ref _stopCts, cancellation)?

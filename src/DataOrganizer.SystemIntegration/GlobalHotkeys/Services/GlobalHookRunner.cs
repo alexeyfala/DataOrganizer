@@ -167,9 +167,7 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 			_exceptionHandler.Watch(runTask);
 
 			// The native hook is installed asynchronously.
-			bool isStarted = await WaitForAsync(
-				started.Task,
-				CancellationToken.None).ConfigureAwait(false);
+			bool isStarted = await WaitForAsync(started.Task).ConfigureAwait(false);
 
 			// Stryker disable once Boolean,Block,Statement : the branch only keeps a warning out of the log
 			if (isStarted)
@@ -186,10 +184,10 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 	}
 
 	/// <inheritdoc />
-	public async Task StopAsync(CancellationToken token = default)
+	public async Task StopAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		try
@@ -197,9 +195,7 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 			// Stopping a hook that has not finished starting fails.
 			if (_started is { } started)
 			{
-				_ = await WaitForAsync(
-					started.Task,
-					token).ConfigureAwait(false);
+				_ = await WaitForAsync(started.Task).ConfigureAwait(false);
 			}
 
 			if (!IsRunning)
@@ -221,9 +217,7 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 			}
 
 			// The native hook shuts down asynchronously.
-			bool isStopped = await WaitForAsync(
-				_runTask,
-				token).ConfigureAwait(false);
+			bool isStopped = await WaitForAsync(_runTask).ConfigureAwait(false);
 
 			// Stryker disable once Boolean,Block,Statement,Logical,Equality : the branch only keeps a warning out of the log
 			if (isStopped && failure is null)
@@ -272,17 +266,12 @@ public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
 	/// <summary>
 	/// Waits for <paramref name="signal" /> at most <see cref="HookTimeout" />; <c>false</c> when the time runs out.
 	/// </summary>
-	private async Task<bool> WaitForAsync(Task signal, CancellationToken token)
+	private async Task<bool> WaitForAsync(Task signal)
 	{
 		// A failed run is logged where it is watched, so only the end of the signal counts here.
 		await signal
-			.WaitAsync(
-				HookTimeout,
-				_timeProvider,
-				token)
+			.WaitAsync(HookTimeout, _timeProvider)
 			.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-
-		token.ThrowIfCancellationRequested();
 
 		return signal.IsCompleted;
 	}

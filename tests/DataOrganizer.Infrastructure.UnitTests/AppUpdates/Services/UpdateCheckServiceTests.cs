@@ -449,10 +449,12 @@ internal sealed class UpdateCheckServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="UpdateCheckService.CheckAsync" />: reports no update and leaves the timestamp untouched on a transport error.
+	/// <see cref="UpdateCheckService.CheckAsync" />: reports no update and leaves the timestamp untouched on a transport error
+	/// or a timeout of the request.
 	/// </summary>
 	[Test]
-	public async Task CheckAsync_Returns_None_On_Transport_Error()
+	[TestCaseSource(nameof(TransportFailures))]
+	public async Task CheckAsync_Returns_None_On_Transport_Error(Exception failure)
 	{
 		// Arrange
 		AppSettings settings = SettingsFactory.CreateSettings();
@@ -463,7 +465,7 @@ internal sealed class UpdateCheckServiceTests
 		{
 			IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
 
-			StubHttpMessageHandler handler = new(static _ => throw new HttpRequestException("boom"));
+			StubHttpMessageHandler handler = new(_ => throw failure);
 
 			factory
 				.CreateClient(Arg.Any<string>())
@@ -983,6 +985,15 @@ internal sealed class UpdateCheckServiceTests
 
 		return $"[{items}]";
 	}
+
+	/// <summary>
+	/// Failures a request to GitHub can end with: a transport error and a timeout.
+	/// </summary>
+	private static Exception[] TransportFailures() =>
+	[
+		new HttpRequestException("boom"),
+		new TaskCanceledException("timeout")
+	];
 	#endregion
 
 	#region Nested Types

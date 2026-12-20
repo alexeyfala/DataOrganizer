@@ -190,8 +190,8 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 		try
 		{
 			return hasKey
-				? await UnlockExistingAsync(password, CancellationToken.None).ConfigureAwait(false)
-				: await CreateNewKeyAsync(password, CancellationToken.None).ConfigureAwait(false);
+				? await UnlockExistingAsync(password).ConfigureAwait(false)
+				: await CreateNewKeyAsync(password).ConfigureAwait(false);
 		}
 		catch (InvalidCredentialException)
 		{
@@ -217,7 +217,7 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 	/// <summary>
 	/// Decrypts and maps the journal with the current key; empty on missing / corrupt / unknown-version data.
 	/// </summary>
-	internal async Task<IReadOnlyList<ClipboardLogEntryBase>> LoadEntriesAsync(CancellationToken token)
+	internal async Task<IReadOnlyList<ClipboardLogEntryBase>> LoadEntriesAsync()
 	{
 		if (!_fileSystem
 			.File
@@ -228,7 +228,7 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 
 		byte[] ciphertext = await _fileSystem
 			.File
-			.ReadAllBytesAsync(_historyFilePath, token)
+			.ReadAllBytesAsync(_historyFilePath)
 			.ConfigureAwait(false);
 
 		byte[] plaintext;
@@ -282,7 +282,7 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 	/// <summary>
 	/// Creates a fresh DEK, wraps it with <paramref name="password" />, and stores the wrapped key.
 	/// </summary>
-	private async Task<ClipboardLogUnlockResult> CreateNewKeyAsync(PinnedBuffer password, CancellationToken token)
+	private async Task<ClipboardLogUnlockResult> CreateNewKeyAsync(PinnedBuffer password)
 	{
 		using PinnedBuffer dek = _encryption.CreateRandomDek();
 
@@ -294,7 +294,7 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 		EnsureDirectory();
 
 		await _atomicFileWriter
-			.WriteAllBytesAsync(_keyFilePath, wrappedDek, token)
+			.WriteAllBytesAsync(_keyFilePath, wrappedDek)
 			.ConfigureAwait(false);
 
 		return _sessionKeyStore.Unlock(HistoryKeyId, dek)
@@ -357,11 +357,11 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 	/// <summary>
 	/// Unwraps an existing key with <paramref name="password" /> and loads the previous journal.
 	/// </summary>
-	private async Task<ClipboardLogUnlockResult> UnlockExistingAsync(PinnedBuffer password, CancellationToken token)
+	private async Task<ClipboardLogUnlockResult> UnlockExistingAsync(PinnedBuffer password)
 	{
 		byte[] wrappedDek = await _fileSystem
 			.File
-			.ReadAllBytesAsync(_keyFilePath, token)
+			.ReadAllBytesAsync(_keyFilePath)
 			.ConfigureAwait(false);
 
 		using PinnedBuffer dek = _encryption.Decrypt(
@@ -381,11 +381,10 @@ public sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 				dek,
 				password,
 				ContentIdentity.ClipboardDek,
-				(rewrapped, writeToken) => _atomicFileWriter.WriteAllBytesAsync(_keyFilePath, rewrapped, writeToken),
-				token)
+				rewrapped => _atomicFileWriter.WriteAllBytesAsync(_keyFilePath, rewrapped))
 			.ConfigureAwait(false);
 
-		IReadOnlyList<ClipboardLogEntryBase> entries = await LoadEntriesAsync(token).ConfigureAwait(false);
+		IReadOnlyList<ClipboardLogEntryBase> entries = await LoadEntriesAsync().ConfigureAwait(false);
 
 		return new(ClipboardLogStatus.Unlocked, entries);
 	}

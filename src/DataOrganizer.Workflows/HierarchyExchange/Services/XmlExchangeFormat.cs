@@ -5,7 +5,6 @@ using DataOrganizer.Shared.Common;
 using DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 using System.IO;
 using System.IO.Abstractions;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
@@ -47,12 +46,12 @@ public sealed class XmlExchangeFormat : SerializedExchangeFormatBase
 
 	#region Methods
 	/// <inheritdoc />
-	protected override async Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream, CancellationToken token)
+	protected override async Task<ExplorerItemBase[]?> ReadDocumentAsync(Stream stream)
 	{
 		// The document is read as a whole, so that hotkey names the library no longer knows
 		// can be replaced before the serializer rejects the whole file because of them.
 		XDocument document = await _xmlSerializer
-			.LoadDocumentAsync(stream, token)
+			.LoadDocumentAsync(stream)
 			.ConfigureAwait(false);
 
 		HotkeyXmlSanitizer.Sanitize(document);
@@ -61,7 +60,7 @@ public sealed class XmlExchangeFormat : SerializedExchangeFormatBase
 	}
 
 	/// <inheritdoc />
-	protected override Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities, CancellationToken token)
+	protected override Task WriteDocumentAsync(Stream stream, ExplorerItemBase[] entities)
 	{
 		_xmlSerializer.Serialize(stream, entities);
 

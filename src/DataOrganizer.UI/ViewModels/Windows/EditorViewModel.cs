@@ -1303,7 +1303,7 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc />
 	public void Receive(ConfirmUpdateMessage message)
 	{
-		message.Reply(_confirmationPrompt.RequestYesNoAsync(message.Text, token: message.Token));
+		message.Reply(_confirmationPrompt.RequestYesNoAsync(message.Text));
 	}
 
 	/// <inheritdoc />

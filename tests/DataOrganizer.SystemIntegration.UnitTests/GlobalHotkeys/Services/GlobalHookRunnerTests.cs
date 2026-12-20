@@ -319,7 +319,7 @@ internal sealed class GlobalHookRunnerTests
 		GlobalHookRunner sut = mock.Create<GlobalHookRunner>();
 
 		// Act
-		Func<Task> act = () => sut.StopAsync();
+		Func<Task> act = sut.StopAsync;
 
 		// Assert
 		await act
@@ -571,64 +571,6 @@ internal sealed class GlobalHookRunnerTests
 		logger
 			.DidNotReceive()
 			.Error(Arg.Any<HookException>(), Arg.Any<string>(), Arg.Any<string>());
-	}
-
-	/// <summary>
-	/// <see cref="GlobalHookRunner.StopAsync" />: a stop whose wait for an unfinished start is cancelled stops nothing.
-	/// </summary>
-	[Test]
-	public async Task StopAsync_Stops_Nothing_When_The_Wait_For_The_Start_Is_Cancelled()
-	{
-		// Arrange
-		// Without a context the end of the wait runs on this thread, so the start is over when the clock has moved.
-		SynchronizationContext.SetSynchronizationContext(null);
-
-		FakeTimeProvider time = new();
-
-		using ManualResetEventSlim stopped = new();
-
-		IGlobalHook hook = Substitute.For<IGlobalHook>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			// The hook runs until it is let go and never reports itself as enabled.
-			hook
-				.When(x => x.Run(GlobalHookType.Keyboard))
-				.Do(_ => stopped.Wait());
-
-			// Not running when the start asks, running when the stop would ask.
-			hook
-				.IsRunning
-				.Returns(false, true);
-
-			builder.RegisterInstance(hook);
-
-			builder.RegisterInstance<TimeProvider>(time);
-		});
-
-		GlobalHookRunner sut = mock.Create<GlobalHookRunner>();
-
-		Task starting = sut.StartAsync();
-
-		time.Advance(TimeSpan.FromSeconds(1));
-
-		await starting;
-
-		using CancellationTokenSource cancellation = new();
-
-		// Act
-		Task stopping = sut.StopAsync(cancellation.Token);
-
-		await cancellation.CancelAsync();
-
-		await stopping;
-
-		stopped.Set();
-
-		// Assert
-		hook
-			.DidNotReceive()
-			.Stop();
 	}
 
 	/// <summary>

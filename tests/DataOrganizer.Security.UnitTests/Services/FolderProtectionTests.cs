@@ -99,7 +99,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -118,15 +117,13 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 
 		await passwordPrompt.Received(1).RequestPasswordAsync(
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			PasswordPromptMode.Create,
-			Arg.Any<CancellationToken>());
+			PasswordPromptMode.Create);
 	}
 
 	/// <summary>
@@ -154,7 +151,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -200,7 +196,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -224,15 +219,13 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 
 		await passwordPrompt.Received(1).RequestPasswordAsync(
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>
@@ -259,7 +252,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -320,7 +312,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -463,7 +454,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -537,7 +527,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -593,7 +582,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -666,7 +654,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -683,7 +670,6 @@ internal sealed class FolderProtectionTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 	}
 
@@ -720,7 +706,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -806,7 +791,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -870,7 +854,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(dek);
 
@@ -967,7 +950,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -1028,7 +1010,6 @@ internal sealed class FolderProtectionTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -1119,8 +1100,7 @@ internal sealed class FolderProtectionTests
 			Arg.Any<string>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			PasswordPromptMode.Create,
-			Arg.Any<CancellationToken>());
+			PasswordPromptMode.Create);
 	}
 
 	/// <summary>
@@ -1343,8 +1323,7 @@ internal sealed class FolderProtectionTests
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<PasswordPromptMode>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<PasswordPromptMode>());
 	}
 
 	/// <summary>

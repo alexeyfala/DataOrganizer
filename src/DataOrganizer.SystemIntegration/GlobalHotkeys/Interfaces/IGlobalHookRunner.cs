@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
@@ -24,6 +23,6 @@ public interface IGlobalHookRunner
 	/// <summary>
 	/// Stops the hook and waits until it is actually stopped.
 	/// </summary>
-	Task StopAsync(CancellationToken token = default);
+	Task StopAsync();
 	#endregion
 }

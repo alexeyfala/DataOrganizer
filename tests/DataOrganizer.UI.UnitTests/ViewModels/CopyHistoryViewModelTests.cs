@@ -112,7 +112,7 @@ internal sealed class CopyHistoryViewModelTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			session
@@ -189,7 +189,7 @@ internal sealed class CopyHistoryViewModelTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			session

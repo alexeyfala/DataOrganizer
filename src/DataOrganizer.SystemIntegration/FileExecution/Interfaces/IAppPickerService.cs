@@ -1,5 +1,4 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -22,6 +21,6 @@ public interface IAppPickerService
 	/// picker dialog. Returns the selected <see cref="AssociatedAppInfo" /> or
 	/// <c>null</c> when the user cancels or no candidates exist on the current OS.
 	/// </summary>
-	Task<AssociatedAppInfo?> PickAppAsync(string filePath, CancellationToken token = default);
+	Task<AssociatedAppInfo?> PickAppAsync(string filePath);
 	#endregion
 }

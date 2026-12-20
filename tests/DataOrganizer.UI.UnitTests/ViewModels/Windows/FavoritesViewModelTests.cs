@@ -50,7 +50,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
@@ -791,7 +790,7 @@ internal sealed class FavoritesViewModelTests
 
 		// The popup content is read while the question is open: closing the popup clears it.
 		confirmationPrompt
-			.RequestYesNoAsync(text, Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.RequestYesNoAsync(text, Arg.Any<string>())
 			.Returns(_ =>
 			{
 				askedOver = sut.PopupContent;
@@ -800,7 +799,7 @@ internal sealed class FavoritesViewModelTests
 			});
 
 		// Act
-		bool answer = await messenger.Send(new ConfirmUpdateMessage(text, CancellationToken.None));
+		bool answer = await messenger.Send(new ConfirmUpdateMessage(text));
 
 		// Assert
 		answer

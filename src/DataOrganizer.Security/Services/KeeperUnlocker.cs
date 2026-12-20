@@ -3,7 +3,6 @@ using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
 using System;
 using System.Runtime.CompilerServices;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.Services;
@@ -57,7 +56,6 @@ public sealed class KeeperUnlocker : IKeeperUnlocker
 		IPasswordKeeper keeper,
 		string header,
 		string? label = null,
-		CancellationToken token = default,
 		[CallerMemberName] string callerName = "")
 	{
 		if (keeper.EncryptedDek is not { } wrapped)
@@ -66,7 +64,7 @@ public sealed class KeeperUnlocker : IKeeperUnlocker
 		}
 
 		using PinnedSecret password = await _passwordPrompt
-			.RequestPasswordAsync(header, label, token: token)
+			.RequestPasswordAsync(header, label)
 			.ConfigureAwait(false);
 
 		if (password.IsEmpty)
@@ -98,8 +96,7 @@ public sealed class KeeperUnlocker : IKeeperUnlocker
 				dek,
 				passwordBinary,
 				ContentIdentity.Dek,
-				(rewrapped, writeToken) => _keeperDekWriter.WriteAsync(keeper, rewrapped, writeToken),
-				token)
+				rewrapped => _keeperDekWriter.WriteAsync(keeper, rewrapped))
 			.ConfigureAwait(false);
 
 		return dek;

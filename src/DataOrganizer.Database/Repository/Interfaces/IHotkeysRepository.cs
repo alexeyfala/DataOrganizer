@@ -1,6 +1,5 @@
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Services;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,8 +12,8 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 public interface IHotkeysRepository
 {
 	#region Methods
-	/// <inheritdoc cref="RepositoryBase{T}.AddAsync" />
-	ValueTask<EntityEntry<HotkeyEntity>> AddAsync(HotkeyEntity entity, CancellationToken token = default);
+	/// <inheritdoc cref="RepositoryBase{T}.Add" />
+	void Add(HotkeyEntity entity);
 
 	/// <summary>
 	/// Removes entities from the database by owner ID.
@@ -24,6 +23,6 @@ public interface IHotkeysRepository
 	/// <summary>
 	/// Removes entities from the database by owner IDs.
 	/// </summary>
-	Task<int> RemoveRangeByOwnerIdsAsync(Guid[] ownerIds, CancellationToken token = default);
+	Task<int> RemoveRangeByOwnerIdsAsync(Guid[] ownerIds);
 	#endregion
 }

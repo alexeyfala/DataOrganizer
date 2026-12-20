@@ -7,12 +7,13 @@ using Microsoft.CodeAnalysis.CSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 
 /// <summary>
-/// Guards the optional parameters of the application against having no call that gives them a value; the calls of the
-/// tests do not count.
+/// Guards the optional parameters and the cancellation tokens of the application against having no call that gives them
+/// a value; the calls of the tests do not count.
 /// </summary>
 [Guard]
 [TestFixture]
@@ -32,11 +33,12 @@ internal sealed class UnpassedParameterTests
 
 	#region Methods
 	/// <summary>
-	/// An optional parameter of a method that the application calls gets a value other than its default from one of those
-	/// calls; a call through an interface or a base member counts for the implementations and the overrides.
+	/// An optional parameter or a cancellation token of a method that the application calls gets a value other than its
+	/// default from one of those calls; a call through an interface or a base member counts for the implementations and the
+	/// overrides.
 	/// </summary>
 	[Test]
-	public void Optional_Parameters_Are_Passed()
+	public void Optional_Parameters_And_Tokens_Are_Passed()
 	{
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
@@ -119,14 +121,15 @@ internal sealed class UnpassedParameterTests
 	}
 
 	/// <summary>
-	/// Tells whether the guard checks a parameter: an optional one that the compiler does not fill.
+	/// Tells whether the guard checks a parameter: a cancellation token, or an optional one that the compiler does not fill.
 	/// </summary>
 	private static bool IsChecked(IParameterSymbol parameter)
 	{
-		return parameter.IsOptional
-			&& !parameter
-				.GetAttributes()
-				.Any(static x => x.AttributeClass?.ToDisplayString().StartsWith(CallerAttributePrefix, StringComparison.Ordinal) == true);
+		return parameter.Type.ToDisplayString() == typeof(CancellationToken).FullName
+			|| (parameter.IsOptional
+				&& !parameter
+					.GetAttributes()
+					.Any(static x => x.AttributeClass?.ToDisplayString().StartsWith(CallerAttributePrefix, StringComparison.Ordinal) == true));
 	}
 	#endregion
 }

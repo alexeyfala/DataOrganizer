@@ -20,7 +20,6 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
@@ -74,7 +73,7 @@ internal sealed class ContentCopierTests
 
 		await fileTextCopier
 			.DidNotReceive()
-			.CopyAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.CopyAsync(Arg.Any<FileDto>(), Arg.Any<string>());
 
 		copyHistory
 			.DidNotReceive()
@@ -103,7 +102,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = [],
@@ -162,7 +161,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Status = FileContentsStatus.Damaged
@@ -221,7 +220,7 @@ internal sealed class ContentCopierTests
 
 			// The start of a PNG image
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D],
@@ -283,7 +282,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = contents,
@@ -348,7 +347,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = CodePagesEncodingProvider.Instance.GetEncoding(866)!.GetBytes(text),
@@ -415,7 +414,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = Encoding.UTF8.GetBytes(content),
@@ -533,8 +532,7 @@ internal sealed class ContentCopierTests
 		// Assert
 		await fileTextCopier.Received(1).CopyAsync(
 			file,
-			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))));
 	}
 
 	/// <summary>
@@ -560,7 +558,7 @@ internal sealed class ContentCopierTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(copyHistory);
@@ -608,7 +606,7 @@ internal sealed class ContentCopierTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(status);
 
 			builder.RegisterInstance(copyHistory);
@@ -658,7 +656,7 @@ internal sealed class ContentCopierTests
 			IFileContentsReader fileContentsReader = Substitute.For<IFileContentsReader>();
 
 			fileContentsReader
-				.ReadAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.ReadAsync(file, Arg.Any<string>())
 				.Returns(new FileContentsReading
 				{
 					Contents = decrypted,

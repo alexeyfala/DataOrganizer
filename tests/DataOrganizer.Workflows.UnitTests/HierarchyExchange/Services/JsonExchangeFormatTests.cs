@@ -62,7 +62,7 @@ internal sealed class JsonExchangeFormatTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -91,8 +91,7 @@ internal sealed class JsonExchangeFormatTests
 		await serializer.Received(1).SerializeAsync(
 			Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath),
 			Arg.Is<ExplorerItemBase[]>(x => x.SequenceEqual(entities)),
-			JsonDefaults.Options,
-			Arg.Any<CancellationToken>());
+			JsonDefaults.Options);
 	}
 
 	/// <summary>
@@ -116,7 +115,7 @@ internal sealed class JsonExchangeFormatTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.GetAllFoldersAsync(Arg.Any<CancellationToken>())
+				.GetAllFoldersAsync()
 				.Returns(folders);
 
 			dbAccess
@@ -145,8 +144,7 @@ internal sealed class JsonExchangeFormatTests
 		await serializer.Received(1).SerializeAsync(
 			Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath),
 			Arg.Is<ExplorerItemBase[]>(x => x.SequenceEqual(new ExplorerItemBase[] { folders[1], files[0] })),
-			JsonDefaults.Options,
-			Arg.Any<CancellationToken>());
+			JsonDefaults.Options);
 	}
 
 	/// <summary>
@@ -172,7 +170,7 @@ internal sealed class JsonExchangeFormatTests
 
 			// The file holds no array of objects.
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Any<Stream>())
 				.Returns(default(ExplorerItemBase[]));
 
 			builder.RegisterInstance<IFileSystem>(fileSystem);
@@ -218,7 +216,7 @@ internal sealed class JsonExchangeFormatTests
 			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
 
 			serializer
-				.DeserializeAsync<ExplorerItemBase[]>(Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath), Arg.Any<CancellationToken>())
+				.DeserializeAsync<ExplorerItemBase[]>(Arg.Is<Stream>(x => ((FileSystemStream)x).Name == FilePath))
 				.Returns([files[0], folders[0], files[1], folders[1]]);
 
 			builder.RegisterInstance<IFileSystem>(fileSystem);

@@ -1,7 +1,6 @@
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Enums;
 using DataOrganizer.Database.Repository.Services;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Collections.Generic;
@@ -16,11 +15,11 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 public interface IFileRepository
 {
 	#region Methods
-	/// <inheritdoc cref="RepositoryBase{T}.AddAsync" />
-	ValueTask<EntityEntry<FileEntity>> AddAsync(FileEntity entity, CancellationToken token = default);
+	/// <inheritdoc cref="RepositoryBase{T}.Add" />
+	void Add(FileEntity entity);
 
-	/// <inheritdoc cref="RepositoryBase{T}.AddRangeAsync" />
-	Task AddRangeAsync(IEnumerable<FileEntity> entities, CancellationToken token = default);
+	/// <inheritdoc cref="RepositoryBase{T}.AddRange" />
+	void AddRange(IEnumerable<FileEntity> entities);
 
 	/// <summary>
 	/// Returns a complete flat list of <see cref="FileEntity" /> entities from the database,
@@ -38,22 +37,22 @@ public interface IFileRepository
 	/// <summary>
 	/// Returns the stored editor state of a file.
 	/// </summary>
-	Task<string?> GetEditorStateAsync(Guid id, CancellationToken token = default);
+	Task<string?> GetEditorStateAsync(Guid id);
 
 	/// <summary>
 	/// Returns file IDs by parent IDs.
 	/// </summary>
-	Task<Guid[]> GetFileIdsAsync(Guid[] parentIds, CancellationToken token = default);
+	Task<Guid[]> GetFileIdsAsync(Guid[] parentIds);
 
 	/// <summary>
 	/// Removes entity from the database by Id.
 	/// </summary>
-	Task<int> RemoveAsync(Guid id, CancellationToken token = default);
+	Task<int> RemoveAsync(Guid id);
 
 	/// <summary>
 	/// Removes entities from the database by IDs.
 	/// </summary>
-	Task<int> RemoveRangeByIdsAsync(Guid[] ids, CancellationToken token = default);
+	Task<int> RemoveRangeByIdsAsync(Guid[] ids);
 
 	/// <summary>
 	/// Updates the specified properties of the entity with the given <paramref name="id" />.

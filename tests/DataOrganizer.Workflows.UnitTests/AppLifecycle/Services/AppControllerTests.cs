@@ -24,7 +24,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
 using System.Runtime.Versioning;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
@@ -635,7 +634,7 @@ internal sealed class AppControllerTests
 
 		await clipboardLog
 			.Received(1)
-			.StartAsync(Arg.Any<CancellationToken>());
+			.StartAsync();
 	}
 
 	/// <summary>

@@ -244,8 +244,7 @@ internal sealed class NotepadWindowTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Is(DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is(DialogHostIdentifiers.Notepad));
 	}
 
 	/// <summary>

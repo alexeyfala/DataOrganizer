@@ -15,7 +15,6 @@ using NSubstitute;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.HierarchyExchange.Services;
@@ -51,7 +50,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(copyHistoryRecorder);
@@ -94,7 +93,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -129,7 +128,7 @@ internal sealed class ImportScenarioTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -145,7 +144,7 @@ internal sealed class ImportScenarioTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			_ = openFilesCloser.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>());
+			_ = openFilesCloser.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>());
 
 			_ = dataExchange.ImportDataAsync(hierarchy);
 		});
@@ -177,8 +176,7 @@ internal sealed class ImportScenarioTests
 
 		// Assert
 		await openFilesCloser.Received(1).TryCloseAsync(
-			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.ToHashSet().SetEquals(expected)),
-			Arg.Any<CancellationToken>());
+			Arg.Is<IReadOnlyCollection<FileDto>>(x => x.ToHashSet().SetEquals(expected)));
 	}
 
 	/// <summary>
@@ -205,7 +203,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(contentKeys);
@@ -251,7 +249,7 @@ internal sealed class ImportScenarioTests
 				.Returns(new ImportDataResult(loaded, ImportMode.Replace));
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -292,7 +290,7 @@ internal sealed class ImportScenarioTests
 
 			// The user keeps the files open.
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
 			builder.RegisterInstance(dataExchange);
@@ -339,7 +337,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -382,7 +380,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(contentKeys);
@@ -430,7 +428,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(autoLockControl);
@@ -475,7 +473,7 @@ internal sealed class ImportScenarioTests
 				.Returns(new ImportDataResult(loaded, ImportMode.Append));
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -521,7 +519,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -569,7 +567,7 @@ internal sealed class ImportScenarioTests
 				.Returns((ImportDataResult?)null);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);
@@ -614,7 +612,7 @@ internal sealed class ImportScenarioTests
 				.Returns(imported);
 
 			openFilesCloser
-				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>(), Arg.Any<CancellationToken>())
+				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
 			builder.RegisterInstance(dataExchange);

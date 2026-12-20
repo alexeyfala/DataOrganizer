@@ -1,6 +1,5 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
@@ -15,7 +14,7 @@ public sealed class UnsupportedAppPickerService : IAppPickerService
 	public AssociatedAppInfo? CreateFromPath(string appPath) => null;
 
 	/// <inheritdoc />
-	public Task<AssociatedAppInfo?> PickAppAsync(string filePath, CancellationToken token = default)
+	public Task<AssociatedAppInfo?> PickAppAsync(string filePath)
 	{
 		return Task.FromResult<AssociatedAppInfo?>(null);
 	}

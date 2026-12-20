@@ -1,6 +1,5 @@
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -20,6 +19,6 @@ public interface IOpenFilesCloser
 	/// Asks to close the open files and closes them; <c>false</c> when the user refuses, and nothing is closed then. No
 	/// open files need no question.
 	/// </summary>
-	Task<bool> TryCloseAsync(IReadOnlyCollection<FileDto> openedFiles, CancellationToken token = default);
+	Task<bool> TryCloseAsync(IReadOnlyCollection<FileDto> openedFiles);
 	#endregion
 }

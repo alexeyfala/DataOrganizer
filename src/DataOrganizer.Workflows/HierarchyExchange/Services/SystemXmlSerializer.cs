@@ -33,7 +33,7 @@ public sealed class SystemXmlSerializer : IXmlSerializer
 	}
 
 	/// <inheritdoc />
-	public async Task<XDocument> LoadDocumentAsync(Stream stream, CancellationToken token = default)
+	public async Task<XDocument> LoadDocumentAsync(Stream stream)
 	{
 		using XmlReader xmlReader = XmlReader.Create(stream, new XmlReaderSettings
 		{
@@ -43,7 +43,7 @@ public sealed class SystemXmlSerializer : IXmlSerializer
 		});
 
 		return await XDocument
-			.LoadAsync(xmlReader, LoadOptions.None, token)
+			.LoadAsync(xmlReader, LoadOptions.None, CancellationToken.None)
 			.ConfigureAwait(false);
 	}
 

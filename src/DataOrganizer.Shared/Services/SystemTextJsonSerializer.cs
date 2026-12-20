@@ -2,7 +2,6 @@ using DataOrganizer.Shared.Interfaces;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Shared.Services;
@@ -29,9 +28,9 @@ public sealed class SystemTextJsonSerializer : IJsonSerializer
 	}
 
 	/// <inheritdoc />
-	public ValueTask<T?> DeserializeAsync<T>(Stream utf8Json, CancellationToken token = default)
+	public ValueTask<T?> DeserializeAsync<T>(Stream utf8Json)
 	{
-		return JsonSerializer.DeserializeAsync<T>(utf8Json, cancellationToken: token);
+		return JsonSerializer.DeserializeAsync<T>(utf8Json);
 	}
 
 	/// <inheritdoc />
@@ -44,14 +43,12 @@ public sealed class SystemTextJsonSerializer : IJsonSerializer
 	public Task SerializeAsync<T>(
 		Stream utf8Json,
 		T value,
-		JsonSerializerOptions? options = null,
-		CancellationToken token = default)
+		JsonSerializerOptions? options = null)
 	{
 		return JsonSerializer.SerializeAsync(
 			utf8Json,
 			value,
-			options,
-			token);
+			options);
 	}
 
 	/// <inheritdoc />

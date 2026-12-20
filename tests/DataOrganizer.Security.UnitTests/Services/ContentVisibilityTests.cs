@@ -423,7 +423,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(answer.Task);
 
@@ -502,7 +501,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -519,7 +517,6 @@ internal sealed class ContentVisibilityTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 	}
 
@@ -554,7 +551,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -613,7 +609,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -665,7 +660,6 @@ internal sealed class ContentVisibilityTests
 			Arg.Any<IPasswordKeeper>(),
 			Arg.Any<string>(),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 	}
 
@@ -700,7 +694,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -762,7 +755,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
@@ -815,7 +807,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(answer.Task);
 
@@ -886,7 +877,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -903,7 +893,6 @@ internal sealed class ContentVisibilityTests
 			folder,
 			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(folder.Name))),
 			Arg.Any<string>(),
-			Arg.Any<CancellationToken>(),
 			Arg.Any<string>());
 	}
 
@@ -929,7 +918,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 
@@ -978,7 +966,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns((PinnedBuffer?)null);
 
@@ -1032,7 +1019,6 @@ internal sealed class ContentVisibilityTests
 					Arg.Any<IPasswordKeeper>(),
 					Arg.Any<string>(),
 					Arg.Any<string>(),
-					Arg.Any<CancellationToken>(),
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(32));
 

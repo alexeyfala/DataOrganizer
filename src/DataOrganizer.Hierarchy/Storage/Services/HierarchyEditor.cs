@@ -16,7 +16,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Hierarchy.Storage.Services;
@@ -158,8 +157,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	{
 		if (!await DeleteEntityAsync(
 			dto,
-			hierarchy,
-			CancellationToken.None).ConfigureAwait(false))
+			hierarchy).ConfigureAwait(false))
 		{
 			return false;
 		}
@@ -182,8 +180,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 			// The first failure is reported and ends the deletion, as the database is likely out of reach.
 			if (!await DeleteEntityAsync(
 				item,
-				hierarchy,
-				CancellationToken.None).ConfigureAwait(true))
+				hierarchy).ConfigureAwait(true))
 			{
 				break;
 			}
@@ -289,8 +286,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// </summary>
 	private async Task<bool> DeleteEntityAsync(
 		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy,
-		CancellationToken token)
+		Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// Stryker disable once String : wording of a message
 		string errorText = $"{Strings.FailedToDelete} {QuoteBuilder.Build(dto.Name)}";
@@ -301,7 +297,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 		{
 			// The hierarchy may be bound to the UI, so it changes in the context of the caller.
 			result = await _dbAccess
-				.DeleteAsync(dto.Kind, dto.Id, token)
+				.DeleteAsync(dto.Kind, dto.Id)
 				.ConfigureAwait(true);
 		}
 		catch (Exception ex)

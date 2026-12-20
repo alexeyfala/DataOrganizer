@@ -12,7 +12,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
@@ -123,9 +122,9 @@ public sealed class UpdateCheckService : IUpdateCheckService
 				return new UpdateNotAvailable();
 			}
 
-			release = await ReadLatestReleaseAsync(response, CancellationToken.None).ConfigureAwait(false);
+			release = await ReadLatestReleaseAsync(response).ConfigureAwait(false);
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex)
 		{
 			_logger.LogException(ex, breakInDebugger: false);
 
@@ -191,19 +190,19 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	/// <summary>
 	/// Reads the newest full release, neither a draft nor a pre-release, from the answer of GitHub.
 	/// </summary>
-	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response, CancellationToken token)
+	private async Task<GitHubRelease?> ReadLatestReleaseAsync(HttpResponseMessage response)
 	{
 		response.EnsureSuccessStatusCode();
 
 		Stream stream = await response
 			.Content
-			.ReadAsStreamAsync(token)
+			.ReadAsStreamAsync()
 			.ConfigureAwait(false);
 
 		await using (stream.ConfigureAwait(false))
 		{
 			GitHubRelease[]? releases = await _jsonSerializer
-				.DeserializeAsync<GitHubRelease[]>(stream, token)
+				.DeserializeAsync<GitHubRelease[]>(stream)
 				.ConfigureAwait(false);
 
 			return releases?.FirstOrDefault(static x => !x.Draft && !x.Prerelease);

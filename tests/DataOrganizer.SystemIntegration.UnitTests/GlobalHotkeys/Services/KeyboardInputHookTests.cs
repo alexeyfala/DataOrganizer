@@ -36,7 +36,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
@@ -1170,7 +1169,7 @@ internal sealed class KeyboardInputHookTests
 		// Assert
 		await fileContentsReader
 			.DidNotReceive()
-			.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.ReadAsync(Arg.Any<FileDto>(), Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -1399,10 +1398,11 @@ internal sealed class KeyboardInputHookTests
 
 		await sut.StopTrackingAsync();
 
-		using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(2), TimeProvider.System);
-
 		// Act
-		Func<Task> stopAgain = () => sut.StopTrackingAsync(timeout.Token);
+		// The limit only guards against a hang: a lock not given back leaves the second stop waiting forever.
+		Func<Task> stopAgain = () => sut
+			.StopTrackingAsync()
+			.WaitAsync(TimeSpan.FromSeconds(5));
 
 		// Assert
 		await stopAgain

@@ -1333,7 +1333,7 @@ internal sealed class ExecutionEngineTests
 			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
 
 			appPicker
-				.PickAppAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.PickAppAsync(Arg.Any<string>())
 				.Returns(new AssociatedAppInfo
 				{
 					AppName = "Picked",
@@ -1972,7 +1972,7 @@ internal sealed class ExecutionEngineTests
 
 			// The user closes the picker without a program.
 			appPicker
-				.PickAppAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.PickAppAsync(Arg.Any<string>())
 				.Returns((AssociatedAppInfo?)null);
 
 			// No program is associated with the extension.

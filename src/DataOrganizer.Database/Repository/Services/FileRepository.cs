@@ -105,34 +105,34 @@ public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<string?> GetEditorStateAsync(Guid id, CancellationToken token = default)
+	public Task<string?> GetEditorStateAsync(Guid id)
 	{
 		return FindBy(x => x.Id == id)
 			.Select(x => x.EditorState)
-			.FirstOrDefaultAsync(token);
+			.FirstOrDefaultAsync();
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<Guid[]> GetFileIdsAsync(Guid[] parentIds, CancellationToken token = default)
+	public Task<Guid[]> GetFileIdsAsync(Guid[] parentIds)
 	{
 		return FindBy(x => x.ParentId.HasValue && parentIds.Contains(x.ParentId.Value))
 			.Select(x => x.Id)
-			.ToArrayAsync(token);
+			.ToArrayAsync();
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<int> RemoveAsync(Guid id, CancellationToken token = default)
+	public Task<int> RemoveAsync(Guid id)
 	{
-		return RemoveRangeByAsync(x => x.Id == id, token);
+		return RemoveRangeByAsync(x => x.Id == id, CancellationToken.None);
 	}
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-	public Task<int> RemoveRangeByIdsAsync(Guid[] ids, CancellationToken token = default)
+	public Task<int> RemoveRangeByIdsAsync(Guid[] ids)
 	{
-		return RemoveRangeByAsync(x => ids.Contains(x.Id), token);
+		return RemoveRangeByAsync(x => ids.Contains(x.Id), CancellationToken.None);
 	}
 
 	/// <inheritdoc />

@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -75,11 +74,9 @@ public abstract class AsyncResultViewModelBase<TResult> : ObservableObject
 	/// </summary>
 	/// <param name="dialogClosed">Completes when the dialog closes, as the task that shows it in its host does.</param>
 	/// <param name="defaultResult">Answer of a dialog closed without one.</param>
-	/// <param name="token">Stops waiting for the answer.</param>
 	protected Task<TResult> GetResultAsync(
 		Task dialogClosed,
-		TResult defaultResult,
-		in CancellationToken token = default)
+		TResult defaultResult)
 	{
 		// A dialog that failed to show has no host to fade out.
 		IShownDialog? shown = dialogClosed.IsCompleted ? null : _dialogCloser.FindShownDialog(DialogHostIdentifier);
@@ -89,9 +86,7 @@ public abstract class AsyncResultViewModelBase<TResult> : ObservableObject
 
 		_exceptionHandler.Watch(SetDefaultResultOnCloseAsync(dialogClosed, shown, defaultResult));
 
-		return _source
-			.Task
-			.WaitAsync(token);
+		return _source.Task;
 	}
 	#endregion
 

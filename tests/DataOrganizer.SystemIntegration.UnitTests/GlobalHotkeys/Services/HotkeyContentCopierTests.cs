@@ -15,7 +15,6 @@ using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 using NSubstitute;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.Services;
@@ -100,8 +99,7 @@ internal sealed class HotkeyContentCopierTests
 		// Assert
 		await fileTextCopier.Received(1).CopyAsync(
 			file,
-			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))),
-			Arg.Any<CancellationToken>());
+			Arg.Is<string>(x => x.EndsWith(QuoteBuilder.Build(file.Name))));
 	}
 
 	/// <summary>
@@ -124,7 +122,7 @@ internal sealed class HotkeyContentCopierTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(status);
 
 			builder.RegisterInstance(copyHistory);
@@ -194,7 +192,7 @@ internal sealed class HotkeyContentCopierTests
 			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(copyHistory);

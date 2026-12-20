@@ -1,6 +1,5 @@
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Services;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Collections.Generic;
@@ -15,26 +14,26 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 public interface IFolderRepository
 {
 	#region Methods
-	/// <inheritdoc cref="RepositoryBase{T}.AddAsync" />
-	ValueTask<EntityEntry<FolderEntity>> AddAsync(FolderEntity entity, CancellationToken token = default);
+	/// <inheritdoc cref="RepositoryBase{T}.Add" />
+	void Add(FolderEntity entity);
 
-	/// <inheritdoc cref="RepositoryBase{T}.AddRangeAsync" />
-	Task AddRangeAsync(IEnumerable<FolderEntity> entities, CancellationToken token = default);
+	/// <inheritdoc cref="RepositoryBase{T}.AddRange" />
+	void AddRange(IEnumerable<FolderEntity> entities);
 
 	/// <summary>
 	/// Returns a complete flat list of <see cref="FolderEntity" /> entities from the database.
 	/// </summary>
-	Task<FolderEntity[]> GetAllAsync(CancellationToken token = default);
+	Task<FolderEntity[]> GetAllAsync();
 
 	/// <summary>
 	/// Returns IDs of the folder and all its nested folders (with BFS algorithm).
 	/// </summary>
-	IAsyncEnumerable<Guid> GetFolderSubtreeIdsAsync(Guid rootId, CancellationToken token = default);
+	IAsyncEnumerable<Guid> GetFolderSubtreeIdsAsync(Guid rootId);
 
 	/// <summary>
 	/// Removes entities from the database by IDs.
 	/// </summary>
-	Task<int> RemoveRangeByIdsAsync(Guid[] ids, CancellationToken token = default);
+	Task<int> RemoveRangeByIdsAsync(Guid[] ids);
 
 	/// <summary>
 	/// Updates the specified properties of the entity with the given <paramref name="id" />.

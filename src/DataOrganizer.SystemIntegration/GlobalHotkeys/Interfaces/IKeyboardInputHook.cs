@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
@@ -24,6 +23,6 @@ public interface IKeyboardInputHook
 	/// <summary>
 	/// Stops tracking global keyboard input.
 	/// </summary>
-	Task StopTrackingAsync(CancellationToken token = default);
+	Task StopTrackingAsync();
 	#endregion
 }

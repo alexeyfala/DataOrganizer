@@ -1,6 +1,5 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -15,8 +14,6 @@ public interface IAppPickerPrompt
 	/// Shows the "open with" picker with <paramref name="candidates" /> and returns the
 	/// chosen application, or <c>null</c> when the user cancels.
 	/// </summary>
-	Task<AssociatedAppInfo?> PickAppAsync(
-		IEnumerable<AssociatedAppInfo> candidates,
-		CancellationToken token = default);
+	Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates);
 	#endregion
 }

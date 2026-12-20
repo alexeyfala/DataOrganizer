@@ -170,9 +170,9 @@ internal sealed class DbAccessTests
 				.Should()
 				.BeOfType<FolderEntity>();
 
-			await folderRepository
+			folderRepository
 				.Received(1)
-				.AddAsync(Arg.Any<FolderEntity>());
+				.Add(Arg.Any<FolderEntity>());
 		}
 		else
 		{
@@ -180,9 +180,9 @@ internal sealed class DbAccessTests
 				.Should()
 				.BeOfType<FileEntity>();
 
-			await fileRepository
+			fileRepository
 				.Received(1)
-				.AddAsync(Arg.Any<FileEntity>());
+				.Add(Arg.Any<FileEntity>());
 		}
 	}
 
@@ -251,9 +251,9 @@ internal sealed class DbAccessTests
 		await sut.AddFilesAsync(files);
 
 		// Assert
-		await repository
+		repository
 			.Received(1)
-			.AddRangeAsync(Arg.Any<IEnumerable<FileEntity>>());
+			.AddRange(Arg.Any<IEnumerable<FileEntity>>());
 
 		await dbContextService
 			.Received(1)
@@ -353,9 +353,9 @@ internal sealed class DbAccessTests
 		await sut.AddFoldersAsync(folders);
 
 		// Assert
-		await repository
+		repository
 			.Received(1)
-			.AddRangeAsync(Arg.Any<IEnumerable<FolderEntity>>());
+			.AddRange(Arg.Any<IEnumerable<FolderEntity>>());
 
 		await dbContextService
 			.Received(1)
@@ -433,13 +433,13 @@ internal sealed class DbAccessTests
 		{
 			await dbContextService
 				.Received(1)
-				.MigrateAsync(Arg.Any<CancellationToken>());
+				.MigrateAsync();
 		}
 		else
 		{
 			await dbContextService
 				.Received(1)
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>());
+				.EnsureCreatedAsync();
 		}
 	}
 
@@ -522,7 +522,7 @@ internal sealed class DbAccessTests
 
 		await dbMaintenance
 			.Received(1)
-			.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>());
+			.EraseFreePagesOnceAsync();
 	}
 
 	/// <summary>
@@ -615,7 +615,7 @@ internal sealed class DbAccessTests
 			MockFileSystem files = new();
 
 			dbContextService
-				.CanConnectAsync(Arg.Any<CancellationToken>())
+				.CanConnectAsync()
 				.Returns(true);
 
 			dbContextService
@@ -652,7 +652,7 @@ internal sealed class DbAccessTests
 
 		await dbContextService
 			.DidNotReceive()
-			.MigrateAsync(Arg.Any<CancellationToken>());
+			.MigrateAsync();
 	}
 
 	/// <summary>
@@ -670,7 +670,7 @@ internal sealed class DbAccessTests
 			IDbContextService dbContextService = Substitute.For<IDbContextService>();
 
 			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
+				.EnsureCreatedAsync()
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbContextService);
@@ -695,7 +695,7 @@ internal sealed class DbAccessTests
 
 		await dbMaintenance
 			.DidNotReceive()
-			.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>());
+			.EraseFreePagesOnceAsync();
 	}
 
 	/// <summary>
@@ -714,7 +714,7 @@ internal sealed class DbAccessTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			dbContextService
-				.EnsureCreatedAsync(Arg.Any<CancellationToken>())
+				.EnsureCreatedAsync()
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbContextService);
@@ -796,13 +796,13 @@ internal sealed class DbAccessTests
 				.ThrowAsync<DatabaseNotWritableException>();
 		}
 
-		await fileRepository
+		fileRepository
 			.DidNotReceiveWithAnyArgs()
-			.AddRangeAsync(default!);
+			.AddRange(default!);
 
-		await folderRepository
+		folderRepository
 			.DidNotReceiveWithAnyArgs()
-			.AddAsync(default!);
+			.Add(default!);
 	}
 
 	/// <summary>
@@ -821,7 +821,7 @@ internal sealed class DbAccessTests
 				.Throw(new IOException());
 
 			dbMaintenance
-				.EraseFreePagesOnceAsync(Arg.Any<CancellationToken>())
+				.EraseFreePagesOnceAsync()
 				.ThrowsAsync(new IOException());
 
 			builder.RegisterInstance(dbMaintenance);
@@ -1529,9 +1529,9 @@ internal sealed class DbAccessTests
 			.Received(1)
 			.RemoveRangeByOwnerIdAsync(fileId, Arg.Any<CancellationToken>());
 
-		await repository
+		repository
 			.Received(keyStrokes.Length)
-			.AddAsync(Arg.Any<HotkeyEntity>(), Arg.Any<CancellationToken>());
+			.Add(Arg.Any<HotkeyEntity>());
 
 		await dbContextService
 			.Received(1)
@@ -1576,9 +1576,9 @@ internal sealed class DbAccessTests
 			.DidNotReceive()
 			.RemoveRangeByOwnerIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
 
-		await repository
+		repository
 			.DidNotReceive()
-			.AddAsync(Arg.Any<HotkeyEntity>(), Arg.Any<CancellationToken>());
+			.Add(Arg.Any<HotkeyEntity>());
 
 		await dbContextService
 			.DidNotReceive()

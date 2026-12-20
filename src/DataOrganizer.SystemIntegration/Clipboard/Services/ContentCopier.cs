@@ -9,7 +9,6 @@ using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using Serilog;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
@@ -69,8 +68,7 @@ public sealed class ContentCopier : ContentCopierBase, IContentCopier
 
 			if (!await CopyTextAsync(
 				file,
-				ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name),
-				CancellationToken.None).ConfigureAwait(true))
+				ObjectHeaderBuilder.Build(Strings.CopyContent, file.Name)).ConfigureAwait(true))
 			{
 				return false;
 			}

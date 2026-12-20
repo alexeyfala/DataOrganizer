@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Shared.Interfaces;
@@ -29,7 +28,7 @@ public interface IJsonSerializer
 	/// Asynchronously deserializes Json content directly from a stream, avoiding the materialization
 	/// of an intermediate string in memory.
 	/// </summary>
-	ValueTask<T?> DeserializeAsync<T>(Stream utf8Json, CancellationToken token = default);
+	ValueTask<T?> DeserializeAsync<T>(Stream utf8Json);
 
 	/// <summary>
 	/// Serializes data into a Json string.
@@ -43,8 +42,7 @@ public interface IJsonSerializer
 	Task SerializeAsync<T>(
 		Stream utf8Json,
 		T value,
-		JsonSerializerOptions? options = null,
-		CancellationToken token = default);
+		JsonSerializerOptions? options = null);
 
 	/// <summary>
 	/// Serializes data directly into UTF-8 encoded Json bytes, avoiding the materialization

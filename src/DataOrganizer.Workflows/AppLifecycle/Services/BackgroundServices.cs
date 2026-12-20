@@ -10,7 +10,6 @@ using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.Workflows.AppLifecycle.Interfaces;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.AppLifecycle.Services;
@@ -86,9 +85,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 			RefreshAutoLock();
 		}
 
-		await ApplyClipboardHistorySettingAsync(
-			settings.TrackClipboardHistory,
-			CancellationToken.None).ConfigureAwait(false);
+		await ApplyClipboardHistorySettingAsync(settings.TrackClipboardHistory).ConfigureAwait(false);
 
 		if (wasPersistingClipboard && (!settings.PersistClipboardHistory || !settings.TrackClipboardHistory))
 		{
@@ -106,7 +103,18 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 	}
 
 	/// <inheritdoc />
-	public Task PauseHotkeyTrackingAsync() => PauseHotkeyTrackingAsync(default);
+	public async Task PauseHotkeyTrackingAsync()
+	{
+		if (!_keyboardInputHook.IsValueCreated || !_keyboardInputHook.Value.IsRunning)
+		{
+			return;
+		}
+
+		await _keyboardInputHook
+			.Value
+			.StopTrackingAsync()
+			.ConfigureAwait(false);
+	}
 
 	/// <inheritdoc />
 	public void RefreshAutoLock()
@@ -162,7 +170,7 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 	{
 		_autoLock.Stop();
 
-		await PauseHotkeyTrackingAsync(default).ConfigureAwait(true);
+		await PauseHotkeyTrackingAsync().ConfigureAwait(true);
 
 		if (!_clipboardLog.IsRunning)
 		{
@@ -178,13 +186,13 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 	/// Starts or stops clipboard history tracking to match <paramref name="isEnabled" />, dropping the in-memory history
 	/// when disabled.
 	/// </summary>
-	private async Task ApplyClipboardHistorySettingAsync(bool isEnabled, CancellationToken token)
+	private async Task ApplyClipboardHistorySettingAsync(bool isEnabled)
 	{
 		if (isEnabled)
 		{
 			if (!_clipboardLog.IsRunning)
 			{
-				_exceptionHandler.Watch(_clipboardLog.StartAsync(token));
+				_exceptionHandler.Watch(_clipboardLog.StartAsync());
 			}
 
 			return;
@@ -197,22 +205,6 @@ public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, 
 
 		await _clipboardLog
 			.ClearEntriesAsync()
-			.ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// Stops the hotkey tracking while it runs.
-	/// </summary>
-	private async Task PauseHotkeyTrackingAsync(CancellationToken token)
-	{
-		if (!_keyboardInputHook.IsValueCreated || !_keyboardInputHook.Value.IsRunning)
-		{
-			return;
-		}
-
-		await _keyboardInputHook
-			.Value
-			.StopTrackingAsync(token)
 			.ConfigureAwait(false);
 	}
 	#endregion

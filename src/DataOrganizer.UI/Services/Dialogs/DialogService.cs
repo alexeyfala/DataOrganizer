@@ -27,7 +27,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Services.Dialogs;
@@ -110,9 +109,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public async Task<AssociatedAppInfo?> PickAppAsync(
-		IEnumerable<AssociatedAppInfo> candidates,
-		CancellationToken token = default)
+	public async Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates)
 	{
 		AppPickerViewModel viewModel = _viewFactory.CreateViewModel<AppPickerViewModel>();
 
@@ -125,7 +122,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<AppPickerView>(viewModel);
 
 		return await viewModel
-			.GetResultAsync(dialogClosed, token)
+			.GetResultAsync(dialogClosed)
 			.ConfigureAwait(false);
 	}
 
@@ -186,8 +183,7 @@ public sealed class DialogService :
 		string header,
 		string? label = null,
 		string? description = null,
-		PasswordPromptMode mode = PasswordPromptMode.Verify,
-		CancellationToken token = default)
+		PasswordPromptMode mode = PasswordPromptMode.Verify)
 	{
 		_logger.LogInformation("Show password box");
 
@@ -212,7 +208,7 @@ public sealed class DialogService :
 					DialogHostIdentifiers.Main);
 
 				bool confirmed = await viewModel
-					.GetResultAsync(dialogClosed, token)
+					.GetResultAsync(dialogClosed)
 					.ConfigureAwait(true);
 
 				return CapturePasswordAndScrub(
@@ -230,26 +226,23 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public Task<bool> RequestYesCancelAsync(string text, CancellationToken token = default)
+	public Task<bool> RequestYesCancelAsync(string text)
 	{
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesCancel,
-			DialogHostIdentifiers.Main,
-			token);
+			DialogHostIdentifiers.Main);
 	}
 
 	/// <inheritdoc />
 	public Task<bool> RequestYesNoAsync(
 		string text,
-		string dialogHostIdentifier = DialogHostIdentifiers.Main,
-		CancellationToken token = default)
+		string dialogHostIdentifier = DialogHostIdentifiers.Main)
 	{
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesNo,
-			dialogHostIdentifier,
-			token);
+			dialogHostIdentifier);
 	}
 
 	/// <inheritdoc />
@@ -389,8 +382,7 @@ public sealed class DialogService :
 	private async Task<bool> RequestYesAsync(
 		string text,
 		YesNoCancelButtons buttons,
-		string dialogHostIdentifier,
-		CancellationToken token)
+		string dialogHostIdentifier)
 	{
 		YesNoCancelBoxViewModel viewModel = _viewFactory.CreateViewModel<YesNoCancelBoxViewModel>();
 
@@ -401,7 +393,7 @@ public sealed class DialogService :
 		Task dialogClosed = ShowDialogAsync<YesNoCancelBoxView>(viewModel, dialogHostIdentifier);
 
 		YesNoCancelAnswer result = await viewModel
-			.GetResultAsync(dialogClosed, buttons, token)
+			.GetResultAsync(dialogClosed, buttons)
 			.ConfigureAwait(false);
 
 		return result == YesNoCancelAnswer.Yes;

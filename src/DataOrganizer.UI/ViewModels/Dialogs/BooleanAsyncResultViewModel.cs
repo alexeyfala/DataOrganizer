@@ -1,6 +1,5 @@
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -23,12 +22,11 @@ public abstract class BooleanAsyncResultViewModel : AsyncResultViewModelBase<boo
 
 	#region Methods
 	/// <inheritdoc cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />
-	public Task<bool> GetResultAsync(Task dialogClosed, in CancellationToken token = default)
+	public Task<bool> GetResultAsync(Task dialogClosed)
 	{
 		return GetResultAsync(
 			dialogClosed,
-			defaultResult: false,
-			token: token);
+			defaultResult: false);
 	}
 	#endregion
 }

@@ -13,7 +13,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using Serilog;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyScenarios.Services;
@@ -106,7 +105,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task DecryptFolderAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is not { } files)
+		if (await TryCloseFilesOfAsync(folder).ConfigureAwait(true) is not { } files)
 		{
 			return;
 		}
@@ -121,7 +120,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task EncryptFolderAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is not { } files)
+		if (await TryCloseFilesOfAsync(folder).ConfigureAwait(true) is not { } files)
 		{
 			return;
 		}
@@ -136,7 +135,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task<bool> HideAllContentsAsync()
 	{
-		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync().ConfigureAwait(true))
 		{
 			return false;
 		}
@@ -162,7 +161,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task<bool> HideFileContentsAsync(FileDto file)
 	{
-		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync().ConfigureAwait(true))
 		{
 			return false;
 		}
@@ -186,7 +185,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task<bool> HideFolderContentsAsync(FolderDto folder)
 	{
-		if (!await TryFlushEditorsAsync(CancellationToken.None).ConfigureAwait(true))
+		if (!await TryFlushEditorsAsync().ConfigureAwait(true))
 		{
 			return false;
 		}
@@ -256,7 +255,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// <inheritdoc />
 	public async Task<bool> ShowFolderContentsAsync(FolderDto folder)
 	{
-		if (await TryCloseFilesOfAsync(folder, CancellationToken.None).ConfigureAwait(true) is null)
+		if (await TryCloseFilesOfAsync(folder).ConfigureAwait(true) is null)
 		{
 			return false;
 		}
@@ -278,7 +277,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// Returns the files of a folder once their open ones are closed; <c>null</c> when the folder has no files, which the
 	/// user is told, or when the user keeps the files open.
 	/// </summary>
-	private async Task<FileDto[]?> TryCloseFilesOfAsync(FolderDto folder, CancellationToken token)
+	private async Task<FileDto[]?> TryCloseFilesOfAsync(FolderDto folder)
 	{
 		FileDto[] files = [.. folder
 			.Children
@@ -292,7 +291,7 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 		}
 
 		if (!await _openFilesCloser
-			.TryCloseAsync([.. files.Where(static x => x.IsOpened())], token)
+			.TryCloseAsync([.. files.Where(static x => x.IsOpened())])
 			.ConfigureAwait(true))
 		{
 			return null;
@@ -305,10 +304,10 @@ public sealed class ProtectionScenarios : IProtectionScenarios
 	/// Persists the pending changes of the open editors before the key is dropped; <c>False</c> reports the failure to
 	/// the user and keeps the caller from hiding anything.
 	/// </summary>
-	private async Task<bool> TryFlushEditorsAsync(CancellationToken token)
+	private async Task<bool> TryFlushEditorsAsync()
 	{
 		if (await _messenger
-			.FlushEditorsAsync(token)
+			.FlushEditorsAsync()
 			.ConfigureAwait(true))
 		{
 			return true;

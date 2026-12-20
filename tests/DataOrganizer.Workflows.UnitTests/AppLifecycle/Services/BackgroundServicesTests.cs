@@ -10,7 +10,6 @@ using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.Workflows.AppLifecycle.Services;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.UnitTests.AppLifecycle.Services;
@@ -439,7 +438,7 @@ internal sealed class BackgroundServicesTests
 		// Assert
 		await hook
 			.Received(1)
-			.StopTrackingAsync(Arg.Any<CancellationToken>());
+			.StopTrackingAsync();
 	}
 
 	/// <summary>

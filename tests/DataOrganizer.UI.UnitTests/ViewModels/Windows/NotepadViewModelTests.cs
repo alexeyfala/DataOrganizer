@@ -33,7 +33,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.Windows;
@@ -332,13 +331,11 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Is(DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is(DialogHostIdentifiers.Notepad));
 
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Is<string>(x => x.Contains(tab.Name)),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -377,8 +374,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.DidNotReceive().RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 
 		sut.Tabs
 			.Should()
@@ -399,8 +395,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -686,8 +681,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -910,8 +904,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.Received(1).RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Is(DialogHostIdentifiers.Notepad),
-			Arg.Any<CancellationToken>());
+			Arg.Is(DialogHostIdentifiers.Notepad));
 	}
 
 	/// <summary>
@@ -960,8 +953,7 @@ internal sealed class NotepadViewModelTests
 		// Assert
 		await confirmationPrompt.DidNotReceive().RequestYesNoAsync(
 			Arg.Any<string>(),
-			Arg.Any<string>(),
-			Arg.Any<CancellationToken>());
+			Arg.Any<string>());
 
 		sut.Tabs
 			.Should()
@@ -1031,8 +1023,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1088,8 +1079,7 @@ internal sealed class NotepadViewModelTests
 			confirmationPrompt
 				.RequestYesNoAsync(
 					Arg.Any<string>(),
-					Arg.Any<string>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);

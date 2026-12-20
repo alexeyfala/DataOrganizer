@@ -36,11 +36,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<bool> CanConnectAsync(CancellationToken token = default)
+	public Task<bool> CanConnectAsync()
 	{
 		return _dbContext
 			.Database
-			.CanConnectAsync(token);
+			.CanConnectAsync();
 	}
 
 	/// <inheritdoc />
@@ -63,11 +63,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public Task EnsureCreatedAsync(CancellationToken token = default)
+	public Task EnsureCreatedAsync()
 	{
 		return _dbContext
 			.Database
-			.EnsureCreatedAsync(token);
+			.EnsureCreatedAsync();
 	}
 
 	/// <inheritdoc />
@@ -99,11 +99,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public Task<IEnumerable<string>> GetAppliedMigrationsAsync(CancellationToken token = default)
+	public Task<IEnumerable<string>> GetAppliedMigrationsAsync()
 	{
 		return _dbContext
 			.Database
-			.GetAppliedMigrationsAsync(token);
+			.GetAppliedMigrationsAsync();
 	}
 
 	/// <inheritdoc />
@@ -142,11 +142,11 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public Task MigrateAsync(CancellationToken token = default)
+	public Task MigrateAsync()
 	{
 		return _dbContext
 			.Database
-			.MigrateAsync(token);
+			.MigrateAsync();
 	}
 
 	/// <inheritdoc />

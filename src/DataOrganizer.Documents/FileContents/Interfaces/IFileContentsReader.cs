@@ -1,7 +1,6 @@
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.FileContents.Interfaces;
@@ -17,8 +16,7 @@ public interface IFileContentsReader
 	/// </summary>
 	Task<FileContentsReading> ReadAsync(
 		FileDto file,
-		string header,
-		CancellationToken token = default);
+		string header);
 
 	/// <summary>
 	/// Reads the contents of a file without asking for a password: the contents under a locked keeper stay closed.

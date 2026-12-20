@@ -1,6 +1,5 @@
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -15,7 +14,7 @@ public interface IConfirmationPrompt
 	/// Asks a question with options <see cref="YesNoCancelButtons.YesCancel" />,
 	/// returns <c>True</c> if the answer was <see cref="YesNoCancelAnswer.Yes" />.
 	/// </summary>
-	Task<bool> RequestYesCancelAsync(string text, CancellationToken token = default);
+	Task<bool> RequestYesCancelAsync(string text);
 
 	/// <summary>
 	/// Asks a question with options <see cref="YesNoCancelButtons.YesNo" /> in the dialog host named by
@@ -23,7 +22,6 @@ public interface IConfirmationPrompt
 	/// </summary>
 	Task<bool> RequestYesNoAsync(
 		string text,
-		string dialogHostIdentifier = DialogHostIdentifiers.Main,
-		CancellationToken token = default);
+		string dialogHostIdentifier = DialogHostIdentifiers.Main);
 	#endregion
 }

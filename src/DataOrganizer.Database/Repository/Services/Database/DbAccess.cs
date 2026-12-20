@@ -127,8 +127,7 @@ public sealed class DbAccess :
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<ExplorerItemBase> AddEntityAsync(
-		AddEntityParameters parameters)
+	public async Task<ExplorerItemBase> AddEntityAsync(AddEntityParameters parameters)
 	{
 		ThrowIfWriteRefused();
 
@@ -139,8 +138,8 @@ public sealed class DbAccess :
 		try
 		{
 			ExplorerItemBase entity = IsFolder(parameters.Kind)
-				? await AddFolderAsync(parameters, CancellationToken.None).ConfigureAwait(false)
-				: await AddFileAsync(parameters, CancellationToken.None).ConfigureAwait(false);
+				? AddFolder(parameters)
+				: AddFile(parameters);
 
 			await _dbContextService
 				.SaveChangesAsync()
@@ -165,9 +164,7 @@ public sealed class DbAccess :
 
 		try
 		{
-			await _fileRepository
-				.AddRangeAsync(files, token)
-				.ConfigureAwait(false);
+			_fileRepository.AddRange(files);
 
 			await _dbContextService
 				.SaveChangesAsync(token)
@@ -190,9 +187,7 @@ public sealed class DbAccess :
 
 		try
 		{
-			await _folderRepository
-				.AddRangeAsync(folders, token)
-				.ConfigureAwait(false);
+			_folderRepository.AddRange(folders);
 
 			await _dbContextService
 				.SaveChangesAsync(token)
@@ -217,7 +212,7 @@ public sealed class DbAccess :
 			.EnsureDeletedAsync()
 			.ConfigureAwait(false);
 
-		await UpdateSchemaAsync(CancellationToken.None).ConfigureAwait(false);
+		await UpdateSchemaAsync().ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -238,7 +233,7 @@ public sealed class DbAccess :
 				.Exists(_dbContextService.GetDbFilePath());
 
 			DbConnectionStatus status = hasDatabaseFile
-				? await GetSchemaStatusAsync(CancellationToken.None).ConfigureAwait(false)
+				? await GetSchemaStatusAsync().ConfigureAwait(false)
 				: DbConnectionStatus.Connected;
 
 			if (status is DbConnectionStatus.Connected)
@@ -248,7 +243,7 @@ public sealed class DbAccess :
 					: DbConnectionStatus.FileUnreadable;
 
 				// A database that has just been read holds data, so a failure here is about its schema.
-				status = await TryUpdateSchemaAsync(failureStatus, CancellationToken.None).ConfigureAwait(false);
+				status = await TryUpdateSchemaAsync(failureStatus).ConfigureAwait(false);
 			}
 
 			_connectionStatus = status;
@@ -260,7 +255,7 @@ public sealed class DbAccess :
 				return status;
 			}
 
-			await TryEraseFreePagesOnceAsync(CancellationToken.None).ConfigureAwait(false);
+			await TryEraseFreePagesOnceAsync().ConfigureAwait(false);
 
 			return status;
 		}
@@ -354,17 +349,17 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> DeleteAsync(EntityKind kind, Guid id, CancellationToken token = default)
+	public async Task<bool> DeleteAsync(EntityKind kind, Guid id)
 	{
 		ThrowIfWriteRefused();
 
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		int count = IsFolder(kind)
-			? await DeleteFolderTreeAsync(id, token).ConfigureAwait(false)
-			: await DeleteFileWithHotkeysAsync(id, token).ConfigureAwait(false);
+			? await DeleteFolderTreeAsync(id).ConfigureAwait(false)
+			: await DeleteFileWithHotkeysAsync(id).ConfigureAwait(false);
 
 		return count > 0;
 	}
@@ -424,14 +419,14 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<FolderEntity[]> GetAllFoldersAsync(CancellationToken token = default)
+	public async Task<FolderEntity[]> GetAllFoldersAsync()
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		return await _folderRepository
-			.GetAllAsync(token)
+			.GetAllAsync()
 			.ConfigureAwait(false);
 	}
 
@@ -472,14 +467,14 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<string?> GetFileEditorStateAsync(Guid id, CancellationToken token = default)
+	public async Task<string?> GetFileEditorStateAsync(Guid id)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		return await _fileRepository
-			.GetEditorStateAsync(id, token)
+			.GetEditorStateAsync(id)
 			.ConfigureAwait(false);
 	}
 
@@ -586,7 +581,7 @@ public sealed class DbAccess :
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetName, SetName, CancellationToken.None).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetName, SetName).ConfigureAwait(false);
 
 		void SetName<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -617,9 +612,7 @@ public sealed class DbAccess :
 
 				foreach (HotkeyEntity item in entities)
 				{
-					await _hotkeysRepository
-						.AddAsync(item, innerToken)
-						.ConfigureAwait(false);
+					_hotkeysRepository.Add(item);
 				}
 
 				await _dbContextService
@@ -669,15 +662,13 @@ public sealed class DbAccess :
 	/// <inheritdoc />
 	public async Task<bool> UpdateEncryptedDekAsync(
 		Guid folderId,
-		byte[] encryptedDek,
-		CancellationToken token = default)
+		byte[] encryptedDek)
 	{
 		ThrowIfWriteRefused();
 
 		return await UpdateFolderAsync(
 			folderId,
-			x => x.SetProperty(x => x.EncryptedDek, encryptedDek),
-			token).ConfigureAwait(false);
+			x => x.SetProperty(x => x.EncryptedDek, encryptedDek)).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -724,8 +715,7 @@ public sealed class DbAccess :
 
 		return await UpdateFolderAsync(
 			folderId,
-			x => x.SetProperty(x => x.IsExpanded, isExpanded),
-			CancellationToken.None).ConfigureAwait(false);
+			x => x.SetProperty(x => x.IsExpanded, isExpanded)).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -749,7 +739,7 @@ public sealed class DbAccess :
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetIsSelected, SetIsSelected, CancellationToken.None).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetIsSelected, SetIsSelected).ConfigureAwait(false);
 
 		void SetIsSelected<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -766,7 +756,7 @@ public sealed class DbAccess :
 	{
 		ThrowIfWriteRefused();
 
-		return await UpdateItemAsync(kind, id, SetNote, SetNote, CancellationToken.None).ConfigureAwait(false);
+		return await UpdateItemAsync(kind, id, SetNote, SetNote).ConfigureAwait(false);
 
 		void SetNote<T>(UpdateSettersBuilder<T> builder) where T : ExplorerItemBase
 		{
@@ -934,9 +924,7 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Adds an <see cref="FileEntity" /> to the database.
 	/// </summary>
-	private async Task<FileEntity> AddFileAsync(
-		AddEntityParameters parameters,
-		CancellationToken token)
+	private FileEntity AddFile(AddEntityParameters parameters)
 	{
 		DateTime now = _timeProvider.GetEntityTimestamp();
 
@@ -952,9 +940,7 @@ public sealed class DbAccess :
 			UpdatedAt = now
 		};
 
-		await _fileRepository
-			.AddAsync(file, token)
-			.ConfigureAwait(false);
+		_fileRepository.Add(file);
 
 		return file;
 	}
@@ -962,9 +948,7 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Adds an <see cref="FolderEntity" /> to the database.
 	/// </summary>
-	private async Task<FolderEntity> AddFolderAsync(
-		AddEntityParameters parameters,
-		CancellationToken token)
+	private FolderEntity AddFolder(AddEntityParameters parameters)
 	{
 		DateTime now = _timeProvider.GetEntityTimestamp();
 
@@ -979,9 +963,7 @@ public sealed class DbAccess :
 			UpdatedAt = now
 		};
 
-		await _folderRepository
-			.AddAsync(folder, token)
-			.ConfigureAwait(false);
+		_folderRepository.Add(folder);
 
 		return folder;
 	}
@@ -989,55 +971,55 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Removes a file with its hotkeys; returns the number of files removed.
 	/// </summary>
-	private async Task<int> DeleteFileWithHotkeysAsync(Guid id, CancellationToken token)
+	private async Task<int> DeleteFileWithHotkeysAsync(Guid id)
 	{
 		await _hotkeysRepository
-			.RemoveRangeByOwnerIdAsync(id, token)
+			.RemoveRangeByOwnerIdAsync(id)
 			.ConfigureAwait(false);
 
 		return await _fileRepository
-			.RemoveAsync(id, token)
+			.RemoveAsync(id)
 			.ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Removes a folder with everything in it; returns the number of folders removed.
 	/// </summary>
-	private async Task<int> DeleteFolderTreeAsync(Guid id, CancellationToken token)
+	private async Task<int> DeleteFolderTreeAsync(Guid id)
 	{
 		Guid[] folderIds = await _folderRepository
-			.GetFolderSubtreeIdsAsync(id, token)
-			.ToArrayAsync(token)
+			.GetFolderSubtreeIdsAsync(id)
+			.ToArrayAsync()
 			.ConfigureAwait(false);
 
 		Guid[] fileIds = await _fileRepository
-			.GetFileIdsAsync(folderIds, token)
+			.GetFileIdsAsync(folderIds)
 			.ConfigureAwait(false);
 
 		if (fileIds.Length > 0)
 		{
 			await _hotkeysRepository
-				.RemoveRangeByOwnerIdsAsync(fileIds, token)
+				.RemoveRangeByOwnerIdsAsync(fileIds)
 				.ConfigureAwait(false);
 
 			await _fileRepository
-				.RemoveRangeByIdsAsync(fileIds, token)
+				.RemoveRangeByIdsAsync(fileIds)
 				.ConfigureAwait(false);
 		}
 
 		return await _folderRepository
-			.RemoveRangeByIdsAsync(folderIds, token)
+			.RemoveRangeByIdsAsync(folderIds)
 			.ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Tells an existing database that cannot be opened from one whose schema does not match this version.
 	/// </summary>
-	private async Task<DbConnectionStatus> GetSchemaStatusAsync(CancellationToken token)
+	private async Task<DbConnectionStatus> GetSchemaStatusAsync()
 	{
 		if (!IsValidSqliteDatabase(_dbContextService.GetDbFilePath())
 			|| !await _dbContextService
-				.CanConnectAsync(token)
+				.CanConnectAsync()
 				.ConfigureAwait(false))
 		{
 			return DbConnectionStatus.FileUnreadable;
@@ -1050,7 +1032,7 @@ public sealed class DbAccess :
 		}
 
 		IEnumerable<string> appliedMigrations = await _dbContextService
-			.GetAppliedMigrationsAsync(token)
+			.GetAppliedMigrationsAsync()
 			.ConfigureAwait(false);
 
 		bool isFromNewerVersion = appliedMigrations
@@ -1080,12 +1062,12 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Erases the free pages of the database once, keeping a failure to the log.
 	/// </summary>
-	private async Task TryEraseFreePagesOnceAsync(CancellationToken token)
+	private async Task TryEraseFreePagesOnceAsync()
 	{
 		try
 		{
 			await _dbMaintenance
-				.EraseFreePagesOnceAsync(token)
+				.EraseFreePagesOnceAsync()
 				.ConfigureAwait(false);
 		}
 		catch (Exception ex)
@@ -1112,13 +1094,11 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Brings the schema to the model, reporting <paramref name="failureStatus" /> when that cannot be done.
 	/// </summary>
-	private async Task<DbConnectionStatus> TryUpdateSchemaAsync(
-		DbConnectionStatus failureStatus,
-		CancellationToken token)
+	private async Task<DbConnectionStatus> TryUpdateSchemaAsync(DbConnectionStatus failureStatus)
 	{
 		try
 		{
-			await UpdateSchemaAsync(token).ConfigureAwait(false);
+			await UpdateSchemaAsync().ConfigureAwait(false);
 
 			return DbConnectionStatus.Connected;
 		}
@@ -1154,15 +1134,14 @@ public sealed class DbAccess :
 	/// </summary>
 	private async Task<bool> UpdateFolderAsync(
 		Guid id,
-		Action<UpdateSettersBuilder<FolderEntity>> setter,
-		CancellationToken token)
+		Action<UpdateSettersBuilder<FolderEntity>> setter)
 	{
 		using SemaphoreLock held = await _semaphore
-			.LockAsync(token)
+			.LockAsync()
 			.ConfigureAwait(false);
 
 		int count = await _folderRepository
-			.UpdatePropertiesAsync(id, [setter], token)
+			.UpdatePropertiesAsync(id, [setter])
 			.ConfigureAwait(false);
 
 		return count > 0;
@@ -1175,22 +1154,21 @@ public sealed class DbAccess :
 		EntityKind kind,
 		Guid id,
 		Action<UpdateSettersBuilder<FolderEntity>> folderSetter,
-		Action<UpdateSettersBuilder<FileEntity>> fileSetter,
-		CancellationToken token)
+		Action<UpdateSettersBuilder<FileEntity>> fileSetter)
 	{
 		return IsFolder(kind)
-			? UpdateFolderAsync(id, folderSetter, token)
-			: UpdateFileAsync(id, fileSetter, token);
+			? UpdateFolderAsync(id, folderSetter)
+			: UpdateFileAsync(id, fileSetter, CancellationToken.None);
 	}
 
 	/// <summary>
 	/// Brings the schema to the model: applies the migrations when the model has any, else creates the database.
 	/// </summary>
-	private Task UpdateSchemaAsync(CancellationToken token)
+	private Task UpdateSchemaAsync()
 	{
 		return _dbContextService.HasMigrations()
-			? _dbContextService.MigrateAsync(token)
-			: _dbContextService.EnsureCreatedAsync(token);
+			? _dbContextService.MigrateAsync()
+			: _dbContextService.EnsureCreatedAsync();
 	}
 	#endregion
 }

@@ -7,7 +7,6 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Security.Services;
 using DataOrganizer.TestSupport.Common;
 using NSubstitute;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Security.UnitTests.Services;
@@ -40,7 +39,7 @@ internal sealed class KeeperDekWriterTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.UpdateEncryptedDekAsync(keeper.Id, newDek, Arg.Any<CancellationToken>())
+				.UpdateEncryptedDekAsync(keeper.Id, newDek)
 				.Returns(isWritten);
 
 			builder.RegisterInstance(dbAccess);

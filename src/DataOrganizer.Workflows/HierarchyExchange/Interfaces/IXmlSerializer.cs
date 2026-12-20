@@ -1,5 +1,4 @@
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
@@ -20,7 +19,7 @@ public interface IXmlSerializer
 	/// Asynchronously reads XML content from a stream into a document, with document type
 	/// definitions and external resources turned off.
 	/// </summary>
-	Task<XDocument> LoadDocumentAsync(Stream stream, CancellationToken token = default);
+	Task<XDocument> LoadDocumentAsync(Stream stream);
 
 	/// <summary>
 	/// Serializes <paramref name="value"/> directly into <paramref name="stream"/>,

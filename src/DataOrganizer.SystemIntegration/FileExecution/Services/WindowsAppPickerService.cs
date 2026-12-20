@@ -11,7 +11,6 @@ using System.IO.Abstractions;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Threading;
 using System.Threading.Tasks;
 using DrawingBitmap = System.Drawing.Bitmap;
 using Icon = System.Drawing.Icon;
@@ -91,7 +90,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath, CancellationToken token = default)
+	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath)
 	{
 		string extension = Path.GetExtension(filePath);
 
@@ -119,7 +118,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 		}
 
 		return await _appPickerPrompt
-			.PickAppAsync(candidates, token)
+			.PickAppAsync(candidates)
 			.ConfigureAwait(false);
 	}
 

@@ -319,7 +319,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -445,7 +445,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		await confirmationPrompt
 			.DidNotReceive()
-			.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.RequestYesCancelAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -466,7 +466,7 @@ internal sealed class EditorViewModelTests
 
 			// The question is answered on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -527,7 +527,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -614,7 +614,7 @@ internal sealed class EditorViewModelTests
 
 			// The question is answered on the UI thread once the test closes it.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(answer.Task);
 
 			executingFiles
@@ -788,7 +788,7 @@ internal sealed class EditorViewModelTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(files[1], Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(files[1], Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -855,7 +855,7 @@ internal sealed class EditorViewModelTests
 				.Returns(true);
 
 			fileTextCopier
-				.CopyAsync(file, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.CopyAsync(file, Arg.Any<string>())
 				.Returns(FileTextStatus.Text);
 
 			builder.RegisterInstance(dbAccess);
@@ -982,7 +982,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -1117,7 +1117,7 @@ internal sealed class EditorViewModelTests
 				.Returns([first, second]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(isConfirmed);
 
 			builder.RegisterInstance(checkMarks);
@@ -1229,7 +1229,7 @@ internal sealed class EditorViewModelTests
 				.Returns([file]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			deletion
@@ -1296,7 +1296,7 @@ internal sealed class EditorViewModelTests
 				.Returns([file]);
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			deletion
@@ -1357,7 +1357,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -2350,7 +2350,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3390,7 +3390,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3500,7 +3500,7 @@ internal sealed class EditorViewModelTests
 
 		await confirmationPrompt
 			.DidNotReceive()
-			.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+			.RequestYesCancelAsync(Arg.Any<string>());
 	}
 
 	/// <summary>
@@ -3602,7 +3602,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3685,7 +3685,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -3955,7 +3955,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4172,7 +4172,7 @@ internal sealed class EditorViewModelTests
 
 			// The user keeps the files open.
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(false);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4331,7 +4331,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -4996,7 +4996,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesNoAsync(text, Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesNoAsync(text, Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -5012,7 +5012,7 @@ internal sealed class EditorViewModelTests
 		_ = mock.Create<EditorViewModel>();
 
 		// Act
-		bool answer = await messenger.Send(new ConfirmUpdateMessage(text, CancellationToken.None));
+		bool answer = await messenger.Send(new ConfirmUpdateMessage(text));
 
 		// Assert
 		answer
@@ -6938,7 +6938,7 @@ internal sealed class EditorViewModelTests
 			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
 
 			confirmationPrompt
-				.RequestYesCancelAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.RequestYesCancelAsync(Arg.Any<string>())
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
@@ -7093,7 +7093,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		Received.InOrder(() =>
 		{
-			_ = hook.StopTrackingAsync(Arg.Any<CancellationToken>());
+			_ = hook.StopTrackingAsync();
 
 			_ = hotkeysPrompt.EditHotkeysAsync(Arg.Any<string>(), Arg.Any<IEnumerable<KeyStroke>>());
 

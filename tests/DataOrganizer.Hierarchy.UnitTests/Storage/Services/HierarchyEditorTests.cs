@@ -269,7 +269,7 @@ internal sealed class HierarchyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.DeleteAsync(file.Kind, file.Id, Arg.Any<CancellationToken>())
+				.DeleteAsync(file.Kind, file.Id)
 				.Returns(answer.Task);
 
 			builder.RegisterInstance(dbAccess);
@@ -541,7 +541,7 @@ internal sealed class HierarchyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.DeleteAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+				.DeleteAsync(Arg.Any<EntityKind>(), Arg.Any<Guid>())
 				.ThrowsAsync(new InvalidOperationException());
 
 			builder.RegisterInstance(dbAccess);
@@ -585,11 +585,11 @@ internal sealed class HierarchyEditorTests
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
 
 			dbAccess
-				.DeleteAsync(first.Kind, first.Id, Arg.Any<CancellationToken>())
+				.DeleteAsync(first.Kind, first.Id)
 				.Returns(firstAnswer.Task);
 
 			dbAccess
-				.DeleteAsync(second.Kind, second.Id, Arg.Any<CancellationToken>())
+				.DeleteAsync(second.Kind, second.Id)
 				.Returns(secondAnswer.Task);
 
 			builder.RegisterInstance(dbAccess);
@@ -658,8 +658,7 @@ internal sealed class HierarchyEditorTests
 			dbAccess
 				.DeleteAsync(
 					Arg.Any<EntityKind>(),
-					Arg.Any<Guid>(),
-					Arg.Any<CancellationToken>())
+					Arg.Any<Guid>())
 				.Returns(true);
 
 			builder.RegisterInstance(dbAccess);
@@ -685,11 +684,11 @@ internal sealed class HierarchyEditorTests
 
 		await dbAccess
 			.Received(1)
-			.DeleteAsync(nested.Kind, nested.Id, Arg.Any<CancellationToken>());
+			.DeleteAsync(nested.Kind, nested.Id);
 
 		await dbAccess
 			.Received(1)
-			.DeleteAsync(root.Kind, root.Id, Arg.Any<CancellationToken>());
+			.DeleteAsync(root.Kind, root.Id);
 	}
 
 	/// <summary>
@@ -713,12 +712,12 @@ internal sealed class HierarchyEditorTests
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			dbAccess
-				.DeleteAsync(first.Kind, first.Id, Arg.Any<CancellationToken>())
+				.DeleteAsync(first.Kind, first.Id)
 				.Returns(true);
 
 			// The database has no such object.
 			dbAccess
-				.DeleteAsync(failed.Kind, failed.Id, Arg.Any<CancellationToken>())
+				.DeleteAsync(failed.Kind, failed.Id)
 				.Returns(false);
 
 			builder.RegisterInstance(dbAccess);
@@ -740,7 +739,7 @@ internal sealed class HierarchyEditorTests
 
 		await dbAccess
 			.DidNotReceive()
-			.DeleteAsync(last.Kind, last.Id, Arg.Any<CancellationToken>());
+			.DeleteAsync(last.Kind, last.Id);
 	}
 
 	/// <summary>
