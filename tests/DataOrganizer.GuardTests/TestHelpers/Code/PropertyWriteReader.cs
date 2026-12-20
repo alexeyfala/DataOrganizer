@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,23 +8,19 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Reads from a compilation which properties its code writes after their object is created: outside an object
+/// Reads from a compilation where its code writes properties after their object is created: outside an object
 /// initializer, a <c>with</c> expression and the constructors and <c>init</c> accessors of the object itself.
 /// </summary>
 internal static class PropertyWriteReader
 {
 	#region Methods
 	/// <summary>
-	/// Finds the properties that the code writes after their object is created; a write whose property the compilation
-	/// cannot tell counts for every property of its name.
+	/// Finds the writes of the properties of the given names after the creation of their object; a write whose property
+	/// the compilation cannot tell comes with its name only.
 	/// </summary>
-	public static IEnumerable<IPropertySymbol> FindWritten(Compilation compilation, IReadOnlyCollection<IPropertySymbol> properties)
+	public static IEnumerable<PropertyWrite> FindWrites(Compilation compilation, IReadOnlyCollection<string> names)
 	{
-		HashSet<string> names = [.. properties.Select(static x => x.Name)];
-
-		HashSet<ISymbol> written = [with(SymbolEqualityComparer.Default)];
-
-		HashSet<string> unresolvedNames = [];
+		HashSet<string> wanted = [.. names];
 
 		foreach (SyntaxTree tree in compilation.SyntaxTrees)
 		{
@@ -33,7 +30,7 @@ internal static class PropertyWriteReader
 					.GetRoot()
 					.DescendantNodes()
 					.SelectMany(EnumerateLaterTargets)
-					.Where(x => names.Contains(x.Identifier.ValueText))
+					.Where(x => wanted.Contains(x.Identifier.ValueText))
 			];
 
 			if (targets.Length == 0)
@@ -45,27 +42,29 @@ internal static class PropertyWriteReader
 
 			foreach (SimpleNameSyntax target in targets)
 			{
-				SymbolInfo info = model.GetSymbolInfo(target);
-
-				if (info.Symbol is IPropertySymbol property)
+				foreach (IPropertySymbol? property in PropertyNameBinder.FindProperties(model, target))
 				{
-					written.Add(property.OriginalDefinition);
-				}
-				else if (info.Symbol is null)
-				{
-					IPropertySymbol[] candidates = [.. info.CandidateSymbols.OfType<IPropertySymbol>()];
-
-					written.UnionWith(candidates.Select(static x => x.OriginalDefinition));
-
-					if (candidates.Length == 0)
+					yield return new()
 					{
-						unresolvedNames.Add(target.Identifier.ValueText);
-					}
+						FilePath = tree.FilePath,
+						Name = target.Identifier.ValueText,
+						Property = property,
+						Span = target.Span
+					};
 				}
 			}
 		}
+	}
 
-		return properties.Where(x => written.Contains(x.OriginalDefinition) || unresolvedNames.Contains(x.Name));
+	/// <summary>
+	/// Tells whether a write counts for a property: a write of the property; a write with its name only counts for every
+	/// property of that name.
+	/// </summary>
+	public static bool Writes(PropertyWrite write, IPropertySymbol property)
+	{
+		return write.Property is { } written
+			? SymbolEqualityComparer.Default.Equals(written, property.OriginalDefinition)
+			: write.Name == property.Name;
 	}
 	#endregion
 

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
@@ -48,12 +49,14 @@ internal sealed partial class InitOnlyPropertyTests
 		HashSet<string> boundNames = [.. EnumerateWritingBindingNames()];
 
 		// Act
-		HashSet<IPropertySymbol> written = [with(SymbolEqualityComparer.Default), .. PropertyWriteReader.FindWritten(compilation, properties)];
+		ILookup<string, PropertyWrite> writes = PropertyWriteReader
+			.FindWrites(compilation, [.. properties.Select(static x => x.Name)])
+			.ToLookup(static x => x.Name);
 
 		string[] initOnly =
 		[
 			.. properties
-				.Where(x => !written.Contains(x) && !boundNames.Contains(x.Name))
+				.Where(x => !boundNames.Contains(x.Name) && !writes[x.Name].Any(write => PropertyWriteReader.Writes(write, x)))
 				.Select(Describe)
 		];
 
