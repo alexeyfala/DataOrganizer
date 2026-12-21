@@ -47,16 +47,6 @@ internal sealed class TypeAccessibilityTests
 	private const string OutputTypeName = "OutputType";
 
 	/// <summary>
-	/// Start of the path of a file of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
-
-	/// <summary>
-	/// Start of the path of a file of the tests.
-	/// </summary>
-	private const string TestsPrefix = $"{RepositoryFiles.TestsFolder}/";
-
-	/// <summary>
 	/// Kinds of output of a program, whose public types CA1515 checks.
 	/// </summary>
 	private static readonly string[] ProgramOutputTypes = ["Exe", "WinExe"];
@@ -76,7 +66,7 @@ internal sealed class TypeAccessibilityTests
 		string[] testProjects =
 		[
 			.. projects
-				.Where(static x => x.FilePath.StartsWith(TestsPrefix, StringComparison.Ordinal))
+				.Where(static x => x.FilePath.StartsWith(RepositoryFiles.TestsPrefix, StringComparison.Ordinal))
 				.Select(GetName)
 		];
 
@@ -86,7 +76,7 @@ internal sealed class TypeAccessibilityTests
 		string[] violations =
 		[
 			.. projects
-				.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal))
+				.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
 				.SelectMany(project => XDocument
 					.Parse(project.Text)
 					.Descendants(InternalsVisibleToName)
@@ -120,7 +110,7 @@ internal sealed class TypeAccessibilityTests
 		[
 			.. RepositoryFiles
 				.EnumerateRepositoryFiles("*.csproj")
-				.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal))
+				.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
 		];
 
 		Dictionary<INamedTypeSymbol, string> owners = new(

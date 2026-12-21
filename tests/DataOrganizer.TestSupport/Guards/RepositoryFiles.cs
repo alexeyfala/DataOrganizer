@@ -36,9 +36,19 @@ public static class RepositoryFiles
 	public const string SourceFolder = "src";
 
 	/// <summary>
+	/// Start of the repository-relative path, written with forward slashes, of a file of the projects of the application.
+	/// </summary>
+	public const string SourcePrefix = $"{SourceFolder}/";
+
+	/// <summary>
 	/// Folder of the test projects, relative to the repository root.
 	/// </summary>
 	public const string TestsFolder = "tests";
+
+	/// <summary>
+	/// Start of the repository-relative path, written with forward slashes, of a file of the test projects.
+	/// </summary>
+	public const string TestsPrefix = $"{TestsFolder}/";
 
 	/// <summary>
 	/// File of the central package versions, relative to the repository root.

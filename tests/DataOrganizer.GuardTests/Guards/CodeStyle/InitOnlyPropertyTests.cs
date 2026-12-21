@@ -19,13 +19,6 @@ namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 [TestFixture]
 internal sealed class InitOnlyPropertyTests
 {
-	#region Data
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
-	#endregion
-
 	#region Methods
 	/// <summary>
 	/// An auto-property of the application with an open <c>set</c> takes <c>init</c> when neither the code nor a binding
@@ -72,7 +65,7 @@ internal sealed class InitOnlyPropertyTests
 	/// </summary>
 	private static IEnumerable<IPropertySymbol> EnumerateSettableProperties(Compilation compilation)
 	{
-		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal)))
+		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal)))
 		{
 			SemanticModel model = compilation.GetSemanticModel(tree);
 

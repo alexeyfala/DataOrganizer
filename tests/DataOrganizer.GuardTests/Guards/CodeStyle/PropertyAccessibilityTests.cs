@@ -24,11 +24,6 @@ internal sealed class PropertyAccessibilityTests
 	/// Attribute of the property that the markup fills with the children of an element without naming it.
 	/// </summary>
 	private const string ContentAttributeName = "Avalonia.Metadata.ContentAttribute";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -48,7 +43,7 @@ internal sealed class PropertyAccessibilityTests
 
 		// Act
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
 		IPropertySymbol[] readInside = [.. properties.Where(x => !markupNames.Contains(x.Name) && IsReadOnlyInside(x, reads[x.Name]))];
@@ -99,13 +94,13 @@ internal sealed class PropertyAccessibilityTests
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Select(static x => x.Wrapper)
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
 		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
 			.Where(static x => x.TypeKind != TypeKind.Interface)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false, IsVirtual: false, IsAbstract: false, IsOverride: false }

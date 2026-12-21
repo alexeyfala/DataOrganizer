@@ -39,11 +39,6 @@ internal sealed class UnreadPropertyTests
 	/// Attribute of a method for which a generator writes a command property.
 	/// </summary>
 	private const string RelayCommandName = "CommunityToolkit.Mvvm.Input.RelayCommandAttribute";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -66,7 +61,7 @@ internal sealed class UnreadPropertyTests
 		HashSet<string> codeNames =
 		[
 			.. PropertyReadReader
-				.FindReads(compilation, [.. methods.Select(GetCommandName)], SourcePrefix)
+				.FindReads(compilation, [.. methods.Select(GetCommandName)], RepositoryFiles.SourcePrefix)
 				.Where(static x => x.Property is null)
 				.Select(static x => x.Name)
 		];
@@ -104,7 +99,7 @@ internal sealed class UnreadPropertyTests
 
 		// Act
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
 		string[] unread =
@@ -132,7 +127,7 @@ internal sealed class UnreadPropertyTests
 	private static IEnumerable<IMethodSymbol> EnumerateCommandMethods(Compilation compilation)
 	{
 		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
 			.SelectMany(static x => x.GetMembers().OfType<IMethodSymbol>())
 			.Where(static x => x.GetAttributes().Any(static attribute => attribute.AttributeClass?.ToDisplayString() == RelayCommandName));
 	}
@@ -155,13 +150,13 @@ internal sealed class UnreadPropertyTests
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Select(static x => x.Wrapper)
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
 		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
 				&& x.DeclaredAccessibility != Accessibility.Private

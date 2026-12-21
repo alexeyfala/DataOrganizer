@@ -26,11 +26,6 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Method that registers a property of another type for the type of the field.
 	/// </summary>
 	private const string AddOwnerName = "AddOwner";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -48,7 +43,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 		AvaloniaPropertyDeclaration[] properties =
 		[
 			.. AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Where(x => !AddsOwnerToFrameworkProperty(compilation, x.Field))
 		];
 
@@ -58,7 +53,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 		HashSet<AvaloniaPropertyDeclaration> referenced = [.. FindReferenced(compilation, properties)];
 
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Wrapper?.Name).OfType<string>()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Wrapper?.Name).OfType<string>()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
 		string[] unread =
@@ -139,7 +134,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 
 		ILookup<string, AvaloniaPropertyDeclaration> byName = owners.ToLookup(static x => x.Key.Name, static x => x.Value);
 
-		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal)))
+		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal)))
 		{
 			SemanticModel? model = null;
 

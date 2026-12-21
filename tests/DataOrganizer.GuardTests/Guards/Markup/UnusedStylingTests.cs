@@ -31,7 +31,7 @@ internal sealed partial class UnusedStylingTests
 	/// <summary>
 	/// Start of the repository-relative path of every C# file of the application project.
 	/// </summary>
-	private const string ProjectCodePath = $"{RepositoryFiles.SourceFolder}/{RepositoryFiles.ProjectFolder}/";
+	private const string ProjectCodePath = $"{RepositoryFiles.SourcePrefix}{RepositoryFiles.ProjectFolder}/";
 
 	/// <summary>
 	/// Attribute of a style that holds its selector.

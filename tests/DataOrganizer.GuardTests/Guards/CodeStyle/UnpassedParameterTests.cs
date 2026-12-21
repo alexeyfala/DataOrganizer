@@ -24,11 +24,6 @@ internal sealed class UnpassedParameterTests
 	/// Start of the names of the attributes whose parameters the compiler fills.
 	/// </summary>
 	private const string CallerAttributePrefix = "System.Runtime.CompilerServices.Caller";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -43,11 +38,11 @@ internal sealed class UnpassedParameterTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, SourcePrefix)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		IMethodSymbol[] methods = [.. EnumerateMethods(types)];
 
-		MethodCall[] calls = [.. PassedArgumentReader.FindCalls(compilation, SourcePrefix)];
+		MethodCall[] calls = [.. PassedArgumentReader.FindCalls(compilation, RepositoryFiles.SourcePrefix)];
 
 		// Act
 		ILookup<IMethodSymbol, MethodCall> callsByMethod = calls

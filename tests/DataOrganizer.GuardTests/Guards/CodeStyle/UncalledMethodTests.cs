@@ -26,11 +26,6 @@ internal sealed class UncalledMethodTests
 	private const string EntryPointName = "Main";
 
 	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
-
-	/// <summary>
 	/// Attributes of an interface of COM, whose methods hold their places in its table, called or not.
 	/// </summary>
 	private static readonly string[] ComInterfaceNames =
@@ -51,7 +46,7 @@ internal sealed class UncalledMethodTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, SourcePrefix)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		IMethodSymbol[] methods = [.. EnumerateMethods(compilation, types)];
 
@@ -105,7 +100,7 @@ internal sealed class UncalledMethodTests
 	/// </summary>
 	private static IEnumerable<IMethodSymbol> EnumerateMethods(Compilation compilation, INamedTypeSymbol[] types)
 	{
-		AvaloniaPropertyDeclaration[] properties = [.. AvaloniaPropertyReader.FindProperties(compilation, SourcePrefix)];
+		AvaloniaPropertyDeclaration[] properties = [.. AvaloniaPropertyReader.FindProperties(compilation, RepositoryFiles.SourcePrefix)];
 
 		HashSet<IMethodSymbol> accessors =
 		[
@@ -134,11 +129,11 @@ internal sealed class UncalledMethodTests
 		return compilation
 			.SyntaxTrees
 			.Select(static x => x.FilePath)
-			.Where(static x => x.StartsWith(SourcePrefix, StringComparison.Ordinal))
+			.Where(static x => x.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
 			.Select(static x => x.Split('/')[1])
 			.Distinct()
 			.Where(x => !loaded.Contains(x))
-			.Select(static x => $"{SourcePrefix}{x}/");
+			.Select(static x => $"{RepositoryFiles.SourcePrefix}{x}/");
 	}
 
 	/// <summary>

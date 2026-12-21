@@ -28,11 +28,6 @@ internal sealed class DisposableFieldReleaseTests
 		| BindingFlags.Instance
 		| BindingFlags.Public
 		| BindingFlags.NonPublic;
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -87,7 +82,7 @@ internal sealed class DisposableFieldReleaseTests
 	{
 		ILookup<string, TypeDeclarationSyntax> partsByName = SourceSyntax
 			.GetTrees()
-			.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal))
+			.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
 			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
 			.ToLookup(GetMetadataName);
 
