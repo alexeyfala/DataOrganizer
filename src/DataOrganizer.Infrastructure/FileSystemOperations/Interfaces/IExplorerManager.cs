@@ -3,7 +3,7 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 /// <summary>
 /// Provides tools for working with the file manager of the operating system in use.
 /// </summary>
-public interface IExplorerManager
+internal interface IExplorerManager
 {
 	#region Methods
 	/// <summary>

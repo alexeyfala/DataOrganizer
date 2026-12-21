@@ -8,7 +8,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// <summary>
 /// Persists processed contents and notes, and tells when they could not be written.
 /// </summary>
-public interface IEncryptedContentWriter
+internal interface IEncryptedContentWriter
 {
 	#region Methods
 	/// <summary>

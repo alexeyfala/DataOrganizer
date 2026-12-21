@@ -12,7 +12,7 @@ using System.Linq;
 namespace DataOrganizer.Documents.Notepad.Services;
 
 /// <inheritdoc cref="INotepadFileNames" />
-public sealed class NotepadFileNames : INotepadFileNames
+internal sealed class NotepadFileNames : INotepadFileNames
 {
 	#region Data
 	/// <summary>

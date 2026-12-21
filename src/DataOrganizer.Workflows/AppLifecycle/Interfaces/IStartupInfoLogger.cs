@@ -3,7 +3,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
 /// <summary>
 /// Writes the facts a launch log starts with.
 /// </summary>
-public interface IStartupInfoLogger
+internal interface IStartupInfoLogger
 {
 	#region Methods
 	/// <summary>

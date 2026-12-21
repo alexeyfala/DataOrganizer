@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 namespace DataOrganizer.Shared.Services;
 
 /// <inheritdoc cref="IFileEraser" />
-public sealed class FileEraser : IFileEraser
+internal sealed class FileEraser : IFileEraser
 {
 	#region Data
 	/// <summary>

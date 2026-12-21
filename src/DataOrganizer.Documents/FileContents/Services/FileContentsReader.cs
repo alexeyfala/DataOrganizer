@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileContentsReader" />
-public sealed class FileContentsReader : IFileContentsReader
+internal sealed class FileContentsReader : IFileContentsReader
 {
 	#region Data
 	/// <inheritdoc cref="IContentCipher" />

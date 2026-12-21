@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileContentsOpener" />
-public sealed class FileContentsOpener : IFileContentsOpener
+internal sealed class FileContentsOpener : IFileContentsOpener
 {
 	#region Data
 	/// <inheritdoc cref="IDbFailureReporter" />

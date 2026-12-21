@@ -7,7 +7,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// <summary>
 /// Wraps data encryption keys with the identifier of the session.
 /// </summary>
-public interface ISessionDekWrapper
+internal interface ISessionDekWrapper
 {
 	#region Methods
 	/// <summary>

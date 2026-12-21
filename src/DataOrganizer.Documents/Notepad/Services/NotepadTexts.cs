@@ -15,7 +15,7 @@ using System.Text;
 namespace DataOrganizer.Documents.Notepad.Services;
 
 /// <inheritdoc cref="INotepadTexts" />
-public sealed class NotepadTexts : INotepadTexts
+internal sealed class NotepadTexts : INotepadTexts
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />

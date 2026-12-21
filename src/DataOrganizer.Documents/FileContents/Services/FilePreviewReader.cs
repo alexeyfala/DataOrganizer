@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFilePreviewReader" />
-public sealed class FilePreviewReader : IFilePreviewReader
+internal sealed class FilePreviewReader : IFilePreviewReader
 {
 	#region Data
 	/// <summary>

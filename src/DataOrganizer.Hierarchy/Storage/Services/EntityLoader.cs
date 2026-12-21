@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Hierarchy.Storage.Services;
 
 /// <inheritdoc cref="IEntityLoader" />
-public sealed class EntityLoader : IEntityLoader
+internal sealed class EntityLoader : IEntityLoader
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

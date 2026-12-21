@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Shared.Services;
 
 /// <inheritdoc cref="IAtomicFileWriter" />
-public sealed class AtomicFileWriter : IAtomicFileWriter
+internal sealed class AtomicFileWriter : IAtomicFileWriter
 {
 	#region Data
 	/// <summary>

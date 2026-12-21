@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Tells whether another process holds a file and waits for it to let the file go.
 /// </summary>
-public interface IFileLockChecker
+internal interface IFileLockChecker
 {
 	#region Methods
 	/// <summary>

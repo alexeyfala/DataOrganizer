@@ -10,7 +10,7 @@ using System.Threading;
 namespace DataOrganizer.Infrastructure.Diagnostics.Services;
 
 /// <inheritdoc cref="IDbFailureReporter" />
-public sealed class DbFailureReporter : IDbFailureReporter
+internal sealed class DbFailureReporter : IDbFailureReporter
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

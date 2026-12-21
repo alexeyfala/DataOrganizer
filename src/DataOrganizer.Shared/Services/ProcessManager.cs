@@ -15,7 +15,7 @@ namespace DataOrganizer.Shared.Services;
 /// Starts, runs and finds the processes of the operating system.
 /// </summary>
 [ExcludeFromCodeCoverage(Justification = "Starts and stops real processes")]
-public sealed class ProcessManager :
+internal sealed class ProcessManager :
 	IProcessFinder,
 	IProcessLauncher,
 	IProcessRunner

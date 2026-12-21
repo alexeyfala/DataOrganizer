@@ -13,7 +13,7 @@ using System.Linq;
 namespace DataOrganizer.Documents.Notepad.Services;
 
 /// <inheritdoc cref="INotepadStore" />
-public sealed class NotepadStore : INotepadStore
+internal sealed class NotepadStore : INotepadStore
 {
 	#region Data
 	/// <inheritdoc cref="IAtomicFileWriter" />

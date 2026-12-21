@@ -8,7 +8,7 @@ using System;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IContentCipher" />
-public sealed class ContentCipher : IContentCipher
+internal sealed class ContentCipher : IContentCipher
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

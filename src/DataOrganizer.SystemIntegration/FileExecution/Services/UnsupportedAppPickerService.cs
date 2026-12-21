@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// <summary>
 /// Stand-in for operating systems that have no application picker; reports no candidates.
 /// </summary>
-public sealed class UnsupportedAppPickerService : IAppPickerService
+internal sealed class UnsupportedAppPickerService : IAppPickerService
 {
 	#region Methods
 	/// <inheritdoc />

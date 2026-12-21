@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardTextWriter" />
-public sealed class ClipboardTextWriter : IClipboardTextWriter
+internal sealed class ClipboardTextWriter : IClipboardTextWriter
 {
 	#region Data
 	/// <inheritdoc cref="IClipboardAutoClear" />

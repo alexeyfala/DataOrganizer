@@ -9,7 +9,7 @@ using System.Linq;
 namespace DataOrganizer.Infrastructure.Settings.Services;
 
 /// <inheritdoc cref="IAppSettingsStore" />
-public sealed class AppSettingsStore : IAppSettingsStore
+internal sealed class AppSettingsStore : IAppSettingsStore
 {
 	#region Properties
 	/// <inheritdoc />

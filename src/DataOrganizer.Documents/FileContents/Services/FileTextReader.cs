@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileTextReader" />
-public sealed class FileTextReader : IFileTextReader
+internal sealed class FileTextReader : IFileTextReader
 {
 	#region Data
 	/// <inheritdoc cref="IEditorStateStore" />

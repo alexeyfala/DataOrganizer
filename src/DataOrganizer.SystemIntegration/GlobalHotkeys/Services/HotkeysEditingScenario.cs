@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
 /// <inheritdoc cref="IHotkeysEditingScenario" />
-public sealed class HotkeysEditingScenario : IHotkeysEditingScenario
+internal sealed class HotkeysEditingScenario : IHotkeysEditingScenario
 {
 	#region Data
 	/// <inheritdoc cref="IFileHotkeyEditor" />

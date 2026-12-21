@@ -9,7 +9,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 /// <summary>
 /// The SQLite format of the exchange files: a file is a copy of the database.
 /// </summary>
-public sealed class SqliteExchangeFormat : IExchangeFormat
+internal sealed class SqliteExchangeFormat : IExchangeFormat
 {
 	#region Properties
 	/// <inheritdoc />

@@ -10,7 +10,7 @@ using System.IO.Abstractions;
 namespace DataOrganizer.Infrastructure.Settings.Services;
 
 /// <inheritdoc cref="IJsonFileStore" />
-public sealed class JsonFileStore : IJsonFileStore
+internal sealed class JsonFileStore : IJsonFileStore
 {
 	#region Data
 	/// <inheritdoc cref="IFileSystem" />

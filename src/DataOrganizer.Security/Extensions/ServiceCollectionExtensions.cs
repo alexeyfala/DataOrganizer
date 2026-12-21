@@ -17,5 +17,31 @@ public static class ServiceCollectionExtensions
 	{
 		return target.AddKeyedSingleton<ISessionKeyStore, SessionKeyStore>(key);
 	}
+
+	/// <summary>
+	/// Registers the services of the <c>DataOrganizer.Security</c> project.
+	/// </summary>
+	public static IServiceCollection AddSecurityServices(this IServiceCollection services)
+	{
+		services.AddTransient<IContentCipher, ContentCipher>();
+		services.AddTransient<IContentKeys, ContentVisibility>();
+		services.AddTransient<IContentVisibility, ContentVisibility>();
+		services.AddTransient<IDekCipher, EncryptionService>();
+		services.AddTransient<IDekRewrapper, DekRewrapper>();
+		services.AddTransient<IEncryptedContentWriter, EncryptedContentWriter>();
+		services.AddTransient<IEncryptionFailureReporter, EncryptionFailureReporter>();
+		services.AddTransient<IFolderCipher, FolderCipher>();
+		services.AddTransient<IFolderContentsConverter, FolderContentsConverter>();
+		services.AddTransient<IFolderProtection, FolderProtection>();
+		services.AddTransient<IKeeperDekWriter, KeeperDekWriter>();
+		services.AddTransient<IKeeperUnlocker, KeeperUnlocker>();
+		services.AddTransient<IPasswordDekWrapper, EncryptionService>();
+		services.AddTransient<ISessionDekWrapper, EncryptionService>();
+
+		services.AddSingleton<IAutoLockService, AutoLockService>();
+		services.AddSingleton<ISessionKeyStore, SessionKeyStore>();
+
+		return services;
+	}
 	#endregion
 }

@@ -1,0 +1,45 @@
+using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.Documents.Editor.Services;
+using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.FileContents.Services;
+using DataOrganizer.Documents.Notepad.Interfaces;
+using DataOrganizer.Documents.Notepad.Services;
+using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.Notes.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DataOrganizer.Documents.Extensions;
+
+/// <summary>
+/// Registers services in the service container.
+/// </summary>
+public static class ServiceCollectionExtensions
+{
+	#region Methods
+	/// <summary>
+	/// Registers the services of the <c>DataOrganizer.Documents</c> project.
+	/// </summary>
+	public static IServiceCollection AddDocumentsServices(this IServiceCollection services)
+	{
+		services.AddTransient<IDocumentEncodingSwitcher, DocumentEncodingSwitcher>();
+		services.AddTransient<IEditorStateStore, EditorStateStore>();
+		services.AddTransient<IFileContentsOpener, FileContentsOpener>();
+		services.AddTransient<IFileContentsReader, FileContentsReader>();
+		services.AddTransient<IFileContentsWriter, FileContentsWriter>();
+		services.AddTransient<IFilePreviewReader, FilePreviewReader>();
+		services.AddTransient<IFileTextReader, FileTextReader>();
+		services.AddTransient<INoteCipher, NoteCipher>();
+		services.AddTransient<INoteEditor, NoteEditor>();
+		services.AddTransient<INotepadFileNames, NotepadFileNames>();
+		services.AddTransient<INotepadStore, NotepadStore>();
+		services.AddTransient<INotepadTexts, NotepadTexts>();
+		services.AddTransient<INoteReader, NoteReader>();
+		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
+
+		services.AddSingleton<IEditorSplitStore, EditorSplitStore>();
+		services.AddSingleton<INotepadSessionState, NotepadSessionState>();
+
+		return services;
+	}
+	#endregion
+}

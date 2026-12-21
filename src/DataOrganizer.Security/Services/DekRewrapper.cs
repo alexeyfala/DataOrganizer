@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IDekRewrapper" />
-public sealed class DekRewrapper : IDekRewrapper
+internal sealed class DekRewrapper : IDekRewrapper
 {
 	#region Data
 	/// <inheritdoc cref="IPasswordDekWrapper" />

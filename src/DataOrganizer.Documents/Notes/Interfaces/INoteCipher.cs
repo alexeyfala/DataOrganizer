@@ -5,7 +5,7 @@ namespace DataOrganizer.Documents.Notes.Interfaces;
 /// <summary>
 /// Converts notes between their stored binary form and plain text.
 /// </summary>
-public interface INoteCipher
+internal interface INoteCipher
 {
 	#region Methods
 	/// <summary>

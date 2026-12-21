@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// Application-wide mutual exclusion around clipboard mutations, so operations from different
 /// clipboard components cannot interleave.
 /// </summary>
-public interface IClipboardGate
+internal interface IClipboardGate
 {
 	#region Methods
 	/// <summary>

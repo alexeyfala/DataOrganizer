@@ -5,7 +5,7 @@ namespace DataOrganizer.Documents.FileContents.Dto;
 /// <summary>
 /// Outcome of reading the stored contents of a file.
 /// </summary>
-public sealed record FileContentsReading
+internal sealed record FileContentsReading
 {
 	#region Properties
 	/// <summary>

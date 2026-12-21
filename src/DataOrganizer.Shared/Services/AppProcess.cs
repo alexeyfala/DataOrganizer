@@ -7,7 +7,7 @@ namespace DataOrganizer.Shared.Services;
 
 /// <inheritdoc cref="IAppProcess" />
 [ExcludeFromCodeCoverage(Justification = "Reads the process the tests run in")]
-public sealed class AppProcess : IAppProcess
+internal sealed class AppProcess : IAppProcess
 {
 	#region Properties
 	/// <inheritdoc />

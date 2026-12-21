@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IExecutingFiles" />
-public sealed class ExecutingFiles : IExecutingFiles, IRecipient<CloseExecutingFileMessage>
+internal sealed class ExecutingFiles : IExecutingFiles, IRecipient<CloseExecutingFileMessage>
 {
 	#region Properties
 	/// <inheritdoc />

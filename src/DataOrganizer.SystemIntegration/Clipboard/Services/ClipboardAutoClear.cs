@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardAutoClear" />
-public sealed class ClipboardAutoClear : IAsyncDisposable, IClipboardAutoClear
+internal sealed class ClipboardAutoClear : IAsyncDisposable, IClipboardAutoClear
 {
 	#region Data
 	/// <summary>

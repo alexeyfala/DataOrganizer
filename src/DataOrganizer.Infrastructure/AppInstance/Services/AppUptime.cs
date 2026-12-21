@@ -4,7 +4,7 @@ using System;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="IAppUptime" />
-public sealed class AppUptime : IAppUptime
+internal sealed class AppUptime : IAppUptime
 {
 	#region Properties
 	/// <inheritdoc />

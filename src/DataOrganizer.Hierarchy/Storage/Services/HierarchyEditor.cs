@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Hierarchy.Storage.Services;
 
 /// <inheritdoc cref="IHierarchyEditor" />
-public sealed class HierarchyEditor : IHierarchyEditor
+internal sealed class HierarchyEditor : IHierarchyEditor
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

@@ -10,7 +10,7 @@ using System;
 namespace DataOrganizer.Documents.Notes.Services;
 
 /// <inheritdoc cref="INoteReader" />
-public sealed class NoteReader : INoteReader
+internal sealed class NoteReader : INoteReader
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

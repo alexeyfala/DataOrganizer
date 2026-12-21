@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IFileLockChecker" />
-public sealed class FileLockChecker : IFileLockChecker
+internal sealed class FileLockChecker : IFileLockChecker
 {
 	#region Data
 	/// <summary>

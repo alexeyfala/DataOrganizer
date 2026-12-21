@@ -4,7 +4,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// Schedules an automatic clear of the system clipboard shortly after this application places
 /// sensitive content there, provided the content is still present when the timeout elapses.
 /// </summary>
-public interface IClipboardAutoClear
+internal interface IClipboardAutoClear
 {
 	#region Methods
 	/// <summary>

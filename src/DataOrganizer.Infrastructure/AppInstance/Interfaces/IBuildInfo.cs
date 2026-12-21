@@ -3,7 +3,7 @@ namespace DataOrganizer.Infrastructure.AppInstance.Interfaces;
 /// <summary>
 /// Provides facts about the build the application runs from.
 /// </summary>
-public interface IBuildInfo
+internal interface IBuildInfo
 {
 	#region Properties
 	/// <summary>

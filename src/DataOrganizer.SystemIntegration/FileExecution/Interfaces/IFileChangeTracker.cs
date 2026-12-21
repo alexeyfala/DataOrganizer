@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Monitors changes in a file.
 /// </summary>
-public interface IFileChangeTracker
+internal interface IFileChangeTracker
 {
 	#region Methods
 	/// <summary>

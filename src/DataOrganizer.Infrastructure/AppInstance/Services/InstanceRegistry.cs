@@ -10,7 +10,7 @@ using System.IO.Abstractions;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="IInstanceRegistry" />
-public sealed class InstanceRegistry : IDisposable, IInstanceRegistry
+internal sealed class InstanceRegistry : IDisposable, IInstanceRegistry
 {
 	#region Properties
 	/// <inheritdoc />

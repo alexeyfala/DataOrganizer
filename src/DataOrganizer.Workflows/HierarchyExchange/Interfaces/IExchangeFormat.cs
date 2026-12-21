@@ -6,7 +6,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 /// <summary>
 /// A file format the objects of the database are exported to and imported from.
 /// </summary>
-public interface IExchangeFormat
+internal interface IExchangeFormat
 {
 	#region Properties
 	/// <summary>

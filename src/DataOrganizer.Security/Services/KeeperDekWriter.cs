@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IKeeperDekWriter" />
-public sealed class KeeperDekWriter : IKeeperDekWriter
+internal sealed class KeeperDekWriter : IKeeperDekWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

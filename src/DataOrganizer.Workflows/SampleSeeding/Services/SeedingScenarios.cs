@@ -15,7 +15,7 @@ namespace DataOrganizer.Workflows.SampleSeeding.Services;
 
 /// <inheritdoc cref="ISeedingScenarios" />
 [ExcludeFromCodeCoverage(Justification = "Sample data for debugging, kept without tests")]
-public sealed class SeedingScenarios : ISeedingScenarios
+internal sealed class SeedingScenarios : ISeedingScenarios
 {
 	#region Data
 	/// <inheritdoc cref="IClipboardLogSeeder" />

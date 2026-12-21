@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 
 /// <inheritdoc cref="IBackedUpWriter" />
-public sealed class BackedUpWriter : IBackedUpWriter
+internal sealed class BackedUpWriter : IBackedUpWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbBackupService" />

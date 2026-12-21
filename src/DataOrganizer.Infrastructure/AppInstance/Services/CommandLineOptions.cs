@@ -12,7 +12,7 @@ using System.Reflection;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="ICommandLineOptions" />
-public sealed class CommandLineOptions : ICommandLineOptions
+internal sealed class CommandLineOptions : ICommandLineOptions
 {
 	#region Properties
 	/// <inheritdoc />

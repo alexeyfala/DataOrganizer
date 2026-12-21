@@ -14,7 +14,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace DataOrganizer.Infrastructure.Notifications.Services;
 
 /// <inheritdoc cref="INotificationService" />
-public sealed class NotificationService : INotificationService
+internal sealed class NotificationService : INotificationService
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />

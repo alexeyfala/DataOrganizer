@@ -29,7 +29,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 
 /// <inheritdoc cref="IDataExchangeService" />
-public sealed class DataExchangeService : IDataExchangeService
+internal sealed class DataExchangeService : IDataExchangeService
 {
 	#region Data
 	/// <inheritdoc cref="IBackedUpWriter" />

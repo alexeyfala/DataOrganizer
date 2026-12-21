@@ -8,7 +8,7 @@ namespace DataOrganizer.Infrastructure.AppInstance.Services;
 /// Reports the build configuration of the running application.
 /// </summary>
 [ExcludeFromCodeCoverage(Justification = "Depends on the build configuration")]
-public sealed class BuildInfo : IBuildInfo
+internal sealed class BuildInfo : IBuildInfo
 {
 	#region Properties
 	/// <inheritdoc />

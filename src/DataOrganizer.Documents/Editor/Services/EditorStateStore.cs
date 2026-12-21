@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="IEditorStateStore" />
-public sealed class EditorStateStore : IEditorStateStore
+internal sealed class EditorStateStore : IEditorStateStore
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

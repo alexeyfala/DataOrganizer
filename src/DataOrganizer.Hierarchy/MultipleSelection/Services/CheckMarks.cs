@@ -12,7 +12,7 @@ using System.Linq;
 namespace DataOrganizer.Hierarchy.MultipleSelection.Services;
 
 /// <inheritdoc cref="ICheckMarks" />
-public sealed class CheckMarks : ICheckMarks
+internal sealed class CheckMarks : ICheckMarks
 {
 	#region Data
 	/// <inheritdoc cref="IMessenger" />

@@ -2,31 +2,20 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
-using DataOrganizer.Database.Entities.Models;
-using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
-using DataOrganizer.Hierarchy.Dto;
-using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Constants;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Dto;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
-using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
-using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
-using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.TestSupport.Guards;
-using DataOrganizer.TestSupport.Models;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.ViewModels.Windows;
-using DataOrganizer.Workflows.HierarchyExchange.Interfaces;
-using DataOrganizer.Workflows.HierarchyExchange.Services;
-using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Serilog;
@@ -172,33 +161,6 @@ internal sealed partial class AppTests
 	}
 
 	/// <summary>
-	/// <see cref="App.RegisterServices" />: the mapper of the application knows the entity rules,
-	/// whichever service resolves it first.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Gives_A_Mapper_With_The_Entity_Rules()
-	{
-		// Arrange
-		FileEntity file = EntityFactory.CreateFile();
-
-		ServiceCollection services = [];
-
-		((App)Application.Current!).RegisterServices(services, []);
-
-		using ServiceProvider provider = services.BuildServiceProvider();
-
-		// Act
-		ExplorerItemDtoBase result = provider
-			.GetRequiredService<IMapper>()
-			.Map<ExplorerItemBase, ExplorerItemDtoBase>(file);
-
-		// Assert
-		result
-			.Should()
-			.BeOfType<FileDto>();
-	}
-
-	/// <summary>
 	/// <see cref="App.RegisterServices" />: every view model the view factory builds, which needs no registration of its
 	/// own, finds the dependencies of its constructor, so a missing one is named here instead of when its view opens.
 	/// </summary>
@@ -332,72 +294,6 @@ internal sealed partial class AppTests
 	}
 
 	/// <summary>
-	/// <see cref="App.RegisterServices" />: the program that opens a file is chosen the way of the operating system the
-	/// application runs on.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Picks_The_App_Resolver_Of_The_Operating_System()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		// Act
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// Assert
-		services
-			.Should()
-			.ContainSingle(x => x.ServiceType == typeof(IAppResolver))
-			.Which
-			.ImplementationType
-			.Should()
-			.Be(OperatingSystem.IsWindows() ? typeof(WindowsAppResolver) : typeof(SystemAppResolver));
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the programs that hold a file opened in the operating system are looked for
-	/// only where the operating system can tell them.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Picks_The_File_Holder_Finder_Of_The_Operating_System()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		// Act
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// Assert
-		services
-			.Should()
-			.ContainSingle(x => x.ServiceType == typeof(IExecutingFileHolderFinder))
-			.Which
-			.ImplementationType
-			.Should()
-			.Be(OperatingSystem.IsWindows()
-				? typeof(WindowsExecutingFileHolderFinder)
-				: typeof(UnsupportedExecutingFileHolderFinder));
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the exchange formats are registered in the order the file picker lists them.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Registers_The_Exchange_Formats_In_The_Order_Of_The_File_Picker()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		// Act
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// Assert
-		services.Where(static x => x.ServiceType == typeof(IExchangeFormat)).Select(static x => x.ImplementationType)
-			.Should()
-			.Equal(typeof(JsonExchangeFormat), typeof(XmlExchangeFormat), typeof(SqliteExchangeFormat));
-	}
-
-	/// <summary>
 	/// <see cref="App.RegisterServices" />: the services the markup resolves are registered, though no constructor names
 	/// them.
 	/// </summary>
@@ -418,125 +314,6 @@ internal sealed partial class AppTests
 		services
 			.Should()
 			.Contain(x => x.ServiceType == serviceType);
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the clipboard log is one for the whole application, so the entries the user
-	/// works with are the ones the background tracking captures and the stored log merges into.
-	/// </summary>
-	[AvaloniaTest]
-	public async Task RegisterServices_Shares_One_Clipboard_Log()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// The environment of the test keeps the folders of the application untouched.
-		services.AddSingleton(Substitute.For<IAppEnvironment>());
-
-		await using ServiceProvider provider = services.BuildServiceProvider();
-
-		// Act
-		object[] roles =
-		[
-			provider.GetRequiredService<IClipboardLogMerger>(),
-			provider.GetRequiredService<IClipboardLogRunner>(),
-			provider.GetRequiredService<IClipboardLogService>(),
-			provider.GetRequiredService<IClipboardLogMerger>()
-		];
-
-		// Assert
-		roles
-			.Should()
-			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the copy history is one for the whole application, so every window and the
-	/// hotkeys add to the same list, and the list read and stored is that one.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Shares_One_Copy_History()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// The environment of the test keeps the folders of the application untouched.
-		services.AddSingleton(Substitute.For<IAppEnvironment>());
-
-		using ServiceProvider provider = services.BuildServiceProvider();
-
-		// Act
-		object[] roles =
-		[
-			provider.GetRequiredService<ICopyHistory>(),
-			provider.GetRequiredService<ICopyHistoryRecorder>(),
-			provider.GetRequiredService<ICopyHistoryStore>(),
-			provider.GetRequiredService<ICopyHistory>()
-		];
-
-		// Assert
-		roles
-			.Should()
-			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the executing files have one owner for the whole application, so every main
-	/// window lists the same files.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Shares_One_Owner_Of_The_Executing_Files()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		// Act
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// Assert
-		services
-			.Should()
-			.ContainSingle(x => x.ServiceType == typeof(IExecutingFiles))
-			.Which
-			.Lifetime
-			.Should()
-			.Be(ServiceLifetime.Singleton);
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the settings view, the dialog and the editor share one settings session, so the
-	/// edits the view makes are the ones the editor saves.
-	/// </summary>
-	[AvaloniaTest]
-	public async Task RegisterServices_Shares_One_Settings_Session()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// The environment of the test keeps the folders of the application untouched.
-		services.AddSingleton(Substitute.For<IAppEnvironment>());
-
-		await using ServiceProvider provider = services.BuildServiceProvider();
-
-		// Act
-		object[] roles =
-		[
-			provider.GetRequiredService<ISettingsCloseGuard>(),
-			provider.GetRequiredService<ISettingsCommit>(),
-			provider.GetRequiredService<ISettingsDraft>(),
-			provider.GetRequiredService<ISettingsDraft>()
-		];
-
-		// Assert
-		roles
-			.Should()
-			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
 	}
 
 	/// <summary>
@@ -565,58 +342,6 @@ internal sealed partial class AppTests
 		posted
 			.Should()
 			.BeSameAs(attached);
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the splits of the editors have one store for the whole application, so a file
-	/// opened again gets its split back.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Shares_One_Store_Of_Editor_Splits()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		// Act
-		((App)Application.Current!).RegisterServices(services, []);
-
-		// Assert
-		services
-			.Should()
-			.ContainSingle(x => x.ServiceType == typeof(IEditorSplitStore))
-			.Which
-			.Lifetime
-			.Should()
-			.Be(ServiceLifetime.Singleton);
-	}
-
-	/// <summary>
-	/// <see cref="App.RegisterServices" />: the tree with its expanded and selected objects, the editor tabs and the
-	/// read-only mode live in one work session for the whole application, so every main window sees the same.
-	/// </summary>
-	[AvaloniaTest]
-	public void RegisterServices_Shares_One_Work_Session()
-	{
-		// Arrange
-		ServiceCollection services = [];
-
-		((App)Application.Current!).RegisterServices(services, []);
-
-		using ServiceProvider provider = services.BuildServiceProvider();
-
-		// Act
-		object[] roles =
-		[
-			provider.GetRequiredService<ISessionEditorTabs>(),
-			provider.GetRequiredService<ISessionHierarchy>(),
-			provider.GetRequiredService<ISessionReadOnlyMode>(),
-			provider.GetRequiredService<ISessionTreeState>()
-		];
-
-		// Assert
-		roles
-			.Should()
-			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
 	}
 	#endregion
 

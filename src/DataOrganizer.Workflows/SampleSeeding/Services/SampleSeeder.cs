@@ -22,7 +22,7 @@ namespace DataOrganizer.Workflows.SampleSeeding.Services;
 
 /// <inheritdoc cref="ISampleSeeder" />
 [ExcludeFromCodeCoverage(Justification = "Sample data for debugging, kept without tests")]
-public sealed class SampleSeeder : ISampleSeeder
+internal sealed class SampleSeeder : ISampleSeeder
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

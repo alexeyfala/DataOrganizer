@@ -12,7 +12,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="DataOrganizer.Database.IntegrationTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Documents.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Hierarchy.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Infrastructure.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Security.UnitTests" />
 		<InternalsVisibleTo Include="DataOrganizer.Shared.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.SystemIntegration.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.UI.UnitTests" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 
 /// <inheritdoc cref="IImportScenario" />
-public sealed class ImportScenario : IImportScenario
+internal sealed class ImportScenario : IImportScenario
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockControl" />

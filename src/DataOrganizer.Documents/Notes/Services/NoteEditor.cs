@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.Notes.Services;
 
 /// <inheritdoc cref="INoteEditor" />
-public sealed class NoteEditor : INoteEditor
+internal sealed class NoteEditor : INoteEditor
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

@@ -11,7 +11,7 @@ namespace DataOrganizer.Infrastructure.Settings.Services;
 /// The one place of the settings session: the edited copy, the theme preview, the decision to confirm a close, and the
 /// save or the rollback at its end.
 /// </summary>
-public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISettingsDraft
+internal sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISettingsDraft
 {
 	#region Properties
 	/// <inheritdoc />

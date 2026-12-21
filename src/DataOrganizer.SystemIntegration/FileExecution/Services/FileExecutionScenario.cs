@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IFileExecutionScenario" />
-public sealed class FileExecutionScenario : IFileExecutionScenario
+internal sealed class FileExecutionScenario : IFileExecutionScenario
 {
 	#region Data
 	/// <inheritdoc cref="IConfirmationPrompt" />

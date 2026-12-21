@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// <summary>
 /// Places the text of a file on the clipboard, as a sensitive one when the file is encrypted.
 /// </summary>
-public interface IFileTextCopier
+internal interface IFileTextCopier
 {
 	#region Methods
 	/// <summary>

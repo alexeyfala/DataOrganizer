@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardGate" />
-public sealed class ClipboardGate : IClipboardGate, IDisposable
+internal sealed class ClipboardGate : IClipboardGate, IDisposable
 {
 	#region Data
 	/// <summary>

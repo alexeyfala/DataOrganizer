@@ -11,7 +11,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 /// <summary>
 /// The JSON format of the exchange files.
 /// </summary>
-public sealed class JsonExchangeFormat : SerializedExchangeFormatBase
+internal sealed class JsonExchangeFormat : SerializedExchangeFormatBase
 {
 	#region Properties
 	/// <inheritdoc />

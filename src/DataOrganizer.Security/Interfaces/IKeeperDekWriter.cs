@@ -6,7 +6,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// <summary>
 /// Replaces the wrapper of the data encryption key of a password keeper, in the database and in the keeper.
 /// </summary>
-public interface IKeeperDekWriter
+internal interface IKeeperDekWriter
 {
 	#region Methods
 	/// <summary>

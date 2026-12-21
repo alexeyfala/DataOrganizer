@@ -1,6 +1,6 @@
 using AwesomeAssertions;
+using DataOrganizer.Database.Extensions;
 using DataOrganizer.Database.Repository.DbContexts;
-using DataOrganizer.Database.Repository.Extensions;
 using DataOrganizer.Database.Repository.Interceptors;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Shared.Interfaces;
@@ -15,21 +15,21 @@ using Serilog;
 using System;
 using System.IO.Abstractions;
 
-namespace DataOrganizer.Database.UnitTests.Repository.Extensions;
+namespace DataOrganizer.Database.UnitTests.Extensions;
 
 /// <summary>
-/// Tests of <see cref="RepositoryServiceCollectionExtensions" /> type.
+/// Tests of <see cref="ServiceCollectionExtensions" /> type.
 /// </summary>
 [TestFixture]
-internal sealed class RepositoryServiceCollectionExtensionsTests
+internal sealed class ServiceCollectionExtensionsTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="RepositoryServiceCollectionExtensions.AddRepository" />: every role of the database is one object, so the
+	/// <see cref="ServiceCollectionExtensions.AddDatabaseServices" />: every role of the database is one object, so the
 	/// roles share one lock and one refusal of writes.
 	/// </summary>
 	[Test]
-	public void AddRepository_Gives_Every_Role_Of_The_Database_One_Object()
+	public void AddDatabaseServices_Gives_Every_Role_Of_The_Database_One_Object()
 	{
 		// Arrange
 		ServiceCollection services = [];
@@ -43,7 +43,7 @@ internal sealed class RepositoryServiceCollectionExtensionsTests
 		services.AddSingleton<TimeProvider>(new FakeTimeProvider());
 
 		// Nothing opens the file: building the objects does not connect.
-		services.AddRepository(static _ => "DataOrganizer.sqlite");
+		services.AddDatabaseServices(static _ => "DataOrganizer.sqlite");
 
 		using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -63,18 +63,18 @@ internal sealed class RepositoryServiceCollectionExtensionsTests
 	}
 
 	/// <summary>
-	/// <see cref="RepositoryServiceCollectionExtensions.AddRepository" />: the context opens the database file through
+	/// <see cref="ServiceCollectionExtensions.AddDatabaseServices" />: the context opens the database file through
 	/// SQLite, and each of its connections gets the pragmas.
 	/// </summary>
 	[Test]
-	public void AddRepository_Opens_The_Database_File_With_The_Pragma_Interceptor()
+	public void AddDatabaseServices_Opens_The_Database_File_With_The_Pragma_Interceptor()
 	{
 		// Arrange
 		string filePath = TestPath.Combine("Data", "DataOrganizer.sqlite");
 
 		ServiceCollection services = [];
 
-		services.AddRepository(_ => filePath);
+		services.AddDatabaseServices(_ => filePath);
 
 		using ServiceProvider provider = services.BuildServiceProvider();
 

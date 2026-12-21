@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// <summary>
 /// Leaves the program that opens a file to the operating system.
 /// </summary>
-public sealed class SystemAppResolver : IAppResolver
+internal sealed class SystemAppResolver : IAppResolver
 {
 	#region Methods
 	/// <inheritdoc />

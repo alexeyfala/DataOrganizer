@@ -1,3 +1,7 @@
+using DataOrganizer.Shared.Interfaces;
+using DataOrganizer.Shared.Services;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.Threading.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -20,6 +24,24 @@ public static class ServiceCollectionExtensions
 		target.AddSingleton<TService, TImplementation>();
 
 		return AddLazySingleton<TService>(target);
+	}
+
+	/// <summary>
+	/// Registers the services of the <c>DataOrganizer.Shared</c> project.
+	/// </summary>
+	public static IServiceCollection AddSharedServices(this IServiceCollection services)
+	{
+		services.AddTransient<IAppProcess, AppProcess>();
+		services.AddTransient<IAtomicFileWriter, AtomicFileWriter>();
+		services.AddTransient<IFileEraser, FileEraser>();
+		services.AddTransient<IJsonSerializer, SystemTextJsonSerializer>();
+		services.AddTransient<IPlatform, Platform>();
+		services.AddTransient<IProcessFinder, ProcessManager>();
+		services.AddTransient<IProcessLauncher, ProcessManager>();
+		services.AddTransient<IProcessRunner, ProcessManager>();
+		services.AddTransient<IUiTimer, UiTimer>();
+
+		return services;
 	}
 	#endregion
 

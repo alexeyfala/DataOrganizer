@@ -8,7 +8,7 @@ using System.Threading;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="ISessionKeyStore" />
-public sealed class SessionKeyStore : ISessionKeyStore, IDisposable
+internal sealed class SessionKeyStore : ISessionKeyStore, IDisposable
 {
 	#region Data
 	/// <summary>

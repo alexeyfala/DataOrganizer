@@ -8,7 +8,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// <summary>
 /// The entries of the clipboard history, newest first, and the rules that keep them; used on the UI thread only.
 /// </summary>
-public interface IClipboardHistory
+internal interface IClipboardHistory
 {
 	#region Properties
 	/// <summary>

@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
 /// <inheritdoc cref="IHotkeyContentCopier" />
-public sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopier
+internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCopier
 {
 	#region Data
 	/// <inheritdoc cref="ICopyHistoryRecorder" />

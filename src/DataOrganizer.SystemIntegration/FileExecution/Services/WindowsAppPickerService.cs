@@ -23,7 +23,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// through shell32 <c>SHAssocEnumHandlers</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed partial class WindowsAppPickerService : IAppPickerService
+internal sealed partial class WindowsAppPickerService : IAppPickerService
 {
 	#region Data
 	/// <summary>

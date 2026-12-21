@@ -15,7 +15,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// processes and this application are never among them.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHolderFinder
+internal sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHolderFinder
 {
 	#region Data
 	/// <summary>

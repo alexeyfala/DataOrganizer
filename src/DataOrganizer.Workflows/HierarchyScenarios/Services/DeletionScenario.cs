@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyScenarios.Services;
 
 /// <inheritdoc cref="IDeletionScenario" />
-public sealed class DeletionScenario : IDeletionScenario
+internal sealed class DeletionScenario : IDeletionScenario
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockControl" />

@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.AppLifecycle.Services;
 
 /// <inheritdoc cref="IStartupDataLoader" />
-public sealed class StartupDataLoader : IStartupDataLoader
+internal sealed class StartupDataLoader : IStartupDataLoader
 {
 	#region Data
 	/// <inheritdoc cref="IDbConnector" />

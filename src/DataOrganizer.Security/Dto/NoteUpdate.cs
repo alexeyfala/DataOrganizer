@@ -7,7 +7,7 @@ namespace DataOrganizer.Security.Dto;
 /// <summary>
 /// The processed note of an explorer object.
 /// </summary>
-public sealed record NoteUpdate
+internal sealed record NoteUpdate
 {
 	#region Properties
 	/// <summary>

@@ -5,7 +5,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Finds the programs that hold a file opened in the operating system.
 /// </summary>
-public interface IExecutingFileHolderFinder
+internal interface IExecutingFileHolderFinder
 {
 	#region Methods
 	/// <summary>

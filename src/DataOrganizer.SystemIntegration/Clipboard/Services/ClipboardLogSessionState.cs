@@ -4,7 +4,7 @@ using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardLogSessionState" />
-public sealed class ClipboardLogSessionState : IClipboardLogSessionState
+internal sealed class ClipboardLogSessionState : IClipboardLogSessionState
 {
 	#region Properties
 	/// <inheritdoc />

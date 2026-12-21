@@ -8,7 +8,7 @@ namespace DataOrganizer.Documents.FileContents.Interfaces;
 /// <summary>
 /// Reads the stored contents of a file from the database: checks them and decrypts the protected ones.
 /// </summary>
-public interface IFileContentsReader
+internal interface IFileContentsReader
 {
 	#region Methods
 	/// <summary>

@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardLogPersistenceCoordinator" />
-public sealed class ClipboardLogPersistenceCoordinator :
+internal sealed class ClipboardLogPersistenceCoordinator :
 	IAsyncDisposable,
 	IClipboardLogPersistenceCoordinator,
 	IRecipient<ClipboardLogChangedMessage>

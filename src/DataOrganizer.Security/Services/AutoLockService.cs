@@ -10,7 +10,7 @@ using System;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IAutoLockService" />
-public sealed partial class AutoLockService : ObservableObject, IAutoLockService
+internal sealed partial class AutoLockService : ObservableObject, IAutoLockService
 {
 	#region Properties
 	/// <inheritdoc />

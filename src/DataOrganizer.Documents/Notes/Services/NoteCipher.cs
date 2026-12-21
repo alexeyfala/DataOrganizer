@@ -9,7 +9,7 @@ using DataOrganizer.Shared.Extensions;
 namespace DataOrganizer.Documents.Notes.Services;
 
 /// <inheritdoc cref="INoteCipher" />
-public sealed class NoteCipher : INoteCipher
+internal sealed class NoteCipher : INoteCipher
 {
 	#region Data
 	/// <inheritdoc cref="IContentCipher" />

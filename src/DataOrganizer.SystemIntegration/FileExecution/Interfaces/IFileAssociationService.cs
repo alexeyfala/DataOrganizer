@@ -5,7 +5,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Tells whether the <see cref="OperatingSystemKind.Windows" /> operating system has a program to open a type of file.
 /// </summary>
-public interface IFileAssociationService
+internal interface IFileAssociationService
 {
 	#region Methods
 	/// <summary>

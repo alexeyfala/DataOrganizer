@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IFolderContentsConverter" />
-public sealed class FolderContentsConverter : IFolderContentsConverter
+internal sealed class FolderContentsConverter : IFolderContentsConverter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

@@ -15,7 +15,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 /// <summary>
 /// The base of the formats that serialize the objects of the database into a document, which keeps no dates.
 /// </summary>
-public abstract class SerializedExchangeFormatBase : IPartialExportFormat
+internal abstract class SerializedExchangeFormatBase : IPartialExportFormat
 {
 	#region Properties
 	/// <inheritdoc />

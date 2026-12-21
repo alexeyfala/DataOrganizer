@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardHistoryUnlocker" />
-public sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
+internal sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 {
 	#region Data
 	/// <inheritdoc cref="IClipboardLogPersistenceCoordinator" />

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IKeeperUnlocker" />
-public sealed class KeeperUnlocker : IKeeperUnlocker
+internal sealed class KeeperUnlocker : IKeeperUnlocker
 {
 	#region Data
 	/// <inheritdoc cref="IDekRewrapper" />

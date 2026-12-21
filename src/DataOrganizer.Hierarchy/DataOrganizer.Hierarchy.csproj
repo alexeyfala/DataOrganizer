@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
 		<PackageReference Include="DynamicData" />
-		<PackageReference Include="Mapster" />
+		<PackageReference Include="Mapster.DependencyInjection" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -10,5 +10,7 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="DataOrganizer.Hierarchy.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.UI.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Workflows.UnitTests" />
 	</ItemGroup>
 </Project>

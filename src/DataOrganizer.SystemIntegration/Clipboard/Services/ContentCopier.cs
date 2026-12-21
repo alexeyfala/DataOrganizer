@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IContentCopier" />
-public sealed class ContentCopier : ContentCopierBase, IContentCopier
+internal sealed class ContentCopier : ContentCopierBase, IContentCopier
 {
 	#region Data
 	/// <inheritdoc cref="ICopyHistoryRecorder" />

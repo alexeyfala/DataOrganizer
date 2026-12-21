@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
 
 /// <inheritdoc cref="IUpdateCheckService" />
-public sealed class UpdateCheckService : IUpdateCheckService
+internal sealed class UpdateCheckService : IUpdateCheckService
 {
 	#region Data
 	/// <summary>

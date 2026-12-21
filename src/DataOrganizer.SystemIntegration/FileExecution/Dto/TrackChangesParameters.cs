@@ -5,7 +5,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Dto;
 /// <summary>
 /// What the tracking of a running file needs: its copy in the sandbox and the hash of its first contents.
 /// </summary>
-public sealed class TrackChangesParameters : ExecuteFileParametersBase
+internal sealed class TrackChangesParameters : ExecuteFileParametersBase
 {
 	#region Properties
 	/// <summary>

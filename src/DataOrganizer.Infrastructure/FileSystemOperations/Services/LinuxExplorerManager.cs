@@ -13,7 +13,7 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 /// Brings an already opened file manager window to the front through X11 and reveals files through the D-Bus
 /// <c>FileManager1.ShowItems</c> call.
 /// </summary>
-public sealed partial class LinuxExplorerManager : IExplorerManager
+internal sealed partial class LinuxExplorerManager : IExplorerManager
 {
 	#region Data
 	/// <summary>

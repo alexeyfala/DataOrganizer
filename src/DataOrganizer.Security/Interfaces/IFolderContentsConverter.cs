@@ -7,7 +7,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// <summary>
 /// Reads the contents of the files of a folder and converts them, and the notes, with a key.
 /// </summary>
-public interface IFolderContentsConverter
+internal interface IFolderContentsConverter
 {
 	#region Methods
 	/// <summary>

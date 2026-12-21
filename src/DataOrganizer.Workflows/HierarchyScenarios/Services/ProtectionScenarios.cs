@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyScenarios.Services;
 
 /// <inheritdoc cref="IProtectionScenarios" />
-public sealed class ProtectionScenarios : IProtectionScenarios
+internal sealed class ProtectionScenarios : IProtectionScenarios
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockControl" />

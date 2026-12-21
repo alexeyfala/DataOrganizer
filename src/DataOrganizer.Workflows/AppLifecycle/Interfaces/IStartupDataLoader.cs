@@ -6,7 +6,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
 /// <summary>
 /// Opens the database at launch and reads the tree of the work session from it.
 /// </summary>
-public interface IStartupDataLoader
+internal interface IStartupDataLoader
 {
 	#region Methods
 	/// <summary>

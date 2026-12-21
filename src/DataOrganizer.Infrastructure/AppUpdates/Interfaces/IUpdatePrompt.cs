@@ -5,7 +5,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Interfaces;
 /// <summary>
 /// Presents the update-available confirmation to the user.
 /// </summary>
-public interface IUpdatePrompt
+internal interface IUpdatePrompt
 {
 	#region Methods
 	/// <summary>

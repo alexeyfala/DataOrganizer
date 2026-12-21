@@ -14,7 +14,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// <inheritdoc cref="IFileAssociationService" />
 [SupportedOSPlatform("windows")]
 [ExcludeFromCodeCoverage(Justification = "Asks the Windows shell for file associations")]
-public sealed partial class FileAssociationService : IFileAssociationService
+internal sealed partial class FileAssociationService : IFileAssociationService
 {
 	#region Methods
 	/// <inheritdoc />

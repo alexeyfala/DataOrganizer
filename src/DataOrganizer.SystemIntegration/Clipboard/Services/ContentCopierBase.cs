@@ -9,7 +9,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 /// <summary>
 /// Copies the text of a file to the clipboard and tells why a copy failed, each heir through its own channel.
 /// </summary>
-public abstract class ContentCopierBase
+internal abstract class ContentCopierBase
 {
 	#region Data
 	/// <inheritdoc cref="IFileTextCopier" />

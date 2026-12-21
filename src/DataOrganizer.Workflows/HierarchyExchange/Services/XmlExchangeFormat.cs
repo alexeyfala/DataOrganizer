@@ -13,7 +13,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 /// <summary>
 /// The XML format of the exchange files.
 /// </summary>
-public sealed class XmlExchangeFormat : SerializedExchangeFormatBase
+internal sealed class XmlExchangeFormat : SerializedExchangeFormatBase
 {
 	#region Properties
 	/// <inheritdoc />

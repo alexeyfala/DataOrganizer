@@ -23,7 +23,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IFileChangeTracker" />
-public class FileChangeTracker : IFileChangeTracker
+internal class FileChangeTracker : IFileChangeTracker
 {
 	#region Data
 	/// <summary>

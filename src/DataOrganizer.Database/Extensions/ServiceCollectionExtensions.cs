@@ -10,18 +10,21 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Diagnostics;
 
-namespace DataOrganizer.Database.Repository.Extensions;
+namespace DataOrganizer.Database.Extensions;
 
 /// <summary>
-/// Registers the database layer in the service container.
+/// Registers services in the service container.
 /// </summary>
-public static class RepositoryServiceCollectionExtensions
+public static class ServiceCollectionExtensions
 {
 	#region Methods
 	/// <summary>
-	/// Registers the database layer over the SQLite file whose path <paramref name="getDatabaseFilePath" /> returns.
+	/// Registers the services of the <c>DataOrganizer.Database</c> project.
 	/// </summary>
-	public static IServiceCollection AddRepository(this IServiceCollection services, Func<IServiceProvider, string> getDatabaseFilePath)
+	/// <remarks>
+	/// The path of the SQLite file of the database comes from <paramref name="getDatabaseFilePath" />.
+	/// </remarks>
+	public static IServiceCollection AddDatabaseServices(this IServiceCollection services, Func<IServiceProvider, string> getDatabaseFilePath)
 	{
 		// One context for the whole run: the application opens no scopes, and the singleton DbContextService holds it.
 		services.AddDbContext<SqliteDbContext>(

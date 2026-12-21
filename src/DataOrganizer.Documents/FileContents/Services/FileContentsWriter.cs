@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileContentsWriter" />
-public sealed class FileContentsWriter : IFileContentsWriter
+internal sealed class FileContentsWriter : IFileContentsWriter
 {
 	#region Data
 	/// <inheritdoc cref="IContentCipher" />

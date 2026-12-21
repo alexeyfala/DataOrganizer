@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Hierarchy.Storage.Services;
 
 /// <inheritdoc cref="IEntityPropertyWriter" />
-public sealed class EntityPropertyWriter : IEntityPropertyWriter
+internal sealed class EntityPropertyWriter : IEntityPropertyWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
