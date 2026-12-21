@@ -124,7 +124,10 @@ public sealed class NotificationService : INotificationService
 	/// Writes the message to the log at the level it is shown with.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Only writes to the log")]
-	private void LogSnackbar(string text, SnackbarMessageLevel level, bool isShown)
+	private void LogSnackbar(
+		string text,
+		SnackbarMessageLevel level,
+		bool isShown)
 	{
 		string message = $"{(isShown ? "Shown in Snackbar" : "Does not shown in Snackbar")}: {text}";
 
@@ -164,7 +167,10 @@ public sealed class NotificationService : INotificationService
 	/// <summary>
 	/// Shows a snackbar message with the given level inside the window of a snackbar host.
 	/// </summary>
-	private void ShowSnackbar(string text, SnackbarMessageLevel level, string snackbarHostIdentifier)
+	private void ShowSnackbar(
+		string text,
+		SnackbarMessageLevel level,
+		string snackbarHostIdentifier)
 	{
 		MessageChannel<SnackbarContent> channel = _snackbars[snackbarHostIdentifier];
 

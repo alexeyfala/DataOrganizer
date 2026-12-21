@@ -22,12 +22,18 @@ public interface IContentCipher
 	/// <summary>
 	/// Decrypts contents held under an unlocked keeper; <c>null</c> reports a refusal, which is logged.
 	/// </summary>
-	byte[]? TryDecrypt(Guid keeperId, ContentIdentity identity, byte[] input);
+	byte[]? TryDecrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input);
 
 	/// <summary>
 	/// Encrypts contents under an unlocked keeper; <c>null</c> reports a refusal, which is logged.
 	/// </summary>
-	byte[]? TryEncrypt(Guid keeperId, ContentIdentity identity, byte[] input);
+	byte[]? TryEncrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input);
 
 	#endregion
 }

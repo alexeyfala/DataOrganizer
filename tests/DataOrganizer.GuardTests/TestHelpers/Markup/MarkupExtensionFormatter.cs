@@ -92,7 +92,10 @@ internal static class MarkupExtensionFormatter
 	/// <summary>
 	/// Puts a prefix before the first line and as many spaces before the others, and a suffix after the last line.
 	/// </summary>
-	private static string[] Prefix(string prefix, IReadOnlyList<string> lines, string suffix)
+	private static string[] Prefix(
+		string prefix,
+		IReadOnlyList<string> lines,
+		string suffix)
 	{
 		string padding = new(' ', prefix.Length);
 

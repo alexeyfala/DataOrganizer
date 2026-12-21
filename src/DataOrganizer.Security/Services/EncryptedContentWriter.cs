@@ -64,9 +64,7 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<UpdateDatabaseOutcome> UpdateDatabaseAsync(
-		UpdateDatabaseParameters parameters,
-		CancellationToken token = default)
+	public async Task<UpdateDatabaseOutcome> UpdateDatabaseAsync(UpdateDatabaseParameters parameters, CancellationToken token = default)
 	{
 		try
 		{

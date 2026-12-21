@@ -29,7 +29,10 @@ public interface ISettingsDraft
 	/// <summary>
 	/// Shows a theme before it is saved.
 	/// </summary>
-	void PreviewTheme(ThemeMode theme, ThemePrimaryColor primaryColor, ThemeSecondaryColor secondaryColor);
+	void PreviewTheme(
+		ThemeMode theme,
+		ThemePrimaryColor primaryColor,
+		ThemeSecondaryColor secondaryColor);
 
 	/// <summary>
 	/// Marks the edits to be saved.

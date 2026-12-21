@@ -128,7 +128,10 @@ internal sealed class CodeLiteralReaderTests
 	[TestCase("$\"{{{a}}}\"", "{", "}")]
 	[TestCase("$$\"\"\"{{{a}}}\"\"\"", "{", "}")]
 	[TestCase("$\"\\\\{a}\"", "\\\\", "")]
-	public void ReadInterpolatedStrings_Unescapes_The_Text_Around_A_Hole(string text, string before, string after)
+	public void ReadInterpolatedStrings_Unescapes_The_Text_Around_A_Hole(
+		string text,
+		string before,
+		string after)
 	{
 		// Act
 		InterpolatedString[] strings = [.. CodeLiteralReader.ReadInterpolatedStrings(text)];

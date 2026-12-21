@@ -269,7 +269,10 @@ internal sealed class TextEditorBaseTests
 	[TestCase("a\t\tb", 2, "\t\t")]
 	[TestCase("    indent", 1, "    ")]
 	[TestCase("a  \n  b", 2, "  ")]
-	public void DoubleClick_On_Spaces_Selects_The_Whole_Run(string text, int offset, string expected)
+	public void DoubleClick_On_Spaces_Selects_The_Whole_Run(
+		string text,
+		int offset,
+		string expected)
 	{
 		// Arrange
 		TestTextEditor sut = new()

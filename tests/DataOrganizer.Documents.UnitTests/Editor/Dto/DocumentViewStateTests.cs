@@ -32,7 +32,10 @@ internal sealed class DocumentViewStateTests
 	[TestCase(new[] { 2, 5 }, new[] { 2, 5 }, true)]
 	[TestCase(null, new int[0], true)]
 	[TestCase(new[] { 2 }, new[] { 5 }, false)]
-	public void Equals_Compares_The_Bookmarks_By_Their_Lines(int[]? bookmarks, int[]? otherBookmarks, bool expected)
+	public void Equals_Compares_The_Bookmarks_By_Their_Lines(
+		int[]? bookmarks,
+		int[]? otherBookmarks,
+		bool expected)
 	{
 		// Arrange
 		DocumentViewState sut = Create(bookmarks);

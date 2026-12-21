@@ -38,9 +38,7 @@ public abstract class AsyncResultViewModelBase<TResult> : ObservableObject
 	/// <summary>
 	/// Initializes a new instance of the <see cref="AsyncResultViewModelBase{TResult}" /> class.
 	/// </summary>
-	protected AsyncResultViewModelBase(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler)
+	protected AsyncResultViewModelBase(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler)
 	{
 		_dialogCloser = dialogCloser;
 
@@ -74,9 +72,7 @@ public abstract class AsyncResultViewModelBase<TResult> : ObservableObject
 	/// </summary>
 	/// <param name="dialogClosed">Completes when the dialog closes, as the task that shows it in its host does.</param>
 	/// <param name="defaultResult">Answer of a dialog closed without one.</param>
-	protected Task<TResult> GetResultAsync(
-		Task dialogClosed,
-		TResult defaultResult)
+	protected Task<TResult> GetResultAsync(Task dialogClosed, TResult defaultResult)
 	{
 		// A dialog that failed to show has no host to fade out.
 		IShownDialog? shown = dialogClosed.IsCompleted ? null : _dialogCloser.FindShownDialog(DialogHostIdentifier);

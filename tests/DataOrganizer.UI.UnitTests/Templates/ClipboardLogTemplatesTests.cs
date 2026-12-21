@@ -52,8 +52,7 @@ internal sealed class ClipboardLogTemplatesTests
 	/// the eye reveals it on the screen.
 	/// </summary>
 	[AvaloniaTest]
-	public void ClipboardEntryItemTemplate_Gives_A_Secret_To_UI_Automation_Only_While_It_Is_Revealed(
-		[Values] bool isRevealed)
+	public void ClipboardEntryItemTemplate_Gives_A_Secret_To_UI_Automation_Only_While_It_Is_Revealed([Values] bool isRevealed)
 	{
 		// Arrange
 		string secret = RandomString.Create(16);

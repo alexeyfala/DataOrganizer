@@ -57,9 +57,7 @@ public sealed class DeletionScenario : IDeletionScenario
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> DeleteAsync(
-		ExplorerItemDtoBase item,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<bool> DeleteAsync(ExplorerItemDtoBase item, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		if (!await _hierarchyEditor
@@ -77,9 +75,7 @@ public sealed class DeletionScenario : IDeletionScenario
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
-		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(IReadOnlyList<ExplorerItemDtoBase> items, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		IReadOnlyList<ExplorerItemDtoBase> deleted = await _hierarchyEditor

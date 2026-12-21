@@ -71,7 +71,10 @@ public sealed class SessionKeyStore : ISessionKeyStore, IDisposable
 	public void Dispose() => LockAll();
 
 	/// <inheritdoc />
-	public byte[] Encrypt(Guid keeperId, ContentIdentity identity, byte[] contents)
+	public byte[] Encrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] contents)
 	{
 		lock (_mutex)
 		{

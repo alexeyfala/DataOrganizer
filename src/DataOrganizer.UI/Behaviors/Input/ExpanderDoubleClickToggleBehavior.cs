@@ -19,9 +19,7 @@ internal sealed class ExpanderDoubleClickToggleBehavior : Behavior<Interactive>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		// A button inside the header takes its own clicks, while the expander's button lies outside the header; a press
 		// inside a popup of the header is left to the popup, whose light dismiss closes a menu open in it.

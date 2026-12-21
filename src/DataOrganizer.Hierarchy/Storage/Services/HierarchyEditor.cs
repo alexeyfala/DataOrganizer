@@ -151,9 +151,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> DeleteAsync(
-		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<bool> DeleteAsync(ExplorerItemDtoBase dto, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		if (!await DeleteEntityAsync(
 			dto,
@@ -169,9 +167,7 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
-		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(IReadOnlyList<ExplorerItemDtoBase> items, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		List<ExplorerItemDtoBase> deleted = [];
 
@@ -262,31 +258,25 @@ public sealed class HierarchyEditor : IHierarchyEditor
 	/// <summary>
 	/// Returns a reference to the collection to add the object to.
 	/// </summary>
-	private static Collection<ExplorerItemDtoBase> GetCollectionToAdd(
-		FolderDto? parent,
-		Collection<ExplorerItemDtoBase> collection) => parent switch
-		{
-			not null => parent.Children,
-			null => collection
-		};
+	private static Collection<ExplorerItemDtoBase> GetCollectionToAdd(FolderDto? parent, Collection<ExplorerItemDtoBase> collection) => parent switch
+	{
+		not null => parent.Children,
+		null => collection
+	};
 
 	/// <summary>
 	/// Returns a reference to the collection containing the object to be removed.
 	/// </summary>
-	private static Collection<ExplorerItemDtoBase> GetCollectionToDelete(
-		ExplorerItemDtoBase target,
-		Collection<ExplorerItemDtoBase> collection) => target.Parent switch
-		{
-			not null => target.Parent.Children,
-			null => collection
-		};
+	private static Collection<ExplorerItemDtoBase> GetCollectionToDelete(ExplorerItemDtoBase target, Collection<ExplorerItemDtoBase> collection) => target.Parent switch
+	{
+		not null => target.Parent.Children,
+		null => collection
+	};
 
 	/// <summary>
 	/// Deletes an object from the database and from the hierarchy; a failure is reported and gives <c>false</c>.
 	/// </summary>
-	private async Task<bool> DeleteEntityAsync(
-		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	private async Task<bool> DeleteEntityAsync(ExplorerItemDtoBase dto, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// Stryker disable once String : wording of a message
 		string errorText = $"{Strings.FailedToDelete} {QuoteBuilder.Build(dto.Name)}";

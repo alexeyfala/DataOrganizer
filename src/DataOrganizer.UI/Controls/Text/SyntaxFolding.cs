@@ -86,7 +86,10 @@ internal sealed class SyntaxFolding : IDisposable
 	/// <summary>
 	/// Installs the folding into the text area and finds the blocks of its text.
 	/// </summary>
-	public SyntaxFolding(TextArea textArea, string language, SyntaxFoldingRules rules)
+	public SyntaxFolding(
+		TextArea textArea,
+		string language,
+		SyntaxFoldingRules rules)
 	{
 		// The manager takes the document the text area has now and keeps it.
 		Document = textArea.Document;
@@ -313,7 +316,10 @@ internal sealed class SyntaxFolding : IDisposable
 	/// <summary>
 	/// Returns the first lines of a hidden text, each cut to a length, with an ellipsis for what is left out.
 	/// </summary>
-	private static string GetHiddenText(TextDocument document, int start, int end)
+	private static string GetHiddenText(
+		TextDocument document,
+		int start,
+		int end)
 	{
 		DocumentLine firstLine = document.GetLineByOffset(start);
 

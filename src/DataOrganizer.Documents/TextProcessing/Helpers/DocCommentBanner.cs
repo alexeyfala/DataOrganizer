@@ -106,7 +106,10 @@ internal static class DocCommentBanner
 	/// Writes a character after the text of a banner, with blanks collapsed into one space, and returns the new length of
 	/// the text, which stays as it is when the banner is full.
 	/// </summary>
-	private static int Append(Span<char> banner, int length, char character)
+	private static int Append(
+		Span<char> banner,
+		int length,
+		char character)
 	{
 		// No blank leads the banner or follows another one.
 		if (char.IsWhiteSpace(character))
@@ -133,7 +136,10 @@ internal static class DocCommentBanner
 	/// Writes a text after the text of a banner, with blanks collapsed into one space, and returns the new length of the
 	/// text.
 	/// </summary>
-	private static int Append(Span<char> banner, int length, ReadOnlySpan<char> text)
+	private static int Append(
+		Span<char> banner,
+		int length,
+		ReadOnlySpan<char> text)
 	{
 		foreach (char character in text)
 		{
@@ -147,7 +153,10 @@ internal static class DocCommentBanner
 	/// Writes the values of the attributes of a tag after the text of a banner, parted by blanks, and returns the new
 	/// length of the text.
 	/// </summary>
-	private static int AppendValues(Span<char> banner, int length, ReadOnlySpan<char> tag)
+	private static int AppendValues(
+		Span<char> banner,
+		int length,
+		ReadOnlySpan<char> tag)
 	{
 		// The quote that opens the value under way, and the number of the values so far.
 		char quote = default;
@@ -185,7 +194,10 @@ internal static class DocCommentBanner
 	/// Copies a text of a comment without the blanks and the token that start its lines, with a line break after each
 	/// line, and returns the length of the copy.
 	/// </summary>
-	private static int CopyWithoutLineStarts(ReadOnlySpan<char> text, string token, Span<char> destination)
+	private static int CopyWithoutLineStarts(
+		ReadOnlySpan<char> text,
+		string token,
+		Span<char> destination)
 	{
 		int length = 0;
 
@@ -348,7 +360,10 @@ internal static class DocCommentBanner
 	/// <summary>
 	/// Returns <c>true</c> when a text starts with an entity of XML, with the character that it stands for and its length.
 	/// </summary>
-	private static bool TryDecodeEntity(ReadOnlySpan<char> text, out char character, out int length)
+	private static bool TryDecodeEntity(
+		ReadOnlySpan<char> text,
+		out char character,
+		out int length)
 	{
 		// An entity runs from its ampersand to its semicolon.
 		int semicolon = text[..Math.Min(text.Length, MaxEntityLength)].IndexOf(';');

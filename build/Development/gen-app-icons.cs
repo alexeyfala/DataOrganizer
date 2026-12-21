@@ -281,7 +281,10 @@ namespace DataOrganizer.Build
 		/// <summary>
 		/// Returns the image with a tEXt chunk of the keyword and the text right after its IHDR chunk.
 		/// </summary>
-		public static byte[] Insert(byte[] png, string keyword, string text)
+		public static byte[] Insert(
+			byte[] png,
+			string keyword,
+			string text)
 		{
 			byte[] data = Encoding.Latin1.GetBytes($"{keyword}\0{text}");
 

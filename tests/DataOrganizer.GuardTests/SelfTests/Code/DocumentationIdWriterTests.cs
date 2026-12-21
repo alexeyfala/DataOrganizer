@@ -31,7 +31,10 @@ internal sealed class DocumentationIdWriterTests
 	/// declaration.
 	/// </summary>
 	[TestCaseSource(nameof(MethodSamples))]
-	public void Write_Gives_The_Id_Of_The_Declaration(string source, string typeName, string methodName)
+	public void Write_Gives_The_Id_Of_The_Declaration(
+		string source,
+		string typeName,
+		string methodName)
 	{
 		// Arrange
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source));

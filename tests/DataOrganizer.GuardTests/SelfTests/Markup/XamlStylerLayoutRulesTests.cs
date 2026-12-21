@@ -53,7 +53,10 @@ internal sealed class XamlStylerLayoutRulesTests
 	[TestCase("<Grid>\n\t\n\t<Button />\n</Grid>", 2, "the line ends with no spaces or tabs")]
 	[TestCase("<TextBlock\n\tName=\"A\"\n\tMargin=\"1\">\nText\n</TextBlock>", 4, "\"Text\" at the start of a line after 1 tab")]
 	[TestCase("<Grid />\n\t", 2, "the line ends with no spaces or tabs")]
-	public void FindViolations_Names_The_Layout_XAML_Styler_Expects(string markup, int line, string expected)
+	public void FindViolations_Names_The_Layout_XAML_Styler_Expects(
+		string markup,
+		int line,
+		string expected)
 	{
 		// Arrange
 		XamlStylerSettings settings = XamlStylerSettingsFactory.CreateSettings();

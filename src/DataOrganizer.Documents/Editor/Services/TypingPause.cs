@@ -37,7 +37,10 @@ public sealed class TypingPause : ITypingPause
 	/// <summary>
 	/// Creates the timer that runs <paramref name="action" /> on the UI thread after a pause in typing.
 	/// </summary>
-	public TypingPause(Action action, IDispatcherAccessor dispatcher, TimeProvider timeProvider)
+	public TypingPause(
+		Action action,
+		IDispatcherAccessor dispatcher,
+		TimeProvider timeProvider)
 	{
 		_action = action;
 

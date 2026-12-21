@@ -49,8 +49,7 @@ internal sealed class ContextMenuTemplatesTests
 	/// tree starts with its name and the two buttons that rename and delete it.
 	/// </summary>
 	[AvaloniaTest]
-	public void ExplorerItemContextMenuTemplates_Start_With_The_Name_And_The_Buttons_Of_The_Object(
-		[Values("FolderInTreeViewContextMenuTemplate", "FileInTreeViewContextMenuTemplate")] string templateKey)
+	public void ExplorerItemContextMenuTemplates_Start_With_The_Name_And_The_Buttons_Of_The_Object([Values("FolderInTreeViewContextMenuTemplate", "FileInTreeViewContextMenuTemplate")] string templateKey)
 	{
 		// Arrange
 		ExplorerItemDtoBase dto = templateKey == "FileInTreeViewContextMenuTemplate"
@@ -97,9 +96,7 @@ internal sealed class ContextMenuTemplatesTests
 	/// dataset too.
 	/// </summary>
 	[AvaloniaTest]
-	public void RecordContextMenuTemplates_Give_The_Shown_Header_To_UI_Automation(
-		[Values(KeyValueRecordTemplateKey, RecordsGroupTemplateKey, ValueRecordTemplateKey)] string templateKey,
-		[Values] bool isEncrypted)
+	public void RecordContextMenuTemplates_Give_The_Shown_Header_To_UI_Automation([Values(KeyValueRecordTemplateKey, RecordsGroupTemplateKey, ValueRecordTemplateKey)] string templateKey, [Values] bool isEncrypted)
 	{
 		// Arrange
 		string text = RandomString.Create(16);

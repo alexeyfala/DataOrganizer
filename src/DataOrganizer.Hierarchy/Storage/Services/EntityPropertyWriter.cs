@@ -24,9 +24,7 @@ public sealed class EntityPropertyWriter : IEntityPropertyWriter
 	/// <summary>
 	/// Initializes a new instance of the <see cref="EntityPropertyWriter" /> class.
 	/// </summary>
-	public EntityPropertyWriter(
-		IDbAccess dbAccess,
-		ILogger logger)
+	public EntityPropertyWriter(IDbAccess dbAccess, ILogger logger)
 	{
 		_dbAccess = dbAccess;
 

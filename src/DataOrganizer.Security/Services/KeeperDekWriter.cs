@@ -22,9 +22,7 @@ public sealed class KeeperDekWriter : IKeeperDekWriter
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> WriteAsync(
-		IPasswordKeeper keeper,
-		byte[] wrappedDek)
+	public async Task<bool> WriteAsync(IPasswordKeeper keeper, byte[] wrappedDek)
 	{
 		if (!await _dbAccess
 			.UpdateEncryptedDekAsync(keeper.Id, wrappedDek)

@@ -667,9 +667,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <inheritdoc cref="EditNoteAsync(DatasetRecordBase?)" />
-	internal Task EditNoteCoreAsync(
-		DatasetRecordBase record,
-		string? note)
+	internal Task EditNoteCoreAsync(DatasetRecordBase record, string? note)
 	{
 		// A record without a note and an empty note show the same.
 		if (string.Equals(note ?? string.Empty, record.Note ?? string.Empty, StringComparison.Ordinal))
@@ -687,9 +685,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <inheritdoc cref="EditValueAsync(ValueRecord?)" />
-	internal Task EditValueCoreAsync(
-		ValueRecord target,
-		string value)
+	internal Task EditValueCoreAsync(ValueRecord target, string value)
 	{
 		if (string.Equals(value, target.Value, StringComparison.Ordinal))
 		{
@@ -708,9 +704,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <summary>
 	/// Expands or collapses all <see cref="RecordsGroup" /> in <see cref="RecordsGroup.Children" /> or in <see cref="Records" /> depending on <paramref name="expand"/> value.
 	/// </summary>
-	internal async Task ExpandCollapseCoreAsync(
-		RecordsGroup? group,
-		bool expand)
+	internal async Task ExpandCollapseCoreAsync(RecordsGroup? group, bool expand)
 	{
 		IEnumerable<DatasetRecordBase> source = group is not null ? [group] : Records;
 
@@ -734,9 +728,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <inheritdoc cref="RenameGroupAsync" />
-	internal Task RenameGroupCoreAsync(
-		RecordsGroup group,
-		string name)
+	internal Task RenameGroupCoreAsync(RecordsGroup group, string name)
 	{
 		if (string.Equals(name, group.Name, StringComparison.Ordinal))
 		{
@@ -755,9 +747,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <summary>
 	/// Sets <see cref="ValueRecordBase.IsHidden" /> value from <paramref name="hide"/> to all records in <see cref="RecordsGroup" /> or in <see cref="Records" />.
 	/// </summary>
-	internal Task ShowHideCoreAsync(
-		RecordsGroup? group,
-		bool hide)
+	internal Task ShowHideCoreAsync(RecordsGroup? group, bool hide)
 	{
 		ValueRecordBase[] records = [.. DatasetRecordTree
 			.Flatten(group is not null ? group.Children : Records)
@@ -779,9 +769,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	/// <summary>
 	/// Sorts <see cref="RecordsGroup" /> or <see cref="Records" /> in a required order.
 	/// </summary>
-	internal Task SortAsync(
-		RecordsGroup? group,
-		ListSortDirection direction)
+	internal Task SortAsync(RecordsGroup? group, ListSortDirection direction)
 	{
 		_logger.LogInformation("Sort records");
 
@@ -909,9 +897,7 @@ public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 	}
 
 	/// <inheritdoc cref="DeleteRecordAsync(DatasetRecordBase)" />
-	private async Task DeleteRecordAsync(
-		DatasetRecordBase record,
-		string? questionText)
+	private async Task DeleteRecordAsync(DatasetRecordBase record, string? questionText)
 	{
 		if (!await _confirmationPrompt
 			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?")

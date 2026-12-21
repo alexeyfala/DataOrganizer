@@ -221,7 +221,10 @@ internal sealed class MemberLayoutTests
 	/// <summary>
 	/// Reads the lines of the file of a member from the first to the last, both included.
 	/// </summary>
-	private static IEnumerable<string> ReadLines(SyntaxNode member, int first, int last)
+	private static IEnumerable<string> ReadLines(
+		SyntaxNode member,
+		int first,
+		int last)
 	{
 		TextLineCollection lines = member
 			.SyntaxTree

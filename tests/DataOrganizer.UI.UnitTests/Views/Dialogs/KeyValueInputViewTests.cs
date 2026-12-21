@@ -179,9 +179,7 @@ internal sealed class KeyValueInputViewTests
 	/// or value is not given to UI Automation as a value, with the eye open or closed, and an open one is.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsKeyMasked_Hides_The_Masked_Inputs_From_UI_Automation(
-		[Values] bool isMasked,
-		[Values] bool isRevealed)
+	public void IsKeyMasked_Hides_The_Masked_Inputs_From_UI_Automation([Values] bool isMasked, [Values] bool isRevealed)
 	{
 		// Arrange
 		const string key = "Key";

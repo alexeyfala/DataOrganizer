@@ -13,9 +13,7 @@ internal sealed class ShowContextFlyoutOnDoubleTapBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.DoubleTappedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DoubleTapped(
-		object? sender,
-		TappedEventArgs e)
+	private void AssociatedObject_DoubleTapped(object? sender, TappedEventArgs e)
 	{
 		if (sender is not Control { ContextFlyout: { } flyout } control)
 		{

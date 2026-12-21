@@ -27,9 +27,7 @@ public abstract class ContentCopierBase
 	/// <summary>
 	/// Copies the text of a file under a header; <c>true</c> when it reached the clipboard.
 	/// </summary>
-	protected async Task<bool> CopyTextAsync(
-		FileDto file,
-		string header)
+	protected async Task<bool> CopyTextAsync(FileDto file, string header)
 	{
 		FileTextStatus status = await _fileTextCopier
 			.CopyAsync(file, header)

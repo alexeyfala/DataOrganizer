@@ -53,7 +53,10 @@ public sealed class ContentCipher : IContentCipher
 	}
 
 	/// <inheritdoc />
-	public byte[]? TryDecrypt(Guid keeperId, ContentIdentity identity, byte[] input)
+	public byte[]? TryDecrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input)
 	{
 		try
 		{
@@ -70,7 +73,10 @@ public sealed class ContentCipher : IContentCipher
 	}
 
 	/// <inheritdoc />
-	public byte[]? TryEncrypt(Guid keeperId, ContentIdentity identity, byte[] input)
+	public byte[]? TryEncrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input)
 	{
 		try
 		{

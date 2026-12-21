@@ -117,7 +117,10 @@ internal sealed class LargeSampleHierarchy
 	/// Creates the objects of a large run under a folder of its own at a position of the root; each object comes after its
 	/// folder. The folder is named after <paramref name="localNow" />, the local time of <paramref name="now" />.
 	/// </summary>
-	public static ExplorerItemBase[] Create(int rootIndex, DateTime now, DateTime localNow)
+	public static ExplorerItemBase[] Create(
+		int rootIndex,
+		DateTime now,
+		DateTime localNow)
 	{
 		return new LargeSampleHierarchy(now).Build(rootIndex, localNow);
 	}
@@ -251,7 +254,10 @@ internal sealed class LargeSampleHierarchy
 	/// <summary>
 	/// Fills a folder of the tree branch with subfolders above the last level and with files on it.
 	/// </summary>
-	private void AddTreeContents(FolderEntity folder, string path, int level)
+	private void AddTreeContents(
+		FolderEntity folder,
+		string path,
+		int level)
 	{
 		if (level == TreeDepth)
 		{

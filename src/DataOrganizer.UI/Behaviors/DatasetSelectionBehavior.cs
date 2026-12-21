@@ -44,9 +44,7 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		PointerUpdateKind button = e
 			.GetCurrentPoint(null)

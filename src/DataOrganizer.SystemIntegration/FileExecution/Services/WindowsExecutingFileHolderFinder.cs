@@ -113,7 +113,10 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 	/// <c>True</c> when the process <paramref name="processId" /> of the Restart Manager kind
 	/// <paramref name="applicationType" /> may be killed: no service, Explorer, critical process or this application.
 	/// </summary>
-	internal static bool IsHolderToKill(int applicationType, int processId, int ownProcessId)
+	internal static bool IsHolderToKill(
+		int applicationType,
+		int processId,
+		int ownProcessId)
 	{
 		return processId != ownProcessId
 			&& applicationType is not (RmService or RmExplorer or RmCritical);

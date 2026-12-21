@@ -70,9 +70,7 @@ internal static class BrushAnimations
 	/// <summary>
 	/// Applies a <see cref="Colors.LimeGreen" /> animation with 2.0 seconds duration to a property.
 	/// </summary>
-	public static Task ApplyHighlightAnimationAsync(
-		Expression<Func<Animatable?>> expression,
-		CancellationToken token = default)
+	public static Task ApplyHighlightAnimationAsync(Expression<Func<Animatable?>> expression, CancellationToken token = default)
 	{
 		return ApplyColorAnimationAsync(
 			expression,

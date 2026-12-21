@@ -510,7 +510,10 @@ internal sealed class FileTextCodecTests
 	/// </summary>
 	[TestCase(new byte[] { 0xC0, 0x41 }, 65001, false)]
 	[TestCase(new byte[] { 0xFF, 0xFE, 0x41 }, 1200, true)]
-	public void TryDecode_Refuses_Bytes_The_Encoding_Cannot_Read(byte[] contents, int codePage, bool hasByteOrderMark)
+	public void TryDecode_Refuses_Bytes_The_Encoding_Cannot_Read(
+		byte[] contents,
+		int codePage,
+		bool hasByteOrderMark)
 	{
 		// Arrange
 		FileEncoding encoding = new()

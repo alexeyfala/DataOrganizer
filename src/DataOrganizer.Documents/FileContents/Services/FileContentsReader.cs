@@ -65,9 +65,7 @@ public sealed class FileContentsReader : IFileContentsReader
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadAsync(
-		FileDto file,
-		string header)
+	public Task<FileContentsReading> ReadAsync(FileDto file, string header)
 	{
 		return ReadAndOpenAsync(
 			file.Id,
@@ -203,9 +201,7 @@ public sealed class FileContentsReader : IFileContentsReader
 	/// Reads the stored contents of a file, checks them and opens them by <paramref name="open" />, which hands back
 	/// <c>null</c> for contents that stay closed.
 	/// </summary>
-	private async Task<FileContentsReading> ReadAndOpenAsync(
-		Guid fileId,
-		Func<byte[], Task<byte[]?>> open)
+	private async Task<FileContentsReading> ReadAndOpenAsync(Guid fileId, Func<byte[], Task<byte[]?>> open)
 	{
 		ValidatedContents result = await _dbAccess
 			.GetFileContentsAsync(fileId)

@@ -114,7 +114,10 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	}
 
 	/// <inheritdoc />
-	public void PreviewTheme(ThemeMode theme, ThemePrimaryColor primaryColor, ThemeSecondaryColor secondaryColor)
+	public void PreviewTheme(
+		ThemeMode theme,
+		ThemePrimaryColor primaryColor,
+		ThemeSecondaryColor secondaryColor)
 	{
 		_themeService.SetTheme(
 			theme,

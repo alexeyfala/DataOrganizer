@@ -2254,7 +2254,10 @@ internal sealed class DatasetEditorViewTests
 	[AvaloniaTest]
 	[TestCaseSource(nameof(RecordNoteInputCases))]
 	[NoteHost(typeof(DatasetEditorView))]
-	public void NoteInput_Leaves_A_Record_Alone(DatasetRecordBase record, NoteInput input, int textMenuOpenings)
+	public void NoteInput_Leaves_A_Record_Alone(
+		DatasetRecordBase record,
+		NoteInput input,
+		int textMenuOpenings)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -2989,8 +2992,7 @@ internal sealed class DatasetEditorViewTests
 	/// selected record and opens no menu, as a press between two records outside a group does.
 	/// </summary>
 	[AvaloniaTest]
-	public void Pointer_Press_Between_The_Records_Of_A_Group_Keeps_The_Selection(
-		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button)
+	public void Pointer_Press_Between_The_Records_Of_A_Group_Keeps_The_Selection([Values(MouseButton.Left, MouseButton.Right)] MouseButton button)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -3526,9 +3528,7 @@ internal sealed class DatasetEditorViewTests
 	/// selects the record and fills its row.
 	/// </summary>
 	[AvaloniaTest]
-	public void Pointer_Press_Selects_The_Record_Under_It(
-		[Values(MouseButton.Left, MouseButton.Right)] MouseButton button,
-		[Values] bool onButton)
+	public void Pointer_Press_Selects_The_Record_Under_It([Values(MouseButton.Left, MouseButton.Right)] MouseButton button, [Values] bool onButton)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -4642,7 +4642,10 @@ internal sealed class DatasetEditorViewTests
 	/// Distance from the top of <paramref name="recordsScroller" /> to the top edge of the record at
 	/// <paramref name="index" />; <c>null</c> while the list does not show the record.
 	/// </summary>
-	private static double? FindRecordTop(ItemsControl recordsHost, ScrollViewer recordsScroller, int index)
+	private static double? FindRecordTop(
+		ItemsControl recordsHost,
+		ScrollViewer recordsScroller,
+		int index)
 	{
 		return recordsHost
 			.ContainerFromIndex(index)?

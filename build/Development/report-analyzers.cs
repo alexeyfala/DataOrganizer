@@ -161,7 +161,10 @@ namespace DataOrganizer.Build
 		/// <param name="invariantCulture">Whether the command runs in the invariant culture, the only way to make dotnet
 		/// format write English; the build stays out of it, as it creates the cultures of the satellite resources.</param>
 		/// <param name="cancellationToken">Cancels the wait for the command.</param>
-		public static async Task<CommandResult> RunAsync(IEnumerable<string> arguments, bool invariantCulture, CancellationToken cancellationToken)
+		public static async Task<CommandResult> RunAsync(
+			IEnumerable<string> arguments,
+			bool invariantCulture,
+			CancellationToken cancellationToken)
 		{
 			ProcessStartInfo start = new("dotnet", arguments)
 			{

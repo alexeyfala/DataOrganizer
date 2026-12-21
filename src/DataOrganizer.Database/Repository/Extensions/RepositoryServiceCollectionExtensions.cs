@@ -21,9 +21,7 @@ public static class RepositoryServiceCollectionExtensions
 	/// <summary>
 	/// Registers the database layer over the SQLite file whose path <paramref name="getDatabaseFilePath" /> returns.
 	/// </summary>
-	public static IServiceCollection AddRepository(
-		this IServiceCollection services,
-		Func<IServiceProvider, string> getDatabaseFilePath)
+	public static IServiceCollection AddRepository(this IServiceCollection services, Func<IServiceProvider, string> getDatabaseFilePath)
 	{
 		// One context for the whole run: the application opens no scopes, and the singleton DbContextService holds it.
 		services.AddDbContext<SqliteDbContext>(

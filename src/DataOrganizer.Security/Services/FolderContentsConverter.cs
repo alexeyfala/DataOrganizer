@@ -55,9 +55,7 @@ public sealed class FolderContentsConverter : IFolderContentsConverter
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<FolderConversion?> ConvertAsync(
-		FolderConversionParameters parameters,
-		CancellationToken token = default)
+	public async Task<FolderConversion?> ConvertAsync(FolderConversionParameters parameters, CancellationToken token = default)
 	{
 		ValidatedContents[] loaded = await _dbAccess
 			.GetFileContentsRangeAsync(parameters.Files.Select(x => x.Id), token)

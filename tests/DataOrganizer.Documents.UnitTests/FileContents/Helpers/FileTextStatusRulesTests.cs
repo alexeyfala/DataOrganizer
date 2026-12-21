@@ -21,7 +21,10 @@ internal sealed class FileTextStatusRulesTests
 	[TestCase(FileTextStatus.Damaged, false, new[] { "damaged" })]
 	[TestCase(FileTextStatus.NotText, false, new[] { "not text" })]
 	[TestCase(FileTextStatus.Empty, false, new[] { "empty" })]
-	public void HoldsText_Runs_The_Reaction_Of_The_Status(FileTextStatus status, bool expected, string[] reactions)
+	public void HoldsText_Runs_The_Reaction_Of_The_Status(
+		FileTextStatus status,
+		bool expected,
+		string[] reactions)
 	{
 		// Arrange
 		List<string> run = [];

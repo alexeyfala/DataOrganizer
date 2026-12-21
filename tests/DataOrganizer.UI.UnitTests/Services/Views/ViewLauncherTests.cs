@@ -1871,8 +1871,7 @@ internal sealed class ViewLauncherTests
 	/// selected before, and both are saved from the loaded window.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task CreateEditorWindow_Saves_The_Object_Shown_In_Place_Of_The_Object_Selected_Before(
-		[Values] bool isSelectedHidden)
+	public async Task CreateEditorWindow_Saves_The_Object_Shown_In_Place_Of_The_Object_Selected_Before([Values] bool isSelectedHidden)
 	{
 		// Arrange
 		List<SavedSelection> saved = [];
@@ -5332,8 +5331,7 @@ internal sealed class ViewLauncherTests
 	/// fixed or not, and keeps the favorite selected in each category.
 	/// </summary>
 	[AvaloniaTest]
-	public void SwitchToEditor_Saves_The_Chosen_Category(
-		[Values] bool isPopupFixed)
+	public void SwitchToEditor_Saves_The_Chosen_Category([Values] bool isPopupFixed)
 	{
 		// Arrange
 		FavoriteCategory[] categories = [.. FavoriteFactory.CreateFavoriteCategories(2)];

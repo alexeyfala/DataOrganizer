@@ -570,9 +570,7 @@ public sealed partial class WindowsAppPickerService : IAppPickerService
 			/// Returns the path of the file that holds the icon of the handler and the index of the icon in it.
 			/// </summary>
 			[PreserveSig]
-			int GetIconLocation(
-				[MarshalAs(UnmanagedType.LPWStr)] out string? ppszPath,
-				out int pIndex);
+			int GetIconLocation([MarshalAs(UnmanagedType.LPWStr)] out string? ppszPath, out int pIndex);
 
 			/// <summary>
 			/// Tells whether the handler is recommended for the file type.

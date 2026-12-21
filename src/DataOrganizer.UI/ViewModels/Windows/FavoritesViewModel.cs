@@ -127,9 +127,7 @@ public sealed partial class FavoritesViewModel :
 	/// <summary>
 	/// Called when <see cref="PopupContent" /> changes.
 	/// </summary>
-	partial void OnPopupContentChanged(
-		FavoritesPopupContentKind oldValue,
-		FavoritesPopupContentKind newValue)
+	partial void OnPopupContentChanged(FavoritesPopupContentKind oldValue, FavoritesPopupContentKind newValue)
 	{
 		_previousPopupContent = oldValue;
 

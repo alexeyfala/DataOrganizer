@@ -113,7 +113,10 @@ internal static partial class ContainerSetupReader
 	/// <summary>
 	/// Reads the declared type of a variable, a parameter or a field, looking in the method first.
 	/// </summary>
-	private static string? ReadDeclaredType(string name, string methodCode, string code)
+	private static string? ReadDeclaredType(
+		string name,
+		string methodCode,
+		string code)
 	{
 		Regex declaration = new($@"(?<type>[A-Za-z_][\w.]*(?:<[^;=(){{}}]*?>)?(?:\[\])?\??)\s+{Regex.Escape(name)}\s*(?:=|;|,|\))");
 
@@ -128,7 +131,10 @@ internal static partial class ContainerSetupReader
 	/// Reads the type of the instance an expression gives to a registration, or <c>null</c> when the source does not
 	/// show it.
 	/// </summary>
-	private static string? ReadInstanceType(string expression, string methodCode, string code)
+	private static string? ReadInstanceType(
+		string expression,
+		string methodCode,
+		string code)
 	{
 		string text = expression
 			.Trim()
@@ -166,7 +172,10 @@ internal static partial class ContainerSetupReader
 	/// <summary>
 	/// Reads the type of the instance a delegate registration returns, or <c>null</c> when the source does not show it.
 	/// </summary>
-	private static string? ReadLambdaResultType(string lambda, string methodCode, string code)
+	private static string? ReadLambdaResultType(
+		string lambda,
+		string methodCode,
+		string code)
 	{
 		return LambdaRegex().Match(lambda) is { Success: true } match
 			? ReadInstanceType(match.Groups["body"].Value, methodCode, code)

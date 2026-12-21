@@ -43,7 +43,10 @@ internal sealed class XamlStylerAttributeOrderRulesTests
 	[TestCase("<Grid\n\tHeight=\"1\"\n\tWidth=\"2\" />", 2, "Width before Height")]
 	[TestCase("<Grid\n\txmlns:s=\"using:S\"\n\tBackground=\"Red\"\n\ts:Reveal.IsOn=\"True\" />", 3, "s:Reveal.IsOn before Background")]
 	[TestCase("<Grid\n\tTag=\"a\"\n\tBackground=\"b\" />", 2, "Background before Tag")]
-	public void FindViolations_Names_The_Attribute_Due_At_The_First_Misplaced_One(string markup, int line, string expected)
+	public void FindViolations_Names_The_Attribute_Due_At_The_First_Misplaced_One(
+		string markup,
+		int line,
+		string expected)
 	{
 		// Arrange
 		XamlStylerSettings settings = XamlStylerSettingsFactory.CreateSettings();

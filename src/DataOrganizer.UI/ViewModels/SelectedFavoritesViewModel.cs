@@ -75,9 +75,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	/// <summary>
 	/// Called when <see cref="SelectedCategory" /> changes.
 	/// </summary>
-	partial void OnSelectedCategoryChanged(
-		FavoriteCategory? oldValue,
-		FavoriteCategory? newValue)
+	partial void OnSelectedCategoryChanged(FavoriteCategory? oldValue, FavoriteCategory? newValue)
 	{
 		_previousSelectedCategory = oldValue;
 

@@ -176,7 +176,11 @@ internal static class XamlStylerLayoutRules
 	/// <summary>
 	/// Checks the start tag of an element: its indentation, the place of each attribute and the closing bracket.
 	/// </summary>
-	private static IEnumerable<MarkupViolation> CheckElement(string text, MarkupNode element, OpenElement parent, XamlStylerSettings settings)
+	private static IEnumerable<MarkupViolation> CheckElement(
+		string text,
+		MarkupNode element,
+		OpenElement parent,
+		XamlStylerSettings settings)
 	{
 		parent.HasMixedContent = true;
 
@@ -239,7 +243,10 @@ internal static class XamlStylerLayoutRules
 	/// Checks the end of an element: an element without content closes itself, a short text stays on the line of its
 	/// tags, other content and the end tag take lines of their own.
 	/// </summary>
-	private static IEnumerable<MarkupViolation> CheckEnd(string text, OpenElement element, MarkupNode end)
+	private static IEnumerable<MarkupViolation> CheckEnd(
+		string text,
+		OpenElement element,
+		MarkupNode end)
 	{
 		string prefix = MarkupSourceReader.GetLinePrefix(text, end.Offset);
 
@@ -305,7 +312,10 @@ internal static class XamlStylerLayoutRules
 	/// Checks that the lines a whitespace between nodes ends, and the lines at the end of the source, hold no spaces or
 	/// tabs.
 	/// </summary>
-	private static IEnumerable<MarkupViolation> CheckWhitespace(string text, MarkupNode whitespace, OpenElement parent)
+	private static IEnumerable<MarkupViolation> CheckWhitespace(
+		string text,
+		MarkupNode whitespace,
+		OpenElement parent)
 	{
 		bool hasLineEnd = whitespace.Value.Contains('\n', StringComparison.Ordinal);
 

@@ -3950,7 +3950,10 @@ internal sealed class EditorWindowTests
 	/// <c>True</c> while the row of an object is highlighted: its background differs from that of the row of another
 	/// object.
 	/// </summary>
-	private static bool IsHighlighted(EditorWindow window, ExplorerItemDtoBase dto, ExplorerItemDtoBase other)
+	private static bool IsHighlighted(
+		EditorWindow window,
+		ExplorerItemDtoBase dto,
+		ExplorerItemDtoBase other)
 	{
 		return window.FindTreeItem(dto) is { } item
 			&& window.FindTreeItem(other) is { } otherItem

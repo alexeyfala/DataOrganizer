@@ -191,9 +191,7 @@ internal sealed class EditorViewModelTests
 	/// <see cref="EditorViewModel.AddCoreAsync" />: delegates to the hierarchy editor and, on success, refreshes the object count.
 	/// </summary>
 	[Test]
-	public async Task AddCoreAsync_Delegates_To_Hierarchy_Editor(
-		[Values] EntityKind type,
-		[Values] bool hasParent)
+	public async Task AddCoreAsync_Delegates_To_Hierarchy_Editor([Values] EntityKind type, [Values] bool hasParent)
 	{
 		// Arrange
 		IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -1087,8 +1085,7 @@ internal sealed class EditorViewModelTests
 	/// that lie in no checked folder, after one question that is answered yes.
 	/// </summary>
 	[Test]
-	public async Task DeleteCommand_In_The_Multiple_Selection_Deletes_The_Checked_Objects_Once_Confirmed(
-		[Values] bool isConfirmed)
+	public async Task DeleteCommand_In_The_Multiple_Selection_Deletes_The_Checked_Objects_Once_Confirmed([Values] bool isConfirmed)
 	{
 		// Arrange
 		FileDto first = ItemDtoFactory.CreateFileDto();
@@ -2272,9 +2269,7 @@ internal sealed class EditorViewModelTests
 	/// <see cref="EditorViewModel.EditNoteCommand" /> CanExecute.
 	/// </summary>
 	[Test]
-	public void EditNoteCommand_CanExecute_Is_Denied_In_Read_Only_Mode_And_For_An_Encrypted_Object(
-		[Values] bool isReadOnly,
-		[Values] EncryptionStatus encryptionStatus)
+	public void EditNoteCommand_CanExecute_Is_Denied_In_Read_Only_Mode_And_For_An_Encrypted_Object([Values] bool isReadOnly, [Values] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
@@ -4535,8 +4530,7 @@ internal sealed class EditorViewModelTests
 	[TestCase(0.0)]
 	[TestCase(-10.0)]
 	[TestCase(double.PositiveInfinity)]
-	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(
-		double storedWidth)
+	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(double storedWidth)
 	{
 		// Arrange
 		EditorWindowSettings windowSettings = new()
@@ -6580,9 +6574,7 @@ internal sealed class EditorViewModelTests
 	/// no action runs.
 	/// </summary>
 	[Test]
-	public void SetMultipleSelectionCommand_Needs_Objects_And_No_Running_Action(
-		[Values] bool hasObjects,
-		[Values] bool isActionInProgress)
+	public void SetMultipleSelectionCommand_Needs_Objects_And_No_Running_Action([Values] bool hasObjects, [Values] bool isActionInProgress)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>

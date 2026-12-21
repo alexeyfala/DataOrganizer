@@ -141,9 +141,7 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// <summary>
 	/// Initializes a new instance of the <see cref="KeyValueInputViewModel" /> class.
 	/// </summary>
-	public KeyValueInputViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public KeyValueInputViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion

@@ -103,7 +103,10 @@ internal static class AvaloniaPropertyReader
 	/// <summary>
 	/// Finds a static accessor of an attached property by its name and the number of its parameters.
 	/// </summary>
-	private static IMethodSymbol? FindAccessor(INamedTypeSymbol type, string name, int parameterCount)
+	private static IMethodSymbol? FindAccessor(
+		INamedTypeSymbol type,
+		string name,
+		int parameterCount)
 	{
 		return type
 			.GetMembers(name)

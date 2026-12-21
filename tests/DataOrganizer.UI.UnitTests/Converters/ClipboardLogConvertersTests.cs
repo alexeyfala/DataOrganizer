@@ -658,7 +658,10 @@ internal sealed class ClipboardLogConvertersTests
 	[TestCase("<b>a</b>", null, Glyphs.AngleBracketSlash)]
 	[TestCase(null, @"{\rtf1 a}", Glyphs.BButton)]
 	[TestCase("<b>a</b>", @"{\rtf1 a}", $"{Glyphs.AngleBracketSlash} {Glyphs.BButton}")]
-	public void TypeGlyph_Reflects_Format_Combination(string? html, string? rtf, string expected)
+	public void TypeGlyph_Reflects_Format_Combination(
+		string? html,
+		string? rtf,
+		string expected)
 	{
 		// Arrange
 		ClipboardTextEntry text = ClipboardEntryFactory.CreateTextEntry("a", html: html, rtf: rtf);
@@ -806,9 +809,7 @@ internal sealed class ClipboardLogConvertersTests
 	/// <summary>
 	/// Runs a converter over an entry of the clipboard log.
 	/// </summary>
-	private static string? Convert(
-		FuncValueConverter<ClipboardLogEntryBase?, string?> converter,
-		ClipboardLogEntryBase entry)
+	private static string? Convert(FuncValueConverter<ClipboardLogEntryBase?, string?> converter, ClipboardLogEntryBase entry)
 	{
 		return (string?)converter.Convert(
 			entry,
@@ -820,9 +821,7 @@ internal sealed class ClipboardLogConvertersTests
 	/// <summary>
 	/// Runs a converter over a list of files.
 	/// </summary>
-	private static string? Convert(
-		FuncValueConverter<IReadOnlyList<ClipboardFileSystemEntry>?, string?> converter,
-		IReadOnlyList<ClipboardFileSystemEntry> files)
+	private static string? Convert(FuncValueConverter<IReadOnlyList<ClipboardFileSystemEntry>?, string?> converter, IReadOnlyList<ClipboardFileSystemEntry> files)
 	{
 		return (string?)converter.Convert(
 			files,
@@ -834,7 +833,10 @@ internal sealed class ClipboardLogConvertersTests
 	/// <summary>
 	/// Runs a converter over the bytes of a PNG with the width given as the parameter.
 	/// </summary>
-	private static object? Convert(FuncValueConverter<byte[]?, double, Bitmap?> converter, byte[]? png, double width)
+	private static object? Convert(
+		FuncValueConverter<byte[]?, double, Bitmap?> converter,
+		byte[]? png,
+		double width)
 	{
 		return converter.Convert(
 			png,

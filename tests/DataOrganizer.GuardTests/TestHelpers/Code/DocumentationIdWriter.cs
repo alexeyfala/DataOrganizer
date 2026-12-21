@@ -100,7 +100,10 @@ internal static class DocumentationIdWriter
 	/// Appends the name of a named type of a parameter with its type arguments; returns how many of the arguments it and
 	/// the types around it take.
 	/// </summary>
-	private static int AppendNamedType(StringBuilder id, Type type, Type[] arguments)
+	private static int AppendNamedType(
+		StringBuilder id,
+		Type type,
+		Type[] arguments)
 	{
 		int used = 0;
 

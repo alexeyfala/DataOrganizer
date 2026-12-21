@@ -46,9 +46,7 @@ public sealed partial class CopyHistoryViewModel :
 	/// <summary>
 	/// Called when <see cref="SelectedItem" /> changes.
 	/// </summary>
-	partial void OnSelectedItemChanged(
-		FileDto? oldValue,
-		FileDto? newValue)
+	partial void OnSelectedItemChanged(FileDto? oldValue, FileDto? newValue)
 	{
 		_previousSelectedItem = oldValue;
 

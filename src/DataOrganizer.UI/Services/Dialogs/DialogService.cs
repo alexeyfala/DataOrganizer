@@ -235,9 +235,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public Task<bool> RequestYesNoAsync(
-		string text,
-		string dialogHostIdentifier = DialogHostIdentifiers.Main)
+	public Task<bool> RequestYesNoAsync(string text, string dialogHostIdentifier = DialogHostIdentifiers.Main)
 	{
 		return RequestYesAsync(
 			text,

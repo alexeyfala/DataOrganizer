@@ -23,8 +23,7 @@ public static class HotkeyExtensions
 	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by hotkeys that could not be read.
 	/// </summary>
 	/// <returns>Flat sequence <see cref="FileDto" />.</returns>
-	public static IEnumerable<FileDto> GetFilesWithUnreadableHotkeys(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy)
+	public static IEnumerable<FileDto> GetFilesWithUnreadableHotkeys(this IEnumerable<ExplorerItemDtoBase> hierarchy)
 	{
 		return hierarchy.GetFilesBy(x => x.Hotkeys.Any(IsUnreadable));
 	}

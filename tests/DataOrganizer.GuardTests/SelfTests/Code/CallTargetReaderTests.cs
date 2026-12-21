@@ -53,7 +53,10 @@ internal sealed class CallTargetReaderTests
 	[TestCase("class C { public void Dispose() { } } class D : C, System.IDisposable { }", "Dispose", true)]
 	[TestCase("interface I { void M(); } class C : I { public void M() { } }", "M", false)]
 	[TestCase("class C { public void M() { } }", "M", false)]
-	public void ServesLibrary_Tells_Whether_A_Library_May_Call_The_Method(string source, string name, bool expected)
+	public void ServesLibrary_Tells_Whether_A_Library_May_Call_The_Method(
+		string source,
+		string name,
+		bool expected)
 	{
 		// Arrange
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source));

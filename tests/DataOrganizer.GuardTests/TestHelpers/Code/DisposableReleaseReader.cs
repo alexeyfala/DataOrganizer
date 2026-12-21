@@ -67,9 +67,7 @@ internal static class DisposableReleaseReader
 	/// Enumerates the values a type assigns to a member: its initializer, the right side of an assignment, the value that
 	/// <c>Interlocked.Exchange</c> puts in.
 	/// </summary>
-	private static IEnumerable<ExpressionSyntax> EnumerateAssignedValues(
-		IReadOnlyCollection<TypeDeclarationSyntax> parts,
-		string memberName)
+	private static IEnumerable<ExpressionSyntax> EnumerateAssignedValues(IReadOnlyCollection<TypeDeclarationSyntax> parts, string memberName)
 	{
 		foreach (SyntaxNode node in EnumerateNodes(parts))
 		{
@@ -119,7 +117,10 @@ internal static class DisposableReleaseReader
 	/// <summary>
 	/// Tells whether a node adds a member to a composite disposable of the type, which disposes it with itself.
 	/// </summary>
-	private static bool IsAddedToComposite(SyntaxNode node, string memberName, IReadOnlyCollection<string> compositeNames)
+	private static bool IsAddedToComposite(
+		SyntaxNode node,
+		string memberName,
+		IReadOnlyCollection<string> compositeNames)
 	{
 		return node is InvocationExpressionSyntax
 		{
@@ -171,7 +172,10 @@ internal static class DisposableReleaseReader
 	/// <summary>
 	/// Tells whether a call is a method of <c>Interlocked</c> whose first argument is a member passed by reference.
 	/// </summary>
-	private static bool IsInterlocked(InvocationExpressionSyntax invocation, string methodName, string memberName)
+	private static bool IsInterlocked(
+		InvocationExpressionSyntax invocation,
+		string methodName,
+		string memberName)
 	{
 		return invocation is
 		{
@@ -200,7 +204,10 @@ internal static class DisposableReleaseReader
 	/// Tells whether a node releases what a name holds: a dispose call, plain or conditional, a <c>using</c>,
 	/// <c>Interlocked.Exchange</c>, or an empty value given to a serial disposable.
 	/// </summary>
-	private static bool IsRelease(SyntaxNode node, string name, Type memberType)
+	private static bool IsRelease(
+		SyntaxNode node,
+		string name,
+		Type memberType)
 	{
 		return node switch
 		{
@@ -228,7 +235,10 @@ internal static class DisposableReleaseReader
 	/// <summary>
 	/// Tells whether a call releases the object it is made on: a method that disposes it or hands it on.
 	/// </summary>
-	private static bool IsReleaseCall(InvocationExpressionSyntax invocation, string name, Type memberType)
+	private static bool IsReleaseCall(
+		InvocationExpressionSyntax invocation,
+		string name,
+		Type memberType)
 	{
 		return invocation.Expression is MemberAccessExpressionSyntax access
 			&& IsReferenceTo(access.Expression, name)
@@ -239,7 +249,10 @@ internal static class DisposableReleaseReader
 	/// Tells whether a node takes a member into a local that the member around the node then releases: a local that starts
 	/// with the member, or a variable of a pattern that tests it.
 	/// </summary>
-	private static bool IsReleasedThroughAlias(SyntaxNode node, string memberName, Type memberType)
+	private static bool IsReleasedThroughAlias(
+		SyntaxNode node,
+		string memberName,
+		Type memberType)
 	{
 		IEnumerable<string> aliases = node switch
 		{

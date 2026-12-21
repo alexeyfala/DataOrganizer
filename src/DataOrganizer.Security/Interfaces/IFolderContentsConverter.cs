@@ -15,8 +15,6 @@ public interface IFolderContentsConverter
 	/// be read or converted, leaving nothing of them in plain text; the buffers of a returned
 	/// conversion are erased by whoever receives it.
 	/// </summary>
-	Task<FolderConversion?> ConvertAsync(
-		FolderConversionParameters parameters,
-		CancellationToken token = default);
+	Task<FolderConversion?> ConvertAsync(FolderConversionParameters parameters, CancellationToken token = default);
 	#endregion
 }

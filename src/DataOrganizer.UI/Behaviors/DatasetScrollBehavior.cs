@@ -230,7 +230,10 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// it as it was, or from its start if the offset lies outside it; a list that cannot build the record, such as a hidden
 	/// one, stays where it is.
 	/// </summary>
-	private static void BringBack(ScrollViewer scrollViewer, ItemsControl list, DatasetEditorState state)
+	private static void BringBack(
+		ScrollViewer scrollViewer,
+		ItemsControl list,
+		DatasetEditorState state)
 	{
 		int index = state.TopRecordIndex;
 
@@ -287,7 +290,10 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// list or higher than it from its start at the top, one below the list with its end at the bottom, one in view not at
 	/// all; <c>null</c> while the list has not built the record.
 	/// </summary>
-	private static double? FindRevealError(ScrollViewer scrollViewer, ItemsControl list, DatasetRecordBase record)
+	private static double? FindRevealError(
+		ScrollViewer scrollViewer,
+		ItemsControl list,
+		DatasetRecordBase record)
 	{
 		if (FindRecordView(list, record) is not { } view || view.TranslatePoint(default, scrollViewer) is not { } point)
 		{
@@ -376,7 +382,10 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// Scrolls <paramref name="scrollViewer" /> towards <paramref name="record" /> once more, and stops following it once the
 	/// move is made in full or the record is no longer built.
 	/// </summary>
-	private void FollowRecord(ScrollViewer scrollViewer, ItemsControl list, DatasetRecordBase record)
+	private void FollowRecord(
+		ScrollViewer scrollViewer,
+		ItemsControl list,
+		DatasetRecordBase record)
 	{
 		if (FindRevealError(scrollViewer, list, record) is { } error)
 		{

@@ -12,8 +12,6 @@ public interface IKeeperDekWriter
 	/// <summary>
 	/// Writes the new wrapper; <c>false</c> when the database refuses it, and the keeper keeps the old one then.
 	/// </summary>
-	Task<bool> WriteAsync(
-		IPasswordKeeper keeper,
-		byte[] wrappedDek);
+	Task<bool> WriteAsync(IPasswordKeeper keeper, byte[] wrappedDek);
 	#endregion
 }

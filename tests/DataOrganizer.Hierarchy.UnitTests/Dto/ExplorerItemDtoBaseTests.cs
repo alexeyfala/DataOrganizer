@@ -102,8 +102,7 @@ internal sealed class ExplorerItemDtoBaseTests
 	/// one.
 	/// </summary>
 	[Test]
-	public void FindUnlockedKeeper_Returns_Null_When_The_Object_Is_Not_Decrypted(
-		[Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
+	public void FindUnlockedKeeper_Returns_Null_When_The_Object_Is_Not_Decrypted([Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);

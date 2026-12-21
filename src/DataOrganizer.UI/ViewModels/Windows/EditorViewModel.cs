@@ -259,9 +259,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Called when <see cref="RightSideSheetContent" /> changes.
 	/// </summary>
-	partial void OnRightSideSheetContentChanged(
-		RightSideSheetContentKind oldValue,
-		RightSideSheetContentKind newValue)
+	partial void OnRightSideSheetContentChanged(RightSideSheetContentKind oldValue, RightSideSheetContentKind newValue)
 	{
 		if (oldValue == RightSideSheetContentKind.CopyHistory)
 		{
@@ -279,9 +277,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Called when <see cref="SelectedNode" /> changes.
 	/// </summary>
-	partial void OnSelectedNodeChanging(
-		ExplorerNodeViewModelBase? oldValue,
-		ExplorerNodeViewModelBase? newValue)
+	partial void OnSelectedNodeChanging(ExplorerNodeViewModelBase? oldValue, ExplorerNodeViewModelBase? newValue)
 	{
 		// The tree clears only the rows it has shown, while one object at most stays selected.
 		oldValue?.IsSelected = false;

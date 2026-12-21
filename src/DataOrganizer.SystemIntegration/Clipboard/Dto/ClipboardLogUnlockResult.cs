@@ -10,6 +10,4 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 /// <param name="Status">The unlock outcome.</param>
 /// <param name="Entries">Entries loaded from disk, newest first; empty unless <see cref="Status" /> is
 /// <see cref="ClipboardLogStatus.Unlocked" />.</param>
-public sealed record ClipboardLogUnlockResult(
-	ClipboardLogStatus Status,
-	IReadOnlyList<ClipboardLogEntryBase> Entries);
+public sealed record ClipboardLogUnlockResult(ClipboardLogStatus Status, IReadOnlyList<ClipboardLogEntryBase> Entries);

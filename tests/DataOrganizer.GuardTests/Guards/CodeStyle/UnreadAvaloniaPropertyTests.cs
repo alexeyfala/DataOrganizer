@@ -123,9 +123,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Finds the properties whose field or getter the code of the application names outside their own members; a name the
 	/// compilation cannot tell counts for every property of that field or getter name, and a <c>nameof</c> only names.
 	/// </summary>
-	private static IEnumerable<AvaloniaPropertyDeclaration> FindReferenced(
-		Compilation compilation,
-		IReadOnlyCollection<AvaloniaPropertyDeclaration> properties)
+	private static IEnumerable<AvaloniaPropertyDeclaration> FindReferenced(Compilation compilation, IReadOnlyCollection<AvaloniaPropertyDeclaration> properties)
 	{
 		Dictionary<ISymbol, AvaloniaPropertyDeclaration> owners = [with(SymbolEqualityComparer.Default)];
 
@@ -174,7 +172,10 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// <summary>
 	/// Tells whether a place of a file lies inside one of the members that stand for a property, as its registration.
 	/// </summary>
-	private static bool IsInside(AvaloniaPropertyDeclaration property, string filePath, TextSpan span)
+	private static bool IsInside(
+		AvaloniaPropertyDeclaration property,
+		string filePath,
+		TextSpan span)
 	{
 		return EnumerateOwnMembers(property)
 			.SelectMany(static x => x.DeclaringSyntaxReferences)

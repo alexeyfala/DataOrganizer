@@ -14,9 +14,7 @@ public interface IFileContentsReader
 	/// <summary>
 	/// Reads the contents of a file; a locked keeper is asked for its password under <paramref name="header" />.
 	/// </summary>
-	Task<FileContentsReading> ReadAsync(
-		FileDto file,
-		string header);
+	Task<FileContentsReading> ReadAsync(FileDto file, string header);
 
 	/// <summary>
 	/// Reads the contents of a file without asking for a password: the contents under a locked keeper stay closed.

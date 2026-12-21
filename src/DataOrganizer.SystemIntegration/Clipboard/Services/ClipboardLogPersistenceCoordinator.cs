@@ -92,15 +92,15 @@ public sealed class ClipboardLogPersistenceCoordinator :
 		IMessenger messenger,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider) : this(
-			  settingsStore,
-			  clipboardLog,
-			  store,
-			  dispatcher,
-			  logger,
-			  messenger,
-			  exceptionHandler,
-			  timeProvider,
-			  DefaultSaveDebounce)
+			settingsStore,
+			clipboardLog,
+			store,
+			dispatcher,
+			logger,
+			messenger,
+			exceptionHandler,
+			timeProvider,
+			DefaultSaveDebounce)
 	{
 	}
 

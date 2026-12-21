@@ -15,7 +15,10 @@ internal static class DispatcherExtensions
 	/// Runs the jobs of <paramref name="dispatcher" /> <paramref name="repeats" /> times, pausing
 	/// <paramref name="millisecondsDelay" /> after each run, as a pause for work that would come on real time.
 	/// </summary>
-	public static async ValueTask RunJobsForAsync(this Dispatcher dispatcher, int repeats, int millisecondsDelay = 10)
+	public static async ValueTask RunJobsForAsync(
+		this Dispatcher dispatcher,
+		int repeats,
+		int millisecondsDelay = 10)
 	{
 		for (int i = 0; i < repeats; i++)
 		{

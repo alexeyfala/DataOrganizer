@@ -246,7 +246,10 @@ public static class FileTextCodec
 	/// Returns the bytes of a text in the encoding of a file, with its byte order mark; <c>null</c> when a character of the
 	/// text is not in the encoding, and then <paramref name="missingCharacter" /> holds it.
 	/// </summary>
-	public static byte[]? TryEncode(string text, FileEncoding encoding, out string? missingCharacter)
+	public static byte[]? TryEncode(
+		string text,
+		FileEncoding encoding,
+		out string? missingCharacter)
 	{
 		Encoding strict = CreateStrict(encoding.Encoding);
 

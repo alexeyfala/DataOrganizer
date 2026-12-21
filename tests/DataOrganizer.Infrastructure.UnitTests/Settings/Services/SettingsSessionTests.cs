@@ -237,7 +237,10 @@ internal sealed class SettingsSessionTests
 	[TestCase(true, true, false, ExpectedResult = false)]
 	[TestCase(true, false, true, ExpectedResult = false)]
 	[TestCase(false, false, false, ExpectedResult = false)]
-	public bool ShouldConfirmClose_Asks_Only_For_Pending_Edits(bool isEdited, bool isSaved, bool isDiscarded)
+	public bool ShouldConfirmClose_Asks_Only_For_Pending_Edits(
+		bool isEdited,
+		bool isSaved,
+		bool isDiscarded)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>

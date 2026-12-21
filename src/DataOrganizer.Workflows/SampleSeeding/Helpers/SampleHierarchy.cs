@@ -1083,7 +1083,10 @@ internal sealed class SampleHierarchy
 	/// <summary>
 	/// Fills a folder of the random branch with subfolders above the last level, files and datasets.
 	/// </summary>
-	private void AddRandomContents(FolderEntity folder, string path, int level)
+	private void AddRandomContents(
+		FolderEntity folder,
+		string path,
+		int level)
 	{
 		if (level < RandomDepth)
 		{

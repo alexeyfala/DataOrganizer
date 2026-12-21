@@ -37,7 +37,10 @@ public sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
 	/// <summary>
 	/// Creates the editor of the tab over the given text.
 	/// </summary>
-	public NotepadTabViewModel(IDocumentText document, string fileName, string name)
+	public NotepadTabViewModel(
+		IDocumentText document,
+		string fileName,
+		string name)
 	{
 		Editor = CreateEditor(document);
 

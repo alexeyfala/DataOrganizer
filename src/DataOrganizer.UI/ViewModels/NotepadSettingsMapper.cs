@@ -19,9 +19,7 @@ internal static class NotepadSettingsMapper
 	/// the files the kept settings do not list go last in alphabetical order with no state of their own, and the settings
 	/// of a file that is not there are dropped.
 	/// </summary>
-	public static NotepadTabSettings[] Arrange(
-		IEnumerable<string> fileNames,
-		IEnumerable<NotepadTabSettings?>? tabs)
+	public static NotepadTabSettings[] Arrange(IEnumerable<string> fileNames, IEnumerable<NotepadTabSettings?>? tabs)
 	{
 		List<string> unlisted = [.. fileNames];
 

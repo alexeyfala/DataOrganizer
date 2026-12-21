@@ -129,7 +129,10 @@ internal static class SourceMarkup
 	/// <summary>
 	/// Tells whether a text holds a token at a position.
 	/// </summary>
-	private static bool IsAt(string text, int position, string token)
+	private static bool IsAt(
+		string text,
+		int position,
+		string token)
 	{
 		return text
 			.AsSpan(position)

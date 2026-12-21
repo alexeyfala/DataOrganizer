@@ -145,7 +145,11 @@ internal static class PropertyReadReader
 	/// <summary>
 	/// Creates a read of a property at a node, by the type around the node.
 	/// </summary>
-	private static PropertyRead CreateRead(SemanticModel model, SyntaxNode node, string name, IPropertySymbol? property)
+	private static PropertyRead CreateRead(
+		SemanticModel model,
+		SyntaxNode node,
+		string name,
+		IPropertySymbol? property)
 	{
 		return new()
 		{

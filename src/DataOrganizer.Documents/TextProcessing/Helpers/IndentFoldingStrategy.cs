@@ -298,7 +298,10 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 	/// Returns the line that a lone opening bracket below it continues, as the head of a method or of a statement;
 	/// <c>null</c> when the bracket stands on its own.
 	/// </summary>
-	private int? FindHead(FoldingText text, int line, int indent)
+	private int? FindHead(
+		FoldingText text,
+		int line,
+		int indent)
 	{
 		for (int number = line - 1; number > 0; number--)
 		{

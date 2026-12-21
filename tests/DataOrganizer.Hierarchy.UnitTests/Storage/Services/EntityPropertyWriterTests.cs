@@ -131,9 +131,7 @@ internal sealed class EntityPropertyWriterTests
 	/// in the database.
 	/// </summary>
 	[Test]
-	public async Task UpdateIsSelectedAsync_Persists_File_In_Database(
-		[Values(EntityKind.File, EntityKind.Dataset)] EntityKind kind,
-		[Values] bool isSelected)
+	public async Task UpdateIsSelectedAsync_Persists_File_In_Database([Values(EntityKind.File, EntityKind.Dataset)] EntityKind kind, [Values] bool isSelected)
 	{
 		// Arrange
 		using TestDatabase database = new();

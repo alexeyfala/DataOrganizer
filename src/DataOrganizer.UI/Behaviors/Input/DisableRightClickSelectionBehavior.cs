@@ -15,9 +15,7 @@ internal sealed class DisableRightClickSelectionBehavior : Behavior<Interactive>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		// A press inside a popup of the control is left to the popup, whose light dismiss closes a menu open in it.
 		if (AssociatedObject is null

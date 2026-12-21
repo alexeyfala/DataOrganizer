@@ -69,7 +69,10 @@ internal sealed class DisposableFieldReleaseTests
 	/// <summary>
 	/// Describes a member by its file, its line, its type and its name.
 	/// </summary>
-	private static string Describe(SyntaxNode declaration, Type type, string name)
+	private static string Describe(
+		SyntaxNode declaration,
+		Type type,
+		string name)
 	{
 		int line = SourceSyntax.GetLine(declaration, declaration.SpanStart);
 

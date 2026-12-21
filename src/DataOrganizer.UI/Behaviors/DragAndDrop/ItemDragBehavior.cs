@@ -130,9 +130,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerCaptureLost(
-		object? sender,
-		PointerCaptureLostEventArgs e)
+	private void AssociatedObject_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
 	{
 		Released();
 
@@ -142,9 +140,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerMoved(
-		object? sender,
-		PointerEventArgs e)
+	private void AssociatedObject_PointerMoved(object? sender, PointerEventArgs e)
 	{
 		PointerPointProperties properties = e
 			.GetCurrentPoint(AssociatedObject)
@@ -196,9 +192,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		PointerPointProperties properties = e
 			.GetCurrentPoint(AssociatedObject)
@@ -240,9 +234,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerReleased(
-		object? sender,
-		PointerReleasedEventArgs e)
+	private void AssociatedObject_PointerReleased(object? sender, PointerReleasedEventArgs e)
 	{
 		if (!_captured)
 		{

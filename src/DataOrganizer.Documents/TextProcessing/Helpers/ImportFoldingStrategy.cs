@@ -132,7 +132,12 @@ public sealed class ImportFoldingStrategy : ILineFoldingStrategy
 	/// Adds the block of a run that holds enough statements, from the first word of its first line and the blanks after
 	/// it to the end of its last line.
 	/// </summary>
-	private static void AddRun(FoldingText text, List<TextFolding> blocks, int first, int last, int statementCount)
+	private static void AddRun(
+		FoldingText text,
+		List<TextFolding> blocks,
+		int first,
+		int last,
+		int statementCount)
 	{
 		if (statementCount < MinStatementCount)
 		{

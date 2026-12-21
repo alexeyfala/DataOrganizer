@@ -94,9 +94,7 @@ public sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
 	/// <summary>
 	/// Initializes a new instance of the <see cref="PasswordBoxViewModel" /> class.
 	/// </summary>
-	public PasswordBoxViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public PasswordBoxViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion

@@ -564,7 +564,10 @@ internal sealed class CopyHistoryViewTests
 	/// <summary>
 	/// Returns the copy button of a file in the list.
 	/// </summary>
-	private static Button FindCopyButton(Window window, FileListViewModelBase viewModel, FileDto file)
+	private static Button FindCopyButton(
+		Window window,
+		FileListViewModelBase viewModel,
+		FileDto file)
 	{
 		return window
 			.GetVisualDescendants()

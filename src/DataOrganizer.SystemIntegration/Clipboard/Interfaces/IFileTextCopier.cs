@@ -14,8 +14,6 @@ public interface IFileTextCopier
 	/// Copies the text of a file; a locked keeper is asked for its password under <paramref name="header" />. Returns
 	/// what the contents hold, and only a text is handed to the clipboard.
 	/// </summary>
-	Task<FileTextStatus> CopyAsync(
-		FileDto file,
-		string header);
+	Task<FileTextStatus> CopyAsync(FileDto file, string header);
 	#endregion
 }

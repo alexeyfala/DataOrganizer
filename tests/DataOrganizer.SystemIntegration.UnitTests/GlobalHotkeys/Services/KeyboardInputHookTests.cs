@@ -223,8 +223,7 @@ internal sealed class KeyboardInputHookTests
 	/// whichever lock is on.
 	/// </summary>
 	[Test]
-	public async Task HandleKeyReleasedAsync_Clears_The_Input_On_A_Key_Without_Modifiers(
-		[Values(EventMask.None, EventMask.CapsLock, EventMask.NumLock, EventMask.ScrollLock)] EventMask lockState)
+	public async Task HandleKeyReleasedAsync_Clears_The_Input_On_A_Key_Without_Modifiers([Values(EventMask.None, EventMask.CapsLock, EventMask.NumLock, EventMask.ScrollLock)] EventMask lockState)
 	{
 		// Arrange
 		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
@@ -1176,8 +1175,7 @@ internal sealed class KeyboardInputHookTests
 	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: the decrypted contents are wiped once their text is read.
 	/// </summary>
 	[Test]
-	public async Task HandleKeyReleasedAsync_Zeroes_The_Decrypted_Contents(
-		[Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
+	public async Task HandleKeyReleasedAsync_Zeroes_The_Decrypted_Contents([Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);

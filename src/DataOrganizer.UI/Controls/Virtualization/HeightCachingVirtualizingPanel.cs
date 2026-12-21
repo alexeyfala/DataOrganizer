@@ -132,7 +132,10 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	}
 
 	/// <inheritdoc />
-	protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap)
+	protected override IInputElement? GetControl(
+		NavigationDirection direction,
+		IInputElement? from,
+		bool wrap)
 	{
 		int count = Items.Count;
 

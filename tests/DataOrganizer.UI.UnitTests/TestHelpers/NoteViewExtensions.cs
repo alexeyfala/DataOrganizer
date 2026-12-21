@@ -81,7 +81,10 @@ internal static class NoteViewExtensions
 	/// <summary>
 	/// Gives an input inside the open note of the view and lets the dispatcher settle.
 	/// </summary>
-	private static void GiveCore(NoteView note, SelectableTextBlock text, NoteInput input)
+	private static void GiveCore(
+		NoteView note,
+		SelectableTextBlock text,
+		NoteInput input)
 	{
 		TopLevel root = TopLevel.GetTopLevel(text)!;
 

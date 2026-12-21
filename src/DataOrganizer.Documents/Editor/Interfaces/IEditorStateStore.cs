@@ -18,8 +18,6 @@ public interface IEditorStateStore
 	/// <summary>
 	/// Writes the editor state of a file.
 	/// </summary>
-	Task WriteAsync(
-		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json);
+	Task WriteAsync(Guid fileId, [StringSyntax(StringSyntaxAttribute.Json)] string json);
 	#endregion
 }

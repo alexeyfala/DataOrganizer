@@ -63,9 +63,7 @@ internal sealed partial class ImportListSelectorViewModel : AsyncResultViewModel
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ImportListSelectorViewModel" /> class.
 	/// </summary>
-	public ImportListSelectorViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public ImportListSelectorViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion

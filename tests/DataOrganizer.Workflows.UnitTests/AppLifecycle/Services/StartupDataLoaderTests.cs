@@ -30,8 +30,7 @@ internal sealed class StartupDataLoaderTests
 	/// instead of showing intact data as an empty hierarchy.
 	/// </summary>
 	[Test]
-	public async Task LoadAsync_Ends_The_Launch_On_A_Schema_That_Does_Not_Match(
-		[Values(DbConnectionStatus.SchemaTooOld, DbConnectionStatus.SchemaTooNew)] DbConnectionStatus status)
+	public async Task LoadAsync_Ends_The_Launch_On_A_Schema_That_Does_Not_Match([Values(DbConnectionStatus.SchemaTooOld, DbConnectionStatus.SchemaTooNew)] DbConnectionStatus status)
 	{
 		// Arrange
 		string databaseFilePath = TestPath.Combine("Database", "DataOrganizer.sqlite");

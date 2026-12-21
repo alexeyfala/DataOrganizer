@@ -44,7 +44,10 @@ internal sealed class XamlStylerValueRulesTests
 	[TestCase("<Grid>\n\t<!-- Note -->\n</Grid>", 2, "1 tab, then <!--  Note  -->")]
 	[TestCase("<Grid>\n\t<!-- #region A -->\n</Grid>", 2, "1 tab, then <!--#region A-->")]
 	[TestCase("<Grid>\n\t<!--\n\tLong\n\t-->\n</Grid>", 3, "2 tabs, then Long")]
-	public void FindViolations_Names_What_XAML_Styler_Writes(string markup, int line, string expected)
+	public void FindViolations_Names_What_XAML_Styler_Writes(
+		string markup,
+		int line,
+		string expected)
 	{
 		// Arrange
 		XamlStylerSettings settings = XamlStylerSettingsFactory.CreateSettings();

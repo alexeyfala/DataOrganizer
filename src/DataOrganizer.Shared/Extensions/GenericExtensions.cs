@@ -51,7 +51,8 @@ public static class GenericExtensions
 	/// If property names are not passed, all public properties of the object are used.
 	/// </remarks>
 	[ExcludeFromCodeCoverage(Justification = "A diagnostic dump for the log")]
-	public static string GetPropertyValues<T>(this T source,
+	public static string GetPropertyValues<T>(
+		this T source,
 		bool insertNewLine,
 		params string[] propertyNames)
 	{

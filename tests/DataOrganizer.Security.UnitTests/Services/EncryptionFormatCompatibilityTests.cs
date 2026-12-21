@@ -320,7 +320,10 @@ internal sealed class EncryptionFormatCompatibilityTests
 	/// <summary>
 	/// Offsets at which a flipped bit left the blob readable, or failed in an unexpected way.
 	/// </summary>
-	private static List<int> FindAcceptedFlips(byte[] blob, IEnumerable<int> offsets, Action<byte[]> open)
+	private static List<int> FindAcceptedFlips(
+		byte[] blob,
+		IEnumerable<int> offsets,
+		Action<byte[]> open)
 	{
 		List<int> result = [];
 

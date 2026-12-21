@@ -4481,7 +4481,10 @@ internal sealed class DocumentTextEditorTests
 	/// <summary>
 	/// Presses and releases a key.
 	/// </summary>
-	private static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers)
+	private static void Press(
+		Window window,
+		PhysicalKey key,
+		RawInputModifiers modifiers)
 	{
 		window.KeyPressQwerty(key, modifiers);
 
@@ -4491,7 +4494,10 @@ internal sealed class DocumentTextEditorTests
 	/// <summary>
 	/// Raises a pointer event of the text view at a point of its window.
 	/// </summary>
-	private static void Raise(TextView textView, RoutedEvent<PointerEventArgs> routedEvent, Point point)
+	private static void Raise(
+		TextView textView,
+		RoutedEvent<PointerEventArgs> routedEvent,
+		Point point)
 	{
 		textView.RaiseEvent(new PointerEventArgs(
 			routedEvent,

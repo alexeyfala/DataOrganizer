@@ -92,7 +92,11 @@ internal static class XamlStylerMarkupExtensionRules
 	/// Compares the lines of a value with the lines XAML Styler writes; the line of the result counts from the line of
 	/// the attribute.
 	/// </summary>
-	private static MarkupViolation? FindFirstDifference(string value, string[] expected, int depth, string name)
+	private static MarkupViolation? FindFirstDifference(
+		string value,
+		string[] expected,
+		int depth,
+		string name)
 	{
 		string[] actual = value
 			.Replace("\r", string.Empty, StringComparison.Ordinal)

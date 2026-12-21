@@ -20,16 +20,14 @@ public sealed class DatabaseNotWritableException : Exception
 	/// <summary>
 	/// Initializes a new instance of the <see cref="DatabaseNotWritableException" /> class.
 	/// </summary>
-	public DatabaseNotWritableException(string message)
-		: base(message)
+	public DatabaseNotWritableException(string message) : base(message)
 	{
 	}
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="DatabaseNotWritableException" /> class.
 	/// </summary>
-	public DatabaseNotWritableException(string message, Exception innerException)
-		: base(message, innerException)
+	public DatabaseNotWritableException(string message, Exception innerException) : base(message, innerException)
 	{
 	}
 
@@ -37,8 +35,7 @@ public sealed class DatabaseNotWritableException : Exception
 	/// Creates the exception with a message that names the refused operation and the state of the database.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Only words the message")]
-	public DatabaseNotWritableException(DbConnectionStatus status, string operationName)
-		: base($"{operationName} is refused: the database is {status}.")
+	public DatabaseNotWritableException(DbConnectionStatus status, string operationName) : base($"{operationName} is refused: the database is {status}.")
 	{
 	}
 	#endregion

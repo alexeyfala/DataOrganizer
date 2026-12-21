@@ -45,7 +45,10 @@ internal static class CodeLiteralReader
 	/// <summary>
 	/// Counts the characters equal to a value that stand in a row from an index.
 	/// </summary>
-	private static int CountRun(string text, int index, char value)
+	private static int CountRun(
+		string text,
+		int index,
+		char value)
 	{
 		int length = text
 			.AsSpan(index)
@@ -119,7 +122,12 @@ internal static class CodeLiteralReader
 	/// Reads code from an index to the end of the source or, in a hole, to the brace or the colon that ends its
 	/// expression; comments and literals go into the code as spaces.
 	/// </summary>
-	private static void ReadCodeAt(string text, ref int index, StringBuilder code, List<InterpolatedString> strings, bool isHole)
+	private static void ReadCodeAt(
+		string text,
+		ref int index,
+		StringBuilder code,
+		List<InterpolatedString> strings,
+		bool isHole)
 	{
 		int depth = 0;
 
@@ -178,7 +186,11 @@ internal static class CodeLiteralReader
 	/// Reads the hole of an interpolated string from the index after its opening braces to the index after its closing
 	/// ones, its format left out, and returns its code.
 	/// </summary>
-	private static string ReadHoleAt(string text, ref int index, List<InterpolatedString> strings, int braces)
+	private static string ReadHoleAt(
+		string text,
+		ref int index,
+		List<InterpolatedString> strings,
+		int braces)
 	{
 		StringBuilder code = new();
 
@@ -195,7 +207,11 @@ internal static class CodeLiteralReader
 	/// Reads the string literal that starts at an index. A plain one goes into the code as a space, an interpolated one
 	/// as the code of its holes and into the strings.
 	/// </summary>
-	private static void ReadStringAt(string text, ref int index, StringBuilder code, List<InterpolatedString> strings)
+	private static void ReadStringAt(
+		string text,
+		ref int index,
+		StringBuilder code,
+		List<InterpolatedString> strings)
 	{
 		int start = index;
 

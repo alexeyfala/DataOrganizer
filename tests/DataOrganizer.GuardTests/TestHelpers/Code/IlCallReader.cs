@@ -131,7 +131,10 @@ internal static class IlCallReader
 	/// <summary>
 	/// Reads the size in bytes of the operand that follows an operation code.
 	/// </summary>
-	private static int ReadOperandSize(OpCode opCode, byte[] code, int index)
+	private static int ReadOperandSize(
+		OpCode opCode,
+		byte[] code,
+		int index)
 	{
 		return opCode.OperandType switch
 		{

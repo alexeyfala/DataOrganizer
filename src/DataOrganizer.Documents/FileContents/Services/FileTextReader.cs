@@ -47,9 +47,7 @@ public sealed class FileTextReader : IFileTextReader
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<FileTextReading> ReadAsync(
-		FileDto file,
-		string header)
+	public async Task<FileTextReading> ReadAsync(FileDto file, string header)
 	{
 		FileContentsReading reading = await _fileContentsReader
 			.ReadAsync(file, header)
@@ -73,9 +71,7 @@ public sealed class FileTextReader : IFileTextReader
 	/// <summary>
 	/// Reads the text of the contents of a file once they are opened, then wipes them if they were decrypted.
 	/// </summary>
-	private async Task<FileTextReading> DecodeAsync(
-		FileDto file,
-		FileContentsReading reading)
+	private async Task<FileTextReading> DecodeAsync(FileDto file, FileContentsReading reading)
 	{
 		if (reading.Status == FileContentsStatus.Damaged)
 		{

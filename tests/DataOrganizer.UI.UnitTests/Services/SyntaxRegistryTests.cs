@@ -166,7 +166,10 @@ internal sealed class SyntaxRegistryTests
 	[TestCase("csharp", "/*", "*/")]
 	[TestCase("lua", "--[[", "]]")]
 	[TestCase("powershell", "<#", "#>")]
-	public void FindFoldingRules_Takes_The_Block_Comments_Of_The_Language(string language, string start, string end)
+	public void FindFoldingRules_Takes_The_Block_Comments_Of_The_Language(
+		string language,
+		string start,
+		string end)
 	{
 		// Arrange
 		SyntaxRegistry sut = SyntaxRegistry.Instance;
@@ -328,7 +331,10 @@ internal sealed class SyntaxRegistryTests
 	[TestCase("    #region Data", true, false)]
 	[TestCase("    #endregion", false, true)]
 	[TestCase("    // #region", false, false)]
-	public void FindFoldingRules_Takes_The_Markers_Of_The_Language(string line, bool isStart, bool isEnd)
+	public void FindFoldingRules_Takes_The_Markers_Of_The_Language(
+		string line,
+		bool isStart,
+		bool isEnd)
 	{
 		// Arrange
 		SyntaxRegistry sut = SyntaxRegistry.Instance;

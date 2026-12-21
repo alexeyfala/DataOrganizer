@@ -14,9 +14,7 @@ public sealed class SystemTextJsonSerializer : IJsonSerializer
 {
 	#region Methods
 	/// <inheritdoc />
-	public T? Deserialize<T>(
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		JsonSerializerOptions? options = null)
+	public T? Deserialize<T>([StringSyntax(StringSyntaxAttribute.Json)] string json, JsonSerializerOptions? options = null)
 	{
 		return JsonSerializer.Deserialize<T>(json, options);
 	}

@@ -138,7 +138,10 @@ internal sealed partial class UnusedStylingTests
 	/// <summary>
 	/// Describes a name for a failure: the file and the line of the attribute that holds it, then the name.
 	/// </summary>
-	private static string Describe(string filePath, XAttribute attribute, string name)
+	private static string Describe(
+		string filePath,
+		XAttribute attribute,
+		string name)
 	{
 		return $"{Path.GetFileName(filePath)}:{((IXmlLineInfo)attribute).LineNumber} {name}";
 	}

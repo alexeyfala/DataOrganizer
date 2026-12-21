@@ -24,17 +24,13 @@ public interface IHierarchyEditor
 	/// <summary>
 	/// Deletes an object from the database and from the hierarchy.
 	/// </summary>
-	Task<bool> DeleteAsync(
-		ExplorerItemDtoBase dto,
-		Collection<ExplorerItemDtoBase> hierarchy);
+	Task<bool> DeleteAsync(ExplorerItemDtoBase dto, Collection<ExplorerItemDtoBase> hierarchy);
 
 	/// <summary>
 	/// Deletes objects from the database and from the hierarchy one by one, up to the first that fails; returns the
 	/// deleted ones.
 	/// </summary>
-	Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
-		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy);
+	Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(IReadOnlyList<ExplorerItemDtoBase> items, Collection<ExplorerItemDtoBase> hierarchy);
 
 	/// <summary>
 	/// Renames an object in the database and in the hierarchy.

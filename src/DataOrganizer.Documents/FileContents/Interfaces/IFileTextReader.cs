@@ -13,9 +13,7 @@ public interface IFileTextReader
 	/// <summary>
 	/// Reads the text of a file; a locked keeper is asked for its password under <paramref name="header" />.
 	/// </summary>
-	Task<FileTextReading> ReadAsync(
-		FileDto file,
-		string header);
+	Task<FileTextReading> ReadAsync(FileDto file, string header);
 
 	/// <summary>
 	/// Reads the text of a file without asking for a password: the contents under a locked keeper stay closed.

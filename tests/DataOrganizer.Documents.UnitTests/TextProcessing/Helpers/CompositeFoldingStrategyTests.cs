@@ -261,7 +261,10 @@ internal sealed class CompositeFoldingStrategyTests
 	/// <summary>
 	/// Returns a block from the end of a line to the end of another, as the blocks by indentation run.
 	/// </summary>
-	private static TextFolding CreateBlock(TextDocument document, int startLine, int endLine)
+	private static TextFolding CreateBlock(
+		TextDocument document,
+		int startLine,
+		int endLine)
 	{
 		return new TextFolding
 		{

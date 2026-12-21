@@ -24,8 +24,7 @@ internal sealed class IconsBlockTests
 	/// encryption of an object can be read without a picture of the screen.
 	/// </summary>
 	[AvaloniaTest]
-	public void EncryptionStatus_Shows_As_An_Image_Named_By_Its_Tip(
-		[Values(EncryptionStatus.Decrypted, EncryptionStatus.Encrypted)] EncryptionStatus status)
+	public void EncryptionStatus_Shows_As_An_Image_Named_By_Its_Tip([Values(EncryptionStatus.Decrypted, EncryptionStatus.Encrypted)] EncryptionStatus status)
 	{
 		// Arrange
 		IconsBlock sut = new()

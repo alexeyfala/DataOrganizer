@@ -11,8 +11,7 @@ internal sealed class FlyoutButtonAutomationPeer : ButtonAutomationPeer
 	/// <summary>
 	/// Initializes a new instance of the <see cref="FlyoutButtonAutomationPeer" /> class.
 	/// </summary>
-	public FlyoutButtonAutomationPeer(FlyoutButton owner)
-		: base(owner)
+	public FlyoutButtonAutomationPeer(FlyoutButton owner) : base(owner)
 	{
 	}
 	#endregion

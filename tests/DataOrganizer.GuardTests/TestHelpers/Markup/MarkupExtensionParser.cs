@@ -36,7 +36,10 @@ internal static class MarkupExtensionParser
 	/// <summary>
 	/// Reads one argument: a named one when a member name and <c>=</c> start it, a positional one otherwise.
 	/// </summary>
-	private static MarkupExtensionArgument? ReadArgument(string text, ref int position, bool followsNamed)
+	private static MarkupExtensionArgument? ReadArgument(
+		string text,
+		ref int position,
+		bool followsNamed)
 	{
 		position = SkipWhitespace(text, position);
 
@@ -150,7 +153,10 @@ internal static class MarkupExtensionParser
 	/// Reads a member name or a literal: a quoted one, or the text up to a comma or the closing brace of its extension,
 	/// trailing whitespace left out. A literal that meets <c>=</c> outside braces is none.
 	/// </summary>
-	private static string? ReadToken(string text, ref int position, bool isMemberName)
+	private static string? ReadToken(
+		string text,
+		ref int position,
+		bool isMemberName)
 	{
 		if (position >= text.Length)
 		{
@@ -168,7 +174,10 @@ internal static class MarkupExtensionParser
 	/// <summary>
 	/// Reads an unquoted token; a literal may open with <c>{}</c>, which escapes the braces after it.
 	/// </summary>
-	private static string? ReadUnquoted(string text, ref int position, bool isMemberName)
+	private static string? ReadUnquoted(
+		string text,
+		ref int position,
+		bool isMemberName)
 	{
 		int start = position;
 
@@ -224,7 +233,10 @@ internal static class MarkupExtensionParser
 	/// <summary>
 	/// Reads the value of an argument: a nested markup extension or a literal.
 	/// </summary>
-	private static MarkupExtensionArgument? ReadValue(string text, ref int position, string? name)
+	private static MarkupExtensionArgument? ReadValue(
+		string text,
+		ref int position,
+		string? name)
 	{
 		position = SkipWhitespace(text, position);
 
@@ -258,7 +270,11 @@ internal static class MarkupExtensionParser
 	/// <summary>
 	/// Takes a token that ends at the last character that is no whitespace; <see langword="null" /> when it is empty.
 	/// </summary>
-	private static string? TakeToken(string text, ref int position, int start, int end)
+	private static string? TakeToken(
+		string text,
+		ref int position,
+		int start,
+		int end)
 	{
 		if (end <= start)
 		{

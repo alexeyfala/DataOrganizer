@@ -195,9 +195,7 @@ public sealed class KeyboardInputHook :
 	/// <summary>
 	/// Handles a released key.
 	/// </summary>
-	internal async Task HandleKeyReleasedAsync(
-		EventMask rawMask,
-		KeyCode code)
+	internal async Task HandleKeyReleasedAsync(EventMask rawMask, KeyCode code)
 	{
 		using SemaphoreLock held = await _semaphore
 			.LockAsync()

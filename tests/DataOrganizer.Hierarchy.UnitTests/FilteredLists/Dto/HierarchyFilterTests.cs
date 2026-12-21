@@ -19,7 +19,10 @@ internal sealed class HierarchyFilterTests
 	[TestCase(null, 0, false)]
 	[TestCase("a", 0, true)]
 	[TestCase("a", 1, false)]
-	public void IsNothingFound_Tells_A_Query_That_Shows_No_Object(string? query, int shownCount, bool expected)
+	public void IsNothingFound_Tells_A_Query_That_Shows_No_Object(
+		string? query,
+		int shownCount,
+		bool expected)
 	{
 		// Arrange
 		HierarchyFilter sut = new()
