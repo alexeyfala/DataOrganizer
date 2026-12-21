@@ -1,12 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
-namespace DataOrganizer.UI.Extensions;
+namespace DataOrganizer.Shared.Extensions;
 
 /// <summary>
-/// Registers singletons that can also be taken as <see cref="Lazy{T}" />.
+/// Registers services in the service container.
 /// </summary>
-internal static class ServiceCollectionExtensions
+public static class ServiceCollectionExtensions
 {
 	#region Methods
 	/// <summary>
@@ -28,8 +28,7 @@ internal static class ServiceCollectionExtensions
 	/// Registers a singleton <see cref="Lazy{T}" /> wrapper over an already registered
 	/// <typeparamref name="TService" />.
 	/// </summary>
-	private static IServiceCollection AddLazySingleton<TService>(IServiceCollection target)
-		where TService : class
+	private static IServiceCollection AddLazySingleton<TService>(IServiceCollection target) where TService : class
 	{
 		return target.AddSingleton(x => new Lazy<TService>(x.GetRequiredService<TService>));
 	}

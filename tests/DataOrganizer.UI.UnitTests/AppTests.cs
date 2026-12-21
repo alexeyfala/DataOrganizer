@@ -9,8 +9,8 @@ using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Interfaces;
+using DataOrganizer.Infrastructure.AppInstance.Constants;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
-using DataOrganizer.Infrastructure.AppInstance.Services;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Dto;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
@@ -150,7 +150,7 @@ internal sealed partial class AppTests
 		// Arrange
 		ServiceCollection services = [];
 
-		string[] args = [CommandLineOptions.ConsoleArg];
+		string[] args = [CommandLineArguments.ConsoleArg];
 
 		((App)Application.Current!).RegisterServices(services, args);
 

@@ -20,6 +20,7 @@ using DataOrganizer.Hierarchy.MultipleSelection.Services;
 using DataOrganizer.Hierarchy.Services;
 using DataOrganizer.Hierarchy.Storage.Interfaces;
 using DataOrganizer.Hierarchy.Storage.Services;
+using DataOrganizer.Infrastructure.AppInstance.Constants;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Services;
 using DataOrganizer.Infrastructure.AppUpdates.Extensions;
@@ -37,6 +38,7 @@ using DataOrganizer.Infrastructure.Notifications.Services;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Services;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
+using DataOrganizer.Security.Extensions;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Security.Services;
 using DataOrganizer.Shared.Common;
@@ -52,7 +54,6 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
-using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Interfaces.Documents;
 using DataOrganizer.UI.Interfaces.Views;
@@ -282,9 +283,10 @@ public sealed class App : Application
 		services.AddKeyedSingleton<IMessagePresenter<SnackbarContent>>(
 			SnackbarHostIdentifiers.Notepad,
 			static (x, key) => x.GetRequiredKeyedService<ISnackbarPresenter>(key));
-		services.AddKeyedSingleton<ISessionKeyStore, SessionKeyStore>(ClipboardLogStore.SessionKeyStoreKey);
 		services.AddKeyedSingleton<ISnackbarPresenter, SnackbarPresenter>(SnackbarHostIdentifiers.Main);
 		services.AddKeyedSingleton<ISnackbarPresenter, SnackbarPresenter>(SnackbarHostIdentifiers.Notepad);
+
+		services.AddKeyedSessionKeyStore(ClipboardLogStore.SessionKeyStoreKey);
 
 		services.AddLazySingleton<IConsoleWindowHost, ConsoleWindowHost>();
 		services.AddLazySingleton<IKeyboardInputHook, KeyboardInputHook>();
@@ -365,8 +367,8 @@ public sealed class App : Application
 			return
 			[
 				.. args,
-				CommandLineOptions.ConsoleArg,
-				CommandLineOptions.DebugArg
+				CommandLineArguments.ConsoleArg,
+				CommandLineArguments.DebugArg
 			];
 		}
 

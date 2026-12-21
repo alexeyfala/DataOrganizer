@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Describes a member or a type that a guard reports.
+/// Describes a member, a type or a place of the code that a guard reports.
 /// </summary>
 internal static class SymbolDescription
 {
@@ -14,11 +14,19 @@ internal static class SymbolDescription
 	/// </summary>
 	public static string Describe(ISymbol symbol, string? name = null)
 	{
-		FileLinePositionSpan span = symbol.Locations[0].GetLineSpan();
-
 		string owner = symbol.ContainingType is { } type ? $"{type.Name}." : string.Empty;
 
-		return $"{span.Path}:{span.StartLinePosition.Line + 1} {owner}{name ?? symbol.Name}";
+		return Describe(symbol.Locations[0], $"{owner}{name ?? symbol.Name}");
+	}
+
+	/// <summary>
+	/// Describes a place of the code by its file and its line, followed by a text.
+	/// </summary>
+	public static string Describe(Location location, string text)
+	{
+		FileLinePositionSpan span = location.GetLineSpan();
+
+		return $"{span.Path}:{span.StartLinePosition.Line + 1} {text}";
 	}
 	#endregion
 }

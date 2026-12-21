@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Code.Factories;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,8 +15,8 @@ internal sealed class SymbolDescriptionTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="SymbolDescription.Describe" />: a type outside another type is described by its file, its line and its
-	/// name alone.
+	/// <see cref="SymbolDescription.Describe(ISymbol, string)" />: a type outside another type is described by its file,
+	/// its line and its name alone.
 	/// </summary>
 	[Test]
 	public void Describe_Gives_A_Type_Without_An_Owner()
@@ -35,8 +36,37 @@ internal sealed class SymbolDescriptionTests
 	}
 
 	/// <summary>
-	/// <see cref="SymbolDescription.Describe" />: a member is described by its file, its line counted from one, its type
-	/// and its own name or the given one.
+	/// <see cref="SymbolDescription.Describe(Location, string)" />: a place is described by its file, its line counted
+	/// from one and the text.
+	/// </summary>
+	[Test]
+	public void Describe_Gives_The_File_And_The_Line_Of_A_Place()
+	{
+		// Arrange
+		MarkedSource source = SourceMarkup.Parse(
+			"""
+			class C
+			{
+				int [|P|] => 0;
+			}
+			""");
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(source, filePath: "src/Sample.cs");
+
+		Location location = Location.Create(compilation.SyntaxTrees[0], source.Spans[0]);
+
+		// Act
+		string description = SymbolDescription.Describe(location, "text");
+
+		// Assert
+		description
+			.Should()
+			.Be("src/Sample.cs:3 text");
+	}
+
+	/// <summary>
+	/// <see cref="SymbolDescription.Describe(ISymbol, string)" />: a member is described by its file, its line counted
+	/// from one, its type and its own name or the given one.
 	/// </summary>
 	[TestCase(null, "src/Sample.cs:3 C.P")]
 	[TestCase("Q", "src/Sample.cs:3 C.Q")]

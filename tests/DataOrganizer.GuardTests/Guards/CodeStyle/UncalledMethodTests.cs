@@ -130,7 +130,7 @@ internal sealed class UncalledMethodTests
 			.SyntaxTrees
 			.Select(static x => x.FilePath)
 			.Where(static x => x.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
-			.Select(static x => x.Split('/')[1])
+			.Select(SolutionProjects.GetName)
 			.Distinct()
 			.Where(x => !loaded.Contains(x))
 			.Select(static x => $"{RepositoryFiles.SourcePrefix}{x}/");
