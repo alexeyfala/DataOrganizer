@@ -3,7 +3,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// A main window of the application: the editor or the favorites window.
 /// </summary>
-public interface IMainWindow
+internal interface IMainWindow
 {
 	#region Properties
 	/// <summary>

@@ -19,7 +19,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>CopyHistoryView</c>.
 /// </summary>
-public sealed partial class CopyHistoryViewModel :
+internal sealed partial class CopyHistoryViewModel :
 	FileListViewModelBase,
 	IRecipient<CopyHistoryClearedMessage>,
 	IRecipient<CopyHistoryFileAddedMessage>,

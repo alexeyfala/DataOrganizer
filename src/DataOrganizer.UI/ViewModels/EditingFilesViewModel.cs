@@ -13,7 +13,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>EditingFilesView</c>.
 /// </summary>
-public sealed partial class EditingFilesViewModel : ObservableObject
+internal sealed partial class EditingFilesViewModel : ObservableObject
 {
 	#region Properties
 	/// <summary>

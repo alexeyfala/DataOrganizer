@@ -11,7 +11,7 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 /// <summary>
 /// Repository for <see cref="FolderEntity" />.
 /// </summary>
-public interface IFolderRepository
+internal interface IFolderRepository
 {
 	#region Methods
 	/// <inheritdoc cref="RepositoryBase{T}.Add" />

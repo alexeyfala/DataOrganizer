@@ -13,7 +13,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>SettingsView</c>.
 /// </summary>
-public sealed partial class SettingsViewModel : ObservableObject
+internal sealed partial class SettingsViewModel : ObservableObject
 {
 	#region Properties
 	/// <summary>

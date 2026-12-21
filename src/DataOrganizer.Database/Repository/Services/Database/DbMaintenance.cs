@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Database.Repository.Services.Database;
 
 /// <inheritdoc cref="IDbMaintenance" />
-public sealed class DbMaintenance : IDbMaintenance
+internal sealed class DbMaintenance : IDbMaintenance
 {
 	#region Data
 	/// <summary>

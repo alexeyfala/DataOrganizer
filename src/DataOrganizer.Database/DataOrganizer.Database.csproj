@@ -9,6 +9,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="DataOrganizer.Database.IntegrationTests" />
 		<InternalsVisibleTo Include="DataOrganizer.Database.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Documents.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Hierarchy.UnitTests" />
+		<InternalsVisibleTo Include="DataOrganizer.Security.UnitTests" />
+		<InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
 	</ItemGroup>
 </Project>

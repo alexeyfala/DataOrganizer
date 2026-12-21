@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Interfaces.Views;
 /// <summary>
 /// Provides a method for creating view models.
 /// </summary>
-public interface IViewModelFactory
+internal interface IViewModelFactory
 {
 	#region Methods
 	/// <summary>

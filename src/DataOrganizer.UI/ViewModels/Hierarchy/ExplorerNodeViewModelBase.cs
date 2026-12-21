@@ -9,7 +9,7 @@ namespace DataOrganizer.UI.ViewModels.Hierarchy;
 /// <summary>
 /// View model of the row of the tree that shows an object.
 /// </summary>
-public abstract class ExplorerNodeViewModelBase : ObservableDisposableBase
+internal abstract class ExplorerNodeViewModelBase : ObservableDisposableBase
 {
 	#region Properties
 	/// <summary>

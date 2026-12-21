@@ -5,7 +5,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 /// <summary>
 /// Persisted entry holding a captured list of filesystem items.
 /// </summary>
-public sealed class PersistedFilesEntry : PersistedClipboardEntryBase
+internal sealed class PersistedFilesEntry : PersistedClipboardEntryBase
 {
 	#region Properties
 	/// <summary>

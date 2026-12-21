@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// Window of the notepad with its tabs of text.
 /// </summary>
-public sealed partial class NotepadWindow : AppWindowBase
+internal sealed partial class NotepadWindow : AppWindowBase
 {
 	#region Properties
 	/// <inheritdoc cref="NotepadViewModel" />

@@ -5,7 +5,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Helpers;
 /// <summary>
 /// Transport-security checks for outgoing connections.
 /// </summary>
-public static class TransportSecurity
+internal static class TransportSecurity
 {
 	/// <summary>
 	/// <c>True</c> when the destination is safe to carry credentials:

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Database.Repository.Services;
 
 /// <inheritdoc cref="IFolderRepository" />
-public sealed class FolderRepository : RepositoryBase<FolderEntity>, IFolderRepository
+internal sealed class FolderRepository : RepositoryBase<FolderEntity>, IFolderRepository
 {
 	#region Constructors
 	/// <summary>

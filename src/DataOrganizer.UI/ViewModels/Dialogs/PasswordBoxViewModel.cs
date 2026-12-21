@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>PasswordBoxView</c>.
 /// </summary>
-public sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
+internal sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
 {
 	#region Properties
 	/// <summary>

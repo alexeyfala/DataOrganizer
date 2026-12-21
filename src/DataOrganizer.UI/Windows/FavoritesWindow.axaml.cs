@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// Main window that shows the favorite files by category.
 /// </summary>
-public sealed partial class FavoritesWindow : AppWindowBase, IMainWindow
+internal sealed partial class FavoritesWindow : AppWindowBase, IMainWindow
 {
 	#region Properties
 	/// <inheritdoc />

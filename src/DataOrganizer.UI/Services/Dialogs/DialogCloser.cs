@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Dialogs;
 
 /// <inheritdoc cref="IDialogCloser" />
-public sealed class DialogCloser : IDialogCloser
+internal sealed class DialogCloser : IDialogCloser
 {
 	#region Data
 	/// <inheritdoc cref="IDialogHostFinder" />

@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// Main window that edits the hierarchy of folders and files.
 /// </summary>
-public sealed partial class EditorWindow : AppWindowBase, IMainWindow
+internal sealed partial class EditorWindow : AppWindowBase, IMainWindow
 {
 	#region Properties
 	/// <inheritdoc />

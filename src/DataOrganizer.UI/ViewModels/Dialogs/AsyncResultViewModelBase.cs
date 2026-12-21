@@ -9,7 +9,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// Base of a dialog view model whose answer comes as a task that ends once the dialog has closed.
 /// </summary>
-public abstract class AsyncResultViewModelBase<TResult> : ObservableObject
+internal abstract class AsyncResultViewModelBase<TResult> : ObservableObject
 {
 	#region Properties
 	/// <summary>

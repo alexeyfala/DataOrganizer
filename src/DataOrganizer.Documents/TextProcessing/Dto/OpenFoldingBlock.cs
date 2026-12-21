@@ -3,7 +3,7 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// <summary>
 /// Block of a text that is still open while the lines are read upwards to find the blocks that fold.
 /// </summary>
-public readonly record struct OpenFoldingBlock
+internal readonly record struct OpenFoldingBlock
 {
 	#region Properties
 	/// <summary>

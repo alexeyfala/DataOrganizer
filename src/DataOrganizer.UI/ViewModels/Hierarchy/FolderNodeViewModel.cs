@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Hierarchy;
 /// <summary>
 /// View model of the row of the tree that shows a folder, with the rows of its objects.
 /// </summary>
-public sealed class FolderNodeViewModel : ExplorerNodeViewModelBase
+internal sealed class FolderNodeViewModel : ExplorerNodeViewModelBase
 {
 	#region Properties
 	/// <inheritdoc />

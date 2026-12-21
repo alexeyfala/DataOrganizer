@@ -7,4 +7,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\DataOrganizer.Infrastructure\DataOrganizer.Infrastructure.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="DataOrganizer.Hierarchy.UnitTests" />
+	</ItemGroup>
 </Project>

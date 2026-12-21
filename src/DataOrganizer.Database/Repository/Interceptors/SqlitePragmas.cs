@@ -8,7 +8,7 @@ namespace DataOrganizer.Database.Repository.Interceptors;
 /// <summary>
 /// Connection-level SQLite pragmas that keep freed pages and temporary data off the disk.
 /// </summary>
-public static class SqlitePragmas
+internal static class SqlitePragmas
 {
 	#region Data
 	/// <summary>

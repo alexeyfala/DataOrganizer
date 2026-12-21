@@ -21,7 +21,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// Base view model.
 /// </summary>
-public abstract partial class ViewModelBase : ObservableDisposableBase
+internal abstract partial class ViewModelBase : ObservableDisposableBase
 {
 	#region Properties
 	/// <inheritdoc cref="ICopyHistory.ItemIds" />

@@ -8,4 +8,4 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Dto;
 /// </summary>
 /// <param name="Cancellation">Source that stops the tracker.</param>
 /// <param name="TrackerTask">Task of the tracker; a completed one for a file that is not tracked.</param>
-public sealed record ChangeTrackerRun(CancellationTokenSource Cancellation, Task TrackerTask);
+internal sealed record ChangeTrackerRun(CancellationTokenSource Cancellation, Task TrackerTask);

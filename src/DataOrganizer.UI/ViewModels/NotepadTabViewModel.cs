@@ -8,7 +8,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>NotepadTabView</c>: a tab of the notepad with its text and the state of its editor.
 /// </summary>
-public sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
+internal sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
 {
 	#region Properties
 	/// <summary>

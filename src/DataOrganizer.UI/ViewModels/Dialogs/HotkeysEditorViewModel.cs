@@ -25,7 +25,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>HotkeysEditorView</c>.
 /// </summary>
-public sealed partial class HotkeysEditorViewModel :
+internal sealed partial class HotkeysEditorViewModel :
 	ObservableDisposableBase,
 	IRecipient<GlobalKeyReleasedMessage>
 {

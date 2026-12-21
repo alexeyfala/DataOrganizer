@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// Window of the clipboard history.
 /// </summary>
-public sealed partial class ClipboardLogWindow : AppWindowBase
+internal sealed partial class ClipboardLogWindow : AppWindowBase
 {
 	#region Properties
 	/// <inheritdoc cref="ClipboardLogViewModel" />

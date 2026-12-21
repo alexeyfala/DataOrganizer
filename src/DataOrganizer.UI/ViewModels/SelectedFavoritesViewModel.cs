@@ -23,7 +23,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>SelectedFavoritesView</c>.
 /// </summary>
-public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
+internal sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 {
 	#region Properties
 	/// <inheritdoc cref="FavoritesViewSettings.Categories" />

@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that creates a folder, a file or a dataset.
 /// </summary>
-public sealed partial class EntityCreationView : UserControl
+internal sealed partial class EntityCreationView : UserControl
 {
 	#region Constructors
 	/// <summary>

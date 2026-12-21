@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Database.Repository.Services;
 
 /// <inheritdoc cref="IFileRepository" />
-public sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
+internal sealed class FileRepository : RepositoryBase<FileEntity>, IFileRepository
 {
 	#region Constructors
 	/// <summary>

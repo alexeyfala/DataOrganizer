@@ -8,7 +8,7 @@ namespace DataOrganizer.Database.Repository.Converters;
 /// Stores a <see cref="KeyCode" /> as its name and reads a name no longer known to the library
 /// as <see cref="KeyCode.VcUndefined" />.
 /// </summary>
-public sealed class KeyCodeNameConverter : ValueConverter<KeyCode, string>
+internal sealed class KeyCodeNameConverter : ValueConverter<KeyCode, string>
 {
 	#region Constructors
 	/// <summary>

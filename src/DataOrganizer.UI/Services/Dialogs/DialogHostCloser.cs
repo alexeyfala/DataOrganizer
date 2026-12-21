@@ -5,7 +5,7 @@ using DialogHostAvalonia;
 namespace DataOrganizer.UI.Services.Dialogs;
 
 /// <inheritdoc cref="IDialogHostCloser" />
-public sealed class DialogHostCloser : IDialogHostCloser
+internal sealed class DialogHostCloser : IDialogHostCloser
 {
 	#region Methods
 	/// <inheritdoc />

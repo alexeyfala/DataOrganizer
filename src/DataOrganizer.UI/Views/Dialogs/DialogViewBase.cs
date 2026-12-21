@@ -11,7 +11,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// A <see cref="UserControl" /> that takes the focus once loaded and closes its own dialog on
 /// <see cref="Key.Escape" />.
 /// </summary>
-public abstract class DialogViewBase : UserControl
+internal abstract class DialogViewBase : UserControl
 {
 	#region Properties
 	/// <inheritdoc />

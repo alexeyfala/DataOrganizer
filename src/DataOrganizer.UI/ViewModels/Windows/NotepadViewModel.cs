@@ -32,7 +32,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>NotepadWindow</c>.
 /// </summary>
-public sealed partial class NotepadViewModel : ObservableDisposableBase
+internal sealed partial class NotepadViewModel : ObservableDisposableBase
 {
 	#region Properties
 	/// <summary>

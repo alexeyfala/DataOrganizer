@@ -5,4 +5,4 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// </summary>
 /// <param name="Languages">Identifiers of the languages.</param>
 /// <param name="Rules">The rules of folding of each of them.</param>
-public readonly record struct LanguageFoldingRules(string[] Languages, SyntaxFoldingRules Rules);
+internal readonly record struct LanguageFoldingRules(string[] Languages, SyntaxFoldingRules Rules);

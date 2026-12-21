@@ -13,7 +13,7 @@ namespace DataOrganizer.Database.Repository.Services;
 /// <summary>
 /// Base repository for entities.
 /// </summary>
-public abstract class RepositoryBase<T> where T : class
+internal abstract class RepositoryBase<T> where T : class
 {
 	#region Data
 	/// <inheritdoc cref="DbContext" />

@@ -10,7 +10,7 @@ namespace DataOrganizer.UI.Services.Documents;
 /// <summary>
 /// Text of a document held in an AvaloniaEdit <see cref="TextDocument" />, with its undo history.
 /// </summary>
-public sealed class AvaloniaDocumentText : IDocumentText, ITextDocumentHolder
+internal sealed class AvaloniaDocumentText : IDocumentText, ITextDocumentHolder
 {
 	#region Properties
 	/// <inheritdoc />

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Dialogs;
 
 /// <inheritdoc cref="IFileSystemPicker" />
-public sealed class FileSystemPicker : IFileSystemPicker
+internal sealed class FileSystemPicker : IFileSystemPicker
 {
 	#region Data
 	/// <inheritdoc cref="IWindowFinder" />

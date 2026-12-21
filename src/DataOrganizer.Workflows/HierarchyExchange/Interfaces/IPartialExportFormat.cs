@@ -7,7 +7,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 /// <summary>
 /// An exchange format whose file can also hold only some of the objects of the database.
 /// </summary>
-public interface IPartialExportFormat : IExchangeFormat
+internal interface IPartialExportFormat : IExchangeFormat
 {
 	#region Methods
 	/// <summary>

@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.Interfaces;
 /// <summary>
 /// Shows messages in the snackbar host that has been handed over to it.
 /// </summary>
-public interface ISnackbarPresenter : IMessagePresenter<SnackbarContent>
+internal interface ISnackbarPresenter : IMessagePresenter<SnackbarContent>
 {
 	#region Methods
 	/// <summary>

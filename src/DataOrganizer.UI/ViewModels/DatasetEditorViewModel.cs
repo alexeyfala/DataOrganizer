@@ -35,7 +35,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>DatasetEditorView</c>.
 /// </summary>
-public sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
+internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
 {
 	#region Properties
 	/// <summary>

@@ -8,7 +8,7 @@ namespace DataOrganizer.Database.Repository.Converters;
 /// Stores an <see cref="EventMask" /> as its name and reads a name no longer known to the library
 /// as <see cref="EventMask.None" />.
 /// </summary>
-public sealed class EventMaskNameConverter : ValueConverter<EventMask, string>
+internal sealed class EventMaskNameConverter : ValueConverter<EventMask, string>
 {
 	#region Constructors
 	/// <summary>

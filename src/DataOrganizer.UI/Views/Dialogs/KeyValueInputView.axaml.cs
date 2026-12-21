@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that asks for a key and, optionally, a value.
 /// </summary>
-public partial class KeyValueInputView : UserControl
+internal partial class KeyValueInputView : UserControl
 {
 	#region Constructors
 	/// <summary>

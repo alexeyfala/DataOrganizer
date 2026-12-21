@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.Windows;
 /// On Windows a window placed before its first show near the edge of a screen next to one with another scaling opened a
 /// quarter visible: Avalonia took the scaling from the default size of the hidden platform window.
 /// </remarks>
-public abstract class AppWindowBase : Window
+internal abstract class AppWindowBase : Window
 {
 	#region Methods
 	/// <inheritdoc />

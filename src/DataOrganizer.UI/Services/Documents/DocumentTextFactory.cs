@@ -3,7 +3,7 @@ using DataOrganizer.Documents.Editor.Interfaces;
 namespace DataOrganizer.UI.Services.Documents;
 
 /// <inheritdoc cref="IDocumentTextFactory" />
-public sealed class DocumentTextFactory : IDocumentTextFactory
+internal sealed class DocumentTextFactory : IDocumentTextFactory
 {
 	#region Methods
 	/// <inheritdoc />

@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.Extensions;
 /// <summary>
 /// Sets the value of the property that a property expression points to.
 /// </summary>
-public static class ExpressionExtensions
+internal static class ExpressionExtensions
 {
 	#region Methods
 	/// <summary>

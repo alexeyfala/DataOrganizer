@@ -10,7 +10,7 @@ namespace DataOrganizer.Security.Dto;
 /// Every layout, and the rule that a change of one takes a new <see cref="Version" />, is written down
 /// in the document on the encryption format.
 /// </remarks>
-public readonly record struct BlobFormat
+internal readonly record struct BlobFormat
 {
 	#region Properties
 	/// <summary>

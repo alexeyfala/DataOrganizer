@@ -34,7 +34,7 @@ namespace DataOrganizer.Database.Repository.Services.Database;
 /// <summary>
 /// Works with the SQLite database in every role: connection, objects, backups and import.
 /// </summary>
-public sealed class DbAccess :
+internal sealed class DbAccess :
 	IDbAccess,
 	IDbBackupService,
 	IDbConnector,

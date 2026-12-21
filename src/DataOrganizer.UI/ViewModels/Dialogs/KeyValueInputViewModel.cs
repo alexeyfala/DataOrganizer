@@ -11,7 +11,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>KeyValueInputView</c>.
 /// </summary>
-public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
+internal sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 {
 	#region Properties
 	/// <summary>

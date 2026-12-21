@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Windows;
 /// <summary>
 /// Window that shows the log of the application.
 /// </summary>
-public sealed partial class ConsoleWindow : AppWindowBase
+internal sealed partial class ConsoleWindow : AppWindowBase
 {
 	#region Properties
 	/// <inheritdoc cref="ConsoleViewModel" />

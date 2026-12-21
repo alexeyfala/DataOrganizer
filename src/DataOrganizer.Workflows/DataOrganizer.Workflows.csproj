@@ -11,5 +11,6 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="DataOrganizer.UI.UnitTests" />
 		<InternalsVisibleTo Include="DataOrganizer.Workflows.UnitTests" />
+		<InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
 	</ItemGroup>
 </Project>

@@ -32,7 +32,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>FavoritesWindow</c>.
 /// </summary>
-public sealed partial class FavoritesViewModel :
+internal sealed partial class FavoritesViewModel :
 	ViewModelBase,
 	IRecipient<ConfirmUpdateMessage>,
 	IRecipient<SessionAutoLockedMessage>,

@@ -8,7 +8,7 @@ namespace DataOrganizer.Database.Repository.Interceptors;
 /// <summary>
 /// Applies <see cref="SqlitePragmas" /> to every connection the context opens, including pooled ones.
 /// </summary>
-public sealed class SqlitePragmaInterceptor : DbConnectionInterceptor
+internal sealed class SqlitePragmaInterceptor : DbConnectionInterceptor
 {
 	#region Methods
 	/// <inheritdoc />

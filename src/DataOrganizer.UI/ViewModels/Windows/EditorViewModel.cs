@@ -67,7 +67,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>EditorWindow</c>.
 /// </summary>
-public sealed partial class EditorViewModel :
+internal sealed partial class EditorViewModel :
 	ViewModelBase,
 	IRecipient<CheckMarksChangedMessage>,
 	IRecipient<CloseEditingFileMessage>,

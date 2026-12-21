@@ -8,7 +8,7 @@ using DataOrganizer.UI.ViewModels;
 namespace DataOrganizer.UI.Services.Documents;
 
 /// <inheritdoc cref="IEmbeddedEditorFactory" />
-public sealed class EmbeddedEditorFactory : IEmbeddedEditorFactory
+internal sealed class EmbeddedEditorFactory : IEmbeddedEditorFactory
 {
 	#region Data
 	/// <inheritdoc cref="IViewModelFactory" />

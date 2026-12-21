@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// View model of what <c>DocumentEditorView</c> shows and edits: one document for the whole life of the editor, the
 /// encoding of its text and the switches of the editor.
 /// </summary>
-public sealed partial class DocumentEditorViewModel : ObservableObject, IEditorStateValues, IEncodedDocument
+internal sealed partial class DocumentEditorViewModel : ObservableObject, IEditorStateValues, IEncodedDocument
 {
 	#region Properties
 	/// <inheritdoc />

@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that asks a question with the Yes, No and Cancel answers.
 /// </summary>
-public partial class YesNoCancelBoxView : UserControl
+internal partial class YesNoCancelBoxView : UserControl
 {
 	#region Constructors
 	/// <summary>

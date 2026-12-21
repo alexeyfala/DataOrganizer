@@ -29,7 +29,7 @@ namespace DataOrganizer.UI.Services.Views;
 /// <summary>
 /// Creates, shows and closes the windows of the application and saves their settings.
 /// </summary>
-public class ViewLauncher :
+internal class ViewLauncher :
 	IMainWindowActivator,
 	IMainWindowLauncher,
 	INoticeLauncher,

@@ -5,4 +5,4 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// </summary>
 /// <param name="Line">Number of the line of the heading.</param>
 /// <param name="Level">Level of the heading, 1 for the top one.</param>
-public readonly record struct MarkdownHeading(int Line, int Level);
+internal readonly record struct MarkdownHeading(int Line, int Level);

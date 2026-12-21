@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Interfaces;
 /// <summary>
 /// Finds the dialog hosts of the open windows.
 /// </summary>
-public interface IDialogHostFinder
+internal interface IDialogHostFinder
 {
 	#region Methods
 	/// <summary>

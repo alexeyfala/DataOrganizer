@@ -19,7 +19,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>ConsoleWindow</c>.
 /// </summary>
-public sealed partial class ConsoleViewModel : ObservableDisposableBase
+internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 {
 	#region Properties
 	/// <summary>

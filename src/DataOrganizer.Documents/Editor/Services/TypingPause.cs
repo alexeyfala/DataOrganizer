@@ -6,7 +6,7 @@ using System.Threading;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="ITypingPause" />
-public sealed class TypingPause : ITypingPause
+internal sealed class TypingPause : ITypingPause
 {
 	#region Data
 	/// <summary>

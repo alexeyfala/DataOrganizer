@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.ViewModels.Hierarchy;
 /// <summary>
 /// View model of the row of the tree that shows a file or a dataset.
 /// </summary>
-public sealed class FileNodeViewModel : ExplorerNodeViewModelBase
+internal sealed class FileNodeViewModel : ExplorerNodeViewModelBase
 {
 	#region Properties
 	/// <inheritdoc />

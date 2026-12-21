@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services;
 
 /// <inheritdoc cref="IStorageAccessor" />
-public sealed class StorageAccessor : IStorageAccessor
+internal sealed class StorageAccessor : IStorageAccessor
 {
 	#region Data
 	/// <inheritdoc cref="IWindowFinder" />

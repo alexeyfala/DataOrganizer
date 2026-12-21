@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Interfaces;
 /// <summary>
 /// Provides means to interact with Avalonia's storage provider.
 /// </summary>
-public interface IStorageAccessor
+internal interface IStorageAccessor
 {
 	#region Methods
 	/// <summary>

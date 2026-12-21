@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Database.Repository.Services;
 
 /// <inheritdoc cref="IExplorerItemRepository" />
-public sealed class ExplorerItemRepository : RepositoryBase<ExplorerItemBase>, IExplorerItemRepository
+internal sealed class ExplorerItemRepository : RepositoryBase<ExplorerItemBase>, IExplorerItemRepository
 {
 	#region Constructors
 	/// <summary>

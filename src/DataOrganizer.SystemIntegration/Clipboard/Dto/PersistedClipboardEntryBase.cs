@@ -9,7 +9,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 [JsonDerivedType(typeof(PersistedTextEntry), "Text")]
 [JsonDerivedType(typeof(PersistedImageEntry), "Image")]
 [JsonDerivedType(typeof(PersistedFilesEntry), "Files")]
-public closed class PersistedClipboardEntryBase
+internal closed class PersistedClipboardEntryBase
 {
 	#region Properties
 	/// <summary>

@@ -9,7 +9,7 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 /// <summary>
 /// Repository for <see cref="HotkeyEntity" />.
 /// </summary>
-public interface IHotkeysRepository
+internal interface IHotkeysRepository
 {
 	#region Methods
 	/// <inheritdoc cref="RepositoryBase{T}.Add" />

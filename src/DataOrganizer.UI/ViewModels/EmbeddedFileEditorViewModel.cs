@@ -27,7 +27,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>EmbeddedFileEditorView</c>.
 /// </summary>
-public sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewModelBase
+internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewModelBase
 {
 	#region Properties
 	/// <summary>

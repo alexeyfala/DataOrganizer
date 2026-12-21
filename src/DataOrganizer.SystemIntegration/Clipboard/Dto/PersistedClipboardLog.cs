@@ -5,7 +5,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 /// <summary>
 /// Root container for the persisted clipboard log (the plaintext payload that is encrypted on disk).
 /// </summary>
-public sealed class PersistedClipboardLog
+internal sealed class PersistedClipboardLog
 {
 	#region Properties
 	/// <summary>
