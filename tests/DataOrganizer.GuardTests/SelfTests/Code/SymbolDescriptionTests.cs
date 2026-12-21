@@ -14,6 +14,27 @@ internal sealed class SymbolDescriptionTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="SymbolDescription.Describe" />: a type outside another type is described by its file, its line and its
+	/// name alone.
+	/// </summary>
+	[Test]
+	public void Describe_Gives_A_Type_Without_An_Owner()
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse("class C { }"), filePath: "src/Sample.cs");
+
+		INamedTypeSymbol type = compilation.GetTypeByMetadataName("C")!;
+
+		// Act
+		string description = SymbolDescription.Describe(type);
+
+		// Assert
+		description
+			.Should()
+			.Be("src/Sample.cs:1 C");
+	}
+
+	/// <summary>
 	/// <see cref="SymbolDescription.Describe" />: a member is described by its file, its line counted from one, its type
 	/// and its own name or the given one.
 	/// </summary>

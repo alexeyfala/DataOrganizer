@@ -21,12 +21,6 @@ internal sealed class UncalledMethodTests
 {
 	#region Data
 	/// <summary>
-	/// Name of the attribute of a custom action of the installer; the compilation lacks its library, so only the name
-	/// tells it.
-	/// </summary>
-	private const string CustomActionName = "CustomAction";
-
-	/// <summary>
 	/// Name of the method the runtime starts a program with.
 	/// </summary>
 	private const string EntryPointName = "Main";
@@ -166,9 +160,7 @@ internal sealed class UncalledMethodTests
 	private static bool IsCalledOutside(IMethodSymbol method, INamedTypeSymbol[] types)
 	{
 		return (method.IsStatic && method.Name == EntryPointName)
-			|| method
-				.GetAttributes()
-				.Any(static x => x.AttributeClass?.Name.StartsWith(CustomActionName, StringComparison.Ordinal) == true)
+			|| InstallerCustomActions.IsCustomAction(method)
 			|| method
 				.ContainingType
 				.GetAttributes()

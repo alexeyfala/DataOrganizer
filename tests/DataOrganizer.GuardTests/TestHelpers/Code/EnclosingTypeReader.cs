@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Finds the type whose code holds a node.
+/// Finds the types around a node of code or around a type.
 /// </summary>
 internal static class EnclosingTypeReader
 {
@@ -18,6 +18,21 @@ internal static class EnclosingTypeReader
 		return node.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } type
 			? model.GetDeclaredSymbol(type)
 			: null;
+	}
+
+	/// <summary>
+	/// Finds the outermost type around a type, the type itself when it is not nested, as declared.
+	/// </summary>
+	public static INamedTypeSymbol FindOutermost(INamedTypeSymbol type)
+	{
+		INamedTypeSymbol current = type.OriginalDefinition;
+
+		while (current.ContainingType is { } outer)
+		{
+			current = outer.OriginalDefinition;
+		}
+
+		return current;
 	}
 	#endregion
 }

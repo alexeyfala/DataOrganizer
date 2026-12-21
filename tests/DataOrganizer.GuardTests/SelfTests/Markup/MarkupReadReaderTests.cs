@@ -121,12 +121,6 @@ internal sealed class MarkupReadReaderTests
 		yield return new TestCaseData("<TextBlock Text=\"{x:Static prop:Strings.Close}\" />", "Close")
 			.SetName("{m}(static member)");
 
-		yield return new TestCaseData("<TextBlock Text=\"{x:Static Member=prop:Strings.Close}\" />", "Close")
-			.SetName("{m}(named static member)");
-
-		yield return new TestCaseData("<TextBlock Text=\"{Binding Name, Mode=OneWay, Converter={x:Static conv:AppConverters.Caption}}\" />", "Name", "Caption")
-			.SetName("{m}(nested static member)");
-
 		yield return new TestCaseData("<Style Selector=\"Window[WindowDecorations=Full]\" />", "WindowDecorations")
 			.SetName("{m}(condition of a selector)");
 

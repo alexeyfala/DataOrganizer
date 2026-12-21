@@ -16,10 +16,11 @@ internal sealed class DeclaredTypeReaderTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="DeclaredTypeReader.FindTypes" />: every kind of type is found, a nested one too and a partial one once.
+	/// <see cref="DeclaredTypeReader.FindTypes" />: every kind of type is found, a nested one and a delegate too and a
+	/// partial one once.
 	/// </summary>
 	[Test]
-	public void FindTypes_Finds_Nested_Types_And_A_Partial_One_Once()
+	public void FindTypes_Finds_Nested_Types_Delegates_And_A_Partial_One_Once()
 	{
 		// Arrange
 		MarkedSource sample = SourceMarkup.Parse(
@@ -31,6 +32,8 @@ internal sealed class DeclaredTypeReaderTests
 			struct E { }
 
 			enum F { }
+
+			delegate void G();
 			""");
 
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample);
@@ -41,7 +44,7 @@ internal sealed class DeclaredTypeReaderTests
 		// Assert
 		types.Select(static x => x.Name)
 			.Should()
-			.Equal("C", "D", "E", "F");
+			.Equal("C", "D", "E", "F", "G");
 	}
 
 	/// <summary>
