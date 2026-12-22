@@ -9,7 +9,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <summary>
 /// <see cref="ILineFoldingStrategy" /> that folds by indentation and by the block markers of a language, as VS Code does.
 /// </summary>
-public sealed class IndentFoldingStrategy : ILineFoldingStrategy
+internal sealed class IndentFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>

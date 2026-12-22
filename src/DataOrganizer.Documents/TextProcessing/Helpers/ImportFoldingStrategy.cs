@@ -10,7 +10,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> that folds a run of import statements behind the first word of its first line, as
 /// Visual Studio folds the using directives.
 /// </summary>
-public sealed class ImportFoldingStrategy : ILineFoldingStrategy
+internal sealed class ImportFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>

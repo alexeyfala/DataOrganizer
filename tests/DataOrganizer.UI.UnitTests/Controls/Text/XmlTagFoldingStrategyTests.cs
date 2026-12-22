@@ -2,6 +2,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Folding;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.UI.Controls.Text;
 using System.Collections.Generic;
@@ -18,11 +19,17 @@ internal sealed partial class XmlTagFoldingStrategyTests
 {
 	#region Data
 	/// <summary>
+	/// Columns from one tab stop to the next.
+	/// </summary>
+	private const int TabSize = 4;
+
+	/// <summary>
 	/// Rules of XML with the region markers of its settings.
 	/// </summary>
 	private static readonly SyntaxFoldingRules Rules = new()
 	{
 		EndMarker = EndMarkerRegex(),
+		Kind = SyntaxFoldingKind.Tags,
 		StartMarker = StartMarkerRegex()
 	};
 	#endregion
@@ -38,7 +45,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<!--\r\n  a\r\n  b\r\n-->\r\n<c />");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -59,7 +66,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<a>\n  <!-- #region R -->\n  <b />\n  <!-- #endregion -->\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -89,7 +96,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<a>\n  <b />\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -117,7 +124,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<!DOCTYPE a SYSTEM \"a.dtd\">\n<a>\n  <b />\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -146,7 +153,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<a><b>\n</b>\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -168,7 +175,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// The end tag of the root element meets the open element on line 5.
 		TextDocument document = new("<r>\n<!-- #region A -->\n<x />\n<!-- #endregion -->\n<b>\n</r>\n<!-- #region B -->\n<y />\n<!-- #endregion -->");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -189,7 +196,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<!-- a  \n  b -->\n<c />");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -210,7 +217,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<!--\n  a\n-->\n<c />");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		IEnumerable<NewFolding> foldings = sut.CreateNewFoldings(document, out _);
@@ -230,7 +237,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<a>\n  <b />\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		sut.CreateNewFoldings(document, out int firstErrorOffset);
@@ -251,7 +258,7 @@ internal sealed partial class XmlTagFoldingStrategyTests
 		// Arrange
 		TextDocument document = new("<a>\n  <b>\n</a>");
 
-		XmlTagFoldingStrategy sut = new(Rules);
+		XmlTagFoldingStrategy sut = new(Rules, TabSize);
 
 		// Act
 		sut.CreateNewFoldings(document, out int firstErrorOffset);

@@ -10,7 +10,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> of Markdown, which folds the section of each heading, as VS Code does, and the
 /// other blocks by indentation and by markers.
 /// </summary>
-public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
+internal sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>

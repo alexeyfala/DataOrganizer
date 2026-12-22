@@ -13,13 +13,6 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// </summary>
 public static partial class SyntaxLanguageProfiles
 {
-	#region Properties
-	/// <summary>
-	/// Languages that have a profile of their own.
-	/// </summary>
-	public static IReadOnlyCollection<string> Languages => Profiles.Keys;
-	#endregion
-
 	#region Data
 	/// <summary>
 	/// Profiles by the identifier of the language; the languages of one row share its profile.

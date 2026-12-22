@@ -9,7 +9,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> that folds a group of line comments and a block comment of several lines into a
 /// box with their first line, and a documentation comment into a box with its summary, as Visual Studio folds comments.
 /// </summary>
-public sealed class CommentFoldingStrategy : ILineFoldingStrategy
+internal sealed class CommentFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>

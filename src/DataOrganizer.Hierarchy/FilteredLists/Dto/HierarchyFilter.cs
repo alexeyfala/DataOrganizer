@@ -11,16 +11,6 @@ public sealed class HierarchyFilter
 {
 	#region Properties
 	/// <summary>
-	/// Filter that shows every object.
-	/// </summary>
-	public static HierarchyFilter None { get; } = new()
-	{
-		ExpandedIds = FrozenSet<Guid>.Empty,
-		Query = null,
-		ShownIds = FrozenSet<Guid>.Empty
-	};
-
-	/// <summary>
 	/// Folders on the way to the matched objects.
 	/// </summary>
 	public required IReadOnlySet<Guid> ExpandedIds { get; init; }
@@ -39,6 +29,16 @@ public sealed class HierarchyFilter
 	/// Matched objects with all their parents.
 	/// </summary>
 	public required IReadOnlySet<Guid> ShownIds { get; init; }
+
+	/// <summary>
+	/// Filter that shows every object.
+	/// </summary>
+	internal static HierarchyFilter None { get; } = new()
+	{
+		ExpandedIds = FrozenSet<Guid>.Empty,
+		Query = null,
+		ShownIds = FrozenSet<Guid>.Empty
+	};
 	#endregion
 
 	#region Methods

@@ -1,6 +1,7 @@
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Folding;
 using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Interfaces;
@@ -41,11 +42,11 @@ internal sealed class XmlTagFoldingStrategy : IFoldingStrategy
 
 	#region Constructors
 	/// <summary>
-	/// Creates the strategy with an inner one for the region markers.
+	/// Creates the strategy with an inner one for the region markers; the rules are of <see cref="SyntaxFoldingKind.Tags" />.
 	/// </summary>
-	public XmlTagFoldingStrategy(SyntaxFoldingRules rules)
+	public XmlTagFoldingStrategy(SyntaxFoldingRules rules, int tabSize)
 	{
-		_regionStrategy = new CompositeFoldingStrategy(new MarkerFoldingStrategy(rules));
+		_regionStrategy = CompositeFoldingStrategy.Create(rules, tabSize);
 	}
 	#endregion
 
