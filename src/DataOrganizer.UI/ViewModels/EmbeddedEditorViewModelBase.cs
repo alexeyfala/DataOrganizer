@@ -416,14 +416,6 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 
 		_exceptionHandler.Watch(SaveEditorStateAsync(json));
 	}
-
-	/// <summary>
-	/// Saves <see cref="FileEntity.EditorState" /> in the database.
-	/// </summary>
-	protected Task SaveEditorStateAsync([StringSyntax(StringSyntaxAttribute.Json)] string json)
-	{
-		return _editorStateStore.WriteAsync(FileId, json);
-	}
 	#endregion
 
 	#region Helpers
@@ -436,6 +428,14 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 			_lastSavedEditorState,
 			current,
 			StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// Saves <see cref="FileEntity.EditorState" /> in the database.
+	/// </summary>
+	private Task SaveEditorStateAsync([StringSyntax(StringSyntaxAttribute.Json)] string json)
+	{
+		return _editorStateStore.WriteAsync(FileId, json);
 	}
 	#endregion
 }
