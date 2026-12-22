@@ -32,37 +32,25 @@ internal static class MarkupStaticReader
 	{
 		return document
 			.Descendants()
-			.SelectMany(static x => x.Attributes())
-			.Select(static x => MarkupExtensionParser.Parse(x.Value))
-			.OfType<MarkupExtension>()
-			.SelectMany(EnumerateExtensionMembers);
+			.SelectMany(MarkupExtensionReader.EnumerateExtensions)
+			.Where(static x => x.TypeName == StaticTypeName)
+			.Select(static x => x.Arguments.FirstOrDefault(static argument => argument.Name is null or MemberName)?.Literal)
+			.OfType<string>()
+			.Select(CreateMember);
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates the static members that <c>x:Static</c> reads in a markup extension and in the ones nested in its
-	/// arguments.
+	/// Creates a static member from its name after its type, the prefix of the type left out.
 	/// </summary>
-	private static IEnumerable<MarkupStaticMember> EnumerateExtensionMembers(MarkupExtension extension)
+	private static MarkupStaticMember CreateMember(string member)
 	{
-		IEnumerable<MarkupStaticMember> nested = extension
-			.Arguments
-			.Select(static x => x.Extension)
-			.OfType<MarkupExtension>()
-			.SelectMany(EnumerateExtensionMembers);
-
-		if (extension.TypeName != StaticTypeName
-			|| extension.Arguments.FirstOrDefault(static x => x.Name is null or MemberName)?.Literal is not { } member)
-		{
-			return nested;
-		}
-
 		int dot = member.LastIndexOf('.', StringComparison.Ordinal);
 
 		string owner = dot < 0 ? string.Empty : member[..dot];
 
-		return nested.Prepend(new(owner[(owner.IndexOf(':', StringComparison.Ordinal) + 1)..], member[(dot + 1)..]));
+		return new(owner[(owner.IndexOf(':', StringComparison.Ordinal) + 1)..], member[(dot + 1)..]);
 	}
 	#endregion
 }

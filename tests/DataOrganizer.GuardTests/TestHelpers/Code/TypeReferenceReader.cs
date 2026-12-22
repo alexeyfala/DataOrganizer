@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
@@ -14,36 +15,69 @@ internal static class TypeReferenceReader
 {
 	#region Methods
 	/// <summary>
+	/// Finds the places in the files under the path that name or reach a type, every file by default, a generic type as
+	/// its definition.
+	/// </summary>
+	public static IEnumerable<SourceTypeReference> FindReferences(Compilation compilation, string pathPrefix = "")
+	{
+		return EnumerateModels(compilation, pathPrefix).SelectMany(static model => EnumerateNames(model)
+			.SelectMany(name => EnumerateTypes(model, name)
+				.Select(type => new SourceTypeReference
+				{
+					IsBase = name.Parent is BaseTypeSyntax or QualifiedNameSyntax { Parent: BaseTypeSyntax },
+					Referrer = EnclosingTypeReader.Find(model, name),
+					Type = type.OriginalDefinition
+				})));
+	}
+
+	/// <summary>
 	/// Finds the types that the files under the path name or reach, every file by default, each once as its outermost
 	/// type and a generic one as its definition.
 	/// </summary>
 	public static IEnumerable<INamedTypeSymbol> FindTypes(Compilation compilation, string pathPrefix = "")
 	{
-		return compilation
-			.SyntaxTrees
-			.Where(x => x.FilePath.StartsWith(pathPrefix, StringComparison.Ordinal))
-			.SelectMany(tree => EnumerateTypes(compilation.GetSemanticModel(tree)))
+		return EnumerateModels(compilation, pathPrefix)
+			.SelectMany(static model => EnumerateNames(model).SelectMany(name => EnumerateTypes(model, name)))
+			.Select(EnclosingTypeReader.FindOutermost)
 			.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates the types that the names of the tree of a semantic model bind to: a type itself, the type of a member;
-	/// a name the compilation binds to several candidates gives the type of each.
+	/// Enumerates the semantic models of the files under the path.
 	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateTypes(SemanticModel model)
+	private static IEnumerable<SemanticModel> EnumerateModels(Compilation compilation, string pathPrefix)
+	{
+		return compilation
+			.SyntaxTrees
+			.Where(x => x.FilePath.StartsWith(pathPrefix, StringComparison.Ordinal))
+			.Select(x => compilation.GetSemanticModel(x));
+	}
+
+	/// <summary>
+	/// Enumerates the names in the tree of a semantic model.
+	/// </summary>
+	private static IEnumerable<SimpleNameSyntax> EnumerateNames(SemanticModel model)
 	{
 		return model
 			.SyntaxTree
 			.GetRoot()
 			.DescendantNodes()
-			.OfType<SimpleNameSyntax>()
-			.Select(x => model.GetSymbolInfo(x))
-			.SelectMany(static x => x.Symbol is { } symbol ? [symbol] : x.CandidateSymbols)
+			.OfType<SimpleNameSyntax>();
+	}
+
+	/// <summary>
+	/// Enumerates the types that a name binds to: a type itself, the type of a member; a name the compilation binds to
+	/// several candidates gives the type of each.
+	/// </summary>
+	private static IEnumerable<INamedTypeSymbol> EnumerateTypes(SemanticModel model, SimpleNameSyntax name)
+	{
+		SymbolInfo info = model.GetSymbolInfo(name);
+
+		return (info.Symbol is { } symbol ? [symbol] : info.CandidateSymbols)
 			.Select(GetOwner)
-			.OfType<INamedTypeSymbol>()
-			.Select(EnclosingTypeReader.FindOutermost);
+			.OfType<INamedTypeSymbol>();
 	}
 
 	/// <summary>

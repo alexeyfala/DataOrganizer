@@ -128,6 +128,86 @@ internal sealed class ServiceRegistrationReaderTests
 	}
 
 	/// <summary>
+	/// <see cref="ServiceRegistrationReader.FindRegistrations" />: a service registered under a key comes with the key when
+	/// it is a constant.
+	/// </summary>
+	[TestCase("services.AddSingleton<IA, A>();", false, null)]
+	[TestCase("services.AddKeyedSingleton<IA, A>(K.Key);", true, "k")]
+	[TestCase("services.AddKeyedSingleton<IA>(K.Key, (_, _) => new A());", true, "k")]
+	[TestCase("services.AddKeyedSingleton<IA, A>(key);", true, null)]
+	public void FindRegistrations_Reads_The_Key(
+		string registration,
+		bool isKeyed,
+		string? key)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(
+			SourceMarkup.Parse(CreateSample(registration)),
+			references: ServiceLibraries);
+
+		// Act
+		ServiceRegistration found = ServiceRegistrationReader
+			.FindRegistrations(compilation)
+			.Single();
+
+		// Assert
+		found.IsKeyed
+			.Should()
+			.Be(isKeyed);
+
+		found.Key
+			.Should()
+			.Be(key);
+	}
+
+	/// <summary>
+	/// <see cref="ServiceRegistrationReader.FindRegistrations" />: a call of a method of a library comes with the library.
+	/// </summary>
+	[TestCase("services.AddSingleton<A>();", "Microsoft.Extensions.DependencyInjection.Abstractions")]
+	[TestCase("services.AddOwn();", null)]
+	public void FindRegistrations_Reads_The_Library(string registration, string? expected)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(
+			SourceMarkup.Parse(CreateSample(registration)),
+			references: ServiceLibraries);
+
+		// Act
+		ServiceRegistration[] found = [.. ServiceRegistrationReader.FindRegistrations(compilation)];
+
+		// Assert
+		found.Select(static x => x.Library?.Name)
+			.Should()
+			.Equal(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ServiceRegistrationReader.FindRegistrations" />: the service is the first type argument, given or
+	/// inferred; a call without one, or with one made of a type parameter, names no service.
+	/// </summary>
+	[TestCase("services.AddTransient<IA, A>();", "IA")]
+	[TestCase("services.AddSingleton(new A());", "A")]
+	[TestCase("services.AddSingleton(TimeProvider.System);", "TimeProvider")]
+	[TestCase("services.AddOwn();", null)]
+	[TestCase("services.AddSingleton<T>();", null)]
+	[TestCase("services.AddSingleton<Lazy<T>>();", null)]
+	public void FindRegistrations_Reads_The_Service(string registration, string? expected)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(
+			SourceMarkup.Parse(CreateSample(registration)),
+			references: ServiceLibraries);
+
+		// Act
+		ServiceRegistration[] found = [.. ServiceRegistrationReader.FindRegistrations(compilation)];
+
+		// Assert
+		found.Select(static x => x.Service?.Name)
+			.Should()
+			.Equal(expected);
+	}
+
+	/// <summary>
 	/// <see cref="ServiceRegistrationReader.FindRegistrations" />: only the files under the given path are searched.
 	/// </summary>
 	[TestCase("src/Sample.cs", 1)]
@@ -152,8 +232,9 @@ internal sealed class ServiceRegistrationReaderTests
 
 	#region Helpers
 	/// <summary>
-	/// Creates a sample whose class <c>C</c> makes one call on a service collection, next to a class <c>A</c>, its
-	/// interface <c>IA</c> and a class <c>K</c> with a key.
+	/// Creates a sample whose class <c>C</c> makes one call on a service collection in a generic method that takes a key,
+	/// next to a class <c>A</c>, its interface <c>IA</c>, a class <c>K</c> with a key and an extension method
+	/// <c>AddOwn</c> of the collection.
 	/// </summary>
 	private static string CreateSample(string registration)
 	{
@@ -170,6 +251,11 @@ internal sealed class ServiceRegistrationReaderTests
 				public static A Create(IServiceProvider provider) => new();
 			}
 
+			static class E
+			{
+				public static void AddOwn(this IServiceCollection services) { }
+			}
+
 			static class K
 			{
 				public const string Key = "k";
@@ -177,7 +263,7 @@ internal sealed class ServiceRegistrationReaderTests
 
 			class C
 			{
-				void M(IServiceCollection services)
+				void M<T>(IServiceCollection services, string key) where T : class
 				{
 					{{registration}}
 				}

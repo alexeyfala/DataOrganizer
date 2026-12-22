@@ -1,6 +1,8 @@
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,11 +10,16 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Reads the calls of methods on a service collection and the classes they register.
+/// Reads the calls of methods on a service collection and the services and classes they register.
 /// </summary>
 internal static class ServiceRegistrationReader
 {
 	#region Data
+	/// <summary>
+	/// Parameter of the registration methods of .NET that takes the key of a service.
+	/// </summary>
+	private const string KeyParameterName = "serviceKey";
+
 	/// <summary>
 	/// Metadata name of the service collection of the dependency injection of .NET.
 	/// </summary>
@@ -37,14 +44,36 @@ internal static class ServiceRegistrationReader
 
 	#region Helpers
 	/// <summary>
+	/// Creates the registration that a call on the service collection makes.
+	/// </summary>
+	private static ServiceRegistration CreateRegistration(SemanticModel model, InvocationExpressionSyntax call)
+	{
+		IMethodSymbol? method = model.GetSymbolInfo(call).Symbol as IMethodSymbol;
+
+		ArgumentSyntax? key = FindKey(model, call);
+
+		return new()
+		{
+			Classes = [.. EnumerateClasses(model, call, method)],
+			Holder = EnclosingTypeReader.Find(model, call),
+			IsKeyed = key is not null,
+			Key = key is null ? null : model.GetConstantValue(key.Expression).Value,
+			Library = method?.Locations.All(static x => x.IsInMetadata) == true ? method.ContainingAssembly : null,
+			Location = call.GetLocation(),
+			Service = FindService(method)
+		};
+	}
+
+	/// <summary>
 	/// Enumerates the classes declared in the compilation among the types of the values a call registers, each once as
 	/// declared.
 	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateClasses(SemanticModel model, InvocationExpressionSyntax call)
+	private static IEnumerable<INamedTypeSymbol> EnumerateClasses(
+		SemanticModel model,
+		InvocationExpressionSyntax call,
+		IMethodSymbol? method)
 	{
-		IEnumerable<ITypeSymbol> typeArguments = model.GetSymbolInfo(call).Symbol is IMethodSymbol method
-			? method.TypeArguments
-			: [];
+		IEnumerable<ITypeSymbol> typeArguments = method?.TypeArguments ?? [];
 
 		return typeArguments
 			.Concat(call.ArgumentList.Arguments.SelectMany(x => EnumerateValueTypes(model, x.Expression)))
@@ -68,12 +97,7 @@ internal static class ServiceRegistrationReader
 				model,
 				x,
 				collection))
-			.Select(x => new ServiceRegistration
-			{
-				Classes = [.. EnumerateClasses(model, x)],
-				Holder = EnclosingTypeReader.Find(model, x),
-				Location = x.GetLocation()
-			});
+			.Select(x => CreateRegistration(model, x));
 	}
 
 	/// <summary>
@@ -100,6 +124,28 @@ internal static class ServiceRegistrationReader
 			AnonymousFunctionExpressionSyntax { Block: { } block } => EnumerateReturnedTypes(model, block),
 			_ => [model.GetTypeInfo(argument).Type ?? (model.GetSymbolInfo(argument).Symbol as IMethodSymbol)?.ReturnType]
 		};
+	}
+
+	/// <summary>
+	/// Finds the argument of a call that gives the key of the service; <see langword="null" /> when it has none.
+	/// </summary>
+	private static ArgumentSyntax? FindKey(SemanticModel model, InvocationExpressionSyntax call)
+	{
+		return (model.GetOperation(call) as IInvocationOperation)?
+			.Arguments
+			.FirstOrDefault(static x => x.Parameter?.Name == KeyParameterName)?
+			.Syntax as ArgumentSyntax;
+	}
+
+	/// <summary>
+	/// Finds the type of the service a method registers, its first type argument; <see langword="null" /> when it has none
+	/// or one made of a type parameter.
+	/// </summary>
+	private static ITypeSymbol? FindService(IMethodSymbol? method)
+	{
+		return method?.TypeArguments.FirstOrDefault() is { } service && !TypeParts.Enumerate(service).Any(static x => x is ITypeParameterSymbol)
+			? service
+			: null;
 	}
 
 	/// <summary>

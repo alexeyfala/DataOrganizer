@@ -21,11 +21,6 @@ internal sealed class UncalledMethodTests
 {
 	#region Data
 	/// <summary>
-	/// Name of the method the runtime starts a program with.
-	/// </summary>
-	private const string EntryPointName = "Main";
-
-	/// <summary>
 	/// Attributes of an interface of COM, whose methods hold their places in its table, called or not.
 	/// </summary>
 	private static readonly string[] ComInterfaceNames =
@@ -136,8 +131,7 @@ internal sealed class UncalledMethodTests
 	/// </summary>
 	private static bool IsCalledOutside(IMethodSymbol method, INamedTypeSymbol[] types)
 	{
-		return (method.IsStatic && method.Name == EntryPointName)
-			|| InstallerCustomActions.IsCustomAction(method)
+		return OutsideCallers.IsCalled(method)
 			|| method
 				.ContainingType
 				.GetAttributes()

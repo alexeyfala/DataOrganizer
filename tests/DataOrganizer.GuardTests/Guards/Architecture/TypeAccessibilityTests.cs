@@ -24,12 +24,6 @@ internal sealed class TypeAccessibilityTests
 {
 	#region Data
 	/// <summary>
-	/// Name of the interface of the factory that the tools of Entity Framework find and call; the compilation lacks its
-	/// library, so only the name tells it.
-	/// </summary>
-	private const string DesignTimeFactoryName = "IDesignTimeDbContextFactory";
-
-	/// <summary>
 	/// Item of a project file that opens the internals of its assembly to another assembly.
 	/// </summary>
 	private const string InternalsVisibleToName = "InternalsVisibleTo";
@@ -102,7 +96,7 @@ internal sealed class TypeAccessibilityTests
 		HashSet<INamedTypeSymbol> needed =
 		[
 			with(SymbolEqualityComparer.Default),
-			.. owners.Keys.Where(x => owners[x].IsProgram || IsCalledOutsideCode(x)),
+			.. owners.Keys.Where(x => owners[x].IsProgram || OutsideCallers.IsCalled(x)),
 			.. EnumerateNamedInCode(compilation, projects, owners),
 			.. EnumerateNamedInCompiledCode(owners),
 			.. EnumerateReadInMarkup(owners)
@@ -187,19 +181,6 @@ internal sealed class TypeAccessibilityTests
 		return owners
 			.Keys
 			.Where(x => owners[x].Name != RepositoryFiles.ProjectFolder && ownerNames.Contains(x.Name));
-	}
-
-	/// <summary>
-	/// Tells whether a program outside the code finds and calls a type: the installer its custom actions, the tools of
-	/// Entity Framework a factory of a database context.
-	/// </summary>
-	private static bool IsCalledOutsideCode(INamedTypeSymbol type)
-	{
-		return type
-			.GetMembers()
-			.OfType<IMethodSymbol>()
-			.Any(InstallerCustomActions.IsCustomAction)
-			|| type.Interfaces.Any(static x => x.Name == DesignTimeFactoryName);
 	}
 	#endregion
 }

@@ -296,6 +296,52 @@ internal sealed partial class AppTests
 	}
 
 	/// <summary>
+	/// <see cref="App.RegisterServices" />: a service of the application is registered once under its key, as the
+	/// container hands out only the last of several registrations; one that a constructor takes as a sequence may have
+	/// several.
+	/// </summary>
+	[AvaloniaTest]
+	public void RegisterServices_Registers_Each_Service_Once()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		((App)Application.Current!).RegisterServices(services, []);
+
+		ServiceDescriptor[] own = [.. services.Where(static x => IsOwnType(x.ServiceType))];
+
+		HashSet<Type> sequences =
+		[
+			.. own
+				.Select(GetImplementationType)
+				.OfType<Type>()
+				.SelectMany(static x => x.GetConstructors())
+				.SelectMany(static x => x.GetParameters())
+				.Select(static x => x.ParameterType)
+				.Where(static x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+				.Select(static x => x.GetGenericArguments()[0])
+		];
+
+		// Act
+		string[] repeated =
+		[
+			.. own
+				.GroupBy(static x => new { x.ServiceType, x.ServiceKey })
+				.Where(x => x.Count() > 1 && !sequences.Contains(x.Key.ServiceType))
+				.Select(static x => x.Key.ServiceType.Name)
+		];
+
+		// Assert
+		own
+			.Should()
+			.NotBeEmpty();
+
+		repeated
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
 	/// <see cref="App.RegisterServices" />: the services the markup resolves are registered, though no constructor names
 	/// them.
 	/// </summary>

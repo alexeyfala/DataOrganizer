@@ -13,7 +13,8 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.Guards.Architecture;
 
 /// <summary>
-/// Guards the registrations of services: each project registers its own classes, in one method named after the project.
+/// Guards the registrations of services: each project registers its own classes and the services of libraries that it
+/// alone takes, in one method named after the project.
 /// </summary>
 [Guard]
 [TestFixture]
@@ -42,6 +43,48 @@ internal sealed class ServiceRegistrationTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// A service whose type comes from a library is registered by the project that takes it when no other project does;
+	/// one that several projects take, or only its library, may be registered by any.
+	/// </summary>
+	[Test]
+	public void Library_Services_Of_One_Project_Are_Registered_By_It()
+	{
+		// Arrange
+		CSharpCompilation compilation = SourceCompilation.Get();
+
+		ServiceRegistration[] registrations =
+		[
+			.. ServiceRegistrationReader
+				.FindRegistrations(compilation, RepositoryFiles.SourcePrefix)
+				.Where(static x => x.Service?.Locations.All(static location => location.IsInMetadata) == true)
+		];
+
+		// Act
+		ILookup<ITypeSymbol, string> takers = ServiceConsumerReader
+			.FindApplicationConsumers(compilation)
+			.ToLookup<ServiceConsumer, ITypeSymbol, string>(
+				static x => x.Service,
+				GetProject,
+				SymbolEqualityComparer.Default);
+
+		string[] misplaced =
+		[
+			.. registrations
+				.Where(x => takers[x.Service!].Distinct().ToArray() is [{ } taker] && taker != GetProject(x))
+				.Select(x => SymbolDescription.Describe(x.Location, $"registers {x.Service!.Name}, which only {takers[x.Service!].First()} takes"))
+		];
+
+		// Assert
+		registrations
+			.Should()
+			.NotBeEmpty();
+
+		misplaced
+			.Should()
+			.HaveCount(0);
+	}
+
 	/// <summary>
 	/// A project other than the application registers services only in its <c>Extensions.ServiceCollectionExtensions</c>,
 	/// which has a public <c>Add&lt;Project&gt;Services</c>; no other public method takes such a name.
@@ -170,6 +213,16 @@ internal sealed class ServiceRegistrationTests
 	private static string GetProject(ISymbol symbol)
 	{
 		return SolutionProjects.GetName(symbol.Locations[0].SourceTree!.FilePath);
+	}
+
+	/// <summary>
+	/// Gets the project whose code or markup takes a service.
+	/// </summary>
+	private static string GetProject(ServiceConsumer consumer)
+	{
+		return consumer.Location is { } location
+			? SolutionProjects.GetName(location.SourceTree!.FilePath)
+			: RepositoryFiles.ProjectFolder;
 	}
 
 	/// <summary>
