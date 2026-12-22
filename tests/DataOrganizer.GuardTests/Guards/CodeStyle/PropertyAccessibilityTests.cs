@@ -5,7 +5,6 @@ using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -106,21 +105,9 @@ internal sealed class PropertyAccessibilityTests
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false, IsVirtual: false, IsAbstract: false, IsOverride: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
 				&& !wrappers.Contains(x)
-				&& !IsPositional(x)
+				&& !PrimaryConstructorMembers.IsDeclaredByParameters(x)
 				&& !IsMarkupContent(x)
-				&& !ImplementsInterfaceMember(x));
-	}
-
-	/// <summary>
-	/// Tells whether a property implements a member of an interface, which the code may read through the interface.
-	/// </summary>
-	private static bool ImplementsInterfaceMember(IPropertySymbol property)
-	{
-		return property
-			.ContainingType
-			.AllInterfaces
-			.SelectMany(x => x.GetMembers(property.Name).OfType<IPropertySymbol>())
-			.Any(x => SymbolEqualityComparer.Default.Equals(property.ContainingType.FindImplementationForInterfaceMember(x), property));
+				&& !InterfaceMembers.IsImplementation(x));
 	}
 
 	/// <summary>
@@ -148,14 +135,6 @@ internal sealed class PropertyAccessibilityTests
 		return property
 			.GetAttributes()
 			.Any(static x => x.AttributeClass?.ToDisplayString() == ContentAttributeName);
-	}
-
-	/// <summary>
-	/// Tells whether a property is a positional property of a record, declared by a parameter.
-	/// </summary>
-	private static bool IsPositional(IPropertySymbol property)
-	{
-		return property.DeclaringSyntaxReferences.Any(static x => x.GetSyntax() is ParameterSyntax);
 	}
 
 	/// <summary>

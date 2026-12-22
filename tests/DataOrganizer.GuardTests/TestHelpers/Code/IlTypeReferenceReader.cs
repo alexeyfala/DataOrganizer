@@ -17,11 +17,35 @@ internal static class IlTypeReferenceReader
 	/// <summary>
 	/// Creates the reference that the metadata of another assembly holds for a type declared in the given assembly.
 	/// </summary>
-	public static ReferencedType CreateReference(string assemblyName, INamedTypeSymbol type)
+	public static ReferencedType CreateReference(string assemblyName, INamedTypeSymbol type) => new(assemblyName, GetFullName(type));
+
+	/// <summary>
+	/// Gets the full name of a type as metadata names it: its namespace and its metadata name, such as
+	/// <c>System.Collections.Generic.List`1</c>.
+	/// </summary>
+	public static string GetFullName(INamedTypeSymbol type)
 	{
 		string space = type.ContainingNamespace.IsGlobalNamespace ? string.Empty : type.ContainingNamespace.ToDisplayString();
 
-		return new(assemblyName, Join(space, type.MetadataName));
+		return Join(space, type.MetadataName);
+	}
+
+	/// <summary>
+	/// Reads a type reference of the metadata of an assembly; <see langword="null" /> for a nested type, which is named
+	/// through its outer type, and for a type of the same module.
+	/// </summary>
+	public static ReferencedType? ReadType(MetadataReader metadata, TypeReferenceHandle handle)
+	{
+		TypeReference reference = metadata.GetTypeReference(handle);
+
+		if (reference.ResolutionScope.Kind != HandleKind.AssemblyReference)
+		{
+			return null;
+		}
+
+		AssemblyReference assembly = metadata.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope);
+
+		return new(metadata.GetString(assembly.Name), Join(metadata.GetString(reference.Namespace), metadata.GetString(reference.Name)));
 	}
 
 	/// <summary>
@@ -34,16 +58,12 @@ internal static class IlTypeReferenceReader
 
 		MetadataReader metadata = reader.GetMetadataReader();
 
+		// A nested type is named through its outer type, which the metadata names too.
 		foreach (TypeReferenceHandle handle in metadata.TypeReferences)
 		{
-			TypeReference reference = metadata.GetTypeReference(handle);
-
-			// A nested type is named through its outer type, which the metadata names too.
-			if (reference.ResolutionScope.Kind == HandleKind.AssemblyReference)
+			if (ReadType(metadata, handle) is { } type)
 			{
-				AssemblyReference assembly = metadata.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope);
-
-				yield return new(metadata.GetString(assembly.Name), Join(metadata.GetString(reference.Namespace), metadata.GetString(reference.Name)));
+				yield return type;
 			}
 		}
 	}

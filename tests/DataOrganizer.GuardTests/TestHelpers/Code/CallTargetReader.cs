@@ -27,7 +27,7 @@ internal static class CallTargetReader
 		}
 
 		IEnumerable<IMethodSymbol> implemented = types
-			.Where(x => DerivesFrom(x, method.ContainingType))
+			.Where(x => TypeHierarchy.DerivesFrom(x, method.ContainingType))
 			.SelectMany(type => type
 				.AllInterfaces
 				.SelectMany(x => x.GetMembers(method.Name).OfType<IMethodSymbol>())
@@ -50,24 +50,6 @@ internal static class CallTargetReader
 	public static bool ServesLibrary(IMethodSymbol method, IReadOnlyCollection<INamedTypeSymbol> types)
 	{
 		return FindTargets(method, types).Any(static x => x.Locations.All(static location => location.IsInMetadata));
-	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Tells whether a type is another type or derives from it, generic types compared by their definitions.
-	/// </summary>
-	private static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol baseType)
-	{
-		for (INamedTypeSymbol? current = type; current is not null; current = current.BaseType)
-		{
-			if (SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, baseType.OriginalDefinition))
-			{
-				return true;
-			}
-		}
-
-		return false;
 	}
 	#endregion
 }

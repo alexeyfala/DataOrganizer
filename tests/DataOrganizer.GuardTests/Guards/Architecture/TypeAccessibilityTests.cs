@@ -9,9 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Architecture;
@@ -40,16 +38,6 @@ internal sealed class TypeAccessibilityTests
 	/// Dynamic assembly where the mocking libraries of the tests build their doubles.
 	/// </summary>
 	private const string MockAssemblyName = "DynamicProxyGenAssembly2";
-
-	/// <summary>
-	/// Property of a project file that tells the kind of its output.
-	/// </summary>
-	private const string OutputTypeName = "OutputType";
-
-	/// <summary>
-	/// Kinds of output of a program, whose public types CA1515 checks.
-	/// </summary>
-	private static readonly string[] ProgramOutputTypes = ["Exe", "WinExe"];
 	#endregion
 
 	#region Methods
@@ -67,7 +55,7 @@ internal sealed class TypeAccessibilityTests
 		[
 			.. projects
 				.Where(static x => x.FilePath.StartsWith(RepositoryFiles.TestsPrefix, StringComparison.Ordinal))
-				.Select(GetName)
+				.Select(static x => SolutionProjects.GetName(x.FilePath))
 		];
 
 		HashSet<string> allowed = [MockAssemblyName, .. testProjects];
@@ -106,27 +94,15 @@ internal sealed class TypeAccessibilityTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		TextFile[] projects =
-		[
-			.. RepositoryFiles
-				.EnumerateRepositoryFiles("*.csproj")
-				.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
-		];
+		SourceProject[] projects = SourceProjectReader.ReadProjects();
 
-		Dictionary<INamedTypeSymbol, string> owners = new(
-			projects.SelectMany(project => DeclaredTypeReader
-				.FindTypes(compilation, GetFolder(project))
-				.Where(static x => x is { ContainingType: null, DeclaredAccessibility: Accessibility.Public })
-				.Select(type => KeyValuePair.Create(type, GetName(project)))),
-			SymbolEqualityComparer.Default);
-
-		HashSet<string> programs = [.. projects.Where(IsProgram).Select(GetName)];
+		Dictionary<INamedTypeSymbol, SourceProject> owners = SourceProjectReader.FindPublicTypes(compilation, projects);
 
 		// Act
 		HashSet<INamedTypeSymbol> needed =
 		[
 			with(SymbolEqualityComparer.Default),
-			.. owners.Keys.Where(x => programs.Contains(owners[x]) || IsCalledOutsideCode(x)),
+			.. owners.Keys.Where(x => owners[x].IsProgram || IsCalledOutsideCode(x)),
 			.. EnumerateNamedInCode(compilation, projects, owners),
 			.. EnumerateNamedInCompiledCode(owners),
 			.. EnumerateReadInMarkup(owners)
@@ -170,27 +146,26 @@ internal sealed class TypeAccessibilityTests
 	/// </summary>
 	private static IEnumerable<INamedTypeSymbol> EnumerateNamedInCode(
 		Compilation compilation,
-		TextFile[] projects,
-		Dictionary<INamedTypeSymbol, string> owners)
+		SourceProject[] projects,
+		Dictionary<INamedTypeSymbol, SourceProject> owners)
 	{
 		return projects.SelectMany(project => TypeReferenceReader
-			.FindTypes(compilation, GetFolder(project))
-			.Where(x => owners.TryGetValue(x, out string? owner) && owner != GetName(project)));
+			.FindTypes(compilation, project.Folder)
+			.Where(x => owners.TryGetValue(x, out SourceProject? owner) && owner.Name != project.Name));
 	}
 
 	/// <summary>
 	/// Enumerates the types that the compiled code of another loaded assembly of the application names, its compiled
 	/// markup included.
 	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateNamedInCompiledCode(Dictionary<INamedTypeSymbol, string> owners)
+	private static IEnumerable<INamedTypeSymbol> EnumerateNamedInCompiledCode(Dictionary<INamedTypeSymbol, SourceProject> owners)
 	{
 		Dictionary<ReferencedType, INamedTypeSymbol> types = owners
 			.Keys
-			.ToDictionary(x => IlTypeReferenceReader.CreateReference(owners[x], x));
+			.ToDictionary(x => IlTypeReferenceReader.CreateReference(owners[x].Name, x));
 
 		return AppAssemblies
-			.Enumerate()
-			.SelectMany(ReadReferences)
+			.ReadImages(IlTypeReferenceReader.ReadTypes)
 			.Where(types.ContainsKey)
 			.Select(x => types[x]);
 	}
@@ -199,7 +174,7 @@ internal sealed class TypeAccessibilityTests
 	/// Enumerates the types of other projects whose static members the markup of the application project reads, matched
 	/// by name: the compiler of the markup copies a constant by value, so the compiled markup names no type for it.
 	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateReadInMarkup(Dictionary<INamedTypeSymbol, string> owners)
+	private static IEnumerable<INamedTypeSymbol> EnumerateReadInMarkup(Dictionary<INamedTypeSymbol, SourceProject> owners)
 	{
 		HashSet<string> ownerNames =
 		[
@@ -211,21 +186,8 @@ internal sealed class TypeAccessibilityTests
 
 		return owners
 			.Keys
-			.Where(x => owners[x] != RepositoryFiles.ProjectFolder && ownerNames.Contains(x.Name));
+			.Where(x => owners[x].Name != RepositoryFiles.ProjectFolder && ownerNames.Contains(x.Name));
 	}
-
-	/// <summary>
-	/// Gets the folder of a project file as the start of the paths of the files of its project.
-	/// </summary>
-	private static string GetFolder(TextFile project)
-	{
-		return project.FilePath[..(project.FilePath.LastIndexOf('/', StringComparison.Ordinal) + 1)];
-	}
-
-	/// <summary>
-	/// Gets the name of a project, which is the name of its assembly.
-	/// </summary>
-	private static string GetName(TextFile project) => Path.GetFileNameWithoutExtension(project.FilePath);
 
 	/// <summary>
 	/// Tells whether a program outside the code finds and calls a type: the installer its custom actions, the tools of
@@ -238,27 +200,6 @@ internal sealed class TypeAccessibilityTests
 			.OfType<IMethodSymbol>()
 			.Any(InstallerCustomActions.IsCustomAction)
 			|| type.Interfaces.Any(static x => x.Name == DesignTimeFactoryName);
-	}
-
-	/// <summary>
-	/// Tells whether a project builds a program.
-	/// </summary>
-	private static bool IsProgram(TextFile project)
-	{
-		return XDocument
-			.Parse(project.Text)
-			.Descendants(OutputTypeName)
-			.Any(static x => ProgramOutputTypes.Contains(x.Value));
-	}
-
-	/// <summary>
-	/// Reads the types of other assemblies that the file of a loaded assembly names.
-	/// </summary>
-	private static ReferencedType[] ReadReferences(Assembly assembly)
-	{
-		using FileStream image = File.OpenRead(assembly.Location);
-
-		return [.. IlTypeReferenceReader.ReadTypes(image)];
 	}
 	#endregion
 }

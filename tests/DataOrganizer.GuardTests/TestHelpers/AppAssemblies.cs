@@ -1,6 +1,8 @@
 using DataOrganizer.UI;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 
 namespace DataOrganizer.GuardTests.TestHelpers;
@@ -42,6 +44,23 @@ internal static class AppAssemblies
 		}
 
 		return [.. found.Values];
+	}
+
+	/// <summary>
+	/// Reads the file of each assembly of the application with a reader of the image of an assembly.
+	/// </summary>
+	public static T[] ReadImages<T>(Func<Stream, IEnumerable<T>> read) => [.. Enumerate().SelectMany(x => ReadImage(x, read))];
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Reads the file of an assembly with a reader of its image, whole before the file closes.
+	/// </summary>
+	private static T[] ReadImage<T>(Assembly assembly, Func<Stream, IEnumerable<T>> read)
+	{
+		using FileStream image = File.OpenRead(assembly.Location);
+
+		return [.. read(image)];
 	}
 	#endregion
 }

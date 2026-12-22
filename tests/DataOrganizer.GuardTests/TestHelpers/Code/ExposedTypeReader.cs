@@ -19,7 +19,8 @@ internal static class ExposedTypeReader
 	public static IEnumerable<INamedTypeSymbol> FindTypes(INamedTypeSymbol type)
 	{
 		return EnumerateNamed(type)
-			.SelectMany(EnumerateParts)
+			.SelectMany(TypeParts.Enumerate)
+			.OfType<INamedTypeSymbol>()
 			.Select(EnclosingTypeReader.FindOutermost)
 			.Where(x => !SymbolEqualityComparer.Default.Equals(x, type.OriginalDefinition))
 			.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
@@ -63,21 +64,6 @@ internal static class ExposedTypeReader
 				.GetMembers()
 				.Where(IsVisible)
 				.SelectMany(EnumerateMemberTypes));
-	}
-
-	/// <summary>
-	/// Enumerates the named types a type is made of: the type itself and its type arguments, the element of an array and
-	/// the target of a pointer, nested ones included.
-	/// </summary>
-	private static IEnumerable<INamedTypeSymbol> EnumerateParts(ITypeSymbol type)
-	{
-		return type switch
-		{
-			INamedTypeSymbol named => [named, .. named.TypeArguments.SelectMany(EnumerateParts)],
-			IArrayTypeSymbol array => EnumerateParts(array.ElementType),
-			IPointerTypeSymbol pointer => EnumerateParts(pointer.PointedAtType),
-			_ => []
-		};
 	}
 
 	/// <summary>
