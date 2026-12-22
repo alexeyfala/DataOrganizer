@@ -37,6 +37,17 @@ internal static class AvaloniaPropertyReader
 
 	#region Methods
 	/// <summary>
+	/// Finds the static <c>Get</c> and <c>Set</c> methods of the attached properties that the files under the path
+	/// register, every file by default.
+	/// </summary>
+	public static IEnumerable<IMethodSymbol> FindAccessors(Compilation compilation, string pathPrefix = "")
+	{
+		return FindProperties(compilation, pathPrefix)
+			.SelectMany<AvaloniaPropertyDeclaration, IMethodSymbol?>(static x => [x.Getter, x.Setter])
+			.OfType<IMethodSymbol>();
+	}
+
+	/// <summary>
 	/// Finds the properties of Avalonia that the static fields of the files under the path register, every file by
 	/// default.
 	/// </summary>

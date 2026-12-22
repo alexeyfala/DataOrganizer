@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Code.Factories;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,48 @@ internal sealed class AvaloniaPropertyReaderTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="AvaloniaPropertyReader.FindAccessors" />: the <c>Get</c> and <c>Set</c> methods of the attached
+	/// properties are found, a property without one of them included; a method named after no property is none.
+	/// </summary>
+	[Test]
+	public void FindAccessors_Finds_The_Get_And_Set_Methods_Of_The_Attached_Properties()
+	{
+		// Arrange
+		MarkedSource sample = SourceMarkup.Parse(
+			AvaloniaTypes
+			+ """
+			class C
+			{
+				public static readonly Avalonia.StyledProperty<int> SizeProperty = new();
+
+				public static readonly Avalonia.StyledProperty<int> MarkProperty = new();
+
+				public static readonly Avalonia.StyledProperty<int> NoteProperty = new();
+
+				public int Size => 0;
+
+				public static int GetMark(object target) => 0;
+
+				public static void SetMark(object target, int value) { }
+
+				public static void SetNote(object target, int value) { }
+
+				public static int GetOther(object target) => 0;
+			}
+			""");
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample);
+
+		// Act
+		IMethodSymbol[] accessors = [.. AvaloniaPropertyReader.FindAccessors(compilation)];
+
+		// Assert
+		accessors.Select(static x => x.Name)
+			.Should()
+			.Equal("GetMark", "SetMark", "SetNote");
+	}
+
 	/// <summary>
 	/// <see cref="AvaloniaPropertyReader.FindProperties" />: a field that registers no property of Avalonia gives none.
 	/// </summary>

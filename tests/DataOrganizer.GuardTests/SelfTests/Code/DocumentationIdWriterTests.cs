@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Factories;
 using Microsoft.CodeAnalysis.CSharp;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -52,6 +53,35 @@ internal sealed class DocumentationIdWriterTests
 
 		// Act
 		string id = DocumentationIdWriter.Write(method);
+
+		// Assert
+		id
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentationIdWriter.WriteType" />: the id of a type of a loaded assembly is the one Roslyn gives its
+	/// declaration.
+	/// </summary>
+	[TestCase("class C { }", "C")]
+	[TestCase("namespace N { class C<T> { } }", "N.C`1")]
+	[TestCase("namespace N { class O<T> { class C { class I<U> { } } } }", "N.O`1+C+I`1")]
+	public void WriteType_Gives_The_Id_Of_The_Declaration(string source, string typeName)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source));
+
+		string expected = compilation
+			.GetTypeByMetadataName(typeName)!
+			.GetDocumentationCommentId()!;
+
+		Type type = CompilationFactory
+			.LoadAssembly(compilation)
+			.GetType(typeName)!;
+
+		// Act
+		string id = DocumentationIdWriter.WriteType(type);
 
 		// Assert
 		id

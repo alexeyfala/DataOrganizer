@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
@@ -75,6 +76,17 @@ internal static class IlCallReader
 	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly) => ReadMethodsCalledBy(assembly, static _ => true);
 
 	/// <summary>
+	/// Enumerates the calls that the code of an assembly makes, as <see cref="ReadCalledMethods" /> reads them, each pair
+	/// of a calling type and a method once.
+	/// </summary>
+	public static IEnumerable<CompiledCall> ReadCalls(Assembly assembly)
+	{
+		return EnumerateMethods(assembly)
+			.SelectMany(static caller => ReadCallees(caller).Select(x => new CompiledCall(caller.DeclaringType!, x)))
+			.Distinct();
+	}
+
+	/// <summary>
 	/// Enumerates the methods that the chosen methods and constructors of an assembly call, as
 	/// <see cref="ReadCalledMethods" /> does for all of them.
 	/// </summary>
@@ -82,10 +94,7 @@ internal static class IlCallReader
 	{
 		return EnumerateMethods(assembly)
 			.Where(isCaller)
-			.SelectMany(static x => ReadMethodOperands(x, CallOpCodes))
-			.OfType<MethodInfo>()
-			.Where(static x => x.DeclaringType is { IsArray: false })
-			.Select(static x => (MethodInfo)x.Module.ResolveMethod(x.MetadataToken)!)
+			.SelectMany(ReadCallees)
 			.Distinct();
 	}
 	#endregion
@@ -99,6 +108,18 @@ internal static class IlCallReader
 		return assembly
 			.GetTypes()
 			.SelectMany(static x => x.GetMethods(DeclaredMembers).Concat<MethodBase>(x.GetConstructors(DeclaredMembers)));
+	}
+
+	/// <summary>
+	/// Enumerates the methods, constructors aside, that the body of a method calls, takes as a delegate or loads as a
+	/// handle, each as declared.
+	/// </summary>
+	private static IEnumerable<MethodInfo> ReadCallees(MethodBase caller)
+	{
+		return ReadMethodOperands(caller, CallOpCodes)
+			.OfType<MethodInfo>()
+			.Where(static x => x.DeclaringType is { IsArray: false })
+			.Select(static x => (MethodInfo)x.Module.ResolveMethod(x.MetadataToken)!);
 	}
 
 	/// <summary>

@@ -111,23 +111,6 @@ internal sealed class PropertyAccessibilityTests
 	}
 
 	/// <summary>
-	/// Tells whether the code of a type lies inside the type of a property: the type itself or a type nested in it; code
-	/// outside any type lies outside it.
-	/// </summary>
-	private static bool IsInside(INamedTypeSymbol? type, IPropertySymbol property)
-	{
-		for (INamedTypeSymbol? current = type; current is not null; current = current.ContainingType)
-		{
-			if (SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, property.ContainingType.OriginalDefinition))
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/// <summary>
 	/// Tells whether a property is the content property of its type, which the markup fills without naming it.
 	/// </summary>
 	private static bool IsMarkupContent(IPropertySymbol property)
@@ -144,7 +127,7 @@ internal sealed class PropertyAccessibilityTests
 	{
 		PropertyRead[] own = [.. reads.Where(x => PropertyReadReader.Reads(x, property))];
 
-		return own.Length > 0 && own.All(x => IsInside(x.Reader, property));
+		return own.Length > 0 && own.All(x => EnclosingTypeReader.IsInside(x.Reader, property.ContainingType));
 	}
 
 	/// <summary>
@@ -152,7 +135,7 @@ internal sealed class PropertyAccessibilityTests
 	/// </summary>
 	private static bool IsWrittenOutside(IPropertySymbol property, IEnumerable<PropertyWrite> writes)
 	{
-		return writes.Any(x => PropertyWriteReader.Writes(x, property) && !IsInside(x.Writer, property));
+		return writes.Any(x => PropertyWriteReader.Writes(x, property) && !EnclosingTypeReader.IsInside(x.Writer, property.ContainingType));
 	}
 	#endregion
 }

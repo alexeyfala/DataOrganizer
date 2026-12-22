@@ -100,15 +100,10 @@ internal sealed class UncalledMethodTests
 	/// </summary>
 	private static IEnumerable<IMethodSymbol> EnumerateMethods(Compilation compilation, INamedTypeSymbol[] types)
 	{
-		AvaloniaPropertyDeclaration[] properties = [.. AvaloniaPropertyReader.FindProperties(compilation, RepositoryFiles.SourcePrefix)];
-
 		HashSet<IMethodSymbol> accessors =
 		[
 			with(SymbolEqualityComparer.Default),
-			.. properties
-				.Select(static x => x.Getter)
-				.Concat(properties.Select(static x => x.Setter))
-				.OfType<IMethodSymbol>()
+			.. AvaloniaPropertyReader.FindAccessors(compilation, RepositoryFiles.SourcePrefix)
 		];
 
 		return types

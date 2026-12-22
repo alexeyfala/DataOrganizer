@@ -67,7 +67,7 @@ internal static class PropertyReadReader
 
 			foreach (SimpleNameSyntax name in used.Where(x => !assigned.Contains(x) && !NameofSyntax.IsInside(x)))
 			{
-				foreach (IPropertySymbol? property in PropertyNameBinder.FindProperties(model, name))
+				foreach (IPropertySymbol? property in MemberNameBinder.FindMembers<IPropertySymbol>(model, name))
 				{
 					yield return CreateRead(model, name, name.Identifier.ValueText, property);
 				}

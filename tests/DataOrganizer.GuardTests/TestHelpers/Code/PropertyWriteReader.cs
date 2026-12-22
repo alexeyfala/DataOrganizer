@@ -41,7 +41,7 @@ internal static class PropertyWriteReader
 
 			foreach (SimpleNameSyntax target in targets)
 			{
-				foreach (IPropertySymbol? property in PropertyNameBinder.FindProperties(model, target))
+				foreach (IPropertySymbol? property in MemberNameBinder.FindMembers<IPropertySymbol>(model, target))
 				{
 					yield return new()
 					{

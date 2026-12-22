@@ -34,5 +34,22 @@ internal static class EnclosingTypeReader
 
 		return current;
 	}
+
+	/// <summary>
+	/// Tells whether a type is the owner or a type nested in it, generic types compared by their definitions;
+	/// <see langword="null" />, code outside a type, lies outside it.
+	/// </summary>
+	public static bool IsInside(INamedTypeSymbol? type, INamedTypeSymbol owner)
+	{
+		for (INamedTypeSymbol? current = type; current is not null; current = current.ContainingType)
+		{
+			if (SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, owner.OriginalDefinition))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 	#endregion
 }
