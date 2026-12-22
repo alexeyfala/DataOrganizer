@@ -3,7 +3,7 @@ namespace DataOrganizer.Documents.Editor.Dto;
 /// <summary>
 /// Text read again from its stored bytes in another encoding.
 /// </summary>
-public sealed record EncodingChange
+internal sealed record EncodingChange
 {
 	#region Properties
 	/// <summary>

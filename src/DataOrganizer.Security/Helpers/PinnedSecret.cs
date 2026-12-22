@@ -50,17 +50,6 @@ public sealed class PinnedSecret : IDisposable
 
 	#region Methods
 	/// <summary>
-	/// Read-only view over the contents.
-	/// </summary>
-	/// <exception cref="ObjectDisposedException">The secret has been disposed.</exception>
-	public ReadOnlySpan<char> AsReadOnlySpan()
-	{
-		ObjectDisposedException.ThrowIf(_isDisposed, this);
-
-		return _buffer.AsSpan();
-	}
-
-	/// <summary>
 	/// Writable view over the contents.
 	/// </summary>
 	/// <exception cref="ObjectDisposedException">The secret has been disposed.</exception>
@@ -122,6 +111,17 @@ public sealed class PinnedSecret : IDisposable
 
 			StringWiper.Wipe(source);
 		}
+	}
+
+	/// <summary>
+	/// Read-only view over the contents.
+	/// </summary>
+	/// <exception cref="ObjectDisposedException">The secret has been disposed.</exception>
+	internal ReadOnlySpan<char> AsReadOnlySpan()
+	{
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+		return _buffer.AsSpan();
 	}
 	#endregion
 

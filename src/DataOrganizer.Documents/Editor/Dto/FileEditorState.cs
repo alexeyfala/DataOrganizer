@@ -93,6 +93,6 @@ public readonly struct FileEditorState
 	/// <summary>
 	/// Value of <see cref="SyntaxLanguage" /> for a text kept plain, although the extension of its file has a grammar.
 	/// </summary>
-	public const string PlainTextLanguage = "plaintext";
+	internal const string PlainTextLanguage = "plaintext";
 	#endregion
 }

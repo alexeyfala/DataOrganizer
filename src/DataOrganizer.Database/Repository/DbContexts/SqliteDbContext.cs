@@ -3,7 +3,6 @@ using DataOrganizer.Database.Repository.Converters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace DataOrganizer.Database.Repository.DbContexts;
 
@@ -27,29 +26,9 @@ public class SqliteDbContext : DbContext
 	{
 		// When used in DI, a constructor with these arguments is required.
 	}
-
-	/// <summary>
-	/// Initializes a new instance of the <see cref="SqliteDbContext" /> class.
-	/// </summary>
-	public SqliteDbContext()
-	{
-		// To be able to create migrations.
-	}
 	#endregion
 
 	#region Methods
-	/// <inheritdoc />
-	[ExcludeFromCodeCoverage(Justification = "Runs only under the EF Core tools at design time")]
-	protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-	{
-		if (EF.IsDesignTime && !optionsBuilder.IsConfigured)
-		{
-			optionsBuilder.UseSqlite(x => x.MigrationsAssembly(MigrationsAssemblyName));
-		}
-
-		base.OnConfiguring(optionsBuilder);
-	}
-
 	/// <inheritdoc />
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{

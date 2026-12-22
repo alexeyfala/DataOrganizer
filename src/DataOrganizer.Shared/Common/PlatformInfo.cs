@@ -29,7 +29,7 @@ public static class PlatformInfo
 	/// Compiling code for <see cref="OperatingSystemKind.Linux" /> happens in <see cref="OperatingSystemKind.Windows" />,
 	/// so it is necessary to replace the '\' characters in the path to <see cref="Path.DirectorySeparatorChar" />.
 	/// </remarks>
-	public static string NormalizeSourcePath(string filePath)
+	internal static string NormalizeSourcePath(string filePath)
 	{
 		return !OperatingSystem.IsLinux()
 			? filePath

@@ -35,7 +35,7 @@ public sealed class DatabaseNotWritableException : Exception
 	/// Creates the exception with a message that names the refused operation and the state of the database.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Only words the message")]
-	public DatabaseNotWritableException(DbConnectionStatus status, string operationName) : base($"{operationName} is refused: the database is {status}.")
+	internal DatabaseNotWritableException(DbConnectionStatus status, string operationName) : base($"{operationName} is refused: the database is {status}.")
 	{
 	}
 	#endregion

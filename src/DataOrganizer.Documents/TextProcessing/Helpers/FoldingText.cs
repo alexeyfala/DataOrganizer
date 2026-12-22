@@ -43,7 +43,7 @@ public sealed class FoldingText : IDisposable
 	/// <summary>
 	/// Finds where each line of the text starts and ends.
 	/// </summary>
-	public FoldingText(string text)
+	internal FoldingText(string text)
 	{
 		_text = text;
 
@@ -97,17 +97,17 @@ public sealed class FoldingText : IDisposable
 	/// <summary>
 	/// Returns the text of a line without its line break.
 	/// </summary>
-	public ReadOnlySpan<char> GetLine(int number) => _text.AsSpan(_lineStarts[number], _lineEnds[number] - _lineStarts[number]);
+	internal ReadOnlySpan<char> GetLine(int number) => _text.AsSpan(_lineStarts[number], _lineEnds[number] - _lineStarts[number]);
 
 	/// <summary>
 	/// Returns the offset of the end of a line, before its line break.
 	/// </summary>
-	public int GetLineEnd(int number) => _lineEnds[number];
+	internal int GetLineEnd(int number) => _lineEnds[number];
 
 	/// <summary>
 	/// Returns the number of the line that holds an offset, where the end of a line belongs to the line.
 	/// </summary>
-	public int GetLineNumber(int offset)
+	internal int GetLineNumber(int offset)
 	{
 		// The starts rise from line to line, so the line is the last one that starts at the offset or before it.
 		int index = Array.BinarySearch(_lineStarts, 1, LineCount, offset);
@@ -118,12 +118,12 @@ public sealed class FoldingText : IDisposable
 	/// <summary>
 	/// Returns the offset of the start of a line.
 	/// </summary>
-	public int GetLineStart(int number) => _lineStarts[number];
+	internal int GetLineStart(int number) => _lineStarts[number];
 
 	/// <summary>
 	/// Returns the text between two offsets.
 	/// </summary>
-	public ReadOnlySpan<char> GetText(int start, int end) => _text.AsSpan(start, end - start);
+	internal ReadOnlySpan<char> GetText(int start, int end) => _text.AsSpan(start, end - start);
 	#endregion
 
 	#region Helpers

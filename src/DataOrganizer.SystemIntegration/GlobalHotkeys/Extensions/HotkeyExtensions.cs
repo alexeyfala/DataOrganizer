@@ -20,15 +20,6 @@ public static class HotkeyExtensions
 {
 	#region Methods
 	/// <summary>
-	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by hotkeys that could not be read.
-	/// </summary>
-	/// <returns>Flat sequence <see cref="FileDto" />.</returns>
-	public static IEnumerable<FileDto> GetFilesWithUnreadableHotkeys(this IEnumerable<ExplorerItemDtoBase> hierarchy)
-	{
-		return hierarchy.GetFilesBy(x => x.Hotkeys.Any(IsUnreadable));
-	}
-
-	/// <summary>
 	/// Returns a string representation of the sequence <see cref="HotkeyDto" />.
 	/// </summary>
 	public static string GetHotkeysPresentation(this KeyStroke[] hotkeys)
@@ -106,6 +97,15 @@ public static class HotkeyExtensions
 			Code = x.Code,
 			Mask = x.Mask
 		});
+	}
+
+	/// <summary>
+	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by hotkeys that could not be read.
+	/// </summary>
+	/// <returns>Flat sequence <see cref="FileDto" />.</returns>
+	internal static IEnumerable<FileDto> GetFilesWithUnreadableHotkeys(this IEnumerable<ExplorerItemDtoBase> hierarchy)
+	{
+		return hierarchy.GetFilesBy(x => x.Hotkeys.Any(IsUnreadable));
 	}
 	#endregion
 

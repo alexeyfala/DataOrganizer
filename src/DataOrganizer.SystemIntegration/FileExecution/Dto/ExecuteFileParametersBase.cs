@@ -15,6 +15,6 @@ public abstract class ExecuteFileParametersBase
 	/// <summary>
 	/// Identifier of the password keeper holding the key of the file; <c>null</c> for plain contents.
 	/// </summary>
-	public Guid? KeeperId { get; init; }
+	internal Guid? KeeperId { get; init; }
 	#endregion
 }

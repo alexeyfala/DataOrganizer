@@ -13,7 +13,7 @@ public sealed class PinnedBuffer : IDisposable
 	/// <summary>
 	/// Number of bytes the buffer holds.
 	/// </summary>
-	public int Length => _buffer.Length;
+	internal int Length => _buffer.Length;
 	#endregion
 
 	#region Data
@@ -32,42 +32,15 @@ public sealed class PinnedBuffer : IDisposable
 	/// <summary>
 	/// Creates a zero-filled buffer of the given length.
 	/// </summary>
-	public PinnedBuffer(int length)
+	internal PinnedBuffer(int length)
 	{
 		// Pinned object heap: the array never moves, so a compacting GC cannot leave a copy behind.
 		// Stryker disable once Boolean : whether the array may move is invisible to a test
 		_buffer = GC.AllocateArray<byte>(length, pinned: true);
 	}
-
-	/// <summary>
-	/// Creates a buffer holding a copy of the source bytes.
-	/// </summary>
-	public PinnedBuffer(ReadOnlySpan<byte> source) : this(source.Length) => source.CopyTo(_buffer);
 	#endregion
 
 	#region Methods
-	/// <summary>
-	/// Read-only view over the contents.
-	/// </summary>
-	/// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
-	public ReadOnlySpan<byte> AsReadOnlySpan()
-	{
-		ObjectDisposedException.ThrowIf(_isDisposed, this);
-
-		return _buffer.AsSpan();
-	}
-
-	/// <summary>
-	/// Writable view over the contents.
-	/// </summary>
-	/// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
-	public Span<byte> AsSpan()
-	{
-		ObjectDisposedException.ThrowIf(_isDisposed, this);
-
-		return _buffer.AsSpan();
-	}
-
 	/// <inheritdoc />
 	public void Dispose()
 	{
@@ -80,6 +53,28 @@ public sealed class PinnedBuffer : IDisposable
 		_buffer
 			.AsSpan()
 			.ZeroMemory();
+	}
+
+	/// <summary>
+	/// Read-only view over the contents.
+	/// </summary>
+	/// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
+	internal ReadOnlySpan<byte> AsReadOnlySpan()
+	{
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+		return _buffer.AsSpan();
+	}
+
+	/// <summary>
+	/// Writable view over the contents.
+	/// </summary>
+	/// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
+	internal Span<byte> AsSpan()
+	{
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+		return _buffer.AsSpan();
 	}
 	#endregion
 }

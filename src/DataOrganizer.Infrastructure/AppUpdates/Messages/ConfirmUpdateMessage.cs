@@ -18,7 +18,7 @@ public sealed class ConfirmUpdateMessage : AsyncRequestMessage<bool>
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ConfirmUpdateMessage" /> class.
 	/// </summary>
-	public ConfirmUpdateMessage(string text)
+	internal ConfirmUpdateMessage(string text)
 	{
 		Text = text;
 	}

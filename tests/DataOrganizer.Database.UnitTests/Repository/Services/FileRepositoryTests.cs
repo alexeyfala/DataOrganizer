@@ -191,7 +191,9 @@ internal sealed class FileRepositoryTests
 	public async Task GetAllAsync_Unknown_Property_Throws()
 	{
 		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
+		using TestDatabase database = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(database.Context));
 
 		FileRepository sut = mock.Create<FileRepository>();
 

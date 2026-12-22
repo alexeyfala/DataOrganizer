@@ -1,10 +1,12 @@
 using Autofac;
+using Autofac.Core.Activators.Reflection;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Infrastructure.Notifications.Helpers;
 using DataOrganizer.Infrastructure.Notifications.Messages;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace DataOrganizer.Infrastructure.UnitTests.Notifications.Helpers;
 
@@ -14,6 +16,14 @@ namespace DataOrganizer.Infrastructure.UnitTests.Notifications.Helpers;
 [TestFixture]
 internal sealed class ProgressScopeTests
 {
+	#region Data
+	/// <summary>
+	/// Constructor finder that also sees the internal constructor of the subject.
+	/// </summary>
+	private static readonly DefaultConstructorFinder AllConstructors = new(static type => type.GetConstructors(
+		BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public));
+	#endregion
+
 	#region Methods
 	/// <summary>
 	/// <see cref="ProgressScope.Dispose" />: the first disposal hides the progress bar.
@@ -32,6 +42,11 @@ internal sealed class ProgressScopeTests
 			messenger.Register<ShowProgressBarMessage>(new object(), (_, message) => visibility.Add(message.IsVisible));
 
 			builder.RegisterInstance(messenger);
+
+			builder
+				.RegisterType<ProgressScope>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		ProgressScope sut = mock.Create<ProgressScope>();
@@ -62,6 +77,11 @@ internal sealed class ProgressScopeTests
 			messenger.Register<ShowProgressBarMessage>(new object(), (_, message) => visibility.Add(message.IsVisible));
 
 			builder.RegisterInstance(messenger);
+
+			builder
+				.RegisterType<ProgressScope>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		ProgressScope sut = mock.Create<ProgressScope>();

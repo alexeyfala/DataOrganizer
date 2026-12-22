@@ -192,7 +192,7 @@ internal sealed class EncryptionFormatCompatibilityTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer secret = new(Convert.FromHexString(Secret));
+		using PinnedBuffer secret = SecretFactory.CreateBuffer(Convert.FromHexString(Secret));
 
 		// Act
 		byte[] contents = sut.DecryptWithDek(
@@ -219,7 +219,7 @@ internal sealed class EncryptionFormatCompatibilityTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer secret = new(Convert.FromHexString(Secret));
+		using PinnedBuffer secret = SecretFactory.CreateBuffer(Convert.FromHexString(Secret));
 
 		byte[] blob = Convert.FromHexString(DekBlob);
 
@@ -247,7 +247,7 @@ internal sealed class EncryptionFormatCompatibilityTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer sessionId = new(Convert.FromHexString(SessionSecret));
+		using PinnedBuffer sessionId = SecretFactory.CreateBuffer(Convert.FromHexString(SessionSecret));
 
 		// Act
 		using PinnedBuffer plaintext = sut.DecryptWithSessionId(
@@ -275,7 +275,7 @@ internal sealed class EncryptionFormatCompatibilityTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer sessionId = new(Convert.FromHexString(SessionSecret));
+		using PinnedBuffer sessionId = SecretFactory.CreateBuffer(Convert.FromHexString(SessionSecret));
 
 		byte[] blob = Convert.FromHexString(SessionBlob);
 

@@ -24,7 +24,7 @@ public sealed class ProgressScope : IDisposable
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ProgressScope" /> class.
 	/// </summary>
-	public ProgressScope(IMessenger messenger) => _messenger = messenger;
+	internal ProgressScope(IMessenger messenger) => _messenger = messenger;
 	#endregion
 
 	#region Methods

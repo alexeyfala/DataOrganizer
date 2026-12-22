@@ -75,11 +75,11 @@ public abstract class ExplorerItemBase : EntityBase
 	/// <summary>
 	/// The name that identifies <see cref="FileEntity" /> in serialized documents.
 	/// </summary>
-	public const string FileTypeName = "File";
+	internal const string FileTypeName = "File";
 
 	/// <summary>
 	/// The name that identifies <see cref="FolderEntity" /> in serialized documents.
 	/// </summary>
-	public const string FolderTypeName = "Folder";
+	internal const string FolderTypeName = "Folder";
 	#endregion
 }

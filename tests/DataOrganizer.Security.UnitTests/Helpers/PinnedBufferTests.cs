@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using DataOrganizer.Security.Helpers;
-using DataOrganizer.Shared.Extensions;
 using System;
 using System.Linq;
 
@@ -20,7 +19,7 @@ internal sealed class PinnedBufferTests
 	public void AsReadOnlySpan_Throws_After_Dispose()
 	{
 		// Arrange
-		PinnedBuffer sut = new(CreatePattern(16));
+		PinnedBuffer sut = new(16);
 
 		sut.Dispose();
 
@@ -63,7 +62,7 @@ internal sealed class PinnedBufferTests
 	public void AsSpan_Throws_After_Dispose()
 	{
 		// Arrange
-		PinnedBuffer sut = new(CreatePattern(16));
+		PinnedBuffer sut = new(16);
 
 		sut.Dispose();
 
@@ -77,41 +76,15 @@ internal sealed class PinnedBufferTests
 	}
 
 	/// <summary>
-	/// <see cref="PinnedBuffer" /> copying constructor: takes a snapshot of the source, so wiping the source leaves the buffer intact.
-	/// </summary>
-	[Test]
-	public void Constructor_Copies_The_Source()
-	{
-		// Arrange
-		byte[] source = CreatePattern(24);
-
-		byte[] expected = CreatePattern(24);
-
-		// Act
-		using PinnedBuffer sut = new(source);
-
-		source.ZeroMemory();
-
-		// Assert
-		sut
-			.Length
-			.Should()
-			.Be(expected.Length);
-
-		sut.AsReadOnlySpan()
-			.ToArray()
-			.Should()
-			.Equal(expected);
-	}
-
-	/// <summary>
 	/// <see cref="PinnedBuffer.Dispose" />: disposing zeroes the underlying buffer.
 	/// </summary>
 	[Test]
 	public void Dispose_Zeroes_The_Buffer()
 	{
 		// Arrange
-		PinnedBuffer sut = new(CreatePattern(16));
+		PinnedBuffer sut = new(16);
+
+		CreatePattern(16).CopyTo(sut.AsSpan());
 
 		// The view is taken before the disposal, after which none is handed out.
 		ReadOnlySpan<byte> view = sut.AsReadOnlySpan();

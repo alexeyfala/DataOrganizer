@@ -84,7 +84,7 @@ public static class FileTextCodec
 	/// Returns an encoding of <see cref="EncodingChoices" /> by its web name, with the byte order mark the bytes of a file
 	/// start with; <c>null</c> for a name the list does not hold.
 	/// </summary>
-	public static FileEncoding? Choose(ReadOnlySpan<byte> contents, string name)
+	internal static FileEncoding? Choose(ReadOnlySpan<byte> contents, string name)
 	{
 		if (!Encodings.TryGetValue(name, out Encoding? encoding))
 		{
@@ -100,16 +100,28 @@ public static class FileTextCodec
 	}
 
 	/// <summary>
+	/// Returns the byte values that each encoding of <see cref="EncodingChoices" /> cannot read alone or would not write
+	/// back the same, by web name.
+	/// </summary>
+	internal static FrozenDictionary<string, SearchValues<byte>> CreateUnreadableLoneBytes()
+	{
+		return Encodings.ToFrozenDictionary(
+			static x => x.Key,
+			static x => SearchValues.Create(FindUnreadableLoneBytes(x.Value)),
+			StringComparer.OrdinalIgnoreCase);
+	}
+
+	/// <summary>
 	/// Returns the encoding of the bytes of a file, with <see cref="Fallback" /> for the ones that are neither marked nor
 	/// UTF-8; <c>null</c> when they are not text.
 	/// </summary>
-	public static FileEncoding? Detect(ReadOnlySpan<byte> contents) => Detect(contents, Fallback);
+	internal static FileEncoding? Detect(ReadOnlySpan<byte> contents) => Detect(contents, Fallback);
 
 	/// <summary>
 	/// Returns the encoding of the bytes of a file, with a fallback for the ones that are neither marked nor UTF-8;
 	/// <c>null</c> when they are not text.
 	/// </summary>
-	public static FileEncoding? Detect(ReadOnlySpan<byte> contents, Encoding fallback)
+	internal static FileEncoding? Detect(ReadOnlySpan<byte> contents, Encoding fallback)
 	{
 		foreach (Encoding encoding in MarkedEncodings)
 		{
@@ -164,7 +176,7 @@ public static class FileTextCodec
 	/// Returns the web names of the encodings of <see cref="EncodingChoices" /> that cannot read the bytes of a file or
 	/// would not write them back the same.
 	/// </summary>
-	public static IReadOnlySet<string> FindUnreadableEncodings(ReadOnlySpan<byte> contents)
+	internal static IReadOnlySet<string> FindUnreadableEncodings(ReadOnlySpan<byte> contents)
 	{
 		byte[] values = GetByteValues(contents);
 
@@ -202,7 +214,7 @@ public static class FileTextCodec
 	/// Returns the text of the bytes of a file without the byte order mark; <c>null</c> when the encoding cannot read them
 	/// or would not write them back the same.
 	/// </summary>
-	public static string? TryDecode(ReadOnlySpan<byte> contents, FileEncoding encoding)
+	internal static string? TryDecode(ReadOnlySpan<byte> contents, FileEncoding encoding)
 	{
 		Encoding strict = CreateStrict(encoding.Encoding);
 
@@ -246,7 +258,7 @@ public static class FileTextCodec
 	/// Returns the bytes of a text in the encoding of a file, with its byte order mark; <c>null</c> when a character of the
 	/// text is not in the encoding, and then <paramref name="missingCharacter" /> holds it.
 	/// </summary>
-	public static byte[]? TryEncode(
+	internal static byte[]? TryEncode(
 		string text,
 		FileEncoding encoding,
 		out string? missingCharacter)
@@ -282,23 +294,11 @@ public static class FileTextCodec
 	/// Returns the text of the bytes of a file in the encoding chosen by its web name, or in the one found from the bytes
 	/// when there is no choice or it cannot read them; <c>null</c> when they are not text.
 	/// </summary>
-	public static FileText? TryRead(ReadOnlySpan<byte> contents, string? chosenEncoding)
+	internal static FileText? TryRead(ReadOnlySpan<byte> contents, string? chosenEncoding)
 	{
 		FileEncoding? chosen = chosenEncoding is null ? null : Choose(contents, chosenEncoding);
 
 		return ReadIn(contents, chosen) ?? ReadIn(contents, Detect(contents));
-	}
-
-	/// <summary>
-	/// Returns the byte values that each encoding of <see cref="EncodingChoices" /> cannot read alone or would not write
-	/// back the same, by web name.
-	/// </summary>
-	internal static FrozenDictionary<string, SearchValues<byte>> CreateUnreadableLoneBytes()
-	{
-		return Encodings.ToFrozenDictionary(
-			static x => x.Key,
-			static x => SearchValues.Create(FindUnreadableLoneBytes(x.Value)),
-			StringComparer.OrdinalIgnoreCase);
 	}
 	#endregion
 

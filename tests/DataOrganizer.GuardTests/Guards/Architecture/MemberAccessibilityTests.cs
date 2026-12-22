@@ -163,9 +163,11 @@ internal sealed class MemberAccessibilityTests
 		HashSet<INamedTypeSymbol> services,
 		INamedTypeSymbol exception)
 	{
+		// A required member cannot be less visible than its type (CS9032).
 		if (member.IsImplicitlyDeclared
 			|| member.IsOverride
 			|| member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)
+			|| member is IPropertySymbol { IsRequired: true } or IFieldSymbol { IsRequired: true }
 			|| InterfaceMembers.IsImplementation(member)
 			|| PrimaryConstructorMembers.IsDeclaredByParameters(member))
 		{

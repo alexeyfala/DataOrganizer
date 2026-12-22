@@ -3,7 +3,7 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// <summary>
 /// Text of a file read from its bytes, together with the encoding it is read in.
 /// </summary>
-public sealed record FileText
+internal sealed record FileText
 {
 	#region Properties
 	/// <summary>

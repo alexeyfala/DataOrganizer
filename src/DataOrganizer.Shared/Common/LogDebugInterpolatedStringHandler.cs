@@ -62,6 +62,6 @@ public ref struct LogDebugInterpolatedStringHandler
 	/// <summary>
 	/// Returns the built message and releases the rented buffer.
 	/// </summary>
-	public string ToStringAndClear() => _inner.ToStringAndClear();
+	internal string ToStringAndClear() => _inner.ToStringAndClear();
 	#endregion
 }

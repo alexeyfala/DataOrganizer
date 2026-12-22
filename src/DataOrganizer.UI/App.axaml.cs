@@ -66,7 +66,7 @@ public sealed class App : Application
 	/// Application-wide service provider for contexts that cannot use constructor injection. Set in
 	/// <see cref="OnFrameworkInitializationCompleted" />.
 	/// </summary>
-	public static IServiceProvider? Services { get; private set; }
+	internal static IServiceProvider? Services { get; private set; }
 	#endregion
 
 	#region Methods

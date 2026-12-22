@@ -97,14 +97,6 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
-	/// Lists every object of the hierarchy in the order of <see cref="EnumerableExtensions.Flatten{T}" />.
-	/// </summary>
-	public static IEnumerable<ExplorerItemDtoBase> Flatten(this IEnumerable<ExplorerItemDtoBase> hierarchy)
-	{
-		return hierarchy.Flatten(GetChildren);
-	}
-
-	/// <summary>
 	/// Counts files and folders in the hierarchy.
 	/// </summary>
 	public static HierarchyCounts GetCount(this IEnumerable<ExplorerItemDtoBase> hierarchy)
@@ -161,9 +153,17 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
+	/// Lists every object of the hierarchy in the order of <see cref="EnumerableExtensions.Flatten{T}" />.
+	/// </summary>
+	internal static IEnumerable<ExplorerItemDtoBase> Flatten(this IEnumerable<ExplorerItemDtoBase> hierarchy)
+	{
+		return hierarchy.Flatten(GetChildren);
+	}
+
+	/// <summary>
 	/// Sorts the sequence <see cref="ExplorerItemDtoBase" /> by <see cref="EntityDtoBase.Index" /> recursively.
 	/// </summary>
-	public static ExplorerItemDtoBase[] SortByIndexRecursively(this ExplorerItemDtoBase[] hierarchy)
+	internal static ExplorerItemDtoBase[] SortByIndexRecursively(this ExplorerItemDtoBase[] hierarchy)
 	{
 		hierarchy
 			.OfType<FolderDto>()
@@ -175,7 +175,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Sorts the children of a folder and of every folder inside it by <see cref="EntityDtoBase.Index" />.
 	/// </summary>
-	public static void SortChildrenByIndexRecursively(this FolderDto target)
+	internal static void SortChildrenByIndexRecursively(this FolderDto target)
 	{
 		// Stryker disable once Block,Statement : an empty list has nothing to sort, so the early return only saves the walk
 		if (target.Children.Count == 0)
@@ -196,7 +196,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Converts flat sequences <see cref="FolderDto" /> and <see cref="FileDto" /> into a single hierarchical one.
 	/// </summary>
-	public static IEnumerable<ExplorerItemDtoBase> ToHierarchical(this FolderDto[] folders, FileDto[] files)
+	internal static IEnumerable<ExplorerItemDtoBase> ToHierarchical(this FolderDto[] folders, FileDto[] files)
 	{
 		Dictionary<Guid, FolderDto> foldersById = folders.ToDictionary(x => x.Id);
 

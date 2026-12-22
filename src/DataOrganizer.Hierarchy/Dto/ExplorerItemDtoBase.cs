@@ -51,14 +51,6 @@ public closed partial class ExplorerItemDtoBase : EntityDtoBase, INamed
 
 	#region Methods
 	/// <summary>
-	/// Searches parent object by a condition.
-	/// </summary>
-	public FolderDto? FindParent(Predicate<FolderDto> condition)
-	{
-		return GetAllParents().FirstOrDefault(x => condition(x));
-	}
-
-	/// <summary>
 	/// Searches the password keeper the object belongs to; <c>null</c> when there is none.
 	/// </summary>
 	public virtual FolderDto? FindPasswordKeeper() => FindParent(x => x.IsPasswordKeeper());
@@ -87,6 +79,14 @@ public closed partial class ExplorerItemDtoBase : EntityDtoBase, INamed
 
 			item = item.Parent;
 		}
+	}
+
+	/// <summary>
+	/// Searches parent object by a condition.
+	/// </summary>
+	internal FolderDto? FindParent(Predicate<FolderDto> condition)
+	{
+		return GetAllParents().FirstOrDefault(x => condition(x));
 	}
 	#endregion
 }
