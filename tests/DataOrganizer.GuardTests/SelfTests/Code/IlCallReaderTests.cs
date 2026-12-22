@@ -93,6 +93,30 @@ internal sealed class IlCallReaderTests
 			.Should()
 			.BeEquivalentTo(expected);
 	}
+
+	/// <summary>
+	/// <see cref="IlCallReader.ReadMethodsCalledBy" />: only the calls of the chosen methods are read.
+	/// </summary>
+	[Test]
+	public void ReadMethodsCalledBy_Leaves_Out_The_Calls_Of_Other_Methods()
+	{
+		// Arrange
+		Assembly assembly = CompilationFactory.LoadAssembly(CompilationFactory.CreateCompilation(SourceMarkup.Parse(
+			"class C { static void M() { } static void N() { } static void A() => M(); static void B() => N(); }")));
+
+		// Act
+		string[] called =
+		[
+			.. IlCallReader
+				.ReadMethodsCalledBy(assembly, static x => x.Name == "A")
+				.Select(static x => x.Name)
+		];
+
+		// Assert
+		called
+			.Should()
+			.Equal("M");
+	}
 	#endregion
 
 	#region Helpers

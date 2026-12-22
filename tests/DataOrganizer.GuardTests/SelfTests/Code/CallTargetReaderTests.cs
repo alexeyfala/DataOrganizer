@@ -45,6 +45,38 @@ internal sealed class CallTargetReaderTests
 	}
 
 	/// <summary>
+	/// <see cref="CallTargetReader.IsCalled" />: a call of the method or of the interface member it implements runs it, an
+	/// accessor too; a call of another member does not.
+	/// </summary>
+	[TestCase("class C { public void M() { } }", "M", "M:C.M", true)]
+	[TestCase("interface I { void M(); } class C : I { public void M() { } }", "M", "M:I.M", true)]
+	[TestCase("interface I { int P { get; } } class C : I { public int P => 0; }", "get_P", "M:I.get_P", true)]
+	[TestCase("class C { public void M() { } public void N() { } }", "M", "M:C.N", false)]
+	public void IsCalled_Tells_Whether_The_Call_Runs_The_Method(
+		string source,
+		string name,
+		string calledId,
+		bool expected)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source));
+
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation)];
+
+		IMethodSymbol method = CompilationFactory.GetMethod(compilation, name);
+
+		HashSet<string> calledIds = [calledId];
+
+		// Act
+		bool isCalled = CallTargetReader.IsCalled(method, types, calledIds);
+
+		// Assert
+		isCalled
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="CallTargetReader.ServesLibrary" />: a method that overrides or implements a member of a library, for its
 	/// type or a derived one, serves it; one that only serves the code does not.
 	/// </summary>

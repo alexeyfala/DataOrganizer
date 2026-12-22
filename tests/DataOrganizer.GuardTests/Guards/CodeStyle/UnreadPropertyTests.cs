@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
@@ -95,9 +96,17 @@ internal sealed class UnreadPropertyTests
 
 		IPropertySymbol[] properties = [.. EnumerateProperties(compilation)];
 
-		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		// Act
+		HashSet<string> calledInMarkup =
+		[
+			.. AppAssemblies
+				.Enumerate()
+				.SelectMany(CompiledMarkupReader.ReadCalledMethods)
+				.Select(DocumentationIdWriter.Write)
+		];
+
 		ILookup<string, PropertyRead> reads = PropertyReadReader
 			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
@@ -105,7 +114,8 @@ internal sealed class UnreadPropertyTests
 		string[] unread =
 		[
 			.. properties
-				.Where(x => !markupNames.Contains(x.Name) && !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x)))
+				.Where(x => !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x))
+					&& !(x.GetMethod is { } getter && CallTargetReader.IsCalled(getter, types, calledInMarkup)))
 				.Select(static x => SymbolDescription.Describe(x))
 		];
 

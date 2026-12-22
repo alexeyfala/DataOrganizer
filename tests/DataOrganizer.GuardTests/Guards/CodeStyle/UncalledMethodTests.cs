@@ -79,7 +79,7 @@ internal sealed class UncalledMethodTests
 		string[] uncalled =
 		[
 			.. methods
-				.Where(x => !calledNames.Contains(x.Name) && !IsCalled(x, types, calledIds))
+				.Where(x => !calledNames.Contains(x.Name) && !CallTargetReader.IsCalled(x, types, calledIds))
 				.Select(static x => SymbolDescription.Describe(x))
 		];
 
@@ -134,19 +134,6 @@ internal sealed class UncalledMethodTests
 			.Distinct()
 			.Where(x => !loaded.Contains(x))
 			.Select(static x => $"{RepositoryFiles.SourcePrefix}{x}/");
-	}
-
-	/// <summary>
-	/// Tells whether the application calls a method or a member whose calls run it.
-	/// </summary>
-	private static bool IsCalled(
-		IMethodSymbol method,
-		INamedTypeSymbol[] types,
-		HashSet<string> calledIds)
-	{
-		return CallTargetReader
-			.FindTargets(method, types)
-			.Any(x => calledIds.Contains(x.GetDocumentationCommentId()!));
 	}
 
 	/// <summary>

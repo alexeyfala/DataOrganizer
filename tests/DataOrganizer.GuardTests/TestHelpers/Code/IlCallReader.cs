@@ -72,9 +72,16 @@ internal static class IlCallReader
 	/// Enumerates the methods, constructors aside, that the code of an assembly calls, takes as a delegate or loads as
 	/// a handle, each as declared.
 	/// </summary>
-	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly)
+	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly) => ReadMethodsCalledBy(assembly, static _ => true);
+
+	/// <summary>
+	/// Enumerates the methods that the chosen methods and constructors of an assembly call, as
+	/// <see cref="ReadCalledMethods" /> does for all of them.
+	/// </summary>
+	public static IEnumerable<MethodInfo> ReadMethodsCalledBy(Assembly assembly, Func<MethodBase, bool> isCaller)
 	{
 		return EnumerateMethods(assembly)
+			.Where(isCaller)
 			.SelectMany(static x => ReadMethodOperands(x, CallOpCodes))
 			.OfType<MethodInfo>()
 			.Where(static x => x.DeclaringType is { IsArray: false })

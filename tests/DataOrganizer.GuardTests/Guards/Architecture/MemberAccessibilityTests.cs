@@ -3,6 +3,7 @@ using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
+using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -27,6 +28,62 @@ internal sealed class MemberAccessibilityTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// A member of a public interface of a library is needed by another project of the application, which names it or
+	/// implements the interface; a member only its own project needs belongs to an internal interface. The tests do not
+	/// count.
+	/// </summary>
+	[Test]
+	public void Interface_Members_Used_Only_By_Their_Project_Are_In_Internal_Interfaces()
+	{
+		// Arrange
+		CSharpCompilation compilation = SourceCompilation.Get();
+
+		SourceProject[] projects = SourceProjectReader.ReadProjects();
+
+		Dictionary<INamedTypeSymbol, SourceProject> owners = SourceProjectReader.FindPublicTypes(compilation, projects);
+
+		ISymbol[] members =
+		[
+			.. owners
+				.Keys
+				.Where(static x => x.TypeKind == TypeKind.Interface)
+				.SelectMany(static x => x.GetMembers())
+				.Where(static x => x is IPropertySymbol or IEventSymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary })
+		];
+
+		// Act
+		HashSet<ISymbol> needed =
+		[
+			with(SymbolEqualityComparer.Default),
+			.. EnumerateImplementedByOthers(
+				compilation,
+				projects,
+				owners),
+			.. EnumerateNamedInCode(
+				compilation,
+				projects,
+				owners),
+			.. EnumerateNamedInCompiledCode(members, owners)
+		];
+
+		string[] wide =
+		[
+			.. members
+				.Where(x => !needed.Contains(x))
+				.Select(static x => SymbolDescription.Describe(x, $"{x.Name} can move to an internal interface"))
+		];
+
+		// Assert
+		members
+			.Should()
+			.NotBeEmpty();
+
+		wide
+			.Should()
+			.HaveCount(0);
+	}
+
 	/// <summary>
 	/// A public or protected member of a public type of a library is internal, or private protected if protected, when
 	/// no other project of the application needs it; the tests do not count.
@@ -80,7 +137,7 @@ internal sealed class MemberAccessibilityTests
 				projects,
 				owners),
 			.. EnumerateNamedInCompiledCode(members, owners),
-			.. EnumerateNamedInMarkup(members, owners)
+			.. EnumerateReadInMarkup(members, owners)
 		];
 
 		string[] wide =
@@ -102,6 +159,23 @@ internal sealed class MemberAccessibilityTests
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Enumerates the members of the public interfaces that a type of another project implements or extends: an internal
+	/// interface would be out of its reach.
+	/// </summary>
+	private static IEnumerable<ISymbol> EnumerateImplementedByOthers(
+		Compilation compilation,
+		SourceProject[] projects,
+		Dictionary<INamedTypeSymbol, SourceProject> owners)
+	{
+		return projects.SelectMany(project => DeclaredTypeReader
+			.FindTypes(compilation, project.Folder)
+			.SelectMany(static x => x.AllInterfaces)
+			.Select(static x => x.OriginalDefinition)
+			.Where(x => owners.TryGetValue(x, out SourceProject? owner) && owner.Name != project.Name)
+			.SelectMany(static x => x.GetMembers()));
+	}
+
 	/// <summary>
 	/// Enumerates the members of public types that the C# of another project names or reaches.
 	/// </summary>
@@ -129,18 +203,21 @@ internal sealed class MemberAccessibilityTests
 	}
 
 	/// <summary>
-	/// Enumerates the members of other projects that the markup of the application project names, matched by name.
+	/// Enumerates the members of other projects that <c>x:Static</c> reads in the markup of the application project, matched
+	/// by the names of the type and the member: the compiler of the markup copies a constant by value, so the compiled
+	/// markup names no member for it.
 	/// </summary>
-	private static IEnumerable<ISymbol> EnumerateNamedInMarkup(ISymbol[] members, Dictionary<INamedTypeSymbol, SourceProject> owners)
+	private static IEnumerable<ISymbol> EnumerateReadInMarkup(ISymbol[] members, Dictionary<INamedTypeSymbol, SourceProject> owners)
 	{
-		HashSet<string> names =
+		HashSet<MarkupStaticMember> read =
 		[
 			.. RepositoryFiles
 				.EnumerateProjectMarkup()
-				.SelectMany(static x => MarkupReadReader.EnumerateNames(x.Document))
+				.SelectMany(static x => MarkupStaticReader.EnumerateMembers(x.Document))
 		];
 
-		return members.Where(x => owners[x.ContainingType].Name != RepositoryFiles.ProjectFolder && names.Contains(x.Name));
+		return members.Where(x => owners[x.ContainingType].Name != RepositoryFiles.ProjectFolder
+			&& read.Contains(new(x.ContainingType.Name, x.Name)));
 	}
 
 	/// <summary>

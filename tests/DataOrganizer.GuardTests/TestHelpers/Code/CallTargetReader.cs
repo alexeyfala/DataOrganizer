@@ -45,6 +45,17 @@ internal static class CallTargetReader
 	}
 
 	/// <summary>
+	/// Tells whether one of the called methods, given by their documentation comment ids, runs a method.
+	/// </summary>
+	public static bool IsCalled(
+		IMethodSymbol method,
+		IReadOnlyCollection<INamedTypeSymbol> types,
+		IReadOnlySet<string> calledIds)
+	{
+		return FindTargets(method, types).Any(x => calledIds.Contains(x.GetDocumentationCommentId()!));
+	}
+
+	/// <summary>
 	/// Tells whether a call of a member of a library may run a method: the method overrides or implements one.
 	/// </summary>
 	public static bool ServesLibrary(IMethodSymbol method, IReadOnlyCollection<INamedTypeSymbol> types)
