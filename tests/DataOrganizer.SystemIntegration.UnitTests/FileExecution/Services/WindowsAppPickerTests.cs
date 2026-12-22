@@ -4,15 +4,15 @@ using System.Runtime.Versioning;
 namespace DataOrganizer.SystemIntegration.UnitTests.FileExecution.Services;
 
 /// <summary>
-/// Tests of <see cref="WindowsAppPickerService" /> type.
+/// Tests of <see cref="WindowsAppPicker" /> type.
 /// </summary>
 [SupportedOSPlatform("windows")]
 [TestFixture]
-internal sealed class WindowsAppPickerServiceTests
+internal sealed class WindowsAppPickerTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="WindowsAppPickerService.ExtractExecutablePath" />: parses both quoted and unquoted "open command" forms.
+	/// <see cref="WindowsAppPicker.ExtractExecutablePath" />: parses both quoted and unquoted "open command" forms.
 	/// </summary>
 	[TestCase("\"C:\\Program Files\\App\\app.exe\" \"%1\"", ExpectedResult = "C:\\Program Files\\App\\app.exe")]
 	[TestCase("app.exe %1", ExpectedResult = "app.exe")]
@@ -21,7 +21,7 @@ internal sealed class WindowsAppPickerServiceTests
 	[TestCase("\"C:\\App\\app.exe", ExpectedResult = null)]
 	public string? ExtractExecutablePath_Parses_Open_Command(string command)
 	{
-		return WindowsAppPickerService.ExtractExecutablePath(command);
+		return WindowsAppPicker.ExtractExecutablePath(command);
 	}
 	#endregion
 }

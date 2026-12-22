@@ -1,22 +1,15 @@
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
-using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <summary>
-/// Stand-in for operating systems that have no application picker; reports no candidates.
+/// Stand-in for operating systems that have no application picker; describes no program.
 /// </summary>
-internal sealed class UnsupportedAppPickerService : IAppPickerService
+internal sealed class UnsupportedAppInfoFactory : IAppInfoFactory
 {
 	#region Methods
 	/// <inheritdoc />
 	public AssociatedAppInfo? CreateFromPath(string appPath) => null;
-
-	/// <inheritdoc />
-	public Task<AssociatedAppInfo?> PickAppAsync(string filePath)
-	{
-		return Task.FromResult<AssociatedAppInfo?>(null);
-	}
 	#endregion
 }

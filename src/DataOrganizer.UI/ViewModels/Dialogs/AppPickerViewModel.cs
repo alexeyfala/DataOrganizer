@@ -68,7 +68,7 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 			return;
 		}
 
-		if (_appPicker.CreateFromPath(filePaths[0]) is not { } info)
+		if (_appInfoFactory.CreateFromPath(filePaths[0]) is not { } info)
 		{
 			return;
 		}
@@ -90,8 +90,8 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 	#endregion
 
 	#region Data
-	/// <inheritdoc cref="IAppPickerService" />
-	private readonly IAppPickerService _appPicker;
+	/// <inheritdoc cref="IAppInfoFactory" />
+	private readonly IAppInfoFactory _appInfoFactory;
 
 	/// <inheritdoc cref="IFileSystemPicker" />
 	private readonly IFileSystemPicker _fileSystemPicker;
@@ -102,12 +102,12 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 	/// Initializes a new instance of the <see cref="AppPickerViewModel" /> class.
 	/// </summary>
 	public AppPickerViewModel(
-		IAppPickerService appPicker,
+		IAppInfoFactory appInfoFactory,
 		IDialogCloser dialogCloser,
 		IFileSystemPicker fileSystemPicker,
 		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
-		_appPicker = appPicker;
+		_appInfoFactory = appInfoFactory;
 
 		_fileSystemPicker = fileSystemPicker;
 	}

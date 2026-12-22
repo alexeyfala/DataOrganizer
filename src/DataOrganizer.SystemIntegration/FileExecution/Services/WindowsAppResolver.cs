@@ -14,8 +14,8 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 internal sealed class WindowsAppResolver : IAppResolver
 {
 	#region Data
-	/// <inheritdoc cref="IAppPickerService" />
-	private readonly IAppPickerService _appPicker;
+	/// <inheritdoc cref="IAppPicker" />
+	private readonly IAppPicker _appPicker;
 
 	/// <inheritdoc cref="IFileAssociationService" />
 	private readonly IFileAssociationService _fileAssociation;
@@ -29,7 +29,7 @@ internal sealed class WindowsAppResolver : IAppResolver
 	/// Initializes a new instance of the <see cref="WindowsAppResolver" /> class.
 	/// </summary>
 	public WindowsAppResolver(
-		IAppPickerService appPicker,
+		IAppPicker appPicker,
 		IFileAssociationService fileAssociation,
 		ILogger logger)
 	{

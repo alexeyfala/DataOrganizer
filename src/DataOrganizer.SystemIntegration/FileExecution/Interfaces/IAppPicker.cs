@@ -7,15 +7,9 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// Bridge between OS-level "open with" candidate enumeration and the UI dialog
 /// that lets the user pick one of the candidates.
 /// </summary>
-public interface IAppPickerService
+internal interface IAppPicker
 {
 	#region Methods
-	/// <summary>
-	/// Builds an <see cref="AssociatedAppInfo" /> from a user-chosen executable path; <c>null</c> when
-	/// <paramref name="appPath" /> is empty.
-	/// </summary>
-	AssociatedAppInfo? CreateFromPath(string appPath);
-
 	/// <summary>
 	/// Enumerates applications that can open <paramref name="filePath" /> and shows the
 	/// picker dialog. Returns the selected <see cref="AssociatedAppInfo" /> or

@@ -27,6 +27,29 @@ internal sealed class ServiceCollectionExtensionsTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: a program the user chose by its file is
+	/// described the way of the operating system the application runs on.
+	/// </summary>
+	[Test]
+	public void AddSystemIntegrationServices_Picks_The_App_Info_Factory_Of_The_Operating_System()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		// Act
+		services.AddSystemIntegrationServices();
+
+		// Assert
+		services
+			.Should()
+			.ContainSingle(x => x.ServiceType == typeof(IAppInfoFactory))
+			.Which
+			.ImplementationType
+			.Should()
+			.Be(OperatingSystem.IsWindows() ? typeof(WindowsAppInfoFactory) : typeof(UnsupportedAppInfoFactory));
+	}
+
+	/// <summary>
 	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: the program that opens a file is chosen
 	/// the way of the operating system the application runs on.
 	/// </summary>

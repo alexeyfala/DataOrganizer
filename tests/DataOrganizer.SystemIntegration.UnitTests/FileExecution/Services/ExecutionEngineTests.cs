@@ -1326,7 +1326,7 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
@@ -1964,7 +1964,7 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 

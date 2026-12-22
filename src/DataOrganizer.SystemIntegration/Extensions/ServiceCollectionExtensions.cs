@@ -83,7 +83,8 @@ public static class ServiceCollectionExtensions
 	{
 		if (OperatingSystem.IsWindows())
 		{
-			services.AddTransient<IAppPickerService, WindowsAppPickerService>();
+			services.AddTransient<IAppInfoFactory, WindowsAppInfoFactory>();
+			services.AddTransient<IAppPicker, WindowsAppPicker>();
 			services.AddTransient<IAppResolver, WindowsAppResolver>();
 			services.AddTransient<IExecutingFileHolderFinder, WindowsExecutingFileHolderFinder>();
 			services.AddTransient<IFileAssociationService, FileAssociationService>();
@@ -91,7 +92,7 @@ public static class ServiceCollectionExtensions
 			return;
 		}
 
-		services.AddTransient<IAppPickerService, UnsupportedAppPickerService>();
+		services.AddTransient<IAppInfoFactory, UnsupportedAppInfoFactory>();
 		services.AddTransient<IAppResolver, SystemAppResolver>();
 		services.AddTransient<IExecutingFileHolderFinder, UnsupportedExecutingFileHolderFinder>();
 	}

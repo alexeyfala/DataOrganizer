@@ -1,5 +1,6 @@
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
+using DataOrganizer.SystemIntegration.FileExecution.Helpers;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using Microsoft.Win32;
 using Serilog;
@@ -12,35 +13,21 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading.Tasks;
-using DrawingBitmap = System.Drawing.Bitmap;
-using Icon = System.Drawing.Icon;
-using ImageFormat = System.Drawing.Imaging.ImageFormat;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <summary>
-/// Windows implementation of <see cref="IAppPickerService" />, which enumerates the candidate applications of a file
+/// Windows implementation of <see cref="IAppPicker" />, which enumerates the candidate applications of a file
 /// through shell32 <c>SHAssocEnumHandlers</c>.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal sealed partial class WindowsAppPickerService : IAppPickerService
+internal sealed partial class WindowsAppPicker : IAppPicker
 {
 	#region Data
 	/// <summary>
 	/// Success code of a COM call, <c>S_OK</c> in the Windows headers.
 	/// </summary>
 	private const int HResultOk = 0;
-
-	/// <summary>
-	/// <c>SHGetFileInfo</c> flag: fill in the icon handle of the file.
-	/// </summary>
-	private const uint SHGFI_ICON = 0x000000100;
-
-	/// <summary>
-	/// <c>SHGetFileInfo</c> flag: take the large icon rather than the small one.
-	/// Large is the default size, hence the zero.
-	/// </summary>
-	private const uint SHGFI_LARGEICON = 0x000000000;
 
 	/// <inheritdoc cref="IAppPickerPrompt" />
 	private readonly IAppPickerPrompt _appPickerPrompt;
@@ -54,10 +41,10 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 
 	#region Constructors
 	/// <summary>
-	/// Initializes a new instance of the <see cref="WindowsAppPickerService" /> class.
+	/// Initializes a new instance of the <see cref="WindowsAppPicker" /> class.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	public WindowsAppPickerService(
+	public WindowsAppPicker(
 		IAppPickerPrompt appPickerPrompt,
 		IFileSystem fileSystem,
 		ILogger logger)
@@ -71,23 +58,6 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 	#endregion
 
 	#region Methods
-	/// <inheritdoc />
-	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	public AssociatedAppInfo? CreateFromPath(string appPath)
-	{
-		if (string.IsNullOrEmpty(appPath))
-		{
-			return null;
-		}
-
-		return new()
-		{
-			AppName = Path.GetFileNameWithoutExtension(appPath),
-			AppPath = appPath,
-			IconPng = TryLoadIcon(appPath)
-		};
-	}
-
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
 	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath)
@@ -198,7 +168,7 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 		{
 			AppName = Path.GetFileNameWithoutExtension(subkeyName),
 			AppPath = appPath,
-			IconPng = TryLoadIcon(appPath)
+			IconPng = ShellIconLoader.TryLoad(appPath)
 		};
 	}
 
@@ -242,51 +212,8 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 		{
 			AppName = ResolveFriendlyName(appKey, subkeyName),
 			AppPath = executablePath,
-			IconPng = TryLoadIcon(executablePath)
+			IconPng = ShellIconLoader.TryLoad(executablePath)
 		};
-	}
-
-	/// <summary>
-	/// Loads the large shell icon for <paramref name="appPath" /> as a PNG
-	/// image; <c>null</c> on any failure.
-	/// </summary>
-	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	private static byte[]? TryLoadIcon(string appPath)
-	{
-		NativeMethods.SHFILEINFO info = default;
-
-		IntPtr handle = NativeMethods.SHGetFileInfo(
-			appPath,
-			0,
-			ref info,
-			(uint)Marshal.SizeOf<NativeMethods.SHFILEINFO>(),
-			SHGFI_ICON | SHGFI_LARGEICON);
-
-		if (handle == IntPtr.Zero || info.hIcon == IntPtr.Zero)
-		{
-			return null;
-		}
-
-		try
-		{
-			using Icon icon = (Icon)Icon.FromHandle(info.hIcon).Clone();
-
-			using DrawingBitmap gdiBitmap = icon.ToBitmap();
-
-			using MemoryStream memoryStream = new();
-
-			gdiBitmap.Save(memoryStream, ImageFormat.Png);
-
-			return memoryStream.ToArray();
-		}
-		catch
-		{
-			return null;
-		}
-		finally
-		{
-			_ = NativeMethods.DestroyIcon(info.hIcon);
-		}
 	}
 
 	/// <summary>
@@ -473,25 +400,18 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 		{
 			AppName = uiName,
 			AppPath = appPath,
-			IconPng = TryLoadIcon(appPath)
+			IconPng = ShellIconLoader.TryLoad(appPath)
 		};
 	}
 	#endregion
 
 	#region Nested Types
 	/// <summary>
-	/// Native functions of the Windows shell for the handlers and icons of files, with their types.
+	/// Native functions of the Windows shell for the handlers of files, with their types.
 	/// </summary>
 	private static partial class NativeMethods
 	{
 		#region Methods
-		/// <summary>
-		/// Destroys an icon and frees the memory it takes.
-		/// </summary>
-		[LibraryImport("user32.dll")]
-		[return: MarshalAs(UnmanagedType.Bool)]
-		internal static partial bool DestroyIcon(IntPtr hIcon);
-
 		/// <summary>
 		/// Enumerates the handlers registered for a file type. Stays <c>[DllImport]</c>: only the
 		/// built-in marshaller builds the wrapper for an <c>out</c> parameter of a <c>[ComImport]</c>
@@ -502,17 +422,6 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 			[MarshalAs(UnmanagedType.LPWStr)] string? pszExtra,
 			AssocFilter afFilter,
 			[MarshalAs(UnmanagedType.Interface)] out IEnumAssocHandlers? ppEnumHandler);
-
-		/// <summary>
-		/// Reads information about a file, such as its icon.
-		/// </summary>
-		[LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW", StringMarshalling = StringMarshalling.Utf16)]
-		internal static partial IntPtr SHGetFileInfo(
-			string pszPath,
-			uint dwFileAttributes,
-			ref SHFILEINFO psfi,
-			uint cbFileInfo,
-			uint uFlags);
 
 		/// <summary>
 		/// Resolves an indirect string, such as a reference to a string resource, into its text.
@@ -617,39 +526,6 @@ internal sealed partial class WindowsAppPickerService : IAppPickerService
 				int celt,
 				[Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] IAssocHandler[] rgelt,
 				out int pceltFetched);
-		}
-
-		/// <summary>
-		/// Blittable mirror of the native <c>SHFILEINFOW</c> struct; string fields use
-		/// <c>fixed char[N]</c> buffers.
-		/// </summary>
-		[StructLayout(LayoutKind.Sequential)]
-		internal unsafe struct SHFILEINFO
-		{
-			/// <summary>
-			/// Handle of the icon of the file.
-			/// </summary>
-			public IntPtr hIcon;
-
-			/// <summary>
-			/// Index of the icon in the system image list.
-			/// </summary>
-			public int iIcon;
-
-			/// <summary>
-			/// Attributes of the file.
-			/// </summary>
-			public uint dwAttributes;
-
-			/// <summary>
-			/// Display name of the file.
-			/// </summary>
-			public fixed char szDisplayName[260];
-
-			/// <summary>
-			/// Description of the type of the file.
-			/// </summary>
-			public fixed char szTypeName[80];
 		}
 		#endregion
 	}
