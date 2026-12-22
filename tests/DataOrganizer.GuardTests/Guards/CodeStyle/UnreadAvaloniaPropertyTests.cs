@@ -47,6 +47,8 @@ internal sealed class UnreadAvaloniaPropertyTests
 				.Where(x => !AddsOwnerToFrameworkProperty(compilation, x.Field))
 		];
 
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
 		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
 
 		// Act
@@ -59,7 +61,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 		string[] unread =
 		[
 			.. properties
-				.Where(x => !markupNames.Contains(x.Name) && !referenced.Contains(x) && !ReadsWrapper(x, reads[x.Name]))
+				.Where(x => !markupNames.Contains(x.Name) && !referenced.Contains(x) && !ReadsWrapper(x, reads[x.Name], types))
 				.Select(static x => SymbolDescription.Describe(x.Field))
 		];
 
@@ -181,10 +183,13 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Tells whether the code reads the wrapper of a property outside the members that stand for the property, as the
 	/// getter of a direct property in its registration.
 	/// </summary>
-	private static bool ReadsWrapper(AvaloniaPropertyDeclaration property, IEnumerable<PropertyRead> reads)
+	private static bool ReadsWrapper(
+		AvaloniaPropertyDeclaration property,
+		IEnumerable<PropertyRead> reads,
+		INamedTypeSymbol[] types)
 	{
 		return property.Wrapper is { } wrapper
-			&& reads.Any(x => PropertyReadReader.Reads(x, wrapper) && !IsInside(property, x.FilePath, x.Span));
+			&& reads.Any(x => PropertyReadReader.Reads(x, wrapper, types) && !IsInside(property, x.FilePath, x.Span));
 	}
 	#endregion
 }

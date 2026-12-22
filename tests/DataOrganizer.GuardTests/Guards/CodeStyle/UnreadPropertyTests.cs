@@ -94,9 +94,9 @@ internal sealed class UnreadPropertyTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		IPropertySymbol[] properties = [.. EnumerateProperties(compilation)];
-
 		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
+		IPropertySymbol[] properties = [.. EnumerateProperties(compilation, types)];
 
 		// Act
 		HashSet<string> calledInMarkup =
@@ -114,7 +114,7 @@ internal sealed class UnreadPropertyTests
 		string[] unread =
 		[
 			.. properties
-				.Where(x => !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x))
+				.Where(x => !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x, types))
 					&& !(x.GetMethod is { } getter && CallTargetReader.IsCalled(getter, types, calledInMarkup)))
 				.Select(static x => SymbolDescription.Describe(x))
 		];
@@ -156,7 +156,7 @@ internal sealed class UnreadPropertyTests
 	/// Enumerates the properties of the application that are not private, positional ones of records included: no
 	/// indexer, no wrapper of a property of Avalonia, no override or implementation of a member outside the solution.
 	/// </summary>
-	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation)
+	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation, INamedTypeSymbol[] types)
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
@@ -165,13 +165,12 @@ internal sealed class UnreadPropertyTests
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
-		return DeclaredTypeReader
-			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
+		return types
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
 				&& !wrappers.Contains(x)
-				&& !ServesOutside(x));
+				&& !CallTargetReader.ServesLibrary((x.GetMethod ?? x.SetMethod)!, types));
 	}
 
 	/// <summary>
@@ -193,31 +192,6 @@ internal sealed class UnreadPropertyTests
 		}
 
 		return name + CommandSuffix;
-	}
-
-	/// <summary>
-	/// Tells whether a property overrides or implements a member outside the solution, which the framework reads.
-	/// </summary>
-	private static bool ServesOutside(IPropertySymbol property)
-	{
-		IPropertySymbol root = property;
-
-		while (root.OverriddenProperty is { } overridden)
-		{
-			root = overridden;
-		}
-
-		if (root.Locations.All(static x => x.IsInMetadata))
-		{
-			return true;
-		}
-
-		return property
-			.ContainingType
-			.AllInterfaces
-			.Where(static x => x.Locations.All(static location => location.IsInMetadata))
-			.SelectMany(x => x.GetMembers(property.Name).OfType<IPropertySymbol>())
-			.Any(x => SymbolEqualityComparer.Default.Equals(property.ContainingType.FindImplementationForInterfaceMember(x), property));
 	}
 	#endregion
 }

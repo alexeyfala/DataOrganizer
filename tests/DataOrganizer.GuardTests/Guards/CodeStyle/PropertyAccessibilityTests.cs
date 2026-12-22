@@ -36,7 +36,9 @@ internal sealed class PropertyAccessibilityTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		IPropertySymbol[] properties = [.. EnumerateProperties(compilation)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
+		IPropertySymbol[] properties = [.. EnumerateProperties(compilation, types)];
 
 		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
 
@@ -45,7 +47,7 @@ internal sealed class PropertyAccessibilityTests
 			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
-		IPropertySymbol[] readInside = [.. properties.Where(x => !markupNames.Contains(x.Name) && IsReadOnlyInside(x, reads[x.Name]))];
+		IPropertySymbol[] readInside = [.. properties.Where(x => !markupNames.Contains(x.Name) && IsReadOnlyInside(x, reads[x.Name], types))];
 
 		// Only the properties read inside their type need their writes, which the whole compilation holds.
 		ILookup<string, PropertyWrite> writes = PropertyWriteReader
@@ -89,7 +91,7 @@ internal sealed class PropertyAccessibilityTests
 	/// positional property of a record, no wrapper of a property of Avalonia, no content property of the markup, no
 	/// member of an interface or its implementation, no virtual, abstract or overriding property.
 	/// </summary>
-	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation)
+	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation, INamedTypeSymbol[] types)
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
@@ -97,8 +99,6 @@ internal sealed class PropertyAccessibilityTests
 				.Select(static x => x.Wrapper)
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
-
-		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		return types
 			.Where(static x => x.TypeKind != TypeKind.Interface)
@@ -124,9 +124,12 @@ internal sealed class PropertyAccessibilityTests
 	/// <summary>
 	/// Tells whether the code of the application reads a property, and only inside its type.
 	/// </summary>
-	private static bool IsReadOnlyInside(IPropertySymbol property, IEnumerable<PropertyRead> reads)
+	private static bool IsReadOnlyInside(
+		IPropertySymbol property,
+		IEnumerable<PropertyRead> reads,
+		INamedTypeSymbol[] types)
 	{
-		PropertyRead[] own = [.. reads.Where(x => PropertyReadReader.Reads(x, property))];
+		PropertyRead[] own = [.. reads.Where(x => PropertyReadReader.Reads(x, property, types))];
 
 		return own.Length > 0 && own.All(x => EnclosingTypeReader.IsInside(x.Reader, property.ContainingType));
 	}
