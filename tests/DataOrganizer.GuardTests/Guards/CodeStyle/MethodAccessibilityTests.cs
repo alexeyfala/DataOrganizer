@@ -45,8 +45,8 @@ internal sealed class MethodAccessibilityTests
 			.. methods.Where(x => callers[x.GetDocumentationCommentId()!].All(caller => IsInside(caller, x.ContainingType)))
 		];
 
-		ILookup<string, MethodReference> references = MethodReferenceReader
-			.FindReferences(compilation, [.. uncalledOutside.Select(static x => x.Name).Distinct()])
+		ILookup<string, NamedReference<IMethodSymbol>> references = NamedReferenceReader
+			.FindReferences<IMethodSymbol>(compilation, [.. uncalledOutside.Select(static x => x.Name).Distinct()])
 			.ToLookup(static x => x.Name);
 
 		string[] wide =
@@ -117,10 +117,10 @@ internal sealed class MethodAccessibilityTests
 	/// </summary>
 	private static bool IsNamedOnlyInside(
 		IMethodSymbol method,
-		IEnumerable<MethodReference> references,
+		IEnumerable<NamedReference<IMethodSymbol>> references,
 		bool isCalled)
 	{
-		MethodReference[] own = [.. references.Where(x => MethodReferenceReader.Refers(x, method))];
+		NamedReference<IMethodSymbol>[] own = [.. references.Where(x => NamedReferenceReader.Refers(x, method))];
 
 		return (isCalled || own.Length > 0) && own.All(x => EnclosingTypeReader.IsInside(x.Referrer, method.ContainingType));
 	}

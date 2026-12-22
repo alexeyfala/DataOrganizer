@@ -10,14 +10,14 @@ using System.Linq;
 namespace DataOrganizer.GuardTests.SelfTests.Code;
 
 /// <summary>
-/// Tests of <see cref="MethodReferenceReader" /> type.
+/// Tests of <see cref="NamedReferenceReader" /> type.
 /// </summary>
 [TestFixture]
-internal sealed class MethodReferenceReaderTests
+internal sealed class NamedReferenceReaderTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="MethodReferenceReader.FindReferences" />: only the references to the given names are read.
+	/// <see cref="NamedReferenceReader.FindReferences{TSymbol}" />: only the references to the given names are read.
 	/// </summary>
 	[Test]
 	public void FindReferences_Leaves_Out_Other_Names()
@@ -27,7 +27,7 @@ internal sealed class MethodReferenceReaderTests
 			SourceMarkup.Parse("class C { void M() { } void N() { } void A() { M(); N(); } }"));
 
 		// Act
-		MethodReference[] references = [.. MethodReferenceReader.FindReferences(compilation, ["M"])];
+		NamedReference<IMethodSymbol>[] references = [.. NamedReferenceReader.FindReferences<IMethodSymbol>(compilation, ["M"])];
 
 		// Assert
 		references.Select(static x => x.Name)
@@ -36,8 +36,29 @@ internal sealed class MethodReferenceReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="MethodReferenceReader.FindReferences" />: a reference comes with the innermost type whose code names the
-	/// method, and with none for code outside a type.
+	/// <see cref="NamedReferenceReader.FindReferences{TSymbol}" />: only the files under the given path are searched.
+	/// </summary>
+	[TestCase("src/Sample.cs", 1)]
+	[TestCase("tests/Sample.cs", 0)]
+	public void FindReferences_Searches_Only_The_Files_Under_The_Path(string filePath, int count)
+	{
+		// Arrange
+		MarkedSource sample = SourceMarkup.Parse("class C { void M() { } void A() => M(); }");
+
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample, filePath: filePath);
+
+		// Act
+		NamedReference<IMethodSymbol>[] references = [.. NamedReferenceReader.FindReferences<IMethodSymbol>(compilation, ["M"], "src/")];
+
+		// Assert
+		references
+			.Should()
+			.HaveCount(count);
+	}
+
+	/// <summary>
+	/// <see cref="NamedReferenceReader.FindReferences{TSymbol}" />: a reference comes with the innermost type whose
+	/// code names the method, and with none for code outside a type.
 	/// </summary>
 	[TestCaseSource(nameof(ReferrerSamples))]
 	public void FindReferences_Takes_The_Type_That_Names_A_Method(string source, string? expected)
@@ -46,7 +67,7 @@ internal sealed class MethodReferenceReaderTests
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source), OutputKind.ConsoleApplication);
 
 		// Act
-		MethodReference[] references = [.. MethodReferenceReader.FindReferences(compilation, ["M"])];
+		NamedReference<IMethodSymbol>[] references = [.. NamedReferenceReader.FindReferences<IMethodSymbol>(compilation, ["M"])];
 
 		// Assert
 		references.Select(static x => x.Referrer?.Name)
@@ -55,7 +76,7 @@ internal sealed class MethodReferenceReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="MethodReferenceReader.Refers" />: a place that names the method counts for it.
+	/// <see cref="NamedReferenceReader.Refers{TSymbol}" />: a place that names the method counts for it.
 	/// </summary>
 	[TestCaseSource(nameof(ReferenceSamples))]
 	public void Refers_Counts_The_Places_That_Name_The_Method(string source)
@@ -66,17 +87,17 @@ internal sealed class MethodReferenceReaderTests
 		IMethodSymbol method = CompilationFactory.GetMethod(compilation, "M");
 
 		// Act
-		MethodReference[] references = [.. MethodReferenceReader.FindReferences(compilation, ["M"])];
+		NamedReference<IMethodSymbol>[] references = [.. NamedReferenceReader.FindReferences<IMethodSymbol>(compilation, ["M"])];
 
 		// Assert
-		references.Where(x => MethodReferenceReader.Refers(x, method))
+		references.Where(x => NamedReferenceReader.Refers(x, method))
 			.Should()
 			.HaveCount(1);
 	}
 
 	/// <summary>
-	/// <see cref="MethodReferenceReader.Refers" />: a place that names another member, and a documentation comment, do not
-	/// count for the method.
+	/// <see cref="NamedReferenceReader.Refers{TSymbol}" />: a place that names another member, and a documentation comment,
+	/// do not count for the method.
 	/// </summary>
 	[TestCaseSource(nameof(NoReferenceSamples))]
 	public void Refers_Leaves_What_Does_Not_Name_The_Method(string source)
@@ -87,10 +108,10 @@ internal sealed class MethodReferenceReaderTests
 		IMethodSymbol method = CompilationFactory.GetMethod(compilation, "M");
 
 		// Act
-		MethodReference[] references = [.. MethodReferenceReader.FindReferences(compilation, ["M"])];
+		NamedReference<IMethodSymbol>[] references = [.. NamedReferenceReader.FindReferences<IMethodSymbol>(compilation, ["M"])];
 
 		// Assert
-		references.Where(x => MethodReferenceReader.Refers(x, method))
+		references.Where(x => NamedReferenceReader.Refers(x, method))
 			.Should()
 			.HaveCount(0);
 	}

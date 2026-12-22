@@ -63,9 +63,7 @@ internal static class PropertyReadReader
 
 			SemanticModel model = compilation.GetSemanticModel(tree);
 
-			HashSet<SimpleNameSyntax> assigned = [.. EnumerateAssignedNames(root)];
-
-			foreach (SimpleNameSyntax name in used.Where(x => !assigned.Contains(x) && !NameofSyntax.IsInside(x)))
+			foreach (SimpleNameSyntax name in used.Where(static x => !WriteTargetReader.IsAssigned(x) && !NameofSyntax.IsInside(x)))
 			{
 				foreach (IPropertySymbol? property in MemberNameBinder.FindMembers<IPropertySymbol>(model, name))
 				{
@@ -163,19 +161,6 @@ internal static class PropertyReadReader
 			Reader = EnclosingTypeReader.Find(model, node),
 			Span = node.Span
 		};
-	}
-
-	/// <summary>
-	/// Enumerates the names that a plain assignment writes, its target or the members an initializer sets; a compound
-	/// assignment also reads its target.
-	/// </summary>
-	private static IEnumerable<SimpleNameSyntax> EnumerateAssignedNames(SyntaxNode root)
-	{
-		return root
-			.DescendantNodes()
-			.OfType<AssignmentExpressionSyntax>()
-			.Where(static x => x.IsKind(SyntaxKind.SimpleAssignmentExpression))
-			.SelectMany(WriteTargetReader.EnumerateWritten);
 	}
 
 	/// <summary>

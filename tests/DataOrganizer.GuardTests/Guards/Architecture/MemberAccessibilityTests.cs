@@ -212,12 +212,7 @@ internal sealed class MemberAccessibilityTests
 	/// </summary>
 	private static IEnumerable<ISymbol> EnumerateReadInMarkup(ISymbol[] members, Dictionary<INamedTypeSymbol, SourceProject> owners)
 	{
-		HashSet<MarkupStaticMember> read =
-		[
-			.. RepositoryFiles
-				.EnumerateProjectMarkup()
-				.SelectMany(static x => MarkupStaticReader.EnumerateMembers(x.Document))
-		];
+		HashSet<MarkupStaticMember> read = MarkupStaticReader.ReadProjectMembers();
 
 		return members.Where(x => owners[x.ContainingType].Name != RepositoryFiles.ProjectFolder
 			&& read.Contains(new(x.ContainingType.Name, x.Name)));

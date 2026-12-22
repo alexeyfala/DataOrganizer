@@ -1,4 +1,5 @@
 using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
+using DataOrganizer.TestSupport.Guards;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Xml.Linq;
 namespace DataOrganizer.GuardTests.TestHelpers.Markup;
 
 /// <summary>
-/// Reads the static members that <c>x:Static</c> reads in a markup document.
+/// Reads the static members that <c>x:Static</c> reads in markup.
 /// </summary>
 internal static class MarkupStaticReader
 {
@@ -37,6 +38,19 @@ internal static class MarkupStaticReader
 			.Select(static x => x.Arguments.FirstOrDefault(static argument => argument.Name is null or MemberName)?.Literal)
 			.OfType<string>()
 			.Select(CreateMember);
+	}
+
+	/// <summary>
+	/// Reads the static members that <c>x:Static</c> reads in the markup of the application project.
+	/// </summary>
+	public static HashSet<MarkupStaticMember> ReadProjectMembers()
+	{
+		return
+		[
+			.. RepositoryFiles
+				.EnumerateProjectMarkup()
+				.SelectMany(static x => EnumerateMembers(x.Document))
+		];
 	}
 	#endregion
 
