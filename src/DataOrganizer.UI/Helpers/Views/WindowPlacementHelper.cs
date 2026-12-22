@@ -18,14 +18,14 @@ internal static class WindowPlacementHelper
 {
 	#region Data
 	/// <summary>
-	/// Default gap between a corner placed window and the edges of the working area, in pixels.
-	/// </summary>
-	public const int CornerMargin = 10;
-
-	/// <summary>
 	/// The default size of a window.
 	/// </summary>
 	public static readonly System.Drawing.Size DefaultWindowSize = new(900, 600);
+
+	/// <summary>
+	/// Default gap between a corner placed window and the edges of the working area, in pixels.
+	/// </summary>
+	private const int CornerMargin = 10;
 
 	/// <summary>
 	/// Size of the area at the top left of a window that has to stay on a screen, so that the window can be dragged back.

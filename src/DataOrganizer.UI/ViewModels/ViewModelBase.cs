@@ -87,9 +87,6 @@ internal abstract partial class ViewModelBase : ObservableDisposableBase
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	protected readonly ITaskExceptionHandler _exceptionHandler;
 
-	/// <inheritdoc cref="IExecutingFiles" />
-	protected readonly IExecutingFiles _executingFiles;
-
 	/// <inheritdoc cref="ILogger" />
 	protected readonly ILogger _logger;
 
@@ -98,6 +95,9 @@ internal abstract partial class ViewModelBase : ObservableDisposableBase
 
 	/// <inheritdoc cref="IViewModelFactory" />
 	protected readonly IViewModelFactory _viewModelFactory;
+
+	/// <inheritdoc cref="IExecutingFiles" />
+	private readonly IExecutingFiles _executingFiles;
 
 	/// <inheritdoc cref="ISecondaryWindowLauncher" />
 	private readonly ISecondaryWindowLauncher _secondaryWindowLauncher;

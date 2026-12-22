@@ -114,9 +114,6 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	#endregion
 
 	#region Data
-	/// <inheritdoc cref="IDbFailureReporter" />
-	protected readonly IDbFailureReporter _dbFailureReporter;
-
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	protected readonly ITaskExceptionHandler _exceptionHandler;
 
@@ -128,6 +125,9 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 
 	/// <inheritdoc cref="INotificationService" />
 	protected readonly INotificationService _notification;
+
+	/// <inheritdoc cref="IDbFailureReporter" />
+	private readonly IDbFailureReporter _dbFailureReporter;
 
 	/// <inheritdoc cref="IEditorStateStore" />
 	private readonly IEditorStateStore _editorStateStore;
