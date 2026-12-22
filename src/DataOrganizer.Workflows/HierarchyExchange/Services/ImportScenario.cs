@@ -25,8 +25,8 @@ internal sealed class ImportScenario : IImportScenario
 	/// <inheritdoc cref="ICopyHistoryCleaner" />
 	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
-	/// <inheritdoc cref="IDataExchangeService" />
-	private readonly IDataExchangeService _dataExchange;
+	/// <inheritdoc cref="IDataImporter" />
+	private readonly IDataImporter _dataImporter;
 
 	/// <inheritdoc cref="IOpenFilesCloser" />
 	private readonly IOpenFilesCloser _openFilesCloser;
@@ -43,7 +43,7 @@ internal sealed class ImportScenario : IImportScenario
 		IAutoLockControl autoLockControl,
 		IContentKeys contentKeys,
 		ICopyHistoryCleaner copyHistoryCleaner,
-		IDataExchangeService dataExchange,
+		IDataImporter dataImporter,
 		IOpenFilesCloser openFilesCloser,
 		ISessionTreeState sessionTreeState)
 	{
@@ -53,7 +53,7 @@ internal sealed class ImportScenario : IImportScenario
 
 		_copyHistoryCleaner = copyHistoryCleaner;
 
-		_dataExchange = dataExchange;
+		_dataImporter = dataImporter;
 
 		_openFilesCloser = openFilesCloser;
 
@@ -72,7 +72,7 @@ internal sealed class ImportScenario : IImportScenario
 			return null;
 		}
 
-		if (await _dataExchange
+		if (await _dataImporter
 			.ImportDataAsync(hierarchy)
 			.ConfigureAwait(true) is not { } result || result.Variant == ImportMode.None)
 		{

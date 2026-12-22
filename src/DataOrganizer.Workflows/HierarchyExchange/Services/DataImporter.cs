@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Hierarchy.Dto;
-using DataOrganizer.Hierarchy.Extensions;
 using DataOrganizer.Hierarchy.Storage.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -10,7 +9,6 @@ using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Extensions;
 using DataOrganizer.Infrastructure.Notifications.Helpers;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
-using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
@@ -22,14 +20,13 @@ using DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 using Serilog;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 
-/// <inheritdoc cref="IDataExchangeService" />
-internal sealed class DataExchangeService : IDataExchangeService
+/// <inheritdoc cref="IDataImporter" />
+internal sealed class DataImporter : IDataImporter
 {
 	#region Data
 	/// <inheritdoc cref="IBackedUpWriter" />
@@ -76,9 +73,9 @@ internal sealed class DataExchangeService : IDataExchangeService
 
 	#region Constructors
 	/// <summary>
-	/// Initializes a new instance of the <see cref="DataExchangeService" /> class.
+	/// Initializes a new instance of the <see cref="DataImporter" /> class.
 	/// </summary>
-	public DataExchangeService(
+	public DataImporter(
 		IBackedUpWriter backedUpWriter,
 		IDbAccess dbAccess,
 		IDbBackupService dbBackupService,
@@ -123,24 +120,6 @@ internal sealed class DataExchangeService : IDataExchangeService
 
 	#region Methods
 	/// <inheritdoc />
-	public Task ExportDataAsync(IEnumerable<ExplorerItemDtoBase> hierarchy)
-	{
-		return ExportAsync(
-			_formats,
-			hierarchy.GetCount(),
-			(format, filePath) => format.ExportAsync(filePath));
-	}
-
-	/// <inheritdoc />
-	public Task ExportPartAsync(IEnumerable<ExplorerItemDtoBase> hierarchy, IReadOnlySet<Guid> ids)
-	{
-		return ExportAsync(
-			[.. _formats.OfType<IPartialExportFormat>()],
-			hierarchy.GetCount(ids),
-			(format, filePath) => format.ExportPartAsync(filePath, ids));
-	}
-
-	/// <inheritdoc />
 	public async Task<ImportDataResult?> ImportDataAsync(IReadOnlyCollection<ExplorerItemDtoBase> hierarchy)
 	{
 		ImportMode variant = ImportMode.Replace;
@@ -160,7 +139,7 @@ internal sealed class DataExchangeService : IDataExchangeService
 		FileOpenParameters parameters = new()
 		{
 			AllowMultiple = false,
-			FileTypes = [CreateAllFormatsFileType(), .. _formats.Select(CreateFileType)],
+			FileTypes = [CreateAllFormatsFileType(), .. _formats.Select(ExchangeFormats.CreateFileType)],
 			Title = Strings.Select
 		};
 
@@ -205,7 +184,7 @@ internal sealed class DataExchangeService : IDataExchangeService
 
 			string filePath = filePaths[0];
 
-			IExchangeFormat format = GetFormat(_formats, filePath);
+			IExchangeFormat format = ExchangeFormats.GetFormat(_formats, filePath);
 
 			LoadedHierarchy? imported = variant == ImportMode.Replace && format.IsDatabaseCopy
 				? await ReplaceDatabaseAsync(filePath).ConfigureAwait(false)
@@ -236,32 +215,6 @@ internal sealed class DataExchangeService : IDataExchangeService
 	#endregion
 
 	#region Helpers
-	/// <summary>
-	/// Describes the files of <paramref name="format" /> for the file picker.
-	/// </summary>
-	private static FileTypeFilter CreateFileType(IExchangeFormat format)
-	{
-		return new()
-		{
-			MimeTypes = [format.MimeType],
-			Name = format.FileTypeName,
-			Patterns = [$"*{format.Extension}"]
-		};
-	}
-
-	/// <summary>
-	/// Returns the format of <paramref name="filePath" /> among <paramref name="formats" /> by its extension.
-	/// </summary>
-	private static TFormat GetFormat<TFormat>(TFormat[] formats, string filePath)
-		where TFormat : class, IExchangeFormat
-	{
-		string extension = Path.GetExtension(filePath);
-
-		// Stryker disable once Linq : First throws for an unknown extension as well, and every caller catches the failure
-		return formats.FirstOrDefault(x => x.Extension == extension)
-			?? throw new NotSupportedException($@"No exchange format reads ""{extension}"" files.");
-	}
-
 	/// <summary>
 	/// Adds the folders and files of the file to the database, cleared first for a replacing import; <c>null</c> when the
 	/// file holds none that can be read.
@@ -353,47 +306,6 @@ internal sealed class DataExchangeService : IDataExchangeService
 			file
 				.Hotkeys
 				.Clear();
-		}
-	}
-
-	/// <summary>
-	/// Asks for a file of one of <paramref name="formats" />, showing the <paramref name="counts" /> of the exported objects,
-	/// and writes it with <paramref name="export" />.
-	/// </summary>
-	private async Task ExportAsync<TFormat>(
-		TFormat[] formats,
-		HierarchyCounts counts,
-		Func<TFormat, string, Task> export) where TFormat : class, IExchangeFormat
-	{
-		FileSaveParameters parameters = new()
-		{
-			DefaultExtension = KnownFileExtensions.Json.TrimStart('.'),
-			FileTypes = [.. formats.Select(CreateFileType)],
-			ShowOverwritePrompt = true,
-			SuggestedFileName = AppInfo.AppName,
-			Title = $"{Strings.SaveAs} — {counts.AsString()}"
-		};
-
-		if (await _picker
-			.SaveFileAsync(parameters)
-			.ConfigureAwait(false) is not { } filePath)
-		{
-			return;
-		}
-
-		try
-		{
-			using ProgressScope _ = _messenger.ShowProgress();
-
-			await export(GetFormat(formats, filePath), filePath).ConfigureAwait(false);
-
-			_notification.ShowInformationSnackbar(Strings.DataExportCompleted);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex);
-
-			_notification.ShowErrorSnackbar(Strings.FailedToExportData);
 		}
 	}
 

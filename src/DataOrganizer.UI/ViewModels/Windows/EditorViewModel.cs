@@ -752,8 +752,8 @@ internal sealed partial class EditorViewModel :
 		IReadOnlySet<Guid> ids = _checkMarks.GetCheckedWithParents(Hierarchy);
 
 		return ids.Count > 0
-			? _dataExchange.ExportPartAsync(Hierarchy, ids)
-			: _dataExchange.ExportDataAsync(Hierarchy);
+			? _dataExporter.ExportPartAsync(Hierarchy, ids)
+			: _dataExporter.ExportDataAsync(Hierarchy);
 	}
 
 	/// <summary>
@@ -981,8 +981,8 @@ internal sealed partial class EditorViewModel :
 	/// <inheritdoc cref="ICopyHistoryCleaner" />
 	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
-	/// <inheritdoc cref="IDataExchangeService" />
-	private readonly IDataExchangeService _dataExchange;
+	/// <inheritdoc cref="IDataExporter" />
+	private readonly IDataExporter _dataExporter;
 
 	/// <inheritdoc cref="IDbFailureReporter" />
 	private readonly IDbFailureReporter _dbFailureReporter;
@@ -1094,7 +1094,7 @@ internal sealed partial class EditorViewModel :
 		IContentCopier contentCopier,
 		ICopyHistory copyHistory,
 		ICopyHistoryCleaner copyHistoryCleaner,
-		IDataExchangeService dataExchange,
+		IDataExporter dataExporter,
 		IDbFailureReporter dbFailureReporter,
 		IDeletionScenario deletion,
 		IDialogService dialogService,
@@ -1154,7 +1154,7 @@ internal sealed partial class EditorViewModel :
 
 		_copyHistoryCleaner = copyHistoryCleaner;
 
-		_dataExchange = dataExchange;
+		_dataExporter = dataExporter;
 
 		_dbFailureReporter = dbFailureReporter;
 

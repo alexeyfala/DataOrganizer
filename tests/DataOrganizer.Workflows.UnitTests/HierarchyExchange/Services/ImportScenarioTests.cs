@@ -41,11 +41,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.Replace);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -55,7 +55,7 @@ internal sealed class ImportScenarioTests
 
 			builder.RegisterInstance(copyHistoryCleaner);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -84,11 +84,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.Replace);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -96,7 +96,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -121,7 +121,7 @@ internal sealed class ImportScenarioTests
 		// Arrange
 		Collection<ExplorerItemDtoBase> hierarchy = [ItemDtoFactory.CreateFileDto(isEditing: true)];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
@@ -131,7 +131,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -146,7 +146,7 @@ internal sealed class ImportScenarioTests
 		{
 			_ = openFilesCloser.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>());
 
-			_ = dataExchange.ImportDataAsync(hierarchy);
+			_ = dataImporter.ImportDataAsync(hierarchy);
 		});
 	}
 
@@ -194,11 +194,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.Replace);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -208,7 +208,7 @@ internal sealed class ImportScenarioTests
 
 			builder.RegisterInstance(contentKeys);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -240,11 +240,11 @@ internal sealed class ImportScenarioTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(new ImportDataResult(loaded, ImportMode.Replace));
 
@@ -252,7 +252,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 
@@ -282,7 +282,7 @@ internal sealed class ImportScenarioTests
 		// Arrange
 		Collection<ExplorerItemDtoBase> hierarchy = [ItemDtoFactory.CreateFileDto(isEditing: true)];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -293,7 +293,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(false);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -308,7 +308,7 @@ internal sealed class ImportScenarioTests
 			.Should()
 			.BeNull();
 
-		await dataExchange
+		await dataImporter
 			.DidNotReceive()
 			.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>());
 	}
@@ -328,11 +328,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.Append);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -340,7 +340,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -371,11 +371,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.Append);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -385,7 +385,7 @@ internal sealed class ImportScenarioTests
 
 			builder.RegisterInstance(contentKeys);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -419,11 +419,11 @@ internal sealed class ImportScenarioTests
 				ItemDtoFactory.CreateLoadedHierarchy([]),
 				isReplacement ? ImportMode.Replace : ImportMode.Append);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -433,7 +433,7 @@ internal sealed class ImportScenarioTests
 
 			builder.RegisterInstance(autoLockControl);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -464,11 +464,11 @@ internal sealed class ImportScenarioTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(new ImportDataResult(loaded, ImportMode.Append));
 
@@ -476,7 +476,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 
@@ -510,11 +510,11 @@ internal sealed class ImportScenarioTests
 		{
 			ImportDataResult imported = new(ItemDtoFactory.CreateLoadedHierarchy([]), ImportMode.None);
 
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -522,7 +522,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 
@@ -557,12 +557,12 @@ internal sealed class ImportScenarioTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
 			// The import fails.
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns((ImportDataResult?)null);
 
@@ -570,7 +570,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});
@@ -603,11 +603,11 @@ internal sealed class ImportScenarioTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(hierarchy)
 				.Returns(imported);
 
@@ -615,7 +615,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(openFilesCloser);
 		});

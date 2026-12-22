@@ -31,7 +31,8 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IAutoLockControl, BackgroundServices>();
 		services.AddTransient<IBackgroundServices, BackgroundServices>();
 		services.AddTransient<IClipboardLogSeeder, ClipboardLogSeeder>();
-		services.AddTransient<IDataExchangeService, DataExchangeService>();
+		services.AddTransient<IDataExporter, DataExporter>();
+		services.AddTransient<IDataImporter, DataImporter>();
 		services.AddTransient<IDeletionScenario, DeletionScenario>();
 		// The file picker lists the exchange formats in this order.
 		services.AddTransient<IExchangeFormat, JsonExchangeFormat>();

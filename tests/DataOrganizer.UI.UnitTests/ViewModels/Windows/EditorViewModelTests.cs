@@ -3324,7 +3324,7 @@ internal sealed class EditorViewModelTests
 
 		HashSet<Guid> ids = hasChecked ? [file.Id] : [];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataExporter dataExporter = Substitute.For<IDataExporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -3342,7 +3342,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(checkMarks);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataExporter);
 
 			builder
 				.RegisterInstance(session)
@@ -3357,11 +3357,11 @@ internal sealed class EditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		await dataExchange
+		await dataExporter
 			.Received(hasChecked ? 1 : 0)
 			.ExportPartAsync(sut.Hierarchy, ids);
 
-		await dataExchange
+		await dataExporter
 			.Received(hasChecked ? 0 : 1)
 			.ExportDataAsync(sut.Hierarchy);
 	}
@@ -3853,15 +3853,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Replace));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4004,15 +4004,15 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					LoadedHierarchy.Empty,
 					isReplacement ? ImportMode.Replace : ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4052,15 +4052,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4101,7 +4101,7 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			WorkSession session = new();
 
@@ -4109,13 +4109,13 @@ internal sealed class EditorViewModelTests
 
 			session.SetSelected(replaced.Id, true);
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Replace));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4164,7 +4164,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		FileDto opened = ItemDtoFactory.CreateFileDto(isEditing: true);
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -4177,7 +4177,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(confirmationPrompt);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4207,7 +4207,7 @@ internal sealed class EditorViewModelTests
 			.Should()
 			.BeTrue();
 
-		await dataExchange
+		await dataImporter
 			.DidNotReceive()
 			.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>());
 	}
@@ -4225,15 +4225,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4275,14 +4275,14 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			// The import fails.
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns((ImportDataResult?)null);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<WorkSession>()
@@ -4324,7 +4324,7 @@ internal sealed class EditorViewModelTests
 			count: 5,
 			isExecuting: true)];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -4336,7 +4336,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(confirmationPrompt);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4366,7 +4366,7 @@ internal sealed class EditorViewModelTests
 		await sut.ImportAsync();
 
 		// Assert
-		await dataExchange
+		await dataImporter
 			.Received(1)
 			.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>());
 	}
@@ -4428,9 +4428,9 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy(
@@ -4439,7 +4439,7 @@ internal sealed class EditorViewModelTests
 						selectedIds: [selected.Id]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(propertyWriter);
 

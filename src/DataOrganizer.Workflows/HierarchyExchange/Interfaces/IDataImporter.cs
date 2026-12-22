@@ -1,30 +1,19 @@
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Workflows.HierarchyExchange.Dto;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 
 /// <summary>
-/// Provides methods to import/export data.
+/// Reads folders and files into the database from a file the user chooses.
 /// </summary>
-public interface IDataExchangeService
+internal interface IDataImporter
 {
 	#region Methods
 	/// <summary>
-	/// Exports every object; the file picker shows the counts of <paramref name="hierarchy" />.
-	/// </summary>
-	Task ExportDataAsync(IEnumerable<ExplorerItemDtoBase> hierarchy);
-
-	/// <summary>
-	/// Exports the objects whose identifiers are in <paramref name="ids" />; the file picker shows their counts, taken from
-	/// <paramref name="hierarchy" />.
-	/// </summary>
-	Task ExportPartAsync(IEnumerable<ExplorerItemDtoBase> hierarchy, IReadOnlySet<Guid> ids);
-
-	/// <summary>
-	/// Imports data.
+	/// Adds the objects of a file the user chooses to the database, or puts them in place of its objects; <c>null</c> when
+	/// nothing is imported.
 	/// </summary>
 	/// <remarks>
 	/// It takes no cancellation: the import changes the database in several steps, a stop between them would leave it half
