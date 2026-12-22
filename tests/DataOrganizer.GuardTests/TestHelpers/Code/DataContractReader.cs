@@ -56,7 +56,7 @@ internal static class DataContractReader
 
 		INamedTypeSymbol[] declared = [.. DeclaredTypeReader.FindTypes(compilation, pathPrefix)];
 
-		return CollectContracts(declared, CollectRoots(handed, arguments));
+		return CollectContracts(declared, CollectRoots(declared, handed, arguments));
 	}
 	#endregion
 
@@ -96,7 +96,10 @@ internal static class DataContractReader
 	/// <summary>
 	/// Collects the declared types that the libraries take, through the generic code that passes them on.
 	/// </summary>
-	private static HashSet<INamedTypeSymbol> CollectRoots(IEnumerable<ITypeSymbol> handed, ILookup<ISymbol?, ITypeSymbol> arguments)
+	private static HashSet<INamedTypeSymbol> CollectRoots(
+		INamedTypeSymbol[] declared,
+		IEnumerable<ITypeSymbol> handed,
+		ILookup<ISymbol?, ITypeSymbol> arguments)
 	{
 		HashSet<INamedTypeSymbol> roots = [with(SymbolEqualityComparer.Default)];
 
@@ -114,7 +117,7 @@ internal static class DataContractReader
 				}
 				else if (part is ITypeParameterSymbol parameter)
 				{
-					foreach (ITypeParameterSymbol twin in EnumerateTwins(parameter).Where(followed.Add))
+					foreach (ITypeParameterSymbol twin in EnumerateTwins(parameter, declared).Where(followed.Add))
 					{
 						foreach (ITypeSymbol argument in arguments[twin])
 						{
@@ -165,33 +168,16 @@ internal static class DataContractReader
 	}
 
 	/// <summary>
-	/// Enumerates a type parameter of a method and the type parameters at its place in the members of interfaces the
-	/// method implements and in the methods it overrides.
+	/// Enumerates a type parameter, as declared, and for one of a method the type parameters at its place in the members
+	/// whose calls run the method.
 	/// </summary>
-	private static IEnumerable<ITypeParameterSymbol> EnumerateTwins(ITypeParameterSymbol parameter)
+	private static IEnumerable<ITypeParameterSymbol> EnumerateTwins(ITypeParameterSymbol parameter, INamedTypeSymbol[] declared)
 	{
-		yield return parameter.OriginalDefinition;
-
-		if (parameter.DeclaringMethod?.OriginalDefinition is not { } method)
-		{
-			yield break;
-		}
-
-		IEnumerable<IMethodSymbol> implemented = method
-			.ContainingType
-			.AllInterfaces
-			.SelectMany(static x => x.GetMembers().OfType<IMethodSymbol>())
-			.Where(x => SymbolEqualityComparer.Default.Equals(method.ContainingType.FindImplementationForInterfaceMember(x)?.OriginalDefinition, method));
-
-		for (IMethodSymbol? overridden = method.OverriddenMethod; overridden is not null; overridden = overridden.OverriddenMethod)
-		{
-			implemented = implemented.Append(overridden);
-		}
-
-		foreach (IMethodSymbol twin in implemented)
-		{
-			yield return twin.OriginalDefinition.TypeParameters[parameter.Ordinal];
-		}
+		return parameter.DeclaringMethod is { } method
+			? CallTargetReader
+				.FindTargets(method, declared)
+				.Select(x => x.TypeParameters[parameter.Ordinal])
+			: [parameter.OriginalDefinition];
 	}
 
 	/// <summary>

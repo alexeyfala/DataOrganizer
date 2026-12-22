@@ -15,6 +15,32 @@ internal sealed class InterfaceMembersTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="InterfaceMembers.ImplementsSetter" />: the property <c>P</c> of <c>C</c> implements the <c>set</c> of an
+	/// interface of its type or of a derived one, not its <c>get</c> or <c>init</c> alone.
+	/// </summary>
+	[TestCase("interface I { int P { get; set; } } class C : I { public int P { get; set; } }", true)]
+	[TestCase("interface I { int P { get; set; } } class C { public int P { get; set; } } class D : C, I { }", true)]
+	[TestCase("interface I { int P { get; } } class C : I { public int P { get; set; } }", false)]
+	[TestCase("interface I { int P { get; init; } } class C : I { public int P { get; init; } }", false)]
+	public void ImplementsSetter_Tells_Whether_An_Interface_Needs_The_Set(string source, bool expected)
+	{
+		// Arrange
+		CSharpCompilation compilation = CompilationFactory.CreateCompilation(SourceMarkup.Parse(source));
+
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation)];
+
+		IPropertySymbol property = CompilationFactory.GetProperty(compilation);
+
+		// Act
+		bool implements = InterfaceMembers.ImplementsSetter(property, types);
+
+		// Assert
+		implements
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="InterfaceMembers.IsImplementation" />: the member <c>M</c> of <c>C</c> that implements a method or a
 	/// property of an interface of its type or of a derived one is an implementation; a member that implements none is
 	/// not.

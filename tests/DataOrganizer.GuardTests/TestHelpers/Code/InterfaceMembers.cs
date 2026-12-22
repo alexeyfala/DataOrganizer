@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -16,15 +17,29 @@ internal static class InterfaceMembers
 	/// </summary>
 	public static IEnumerable<ISymbol> FindImplemented(ISymbol member, IReadOnlyCollection<INamedTypeSymbol> types)
 	{
+		// The name of an explicit implementation starts with the name of its interface.
+		string name = member.Name[(member.Name.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
+
 		return types
 			.Where(x => TypeHierarchy.DerivesFrom(x, member.ContainingType))
 			.SelectMany(type => type
 				.AllInterfaces
-				.SelectMany(x => x.GetMembers(member.Name))
+				.SelectMany(x => x.GetMembers(name))
 				.Where(x => SymbolEqualityComparer.Default.Equals(
 					type.FindImplementationForInterfaceMember(x)?.OriginalDefinition,
 					member.OriginalDefinition)))
 			.Select(static x => x.OriginalDefinition);
+	}
+
+	/// <summary>
+	/// Tells whether a property implements the <c>set</c> of an interface for its type or for one of the given types that
+	/// derive from it: the code may write it through the interface, and C# takes no <c>init</c> for it.
+	/// </summary>
+	public static bool ImplementsSetter(IPropertySymbol property, IReadOnlyCollection<INamedTypeSymbol> types)
+	{
+		return FindImplemented(property, types)
+			.OfType<IPropertySymbol>()
+			.Any(static x => x.SetMethod is { IsInitOnly: false });
 	}
 
 	/// <summary>

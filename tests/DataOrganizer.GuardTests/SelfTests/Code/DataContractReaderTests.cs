@@ -181,6 +181,52 @@ internal sealed class DataContractReaderTests
 			"D")
 			.SetName("{m}(generic method of an interface)");
 
+		yield return new TestCaseData(
+			"""
+			class D { }
+
+			interface I
+			{
+				string W<T>(T v);
+			}
+
+			class S : I
+			{
+				string I.W<T>(T v) => System.Text.Json.JsonSerializer.Serialize(v);
+			}
+
+			class C
+			{
+				string N(I i, D d) => i.W(d);
+			}
+			""",
+			"D")
+			.SetName("{m}(explicit implementation of an interface)");
+
+		yield return new TestCaseData(
+			"""
+			class D { }
+
+			interface I
+			{
+				string W<T>(T v);
+			}
+
+			class B
+			{
+				public string W<T>(T v) => System.Text.Json.JsonSerializer.Serialize(v);
+			}
+
+			class S : B, I { }
+
+			class C
+			{
+				string N(I i, D d) => i.W(d);
+			}
+			""",
+			"D")
+			.SetName("{m}(interface of a derived class)");
+
 		yield return new TestCaseData("class D { } class R<T> { public string W(T v) => System.Text.Json.JsonSerializer.Serialize(v); } class S : R<D> { }", "D")
 			.SetName("{m}(generic base class)");
 

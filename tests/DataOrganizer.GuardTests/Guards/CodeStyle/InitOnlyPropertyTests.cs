@@ -65,6 +65,8 @@ internal sealed class InitOnlyPropertyTests
 	/// </summary>
 	private static IEnumerable<IPropertySymbol> EnumerateSettableProperties(Compilation compilation)
 	{
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
 		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal)))
 		{
 			SemanticModel model = compilation.GetSemanticModel(tree);
@@ -76,7 +78,7 @@ internal sealed class InitOnlyPropertyTests
 				.Where(HasAutoSetter))
 			{
 				if (model.GetDeclaredSymbol(declaration) is { IsStatic: false, IsOverride: false, SetMethod.DeclaredAccessibility: not Accessibility.Private } property
-					&& !ImplementsInterfaceSetter(property))
+					&& !InterfaceMembers.ImplementsSetter(property, types))
 				{
 					yield return property;
 				}
@@ -104,19 +106,6 @@ internal sealed class InitOnlyPropertyTests
 			&& !declaration.Modifiers.Any(SyntaxKind.PartialKeyword)
 			&& declaration.AccessorList is { } accessors
 			&& accessors.Accessors.Any(static x => x.IsKind(SyntaxKind.SetAccessorDeclaration) && x.Body is null && x.ExpressionBody is null);
-	}
-
-	/// <summary>
-	/// Tells whether a property implements the <c>set</c> of an interface, which the code writes through the interface.
-	/// </summary>
-	private static bool ImplementsInterfaceSetter(IPropertySymbol property)
-	{
-		return property
-			.ContainingType
-			.AllInterfaces
-			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
-			.Any(x => x.SetMethod is { IsInitOnly: false }
-				&& SymbolEqualityComparer.Default.Equals(property.ContainingType.FindImplementationForInterfaceMember(x), property));
 	}
 	#endregion
 }
