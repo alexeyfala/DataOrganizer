@@ -100,7 +100,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -237,7 +237,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -334,7 +334,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -382,7 +382,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -422,7 +422,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -515,7 +515,7 @@ internal sealed class SettingsViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings

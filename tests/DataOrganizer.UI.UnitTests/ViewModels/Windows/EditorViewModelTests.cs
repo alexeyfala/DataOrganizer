@@ -682,6 +682,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -693,7 +694,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1459,6 +1460,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1478,7 +1480,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1567,6 +1569,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1586,7 +1589,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1703,6 +1706,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1718,7 +1722,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -2525,7 +2529,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2644,7 +2648,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2723,7 +2727,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder.RegisterInstance(sessionKeyStore);
@@ -2785,7 +2789,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2884,6 +2888,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2988,7 +2993,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3066,7 +3071,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3121,7 +3126,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3167,7 +3172,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -7682,7 +7687,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -7729,7 +7734,7 @@ internal sealed class EditorViewModelTests
 	public async Task ShowSettingsCommand_Rolls_The_Theme_Back_When_Not_Saved()
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		IAppThemeService themeService = Substitute.For<IAppThemeService>();
 
@@ -7789,7 +7794,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		AppSettings settings = SettingsFactory.CreateSettings(trackHotkeys: true);
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

@@ -16,7 +16,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 /// <summary>
 /// The files whose contents were copied, the latest first, with the one chosen in their list; kept in a file of its own.
 /// </summary>
-internal sealed class CopyHistory : ICopyHistory, ICopyHistoryRecorder, ICopyHistoryStore
+internal sealed class CopyHistory : ICopyHistory, ICopyHistoryCleaner, ICopyHistoryRecorder, ICopyHistoryStore
 {
 	#region Properties
 	/// <inheritdoc />

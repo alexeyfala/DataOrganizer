@@ -53,5 +53,38 @@ internal sealed class ServiceCollectionExtensionsTests
 			.Should()
 			.NotBeSameAs(provider.GetRequiredService<ISessionKeyStore>());
 	}
+
+	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddSecurityServices" />: the session keys are in one store, so the lock of the
+	/// application drops the keys the contents are read with.
+	/// </summary>
+	[Test]
+	public void AddSecurityServices_Shares_One_Session_Key_Store()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		services.AddSecurityServices();
+
+		// The store is built with doubles of its dependencies, so nothing else of the container is built.
+		services.AddSingleton(Substitute.For<IDekCipher>());
+
+		services.AddSingleton(Substitute.For<ISessionDekWrapper>());
+
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object[] roles =
+		[
+			provider.GetRequiredService<IKeeperKeyStore>(),
+			provider.GetRequiredService<ISessionKeyStore>(),
+			provider.GetRequiredService<IKeeperKeyStore>()
+		];
+
+		// Assert
+		roles
+			.Should()
+			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
+	}
 	#endregion
 }

@@ -64,7 +64,8 @@ internal sealed partial class AppTests
 
 	/// <summary>
 	/// <see cref="App.RegisterServices" />: a class registered as a singleton under its own type is handed out under other
-	/// types only through factories, so the container builds it once and its state stays shared.
+	/// types only through factories, so the container builds it once and its state stays shared; a keyed service is an object
+	/// of its own.
 	/// </summary>
 	[AvaloniaTest]
 	public void RegisterServices_Builds_Each_Shared_Singleton_Once()
@@ -86,7 +87,8 @@ internal sealed partial class AppTests
 		string[] duplicated =
 		[
 			.. services
-				.Select(static x => new { x.ServiceType, Implementation = GetImplementationType(x) })
+				.Where(static x => !x.IsKeyedService)
+				.Select(static x => new { x.ServiceType, Implementation = x.ImplementationType })
 				.Where(x => x.Implementation is { } implementation
 					&& implementation != x.ServiceType
 					&& shared.Contains(implementation))

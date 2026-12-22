@@ -248,7 +248,7 @@ internal sealed class DeletionScenarioTests
 
 		IContentKeys contentKeys = Substitute.For<IContentKeys>();
 
-		ICopyHistoryRecorder copyHistoryRecorder = Substitute.For<ICopyHistoryRecorder>();
+		ICopyHistoryCleaner copyHistoryCleaner = Substitute.For<ICopyHistoryCleaner>();
 
 		IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
@@ -263,7 +263,7 @@ internal sealed class DeletionScenarioTests
 
 			builder.RegisterInstance(contentKeys);
 
-			builder.RegisterInstance(copyHistoryRecorder);
+			builder.RegisterInstance(copyHistoryCleaner);
 
 			builder.RegisterInstance(hierarchyEditor);
 
@@ -284,7 +284,7 @@ internal sealed class DeletionScenarioTests
 			.DidNotReceive()
 			.Close(Arg.Any<IReadOnlyCollection<FileDto>>());
 
-		copyHistoryRecorder
+		copyHistoryCleaner
 			.DidNotReceive()
 			.Remove(Arg.Any<FileDto>());
 
@@ -351,7 +351,7 @@ internal sealed class DeletionScenarioTests
 
 		Collection<ExplorerItemDtoBase> hierarchy = [file];
 
-		ICopyHistoryRecorder copyHistoryRecorder = Substitute.For<ICopyHistoryRecorder>();
+		ICopyHistoryCleaner copyHistoryCleaner = Substitute.For<ICopyHistoryCleaner>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -361,7 +361,7 @@ internal sealed class DeletionScenarioTests
 				.DeleteAsync(file, hierarchy)
 				.Returns(true);
 
-			builder.RegisterInstance(copyHistoryRecorder);
+			builder.RegisterInstance(copyHistoryCleaner);
 
 			builder.RegisterInstance(hierarchyEditor);
 		});
@@ -372,7 +372,7 @@ internal sealed class DeletionScenarioTests
 		await sut.DeleteAsync(file, hierarchy);
 
 		// Assert
-		copyHistoryRecorder
+		copyHistoryCleaner
 			.Received(1)
 			.Remove(file);
 	}
@@ -403,7 +403,7 @@ internal sealed class DeletionScenarioTests
 
 		Collection<ExplorerItemDtoBase> hierarchy = [folder];
 
-		ICopyHistoryRecorder copyHistoryRecorder = Substitute.For<ICopyHistoryRecorder>();
+		ICopyHistoryCleaner copyHistoryCleaner = Substitute.For<ICopyHistoryCleaner>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -413,7 +413,7 @@ internal sealed class DeletionScenarioTests
 				.DeleteAsync(folder, hierarchy)
 				.Returns(true);
 
-			builder.RegisterInstance(copyHistoryRecorder);
+			builder.RegisterInstance(copyHistoryCleaner);
 
 			builder.RegisterInstance(hierarchyEditor);
 		});
@@ -424,11 +424,11 @@ internal sealed class DeletionScenarioTests
 		await sut.DeleteAsync(folder, hierarchy);
 
 		// Assert
-		copyHistoryRecorder
+		copyHistoryCleaner
 			.Received(1)
 			.Remove(first);
 
-		copyHistoryRecorder
+		copyHistoryCleaner
 			.Received(1)
 			.Remove(second);
 	}

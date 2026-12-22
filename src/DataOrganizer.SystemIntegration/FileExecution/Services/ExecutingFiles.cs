@@ -14,8 +14,10 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
-/// <inheritdoc cref="IExecutingFiles" />
-internal sealed class ExecutingFiles : IExecutingFiles, IRecipient<CloseExecutingFileMessage>
+/// <summary>
+/// Files the operating system runs for the work session: the only place that starts and closes them and marks them.
+/// </summary>
+internal sealed class ExecutingFiles : IExecutingFiles, IFileExecutor, IRecipient<CloseExecutingFileMessage>
 {
 	#region Properties
 	/// <inheritdoc />

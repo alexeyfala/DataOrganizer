@@ -57,8 +57,8 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// <inheritdoc cref="IProcessLauncher" />
 	private readonly IProcessLauncher _processLauncher;
 
-	/// <inheritdoc cref="IExecutionSandbox" />
-	private readonly IExecutionSandbox _sandbox;
+	/// <inheritdoc cref="ISandboxPaths" />
+	private readonly ISandboxPaths _sandboxPaths;
 
 	/// <inheritdoc cref="SemaphoreSlim" />
 	private readonly SemaphoreSlim _semaphore = new(1, 1);
@@ -86,7 +86,7 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		ILogger logger,
 		INotificationService notification,
 		IProcessLauncher processLauncher,
-		IExecutionSandbox sandbox,
+		ISandboxPaths sandboxPaths,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider)
 	{
@@ -110,7 +110,7 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 		_processLauncher = processLauncher;
 
-		_sandbox = sandbox;
+		_sandboxPaths = sandboxPaths;
 
 		_timeProvider = timeProvider;
 	}
@@ -272,7 +272,7 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 			return false;
 		}
 
-		string directoryPath = _sandbox.GetFileDirectoryPath(parameters.File.Id);
+		string directoryPath = _sandboxPaths.GetFileDirectoryPath(parameters.File.Id);
 
 		// The name has no directory components, so the file cannot be written outside its directory.
 		string fileName = SandboxFileName.Create(parameters

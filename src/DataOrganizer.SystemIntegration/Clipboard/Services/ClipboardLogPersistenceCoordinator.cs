@@ -22,6 +22,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 internal sealed class ClipboardLogPersistenceCoordinator :
 	IAsyncDisposable,
 	IClipboardLogPersistenceCoordinator,
+	IClipboardLogUnlock,
 	IRecipient<ClipboardLogChangedMessage>
 {
 	#region Properties

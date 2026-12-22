@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IExecutionSandbox" />
-internal sealed class ExecutionSandbox : IExecutionSandbox
+internal sealed class ExecutionSandbox : IExecutionSandbox, ISandboxPaths
 {
 	#region Properties
 	/// <summary>

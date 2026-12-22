@@ -868,6 +868,7 @@ internal sealed class FavoritesViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -890,7 +891,7 @@ internal sealed class FavoritesViewModelTests
 			.AddRange([file, executingFile]);
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new()
 			{
 				Contents = [],

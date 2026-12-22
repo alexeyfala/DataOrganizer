@@ -82,7 +82,7 @@ internal sealed class FileContentsReaderTests
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
-			IDekCipher encryption = Substitute.For<IDekCipher>();
+			IDekDecryptor encryption = Substitute.For<IDekDecryptor>();
 
 			encryption
 				.DecryptWithDek(stored, Arg.Any<PinnedBuffer>(), ContentIdentity.Contents)
@@ -264,7 +264,7 @@ internal sealed class FileContentsReaderTests
 
 		file.Parent = folder;
 
-		IDekCipher encryption = Substitute.For<IDekCipher>();
+		IDekDecryptor encryption = Substitute.For<IDekDecryptor>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -353,7 +353,7 @@ internal sealed class FileContentsReaderTests
 					Arg.Any<string>())
 				.Returns(SecretFactory.CreateRandomKey(10));
 
-			IDekCipher encryption = Substitute.For<IDekCipher>();
+			IDekDecryptor encryption = Substitute.For<IDekDecryptor>();
 
 			encryption
 				.DecryptWithDek(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), ContentIdentity.Contents)

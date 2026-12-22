@@ -46,7 +46,8 @@ public static class ServiceCollectionExtensions
 		AddExplorerManager(services);
 
 		services.AddSingleton<IAppEnvironment, AppEnvironment>();
-		services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
+		services.AddSingleton<IAppSettingsStore>(static x => x.GetRequiredService<AppSettingsStore>());
+		services.AddSingleton<IAppSettingsWriter>(static x => x.GetRequiredService<AppSettingsStore>());
 		services.AddSingleton<IAppUptime, AppUptime>();
 		services.AddSingleton<ICommandLineOptions>(_ => new CommandLineOptions(args));
 		services.AddSingleton<IConsoleLog, ConsoleLog>();
@@ -59,6 +60,7 @@ public static class ServiceCollectionExtensions
 		services.AddSingleton<ISettingsDraft>(static x => x.GetRequiredService<SettingsSession>());
 		services.AddSingleton<ISettingsSessionState, SettingsSessionState>();
 		services.AddSingleton<IToastNotifier>(static x => x.GetRequiredService<INotificationService>());
+		services.AddSingleton<AppSettingsStore>();
 		services.AddSingleton<SettingsSession>();
 
 		services.AddHttpClient(UpdateCheckService.HttpClientName, ConfigureGitHubHttpClient);

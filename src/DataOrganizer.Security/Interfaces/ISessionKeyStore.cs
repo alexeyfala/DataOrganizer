@@ -42,11 +42,6 @@ public interface ISessionKeyStore
 	void Lock(Guid keeperId);
 
 	/// <summary>
-	/// Drops the keys of every keeper together with the session secret.
-	/// </summary>
-	void LockAll();
-
-	/// <summary>
 	/// Takes the key of a keeper into the store, wrapped with the session secret.
 	/// Returns <c>false</c> when the key cannot be stored; the passed key remains with the caller.
 	/// </summary>

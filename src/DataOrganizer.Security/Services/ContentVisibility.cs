@@ -35,8 +35,8 @@ internal sealed class ContentVisibility : IContentKeys, IContentVisibility
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 
-	/// <inheritdoc cref="ISessionKeyStore" />
-	private readonly ISessionKeyStore _sessionKeyStore;
+	/// <inheritdoc cref="IKeeperKeyStore" />
+	private readonly IKeeperKeyStore _sessionKeyStore;
 	#endregion
 
 	#region Constructors
@@ -48,7 +48,7 @@ internal sealed class ContentVisibility : IContentKeys, IContentVisibility
 		IKeeperUnlocker keeperUnlocker,
 		IMessenger messenger,
 		INotificationService notification,
-		ISessionKeyStore sessionKeyStore)
+		IKeeperKeyStore sessionKeyStore)
 	{
 		_failureReporter = failureReporter;
 

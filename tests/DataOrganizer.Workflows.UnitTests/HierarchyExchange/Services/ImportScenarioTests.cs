@@ -35,7 +35,7 @@ internal sealed class ImportScenarioTests
 		// Arrange
 		Collection<ExplorerItemDtoBase> hierarchy = [ItemDtoFactory.CreateFolderDto()];
 
-		ICopyHistoryRecorder copyHistoryRecorder = Substitute.For<ICopyHistoryRecorder>();
+		ICopyHistoryCleaner copyHistoryCleaner = Substitute.For<ICopyHistoryCleaner>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -53,7 +53,7 @@ internal sealed class ImportScenarioTests
 				.TryCloseAsync(Arg.Any<IReadOnlyCollection<FileDto>>())
 				.Returns(true);
 
-			builder.RegisterInstance(copyHistoryRecorder);
+			builder.RegisterInstance(copyHistoryCleaner);
 
 			builder.RegisterInstance(dataExchange);
 
@@ -66,7 +66,7 @@ internal sealed class ImportScenarioTests
 		await sut.ImportAsync(hierarchy);
 
 		// Assert
-		copyHistoryRecorder
+		copyHistoryCleaner
 			.Received(1)
 			.Clear();
 	}

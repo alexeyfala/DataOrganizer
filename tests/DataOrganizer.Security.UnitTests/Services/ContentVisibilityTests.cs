@@ -40,7 +40,7 @@ internal sealed class ContentVisibilityTests
 	public void DiscardAllKeys_Locks_Every_Keeper()
 	{
 		// Arrange
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -83,7 +83,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.Add(nested);
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -124,7 +124,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.Add(ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted));
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -148,7 +148,7 @@ internal sealed class ContentVisibilityTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -181,7 +181,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.Add(ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Encrypted));
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -208,7 +208,7 @@ internal sealed class ContentVisibilityTests
 
 		FileDto plain = ItemDtoFactory.CreateFileDto();
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -255,7 +255,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.AddRange([hidden, shown]);
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -294,7 +294,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.Add(file);
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -333,7 +333,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.AddRange(ItemDtoFactory.CreateFileDtos(3, encryptionStatus: EncryptionStatus.Decrypted));
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -367,7 +367,7 @@ internal sealed class ContentVisibilityTests
 
 		folder.EncryptedDek = RandomValues.CreateBytes(10);
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(sessionKeyStore));
 
@@ -416,7 +416,7 @@ internal sealed class ContentVisibilityTests
 		{
 			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
-			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+			IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 			unlocker
 				.RequestDekAsync(
@@ -544,7 +544,7 @@ internal sealed class ContentVisibilityTests
 		{
 			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
-			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+			IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 			unlocker
 				.RequestDekAsync(
@@ -598,7 +598,7 @@ internal sealed class ContentVisibilityTests
 
 		file.Parent = folder;
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -687,7 +687,7 @@ internal sealed class ContentVisibilityTests
 		{
 			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
-			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+			IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 			unlocker
 				.RequestDekAsync(
@@ -740,7 +740,7 @@ internal sealed class ContentVisibilityTests
 
 		file.Parent = folder;
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -800,7 +800,7 @@ internal sealed class ContentVisibilityTests
 		{
 			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
-			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+			IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 			unlocker
 				.RequestDekAsync(
@@ -911,7 +911,7 @@ internal sealed class ContentVisibilityTests
 		{
 			IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
-			ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+			IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 			unlocker
 				.RequestDekAsync(
@@ -954,7 +954,7 @@ internal sealed class ContentVisibilityTests
 
 		folder.EncryptedDek = RandomValues.CreateBytes(10);
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -1004,7 +1004,7 @@ internal sealed class ContentVisibilityTests
 			.Children
 			.AddRange(ItemDtoFactory.CreateFileDtos(5, encryptionStatus: EncryptionStatus.Encrypted));
 
-		ISessionKeyStore sessionKeyStore = Substitute.For<ISessionKeyStore>();
+		IKeeperKeyStore sessionKeyStore = Substitute.For<IKeeperKeyStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

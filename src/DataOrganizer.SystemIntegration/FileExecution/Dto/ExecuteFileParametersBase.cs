@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Dto;
 /// <summary>
 /// The file of the tree that runs in the operating system and the keeper of its key.
 /// </summary>
-public abstract class ExecuteFileParametersBase
+internal abstract class ExecuteFileParametersBase
 {
 	#region Properties
 	/// <inheritdoc cref="FileDto" />
@@ -15,6 +15,6 @@ public abstract class ExecuteFileParametersBase
 	/// <summary>
 	/// Identifier of the password keeper holding the key of the file; <c>null</c> for plain contents.
 	/// </summary>
-	internal Guid? KeeperId { get; init; }
+	public Guid? KeeperId { get; init; }
 	#endregion
 }

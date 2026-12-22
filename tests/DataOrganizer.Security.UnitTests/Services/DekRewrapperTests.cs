@@ -35,7 +35,7 @@ internal sealed class DekRewrapperTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
+			IDekWrapperUpdater encryption = Substitute.For<IDekWrapperUpdater>();
 
 			encryption
 				.RewrapIfOutdated(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())!
@@ -95,7 +95,7 @@ internal sealed class DekRewrapperTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
+			IDekWrapperUpdater encryption = Substitute.For<IDekWrapperUpdater>();
 
 			encryption
 				.RewrapIfOutdated(wrapped, dek, password, ContentIdentity.ClipboardDek)
@@ -136,7 +136,7 @@ internal sealed class DekRewrapperTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
+			IDekWrapperUpdater encryption = Substitute.For<IDekWrapperUpdater>();
 
 			// A null rewrap stands for a wrapper already written at the current cost.
 			encryption

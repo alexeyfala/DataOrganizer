@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Services;
 using DataOrganizer.Infrastructure.Extensions;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
@@ -65,7 +66,7 @@ internal sealed class ServiceCollectionExtensionsTests
 		services.AddInfrastructureServices([]);
 
 		// The session is built with doubles of its dependencies, so nothing else of the container is built.
-		services.AddSingleton(Substitute.For<IAppSettingsStore>());
+		services.AddSingleton(Substitute.For<IAppSettingsWriter>());
 
 		services.AddSingleton(Substitute.For<IAppThemeService>());
 
@@ -80,6 +81,39 @@ internal sealed class ServiceCollectionExtensionsTests
 			provider.GetRequiredService<ISettingsCommit>(),
 			provider.GetRequiredService<ISettingsDraft>(),
 			provider.GetRequiredService<ISettingsDraft>()
+		];
+
+		// Assert
+		roles
+			.Should()
+			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
+	}
+
+	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddInfrastructureServices" />: the settings are one object for the whole
+	/// application, so the changes the settings session writes are the ones every reader gets.
+	/// </summary>
+	[Test]
+	public void AddInfrastructureServices_Shares_One_Settings_Store()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		services.AddInfrastructureServices([]);
+
+		// The store is built with doubles of its dependencies, so nothing else of the container is built.
+		services.AddSingleton(Substitute.For<IAppEnvironment>());
+
+		services.AddSingleton(Substitute.For<IJsonFileStore>());
+
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object[] roles =
+		[
+			provider.GetRequiredService<IAppSettingsStore>(),
+			provider.GetRequiredService<IAppSettingsWriter>(),
+			provider.GetRequiredService<IAppSettingsStore>()
 		];
 
 		// Assert

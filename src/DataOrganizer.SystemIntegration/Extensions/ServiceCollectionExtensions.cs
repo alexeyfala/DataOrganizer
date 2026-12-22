@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IHotkeyContentCopier, HotkeyContentCopier>();
 		services.AddTransient<IHotkeysEditingScenario, HotkeysEditingScenario>();
 		services.AddTransient<IOpenFilesCloser, OpenFilesCloser>();
+		services.AddTransient<ISandboxPaths, ExecutionSandbox>();
 		services.AddTransient<IUnreadableHotkeysFinder, UnreadableHotkeysFinder>();
 
 		AddPlatformServices(services);
@@ -47,21 +48,28 @@ public static class ServiceCollectionExtensions
 		services.AddSingleton<IClipboardAutoClear, ClipboardAutoClear>();
 		services.AddSingleton<IClipboardGate, ClipboardGate>();
 		services.AddSingleton<IClipboardHistory, ClipboardHistory>();
-		services.AddSingleton<IClipboardLogPersistenceCoordinator, ClipboardLogPersistenceCoordinator>();
 		services.AddSingleton<IClipboardLogMerger>(static x => x.GetRequiredService<ClipboardLogService>());
+		services.AddSingleton<IClipboardLogPersistenceCoordinator>(static x => x.GetRequiredService<ClipboardLogPersistenceCoordinator>());
 		services.AddSingleton<IClipboardLogRunner>(static x => x.GetRequiredService<ClipboardLogService>());
 		services.AddSingleton<IClipboardLogService>(static x => x.GetRequiredService<ClipboardLogService>());
 		services.AddSingleton<IClipboardLogSessionState, ClipboardLogSessionState>();
 		services.AddSingleton<IClipboardLogStore, ClipboardLogStore>();
+		services.AddSingleton<IClipboardLogUnlock>(static x => x.GetRequiredService<ClipboardLogPersistenceCoordinator>());
 		services.AddSingleton<ICopyHistory>(static x => x.GetRequiredService<CopyHistory>());
+		services.AddSingleton<ICopyHistoryCleaner>(static x => x.GetRequiredService<CopyHistory>());
 		services.AddSingleton<ICopyHistoryRecorder>(static x => x.GetRequiredService<CopyHistory>());
 		services.AddSingleton<ICopyHistoryStore>(static x => x.GetRequiredService<CopyHistory>());
-		services.AddSingleton<IExecutingFiles, ExecutingFiles>();
+		services.AddSingleton<IExecutingFiles>(static x => x.GetRequiredService<ExecutingFiles>());
 		services.AddSingleton<IExecutionEngine, ExecutionEngine>();
+		services.AddSingleton<IFileExecutor>(static x => x.GetRequiredService<ExecutingFiles>());
 		services.AddSingleton<IGlobalHook>(static _ => new SimpleGlobalHook());
-		services.AddSingleton<IGlobalHookRunner, GlobalHookRunner>();
+		services.AddSingleton<IGlobalHookControl>(static x => x.GetRequiredService<GlobalHookRunner>());
+		services.AddSingleton<IGlobalHookRunner>(static x => x.GetRequiredService<GlobalHookRunner>());
+		services.AddSingleton<ClipboardLogPersistenceCoordinator>();
 		services.AddSingleton<ClipboardLogService>();
 		services.AddSingleton<CopyHistory>();
+		services.AddSingleton<ExecutingFiles>();
+		services.AddSingleton<GlobalHookRunner>();
 
 		return services;
 	}

@@ -27,7 +27,9 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IContentKeys, ContentVisibility>();
 		services.AddTransient<IContentVisibility, ContentVisibility>();
 		services.AddTransient<IDekCipher, EncryptionService>();
+		services.AddTransient<IDekDecryptor, EncryptionService>();
 		services.AddTransient<IDekRewrapper, DekRewrapper>();
+		services.AddTransient<IDekWrapperUpdater, EncryptionService>();
 		services.AddTransient<IEncryptedContentWriter, EncryptedContentWriter>();
 		services.AddTransient<IEncryptionFailureReporter, EncryptionFailureReporter>();
 		services.AddTransient<IFolderCipher, FolderCipher>();
@@ -39,7 +41,9 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<ISessionDekWrapper, EncryptionService>();
 
 		services.AddSingleton<IAutoLockService, AutoLockService>();
-		services.AddSingleton<ISessionKeyStore, SessionKeyStore>();
+		services.AddSingleton<IKeeperKeyStore>(static x => x.GetRequiredService<SessionKeyStore>());
+		services.AddSingleton<ISessionKeyStore>(static x => x.GetRequiredService<SessionKeyStore>());
+		services.AddSingleton<SessionKeyStore>();
 
 		return services;
 	}

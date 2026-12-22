@@ -49,7 +49,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = url
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -117,7 +117,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -170,7 +170,7 @@ internal sealed class UpdateCheckServiceTests
 
 		FakeTimeProvider time = new();
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -246,7 +246,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -308,7 +308,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -361,7 +361,7 @@ internal sealed class UpdateCheckServiceTests
 	public async Task CheckAsync_Returns_None_On_Http_Error()
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -414,7 +414,7 @@ internal sealed class UpdateCheckServiceTests
 
 			StubHttpMessageHandler handler = StubHttpMessageHandler.FromStatusCode(HttpStatusCode.OK, "{ not json");
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			factory
 				.CreateClient(Arg.Any<string>())
@@ -459,7 +459,7 @@ internal sealed class UpdateCheckServiceTests
 		// Arrange
 		AppSettings settings = SettingsFactory.CreateSettings();
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -523,7 +523,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -587,7 +587,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -658,7 +658,7 @@ internal sealed class UpdateCheckServiceTests
 						Url = "https://example.test/published"
 					}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -713,7 +713,7 @@ internal sealed class UpdateCheckServiceTests
 		// Arrange
 		IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -781,7 +781,7 @@ internal sealed class UpdateCheckServiceTests
 						Url = "https://example.test/release"
 					}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -847,7 +847,7 @@ internal sealed class UpdateCheckServiceTests
 					Url = "https://example.test/release"
 				}));
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			IAppVersionProvider versionProvider = Substitute.For<IAppVersionProvider>();
 
@@ -898,7 +898,7 @@ internal sealed class UpdateCheckServiceTests
 		// Arrange
 		IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -943,7 +943,7 @@ internal sealed class UpdateCheckServiceTests
 		{
 			FakeTimeProvider time = new();
 
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings

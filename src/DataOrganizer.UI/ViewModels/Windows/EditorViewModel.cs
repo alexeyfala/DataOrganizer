@@ -593,7 +593,7 @@ internal sealed partial class EditorViewModel :
 				return;
 			}
 
-			_copyHistoryRecorder.Clear();
+			_copyHistoryCleaner.Clear();
 		}
 		else if (RightSideSheetContent == RightSideSheetContentKind.ExecutingFiles)
 		{
@@ -978,8 +978,8 @@ internal sealed partial class EditorViewModel :
 	/// <inheritdoc cref="IContentCopier" />
 	private readonly IContentCopier _contentCopier;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
 	/// <inheritdoc cref="IDataExchangeService" />
 	private readonly IDataExchangeService _dataExchange;
@@ -1093,7 +1093,7 @@ internal sealed partial class EditorViewModel :
 		IConfirmationPrompt confirmationPrompt,
 		IContentCopier contentCopier,
 		ICopyHistory copyHistory,
-		ICopyHistoryRecorder copyHistoryRecorder,
+		ICopyHistoryCleaner copyHistoryCleaner,
 		IDataExchangeService dataExchange,
 		IDbFailureReporter dbFailureReporter,
 		IDeletionScenario deletion,
@@ -1152,7 +1152,7 @@ internal sealed partial class EditorViewModel :
 
 		_contentCopier = contentCopier;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
 		_dataExchange = dataExchange;
 

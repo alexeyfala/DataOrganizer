@@ -105,15 +105,15 @@ internal sealed class FileExecutionScenarioTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutingFiles executingFiles = Substitute.For<IExecutingFiles>();
+			IFileExecutor fileExecutor = Substitute.For<IFileExecutor>();
 
-			executingFiles
+			fileExecutor
 				.IsExecuting(file.Id)
 				.Returns(true);
 
 			builder.RegisterInstance(confirmationPrompt);
 
-			builder.RegisterInstance(executingFiles);
+			builder.RegisterInstance(fileExecutor);
 		});
 
 		FileExecutionScenario sut = mock.Create<FileExecutionScenario>();
@@ -140,7 +140,7 @@ internal sealed class FileExecutionScenarioTests
 	public async Task ExecuteAsync_Executes_Nothing_Without_Contents()
 	{
 		// Arrange
-		IExecutingFiles executingFiles = Substitute.For<IExecutingFiles>();
+		IFileExecutor fileExecutor = Substitute.For<IFileExecutor>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -151,7 +151,7 @@ internal sealed class FileExecutionScenarioTests
 				.OpenAsync(Arg.Any<Guid>(), Arg.Any<Guid?>(), Arg.Any<string?>(), Arg.Any<EntityKind>())
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(executingFiles);
+			builder.RegisterInstance(fileExecutor);
 
 			builder.RegisterInstance(fileContentsOpener);
 		});
@@ -162,7 +162,7 @@ internal sealed class FileExecutionScenarioTests
 		await sut.ExecuteAsync(ItemDtoFactory.CreateFileDto(), isReadOnly: false);
 
 		// Assert
-		await executingFiles
+		await fileExecutor
 			.DidNotReceive()
 			.ExecuteAsync(Arg.Any<ExecuteFileParameters>());
 	}
@@ -183,7 +183,7 @@ internal sealed class FileExecutionScenarioTests
 
 		file.Parent = keeper;
 
-		IExecutingFiles executingFiles = Substitute.For<IExecutingFiles>();
+		IFileExecutor fileExecutor = Substitute.For<IFileExecutor>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -193,7 +193,7 @@ internal sealed class FileExecutionScenarioTests
 				.OpenAsync(file.Id, keeper.Id, file.Name, file.Kind)
 				.Returns(contents);
 
-			builder.RegisterInstance(executingFiles);
+			builder.RegisterInstance(fileExecutor);
 
 			builder.RegisterInstance(fileContentsOpener);
 		});
@@ -204,7 +204,7 @@ internal sealed class FileExecutionScenarioTests
 		await sut.ExecuteAsync(file, isReadOnly);
 
 		// Assert
-		await executingFiles.Received(1).ExecuteAsync(
+		await fileExecutor.Received(1).ExecuteAsync(
 			Arg.Is<ExecuteFileParameters>(x => x.Contents == contents
 				&& x.File == file
 				&& x.IsReadOnly == isReadOnly

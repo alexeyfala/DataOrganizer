@@ -56,7 +56,7 @@ internal sealed class KeyboardInputHookTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="KeyboardInputHook(IDispatcherAccessor, IGlobalHookRunner, IHotkeyContentCopier, Serilog.ILogger, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
+	/// <see cref="KeyboardInputHook(IDispatcherAccessor, IGlobalHookControl, IHotkeyContentCopier, Serilog.ILogger, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
 	/// the hook listens for the released keys that the messenger carries.
 	/// </summary>
 	[Test]
@@ -100,7 +100,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
 
@@ -1288,7 +1288,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		// Act
 		await sut.StartTrackingAsync();
@@ -1392,7 +1392,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		await sut.StopTrackingAsync();
 
@@ -1421,7 +1421,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
 

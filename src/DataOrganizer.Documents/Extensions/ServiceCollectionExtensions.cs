@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<INotepadTexts, NotepadTexts>();
 		services.AddTransient<INoteReader, NoteReader>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
+		services.AddTransient<IUnlockedFileTextReader, FileTextReader>();
 
 		services.AddSingleton<IEditorSplitStore, EditorSplitStore>();
 		services.AddSingleton<INotepadSessionState, NotepadSessionState>();

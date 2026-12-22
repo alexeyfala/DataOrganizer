@@ -25,8 +25,8 @@ internal sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, IS
 	/// <inheritdoc cref="ISettingsApplier" />
 	private readonly ISettingsApplier _settingsApplier;
 
-	/// <inheritdoc cref="IAppSettingsStore" />
-	private readonly IAppSettingsStore _settingsStore;
+	/// <inheritdoc cref="IAppSettingsWriter" />
+	private readonly IAppSettingsWriter _settingsStore;
 
 	/// <inheritdoc cref="IAppThemeService" />
 	private readonly IAppThemeService _themeService;
@@ -52,7 +52,7 @@ internal sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, IS
 	/// Initializes a new instance of the <see cref="SettingsSession" /> class.
 	/// </summary>
 	public SettingsSession(
-		IAppSettingsStore settingsStore,
+		IAppSettingsWriter settingsStore,
 		IAppThemeService themeService,
 		ISettingsApplier settingsApplier)
 	{

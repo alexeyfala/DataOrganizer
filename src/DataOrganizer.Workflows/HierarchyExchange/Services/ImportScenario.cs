@@ -22,8 +22,8 @@ internal sealed class ImportScenario : IImportScenario
 	/// <inheritdoc cref="IContentKeys" />
 	private readonly IContentKeys _contentKeys;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
 	/// <inheritdoc cref="IDataExchangeService" />
 	private readonly IDataExchangeService _dataExchange;
@@ -42,7 +42,7 @@ internal sealed class ImportScenario : IImportScenario
 	public ImportScenario(
 		IAutoLockControl autoLockControl,
 		IContentKeys contentKeys,
-		ICopyHistoryRecorder copyHistoryRecorder,
+		ICopyHistoryCleaner copyHistoryCleaner,
 		IDataExchangeService dataExchange,
 		IOpenFilesCloser openFilesCloser,
 		ISessionTreeState sessionTreeState)
@@ -51,7 +51,7 @@ internal sealed class ImportScenario : IImportScenario
 
 		_contentKeys = contentKeys;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
 		_dataExchange = dataExchange;
 
@@ -83,7 +83,7 @@ internal sealed class ImportScenario : IImportScenario
 		{
 			hierarchy.Clear();
 
-			_copyHistoryRecorder.Clear();
+			_copyHistoryCleaner.Clear();
 
 			_contentKeys.DiscardAllKeys();
 

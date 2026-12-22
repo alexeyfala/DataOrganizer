@@ -22,8 +22,8 @@ internal sealed class DeletionScenario : IDeletionScenario
 	/// <inheritdoc cref="IContentKeys" />
 	private readonly IContentKeys _contentKeys;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
 	/// <inheritdoc cref="IHierarchyEditor" />
 	private readonly IHierarchyEditor _hierarchyEditor;
@@ -39,7 +39,7 @@ internal sealed class DeletionScenario : IDeletionScenario
 	public DeletionScenario(
 		IAutoLockControl autoLockControl,
 		IContentKeys contentKeys,
-		ICopyHistoryRecorder copyHistoryRecorder,
+		ICopyHistoryCleaner copyHistoryCleaner,
 		IHierarchyEditor hierarchyEditor,
 		IOpenFilesCloser openFilesCloser)
 	{
@@ -47,7 +47,7 @@ internal sealed class DeletionScenario : IDeletionScenario
 
 		_contentKeys = contentKeys;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
 		_hierarchyEditor = hierarchyEditor;
 
@@ -111,7 +111,7 @@ internal sealed class DeletionScenario : IDeletionScenario
 		{
 			_openFilesCloser.Close([deletedFile]);
 
-			_copyHistoryRecorder.Remove(deletedFile);
+			_copyHistoryCleaner.Remove(deletedFile);
 		}
 
 		if (item is FolderDto deletedFolder)

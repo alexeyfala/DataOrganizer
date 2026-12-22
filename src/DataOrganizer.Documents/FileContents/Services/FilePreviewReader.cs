@@ -20,8 +20,8 @@ internal sealed class FilePreviewReader : IFilePreviewReader
 	/// </summary>
 	private const int MaxPreviewLength = 200;
 
-	/// <inheritdoc cref="IFileTextReader" />
-	private readonly IFileTextReader _fileTextReader;
+	/// <inheritdoc cref="IUnlockedFileTextReader" />
+	private readonly IUnlockedFileTextReader _fileTextReader;
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -35,9 +35,9 @@ internal sealed class FilePreviewReader : IFilePreviewReader
 	/// Initializes a new instance of the <see cref="FilePreviewReader" /> class.
 	/// </summary>
 	public FilePreviewReader(
-		IFileTextReader fileTextReader,
 		ILogger logger,
-		INotificationService notification)
+		INotificationService notification,
+		IUnlockedFileTextReader fileTextReader)
 	{
 		_fileTextReader = fileTextReader;
 

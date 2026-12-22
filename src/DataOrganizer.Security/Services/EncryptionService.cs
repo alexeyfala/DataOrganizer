@@ -16,6 +16,7 @@ namespace DataOrganizer.Security.Services;
 /// </summary>
 internal sealed class EncryptionService :
 	IDekCipher,
+	IDekWrapperUpdater,
 	IPasswordDekWrapper,
 	ISessionDekWrapper
 {

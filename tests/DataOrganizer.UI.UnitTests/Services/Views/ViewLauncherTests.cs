@@ -2341,6 +2341,7 @@ internal sealed class ViewLauncherTests
 				windowBuilder
 					.RegisterType<ExecutingFiles>()
 					.As<IExecutingFiles>()
+					.As<IFileExecutor>()
 					.SingleInstance();
 
 				windowBuilder
@@ -2351,7 +2352,7 @@ internal sealed class ViewLauncherTests
 
 			// The file runs before the editor opens, as it does when the favorites switch back to the editor.
 			_ = windowMock
-				.Create<IExecutingFiles>()
+				.Create<IFileExecutor>()
 				.ExecuteAsync(new ExecuteFileParameters
 				{
 					Contents = [],

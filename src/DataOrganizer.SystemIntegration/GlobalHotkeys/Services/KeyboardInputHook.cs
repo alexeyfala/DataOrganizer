@@ -48,8 +48,8 @@ internal sealed class KeyboardInputHook :
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	private readonly ITaskExceptionHandler _exceptionHandler;
 
-	/// <inheritdoc cref="IGlobalHookRunner" />
-	private readonly IGlobalHookRunner _hookRunner;
+	/// <inheritdoc cref="IGlobalHookControl" />
+	private readonly IGlobalHookControl _hookRunner;
 
 	/// <inheritdoc cref="IHotkeyContentCopier" />
 	private readonly IHotkeyContentCopier _hotkeyContentCopier;
@@ -91,7 +91,7 @@ internal sealed class KeyboardInputHook :
 	/// </summary>
 	public KeyboardInputHook(
 		IDispatcherAccessor dispatcher,
-		IGlobalHookRunner hookRunner,
+		IGlobalHookControl hookRunner,
 		IHotkeyContentCopier hotkeyContentCopier,
 		ILogger logger,
 		IMessenger messenger,

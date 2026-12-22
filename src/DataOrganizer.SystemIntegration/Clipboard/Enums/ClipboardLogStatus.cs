@@ -3,7 +3,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Enums;
 /// <summary>
 /// Outcome of an attempt to unlock the persisted clipboard log.
 /// </summary>
-public enum ClipboardLogStatus
+internal enum ClipboardLogStatus
 {
 	/// <summary>
 	/// The log was unlocked (existing key opened, or a new key created).

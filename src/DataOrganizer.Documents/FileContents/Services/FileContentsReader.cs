@@ -24,8 +24,8 @@ internal sealed class FileContentsReader : IFileContentsReader
 	/// <inheritdoc cref="IDbAccess" />
 	private readonly IDbAccess _dbAccess;
 
-	/// <inheritdoc cref="IDekCipher" />
-	private readonly IDekCipher _encryption;
+	/// <inheritdoc cref="IDekDecryptor" />
+	private readonly IDekDecryptor _encryption;
 
 	/// <inheritdoc cref="IEncryptionFailureReporter" />
 	private readonly IEncryptionFailureReporter _failureReporter;
@@ -44,7 +44,7 @@ internal sealed class FileContentsReader : IFileContentsReader
 	public FileContentsReader(
 		IContentCipher contentCipher,
 		IDbAccess dbAccess,
-		IDekCipher encryption,
+		IDekDecryptor encryption,
 		IEncryptionFailureReporter failureReporter,
 		IKeeperUnlocker keeperUnlocker,
 		ILogger logger)

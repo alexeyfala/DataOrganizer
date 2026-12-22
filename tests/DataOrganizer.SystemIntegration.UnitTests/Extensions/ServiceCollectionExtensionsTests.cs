@@ -8,10 +8,12 @@ using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Extensions;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
+using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Serilog;
+using SharpHook;
 using System;
 using System.Threading.Tasks;
 
@@ -126,6 +128,51 @@ internal sealed class ServiceCollectionExtensionsTests
 	}
 
 	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: the clipboard log has one owner of its file
+	/// for the whole application, so the history the password unlocks is the one saved as the log changes.
+	/// </summary>
+	[Test]
+	public async Task AddSystemIntegrationServices_Shares_One_Clipboard_Log_Persistence()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		services.AddSystemIntegrationServices();
+
+		// The owner is built with doubles of its dependencies, so nothing else of the container is built.
+		services.AddSingleton(Substitute.For<IAppSettingsStore>());
+
+		services.AddSingleton(Substitute.For<IClipboardLogMerger>());
+
+		services.AddSingleton(Substitute.For<IClipboardLogStore>());
+
+		services.AddSingleton(Substitute.For<IDispatcherAccessor>());
+
+		services.AddSingleton(Substitute.For<ILogger>());
+
+		services.AddSingleton(Substitute.For<IMessenger>());
+
+		services.AddSingleton(Substitute.For<ITaskExceptionHandler>());
+
+		services.AddSingleton<TimeProvider>(new FakeTimeProvider());
+
+		await using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object[] roles =
+		[
+			provider.GetRequiredService<IClipboardLogPersistenceCoordinator>(),
+			provider.GetRequiredService<IClipboardLogUnlock>(),
+			provider.GetRequiredService<IClipboardLogPersistenceCoordinator>()
+		];
+
+		// Assert
+		roles
+			.Should()
+			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
+	}
+
+	/// <summary>
 	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: the copy history is one for the whole
 	/// application, so every window and the hotkeys add to the same list, and the list read and stored is that one.
 	/// </summary>
@@ -148,6 +195,7 @@ internal sealed class ServiceCollectionExtensionsTests
 		object[] roles =
 		[
 			provider.GetRequiredService<ICopyHistory>(),
+			provider.GetRequiredService<ICopyHistoryCleaner>(),
 			provider.GetRequiredService<ICopyHistoryRecorder>(),
 			provider.GetRequiredService<ICopyHistoryStore>(),
 			provider.GetRequiredService<ICopyHistory>()
@@ -161,7 +209,7 @@ internal sealed class ServiceCollectionExtensionsTests
 
 	/// <summary>
 	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: the executing files have one owner for
-	/// the whole application, so every main window lists the same files.
+	/// the whole application, so every main window lists the files that the scenario runs.
 	/// </summary>
 	[Test]
 	public void AddSystemIntegrationServices_Shares_One_Owner_Of_The_Executing_Files()
@@ -169,17 +217,72 @@ internal sealed class ServiceCollectionExtensionsTests
 		// Arrange
 		ServiceCollection services = [];
 
-		// Act
 		services.AddSystemIntegrationServices();
 
+		// The owner is built with doubles of its dependencies, so nothing else of the container is built.
+		services.AddSingleton(Substitute.For<IDispatcherAccessor>());
+
+		services.AddSingleton(Substitute.For<IExecutionEngine>());
+
+		services.AddSingleton(Substitute.For<ILogger>());
+
+		services.AddSingleton(Substitute.For<IMessenger>());
+
+		services.AddSingleton(Substitute.For<ITaskExceptionHandler>());
+
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object[] roles =
+		[
+			provider.GetRequiredService<IExecutingFiles>(),
+			provider.GetRequiredService<IFileExecutor>(),
+			provider.GetRequiredService<IExecutingFiles>()
+		];
+
 		// Assert
-		services
+		roles
 			.Should()
-			.ContainSingle(x => x.ServiceType == typeof(IExecutingFiles))
-			.Which
-			.Lifetime
+			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
+	}
+
+	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddSystemIntegrationServices" />: the global hook has one owner for the whole
+	/// application, so the hotkey editor stops the hook that the tracking of the hotkeys started.
+	/// </summary>
+	[Test]
+	public void AddSystemIntegrationServices_Shares_One_Owner_Of_The_Global_Hook()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		services.AddSystemIntegrationServices();
+
+		// The owner is built with doubles of its dependencies, so nothing else of the container is built.
+		services.AddSingleton(Substitute.For<IGlobalHook>());
+
+		services.AddSingleton(Substitute.For<ILogger>());
+
+		services.AddSingleton(Substitute.For<IMessenger>());
+
+		services.AddSingleton(Substitute.For<ITaskExceptionHandler>());
+
+		services.AddSingleton<TimeProvider>(new FakeTimeProvider());
+
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object[] roles =
+		[
+			provider.GetRequiredService<IGlobalHookControl>(),
+			provider.GetRequiredService<IGlobalHookRunner>(),
+			provider.GetRequiredService<IGlobalHookControl>()
+		];
+
+		// Assert
+		roles
 			.Should()
-			.Be(ServiceLifetime.Singleton);
+			.AllSatisfy(x => x.Should().BeSameAs(roles[0]));
 	}
 	#endregion
 }
