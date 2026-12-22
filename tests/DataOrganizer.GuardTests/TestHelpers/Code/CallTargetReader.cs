@@ -11,28 +11,16 @@ internal static class CallTargetReader
 {
 	#region Methods
 	/// <summary>
-	/// Finds the members whose calls run a method, each as declared, the method first: the members it overrides and the
-	/// interface members it implements for the given types that are or derive from its type.
+	/// Finds the members whose calls run a method, each once as declared, the method first: the members it overrides and
+	/// the interface members that it or a member it overrides implements for the given types.
 	/// </summary>
 	public static IEnumerable<IMethodSymbol> FindTargets(IMethodSymbol method, IReadOnlyCollection<INamedTypeSymbol> types)
 	{
-		HashSet<IMethodSymbol> found = [with(SymbolEqualityComparer.Default)];
+		IMethodSymbol[] overridden = [.. EnumerateOverridden(method)];
 
-		for (IMethodSymbol? current = method; current is not null; current = current.OverriddenMethod)
-		{
-			if (found.Add(current.OriginalDefinition))
-			{
-				yield return current.OriginalDefinition;
-			}
-		}
-
-		foreach (IMethodSymbol member in InterfaceMembers.FindImplemented(method, types).OfType<IMethodSymbol>())
-		{
-			if (found.Add(member))
-			{
-				yield return member;
-			}
-		}
+		return overridden
+			.Concat(overridden.SelectMany(x => InterfaceMembers.FindImplemented(x, types)).OfType<IMethodSymbol>())
+			.Distinct<IMethodSymbol>(SymbolEqualityComparer.Default);
 	}
 
 	/// <summary>
@@ -52,6 +40,19 @@ internal static class CallTargetReader
 	public static bool ServesLibrary(IMethodSymbol method, IReadOnlyCollection<INamedTypeSymbol> types)
 	{
 		return FindTargets(method, types).Any(static x => x.Locations.All(static location => location.IsInMetadata));
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Enumerates a method and the methods it overrides, as declared.
+	/// </summary>
+	private static IEnumerable<IMethodSymbol> EnumerateOverridden(IMethodSymbol method)
+	{
+		for (IMethodSymbol? current = method; current is not null; current = current.OverriddenMethod)
+		{
+			yield return current.OriginalDefinition;
+		}
 	}
 	#endregion
 }

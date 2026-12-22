@@ -17,8 +17,8 @@ internal sealed class CallTargetReaderTests
 	#region Methods
 	/// <summary>
 	/// <see cref="CallTargetReader.FindTargets" />: the calls of the method <c>M</c> of <c>C</c>, of the members it
-	/// overrides and of the interface members it implements for its type or a derived one run it; a member of the name
-	/// that it does not implement does not.
+	/// overrides and of the interface members that one of these implements for its type or a derived one run it; a member
+	/// of the name that none of them implements does not.
 	/// </summary>
 	[TestCaseSource(nameof(TargetSamples))]
 	public void FindTargets_Finds_The_Members_Whose_Calls_Run_The_Method(string source, params string[] expected)
@@ -131,6 +131,13 @@ internal sealed class CallTargetReaderTests
 
 		yield return new TestCaseData("interface I { void M(); } class C { public void M() { } } class D : C, I { }", "C.M", "I.M")
 			.SetName("{m}(interface of a derived type)");
+
+		yield return new TestCaseData(
+			"interface I { void M(); } abstract class B : I { public abstract void M(); } class C : B { public override void M() { } }",
+			"C.M",
+			"B.M",
+			"I.M")
+			.SetName("{m}(interface of a base type)");
 
 		yield return new TestCaseData("interface I { void M(); } class C { public void M() { } } class D : I { public void M() { } }", "C.M")
 			.SetName("{m}(interface of another type)");
