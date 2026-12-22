@@ -37,14 +37,14 @@ internal sealed class NotepadTexts : INotepadTexts
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 
-	/// <inheritdoc cref="INotepadStore" />
-	private readonly INotepadStore _store;
+	/// <inheritdoc cref="INotepadTextFiles" />
+	private readonly INotepadTextFiles _textFiles;
 
 	/// <inheritdoc cref="ITypingPauseFactory" />
 	private readonly ITypingPauseFactory _typingPauseFactory;
 
 	/// <summary>
-	/// Pauses in typing after which the changed texts of the tabs are written.
+	/// Pauses in typing that the changed texts of the tabs still wait for.
 	/// </summary>
 	private readonly Dictionary<INotepadTab, ITypingPause> _typingPauses = [];
 	#endregion
@@ -56,7 +56,7 @@ internal sealed class NotepadTexts : INotepadTexts
 	public NotepadTexts(
 		IDispatcherAccessor dispatcher,
 		INotepadFileNames fileNames,
-		INotepadStore store,
+		INotepadTextFiles textFiles,
 		INotificationService notification,
 		ITypingPauseFactory typingPauseFactory)
 	{
@@ -64,7 +64,7 @@ internal sealed class NotepadTexts : INotepadTexts
 
 		_fileNames = fileNames;
 
-		_store = store;
+		_textFiles = textFiles;
 
 		_notification = notification;
 
@@ -80,7 +80,7 @@ internal sealed class NotepadTexts : INotepadTexts
 	{
 		if (!_typingPauses.TryGetValue(tab, out ITypingPause? typingPause))
 		{
-			typingPause = _typingPauseFactory.Create(() => WriteText(tab));
+			typingPause = _typingPauseFactory.Create(() => WriteWaiting(tab));
 
 			_typingPauses[tab] = typingPause;
 		}
@@ -98,7 +98,7 @@ internal sealed class NotepadTexts : INotepadTexts
 			return;
 		}
 
-		_store.Erase(tab.FileName);
+		_textFiles.Erase(tab.FileName);
 	}
 
 	/// <inheritdoc />
@@ -122,10 +122,7 @@ internal sealed class NotepadTexts : INotepadTexts
 			subscription.Dispose();
 		}
 
-		if (_typingPauses.Remove(tab, out ITypingPause? typingPause))
-		{
-			typingPause.Dispose();
-		}
+		StopWaiting(tab);
 
 		_failedWrites.Remove(tab);
 	}
@@ -134,14 +131,14 @@ internal sealed class NotepadTexts : INotepadTexts
 	public void Load(INotepadTab tab)
 	{
 		// A link is not read, so that nothing reaches the file it points to.
-		if (_store.IsLink(tab.FileName))
+		if (_textFiles.IsLink(tab.FileName))
 		{
 			CloseForEditing(tab, _notification.ShowWarningSnackbar, Strings.TabFileIsLinkFormat);
 
 			return;
 		}
 
-		if (_store.Read(tab.FileName) is not { } contents)
+		if (_textFiles.Read(tab.FileName) is not { } contents)
 		{
 			CloseForEditing(tab, _notification.ShowErrorSnackbar, Strings.TabFileCannotBeOpenedFormat);
 
@@ -165,7 +162,7 @@ internal sealed class NotepadTexts : INotepadTexts
 	{
 		string fileName = _fileNames.GetFileName(name);
 
-		if (fileName != tab.FileName && !_store.Rename(tab.FileName, fileName))
+		if (fileName != tab.FileName && !_textFiles.Rename(tab.FileName, fileName))
 		{
 			string message = string.Format(
 				CultureInfo.CurrentCulture,
@@ -186,9 +183,12 @@ internal sealed class NotepadTexts : INotepadTexts
 	/// <inheritdoc />
 	public void WritePending()
 	{
-		foreach (ITypingPause typingPause in _typingPauses.Values)
+		// A written text leaves the pauses, so they are listed before the first write.
+		INotepadTab[] tabs = [.. _typingPauses.Keys];
+
+		foreach (INotepadTab tab in tabs)
 		{
-			typingPause.Flush();
+			WriteWaiting(tab);
 		}
 	}
 	#endregion
@@ -298,7 +298,7 @@ internal sealed class NotepadTexts : INotepadTexts
 	{
 		string fileName = _fileNames.GetFileName(tab.Name);
 
-		if (fileName == tab.FileName || !_store.Rename(tab.FileName, fileName))
+		if (fileName == tab.FileName || !_textFiles.Rename(tab.FileName, fileName))
 		{
 			return;
 		}
@@ -319,6 +319,17 @@ internal sealed class NotepadTexts : INotepadTexts
 	}
 
 	/// <summary>
+	/// Drops the pause in typing that the text of a tab waits for, if any.
+	/// </summary>
+	private void StopWaiting(INotepadTab tab)
+	{
+		if (_typingPauses.Remove(tab, out ITypingPause? typingPause))
+		{
+			typingPause.Dispose();
+		}
+	}
+
+	/// <summary>
 	/// Writes the text of a tab to the disk, in the file of the name the tab shows once that file can be named so.
 	/// </summary>
 	private void WriteText(INotepadTab tab)
@@ -326,7 +337,7 @@ internal sealed class NotepadTexts : INotepadTexts
 		// The file is renamed with a written text only, so a file the user does not edit stays as it is.
 		RenameFileAfterTab(tab);
 
-		if (_store.Write(tab.FileName, EncodeText(tab)))
+		if (_textFiles.Write(tab.FileName, EncodeText(tab)))
 		{
 			_failedWrites.Remove(tab);
 
@@ -344,6 +355,16 @@ internal sealed class NotepadTexts : INotepadTexts
 			tab.Name);
 
 		_notification.ShowErrorSnackbar(message, SnackbarHostIdentifiers.Notepad);
+	}
+
+	/// <summary>
+	/// Writes the text of a tab that waits for a pause in typing, which ends the wait.
+	/// </summary>
+	private void WriteWaiting(INotepadTab tab)
+	{
+		StopWaiting(tab);
+
+		WriteText(tab);
 	}
 	#endregion
 }

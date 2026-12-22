@@ -47,7 +47,7 @@ internal sealed class TypingPause : ITypingPause
 		_dispatcher = dispatcher;
 
 		_timer = timeProvider.CreateTimer(
-			_ => _dispatcher.Post(Flush),
+			_ => _dispatcher.Post(RunPending),
 			null,
 			Timeout.InfiniteTimeSpan,
 			Timeout.InfiniteTimeSpan);
@@ -64,7 +64,19 @@ internal sealed class TypingPause : ITypingPause
 	}
 
 	/// <inheritdoc />
-	public void Flush()
+	public void Restart()
+	{
+		_isPending = true;
+
+		_timer.Change(Delay, Timeout.InfiniteTimeSpan);
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Runs the action unless it has run or been dropped since the pause ended.
+	/// </summary>
+	private void RunPending()
 	{
 		if (!_isPending)
 		{
@@ -74,14 +86,6 @@ internal sealed class TypingPause : ITypingPause
 		_isPending = false;
 
 		_action();
-	}
-
-	/// <inheritdoc />
-	public void Restart()
-	{
-		_isPending = true;
-
-		_timer.Change(Delay, Timeout.InfiniteTimeSpan);
 	}
 	#endregion
 }

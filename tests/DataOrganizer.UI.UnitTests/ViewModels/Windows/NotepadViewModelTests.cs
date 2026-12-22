@@ -91,11 +91,11 @@ internal sealed class NotepadViewModelTests
 	public void AddTabCommand_Gives_The_New_Tab_Its_File()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -120,7 +120,7 @@ internal sealed class NotepadViewModelTests
 			.Execute(null);
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Write(sut.Tabs[1].FileName, Arg.Is<byte[]>(x => x.Length == 0));
 	}
@@ -178,13 +178,13 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns([fileNames.GetFileName(takenName)]);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
 
 			builder
 				.RegisterType<DocumentTextFactory>()
@@ -262,11 +262,11 @@ internal sealed class NotepadViewModelTests
 	public void AddTabCommand_Writes_No_Tabs_Before_They_Are_Read()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -289,9 +289,9 @@ internal sealed class NotepadViewModelTests
 			.Execute(null);
 
 		// Assert
-		store
+		settingsStore
 			.DidNotReceive()
-			.WriteSettings(Arg.Any<NotepadViewSettings>());
+			.Write(Arg.Any<NotepadViewSettings>());
 	}
 
 	/// <summary>
@@ -475,11 +475,11 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -525,7 +525,7 @@ internal sealed class NotepadViewModelTests
 		time.Advance(TypingPause.Delay);
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Write(tab.FileName, Arg.Is<byte[]>(x => x.Length > 0));
 	}
@@ -538,11 +538,11 @@ internal sealed class NotepadViewModelTests
 	public async Task CloseTabCommand_Erases_Nothing_Before_The_Texts_Are_Read()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -569,7 +569,7 @@ internal sealed class NotepadViewModelTests
 			.ExecuteAsync(sut.Tabs[1]);
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Erase(Arg.Any<string>());
 	}
@@ -581,11 +581,11 @@ internal sealed class NotepadViewModelTests
 	public async Task CloseTabCommand_Erases_The_Text_Of_The_Tab()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -616,7 +616,7 @@ internal sealed class NotepadViewModelTests
 			.ExecuteAsync(tab);
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Erase(tab.FileName);
 	}
@@ -766,11 +766,11 @@ internal sealed class NotepadViewModelTests
 	public async Task CloseTabCommand_Stops_Writing_The_State_Of_The_Tab()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -799,15 +799,15 @@ internal sealed class NotepadViewModelTests
 			.CloseTabCommand
 			.ExecuteAsync(tab);
 
-		store.ClearReceivedCalls();
+		settingsStore.ClearReceivedCalls();
 
 		// Act
 		tab.Editor.WordWrap = true;
 
 		// Assert
-		store
+		settingsStore
 			.DidNotReceive()
-			.WriteSettings(Arg.Any<NotepadViewSettings>());
+			.Write(Arg.Any<NotepadViewSettings>());
 	}
 
 	/// <summary>
@@ -821,11 +821,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1164,7 +1164,7 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel(IAppEnvironment, IConfirmationPrompt, IDirectoryAccessor, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileNames, INotepadSessionState, INotepadStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
+	/// <see cref="NotepadViewModel(IAppEnvironment, IConfirmationPrompt, IDirectoryAccessor, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileList, INotepadFileNames, INotepadSessionState, INotepadSettingsStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
 	/// the notepad opens with one selected tab with the first new name, its file named after it.
 	/// </summary>
 	[Test]
@@ -1208,11 +1208,11 @@ internal sealed class NotepadViewModelTests
 	public void Dispose_Stops_Writing_The_Tabs()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1233,15 +1233,15 @@ internal sealed class NotepadViewModelTests
 
 		sut.Dispose();
 
-		store.ClearReceivedCalls();
+		settingsStore.ClearReceivedCalls();
 
 		// Act
 		sut.Tabs[0].Editor.WordWrap = true;
 
 		// Assert
-		store
+		settingsStore
 			.DidNotReceive()
-			.WriteSettings(Arg.Any<NotepadViewSettings>());
+			.Write(Arg.Any<NotepadViewSettings>());
 	}
 
 	/// <summary>
@@ -1258,19 +1258,27 @@ internal sealed class NotepadViewModelTests
 		{
 			byte[] contents = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("Text")];
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1358,16 +1366,20 @@ internal sealed class NotepadViewModelTests
 	public void Dispose_Writes_The_Texts_Waiting_For_A_Pause()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
 			// A text kept on the disk, which is read rather than written anew.
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -1400,7 +1412,7 @@ internal sealed class NotepadViewModelTests
 		sut.Dispose();
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
@@ -1509,19 +1521,27 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Tex"));
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -1573,19 +1593,27 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -1644,19 +1672,23 @@ internal sealed class NotepadViewModelTests
 
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -1697,7 +1729,7 @@ internal sealed class NotepadViewModelTests
 		time.Advance(TypingPause.Delay);
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(expected)));
 	}
@@ -1739,17 +1771,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1782,11 +1818,11 @@ internal sealed class NotepadViewModelTests
 	public void LoadTabs_Gives_The_First_Tab_Its_File_Without_Texts()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1807,7 +1843,7 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Write(sut.Tabs[0].FileName, Arg.Is<byte[]>(x => x.Length == 0));
 	}
@@ -1842,17 +1878,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt", "Notes.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1902,13 +1942,13 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -1960,17 +2000,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "Notes.TXT"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2006,13 +2050,13 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt", "plan .txt"]);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2073,17 +2117,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2133,17 +2181,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["d.txt", "b.txt", "C.txt", "a.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2179,16 +2231,20 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
 			// A text kept on the disk, which is read rather than written anew.
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -2233,7 +2289,7 @@ internal sealed class NotepadViewModelTests
 		time.Advance(TypingPause.Delay / 2.0);
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
@@ -2264,22 +2320,30 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
-				.ReadSettings()
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
 			// UTF-16 without a mark, which UTF-8 would read with a null character after each letter.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.Unicode.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2315,17 +2379,21 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("A\0B"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2360,21 +2428,25 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["b.txt", "a.txt"]);
 
-			store
+			textFiles
 				.Read("a.txt")
 				.Returns(Encoding.UTF8.GetBytes("First"));
 
-			store
+			textFiles
 				.Read("b.txt")
 				.Returns(Encoding.UTF8.GetBytes("Second"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2440,19 +2512,23 @@ internal sealed class NotepadViewModelTests
 				PreviousTabFileName = "c.txt"
 			};
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
 			builder.RegisterInstance<INotepadSessionState>(sessionState);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2505,17 +2581,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2586,17 +2666,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2632,17 +2716,21 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2679,17 +2767,21 @@ internal sealed class NotepadViewModelTests
 		{
 			byte[] contents = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("Text")];
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2729,17 +2821,21 @@ internal sealed class NotepadViewModelTests
 		{
 			byte[] contents = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("Text")];
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -2813,17 +2909,21 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2862,17 +2962,21 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2907,16 +3011,20 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
 			// A text kept on the disk, which is read rather than written anew.
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -2951,7 +3059,7 @@ internal sealed class NotepadViewModelTests
 		time.Advance(TypingPause.Delay);
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
@@ -2964,19 +3072,27 @@ internal sealed class NotepadViewModelTests
 	public void LoadTabs_Writes_No_Settings_Until_A_Tab_Changes()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -2997,9 +3113,9 @@ internal sealed class NotepadViewModelTests
 		sut.LoadTabs();
 
 		// Assert
-		store
+		settingsStore
 			.DidNotReceive()
-			.WriteSettings(Arg.Any<NotepadViewSettings>());
+			.Write(Arg.Any<NotepadViewSettings>());
 	}
 
 	/// <summary>
@@ -3012,19 +3128,23 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -3063,7 +3183,7 @@ internal sealed class NotepadViewModelTests
 			.Should()
 			.BeTrue();
 
-		store
+		textFiles
 			.DidNotReceiveWithAnyArgs()
 			.Write(default!, default!);
 	}
@@ -3078,19 +3198,23 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -3123,7 +3247,7 @@ internal sealed class NotepadViewModelTests
 		time.Advance(TypingPause.Delay);
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
@@ -3146,22 +3270,30 @@ internal sealed class NotepadViewModelTests
 		{
 			byte[] contents = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("Text")];
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(x => writtenEncoding = x.Tabs[0].EditorState?.Encoding));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(x => writtenEncoding = x.Tabs[0].EditorState?.Encoding));
 
 			// The encoding that the settings name when the text is written.
-			store.Write("notes.txt", Arg.Do<byte[]>(_ => encodingAtTextWrite = writtenEncoding));
+			textFiles.Write("notes.txt", Arg.Do<byte[]>(_ => encodingAtTextWrite = writtenEncoding));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance<TimeProvider>(time);
 
@@ -3219,11 +3351,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -3263,11 +3395,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -3493,11 +3625,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
 
-			store
+			textFiles
 				.Rename(Arg.Any<string>(), "plan.txt")
 				.Returns(true);
 
@@ -3511,7 +3643,7 @@ internal sealed class NotepadViewModelTests
 
 			builder.RegisterInstance<INotepadSessionState>(sessionState);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(textInputPrompt);
 
@@ -3607,11 +3739,11 @@ internal sealed class NotepadViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
 
-			store.WriteSettings(Arg.Do<NotepadViewSettings>(written.Add));
+			settingsStore.Write(Arg.Do<NotepadViewSettings>(written.Add));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -3653,18 +3785,22 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
 			// The file of the second tab opens on the second try only.
-			store
+			textFiles
 				.Read("b.txt")
 				.Returns((byte[]?)null, Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -3710,19 +3846,23 @@ internal sealed class NotepadViewModelTests
 	public void SelectedTab_Reads_Nothing_Again_After_The_Notepad_Closes()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
-			store
+			textFiles
 				.Read("b.txt")
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -3751,7 +3891,7 @@ internal sealed class NotepadViewModelTests
 		sut.SelectedTab = sut.Tabs[1];
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Read("b.txt");
 	}
@@ -3766,26 +3906,30 @@ internal sealed class NotepadViewModelTests
 		// Arrange
 		List<Action> posted = [];
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
 
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
 			// The posted work waits here until the test runs it.
 			dispatcher.Post(Arg.Do<Action>(posted.Add), Arg.Any<UiPriority>());
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
-			store
+			textFiles
 				.Read("b.txt")
 				.Returns((byte[]?)null);
 
 			builder.RegisterInstance(dispatcher);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -3815,7 +3959,7 @@ internal sealed class NotepadViewModelTests
 		}
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Read("b.txt");
 	}
@@ -3828,19 +3972,23 @@ internal sealed class NotepadViewModelTests
 	public void SelectedTab_Tries_The_File_Again_Each_Time_Its_Tab_Is_Chosen()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
-			store
+			textFiles
 				.Read("b.txt")
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -3871,7 +4019,7 @@ internal sealed class NotepadViewModelTests
 		sut.SelectedTab = sut.Tabs[1];
 
 		// Assert
-		store
+		textFiles
 			.Received(3)
 			.Read("b.txt");
 	}

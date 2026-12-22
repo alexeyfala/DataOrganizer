@@ -1,7 +1,5 @@
-using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
-using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using Serilog;
@@ -12,8 +10,8 @@ using System.Linq;
 
 namespace DataOrganizer.Documents.Notepad.Services;
 
-/// <inheritdoc cref="INotepadStore" />
-internal sealed class NotepadStore : INotepadStore
+/// <inheritdoc cref="INotepadTextFiles" />
+internal sealed class NotepadTextFiles : INotepadFileList, INotepadTextFiles
 {
 	#region Data
 	/// <inheritdoc cref="IAtomicFileWriter" />
@@ -27,40 +25,29 @@ internal sealed class NotepadStore : INotepadStore
 	/// <inheritdoc cref="IFileEraser" />
 	private readonly IFileEraser _fileEraser;
 
-	/// <inheritdoc cref="INotepadFileNames" />
-	private readonly INotepadFileNames _fileNames;
+	/// <inheritdoc cref="INotepadFileFilter" />
+	private readonly INotepadFileFilter _fileFilter;
 
 	/// <inheritdoc cref="IFileSystem" />
 	private readonly IFileSystem _fileSystem;
 
-	/// <inheritdoc cref="IJsonSerializer" />
-	private readonly IJsonSerializer _jsonSerializer;
-
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
-
-	/// <summary>
-	/// File the settings of the tabs live in.
-	/// </summary>
-	private readonly string _settingsFilePath;
 	#endregion
 
 	#region Constructors
 	/// <summary>
-	/// Takes the folder of the notepad and the file of its settings from the environment of the instance.
+	/// Takes the folder of the notepad from the environment of the instance.
 	/// </summary>
-	public NotepadStore(
+	public NotepadTextFiles(
 		IAppEnvironment appEnvironment,
 		IAtomicFileWriter atomicFileWriter,
 		IFileEraser fileEraser,
 		IFileSystem fileSystem,
-		IJsonSerializer jsonSerializer,
 		ILogger logger,
-		INotepadFileNames fileNames)
+		INotepadFileFilter fileFilter)
 	{
 		_directoryPath = appEnvironment.NotepadDirectoryPath;
-
-		_settingsFilePath = appEnvironment.GetSettingsFilePath(nameof(NotepadViewSettings));
 
 		_atomicFileWriter = atomicFileWriter;
 
@@ -68,11 +55,9 @@ internal sealed class NotepadStore : INotepadStore
 
 		_fileSystem = fileSystem;
 
-		_jsonSerializer = jsonSerializer;
-
 		_logger = logger;
 
-		_fileNames = fileNames;
+		_fileFilter = fileFilter;
 	}
 	#endregion
 
@@ -115,7 +100,7 @@ internal sealed class NotepadStore : INotepadStore
 				.Directory
 				.EnumerateFiles(_directoryPath)
 				.Select(x => Path.GetFileName(x))
-				.Where(_fileNames.IsNotepadFile)];
+				.Where(_fileFilter.IsNotepadFile)];
 		}
 		catch (Exception ex)
 		{
@@ -153,32 +138,6 @@ internal sealed class NotepadStore : INotepadStore
 			return _fileSystem.File.Exists(filePath)
 				? _fileSystem.File.ReadAllBytes(filePath)
 				: [];
-		}
-		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			return null;
-		}
-	}
-
-	/// <inheritdoc />
-	public NotepadViewSettings? ReadSettings()
-	{
-		if (!_fileSystem
-			.File
-			.Exists(_settingsFilePath))
-		{
-			return null;
-		}
-
-		try
-		{
-			// Read as text, which drops a byte order mark that the parser of UTF-8 bytes refuses.
-			return _jsonSerializer.Deserialize<NotepadViewSettings>(
-				_fileSystem.File.ReadAllText(_settingsFilePath),
-				JsonDefaults.StrictReadOptions);
 		}
 		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
 		catch (Exception ex)
@@ -231,28 +190,6 @@ internal sealed class NotepadStore : INotepadStore
 			_logger.LogException(ex, breakInDebugger: false);
 
 			return false;
-		}
-	}
-
-	/// <inheritdoc />
-	public void WriteSettings(NotepadViewSettings settings)
-	{
-		try
-		{
-			if (Path.GetDirectoryName(_settingsFilePath) is { } directoryPath)
-			{
-				_fileSystem
-					.Directory
-					.CreateDirectory(directoryPath);
-			}
-
-			_atomicFileWriter.WriteAllBytes(
-				_settingsFilePath,
-				_jsonSerializer.SerializeToUtf8Bytes(settings, JsonDefaults.Options));
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
 		}
 	}
 	#endregion

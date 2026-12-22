@@ -30,8 +30,11 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IFileTextReader, FileTextReader>();
 		services.AddTransient<INoteCipher, NoteCipher>();
 		services.AddTransient<INoteEditor, NoteEditor>();
+		services.AddTransient<INotepadFileFilter, NotepadFileNames>();
+		services.AddTransient<INotepadFileList, NotepadTextFiles>();
 		services.AddTransient<INotepadFileNames, NotepadFileNames>();
-		services.AddTransient<INotepadStore, NotepadStore>();
+		services.AddTransient<INotepadSettingsStore, NotepadSettingsStore>();
+		services.AddTransient<INotepadTextFiles, NotepadTextFiles>();
 		services.AddTransient<INotepadTexts, NotepadTexts>();
 		services.AddTransient<INoteReader, NoteReader>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();

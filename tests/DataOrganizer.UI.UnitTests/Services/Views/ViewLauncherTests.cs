@@ -4588,17 +4588,21 @@ internal sealed class ViewLauncherTests
 				]
 			};
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -4680,17 +4684,21 @@ internal sealed class ViewLauncherTests
 
 		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
