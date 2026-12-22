@@ -98,8 +98,9 @@ internal sealed class PropertyAccessibilityTests
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
-		return DeclaredTypeReader
-			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
+		return types
 			.Where(static x => x.TypeKind != TypeKind.Interface)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false, IsVirtual: false, IsAbstract: false, IsOverride: false }
@@ -107,7 +108,7 @@ internal sealed class PropertyAccessibilityTests
 				&& !wrappers.Contains(x)
 				&& !PrimaryConstructorMembers.IsDeclaredByParameters(x)
 				&& !IsMarkupContent(x)
-				&& !InterfaceMembers.IsImplementation(x));
+				&& !InterfaceMembers.IsImplementation(x, types));
 	}
 
 	/// <summary>

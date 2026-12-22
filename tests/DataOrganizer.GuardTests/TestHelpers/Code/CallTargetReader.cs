@@ -26,20 +26,11 @@ internal static class CallTargetReader
 			}
 		}
 
-		IEnumerable<IMethodSymbol> implemented = types
-			.Where(x => TypeHierarchy.DerivesFrom(x, method.ContainingType))
-			.SelectMany(type => type
-				.AllInterfaces
-				.SelectMany(x => x.GetMembers(method.Name).OfType<IMethodSymbol>())
-				.Where(member => SymbolEqualityComparer.Default.Equals(
-					type.FindImplementationForInterfaceMember(member)?.OriginalDefinition,
-					method.OriginalDefinition)));
-
-		foreach (IMethodSymbol member in implemented)
+		foreach (IMethodSymbol member in InterfaceMembers.FindImplemented(method, types).OfType<IMethodSymbol>())
 		{
-			if (found.Add(member.OriginalDefinition))
+			if (found.Add(member))
 			{
-				yield return member.OriginalDefinition;
+				yield return member;
 			}
 		}
 	}

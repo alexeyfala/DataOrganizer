@@ -98,6 +98,8 @@ internal sealed class MemberAccessibilityTests
 
 		Dictionary<INamedTypeSymbol, SourceProject> owners = SourceProjectReader.FindPublicTypes(compilation, projects);
 
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
 		HashSet<INamedTypeSymbol> contracts =
 		[
 			with(SymbolEqualityComparer.Default),
@@ -123,6 +125,7 @@ internal sealed class MemberAccessibilityTests
 				.SelectMany(static x => x.GetMembers())
 				.Where(x => IsChecked(
 					x,
+					types,
 					contracts,
 					services,
 					exception))
@@ -236,6 +239,7 @@ internal sealed class MemberAccessibilityTests
 	/// </summary>
 	private static bool IsChecked(
 		ISymbol member,
+		INamedTypeSymbol[] types,
 		HashSet<INamedTypeSymbol> contracts,
 		HashSet<INamedTypeSymbol> services,
 		INamedTypeSymbol exception)
@@ -245,7 +249,7 @@ internal sealed class MemberAccessibilityTests
 			|| member.IsOverride
 			|| member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)
 			|| member is IPropertySymbol { IsRequired: true } or IFieldSymbol { IsRequired: true }
-			|| InterfaceMembers.IsImplementation(member)
+			|| InterfaceMembers.IsImplementation(member, types)
 			|| PrimaryConstructorMembers.IsDeclaredByParameters(member))
 		{
 			return false;
