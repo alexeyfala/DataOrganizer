@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
 
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
@@ -27,6 +28,14 @@ internal static class SymbolDescription
 		FileLinePositionSpan span = location.GetLineSpan();
 
 		return $"{span.Path}:{span.StartLinePosition.Line + 1} {text}";
+	}
+
+	/// <summary>
+	/// Describes the second of two neighbours by its place, its text and the text of the first.
+	/// </summary>
+	public static string Describe(SyntaxNeighbours neighbours)
+	{
+		return Describe(neighbours.Next.GetLocation(), $"{neighbours.Next} stands below {neighbours.Previous}");
 	}
 	#endregion
 }

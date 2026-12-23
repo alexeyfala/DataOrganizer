@@ -40,8 +40,8 @@ internal sealed class ConstructorOrderTests
 		string[] misplaced =
 		[
 			.. neighbours
-				.Where(IsMisplaced)
-				.Select(Describe)
+				.Where(VisualStudioLineOrder.IsMisplaced)
+				.Select(SymbolDescription.Describe)
 		];
 
 		// Assert
@@ -67,8 +67,8 @@ internal sealed class ConstructorOrderTests
 		string[] misplaced =
 		[
 			.. neighbours
-				.Where(IsMisplaced)
-				.Select(Describe)
+				.Where(VisualStudioLineOrder.IsMisplaced)
+				.Select(SymbolDescription.Describe)
 		];
 
 		// Assert
@@ -91,14 +91,6 @@ internal sealed class ConstructorOrderTests
 		return statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { Left: IdentifierNameSyntax, Right: IdentifierNameSyntax value } assignment }
 			&& assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
 			&& constructor.ParameterList.Parameters.Any(x => x.Identifier.Text == value.Identifier.Text);
-	}
-
-	/// <summary>
-	/// Describes the second of two neighbours by its place, its text and the text of the first.
-	/// </summary>
-	private static string Describe(SyntaxNeighbours neighbours)
-	{
-		return SymbolDescription.Describe(neighbours.Next.GetLocation(), $"{neighbours.Next} stands below {neighbours.Previous}");
 	}
 
 	/// <summary>
@@ -127,14 +119,6 @@ internal sealed class ConstructorOrderTests
 			.Where(static x => ListLayout.IsLong(x))
 			.SelectMany(static x => SourceSyntax.EnumerateNeighbours(x))
 			.Where(static x => IsOptional(x.Previous) == IsOptional(x.Next));
-	}
-
-	/// <summary>
-	/// Tells whether Visual Studio puts the second of two neighbours above the first.
-	/// </summary>
-	private static bool IsMisplaced(SyntaxNeighbours neighbours)
-	{
-		return VisualStudioLineOrder.Compare(neighbours.Previous.ToString(), neighbours.Next.ToString()) > 0;
 	}
 
 	/// <summary>

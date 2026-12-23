@@ -4,6 +4,8 @@ using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Code.Factories;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Linq;
 
 namespace DataOrganizer.GuardTests.SelfTests.Code;
 
@@ -92,6 +94,40 @@ internal sealed class SymbolDescriptionTests
 		description
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="SymbolDescription.Describe(SyntaxNeighbours)" />: two neighbours are described by the file and the line
+	/// of the second, its text and the text of the first.
+	/// </summary>
+	[Test]
+	public void Describe_Gives_The_Place_Of_The_Second_Neighbour_And_Both_Texts()
+	{
+		// Arrange
+		BaseListSyntax list = CSharpSyntaxTree
+			.ParseText(
+				"""
+				class C :
+					IB,
+					IA;
+				""",
+				path: "src/Sample.cs")
+			.GetRoot()
+			.DescendantNodes()
+			.OfType<BaseListSyntax>()
+			.Single();
+
+		SyntaxNeighbours neighbours = SourceSyntax
+			.EnumerateNeighbours(list.Types)
+			.Single();
+
+		// Act
+		string description = SymbolDescription.Describe(neighbours);
+
+		// Assert
+		description
+			.Should()
+			.Be("src/Sample.cs:3 IA stands below IB");
 	}
 	#endregion
 }

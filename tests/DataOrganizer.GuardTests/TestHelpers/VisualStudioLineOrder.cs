@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using System;
 using System.Globalization;
 
@@ -21,5 +22,10 @@ internal static class VisualStudioLineOrder
 	/// above zero when below, zero when it keeps their order.
 	/// </summary>
 	public static int Compare(string x, string y) => Comparer.Compare(x, y);
+
+	/// <summary>
+	/// Tells whether Visual Studio puts the second of two neighbours above the first.
+	/// </summary>
+	public static bool IsMisplaced(SyntaxNeighbours neighbours) => Compare(neighbours.Previous.ToString(), neighbours.Next.ToString()) > 0;
 	#endregion
 }

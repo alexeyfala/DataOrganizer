@@ -1,5 +1,9 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers;
+using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -51,6 +55,36 @@ internal sealed class VisualStudioLineOrderTests
 		result
 			.Should()
 			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="VisualStudioLineOrder.IsMisplaced" />: the second of two neighbours is misplaced only when Visual
+	/// Studio moves it above the first.
+	/// </summary>
+	[TestCase("IB, IA", true)]
+	[TestCase("IA, IB", false)]
+	[TestCase("IA, Ia", false)]
+	public void IsMisplaced_Finds_A_Neighbour_That_Belongs_Above_The_First(string types, bool expected)
+	{
+		// Arrange
+		BaseListSyntax list = CSharpSyntaxTree
+			.ParseText($"class C : {types};")
+			.GetRoot()
+			.DescendantNodes()
+			.OfType<BaseListSyntax>()
+			.Single();
+
+		SyntaxNeighbours neighbours = SourceSyntax
+			.EnumerateNeighbours(list.Types)
+			.Single();
+
+		// Act
+		bool result = VisualStudioLineOrder.IsMisplaced(neighbours);
+
+		// Assert
+		result
+			.Should()
+			.Be(expected);
 	}
 	#endregion
 }
