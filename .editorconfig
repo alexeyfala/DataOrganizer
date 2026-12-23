@@ -588,7 +588,8 @@ dotnet_diagnostic.SA1121.severity = none
 dotnet_diagnostic.SA1123.severity = none
 dotnet_diagnostic.SA1124.severity = none
 
-# SA1127, SA1128 (constraints and constructor initializers on their own line): both stay on the line of the declaration.
+# SA1127, SA1128 (constraints and constructor initializers on their own line): an initializer and a short list of
+# constraints stay on the line of the declaration.
 dotnet_diagnostic.SA1127.severity = none
 dotnet_diagnostic.SA1128.severity = none
 

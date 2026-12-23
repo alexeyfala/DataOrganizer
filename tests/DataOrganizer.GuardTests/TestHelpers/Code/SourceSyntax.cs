@@ -36,6 +36,14 @@ internal static class SourceSyntax
 
 	#region Methods
 	/// <summary>
+	/// Enumerates the nodes of one kind in every syntax tree.
+	/// </summary>
+	public static IEnumerable<TNode> EnumerateNodes<TNode>() where TNode : SyntaxNode
+	{
+		return GetTrees().SelectMany(static x => x.GetRoot().DescendantNodes().OfType<TNode>());
+	}
+
+	/// <summary>
 	/// Gets the zero-based line of a position in the file of a node.
 	/// </summary>
 	public static int GetLine(SyntaxNode node, int position)
