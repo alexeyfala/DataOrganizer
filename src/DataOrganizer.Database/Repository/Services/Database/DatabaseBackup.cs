@@ -47,18 +47,18 @@ public sealed class DatabaseBackup : IDisposable
 	/// Initializes a new instance of the <see cref="DatabaseBackup" /> class.
 	/// </summary>
 	internal DatabaseBackup(
-		string filePath,
 		IFileEraser fileEraser,
 		IFileSystem fileSystem,
-		ILogger logger)
+		ILogger logger,
+		string filePath)
 	{
-		FilePath = filePath;
-
 		_fileEraser = fileEraser;
 
 		_fileSystem = fileSystem;
 
 		_logger = logger;
+
+		FilePath = filePath;
 	}
 	#endregion
 

@@ -155,13 +155,13 @@ internal sealed class AppController :
 
 		_copyHistory = copyHistory;
 
+		_exceptionHandler = exceptionHandler;
+
 		_executingFiles = executingFiles;
 
 		_fileSystem = fileSystem;
 
 		_globalExceptionHandler = globalExceptionHandler;
-
-		_exceptionHandler = exceptionHandler;
 
 		_logger = logger;
 

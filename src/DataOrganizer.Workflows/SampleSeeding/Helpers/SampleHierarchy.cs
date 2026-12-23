@@ -234,8 +234,8 @@ internal sealed class SampleHierarchy
 	/// </summary>
 	private SampleHierarchy(
 		DateTime now,
-		KeyStroke[][] takenHotkeys,
-		ISyntaxRegistry syntaxRegistry)
+		ISyntaxRegistry syntaxRegistry,
+		KeyStroke[][] takenHotkeys)
 	{
 		_now = now;
 
@@ -271,7 +271,7 @@ internal sealed class SampleHierarchy
 		KeyStroke[][] takenHotkeys,
 		ISyntaxRegistry syntaxRegistry)
 	{
-		return new SampleHierarchy(now, takenHotkeys, syntaxRegistry).Build(rootIndex, localNow);
+		return new SampleHierarchy(now, syntaxRegistry, takenHotkeys).Build(rootIndex, localNow);
 	}
 	#endregion
 

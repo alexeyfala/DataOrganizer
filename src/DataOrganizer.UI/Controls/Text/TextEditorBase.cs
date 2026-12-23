@@ -170,7 +170,7 @@ internal abstract class TextEditorBase : TextEditor
 
 		WhitespaceRunSelection.Attach(TextArea);
 
-		_scrollMarkMargin = new ScrollMarkMargin(this, occurrenceSource, timeProvider);
+		_scrollMarkMargin = new ScrollMarkMargin(occurrenceSource, this, timeProvider);
 
 		// The tips of the scroll marks take their styles through the logical tree.
 		LogicalChildren.Add(_scrollMarkMargin);

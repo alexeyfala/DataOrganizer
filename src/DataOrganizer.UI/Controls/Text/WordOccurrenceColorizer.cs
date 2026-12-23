@@ -28,9 +28,9 @@ internal sealed class WordOccurrenceColorizer : DocumentColorizingTransformer
 	/// </summary>
 	public WordOccurrenceColorizer(string word, IBrush brush)
 	{
-		_word = word;
-
 		_brush = brush;
+
+		_word = word;
 	}
 	#endregion
 

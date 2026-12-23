@@ -40,11 +40,11 @@ internal sealed class KeeperUnlocker : IKeeperUnlocker
 	{
 		_dekRewrapper = dekRewrapper;
 
+		_encryption = encryption;
+
 		_failureReporter = failureReporter;
 
 		_keeperDekWriter = keeperDekWriter;
-
-		_encryption = encryption;
 
 		_passwordPrompt = passwordPrompt;
 	}

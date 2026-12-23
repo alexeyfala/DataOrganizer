@@ -293,27 +293,27 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 
 		_dispatcher = dispatcher;
 
-		_encodingSwitcher = encodingSwitcher;
-
 		_documentTextFactory = documentTextFactory;
 
-		_mainWindowActivator = mainWindowActivator;
+		_encodingSwitcher = encodingSwitcher;
+
+		_exceptionHandler = exceptionHandler;
 
 		_fileList = fileList;
 
 		_fileNames = fileNames;
 
+		_mainWindowActivator = mainWindowActivator;
+
 		_sessionState = sessionState;
 
 		_settingsStore = settingsStore;
-
-		_texts = texts;
 
 		_syntaxRegistry = syntaxRegistry;
 
 		_textInputPrompt = textInputPrompt;
 
-		_exceptionHandler = exceptionHandler;
+		_texts = texts;
 
 		// A tab opened, closed or moved, or a change of any property of a tab or of its editor, writes the tabs.
 		Tabs

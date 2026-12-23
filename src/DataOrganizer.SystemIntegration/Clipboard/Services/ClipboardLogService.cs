@@ -135,27 +135,27 @@ internal sealed class ClipboardLogService :
 		IToastNotifier toastNotifier,
 		TimeProvider timeProvider)
 	{
-		_clipboard = clipboard;
-
 		_autoClear = autoClear;
-
-		_clearRetry = clearRetry;
 
 		_clearGate = clearGate;
 
-		_history = history;
+		_clearRetry = clearRetry;
+
+		_clipboard = clipboard;
 
 		_dispatcher = dispatcher;
+
+		_exceptionHandler = exceptionHandler;
+
+		_history = history;
 
 		_logger = logger;
 
 		_messenger = messenger;
 
-		_exceptionHandler = exceptionHandler;
+		_timeProvider = timeProvider;
 
 		_toastNotifier = toastNotifier;
-
-		_timeProvider = timeProvider;
 	}
 	#endregion
 

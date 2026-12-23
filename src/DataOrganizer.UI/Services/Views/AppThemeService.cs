@@ -37,9 +37,9 @@ internal sealed class AppThemeService : IAppThemeService
 	{
 		_app = app;
 
-		_store = store;
-
 		_logger = logger;
+
+		_store = store;
 	}
 	#endregion
 

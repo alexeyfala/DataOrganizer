@@ -59,9 +59,9 @@ internal sealed class ExecutingFiles :
 	{
 		_dispatcher = dispatcher;
 
-		_executionEngine = executionEngine;
-
 		_exceptionHandler = exceptionHandler;
+
+		_executionEngine = executionEngine;
 
 		_logger = logger;
 

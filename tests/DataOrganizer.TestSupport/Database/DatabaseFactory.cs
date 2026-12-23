@@ -21,10 +21,10 @@ public static class DatabaseFactory
 	public static DatabaseBackup CreateDatabaseBackup(IFileEraser fileEraser, IFileSystem fileSystem)
 	{
 		return new(
-			TestPath.Combine(RandomValues.CreateFileName(10)),
 			fileEraser,
 			fileSystem,
-			Logger.None);
+			Logger.None,
+			TestPath.Combine(RandomValues.CreateFileName(10)));
 	}
 
 	/// <summary>

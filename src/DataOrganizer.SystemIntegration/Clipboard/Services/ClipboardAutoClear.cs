@@ -57,13 +57,13 @@ internal sealed class ClipboardAutoClear : IAsyncDisposable, IClipboardAutoClear
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider)
 	{
-		_clipboard = clipboard;
-
 		_clearRetry = clearRetry;
 
-		_logger = logger;
+		_clipboard = clipboard;
 
 		_exceptionHandler = exceptionHandler;
+
+		_logger = logger;
 
 		_timeProvider = timeProvider;
 	}

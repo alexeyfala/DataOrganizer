@@ -78,11 +78,11 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 	/// </summary>
 	public ExecutionEngine(
 		IAppResolver appResolver,
+		IExecutingFileHolderFinder holderFinder,
 		IFileChangeTracker changeTracker,
 		IFileEraser fileEraser,
 		IFileLockChecker fileLockChecker,
 		IFileSystem fileSystem,
-		IExecutingFileHolderFinder holderFinder,
 		ILogger logger,
 		INotificationService notification,
 		IProcessLauncher processLauncher,
@@ -94,6 +94,8 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 
 		_changeTracker = changeTracker;
 
+		_exceptionHandler = exceptionHandler;
+
 		_fileEraser = fileEraser;
 
 		_fileLockChecker = fileLockChecker;
@@ -101,8 +103,6 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		_fileSystem = fileSystem;
 
 		_holderFinder = holderFinder;
-
-		_exceptionHandler = exceptionHandler;
 
 		_logger = logger;
 

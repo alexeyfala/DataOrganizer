@@ -357,7 +357,7 @@ internal sealed class DocumentFoldingController
 			return;
 		}
 
-		_folding = new SyntaxFolding(_editor.TextArea, language, rules);
+		_folding = new SyntaxFolding(language, rules, _editor.TextArea);
 	}
 
 	/// <summary>
