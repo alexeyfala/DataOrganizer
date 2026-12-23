@@ -12,14 +12,26 @@ internal static class SecretFactory
 {
 	#region Methods
 	/// <summary>
+	/// A pinned buffer holding a copy of the given bytes.
+	/// </summary>
+	public static PinnedBuffer CreateBuffer(ReadOnlySpan<byte> value)
+	{
+		PinnedBuffer buffer = new(value.Length);
+
+		value.CopyTo(buffer.AsSpan());
+
+		return buffer;
+	}
+
+	/// <summary>
 	/// A pinned buffer holding the UTF-8 bytes of the given password.
 	/// </summary>
-	public static PinnedBuffer CreatePassword(string value) => new(TextDefaults.Encoding.GetBytes(value));
+	public static PinnedBuffer CreatePassword(string value) => CreateBuffer(TextDefaults.Encoding.GetBytes(value));
 
 	/// <summary>
 	/// A pinned buffer holding random key material of the given size.
 	/// </summary>
-	public static PinnedBuffer CreateRandomKey(int size = 32) => new(RandomValues.CreateBytes(size));
+	public static PinnedBuffer CreateRandomKey(int size = 32) => CreateBuffer(RandomValues.CreateBytes(size));
 
 	/// <summary>
 	/// A secret holding a random string of the given length.

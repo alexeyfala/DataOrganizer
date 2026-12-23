@@ -16,7 +16,7 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 /// </summary>
 [SupportedOSPlatform("windows")]
 [ExcludeFromCodeCoverage(Justification = "Drives Explorer through Shell COM, runs only on Windows")]
-public sealed partial class WindowsExplorerManager : IExplorerManager
+internal sealed partial class WindowsExplorerManager : IExplorerManager
 {
 	#region Data
 	/// <inheritdoc cref="IProcessLauncher" />

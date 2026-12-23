@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
 /// <inheritdoc cref="IUnreadableHotkeysFinder" />
-public sealed class UnreadableHotkeysFinder : IUnreadableHotkeysFinder
+internal sealed class UnreadableHotkeysFinder : IUnreadableHotkeysFinder
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

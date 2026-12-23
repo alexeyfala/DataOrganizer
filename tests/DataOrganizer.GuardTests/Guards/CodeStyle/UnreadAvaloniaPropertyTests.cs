@@ -26,11 +26,6 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Method that registers a property of another type for the type of the field.
 	/// </summary>
 	private const string AddOwnerName = "AddOwner";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -48,9 +43,11 @@ internal sealed class UnreadAvaloniaPropertyTests
 		AvaloniaPropertyDeclaration[] properties =
 		[
 			.. AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Where(x => !AddsOwnerToFrameworkProperty(compilation, x.Field))
 		];
+
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
 
@@ -58,13 +55,13 @@ internal sealed class UnreadAvaloniaPropertyTests
 		HashSet<AvaloniaPropertyDeclaration> referenced = [.. FindReferenced(compilation, properties)];
 
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Wrapper?.Name).OfType<string>()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Wrapper?.Name).OfType<string>()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
 		string[] unread =
 		[
 			.. properties
-				.Where(x => !markupNames.Contains(x.Name) && !referenced.Contains(x) && !ReadsWrapper(x, reads[x.Name]))
+				.Where(x => !markupNames.Contains(x.Name) && !referenced.Contains(x) && !ReadsWrapper(x, reads[x.Name], types))
 				.Select(static x => SymbolDescription.Describe(x.Field))
 		];
 
@@ -123,9 +120,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Finds the properties whose field or getter the code of the application names outside their own members; a name the
 	/// compilation cannot tell counts for every property of that field or getter name, and a <c>nameof</c> only names.
 	/// </summary>
-	private static IEnumerable<AvaloniaPropertyDeclaration> FindReferenced(
-		Compilation compilation,
-		IReadOnlyCollection<AvaloniaPropertyDeclaration> properties)
+	private static IEnumerable<AvaloniaPropertyDeclaration> FindReferenced(Compilation compilation, IReadOnlyCollection<AvaloniaPropertyDeclaration> properties)
 	{
 		Dictionary<ISymbol, AvaloniaPropertyDeclaration> owners = [with(SymbolEqualityComparer.Default)];
 
@@ -141,7 +136,7 @@ internal sealed class UnreadAvaloniaPropertyTests
 
 		ILookup<string, AvaloniaPropertyDeclaration> byName = owners.ToLookup(static x => x.Key.Name, static x => x.Value);
 
-		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(SourcePrefix, StringComparison.Ordinal)))
+		foreach (SyntaxTree tree in compilation.SyntaxTrees.Where(static x => x.FilePath.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal)))
 		{
 			SemanticModel? model = null;
 
@@ -174,7 +169,10 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// <summary>
 	/// Tells whether a place of a file lies inside one of the members that stand for a property, as its registration.
 	/// </summary>
-	private static bool IsInside(AvaloniaPropertyDeclaration property, string filePath, TextSpan span)
+	private static bool IsInside(
+		AvaloniaPropertyDeclaration property,
+		string filePath,
+		TextSpan span)
 	{
 		return EnumerateOwnMembers(property)
 			.SelectMany(static x => x.DeclaringSyntaxReferences)
@@ -185,10 +183,13 @@ internal sealed class UnreadAvaloniaPropertyTests
 	/// Tells whether the code reads the wrapper of a property outside the members that stand for the property, as the
 	/// getter of a direct property in its registration.
 	/// </summary>
-	private static bool ReadsWrapper(AvaloniaPropertyDeclaration property, IEnumerable<PropertyRead> reads)
+	private static bool ReadsWrapper(
+		AvaloniaPropertyDeclaration property,
+		IEnumerable<PropertyRead> reads,
+		INamedTypeSymbol[] types)
 	{
 		return property.Wrapper is { } wrapper
-			&& reads.Any(x => PropertyReadReader.Reads(x, wrapper) && !IsInside(property, x.FilePath, x.Span));
+			&& reads.Any(x => PropertyReadReader.Reads(x, wrapper, types) && !IsInside(property, x.FilePath, x.Span));
 	}
 	#endregion
 }

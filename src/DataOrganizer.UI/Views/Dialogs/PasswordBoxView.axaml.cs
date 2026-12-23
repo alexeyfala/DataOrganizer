@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that asks for a password.
 /// </summary>
-public sealed partial class PasswordBoxView : UserControl
+internal sealed partial class PasswordBoxView : UserControl
 {
 	#region Constructors
 	/// <summary>

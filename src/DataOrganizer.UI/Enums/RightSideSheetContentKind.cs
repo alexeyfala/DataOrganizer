@@ -3,7 +3,7 @@ namespace DataOrganizer.UI.Enums;
 /// <summary>
 /// The content in the right side sheet of the editor.
 /// </summary>
-public enum RightSideSheetContentKind
+internal enum RightSideSheetContentKind
 {
 	/// <summary>
 	/// The side sheet is closed.

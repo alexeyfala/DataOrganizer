@@ -971,7 +971,10 @@ internal sealed class DocumentTabControlTests
 	[TestCase("first", "third", "second", "third", "first")]
 	[TestCase("third", "second", "first", "third", "second")]
 	[TestCase("third", "first", "third", "first", "second")]
-	public void Drag_Moves_The_Tab_To_Where_It_Is_Dropped(string dragged, string target, params string[] expected)
+	public void Drag_Moves_The_Tab_To_Where_It_Is_Dropped(
+		string dragged,
+		string target,
+		params string[] expected)
 	{
 		// Arrange
 		ObservableCollection<string> items = ["first", "second", "third"];

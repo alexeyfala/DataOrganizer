@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ master ]
 
+# Named, bash also sets pipefail: a command that fails before tee fails its step.
+defaults:
+  run:
+    shell: bash
+
+# A step after a failed one runs too where it can, and the job still fails.
 jobs:
   build-and-test:
     name: Build & Test (${{ matrix.os }})
@@ -19,24 +25,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Create the folder of the logs
+        run: mkdir logs
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Build desktop app
-        run: dotnet build src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj --configuration Release
+        run: dotnet build src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj --configuration Release 2>&1 | tee logs/build.log
 
       # The programs of build compile alike on every system, so the Linux job alone builds them.
       - name: Build the programs of build
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
           for PROGRAM in $(find build -name '*.cs' -not -path 'build/Shared/*' | sort); do
             dotnet build "$PROGRAM"
-          done
+          done 2>&1 | tee logs/programs.log
 
       - name: Test
-        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release
+        if: ${{ !cancelled() }}
+        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release 2>&1 | tee logs/test.log
+
+      - name: Upload the logs of a failed job
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.os }}
+          path: logs/
 
   macos-app:
     name: Build & Run macOS app (Apple Silicon)
@@ -47,13 +64,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Create the folder of the logs
+        run: mkdir logs
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Install the macOS workload
-        run: dotnet workload install macos
+        run: dotnet workload install macos 2>&1 | tee logs/workload.log
 
       # Each release of the workload requires the Xcode released with it, whose version ends the name of its SDK pack.
       - name: Select the Xcode of the workload
@@ -64,9 +84,11 @@ jobs:
 
       # The registrar of the release builds, which are made on an Intel Mac (the document on the Intel Mac build).
       - name: Publish the universal app
-        run: dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic
+        id: publish
+        run: dotnet publish src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -c:Release -p:CreatePackage=false -p:Registrar=dynamic 2>&1 | tee logs/publish.log
 
       - name: Check the architectures and the signature
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
           FAILED=0
@@ -74,36 +96,38 @@ jobs:
             [[ $(file -b "$FILE") == *Mach-O* ]] || continue
             ARCHS=$(lipo -archs "$FILE")
             if [[ " $ARCHS " != *" x86_64 "* || " $ARCHS " != *" arm64 "* ]]; then
-              echo "::error::${FILE#"$APP"/} has only: $ARCHS"
+              echo "::error::${FILE#"$APP"/} has only: $ARCHS" | tee -a logs/checks.log
               FAILED=1
             fi
           done < <(find "$APP" -type f -print0)
-          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee -a logs/checks.log || FAILED=1
           exit $FAILED
 
       # The bundle names its icon in Info.plist; the icon holds the eight PNG images of an Apple icon set, without 16 and
       # 32 at their own size, whose blocks macOS misreads.
       - name: Check the icon of the app
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
           ICON=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP/Contents/Info.plist")
           if [[ "$ICON" != Logo.icns ]]; then
-            echo "::error::CFBundleIconFile is '$ICON' instead of Logo.icns"
+            echo "::error::CFBundleIconFile is '$ICON' instead of Logo.icns" | tee -a logs/checks.log
             exit 1
           fi
           if [[ ! -f "$APP/Contents/Resources/$ICON" ]]; then
-            echo "::error::Contents/Resources has no $ICON"
+            echo "::error::Contents/Resources has no $ICON" | tee -a logs/checks.log
             exit 1
           fi
           iconutil -c iconset -o "$RUNNER_TEMP/Logo.iconset" "$APP/Contents/Resources/$ICON"
           ls "$RUNNER_TEMP/Logo.iconset"
           COUNT=$(find "$RUNNER_TEMP/Logo.iconset" -type f | wc -l | tr -d ' ')
           if [[ "$COUNT" != 8 ]]; then
-            echo "::error::$ICON holds $COUNT images instead of 8"
+            echo "::error::$ICON holds $COUNT images instead of 8" | tee -a logs/checks.log
             exit 1
           fi
 
       - name: Start the app
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           APP=$(echo src/DataOrganizer.MacOS/bin/Release/*/DataOrganizer.app)
           mkdir -p smoke
@@ -114,17 +138,18 @@ jobs:
           if ! kill -0 "$PID" 2>/dev/null; then
             CODE=0
             wait "$PID" || CODE=$?
-            echo "::error::The app exited with code $CODE within 30 seconds"
+            echo "::error::The app exited with code $CODE within 30 seconds" | tee -a logs/checks.log
             exit 1
           fi
           kill "$PID"
 
       - name: Check the log of the app
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           ERRORS=$(find "$HOME/Library/Application Support/DataOrganizer" -path '*/Logs/*' -type f -exec grep -hE '\[(ERR|FTL)\]' {} + || true)
           if [[ -n "$ERRORS" ]]; then
-            echo "$ERRORS"
-            echo "::error::The app logged errors"
+            echo "$ERRORS" | tee -a logs/checks.log
+            echo "::error::The app logged errors" | tee -a logs/checks.log
             exit 1
           fi
 
@@ -141,3 +166,10 @@ jobs:
           name: macos-app-smoke
           path: smoke/
           if-no-files-found: ignore
+
+      - name: Upload the logs of a failed job
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-macos-app
+          path: logs/

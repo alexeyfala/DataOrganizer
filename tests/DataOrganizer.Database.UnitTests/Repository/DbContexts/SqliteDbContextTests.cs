@@ -242,7 +242,10 @@ internal sealed class SqliteDbContextTests
 	/// <summary>
 	/// Adds a file that owns a single hotkey.
 	/// </summary>
-	private static async Task AddFileWithHotkeyAsync(TestDatabase database, KeyCode code, EventMask mask)
+	private static async Task AddFileWithHotkeyAsync(
+		TestDatabase database,
+		KeyCode code,
+		EventMask mask)
 	{
 		Guid ownerId = Guid.NewGuid();
 

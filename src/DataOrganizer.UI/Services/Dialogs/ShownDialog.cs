@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Dialogs;
 
 /// <inheritdoc cref="IShownDialog" />
-public sealed class ShownDialog : IShownDialog
+internal sealed class ShownDialog : IShownDialog
 {
 	#region Data
 	/// <summary>

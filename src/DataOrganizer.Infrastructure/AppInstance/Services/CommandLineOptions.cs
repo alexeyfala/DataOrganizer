@@ -1,4 +1,5 @@
 using Cysharp.Text;
+using DataOrganizer.Infrastructure.AppInstance.Constants;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using Serilog.Events;
@@ -11,7 +12,7 @@ using System.Reflection;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="ICommandLineOptions" />
-public sealed class CommandLineOptions : ICommandLineOptions
+internal sealed class CommandLineOptions : ICommandLineOptions
 {
 	#region Properties
 	/// <inheritdoc />
@@ -24,30 +25,19 @@ public sealed class CommandLineOptions : ICommandLineOptions
 	public bool ShowConsole { get; }
 	#endregion
 
-	#region Data
-	/// <inheritdoc cref="ShowConsole" />
-	public const string ConsoleArg = "--console";
-
-	/// <inheritdoc cref="MinimumLogEventLevel" />
-	public const string DebugArg = "--debug";
-
-	/// <inheritdoc cref="PrintHelp" />
-	public const string HelpArg = "--help";
-	#endregion
-
 	#region Constructors
 	/// <summary>
 	/// Reads the options from the command line arguments.
 	/// </summary>
 	public CommandLineOptions(string[] args)
 	{
-		ShowConsole = args.Contains(ConsoleArg);
+		ShowConsole = args.Contains(CommandLineArguments.ConsoleArg);
 
-		MinimumLogEventLevel = args.Contains(DebugArg)
+		MinimumLogEventLevel = args.Contains(CommandLineArguments.DebugArg)
 			? LogEventLevel.Debug
 			: LogEventLevel.Information;
 
-		PrintHelp = args.Contains(HelpArg);
+		PrintHelp = args.Contains(CommandLineArguments.HelpArg);
 	}
 	#endregion
 
@@ -97,9 +87,9 @@ public sealed class CommandLineOptions : ICommandLineOptions
 	/// </summary>
 	private static Dictionary<string, string> GetCommandDescriptions() => new()
 	{
-		{ ConsoleArg, GetDescription(nameof(ICommandLineOptions.ShowConsole)) },
-		{ DebugArg, GetDescription(nameof(ICommandLineOptions.MinimumLogEventLevel)) },
-		{ HelpArg, GetDescription(nameof(ICommandLineOptions.PrintHelp)) }
+		{ CommandLineArguments.ConsoleArg, GetDescription(nameof(ICommandLineOptions.ShowConsole)) },
+		{ CommandLineArguments.DebugArg, GetDescription(nameof(ICommandLineOptions.MinimumLogEventLevel)) },
+		{ CommandLineArguments.HelpArg, GetDescription(nameof(ICommandLineOptions.PrintHelp)) }
 	};
 
 	/// <summary>

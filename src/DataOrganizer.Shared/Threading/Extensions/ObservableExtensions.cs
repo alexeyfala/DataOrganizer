@@ -21,9 +21,7 @@ public static class ObservableExtensions
 	/// Passes the first value of a search at once and each later one after a pause in typing counted by
 	/// <paramref name="timeProvider" />.
 	/// </summary>
-	public static IObservable<T> WithSearchPause<T>(
-		this IObservable<T> source,
-		TimeProvider timeProvider)
+	public static IObservable<T> WithSearchPause<T>(this IObservable<T> source, TimeProvider timeProvider)
 	{
 		return source.Publish(stream => stream
 			.Take(1)

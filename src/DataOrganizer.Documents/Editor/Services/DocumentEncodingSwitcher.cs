@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="IDocumentEncodingSwitcher" />
-public sealed class DocumentEncodingSwitcher : IDocumentEncodingSwitcher
+internal sealed class DocumentEncodingSwitcher : IDocumentEncodingSwitcher
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />

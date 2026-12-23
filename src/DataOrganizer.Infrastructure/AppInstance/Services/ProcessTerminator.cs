@@ -4,7 +4,7 @@ using System;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="IProcessTerminator" />
-public sealed class ProcessTerminator : IProcessTerminator
+internal sealed class ProcessTerminator : IProcessTerminator
 {
 	#region Methods
 	/// <inheritdoc />

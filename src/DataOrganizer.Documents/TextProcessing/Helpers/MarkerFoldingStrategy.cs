@@ -9,7 +9,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> that folds only the blocks between the start and the end markers of a language,
 /// such as regions.
 /// </summary>
-public sealed class MarkerFoldingStrategy : ILineFoldingStrategy
+internal sealed class MarkerFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>

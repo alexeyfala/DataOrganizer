@@ -64,9 +64,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 	/// no drag.
 	/// </summary>
 	[AvaloniaTest]
-	public void DragThreshold_Keeps_A_Shorter_Move_From_Dragging(
-		[Values(4.0, 10.0)] double threshold,
-		[Values] bool isVertical)
+	public void DragThreshold_Keeps_A_Shorter_Move_From_Dragging([Values(4.0, 10.0)] double threshold, [Values] bool isVertical)
 	{
 		// Arrange
 		Border element = new()
@@ -110,9 +108,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 	/// the drag.
 	/// </summary>
 	[AvaloniaTest]
-	public void DragThreshold_Starts_The_Drag_At_Its_Distance(
-		[Values(4.0, 10.0)] double threshold,
-		[Values] bool isVertical)
+	public void DragThreshold_Starts_The_Drag_At_Its_Distance([Values(4.0, 10.0)] double threshold, [Values] bool isVertical)
 	{
 		// Arrange
 		Border element = new()
@@ -491,8 +487,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 	/// dragged element; a move or a refused drop does not.
 	/// </summary>
 	[AvaloniaTest]
-	public void Pointer_Drag_Pulses_The_Element_After_A_Copy(
-		[Values(DragDropEffects.None, DragDropEffects.Copy, DragDropEffects.Move)] DragDropEffects effects)
+	public void Pointer_Drag_Pulses_The_Element_After_A_Copy([Values(DragDropEffects.None, DragDropEffects.Copy, DragDropEffects.Move)] DragDropEffects effects)
 	{
 		// Arrange
 		HighlightableBorder element = new()

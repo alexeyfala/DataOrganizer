@@ -84,9 +84,7 @@ internal static class ClipboardLogConverters
 	/// <summary>
 	/// Enumerates the lines of the summary of a list of files on demand.
 	/// </summary>
-	private static IEnumerable<string> EnumerateFilesSummaryLines(
-		IReadOnlyList<ClipboardFileSystemEntry> entries,
-		int maxLines)
+	private static IEnumerable<string> EnumerateFilesSummaryLines(IReadOnlyList<ClipboardFileSystemEntry> entries, int maxLines)
 	{
 		const int headerLines = 1;
 

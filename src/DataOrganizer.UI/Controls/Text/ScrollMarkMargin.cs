@@ -342,7 +342,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// Returns the row of pixels that stands for the middle of a line on the scroll range.
 	/// </summary>
-	private static double GetRow(TextView textView, int line, double top, double height)
+	private static double GetRow(
+		TextView textView,
+		int line,
+		double top,
+		double height)
 	{
 		double lineTop = textView.GetVisualTopByDocumentLine(line);
 
@@ -464,7 +468,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// Draws the marks of the bookmarked lines across the whole width of the margin.
 	/// </summary>
-	private void DrawBookmarkMarks(DrawingContext context, TextView textView, double top, double height)
+	private void DrawBookmarkMarks(
+		DrawingContext context,
+		TextView textView,
+		double top,
+		double height)
 	{
 		// The bookmarks are looked up at every draw, as a margin shown later has missed the messages sent before.
 		if (LineBookmarks.Find(textView.Document) is not { } bookmarks)
@@ -501,7 +509,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// Draws a mark on a row of pixels, set in from the sides of the margin.
 	/// </summary>
-	private void DrawMark(DrawingContext context, double row, double inset, double height)
+	private void DrawMark(
+		DrawingContext context,
+		double row,
+		double inset,
+		double height)
 	{
 		context.FillRectangle(
 			TextHighlight.MarkBrush,

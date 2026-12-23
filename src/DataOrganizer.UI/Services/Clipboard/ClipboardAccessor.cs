@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Clipboard;
 
 /// <inheritdoc cref="IClipboardAccessor" />
-public sealed class ClipboardAccessor : IClipboardAccessor
+internal sealed class ClipboardAccessor : IClipboardAccessor
 {
 	#region Data
 	/// <summary>

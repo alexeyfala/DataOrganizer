@@ -8,7 +8,7 @@ using System.Threading;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="ISessionKeyStore" />
-public sealed class SessionKeyStore : ISessionKeyStore, IDisposable
+internal sealed class SessionKeyStore : IKeeperKeyStore, IDisposable
 {
 	#region Data
 	/// <summary>
@@ -71,7 +71,10 @@ public sealed class SessionKeyStore : ISessionKeyStore, IDisposable
 	public void Dispose() => LockAll();
 
 	/// <inheritdoc />
-	public byte[] Encrypt(Guid keeperId, ContentIdentity identity, byte[] contents)
+	public byte[] Encrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] contents)
 	{
 		lock (_mutex)
 		{

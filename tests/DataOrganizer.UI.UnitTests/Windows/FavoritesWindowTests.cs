@@ -376,9 +376,7 @@ internal sealed class FavoritesWindowTests
 	[TestCase(FavoritesPopupContentKind.CopyHistory, FavoritesPopupContentKind.None)]
 	[TestCase(FavoritesPopupContentKind.Favorites, FavoritesPopupContentKind.CopyHistory)]
 	[TestCase(FavoritesPopupContentKind.Favorites, FavoritesPopupContentKind.None)]
-	public void PopupContent_Change_Binds_The_Leaving_List_Without_An_Error(
-		FavoritesPopupContentKind shown,
-		FavoritesPopupContentKind next)
+	public void PopupContent_Change_Binds_The_Leaving_List_Without_An_Error(FavoritesPopupContentKind shown, FavoritesPopupContentKind next)
 	{
 		// Arrange
 		FileDto first = ItemDtoFactory.CreateFileDto();

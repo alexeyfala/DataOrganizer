@@ -32,7 +32,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>FavoritesWindow</c>.
 /// </summary>
-public sealed partial class FavoritesViewModel :
+internal sealed partial class FavoritesViewModel :
 	ViewModelBase,
 	IRecipient<ConfirmUpdateMessage>,
 	IRecipient<SessionAutoLockedMessage>,
@@ -127,9 +127,7 @@ public sealed partial class FavoritesViewModel :
 	/// <summary>
 	/// Called when <see cref="PopupContent" /> changes.
 	/// </summary>
-	partial void OnPopupContentChanged(
-		FavoritesPopupContentKind oldValue,
-		FavoritesPopupContentKind newValue)
+	partial void OnPopupContentChanged(FavoritesPopupContentKind oldValue, FavoritesPopupContentKind newValue)
 	{
 		_previousPopupContent = oldValue;
 

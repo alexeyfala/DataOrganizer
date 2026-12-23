@@ -56,7 +56,10 @@ internal static partial class XamlStylerValueRules
 	/// <summary>
 	/// Checks a comment against the lines XAML Styler writes for it, a comment with tags inside left as it is.
 	/// </summary>
-	private static IEnumerable<MarkupViolation> CheckComment(string text, MarkupNode comment, int padding)
+	private static IEnumerable<MarkupViolation> CheckComment(
+		string text,
+		MarkupNode comment,
+		int padding)
 	{
 		string content = comment.Value;
 
@@ -104,7 +107,10 @@ internal static partial class XamlStylerValueRules
 	/// <summary>
 	/// Checks a plain attribute value: one line, <c>&gt;</c> written as it is, a thickness with commas.
 	/// </summary>
-	private static IEnumerable<MarkupViolation> CheckValue(string text, MarkupAttribute attribute, string[] thicknessNames)
+	private static IEnumerable<MarkupViolation> CheckValue(
+		string text,
+		MarkupAttribute attribute,
+		string[] thicknessNames)
 	{
 		string value = text[attribute.ValueOffset..(attribute.End - 1)];
 

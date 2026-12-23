@@ -5,7 +5,7 @@ using System.Threading;
 namespace DataOrganizer.Shared.Threading.Services;
 
 /// <inheritdoc cref="IUiTimer" />
-public sealed class UiTimer : IUiTimer
+internal sealed class UiTimer : IUiTimer
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />

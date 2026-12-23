@@ -9,7 +9,7 @@ namespace DataOrganizer.Database.Entities.Serialization;
 /// Writes an <see cref="EventMask" /> as its name and reads a name no longer known to the library
 /// as <see cref="EventMask.None" />.
 /// </summary>
-public sealed class EventMaskJsonConverter : JsonConverter<EventMask>
+internal sealed class EventMaskJsonConverter : JsonConverter<EventMask>
 {
 	#region Methods
 	/// <inheritdoc />

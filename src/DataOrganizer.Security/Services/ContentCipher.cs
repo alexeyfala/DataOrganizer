@@ -8,7 +8,7 @@ using System;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IContentCipher" />
-public sealed class ContentCipher : IContentCipher
+internal sealed class ContentCipher : IContentCipher
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />
@@ -53,7 +53,10 @@ public sealed class ContentCipher : IContentCipher
 	}
 
 	/// <inheritdoc />
-	public byte[]? TryDecrypt(Guid keeperId, ContentIdentity identity, byte[] input)
+	public byte[]? TryDecrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input)
 	{
 		try
 		{
@@ -70,7 +73,10 @@ public sealed class ContentCipher : IContentCipher
 	}
 
 	/// <inheritdoc />
-	public byte[]? TryEncrypt(Guid keeperId, ContentIdentity identity, byte[] input)
+	public byte[]? TryEncrypt(
+		Guid keeperId,
+		ContentIdentity identity,
+		byte[] input)
 	{
 		try
 		{

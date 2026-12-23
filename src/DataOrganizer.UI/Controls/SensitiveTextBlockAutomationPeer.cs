@@ -26,8 +26,7 @@ internal sealed class SensitiveTextBlockAutomationPeer : ControlAutomationPeer
 	/// <summary>
 	/// Reports a change of the name when the block turns sensitive or back, or when its plain text changes.
 	/// </summary>
-	public SensitiveTextBlockAutomationPeer(SensitiveTextBlock owner)
-		: base(owner)
+	public SensitiveTextBlockAutomationPeer(SensitiveTextBlock owner) : base(owner)
 	{
 		// The peer lives as long as its text block; a change of a sensitive text keeps the name.
 		owner

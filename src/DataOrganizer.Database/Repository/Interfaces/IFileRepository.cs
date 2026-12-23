@@ -12,7 +12,7 @@ namespace DataOrganizer.Database.Repository.Interfaces;
 /// <summary>
 /// Repository for <see cref="FileEntity" />.
 /// </summary>
-public interface IFileRepository
+internal interface IFileRepository
 {
 	#region Methods
 	/// <inheritdoc cref="RepositoryBase{T}.Add" />

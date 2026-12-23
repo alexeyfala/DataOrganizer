@@ -14,17 +14,17 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IFileExecutionScenario" />
-public sealed class FileExecutionScenario : IFileExecutionScenario
+internal sealed class FileExecutionScenario : IFileExecutionScenario
 {
 	#region Data
 	/// <inheritdoc cref="IConfirmationPrompt" />
 	private readonly IConfirmationPrompt _confirmationPrompt;
 
-	/// <inheritdoc cref="IExecutingFiles" />
-	private readonly IExecutingFiles _executingFiles;
-
 	/// <inheritdoc cref="IFileContentsOpener" />
 	private readonly IFileContentsOpener _fileContentsOpener;
+
+	/// <inheritdoc cref="IFileExecutor" />
+	private readonly IFileExecutor _fileExecutor;
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -36,15 +36,15 @@ public sealed class FileExecutionScenario : IFileExecutionScenario
 	/// </summary>
 	public FileExecutionScenario(
 		IConfirmationPrompt confirmationPrompt,
-		IExecutingFiles executingFiles,
 		IFileContentsOpener fileContentsOpener,
+		IFileExecutor fileExecutor,
 		ILogger logger)
 	{
 		_confirmationPrompt = confirmationPrompt;
 
-		_executingFiles = executingFiles;
-
 		_fileContentsOpener = fileContentsOpener;
+
+		_fileExecutor = fileExecutor;
 
 		_logger = logger;
 	}
@@ -54,7 +54,7 @@ public sealed class FileExecutionScenario : IFileExecutionScenario
 	/// <inheritdoc />
 	public async Task<bool> ConfirmAsync(FileDto file)
 	{
-		if (_executingFiles.IsExecuting(file.Id))
+		if (_fileExecutor.IsExecuting(file.Id))
 		{
 			_logger.LogWarning($"The file is already executing in the operating system:{file.GetPropertyValues(
 				true,
@@ -122,7 +122,7 @@ public sealed class FileExecutionScenario : IFileExecutionScenario
 			KeeperId = keeperId
 		};
 
-		await _executingFiles
+		await _fileExecutor
 			.ExecuteAsync(parameters)
 			.ConfigureAwait(true);
 	}

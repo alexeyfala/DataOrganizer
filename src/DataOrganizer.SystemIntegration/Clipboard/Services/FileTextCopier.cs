@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IFileTextCopier" />
-public sealed class FileTextCopier : IFileTextCopier
+internal sealed class FileTextCopier : IFileTextCopier
 {
 	#region Data
 	/// <inheritdoc cref="IClipboardTextWriter" />
@@ -33,9 +33,7 @@ public sealed class FileTextCopier : IFileTextCopier
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<FileTextStatus> CopyAsync(
-		FileDto file,
-		string header)
+	public async Task<FileTextStatus> CopyAsync(FileDto file, string header)
 	{
 		FileTextReading reading = await _fileTextReader
 			.ReadAsync(file, header)

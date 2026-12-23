@@ -13,8 +13,8 @@ internal static class DeclaredTypeReader
 {
 	#region Methods
 	/// <summary>
-	/// Finds the types declared in the files under the path, nested ones included and a partial one once; every file by
-	/// default.
+	/// Finds the types declared in the files under the path, nested ones and delegates included and a partial one once;
+	/// every file by default.
 	/// </summary>
 	public static IEnumerable<INamedTypeSymbol> FindTypes(Compilation compilation, string pathPrefix = "")
 	{
@@ -28,7 +28,7 @@ internal static class DeclaredTypeReader
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates the types that the tree of a semantic model declares, nested ones included.
+	/// Enumerates the types that the tree of a semantic model declares, nested ones and delegates included.
 	/// </summary>
 	private static IEnumerable<INamedTypeSymbol> EnumerateDeclaredTypes(SemanticModel model)
 	{
@@ -36,7 +36,7 @@ internal static class DeclaredTypeReader
 			.SyntaxTree
 			.GetRoot()
 			.DescendantNodes()
-			.OfType<BaseTypeDeclarationSyntax>()
+			.Where(static x => x is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
 			.Select(x => model.GetDeclaredSymbol(x))
 			.OfType<INamedTypeSymbol>();
 	}

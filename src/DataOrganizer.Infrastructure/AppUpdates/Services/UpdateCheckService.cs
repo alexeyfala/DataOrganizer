@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
 
 /// <inheritdoc cref="IUpdateCheckService" />
-public sealed class UpdateCheckService : IUpdateCheckService
+internal sealed class UpdateCheckService : IUpdateCheckService
 {
 	#region Data
 	/// <summary>
@@ -47,8 +47,8 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
 
-	/// <inheritdoc cref="IAppSettingsStore" />
-	private readonly IAppSettingsStore _settingsStore;
+	/// <inheritdoc cref="IAppSettingsWriter" />
+	private readonly IAppSettingsWriter _settingsStore;
 
 	/// <inheritdoc cref="TimeProvider" />
 	private readonly TimeProvider _timeProvider;
@@ -64,7 +64,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
 	public UpdateCheckService(
 		IBuildInfo buildInfo,
 		IHttpClientFactory httpClientFactory,
-		IAppSettingsStore settingsStore,
+		IAppSettingsWriter settingsStore,
 		IJsonSerializer jsonSerializer,
 		TimeProvider timeProvider,
 		ILogger logger,

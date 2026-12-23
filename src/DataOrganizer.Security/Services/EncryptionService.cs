@@ -14,8 +14,9 @@ namespace DataOrganizer.Security.Services;
 /// <summary>
 /// Encryption of keys and contents in the formats the application stores.
 /// </summary>
-public sealed class EncryptionService :
+internal sealed class EncryptionService :
 	IDekCipher,
+	IDekWrapperUpdater,
 	IPasswordDekWrapper,
 	ISessionDekWrapper
 {

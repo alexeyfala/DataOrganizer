@@ -11,7 +11,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>YesNoCancelBoxView</c>.
 /// </summary>
-public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<YesNoCancelAnswer>
+internal sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<YesNoCancelAnswer>
 {
 	#region Properties
 	/// <summary>
@@ -69,18 +69,14 @@ public sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<Y
 	/// <summary>
 	/// Initializes a new instance of the <see cref="YesNoCancelBoxViewModel" /> class.
 	/// </summary>
-	public YesNoCancelBoxViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public YesNoCancelBoxViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion
 
 	#region Methods
 	/// <inheritdoc cref="AsyncResultViewModelBase{TResult}.GetResultAsync" />
-	public Task<YesNoCancelAnswer> GetResultAsync(
-		Task dialogClosed,
-		YesNoCancelButtons variant)
+	public Task<YesNoCancelAnswer> GetResultAsync(Task dialogClosed, YesNoCancelButtons variant)
 	{
 		switch (variant)
 		{

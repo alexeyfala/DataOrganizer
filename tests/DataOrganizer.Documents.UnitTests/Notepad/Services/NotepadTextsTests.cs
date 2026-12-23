@@ -3,10 +3,14 @@ using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Helpers;
 using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
 using System.Linq;
@@ -31,7 +35,7 @@ internal sealed class NotepadTextsTests
 	public void Erase_Erases_The_Text_Of_The_Tab()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -41,7 +45,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -50,7 +54,7 @@ internal sealed class NotepadTextsTests
 		sut.Erase(tab);
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Erase("notes.txt");
 	}
@@ -62,7 +66,7 @@ internal sealed class NotepadTextsTests
 	public void Erase_Keeps_The_File_Of_A_Text_That_Cannot_Be_Read()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -76,7 +80,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -85,7 +89,7 @@ internal sealed class NotepadTextsTests
 		sut.Erase(tab);
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Erase(Arg.Any<string>());
 	}
@@ -165,7 +169,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -185,7 +189,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false);
 
@@ -203,7 +207,7 @@ internal sealed class NotepadTextsTests
 
 			builder.RegisterInstance(notification);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -249,7 +253,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -269,7 +273,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false, true, false);
 
@@ -287,7 +291,7 @@ internal sealed class NotepadTextsTests
 
 			builder.RegisterInstance(notification);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -335,7 +339,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -355,7 +359,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(true);
 
@@ -373,7 +377,7 @@ internal sealed class NotepadTextsTests
 
 			builder.RegisterInstance(notification);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -400,7 +404,7 @@ internal sealed class NotepadTextsTests
 	public void Follow_Writes_The_Empty_Text_At_Once()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -436,7 +440,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -445,7 +449,7 @@ internal sealed class NotepadTextsTests
 		sut.Follow(tab);
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Write("notes.txt", Arg.Is<byte[]>(x => x.Length == 0));
 	}
@@ -461,7 +465,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -506,7 +510,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -521,7 +525,7 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text"))));
 	}
@@ -613,7 +617,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
@@ -628,7 +632,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Write("notes.txt", Arg.Any<byte[]>())
 				.Returns(false);
 
@@ -642,7 +646,7 @@ internal sealed class NotepadTextsTests
 
 			builder.RegisterInstance(notification);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -737,7 +741,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			document
 				.Changed
@@ -748,7 +752,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			// The file cannot be read: an unstubbed call gives an empty array.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
@@ -760,7 +764,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -801,7 +805,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -822,7 +826,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
@@ -838,7 +842,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -880,7 +884,7 @@ internal sealed class NotepadTextsTests
 
 			IDocumentText document = Substitute.For<IDocumentText>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
@@ -901,7 +905,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -917,7 +921,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -948,7 +952,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -978,7 +982,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -994,7 +998,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 
@@ -1013,7 +1017,7 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceiveWithAnyArgs()
 			.Rename(default!, default!);
 	}
@@ -1025,18 +1029,18 @@ internal sealed class NotepadTextsTests
 	public void Load_Makes_The_Tab_Of_A_Link_Read_Only_Without_Reading_It()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			textFiles
 				.IsLink("notes.txt")
 				.Returns(true);
 
 			// The link could be read, so only the check of the link keeps the tab closed.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns([1, 2, 3]);
 
@@ -1044,7 +1048,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -1057,7 +1061,7 @@ internal sealed class NotepadTextsTests
 			.Should()
 			.BeTrue();
 
-		store
+		textFiles
 			.DidNotReceive()
 			.Read(Arg.Any<string>());
 	}
@@ -1073,10 +1077,10 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// An unstubbed call gives an empty array.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns((byte[]?)null);
 
@@ -1084,7 +1088,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -1115,7 +1119,7 @@ internal sealed class NotepadTextsTests
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
@@ -1130,7 +1134,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -1143,7 +1147,7 @@ internal sealed class NotepadTextsTests
 			// The file could not be opened when the tab was read before.
 			tab.IsReadOnly = true;
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -1166,7 +1170,7 @@ internal sealed class NotepadTextsTests
 		// Arrange
 		using Subject<Unit> changes = new();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		ITypingPause typingPause = Substitute.For<ITypingPause>();
 
@@ -1194,7 +1198,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -1210,7 +1214,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Any<Action>())
 				.Returns(typingPause);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -1227,7 +1231,7 @@ internal sealed class NotepadTextsTests
 			.Received(1)
 			.Restart();
 
-		store
+		textFiles
 			.DidNotReceive()
 			.Write(Arg.Any<string>(), Arg.Any<byte[]>());
 	}
@@ -1250,7 +1254,7 @@ internal sealed class NotepadTextsTests
 		{
 			IDocumentText document = Substitute.For<IDocumentText>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
@@ -1266,7 +1270,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page takes them for text.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns([0x00, 0xFF, 0x00]);
 
@@ -1278,7 +1282,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -1324,7 +1328,7 @@ internal sealed class NotepadTextsTests
 
 			IDocumentText document = Substitute.For<IDocumentText>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// An unstubbed observable gives a value at once, which would be a change of the text.
 			document
@@ -1339,7 +1343,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(koi8.GetBytes("Привет"));
 
@@ -1351,7 +1355,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
@@ -1379,7 +1383,7 @@ internal sealed class NotepadTextsTests
 
 		IEncodedDocument editor = Substitute.For<IEncodedDocument>();
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1410,7 +1414,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
@@ -1426,7 +1430,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -1445,7 +1449,7 @@ internal sealed class NotepadTextsTests
 		{
 			editor.RefreshEncoding();
 
-			store.Write("notes.txt", Arg.Any<byte[]>());
+			textFiles.Write("notes.txt", Arg.Any<byte[]>());
 		});
 	}
 
@@ -1461,7 +1465,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1491,11 +1495,11 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Rename(" notes.txt", "notes.txt")
 				.Returns(true);
 
-			store
+			textFiles
 				.Read(" notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -1511,7 +1515,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 
@@ -1534,7 +1538,7 @@ internal sealed class NotepadTextsTests
 			.Should()
 			.Be("notes.txt");
 
-		store
+		textFiles
 			.Received(1)
 			.Write("notes.txt", Arg.Any<byte[]>());
 	}
@@ -1551,7 +1555,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1584,7 +1588,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
@@ -1600,7 +1604,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -1615,7 +1619,7 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(Encoding.UTF8.GetBytes("Text�"))));
 	}
@@ -1631,7 +1635,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1663,7 +1667,7 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			// A zero byte with an odd count of bytes, so neither UTF-16 nor any code page takes them for text.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns([0x00, 0x81, 0xFF]);
 
@@ -1679,7 +1683,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -1694,7 +1698,7 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Write("notes.txt", Arg.Is<byte[]>(x => x.SequenceEqual(new byte[] { 0x00, 0x81, 0xFF })));
 	}
@@ -1712,7 +1716,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1744,7 +1748,7 @@ internal sealed class NotepadTextsTests
 				.Document
 				.Returns(document);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(contents);
 
@@ -1760,7 +1764,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 		});
@@ -1775,7 +1779,7 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store.Received(1).Write(
+		textFiles.Received(1).Write(
 			"notes.txt",
 			Arg.Is<byte[]>(x => x.SequenceEqual(expected)));
 	}
@@ -1792,7 +1796,7 @@ internal sealed class NotepadTextsTests
 
 		Action? write = null;
 
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1823,11 +1827,11 @@ internal sealed class NotepadTextsTests
 				.Returns(document);
 
 			// The first rename fails, the second one succeeds.
-			store
+			textFiles
 				.Rename(" notes.txt", "notes.txt")
 				.Returns(false, true);
 
-			store
+			textFiles
 				.Read(" notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
@@ -1843,7 +1847,7 @@ internal sealed class NotepadTextsTests
 				.Create(Arg.Do<Action>(x => write = x))
 				.Returns(Substitute.For<ITypingPause>());
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder.RegisterInstance(typingPauseFactory);
 
@@ -1864,11 +1868,11 @@ internal sealed class NotepadTextsTests
 		write!();
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Write(" notes.txt", Arg.Any<byte[]>());
 
-		store
+		textFiles
 			.Received(1)
 			.Write("notes.txt", Arg.Any<byte[]>());
 
@@ -1884,13 +1888,13 @@ internal sealed class NotepadTextsTests
 	public void Rename_Gives_The_Tab_And_Its_File_The_New_Name()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			store
+			textFiles
 				.Rename("notes.txt", "plan.txt")
 				.Returns(true);
 
@@ -1898,7 +1902,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadFileNames>()
@@ -1911,7 +1915,7 @@ internal sealed class NotepadTextsTests
 		sut.Rename(tab, "plan");
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Rename("notes.txt", "plan.txt");
 
@@ -1937,10 +1941,10 @@ internal sealed class NotepadTextsTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			// The scenario: the file is not renamed.
-			store
+			textFiles
 				.Rename("notes.txt", "plan.txt")
 				.Returns(false);
 
@@ -1950,7 +1954,7 @@ internal sealed class NotepadTextsTests
 
 			builder.RegisterInstance(notification);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadFileNames>()
@@ -1983,7 +1987,7 @@ internal sealed class NotepadTextsTests
 	public void Rename_Leaves_The_File_Alone_When_Its_Name_Stays()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		INotepadTab tab = Substitute.For<INotepadTab>();
 
@@ -1993,7 +1997,7 @@ internal sealed class NotepadTextsTests
 				.FileName
 				.Returns("notes.txt");
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<NotepadFileNames>()
@@ -2006,13 +2010,172 @@ internal sealed class NotepadTextsTests
 		sut.Rename(tab, "notes");
 
 		// Assert
-		store
+		textFiles
 			.DidNotReceive()
 			.Rename(Arg.Any<string>(), Arg.Any<string>());
 
 		tab
 			.Received(1)
 			.Name = "notes";
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.WritePending" />: a text already written once typing paused is not written again.
+	/// </summary>
+	[Test]
+	public void WritePending_Leaves_A_Text_Written_After_Its_Pause()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		FakeTimeProvider time = new();
+
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			document
+				.Text
+				.Returns("Changed");
+
+			editor
+				.Codec
+				.Returns(new DocumentCodec());
+
+			editor
+				.Document
+				.Returns(document);
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			textFiles
+				.Read("notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			builder.RegisterInstance(textFiles);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<TypingPauseFactory>()
+				.As<ITypingPauseFactory>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		time.Advance(TypingPause.Delay);
+
+		// Act
+		sut.WritePending();
+
+		// Assert
+		textFiles
+			.Received(1)
+			.Write("notes.txt", Arg.Any<byte[]>());
+	}
+
+	/// <summary>
+	/// <see cref="NotepadTexts.WritePending" />: a text written at once is not written again when its
+	/// pause would have ended.
+	/// </summary>
+	[Test]
+	public void WritePending_Writes_A_Waiting_Text_Once()
+	{
+		// Arrange
+		using Subject<Unit> changes = new();
+
+		FakeTimeProvider time = new();
+
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+		INotepadTab tab = Substitute.For<INotepadTab>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDocumentText document = Substitute.For<IDocumentText>();
+
+			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
+
+			document
+				.Changed
+				.Returns(changes);
+
+			document
+				.Text
+				.Returns("Changed");
+
+			editor
+				.Codec
+				.Returns(new DocumentCodec());
+
+			editor
+				.Document
+				.Returns(document);
+
+			tab
+				.Editor
+				.Returns(editor);
+
+			tab
+				.FileName
+				.Returns("notes.txt");
+
+			textFiles
+				.Read("notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			builder.RegisterInstance(textFiles);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance<TimeProvider>(time);
+
+			builder
+				.RegisterType<TypingPauseFactory>()
+				.As<ITypingPauseFactory>();
+		});
+
+		NotepadTexts sut = mock.Create<NotepadTexts>();
+
+		sut.Load(tab);
+
+		changes.OnNext(Unit.Default);
+
+		// Act
+		sut.WritePending();
+
+		time.Advance(TypingPause.Delay);
+
+		// Assert
+		textFiles
+			.Received(1)
+			.Write("notes.txt", Arg.Any<byte[]>());
 	}
 
 	/// <summary>
@@ -2024,49 +2187,79 @@ internal sealed class NotepadTextsTests
 		// Arrange
 		using Subject<Unit> changes = new();
 
-		ITypingPause typingPause = Substitute.For<ITypingPause>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
-		INotepadTab tab = Substitute.For<INotepadTab>();
+		INotepadTab notes = Substitute.For<INotepadTab>();
+
+		INotepadTab plan = Substitute.For<INotepadTab>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			DocumentCodec codec = new();
-
-			// A new tab is in UTF-8.
-			codec.Read([], Encoding.UTF8.WebName);
-
 			IDocumentText document = Substitute.For<IDocumentText>();
 
 			IEncodedDocument editor = Substitute.For<IEncodedDocument>();
-
-			ITypingPauseFactory typingPauseFactory = Substitute.For<ITypingPauseFactory>();
 
 			document
 				.Changed
 				.Returns(changes);
 
+			document
+				.Text
+				.Returns("Changed");
+
 			editor
 				.Codec
-				.Returns(codec);
+				.Returns(new DocumentCodec());
 
 			editor
 				.Document
 				.Returns(document);
 
-			tab
+			notes
 				.Editor
 				.Returns(editor);
 
-			typingPauseFactory
-				.Create(Arg.Any<Action>())
-				.Returns(typingPause);
+			notes
+				.FileName
+				.Returns("notes.txt");
 
-			builder.RegisterInstance(typingPauseFactory);
+			plan
+				.Editor
+				.Returns(editor);
+
+			plan
+				.FileName
+				.Returns("plan.txt");
+
+			textFiles
+				.Read("notes.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			textFiles
+				.Read("plan.txt")
+				.Returns(Encoding.UTF8.GetBytes("Text"));
+
+			builder.RegisterInstance(textFiles);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			// The pause starts a timer, which the fake of the container has none of.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<TypingPauseFactory>()
+				.As<ITypingPauseFactory>();
 		});
 
 		NotepadTexts sut = mock.Create<NotepadTexts>();
 
-		sut.Follow(tab);
+		sut.Load(notes);
+
+		sut.Load(plan);
 
 		changes.OnNext(Unit.Default);
 
@@ -2074,9 +2267,13 @@ internal sealed class NotepadTextsTests
 		sut.WritePending();
 
 		// Assert
-		typingPause
+		textFiles
 			.Received(1)
-			.Flush();
+			.Write("notes.txt", Arg.Any<byte[]>());
+
+		textFiles
+			.Received(1)
+			.Write("plan.txt", Arg.Any<byte[]>());
 	}
 	#endregion
 }

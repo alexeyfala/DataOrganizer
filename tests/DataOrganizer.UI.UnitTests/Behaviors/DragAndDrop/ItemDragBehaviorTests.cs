@@ -81,7 +81,10 @@ internal sealed class ItemDragBehaviorTests
 	[AvaloniaTest]
 	[TestCase(0, 20.0, -RowHeight)]
 	[TestCase(2, -20.0, RowHeight)]
-	public void Pointer_Move_Past_The_Middle_Of_A_Neighbour_Moves_It_Aside(int dragged, double offset, double expected)
+	public void Pointer_Move_Past_The_Middle_Of_A_Neighbour_Moves_It_Aside(
+		int dragged,
+		double offset,
+		double expected)
 	{
 		// Arrange
 		ItemsControl list = CreateList(out Border[] rows);

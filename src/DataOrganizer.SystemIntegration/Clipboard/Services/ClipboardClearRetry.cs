@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardClearRetry" />
-public sealed class ClipboardClearRetry : IClipboardClearRetry
+internal sealed class ClipboardClearRetry : IClipboardClearRetry
 {
 	#region Data
 	/// <summary>

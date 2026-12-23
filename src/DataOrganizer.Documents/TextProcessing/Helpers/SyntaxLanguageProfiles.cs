@@ -13,13 +13,6 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// </summary>
 public static partial class SyntaxLanguageProfiles
 {
-	#region Properties
-	/// <summary>
-	/// Languages that have a profile of their own.
-	/// </summary>
-	public static IReadOnlyCollection<string> Languages => Profiles.Keys;
-	#endregion
-
 	#region Data
 	/// <summary>
 	/// Profiles by the identifier of the language; the languages of one row share its profile.
@@ -232,8 +225,7 @@ public static partial class SyntaxLanguageProfiles
 	/// <summary>
 	/// Makes the table of the profiles, with the profile of each row under every language of the row.
 	/// </summary>
-	private static FrozenDictionary<string, SyntaxFoldingRules> CreateProfiles(
-		params LanguageFoldingRules[] rows)
+	private static FrozenDictionary<string, SyntaxFoldingRules> CreateProfiles(params LanguageFoldingRules[] rows)
 	{
 		// A language named in two rows fails here, as one of its profiles would be lost.
 		return rows

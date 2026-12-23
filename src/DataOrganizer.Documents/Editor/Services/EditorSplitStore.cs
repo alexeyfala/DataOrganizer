@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="IEditorSplitStore" />
-public sealed class EditorSplitStore : IEditorSplitStore
+internal sealed class EditorSplitStore : IEditorSplitStore
 {
 	#region Data
 	/// <summary>

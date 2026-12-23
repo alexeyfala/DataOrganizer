@@ -8,7 +8,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Services;
 /// <summary>
 /// Hands the update question to the main window that is shown; with no window to answer, the update is declined.
 /// </summary>
-public sealed class UpdatePromptRelay : IUpdatePrompt
+internal sealed class UpdatePromptRelay : IUpdatePrompt
 {
 	#region Data
 	/// <inheritdoc cref="IMessenger" />

@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 /// Persisted plain-text entry, optionally carrying HTML / RTF companion formats.
 /// The URL vs. plain-text distinction is re-derived on load, so it is not stored.
 /// </summary>
-public sealed class PersistedTextEntry : PersistedClipboardEntryBase
+internal sealed class PersistedTextEntry : PersistedClipboardEntryBase
 {
 	#region Properties
 	/// <summary>

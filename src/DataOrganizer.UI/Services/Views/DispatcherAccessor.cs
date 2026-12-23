@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Views;
 
 /// <inheritdoc cref="IDispatcherAccessor" />
-public sealed class DispatcherAccessor : IDispatcherAccessor
+internal sealed class DispatcherAccessor : IDispatcherAccessor
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcher" />

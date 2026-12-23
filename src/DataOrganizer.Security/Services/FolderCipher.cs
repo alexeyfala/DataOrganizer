@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IFolderCipher" />
-public sealed class FolderCipher : IFolderCipher
+internal sealed class FolderCipher : IFolderCipher
 {
 	#region Data
 	/// <inheritdoc cref="IBackedUpWriter" />

@@ -114,16 +114,12 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerCaptureLost(
-		object? sender,
-		PointerCaptureLostEventArgs e) => Reset();
+	private void AssociatedObject_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => Reset();
 
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerMoved(
-		object? sender,
-		PointerEventArgs e)
+	private void AssociatedObject_PointerMoved(object? sender, PointerEventArgs e)
 	{
 		if (!IsEnabled
 			|| !_pressed
@@ -153,9 +149,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null
@@ -177,9 +171,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerReleased(
-		object? sender,
-		PointerReleasedEventArgs e) => Reset();
+	private void AssociatedObject_PointerReleased(object? sender, PointerReleasedEventArgs e) => Reset();
 	#endregion
 
 	#region Methods

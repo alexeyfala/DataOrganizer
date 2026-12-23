@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
@@ -72,13 +73,28 @@ internal static class IlCallReader
 	/// Enumerates the methods, constructors aside, that the code of an assembly calls, takes as a delegate or loads as
 	/// a handle, each as declared.
 	/// </summary>
-	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly)
+	public static IEnumerable<MethodInfo> ReadCalledMethods(Assembly assembly) => ReadMethodsCalledBy(assembly, static _ => true);
+
+	/// <summary>
+	/// Enumerates the calls that the code of an assembly makes, as <see cref="ReadCalledMethods" /> reads them, each pair
+	/// of a calling type and a method once.
+	/// </summary>
+	public static IEnumerable<CompiledCall> ReadCalls(Assembly assembly)
 	{
 		return EnumerateMethods(assembly)
-			.SelectMany(static x => ReadMethodOperands(x, CallOpCodes))
-			.OfType<MethodInfo>()
-			.Where(static x => x.DeclaringType is { IsArray: false })
-			.Select(static x => (MethodInfo)x.Module.ResolveMethod(x.MetadataToken)!)
+			.SelectMany(static caller => ReadCallees(caller).Select(x => new CompiledCall(caller.DeclaringType!, x)))
+			.Distinct();
+	}
+
+	/// <summary>
+	/// Enumerates the methods that the chosen methods and constructors of an assembly call, as
+	/// <see cref="ReadCalledMethods" /> does for all of them.
+	/// </summary>
+	public static IEnumerable<MethodInfo> ReadMethodsCalledBy(Assembly assembly, Func<MethodBase, bool> isCaller)
+	{
+		return EnumerateMethods(assembly)
+			.Where(isCaller)
+			.SelectMany(ReadCallees)
 			.Distinct();
 	}
 	#endregion
@@ -92,6 +108,18 @@ internal static class IlCallReader
 		return assembly
 			.GetTypes()
 			.SelectMany(static x => x.GetMethods(DeclaredMembers).Concat<MethodBase>(x.GetConstructors(DeclaredMembers)));
+	}
+
+	/// <summary>
+	/// Enumerates the methods, constructors aside, that the body of a method calls, takes as a delegate or loads as a
+	/// handle, each as declared.
+	/// </summary>
+	private static IEnumerable<MethodInfo> ReadCallees(MethodBase caller)
+	{
+		return ReadMethodOperands(caller, CallOpCodes)
+			.OfType<MethodInfo>()
+			.Where(static x => x.DeclaringType is { IsArray: false })
+			.Select(static x => (MethodInfo)x.Module.ResolveMethod(x.MetadataToken)!);
 	}
 
 	/// <summary>
@@ -131,7 +159,10 @@ internal static class IlCallReader
 	/// <summary>
 	/// Reads the size in bytes of the operand that follows an operation code.
 	/// </summary>
-	private static int ReadOperandSize(OpCode opCode, byte[] code, int index)
+	private static int ReadOperandSize(
+		OpCode opCode,
+		byte[] code,
+		int index)
 	{
 		return opCode.OperandType switch
 		{

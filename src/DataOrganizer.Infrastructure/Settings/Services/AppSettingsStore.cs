@@ -8,8 +8,8 @@ using System.Linq;
 
 namespace DataOrganizer.Infrastructure.Settings.Services;
 
-/// <inheritdoc cref="IAppSettingsStore" />
-public sealed class AppSettingsStore : IAppSettingsStore
+/// <inheritdoc cref="IAppSettingsWriter" />
+internal sealed class AppSettingsStore : IAppSettingsWriter
 {
 	#region Properties
 	/// <inheritdoc />

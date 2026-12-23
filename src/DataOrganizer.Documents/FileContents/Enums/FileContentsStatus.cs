@@ -3,7 +3,7 @@ namespace DataOrganizer.Documents.FileContents.Enums;
 /// <summary>
 /// What became of the stored contents of a file on reading.
 /// </summary>
-public enum FileContentsStatus
+internal enum FileContentsStatus
 {
 	/// <summary>
 	/// The contents are read and, when protected, decrypted.

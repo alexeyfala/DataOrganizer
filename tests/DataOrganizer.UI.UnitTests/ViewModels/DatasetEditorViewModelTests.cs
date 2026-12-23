@@ -3596,9 +3596,7 @@ internal sealed class DatasetEditorViewModelTests
 	/// <see cref="DatasetEditorViewModel.ExpandCollapseCoreAsync" />: sets the expanded state of all groups, in a group or at the root, and persists it.
 	/// </summary>
 	[Test]
-	public async Task ExpandCollapseCoreAsync_Sets_The_Expanded_State(
-		[Values] bool expand,
-		[Values] bool inGroup)
+	public async Task ExpandCollapseCoreAsync_Sets_The_Expanded_State([Values] bool expand, [Values] bool inGroup)
 	{
 		// Arrange
 		RecordsGroup[] groups = [.. new SampleRecords()
@@ -4309,8 +4307,7 @@ internal sealed class DatasetEditorViewModelTests
 	/// of the session refused them or the file is gone, stay unsaved, and each attempt shows an error.
 	/// </summary>
 	[Test]
-	public async Task Receive_Flush_Tells_Of_Records_The_Database_Did_Not_Take(
-		[Values(FileContentsWriteStatus.Closed, FileContentsWriteStatus.Missing)] FileContentsWriteStatus status)
+	public async Task Receive_Flush_Tells_Of_Records_The_Database_Did_Not_Take([Values(FileContentsWriteStatus.Closed, FileContentsWriteStatus.Missing)] FileContentsWriteStatus status)
 	{
 		// Arrange
 		INotificationService notification = Substitute.For<INotificationService>();
@@ -4720,9 +4717,7 @@ internal sealed class DatasetEditorViewModelTests
 	/// <see cref="DatasetEditorViewModel.ShowHideCoreAsync" />: sets the hidden state of all records, in a group or at the root, and persists it.
 	/// </summary>
 	[Test]
-	public async Task ShowHideCoreAsync_Sets_The_Hidden_State(
-		[Values] bool hide,
-		[Values] bool inGroup)
+	public async Task ShowHideCoreAsync_Sets_The_Hidden_State([Values] bool hide, [Values] bool inGroup)
 	{
 		// Arrange
 		const int count = 50;
@@ -4845,9 +4840,7 @@ internal sealed class DatasetEditorViewModelTests
 	/// </summary>
 	[TestCase(ListSortDirection.Ascending, new[] { "A", "B", "C" })]
 	[TestCase(ListSortDirection.Descending, new[] { "C", "B", "A" })]
-	public async Task SortAscendingDescendingCommand_Sorts_The_List_In_The_Direction(
-		ListSortDirection direction,
-		string[] expected)
+	public async Task SortAscendingDescendingCommand_Sorts_The_List_In_The_Direction(ListSortDirection direction, string[] expected)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -5070,9 +5063,7 @@ internal sealed class DatasetEditorViewModelTests
 	/// <see cref="DatasetEditorViewModel.SortAsync" />: sorts the records of a group or of the root in the given direction and persists them.
 	/// </summary>
 	[Test]
-	public async Task SortAsync_Sorts_The_Records(
-		[Values] ListSortDirection direction,
-		[Values] bool inGroup)
+	public async Task SortAsync_Sorts_The_Records([Values] ListSortDirection direction, [Values] bool inGroup)
 	{
 		// Arrange
 		DatasetRecordBase[] records = [.. new SampleRecords().CreateRandomRecords(eachTypes: 5)];

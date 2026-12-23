@@ -56,7 +56,7 @@ internal sealed class KeyboardInputHookTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="KeyboardInputHook(IDispatcherAccessor, IGlobalHookRunner, IHotkeyContentCopier, Serilog.ILogger, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
+	/// <see cref="KeyboardInputHook(IDispatcherAccessor, IGlobalHookControl, IHotkeyContentCopier, Serilog.ILogger, IMessenger, ISessionHierarchy, ITaskExceptionHandler, TimeProvider)" />:
 	/// the hook listens for the released keys that the messenger carries.
 	/// </summary>
 	[Test]
@@ -100,7 +100,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
 
@@ -223,8 +223,7 @@ internal sealed class KeyboardInputHookTests
 	/// whichever lock is on.
 	/// </summary>
 	[Test]
-	public async Task HandleKeyReleasedAsync_Clears_The_Input_On_A_Key_Without_Modifiers(
-		[Values(EventMask.None, EventMask.CapsLock, EventMask.NumLock, EventMask.ScrollLock)] EventMask lockState)
+	public async Task HandleKeyReleasedAsync_Clears_The_Input_On_A_Key_Without_Modifiers([Values(EventMask.None, EventMask.CapsLock, EventMask.NumLock, EventMask.ScrollLock)] EventMask lockState)
 	{
 		// Arrange
 		FileDto dto = CreateFileDto(KeyCode.VcQ, KeyCode.VcA);
@@ -1176,8 +1175,7 @@ internal sealed class KeyboardInputHookTests
 	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: the decrypted contents are wiped once their text is read.
 	/// </summary>
 	[Test]
-	public async Task HandleKeyReleasedAsync_Zeroes_The_Decrypted_Contents(
-		[Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
+	public async Task HandleKeyReleasedAsync_Zeroes_The_Decrypted_Contents([Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		FileDto dto = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);
@@ -1290,7 +1288,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		// Act
 		await sut.StartTrackingAsync();
@@ -1394,7 +1392,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		await sut.StopTrackingAsync();
 
@@ -1423,7 +1421,7 @@ internal sealed class KeyboardInputHookTests
 
 		GlobalHookRunner runner = mock.Create<GlobalHookRunner>(TypedParameter.From<IGlobalHook>(hook));
 
-		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookRunner>(runner));
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>(TypedParameter.From<IGlobalHookControl>(runner));
 
 		sut.Hierarchy = ItemDtoFactory.CreateFileDtos(5);
 

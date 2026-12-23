@@ -195,11 +195,21 @@ public static partial class SerilogExtensions
 			DecodeUnicode(message, logger),
 			CreateSourceInfo(filePath, callerName, lineNumber));
 	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Creates a message with information about the event source.
+	/// </summary>
+	private static string CreateSourceInfo(
+		string filePath,
+		string callerName,
+		int lineNumber) => $"{callerName} {lineNumber} {Path.GetFileName(PlatformInfo.NormalizeSourcePath(filePath))}";
 
 	/// <summary>
 	/// Converts Unicode characters into readable ones.
 	/// </summary>
-	internal static string? DecodeUnicode(string? value, ILogger logger)
+	private static string? DecodeUnicode(string? value, ILogger logger)
 	{
 		try
 		{
@@ -219,16 +229,6 @@ public static partial class SerilogExtensions
 
 		return value;
 	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Creates a message with information about the event source.
-	/// </summary>
-	private static string CreateSourceInfo(
-		string filePath,
-		string callerName,
-		int lineNumber) => $"{callerName} {lineNumber} {Path.GetFileName(PlatformInfo.NormalizeSourcePath(filePath))}";
 
 	/// <summary>
 	/// Matches a <c>\u</c> escape of a Unicode character with the four letters or digits of its code.

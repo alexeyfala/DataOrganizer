@@ -11,7 +11,7 @@ using System.IO.Abstractions;
 namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 
 /// <inheritdoc cref="IDirectoryAccessor" />
-public sealed class DirectoryAccessor : IDirectoryAccessor
+internal sealed class DirectoryAccessor : IDirectoryAccessor
 {
 	#region Data
 	/// <summary>

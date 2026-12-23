@@ -32,7 +32,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>NotepadWindow</c>.
 /// </summary>
-public sealed partial class NotepadViewModel : ObservableDisposableBase
+internal sealed partial class NotepadViewModel : ObservableDisposableBase
 {
 	#region Properties
 	/// <summary>
@@ -91,7 +91,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	private void AddTab()
 	{
 		// The name of a file that no tab shows is not free either, as the file of the new tab is written at once.
-		string name = _fileNames.GetNewName([.. Tabs.Select(x => x.Name), .. _fileNames.GetNames(_store.FindFileNames())]);
+		string name = _fileNames.GetNewName([.. Tabs.Select(x => x.Name), .. _fileNames.GetNames(_fileList.FindFileNames())]);
 
 		NotepadTabViewModel tab = new(_documentTextFactory.Create(), _fileNames.GetFileName(name), name);
 
@@ -233,6 +233,9 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	private readonly ITaskExceptionHandler _exceptionHandler;
 
+	/// <inheritdoc cref="INotepadFileList" />
+	private readonly INotepadFileList _fileList;
+
 	/// <inheritdoc cref="INotepadFileNames" />
 	private readonly INotepadFileNames _fileNames;
 
@@ -242,8 +245,8 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// <inheritdoc cref="INotepadSessionState" />
 	private readonly INotepadSessionState _sessionState;
 
-	/// <inheritdoc cref="INotepadStore" />
-	private readonly INotepadStore _store;
+	/// <inheritdoc cref="INotepadSettingsStore" />
+	private readonly INotepadSettingsStore _settingsStore;
 
 	/// <inheritdoc cref="ISyntaxRegistry" />
 	private readonly ISyntaxRegistry _syntaxRegistry;
@@ -273,9 +276,10 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 		IDocumentEncodingSwitcher encodingSwitcher,
 		IDocumentTextFactory documentTextFactory,
 		IMainWindowActivator mainWindowActivator,
+		INotepadFileList fileList,
 		INotepadFileNames fileNames,
 		INotepadSessionState sessionState,
-		INotepadStore store,
+		INotepadSettingsStore settingsStore,
 		INotepadTexts texts,
 		ISyntaxRegistry syntaxRegistry,
 		ITaskExceptionHandler exceptionHandler,
@@ -295,11 +299,13 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 
 		_mainWindowActivator = mainWindowActivator;
 
+		_fileList = fileList;
+
 		_fileNames = fileNames;
 
 		_sessionState = sessionState;
 
-		_store = store;
+		_settingsStore = settingsStore;
 
 		_texts = texts;
 
@@ -338,10 +344,10 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 	/// </summary>
 	public void LoadTabs()
 	{
-		NotepadViewSettings? settings = _store.ReadSettings();
+		NotepadViewSettings? settings = _settingsStore.Read();
 
 		NotepadTabSettings[] files = NotepadSettingsMapper.Arrange(
-			_store.FindFileNames(),
+			_fileList.FindFileNames(),
 			settings?.Tabs);
 
 		if (files.Length > 0)
@@ -496,7 +502,7 @@ public sealed partial class NotepadViewModel : ObservableDisposableBase
 			return;
 		}
 
-		_store.WriteSettings(NotepadSettingsMapper.Create(Tabs, SelectedTab));
+		_settingsStore.Write(NotepadSettingsMapper.Create(Tabs, SelectedTab));
 	}
 	#endregion
 }

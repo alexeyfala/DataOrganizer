@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 /// Copies the contents of a file whose hotkey was typed, tells how the copy went and puts a done copy into the copy
 /// history.
 /// </summary>
-public interface IHotkeyContentCopier
+internal interface IHotkeyContentCopier
 {
 	#region Methods
 	/// <summary>

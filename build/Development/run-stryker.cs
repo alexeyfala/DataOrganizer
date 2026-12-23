@@ -156,7 +156,10 @@ namespace DataOrganizer.Build
 		/// <param name="reports">Reports of the projects; their flips change.</param>
 		/// <param name="htmlTemplateFile">The html report of one of the projects.</param>
 		/// <param name="folder">Folder of the joined report.</param>
-		public static bool Write(IReadOnlyList<JsonObject> reports, string htmlTemplateFile, string folder)
+		public static bool Write(
+			IReadOnlyList<JsonObject> reports,
+			string htmlTemplateFile,
+			string folder)
 		{
 			string template = File.ReadAllText(htmlTemplateFile);
 
@@ -396,7 +399,10 @@ namespace DataOrganizer.Build
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ProjectSurvey" /> class.
 		/// </summary>
-		private ProjectSurvey(IReadOnlyList<StrykerProject> paired, IReadOnlyList<string> unreferenced, IReadOnlyList<string> withViews)
+		private ProjectSurvey(
+			IReadOnlyList<StrykerProject> paired,
+			IReadOnlyList<string> unreferenced,
+			IReadOnlyList<string> withViews)
 		{
 			Paired = paired;
 
@@ -735,7 +741,10 @@ namespace DataOrganizer.Build
 		/// <param name="project">The project.</param>
 		/// <param name="outputFolder">Folder of the reports of the run.</param>
 		/// <param name="concurrency">Number of parallel test sessions, or null for the default of Stryker.</param>
-		public static IReadOnlyList<string> Run(StrykerProject project, string outputFolder, int? concurrency)
+		public static IReadOnlyList<string> Run(
+			StrykerProject project,
+			string outputFolder,
+			int? concurrency)
 		{
 			List<string> arguments = ["dotnet-stryker", "-f", Path.Combine(RepositoryPaths.Root, "stryker-config.json"), "-p", $"{project.Name}.csproj", "-O", outputFolder];
 

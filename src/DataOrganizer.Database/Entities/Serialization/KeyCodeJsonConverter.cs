@@ -9,7 +9,7 @@ namespace DataOrganizer.Database.Entities.Serialization;
 /// Writes a <see cref="KeyCode" /> as its name and reads a name no longer known to the library
 /// as <see cref="KeyCode.VcUndefined" />.
 /// </summary>
-public sealed class KeyCodeJsonConverter : JsonConverter<KeyCode>
+internal sealed class KeyCodeJsonConverter : JsonConverter<KeyCode>
 {
 	#region Methods
 	/// <inheritdoc />

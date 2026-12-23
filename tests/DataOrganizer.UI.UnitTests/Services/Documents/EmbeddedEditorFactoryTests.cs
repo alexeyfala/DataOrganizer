@@ -263,8 +263,7 @@ internal sealed class EmbeddedEditorFactoryTests
 	/// under one, so its contents are read and written as they are stored.
 	/// </summary>
 	[Test]
-	public void CreateSetup_Gives_No_Keeper_To_A_File_That_Is_Not_Decrypted(
-		[Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
+	public void CreateSetup_Gives_No_Keeper_To_A_File_That_Is_Not_Decrypted([Values(EncryptionStatus.None, EncryptionStatus.Encrypted)] EncryptionStatus status)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);

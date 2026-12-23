@@ -10,11 +10,11 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardHistoryUnlocker" />
-public sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
+internal sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 {
 	#region Data
-	/// <inheritdoc cref="IClipboardLogPersistenceCoordinator" />
-	private readonly IClipboardLogPersistenceCoordinator _clipboardLogPersistence;
+	/// <inheritdoc cref="IClipboardLogUnlock" />
+	private readonly IClipboardLogUnlock _clipboardLogUnlock;
 
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
@@ -28,11 +28,11 @@ public sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 	/// Initializes a new instance of the <see cref="ClipboardHistoryUnlocker" /> class.
 	/// </summary>
 	public ClipboardHistoryUnlocker(
-		IClipboardLogPersistenceCoordinator clipboardLogPersistence,
+		IClipboardLogUnlock clipboardLogUnlock,
 		INotificationService notification,
 		IPasswordPrompt passwordPrompt)
 	{
-		_clipboardLogPersistence = clipboardLogPersistence;
+		_clipboardLogUnlock = clipboardLogUnlock;
 
 		_notification = notification;
 
@@ -46,10 +46,10 @@ public sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 	{
 		string? label = null;
 
-		while (_clipboardLogPersistence.RequiresUnlock)
+		while (_clipboardLogUnlock.RequiresUnlock)
 		{
 			// The first password of the history is created here, every later one is only checked.
-			bool hasPassword = _clipboardLogPersistence.HasPassword;
+			bool hasPassword = _clipboardLogUnlock.HasPassword;
 
 			// Stryker disable once all : the wording of the prompt
 			label ??= hasPassword
@@ -73,7 +73,7 @@ public sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 
 			using PinnedBuffer passwordBytes = password.ToUtf8Buffer();
 
-			ClipboardLogStatus status = await _clipboardLogPersistence
+			ClipboardLogStatus status = await _clipboardLogUnlock
 				.TryUnlockAndMergeAsync(passwordBytes)
 				.ConfigureAwait(true);
 

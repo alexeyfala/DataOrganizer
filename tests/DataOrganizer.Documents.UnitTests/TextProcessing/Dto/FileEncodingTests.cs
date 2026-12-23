@@ -21,7 +21,10 @@ internal sealed class FileEncodingTests
 	[TestCase(1201, false, "UTF-16 BE")]
 	[TestCase(12000, true, "UTF-32 LE BOM")]
 	[TestCase(12001, true, "UTF-32 BE BOM")]
-	public void Name_Notes_The_Byte_Order_Mark_Of_A_Unicode_Encoding(int codePage, bool hasByteOrderMark, string expected)
+	public void Name_Notes_The_Byte_Order_Mark_Of_A_Unicode_Encoding(
+		int codePage,
+		bool hasByteOrderMark,
+		string expected)
 	{
 		// Arrange
 		FileEncoding sut = new()

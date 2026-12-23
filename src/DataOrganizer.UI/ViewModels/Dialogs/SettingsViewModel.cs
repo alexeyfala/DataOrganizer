@@ -13,7 +13,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>SettingsView</c>.
 /// </summary>
-public sealed partial class SettingsViewModel : ObservableObject
+internal sealed partial class SettingsViewModel : ObservableObject
 {
 	#region Properties
 	/// <summary>
@@ -231,21 +231,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 	}
 
 	/// <summary>
-	/// Dismisses the confirmation and returns to editing the settings.
-	/// </summary>
-	[RelayCommand]
-	internal void KeepEditing() => IsConfirmingClose = false;
-
-	/// <summary>
-	/// Fills the view with the default values, leaving them unsaved.
-	/// </summary>
-	[RelayCommand(CanExecute = nameof(CanRestoreDefaultSettings))]
-	internal void RestoreDefaultSettings()
-	{
-		ApplySettings(CreateDefaults());
-	}
-
-	/// <summary>
 	/// Saves settings and closes the view.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanSaveAndClose))]
@@ -263,6 +248,21 @@ public sealed partial class SettingsViewModel : ObservableObject
 	/// </summary>
 	[RelayCommand]
 	private void Close() => _dialogHostCloser.Close();
+
+	/// <summary>
+	/// Dismisses the confirmation and returns to editing the settings.
+	/// </summary>
+	[RelayCommand]
+	private void KeepEditing() => IsConfirmingClose = false;
+
+	/// <summary>
+	/// Fills the view with the default values, leaving them unsaved.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanRestoreDefaultSettings))]
+	private void RestoreDefaultSettings()
+	{
+		ApplySettings(CreateDefaults());
+	}
 	#endregion
 
 	#region Data

@@ -6,7 +6,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Interfaces;
 /// <summary>
 /// Checks whether a newer application version is available.
 /// </summary>
-public interface IUpdateCheckService
+internal interface IUpdateCheckService
 {
 	#region Methods
 	/// <summary>

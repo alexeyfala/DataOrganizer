@@ -3,7 +3,7 @@ namespace DataOrganizer.Infrastructure.AppInstance.Interfaces;
 /// <summary>
 /// Provides the running application version.
 /// </summary>
-public interface IAppVersionProvider
+internal interface IAppVersionProvider
 {
 	#region Properties
 	/// <summary>

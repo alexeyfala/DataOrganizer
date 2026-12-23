@@ -9,7 +9,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> that folds a group of line comments and a block comment of several lines into a
 /// box with their first line, and a documentation comment into a box with its summary, as Visual Studio folds comments.
 /// </summary>
-public sealed class CommentFoldingStrategy : ILineFoldingStrategy
+internal sealed class CommentFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>
@@ -154,7 +154,11 @@ public sealed class CommentFoldingStrategy : ILineFoldingStrategy
 	/// Returns the line where a block comment that opens before an index of a line closes, with the offset after its end
 	/// token; <c>null</c> when the comment stays open to the end of the text.
 	/// </summary>
-	private static BlockCommentEnd? FindBlockCommentEnd(FoldingText text, int number, int index, string end)
+	private static BlockCommentEnd? FindBlockCommentEnd(
+		FoldingText text,
+		int number,
+		int index,
+		string end)
 	{
 		for (int line = number; line <= text.LineCount; line++)
 		{
@@ -177,7 +181,13 @@ public sealed class CommentFoldingStrategy : ILineFoldingStrategy
 	/// <summary>
 	/// Adds the block of a group that holds enough lines, from the token of its first line to the end of its last line.
 	/// </summary>
-	private void AddGroup(FoldingText text, List<TextFolding> blocks, int first, int last, int lineCount, bool isDoc)
+	private void AddGroup(
+		FoldingText text,
+		List<TextFolding> blocks,
+		int first,
+		int last,
+		int lineCount,
+		bool isDoc)
 	{
 		if (lineCount < MinGroupLineCount)
 		{

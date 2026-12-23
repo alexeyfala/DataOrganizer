@@ -8,7 +8,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>NotepadTabView</c>: a tab of the notepad with its text and the state of its editor.
 /// </summary>
-public sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
+internal sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
 {
 	#region Properties
 	/// <summary>
@@ -37,7 +37,10 @@ public sealed partial class NotepadTabViewModel : ObservableObject, INotepadTab
 	/// <summary>
 	/// Creates the editor of the tab over the given text.
 	/// </summary>
-	public NotepadTabViewModel(IDocumentText document, string fileName, string name)
+	public NotepadTabViewModel(
+		IDocumentText document,
+		string fileName,
+		string name)
 	{
 		Editor = CreateEditor(document);
 

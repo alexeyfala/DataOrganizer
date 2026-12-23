@@ -19,9 +19,10 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 
 /// <inheritdoc cref="IClipboardLogPersistenceCoordinator" />
-public sealed class ClipboardLogPersistenceCoordinator :
+internal sealed class ClipboardLogPersistenceCoordinator :
 	IAsyncDisposable,
 	IClipboardLogPersistenceCoordinator,
+	IClipboardLogUnlock,
 	IRecipient<ClipboardLogChangedMessage>
 {
 	#region Properties
@@ -92,15 +93,15 @@ public sealed class ClipboardLogPersistenceCoordinator :
 		IMessenger messenger,
 		ITaskExceptionHandler exceptionHandler,
 		TimeProvider timeProvider) : this(
-			  settingsStore,
-			  clipboardLog,
-			  store,
-			  dispatcher,
-			  logger,
-			  messenger,
-			  exceptionHandler,
-			  timeProvider,
-			  DefaultSaveDebounce)
+			settingsStore,
+			clipboardLog,
+			store,
+			dispatcher,
+			logger,
+			messenger,
+			exceptionHandler,
+			timeProvider,
+			DefaultSaveDebounce)
 	{
 	}
 

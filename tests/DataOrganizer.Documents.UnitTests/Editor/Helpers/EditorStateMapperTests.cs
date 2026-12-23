@@ -381,7 +381,10 @@ internal sealed class EditorStateMapperTests
 	[TestCase("powershell", null, FileEditorState.PlainTextLanguage)]
 	[TestCase(null, null, null)]
 	[TestCase(null, "bat", "bat")]
-	public void Create_Stores_The_Chosen_Syntax_Language(string? defaultLanguage, string? language, string? expected)
+	public void Create_Stores_The_Chosen_Syntax_Language(
+		string? defaultLanguage,
+		string? language,
+		string? expected)
 	{
 		// Arrange
 		IEditorStateValues values = Substitute.For<IEditorStateValues>();

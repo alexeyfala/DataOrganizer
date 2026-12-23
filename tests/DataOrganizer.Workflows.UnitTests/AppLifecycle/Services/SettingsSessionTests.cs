@@ -37,7 +37,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -88,7 +88,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -140,7 +140,7 @@ internal sealed class SettingsSessionTests
 	public async Task EndAsync_Saves_And_Restarts_The_Hotkeys_Or_Rolls_The_Theme_Back([Values] bool isSave)
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		IAppThemeService themeService = Substitute.For<IAppThemeService>();
 
@@ -226,7 +226,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -268,7 +268,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			AppSettings previous = SettingsFactory.CreateSettings();
 
@@ -316,7 +316,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			AppSettings previous = SettingsFactory.CreateSettings();
 

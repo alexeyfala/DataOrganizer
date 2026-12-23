@@ -43,9 +43,7 @@ public static class DatasetRecordTree
 	/// <summary>
 	/// Deletes <paramref name="record" /> from <paramref name="records" /> or from a group at any depth.
 	/// </summary>
-	public static void Delete(
-		Collection<DatasetRecordBase> records,
-		DatasetRecordBase record)
+	public static void Delete(Collection<DatasetRecordBase> records, DatasetRecordBase record)
 	{
 		foreach (DatasetRecordBase item in records)
 		{
@@ -66,9 +64,7 @@ public static class DatasetRecordTree
 	/// Finds the collection that directly holds <paramref name="record" />, searching <paramref name="records" /> and every
 	/// nested group; <c>null</c> when the record is not there.
 	/// </summary>
-	public static ObservableCollection<DatasetRecordBase>? FindOwner(
-		ObservableCollection<DatasetRecordBase> records,
-		DatasetRecordBase record)
+	public static ObservableCollection<DatasetRecordBase>? FindOwner(ObservableCollection<DatasetRecordBase> records, DatasetRecordBase record)
 	{
 		foreach (DatasetRecordBase item in records)
 		{
@@ -153,9 +149,7 @@ public static class DatasetRecordTree
 	/// Sorts <paramref name="records" /> and the records of their groups in <paramref name="direction" />: groups first, then
 	/// key and value records, then value records; <c>false</c>, with nothing changed, when the sort would lose records.
 	/// </summary>
-	public static bool Sort(
-		ObservableCollection<DatasetRecordBase> records,
-		ListSortDirection direction)
+	public static bool Sort(ObservableCollection<DatasetRecordBase> records, ListSortDirection direction)
 	{
 		return ApplyOrders(
 		[
@@ -257,9 +251,7 @@ public static class DatasetRecordTree
 	/// <c>True</c> when <paramref name="order" /> is <paramref name="records" /> rearranged: as many records, none lost and
 	/// none added.
 	/// </summary>
-	internal static bool HoldsSameRecords(
-		IReadOnlyCollection<DatasetRecordBase> records,
-		IReadOnlyCollection<DatasetRecordBase> order)
+	internal static bool HoldsSameRecords(IReadOnlyCollection<DatasetRecordBase> records, IReadOnlyCollection<DatasetRecordBase> order)
 	{
 		HashSet<DatasetRecordBase> ordered = [with(ReferenceEqualityComparer.Instance), .. order];
 
@@ -305,9 +297,7 @@ public static class DatasetRecordTree
 	/// <summary>
 	/// <c>True</c> when <paramref name="target" /> is the children of <paramref name="group" /> or of any group inside it.
 	/// </summary>
-	private static bool IsSelfOrDescendant(
-		RecordsGroup group,
-		ObservableCollection<DatasetRecordBase> target)
+	private static bool IsSelfOrDescendant(RecordsGroup group, ObservableCollection<DatasetRecordBase> target)
 	{
 		if (ReferenceEquals(group.Children, target))
 		{
@@ -329,9 +319,7 @@ public static class DatasetRecordTree
 	/// Returns <paramref name="records" /> in the sorted order: groups first, then key and value records, then value records,
 	/// each kind by its text in <paramref name="direction" />.
 	/// </summary>
-	private static DatasetRecordBase[] OrderRecords(
-		IEnumerable<DatasetRecordBase> records,
-		ListSortDirection direction)
+	private static DatasetRecordBase[] OrderRecords(IEnumerable<DatasetRecordBase> records, ListSortDirection direction)
 	{
 		IOrderedEnumerable<DatasetRecordBase> byKind = records.OrderBy(GetSortRank);
 
@@ -347,9 +335,7 @@ public static class DatasetRecordTree
 	/// Moves the records of <paramref name="records" /> into <paramref name="order" />, which holds the same records, so the
 	/// collection keeps all of them at every step.
 	/// </summary>
-	private static void Reorder(
-		ObservableCollection<DatasetRecordBase> records,
-		DatasetRecordBase[] order)
+	private static void Reorder(ObservableCollection<DatasetRecordBase> records, DatasetRecordBase[] order)
 	{
 		for (int index = 0; index < order.Length; index++)
 		{

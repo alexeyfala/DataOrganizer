@@ -127,7 +127,10 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// Writes <paramref name="text" /> with the markers, then removes it from <paramref name="cutFrom" /> once the
 	/// clipboard took it, as the built-in cut does.
 	/// </summary>
-	private static async Task WriteAsync(IClipboardTextWriter writer, string text, TextBox? cutFrom)
+	private static async Task WriteAsync(
+		IClipboardTextWriter writer,
+		string text,
+		TextBox? cutFrom)
 	{
 		bool isWritten = await writer
 			.WriteTextAsync(text, isSensitive: true)
@@ -146,7 +149,10 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// Takes the copy or the cut of <paramref name="text" /> over from the built-in one, which carries no markers, while
 	/// the text is sensitive.
 	/// </summary>
-	private void TakeOver(string? text, TextBox? cutFrom, RoutedEventArgs e)
+	private void TakeOver(
+		string? text,
+		TextBox? cutFrom,
+		RoutedEventArgs e)
 	{
 		if (!IsSensitive
 			|| Writer is not { } writer

@@ -117,7 +117,7 @@ public sealed class DocumentCodec
 	/// Reads a text again from its bytes in another encoding, chosen by its web name, which the text takes when it reads
 	/// them; <c>null</c> when the text has no bytes in <see cref="Encoding" />.
 	/// </summary>
-	public EncodingChange? Reread(string text, string chosenEncoding)
+	internal EncodingChange? Reread(string text, string chosenEncoding)
 	{
 		// Once written, the text in its encoding gives the stored bytes, so they need not be read again.
 		if (_encoding is not { } current || FileTextCodec.TryEncode(text, current, out _) is not { } contents)

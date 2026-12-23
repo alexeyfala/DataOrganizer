@@ -5,7 +5,6 @@ using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -24,11 +23,6 @@ internal sealed class PropertyAccessibilityTests
 	/// Attribute of the property that the markup fills with the children of an element without naming it.
 	/// </summary>
 	private const string ContentAttributeName = "Avalonia.Metadata.ContentAttribute";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -42,16 +36,18 @@ internal sealed class PropertyAccessibilityTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		IPropertySymbol[] properties = [.. EnumerateProperties(compilation)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
+
+		IPropertySymbol[] properties = [.. EnumerateProperties(compilation, types)];
 
 		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
 
 		// Act
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
-		IPropertySymbol[] readInside = [.. properties.Where(x => !markupNames.Contains(x.Name) && IsReadOnlyInside(x, reads[x.Name]))];
+		IPropertySymbol[] readInside = [.. properties.Where(x => !markupNames.Contains(x.Name) && IsReadOnlyInside(x, reads[x.Name], types))];
 
 		// Only the properties read inside their type need their writes, which the whole compilation holds.
 		ILookup<string, PropertyWrite> writes = PropertyWriteReader
@@ -95,54 +91,24 @@ internal sealed class PropertyAccessibilityTests
 	/// positional property of a record, no wrapper of a property of Avalonia, no content property of the markup, no
 	/// member of an interface or its implementation, no virtual, abstract or overriding property.
 	/// </summary>
-	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation)
+	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation, INamedTypeSymbol[] types)
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Select(static x => x.Wrapper)
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
-		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+		return types
 			.Where(static x => x.TypeKind != TypeKind.Interface)
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false, IsVirtual: false, IsAbstract: false, IsOverride: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
 				&& !wrappers.Contains(x)
-				&& !IsPositional(x)
+				&& !PrimaryConstructorMembers.IsDeclaredByParameters(x)
 				&& !IsMarkupContent(x)
-				&& !ImplementsInterfaceMember(x));
-	}
-
-	/// <summary>
-	/// Tells whether a property implements a member of an interface, which the code may read through the interface.
-	/// </summary>
-	private static bool ImplementsInterfaceMember(IPropertySymbol property)
-	{
-		return property
-			.ContainingType
-			.AllInterfaces
-			.SelectMany(x => x.GetMembers(property.Name).OfType<IPropertySymbol>())
-			.Any(x => SymbolEqualityComparer.Default.Equals(property.ContainingType.FindImplementationForInterfaceMember(x), property));
-	}
-
-	/// <summary>
-	/// Tells whether the code of a type lies inside the type of a property: the type itself or a type nested in it; code
-	/// outside any type lies outside it.
-	/// </summary>
-	private static bool IsInside(INamedTypeSymbol? type, IPropertySymbol property)
-	{
-		for (INamedTypeSymbol? current = type; current is not null; current = current.ContainingType)
-		{
-			if (SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, property.ContainingType.OriginalDefinition))
-			{
-				return true;
-			}
-		}
-
-		return false;
+				&& !InterfaceMembers.IsImplementation(x, types));
 	}
 
 	/// <summary>
@@ -156,21 +122,16 @@ internal sealed class PropertyAccessibilityTests
 	}
 
 	/// <summary>
-	/// Tells whether a property is a positional property of a record, declared by a parameter.
-	/// </summary>
-	private static bool IsPositional(IPropertySymbol property)
-	{
-		return property.DeclaringSyntaxReferences.Any(static x => x.GetSyntax() is ParameterSyntax);
-	}
-
-	/// <summary>
 	/// Tells whether the code of the application reads a property, and only inside its type.
 	/// </summary>
-	private static bool IsReadOnlyInside(IPropertySymbol property, IEnumerable<PropertyRead> reads)
+	private static bool IsReadOnlyInside(
+		IPropertySymbol property,
+		IEnumerable<PropertyRead> reads,
+		INamedTypeSymbol[] types)
 	{
-		PropertyRead[] own = [.. reads.Where(x => PropertyReadReader.Reads(x, property))];
+		PropertyRead[] own = [.. reads.Where(x => PropertyReadReader.Reads(x, property, types))];
 
-		return own.Length > 0 && own.All(x => IsInside(x.Reader, property));
+		return own.Length > 0 && own.All(x => EnclosingTypeReader.IsInside(x.Reader, property.ContainingType));
 	}
 
 	/// <summary>
@@ -178,7 +139,7 @@ internal sealed class PropertyAccessibilityTests
 	/// </summary>
 	private static bool IsWrittenOutside(IPropertySymbol property, IEnumerable<PropertyWrite> writes)
 	{
-		return writes.Any(x => PropertyWriteReader.Writes(x, property) && !IsInside(x.Writer, property));
+		return writes.Any(x => PropertyWriteReader.Writes(x, property) && !EnclosingTypeReader.IsInside(x.Writer, property.ContainingType));
 	}
 	#endregion
 }

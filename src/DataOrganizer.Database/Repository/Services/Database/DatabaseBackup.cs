@@ -46,7 +46,7 @@ public sealed class DatabaseBackup : IDisposable
 	/// <summary>
 	/// Initializes a new instance of the <see cref="DatabaseBackup" /> class.
 	/// </summary>
-	public DatabaseBackup(
+	internal DatabaseBackup(
 		string filePath,
 		IFileEraser fileEraser,
 		IFileSystem fileSystem,
@@ -63,25 +63,6 @@ public sealed class DatabaseBackup : IDisposable
 	#endregion
 
 	#region Methods
-	/// <summary>
-	/// Builds the path of a new copy of the given database.
-	/// </summary>
-	public static string CreateFilePath(string databaseFilePath)
-	{
-		// Stryker disable once String : any format of the guid makes a unique name
-		return Path.Combine(
-			GetDirectoryPath(databaseFilePath),
-			Guid.NewGuid().ToString("N") + KnownFileExtensions.Sqlite);
-	}
-
-	/// <summary>
-	/// Returns the folder holding the copies of the given database.
-	/// </summary>
-	public static string GetDirectoryPath(string databaseFilePath)
-	{
-		return Path.Combine(GetDatabaseDirectoryPath(databaseFilePath), DirectoryName);
-	}
-
 	/// <inheritdoc />
 	public void Dispose()
 	{
@@ -103,6 +84,25 @@ public sealed class DatabaseBackup : IDisposable
 		{
 			_logger.LogException(ex);
 		}
+	}
+
+	/// <summary>
+	/// Builds the path of a new copy of the given database.
+	/// </summary>
+	internal static string CreateFilePath(string databaseFilePath)
+	{
+		// Stryker disable once String : any format of the guid makes a unique name
+		return Path.Combine(
+			GetDirectoryPath(databaseFilePath),
+			Guid.NewGuid().ToString("N") + KnownFileExtensions.Sqlite);
+	}
+
+	/// <summary>
+	/// Returns the folder holding the copies of the given database.
+	/// </summary>
+	internal static string GetDirectoryPath(string databaseFilePath)
+	{
+		return Path.Combine(GetDatabaseDirectoryPath(databaseFilePath), DirectoryName);
 	}
 	#endregion
 

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 
 /// <inheritdoc cref="IImportScenario" />
-public sealed class ImportScenario : IImportScenario
+internal sealed class ImportScenario : IImportScenario
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockControl" />
@@ -22,11 +22,11 @@ public sealed class ImportScenario : IImportScenario
 	/// <inheritdoc cref="IContentKeys" />
 	private readonly IContentKeys _contentKeys;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
-	/// <inheritdoc cref="IDataExchangeService" />
-	private readonly IDataExchangeService _dataExchange;
+	/// <inheritdoc cref="IDataImporter" />
+	private readonly IDataImporter _dataImporter;
 
 	/// <inheritdoc cref="IOpenFilesCloser" />
 	private readonly IOpenFilesCloser _openFilesCloser;
@@ -42,8 +42,8 @@ public sealed class ImportScenario : IImportScenario
 	public ImportScenario(
 		IAutoLockControl autoLockControl,
 		IContentKeys contentKeys,
-		ICopyHistoryRecorder copyHistoryRecorder,
-		IDataExchangeService dataExchange,
+		ICopyHistoryCleaner copyHistoryCleaner,
+		IDataImporter dataImporter,
 		IOpenFilesCloser openFilesCloser,
 		ISessionTreeState sessionTreeState)
 	{
@@ -51,9 +51,9 @@ public sealed class ImportScenario : IImportScenario
 
 		_contentKeys = contentKeys;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
-		_dataExchange = dataExchange;
+		_dataImporter = dataImporter;
 
 		_openFilesCloser = openFilesCloser;
 
@@ -72,7 +72,7 @@ public sealed class ImportScenario : IImportScenario
 			return null;
 		}
 
-		if (await _dataExchange
+		if (await _dataImporter
 			.ImportDataAsync(hierarchy)
 			.ConfigureAwait(true) is not { } result || result.Variant == ImportMode.None)
 		{
@@ -83,7 +83,7 @@ public sealed class ImportScenario : IImportScenario
 		{
 			hierarchy.Clear();
 
-			_copyHistoryRecorder.Clear();
+			_copyHistoryCleaner.Clear();
 
 			_contentKeys.DiscardAllKeys();
 

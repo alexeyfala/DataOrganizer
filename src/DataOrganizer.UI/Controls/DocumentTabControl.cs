@@ -410,7 +410,10 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <inheritdoc />
-	protected override void PrepareContainerForItemOverride(Control element, object? item, int index)
+	protected override void PrepareContainerForItemOverride(
+		Control element,
+		object? item,
+		int index)
 	{
 		base.PrepareContainerForItemOverride(element, item, index);
 
@@ -579,7 +582,10 @@ internal sealed class DocumentTabControl : TabControl
 	/// <summary>
 	/// Moves the item at <paramref name="oldIndex" /> of a list to <paramref name="newIndex" />.
 	/// </summary>
-	private void MoveItem(IList items, int oldIndex, int newIndex)
+	private void MoveItem(
+		IList items,
+		int oldIndex,
+		int newIndex)
 	{
 		object? item = items[oldIndex];
 
@@ -597,7 +603,10 @@ internal sealed class DocumentTabControl : TabControl
 	/// Moves the neighbours of a dragged tab across it while the tab, standing at <paramref name="left" />, goes over
 	/// their middles; the dragged tab itself stays in the items, so it keeps its selection and container.
 	/// </summary>
-	private void MoveNeighbours(IList items, TabItem tab, double left)
+	private void MoveNeighbours(
+		IList items,
+		TabItem tab,
+		double left)
 	{
 		int index = IndexFromContainer(tab);
 

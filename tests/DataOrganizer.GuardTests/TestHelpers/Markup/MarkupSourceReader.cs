@@ -60,7 +60,11 @@ internal static class MarkupSourceReader
 	/// <summary>
 	/// Creates a node without attributes at the place of the reader.
 	/// </summary>
-	private static MarkupNode CreateNode(XmlReader reader, int line, int offset, int end)
+	private static MarkupNode CreateNode(
+		XmlReader reader,
+		int line,
+		int offset,
+		int end)
 	{
 		return new()
 		{
@@ -89,7 +93,12 @@ internal static class MarkupSourceReader
 	/// <summary>
 	/// Reads the element the reader stands on with its attributes, and leaves the reader on the element.
 	/// </summary>
-	private static MarkupNode ReadElement(XmlReader reader, string text, int[] lineStarts, int line, int position)
+	private static MarkupNode ReadElement(
+		XmlReader reader,
+		string text,
+		int[] lineStarts,
+		int line,
+		int position)
 	{
 		IXmlLineInfo lineInfo = (IXmlLineInfo)reader;
 

@@ -17,10 +17,16 @@ internal sealed class TypeRecyclingItemsControl : ItemsControl
 
 	#region Methods
 	/// <inheritdoc />
-	protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new ItemViewDecorator();
+	protected override Control CreateContainerForItemOverride(
+		object? item,
+		int index,
+		object? recycleKey) => new ItemViewDecorator();
 
 	/// <inheritdoc />
-	protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+	protected override bool NeedsContainerOverride(
+		object? item,
+		int index,
+		out object? recycleKey)
 	{
 		recycleKey = item?.GetType();
 
@@ -35,7 +41,10 @@ internal sealed class TypeRecyclingItemsControl : ItemsControl
 	}
 
 	/// <inheritdoc />
-	protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+	protected override void PrepareContainerForItemOverride(
+		Control container,
+		object? item,
+		int index)
 	{
 		// A reused container keeps its view: the data context, set before this call, rebinds the view to the item.
 		if (container is ItemViewDecorator decorator)

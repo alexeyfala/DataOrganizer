@@ -45,9 +45,7 @@ public interface IDbAccess
 	/// <inheritdoc cref="IExplorerItemRepository.CountOfAsync" />
 	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be read.</exception>
-	Task<int> CountOfAsync(
-		Expression<Func<ExplorerItemBase, bool>> condition,
-		CancellationToken token = default);
+	Task<int> CountOfAsync(Expression<Func<ExplorerItemBase, bool>> condition, CancellationToken token = default);
 
 	/// <summary>
 	/// Deletes a folder with everything in it, or a file with its hotkeys; <c>false</c> when there is no such object.
@@ -72,9 +70,7 @@ public interface IDbAccess
 	/// <inheritdoc cref="IFileRepository.GetAllAsync" />
 	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be read.</exception>
-	Task<FileEntity[]> GetAllFilesAsync(
-		OptionalFileProperties optionalProperties,
-		CancellationToken token = default);
+	Task<FileEntity[]> GetAllFilesAsync(OptionalFileProperties optionalProperties, CancellationToken token = default);
 
 	/// <inheritdoc cref="IFolderRepository.GetAllAsync" />
 	/// <exception cref="SqliteException">The database could not be read.</exception>
@@ -92,9 +88,7 @@ public interface IDbAccess
 	/// </summary>
 	/// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
 	/// <exception cref="SqliteException">The database could not be read.</exception>
-	IAsyncEnumerable<ValidatedContents> GetFileContentsRangeAsync(
-		IEnumerable<Guid> ids,
-		CancellationToken token = default);
+	IAsyncEnumerable<ValidatedContents> GetFileContentsRangeAsync(IEnumerable<Guid> ids, CancellationToken token = default);
 
 	/// <summary>
 	/// Returns <see cref="FileEntity.EditorState" />.

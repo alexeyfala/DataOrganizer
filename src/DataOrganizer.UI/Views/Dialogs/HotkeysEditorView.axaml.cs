@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that edits the hotkeys of a file.
 /// </summary>
-public partial class HotkeysEditorView : DialogViewBase
+internal partial class HotkeysEditorView : DialogViewBase
 {
 	#region Constructors
 	/// <summary>

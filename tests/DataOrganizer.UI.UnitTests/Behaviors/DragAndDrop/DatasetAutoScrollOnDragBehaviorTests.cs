@@ -99,9 +99,7 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 	/// record at the top does, leaves the list in place until the pointer leaves the edge, also after another drag.
 	/// </summary>
 	[AvaloniaTest]
-	public void DragOver_Started_At_An_Edge_Leaves_The_List_In_Place(
-		[Values] bool toEnd,
-		[Values] bool isAfterAnotherDrag)
+	public void DragOver_Started_At_An_Edge_Leaves_The_List_In_Place([Values] bool toEnd, [Values] bool isAfterAnotherDrag)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -159,7 +157,10 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 	/// Raises the drag-over event of <paramref name="data" /> on <paramref name="scrollViewer" />, <paramref name="y" /> below
 	/// its top.
 	/// </summary>
-	private static void DragOver(ScrollViewer scrollViewer, DataTransfer data, double y)
+	private static void DragOver(
+		ScrollViewer scrollViewer,
+		DataTransfer data,
+		double y)
 	{
 		scrollViewer.RaiseEvent(new DragEventArgs(
 			DragDrop.DragOverEvent,

@@ -393,7 +393,10 @@ internal sealed class BookmarkMarginTests
 	/// <summary>
 	/// Returns the point of the window over the middle of a line in the margin.
 	/// </summary>
-	private static Point GetLinePoint(BookmarkMargin margin, int line, Window window)
+	private static Point GetLinePoint(
+		BookmarkMargin margin,
+		int line,
+		Window window)
 	{
 		return margin.TranslatePoint(
 			new(

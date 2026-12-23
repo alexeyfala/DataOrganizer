@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Services.Clipboard;
 
 /// <inheritdoc cref="IAvaloniaClipboard" />
-public sealed class AvaloniaClipboard : IAvaloniaClipboard
+internal sealed class AvaloniaClipboard : IAvaloniaClipboard
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />
@@ -31,9 +31,7 @@ public sealed class AvaloniaClipboard : IAvaloniaClipboard
 	/// <summary>
 	/// Initializes a new instance of the <see cref="AvaloniaClipboard" /> class.
 	/// </summary>
-	public AvaloniaClipboard(
-		IDispatcherAccessor dispatcher,
-		IWindowFinder windowFinder)
+	public AvaloniaClipboard(IDispatcherAccessor dispatcher, IWindowFinder windowFinder)
 	{
 		_dispatcher = dispatcher;
 

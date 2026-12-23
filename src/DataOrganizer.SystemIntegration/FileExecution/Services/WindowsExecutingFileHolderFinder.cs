@@ -15,7 +15,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// processes and this application are never among them.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHolderFinder
+internal sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHolderFinder
 {
 	#region Data
 	/// <summary>
@@ -113,7 +113,10 @@ public sealed partial class WindowsExecutingFileHolderFinder : IExecutingFileHol
 	/// <c>True</c> when the process <paramref name="processId" /> of the Restart Manager kind
 	/// <paramref name="applicationType" /> may be killed: no service, Explorer, critical process or this application.
 	/// </summary>
-	internal static bool IsHolderToKill(int applicationType, int processId, int ownProcessId)
+	internal static bool IsHolderToKill(
+		int applicationType,
+		int processId,
+		int ownProcessId)
 	{
 		return processId != ownProcessId
 			&& applicationType is not (RmService or RmExplorer or RmCritical);

@@ -9,7 +9,7 @@ namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 /// <summary>
 /// Overwrites the hotkeys of a file in the database and in the hierarchy.
 /// </summary>
-public interface IFileHotkeyEditor
+internal interface IFileHotkeyEditor
 {
 	#region Methods
 	/// <summary>

@@ -11,37 +11,27 @@ internal static class CallTargetReader
 {
 	#region Methods
 	/// <summary>
-	/// Finds the members whose calls run a method, each as declared, the method first: the members it overrides and the
-	/// interface members it implements for the given types that are or derive from its type.
+	/// Finds the members whose calls run a method, each once as declared, the method first: the members it overrides and
+	/// the interface members that it or a member it overrides implements for the given types.
 	/// </summary>
 	public static IEnumerable<IMethodSymbol> FindTargets(IMethodSymbol method, IReadOnlyCollection<INamedTypeSymbol> types)
 	{
-		HashSet<IMethodSymbol> found = [with(SymbolEqualityComparer.Default)];
+		IMethodSymbol[] overridden = [.. EnumerateOverridden(method)];
 
-		for (IMethodSymbol? current = method; current is not null; current = current.OverriddenMethod)
-		{
-			if (found.Add(current.OriginalDefinition))
-			{
-				yield return current.OriginalDefinition;
-			}
-		}
+		return overridden
+			.Concat(overridden.SelectMany(x => InterfaceMembers.FindImplemented(x, types)).OfType<IMethodSymbol>())
+			.Distinct<IMethodSymbol>(SymbolEqualityComparer.Default);
+	}
 
-		IEnumerable<IMethodSymbol> implemented = types
-			.Where(x => DerivesFrom(x, method.ContainingType))
-			.SelectMany(type => type
-				.AllInterfaces
-				.SelectMany(x => x.GetMembers(method.Name).OfType<IMethodSymbol>())
-				.Where(member => SymbolEqualityComparer.Default.Equals(
-					type.FindImplementationForInterfaceMember(member)?.OriginalDefinition,
-					method.OriginalDefinition)));
-
-		foreach (IMethodSymbol member in implemented)
-		{
-			if (found.Add(member.OriginalDefinition))
-			{
-				yield return member.OriginalDefinition;
-			}
-		}
+	/// <summary>
+	/// Tells whether one of the called methods, given by their documentation comment ids, runs a method.
+	/// </summary>
+	public static bool IsCalled(
+		IMethodSymbol method,
+		IReadOnlyCollection<INamedTypeSymbol> types,
+		IReadOnlySet<string> calledIds)
+	{
+		return FindTargets(method, types).Any(x => calledIds.Contains(x.GetDocumentationCommentId()!));
 	}
 
 	/// <summary>
@@ -55,19 +45,14 @@ internal static class CallTargetReader
 
 	#region Helpers
 	/// <summary>
-	/// Tells whether a type is another type or derives from it, generic types compared by their definitions.
+	/// Enumerates a method and the methods it overrides, as declared.
 	/// </summary>
-	private static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol baseType)
+	private static IEnumerable<IMethodSymbol> EnumerateOverridden(IMethodSymbol method)
 	{
-		for (INamedTypeSymbol? current = type; current is not null; current = current.BaseType)
+		for (IMethodSymbol? current = method; current is not null; current = current.OverriddenMethod)
 		{
-			if (SymbolEqualityComparer.Default.Equals(current.OriginalDefinition, baseType.OriginalDefinition))
-			{
-				return true;
-			}
+			yield return current.OriginalDefinition;
 		}
-
-		return false;
 	}
 	#endregion
 }

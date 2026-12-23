@@ -11,7 +11,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>KeyValueInputView</c>.
 /// </summary>
-public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
+internal sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 {
 	#region Properties
 	/// <summary>
@@ -141,9 +141,7 @@ public sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
 	/// <summary>
 	/// Initializes a new instance of the <see cref="KeyValueInputViewModel" /> class.
 	/// </summary>
-	public KeyValueInputViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public KeyValueInputViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion

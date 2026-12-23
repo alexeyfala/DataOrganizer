@@ -4,7 +4,7 @@ using DataOrganizer.Infrastructure.Settings.Interfaces;
 namespace DataOrganizer.Infrastructure.Settings.Services;
 
 /// <inheritdoc cref="IWindowSettingsStore" />
-public sealed class WindowSettingsStore : IWindowSettingsStore
+internal sealed class WindowSettingsStore : IWindowSettingsStore
 {
 	#region Data
 	/// <inheritdoc cref="IAppEnvironment" />

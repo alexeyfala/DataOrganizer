@@ -5,7 +5,7 @@ namespace DataOrganizer.Database.Repository.Interfaces.Database;
 /// <summary>
 /// Housekeeping of the database file itself.
 /// </summary>
-public interface IDbMaintenance
+internal interface IDbMaintenance
 {
 	#region Methods
 	/// <summary>

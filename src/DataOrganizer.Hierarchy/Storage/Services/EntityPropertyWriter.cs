@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Hierarchy.Storage.Services;
 
 /// <inheritdoc cref="IEntityPropertyWriter" />
-public sealed class EntityPropertyWriter : IEntityPropertyWriter
+internal sealed class EntityPropertyWriter : IEntityPropertyWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
@@ -24,9 +24,7 @@ public sealed class EntityPropertyWriter : IEntityPropertyWriter
 	/// <summary>
 	/// Initializes a new instance of the <see cref="EntityPropertyWriter" /> class.
 	/// </summary>
-	public EntityPropertyWriter(
-		IDbAccess dbAccess,
-		ILogger logger)
+	public EntityPropertyWriter(IDbAccess dbAccess, ILogger logger)
 	{
 		_dbAccess = dbAccess;
 

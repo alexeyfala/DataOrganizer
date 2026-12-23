@@ -17,7 +17,10 @@ internal sealed class FileDtoTests
 	[TestCase(false, false, false)]
 	[TestCase(false, true, true)]
 	[TestCase(true, false, true)]
-	public void IsOpened_Tells_Whether_The_File_Is_Edited_Or_Executed(bool isEditing, bool isExecuting, bool expected)
+	public void IsOpened_Tells_Whether_The_File_Is_Edited_Or_Executed(
+		bool isEditing,
+		bool isExecuting,
+		bool expected)
 	{
 		// Arrange
 		FileDto sut = ItemDtoFactory.CreateFileDto(isEditing: isEditing, isExecuting: isExecuting);

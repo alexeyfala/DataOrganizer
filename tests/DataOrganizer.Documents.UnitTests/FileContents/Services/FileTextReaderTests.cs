@@ -372,8 +372,7 @@ internal sealed class FileTextReaderTests
 	/// <see cref="FileTextReader.ReadAsync" />: the decrypted contents are wiped once their text is read.
 	/// </summary>
 	[Test]
-	public async Task ReadAsync_Zeroes_The_Decrypted_Contents(
-		[Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
+	public async Task ReadAsync_Zeroes_The_Decrypted_Contents([Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);

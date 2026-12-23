@@ -6,7 +6,7 @@ using System.Globalization;
 namespace DataOrganizer.UI.Services.Settings;
 
 /// <inheritdoc cref="IUiCultureService" />
-public sealed class UiCultureService : IUiCultureService
+internal sealed class UiCultureService : IUiCultureService
 {
 	#region Methods
 	/// <inheritdoc />

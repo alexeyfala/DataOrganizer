@@ -11,7 +11,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// Encrypts the clipboard log to disk and decrypts it back, holding the data
 /// encryption key for the current session.
 /// </summary>
-public interface IClipboardLogStore
+internal interface IClipboardLogStore
 {
 	#region Properties
 	/// <summary>

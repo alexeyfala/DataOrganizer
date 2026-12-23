@@ -5,4 +5,4 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// </summary>
 /// <param name="Start">Number of the first line.</param>
 /// <param name="End">Number of the last line.</param>
-public readonly record struct LineRange(int Start, int End);
+internal readonly record struct LineRange(int Start, int End);

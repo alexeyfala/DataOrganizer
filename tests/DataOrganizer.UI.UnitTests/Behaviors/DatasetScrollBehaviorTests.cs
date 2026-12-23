@@ -222,8 +222,7 @@ internal sealed class DatasetScrollBehaviorTests
 	/// offset into it that lies outside the record, as a file edited by hand may hold, comes back with its start at the top.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_For_An_Offset_Outside_It(
-		[Values(double.PositiveInfinity, double.NegativeInfinity, -20.0)] double withinRecordOffset)
+	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_For_An_Offset_Outside_It([Values(double.PositiveInfinity, double.NegativeInfinity, -20.0)] double withinRecordOffset)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -268,8 +267,7 @@ internal sealed class DatasetScrollBehaviorTests
 	/// higher than the offset into it, as a group collapsed since, comes back with its start at the top.
 	/// </summary>
 	[AvaloniaTest]
-	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_No_Higher_Than_Its_Offset(
-		[Values(65.0, 100.0)] double withinRecordOffset)
+	public void IsEnabled_Brings_Back_The_Start_Of_A_Record_No_Higher_Than_Its_Offset([Values(65.0, 100.0)] double withinRecordOffset)
 	{
 		// Arrange
 		FakeTimeProvider time = new();
@@ -1553,7 +1551,10 @@ internal sealed class DatasetScrollBehaviorTests
 	/// Scrolls <paramref name="scrollViewer" /> from where it is, so that the record at <paramref name="index" /> comes to
 	/// the top, <paramref name="withinRecordOffset" /> into it.
 	/// </summary>
-	private static void ScrollToRecord(ScrollViewer scrollViewer, int index, double withinRecordOffset = WithinRecordOffset)
+	private static void ScrollToRecord(
+		ScrollViewer scrollViewer,
+		int index,
+		double withinRecordOffset = WithinRecordOffset)
 	{
 		((ItemsControl)scrollViewer.Content!).ScrollIntoView(index);
 

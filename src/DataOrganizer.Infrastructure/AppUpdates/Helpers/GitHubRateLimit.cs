@@ -10,7 +10,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Helpers;
 /// <summary>
 /// The primary rate limit of the GitHub API, as a response reports it.
 /// </summary>
-public static class GitHubRateLimit
+internal static class GitHubRateLimit
 {
 	#region Data
 	/// <summary>

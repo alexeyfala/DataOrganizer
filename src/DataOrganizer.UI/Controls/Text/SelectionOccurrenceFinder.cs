@@ -61,7 +61,10 @@ internal static class SelectionOccurrenceFinder
 	/// <summary>
 	/// Returns <c>true</c> when no word character adjoins the segment.
 	/// </summary>
-	private static bool HasWordBoundaries(TextDocument document, int offset, int length)
+	private static bool HasWordBoundaries(
+		TextDocument document,
+		int offset,
+		int length)
 	{
 		int end = offset + length;
 

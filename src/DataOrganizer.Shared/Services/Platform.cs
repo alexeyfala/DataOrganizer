@@ -7,7 +7,7 @@ namespace DataOrganizer.Shared.Services;
 
 /// <inheritdoc cref="IPlatform" />
 [ExcludeFromCodeCoverage(Justification = "Depends on the operating system the tests run on")]
-public sealed class Platform : IPlatform
+internal sealed class Platform : IPlatform
 {
 	#region Properties
 	/// <inheritdoc />

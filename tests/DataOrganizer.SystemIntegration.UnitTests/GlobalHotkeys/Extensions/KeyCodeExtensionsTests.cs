@@ -15,8 +15,7 @@ internal sealed class KeyCodeExtensionsTests
 	/// <see cref="KeyCodeExtensions.IsModifierOrLock" />: not set for the keys that a hotkey is typed with.
 	/// </summary>
 	[Test]
-	public void IsModifierOrLock_Is_Not_Set_For_Other_Keys(
-		[Values(KeyCode.VcA, KeyCode.VcQ, KeyCode.Vc1, KeyCode.VcEnter, KeyCode.VcSpace)] KeyCode code)
+	public void IsModifierOrLock_Is_Not_Set_For_Other_Keys([Values(KeyCode.VcA, KeyCode.VcQ, KeyCode.Vc1, KeyCode.VcEnter, KeyCode.VcSpace)] KeyCode code)
 	{
 		// Act, Assert
 		code.IsModifierOrLock()

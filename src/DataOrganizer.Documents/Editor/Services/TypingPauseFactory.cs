@@ -5,7 +5,7 @@ using System;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="ITypingPauseFactory" />
-public sealed class TypingPauseFactory : ITypingPauseFactory
+internal sealed class TypingPauseFactory : ITypingPauseFactory
 {
 	#region Data
 	/// <inheritdoc cref="IDispatcherAccessor" />

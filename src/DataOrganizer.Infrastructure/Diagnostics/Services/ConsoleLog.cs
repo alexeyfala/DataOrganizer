@@ -8,7 +8,7 @@ using System.Threading;
 namespace DataOrganizer.Infrastructure.Diagnostics.Services;
 
 /// <inheritdoc cref="IConsoleLog" />
-public sealed class ConsoleLog : IConsoleLog
+internal sealed class ConsoleLog : IConsoleLog
 {
 	#region Properties
 	/// <inheritdoc />

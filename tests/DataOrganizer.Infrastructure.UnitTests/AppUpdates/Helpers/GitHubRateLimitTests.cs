@@ -66,7 +66,10 @@ internal sealed class GitHubRateLimitTests
 	/// <summary>
 	/// Creates a response with the given status and, where given, the rate limit headers of GitHub.
 	/// </summary>
-	private static HttpResponseMessage CreateResponse(HttpStatusCode status, string? remaining, string? resetSeconds)
+	private static HttpResponseMessage CreateResponse(
+		HttpStatusCode status,
+		string? remaining,
+		string? resetSeconds)
 	{
 		HttpResponseMessage response = new(status);
 

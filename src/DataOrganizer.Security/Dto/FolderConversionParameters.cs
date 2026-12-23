@@ -6,7 +6,7 @@ namespace DataOrganizer.Security.Dto;
 /// <summary>
 /// The values a conversion of the contents and the notes of a folder runs with.
 /// </summary>
-public sealed record FolderConversionParameters
+internal sealed record FolderConversionParameters
 {
 	#region Properties
 	/// <summary>

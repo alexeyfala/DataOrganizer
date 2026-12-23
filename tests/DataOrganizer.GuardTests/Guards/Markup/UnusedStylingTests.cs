@@ -31,7 +31,7 @@ internal sealed partial class UnusedStylingTests
 	/// <summary>
 	/// Start of the repository-relative path of every C# file of the application project.
 	/// </summary>
-	private const string ProjectCodePath = $"{RepositoryFiles.SourceFolder}/{RepositoryFiles.ProjectFolder}/";
+	private const string ProjectCodePath = $"{RepositoryFiles.SourcePrefix}{RepositoryFiles.ProjectFolder}/";
 
 	/// <summary>
 	/// Attribute of a style that holds its selector.
@@ -138,7 +138,10 @@ internal sealed partial class UnusedStylingTests
 	/// <summary>
 	/// Describes a name for a failure: the file and the line of the attribute that holds it, then the name.
 	/// </summary>
-	private static string Describe(string filePath, XAttribute attribute, string name)
+	private static string Describe(
+		string filePath,
+		XAttribute attribute,
+		string name)
 	{
 		return $"{Path.GetFileName(filePath)}:{((IXmlLineInfo)attribute).LineNumber} {name}";
 	}

@@ -30,7 +30,7 @@ internal sealed class SettingsSessionTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -62,7 +62,7 @@ internal sealed class SettingsSessionTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -98,7 +98,7 @@ internal sealed class SettingsSessionTests
 	public async Task EndAsync_Hands_Saved_Settings_To_The_Applier_With_The_Replaced_Values()
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		ISettingsApplier settingsApplier = Substitute.For<ISettingsApplier>();
 
@@ -162,7 +162,7 @@ internal sealed class SettingsSessionTests
 	public async Task EndAsync_Rolls_The_Theme_Back_Without_A_Save()
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		IAppThemeService themeService = Substitute.For<IAppThemeService>();
 
@@ -237,12 +237,15 @@ internal sealed class SettingsSessionTests
 	[TestCase(true, true, false, ExpectedResult = false)]
 	[TestCase(true, false, true, ExpectedResult = false)]
 	[TestCase(false, false, false, ExpectedResult = false)]
-	public bool ShouldConfirmClose_Asks_Only_For_Pending_Edits(bool isEdited, bool isSaved, bool isDiscarded)
+	public bool ShouldConfirmClose_Asks_Only_For_Pending_Edits(
+		bool isEdited,
+		bool isSaved,
+		bool isDiscarded)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings

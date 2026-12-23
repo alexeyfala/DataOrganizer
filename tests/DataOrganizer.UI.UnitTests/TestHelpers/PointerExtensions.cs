@@ -27,7 +27,10 @@ internal static class PointerExtensions
 	/// <summary>
 	/// Presses and releases a button of the mouse at a point of a top level.
 	/// </summary>
-	public static void Click(this TopLevel topLevel, Point point, MouseButton button = MouseButton.Left)
+	public static void Click(
+		this TopLevel topLevel,
+		Point point,
+		MouseButton button = MouseButton.Left)
 	{
 		topLevel.MouseDown(point, button);
 
@@ -45,7 +48,10 @@ internal static class PointerExtensions
 	/// <summary>
 	/// Presses the left button of the mouse at one point of a top level, moves the mouse to another and releases it there.
 	/// </summary>
-	public static void Drag(this TopLevel topLevel, Point from, Point to)
+	public static void Drag(
+		this TopLevel topLevel,
+		Point from,
+		Point to)
 	{
 		topLevel.MouseDown(from, MouseButton.Left);
 
@@ -58,7 +64,10 @@ internal static class PointerExtensions
 	/// Drags with the left button of the mouse from one point of a top level and drops at another, then runs the jobs of
 	/// the UI thread.
 	/// </summary>
-	public static void DragAndDrop(this TopLevel topLevel, Point from, Point to)
+	public static void DragAndDrop(
+		this TopLevel topLevel,
+		Point from,
+		Point to)
 	{
 		topLevel.MouseDown(from, MouseButton.Left);
 

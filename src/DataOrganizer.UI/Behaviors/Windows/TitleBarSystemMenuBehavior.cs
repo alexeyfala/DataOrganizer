@@ -14,9 +14,7 @@ internal sealed class TitleBarSystemMenuBehavior : Behavior<Interactive>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		if (!OperatingSystem.IsWindows() || !e
 			.Properties

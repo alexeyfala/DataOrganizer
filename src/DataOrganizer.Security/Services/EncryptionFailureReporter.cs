@@ -11,7 +11,7 @@ using System.Security.Cryptography;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IEncryptionFailureReporter" />
-public sealed class EncryptionFailureReporter : IEncryptionFailureReporter
+internal sealed class EncryptionFailureReporter : IEncryptionFailureReporter
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

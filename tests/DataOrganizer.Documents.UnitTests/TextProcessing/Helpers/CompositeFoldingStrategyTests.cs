@@ -1,11 +1,13 @@
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Fakes;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 
@@ -13,9 +15,14 @@ namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
 /// Tests of <see cref="CompositeFoldingStrategy" /> type.
 /// </summary>
 [TestFixture]
-internal sealed class CompositeFoldingStrategyTests
+internal sealed partial class CompositeFoldingStrategyTests
 {
 	#region Data
+	/// <summary>
+	/// Columns from one tab stop to the next.
+	/// </summary>
+	private const int TabSize = 4;
+
 	/// <summary>
 	/// Five lines of one character each.
 	/// </summary>
@@ -23,6 +30,107 @@ internal sealed class CompositeFoldingStrategyTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="CompositeFoldingStrategy.Create" />: the rules of indentation fold the runs of imports and of comments
+	/// and the indented blocks.
+	/// </summary>
+	[Test]
+	public void Create_Folds_The_Imports_The_Comments_And_The_Blocks_By_Indentation()
+	{
+		// Arrange
+		SyntaxFoldingRules rules = new()
+		{
+			ImportLine = ImportRegex(),
+			Kind = SyntaxFoldingKind.Indentation,
+			LineComment = LineCommentRegex()
+		};
+
+		TextDocument document = new("import a\nimport b\n// c\n// d\ne\n  f");
+
+		// Act
+		CompositeFoldingStrategy sut = CompositeFoldingStrategy.Create(rules, TabSize);
+
+		// Assert
+		FoldingLines.GetLines(document, sut.CreateNewFoldings(document.Text, []))
+			.Should()
+			.Equal(
+				new LineRange(1, 2),
+				new LineRange(3, 4),
+				new LineRange(5, 6));
+	}
+
+	/// <summary>
+	/// <see cref="CompositeFoldingStrategy.Create" />: the rules of tags fold the regions alone, as the elements come from
+	/// a parser.
+	/// </summary>
+	[Test]
+	public void Create_Folds_The_Regions_Alone_By_Tags()
+	{
+		// Arrange
+		SyntaxFoldingRules rules = new()
+		{
+			EndMarker = EndMarkerRegex(),
+			Kind = SyntaxFoldingKind.Tags,
+			StartMarker = StartMarkerRegex()
+		};
+
+		TextDocument document = new("<a>\n  <!-- #region B -->\n  <c />\n  <!-- #endregion -->\n</a>");
+
+		// Act
+		CompositeFoldingStrategy sut = CompositeFoldingStrategy.Create(rules, TabSize);
+
+		// Assert
+		FoldingLines.GetLines(document, sut.CreateNewFoldings(document.Text, []))
+			.Should()
+			.Equal(new LineRange(2, 4));
+	}
+
+	/// <summary>
+	/// <see cref="CompositeFoldingStrategy.Create" />: the rules of headings fold the sections and the comments.
+	/// </summary>
+	[Test]
+	public void Create_Folds_The_Sections_And_The_Comments_By_Headings()
+	{
+		// Arrange
+		SyntaxFoldingRules rules = new()
+		{
+			BlockCommentEnd = "-->",
+			BlockCommentStart = "<!--",
+			Kind = SyntaxFoldingKind.Headings
+		};
+
+		TextDocument document = new("# A\na\n<!-- b\nc -->\n# D\nd");
+
+		// Act
+		CompositeFoldingStrategy sut = CompositeFoldingStrategy.Create(rules, TabSize);
+
+		// Assert
+		FoldingLines.GetLines(document, sut.CreateNewFoldings(document.Text, []))
+			.Should()
+			.Equal(
+				new LineRange(1, 4),
+				new LineRange(3, 4),
+				new LineRange(5, 6));
+	}
+
+	/// <summary>
+	/// <see cref="CompositeFoldingStrategy.Create" />: a tab indents a line by the given width, so it is deeper than four
+	/// spaces only when it is wider.
+	/// </summary>
+	[Test]
+	[TestCase(4, 0)]
+	[TestCase(8, 1)]
+	public void Create_Takes_The_Width_Of_A_Tab(int tabSize, int expectedCount)
+	{
+		// Act
+		CompositeFoldingStrategy sut = CompositeFoldingStrategy.Create(new SyntaxFoldingRules(), tabSize);
+
+		// Assert
+		sut.CreateNewFoldings("    a\n\tb", [])
+			.Should()
+			.HaveCount(expectedCount);
+	}
+
 	/// <summary>
 	/// <see cref="CompositeFoldingStrategy.CreateNewFoldings" />: a block that starts inside another and ends after it is
 	/// left out, as blocks have to nest.
@@ -261,7 +369,10 @@ internal sealed class CompositeFoldingStrategyTests
 	/// <summary>
 	/// Returns a block from the end of a line to the end of another, as the blocks by indentation run.
 	/// </summary>
-	private static TextFolding CreateBlock(TextDocument document, int startLine, int endLine)
+	private static TextFolding CreateBlock(
+		TextDocument document,
+		int startLine,
+		int endLine)
 	{
 		return new TextFolding
 		{
@@ -269,5 +380,29 @@ internal sealed class CompositeFoldingStrategyTests
 			StartOffset = document.GetLineByNumber(startLine).EndOffset
 		};
 	}
+
+	/// <summary>
+	/// Matches the line of an end marker.
+	/// </summary>
+	[GeneratedRegex(@"^\s*<!--\s*#endregion\b")]
+	private static partial Regex EndMarkerRegex();
+
+	/// <summary>
+	/// Matches the line of an import.
+	/// </summary>
+	[GeneratedRegex("^import\\b")]
+	private static partial Regex ImportRegex();
+
+	/// <summary>
+	/// Matches the token of a line comment.
+	/// </summary>
+	[GeneratedRegex("^//")]
+	private static partial Regex LineCommentRegex();
+
+	/// <summary>
+	/// Matches the line of a start marker.
+	/// </summary>
+	[GeneratedRegex(@"^\s*<!--\s*#region\b")]
+	private static partial Regex StartMarkerRegex();
 	#endregion
 }

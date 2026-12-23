@@ -12,8 +12,7 @@ internal sealed class NamedTextBlockAutomationPeer : TextBlockAutomationPeer
 	/// <summary>
 	/// Initializes a new instance of the <see cref="NamedTextBlockAutomationPeer" /> class.
 	/// </summary>
-	public NamedTextBlockAutomationPeer(NamedTextBlock owner)
-		: base(owner)
+	public NamedTextBlockAutomationPeer(NamedTextBlock owner) : base(owner)
 	{
 	}
 	#endregion

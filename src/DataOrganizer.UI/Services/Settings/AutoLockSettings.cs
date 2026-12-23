@@ -4,7 +4,7 @@ using DataOrganizer.Security.Interfaces;
 namespace DataOrganizer.UI.Services.Settings;
 
 /// <inheritdoc cref="IAutoLockSettings" />
-public sealed class AutoLockSettings : IAutoLockSettings
+internal sealed class AutoLockSettings : IAutoLockSettings
 {
 	#region Properties
 	/// <inheritdoc />

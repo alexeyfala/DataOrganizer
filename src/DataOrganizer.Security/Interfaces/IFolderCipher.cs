@@ -9,7 +9,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// Encrypts and decrypts the files of a folder and wraps its key with a new password, with the key or the password
 /// given; reports the failures.
 /// </summary>
-public interface IFolderCipher
+internal interface IFolderCipher
 {
 	#region Methods
 	/// <summary>

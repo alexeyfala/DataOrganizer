@@ -11,7 +11,7 @@ namespace DataOrganizer.Infrastructure.Settings.Services;
 /// The one place of the settings session: the edited copy, the theme preview, the decision to confirm a close, and the
 /// save or the rollback at its end.
 /// </summary>
-public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISettingsDraft
+internal sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISettingsDraft
 {
 	#region Properties
 	/// <inheritdoc />
@@ -25,8 +25,8 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	/// <inheritdoc cref="ISettingsApplier" />
 	private readonly ISettingsApplier _settingsApplier;
 
-	/// <inheritdoc cref="IAppSettingsStore" />
-	private readonly IAppSettingsStore _settingsStore;
+	/// <inheritdoc cref="IAppSettingsWriter" />
+	private readonly IAppSettingsWriter _settingsStore;
 
 	/// <inheritdoc cref="IAppThemeService" />
 	private readonly IAppThemeService _themeService;
@@ -52,7 +52,7 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	/// Initializes a new instance of the <see cref="SettingsSession" /> class.
 	/// </summary>
 	public SettingsSession(
-		IAppSettingsStore settingsStore,
+		IAppSettingsWriter settingsStore,
 		IAppThemeService themeService,
 		ISettingsApplier settingsApplier)
 	{
@@ -114,7 +114,10 @@ public sealed class SettingsSession : ISettingsCloseGuard, ISettingsCommit, ISet
 	}
 
 	/// <inheritdoc />
-	public void PreviewTheme(ThemeMode theme, ThemePrimaryColor primaryColor, ThemeSecondaryColor secondaryColor)
+	public void PreviewTheme(
+		ThemeMode theme,
+		ThemePrimaryColor primaryColor,
+		ThemeSecondaryColor secondaryColor)
 	{
 		_themeService.SetTheme(
 			theme,

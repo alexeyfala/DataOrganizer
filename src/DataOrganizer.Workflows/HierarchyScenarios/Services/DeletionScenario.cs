@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.HierarchyScenarios.Services;
 
 /// <inheritdoc cref="IDeletionScenario" />
-public sealed class DeletionScenario : IDeletionScenario
+internal sealed class DeletionScenario : IDeletionScenario
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockControl" />
@@ -22,8 +22,8 @@ public sealed class DeletionScenario : IDeletionScenario
 	/// <inheritdoc cref="IContentKeys" />
 	private readonly IContentKeys _contentKeys;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
 	/// <inheritdoc cref="IHierarchyEditor" />
 	private readonly IHierarchyEditor _hierarchyEditor;
@@ -39,7 +39,7 @@ public sealed class DeletionScenario : IDeletionScenario
 	public DeletionScenario(
 		IAutoLockControl autoLockControl,
 		IContentKeys contentKeys,
-		ICopyHistoryRecorder copyHistoryRecorder,
+		ICopyHistoryCleaner copyHistoryCleaner,
 		IHierarchyEditor hierarchyEditor,
 		IOpenFilesCloser openFilesCloser)
 	{
@@ -47,7 +47,7 @@ public sealed class DeletionScenario : IDeletionScenario
 
 		_contentKeys = contentKeys;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
 		_hierarchyEditor = hierarchyEditor;
 
@@ -57,9 +57,7 @@ public sealed class DeletionScenario : IDeletionScenario
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> DeleteAsync(
-		ExplorerItemDtoBase item,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<bool> DeleteAsync(ExplorerItemDtoBase item, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		if (!await _hierarchyEditor
@@ -77,9 +75,7 @@ public sealed class DeletionScenario : IDeletionScenario
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
-		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy)
+	public async Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(IReadOnlyList<ExplorerItemDtoBase> items, Collection<ExplorerItemDtoBase> hierarchy)
 	{
 		// The open files and the countdown belong to the UI, so the deletion goes on in the context of the caller.
 		IReadOnlyList<ExplorerItemDtoBase> deleted = await _hierarchyEditor
@@ -115,7 +111,7 @@ public sealed class DeletionScenario : IDeletionScenario
 		{
 			_openFilesCloser.Close([deletedFile]);
 
-			_copyHistoryRecorder.Remove(deletedFile);
+			_copyHistoryCleaner.Remove(deletedFile);
 		}
 
 		if (item is FolderDto deletedFolder)

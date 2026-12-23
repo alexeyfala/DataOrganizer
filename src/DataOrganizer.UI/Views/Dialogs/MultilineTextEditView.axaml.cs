@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Dialogs;
 /// <summary>
 /// Dialog that edits a multiline text.
 /// </summary>
-public sealed partial class MultilineTextEditView : UserControl
+internal sealed partial class MultilineTextEditView : UserControl
 {
 	#region Constructors
 	/// <summary>

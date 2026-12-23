@@ -86,7 +86,10 @@ internal sealed class SyntaxFolding : IDisposable
 	/// <summary>
 	/// Installs the folding into the text area and finds the blocks of its text.
 	/// </summary>
-	public SyntaxFolding(TextArea textArea, string language, SyntaxFoldingRules rules)
+	public SyntaxFolding(
+		TextArea textArea,
+		string language,
+		SyntaxFoldingRules rules)
 	{
 		// The manager takes the document the text area has now and keeps it.
 		Document = textArea.Document;
@@ -295,25 +298,22 @@ internal sealed class SyntaxFolding : IDisposable
 
 	#region Helpers
 	/// <summary>
-	/// Returns the way of finding the blocks that the rules name: by headings and comments, by tags and regions, or by
-	/// indentation, imports and comments.
+	/// Returns the way of finding the blocks that the rules name: by the tags of XML, or in the text alone.
 	/// </summary>
-	private static IFoldingStrategy CreateStrategy(SyntaxFoldingRules rules, int tabSize) => rules.Kind switch
+	private static IFoldingStrategy CreateStrategy(SyntaxFoldingRules rules, int tabSize)
 	{
-		SyntaxFoldingKind.Headings => new DocumentFoldingAdapter(new CompositeFoldingStrategy(
-			new MarkdownFoldingStrategy(rules, tabSize),
-			new CommentFoldingStrategy(rules))),
-		SyntaxFoldingKind.Tags => new XmlTagFoldingStrategy(rules),
-		_ => new DocumentFoldingAdapter(new CompositeFoldingStrategy(
-			new IndentFoldingStrategy(rules, tabSize),
-			new ImportFoldingStrategy(rules),
-			new CommentFoldingStrategy(rules)))
-	};
+		return rules.Kind == SyntaxFoldingKind.Tags
+			? new XmlTagFoldingStrategy(rules, tabSize)
+			: new DocumentFoldingAdapter(CompositeFoldingStrategy.Create(rules, tabSize));
+	}
 
 	/// <summary>
 	/// Returns the first lines of a hidden text, each cut to a length, with an ellipsis for what is left out.
 	/// </summary>
-	private static string GetHiddenText(TextDocument document, int start, int end)
+	private static string GetHiddenText(
+		TextDocument document,
+		int start,
+		int end)
 	{
 		DocumentLine firstLine = document.GetLineByOffset(start);
 

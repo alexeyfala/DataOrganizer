@@ -23,7 +23,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IFileChangeTracker" />
-public class FileChangeTracker : IFileChangeTracker
+internal class FileChangeTracker : IFileChangeTracker
 {
 	#region Data
 	/// <summary>
@@ -247,7 +247,10 @@ public class FileChangeTracker : IFileChangeTracker
 	/// Answers a check that missed the file: an empty hash when <paramref name="mayMiss" /> lets it pass, otherwise shows
 	/// <paramref name="message" />, closes the file and answers <c>null</c>.
 	/// </summary>
-	private byte[]? MissFile(TrackChangesParameters parameters, bool mayMiss, string message)
+	private byte[]? MissFile(
+		TrackChangesParameters parameters,
+		bool mayMiss,
+		string message)
 	{
 		if (!mayMiss)
 		{

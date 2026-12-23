@@ -7,7 +7,7 @@ namespace DataOrganizer.UI.Markup;
 /// <summary>
 /// XAML markup extension that resolves an instance of <see cref="Type" /> where constructor injection is not available.
 /// </summary>
-public sealed class ResolveExtension : MarkupExtension
+internal sealed class ResolveExtension : MarkupExtension
 {
 	#region Properties
 	/// <summary>

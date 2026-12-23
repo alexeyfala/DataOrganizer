@@ -33,14 +33,14 @@ public static class FileNameRules
 	public const int MaxByteCount = 255;
 
 	/// <summary>
-	/// Longest full path that every program of Windows opens: <c>MAX_PATH</c> without its terminating null.
-	/// </summary>
-	public const int MaxPathLength = 259;
-
-	/// <summary>
 	/// Characters of <see cref="ForbiddenChars" /> other than the control ones, in the order Windows names them.
 	/// </summary>
 	public const string PrintableForbiddenChars = "\\/:*?\"<>|";
+
+	/// <summary>
+	/// Longest full path that every program of Windows opens: <c>MAX_PATH</c> without its terminating null.
+	/// </summary>
+	internal const int MaxPathLength = 259;
 
 	/// <summary>
 	/// Names of the devices that Windows takes a file name for, even with an extension.

@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Views.Settings;
 /// <summary>
 /// Dialog of the application settings.
 /// </summary>
-public partial class SettingsView : DialogViewBase
+internal partial class SettingsView : DialogViewBase
 {
 	#region Constructors
 	/// <summary>

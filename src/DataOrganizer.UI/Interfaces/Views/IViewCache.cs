@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Interfaces.Views;
 /// <summary>
 /// Manages the cached controls keyed by arbitrary objects.
 /// </summary>
-public interface IViewCache
+internal interface IViewCache
 {
 	#region Methods
 	/// <summary>

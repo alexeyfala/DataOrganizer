@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Dto;
 /// <summary>
 /// The file of the tree that runs in the operating system and the keeper of its key.
 /// </summary>
-public abstract class ExecuteFileParametersBase
+internal abstract class ExecuteFileParametersBase
 {
 	#region Properties
 	/// <inheritdoc cref="FileDto" />

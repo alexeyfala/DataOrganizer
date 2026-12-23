@@ -61,9 +61,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerCaptureLost(
-		object? sender,
-		PointerCaptureLostEventArgs e)
+	private void ScrollViewer_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
 	{
 		_dragging = false;
 	}
@@ -71,9 +69,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerMoved(
-		object? sender,
-		PointerEventArgs e)
+	private void ScrollViewer_PointerMoved(object? sender, PointerEventArgs e)
 	{
 		if (!IsEnabled
 			|| !_dragging
@@ -119,9 +115,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerPressed(
-		object? sender,
-		PointerPressedEventArgs e)
+	private void ScrollViewer_PointerPressed(object? sender, PointerPressedEventArgs e)
 	{
 		if (!IsEnabled
 			|| sender is not ScrollViewer scrollViewer
@@ -136,9 +130,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerReleased(
-		object? sender,
-		PointerReleasedEventArgs e)
+	private void ScrollViewer_PointerReleased(object? sender, PointerReleasedEventArgs e)
 	{
 		if (e.InitialPressMouseButton != MouseButton.Left)
 		{

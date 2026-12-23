@@ -7,7 +7,7 @@ namespace DataOrganizer.Workflows.SampleSeeding.Interfaces;
 /// <summary>
 /// Adds objects made up for trying the application to the database.
 /// </summary>
-public interface ISampleSeeder
+internal interface ISampleSeeder
 {
 	#region Methods
 	/// <summary>

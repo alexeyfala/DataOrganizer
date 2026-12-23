@@ -57,7 +57,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 		});
 
 		FilePreviewReader sut = mock.Create<FilePreviewReader>();
@@ -101,7 +101,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 		});
 
 		FilePreviewReader sut = mock.Create<FilePreviewReader>();
@@ -144,7 +144,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 		});
 
 		FilePreviewReader sut = mock.Create<FilePreviewReader>();
@@ -194,7 +194,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 
 			builder.RegisterInstance(contentCipher);
 		});
@@ -221,7 +221,7 @@ internal sealed class FilePreviewReaderTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IFileTextReader fileTextReader = Substitute.For<IFileTextReader>();
+			IUnlockedFileTextReader fileTextReader = Substitute.For<IUnlockedFileTextReader>();
 
 			fileTextReader
 				.ReadUnlockedAsync(file)
@@ -279,7 +279,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 
 			builder.RegisterInstance(contentCipher);
 		});
@@ -325,7 +325,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 		});
 
 		FilePreviewReader sut = mock.Create<FilePreviewReader>();
@@ -371,7 +371,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 		});
 
 		FilePreviewReader sut = mock.Create<FilePreviewReader>();
@@ -420,7 +420,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 
 			builder
 				.RegisterType<SystemTextJsonSerializer>()
@@ -478,7 +478,7 @@ internal sealed class FilePreviewReaderTests
 
 			builder
 				.RegisterType<FileTextReader>()
-				.As<IFileTextReader>();
+				.As<IUnlockedFileTextReader>();
 
 			builder.RegisterInstance(contentCipher);
 		});

@@ -7,11 +7,6 @@ public static class KnownFileExtensions
 {
 	#region Data
 	/// <summary>
-	/// The extension of a .NET assembly.
-	/// </summary>
-	public const string Dll = ".dll";
-
-	/// <summary>
 	/// The extension of a Windows executable.
 	/// </summary>
 	public const string Exe = ".exe";
@@ -35,5 +30,10 @@ public static class KnownFileExtensions
 	/// The extension of an Xml file.
 	/// </summary>
 	public const string Xml = ".xml";
+
+	/// <summary>
+	/// The extension of a .NET assembly.
+	/// </summary>
+	internal const string Dll = ".dll";
 	#endregion
 }

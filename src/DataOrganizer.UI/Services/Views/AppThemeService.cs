@@ -13,7 +13,7 @@ using System;
 namespace DataOrganizer.UI.Services.Views;
 
 /// <inheritdoc cref="IAppThemeService" />
-public sealed class AppThemeService : IAppThemeService
+internal sealed class AppThemeService : IAppThemeService
 {
 	#region Data
 	/// <inheritdoc cref="Application" />

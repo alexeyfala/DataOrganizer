@@ -9,7 +9,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 /// <summary>
 /// Copies the text of a file to the clipboard and tells why a copy failed, each heir through its own channel.
 /// </summary>
-public abstract class ContentCopierBase
+internal abstract class ContentCopierBase
 {
 	#region Data
 	/// <inheritdoc cref="IFileTextCopier" />
@@ -27,9 +27,7 @@ public abstract class ContentCopierBase
 	/// <summary>
 	/// Copies the text of a file under a header; <c>true</c> when it reached the clipboard.
 	/// </summary>
-	protected async Task<bool> CopyTextAsync(
-		FileDto file,
-		string header)
+	protected async Task<bool> CopyTextAsync(FileDto file, string header)
 	{
 		FileTextStatus status = await _fileTextCopier
 			.CopyAsync(file, header)

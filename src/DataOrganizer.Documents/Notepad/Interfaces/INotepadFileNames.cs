@@ -29,10 +29,5 @@ public interface INotepadFileNames
 	/// Returns the name of a new tab, with the smallest number that no name of <paramref name="takenNames" /> has.
 	/// </summary>
 	string GetNewName(IEnumerable<string> takenNames);
-
-	/// <summary>
-	/// <c>True</c> when the file holds the text of a notepad tab: its extension is <c>.txt</c> in any case.
-	/// </summary>
-	bool IsNotepadFile(string fileName);
 	#endregion
 }

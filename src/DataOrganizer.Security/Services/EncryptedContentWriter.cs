@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IEncryptedContentWriter" />
-public sealed class EncryptedContentWriter : IEncryptedContentWriter
+internal sealed class EncryptedContentWriter : IEncryptedContentWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
@@ -64,9 +64,7 @@ public sealed class EncryptedContentWriter : IEncryptedContentWriter
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<UpdateDatabaseOutcome> UpdateDatabaseAsync(
-		UpdateDatabaseParameters parameters,
-		CancellationToken token = default)
+	public async Task<UpdateDatabaseOutcome> UpdateDatabaseAsync(UpdateDatabaseParameters parameters, CancellationToken token = default)
 	{
 		try
 		{

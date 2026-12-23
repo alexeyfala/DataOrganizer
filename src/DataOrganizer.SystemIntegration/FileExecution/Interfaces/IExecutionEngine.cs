@@ -7,7 +7,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Provides methods for opening files in different OS.
 /// </summary>
-public interface IExecutionEngine
+internal interface IExecutionEngine
 {
 	#region Methods
 	/// <summary>

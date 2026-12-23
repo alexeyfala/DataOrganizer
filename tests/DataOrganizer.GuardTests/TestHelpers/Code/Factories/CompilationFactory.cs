@@ -17,14 +17,16 @@ internal static class CompilationFactory
 {
 	#region Methods
 	/// <summary>
-	/// Creates a compilation of a sample against the core library and the expression trees of LINQ, with every feature of
-	/// the language the build compiles, unsafe code allowed and nullable references on; a compiler error the sample does
-	/// not mark throws <see cref="ArgumentException" />, as does a marked one the compiler does not report.
+	/// Creates a compilation of a sample against the core library, the expression trees of LINQ and the given references,
+	/// with every feature of the language the build compiles, unsafe code allowed and nullable references on; a compiler
+	/// error the sample does not mark throws <see cref="ArgumentException" />, as does a marked one the compiler does not
+	/// report.
 	/// </summary>
 	public static CSharpCompilation CreateCompilation(
 		MarkedSource source,
 		OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary,
-		string filePath = "")
+		string filePath = "",
+		params MetadataReference[] references)
 	{
 		string runtimeFolder = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 
@@ -35,7 +37,8 @@ internal static class CompilationFactory
 			[
 				MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
 				MetadataReference.CreateFromFile(Path.Combine(runtimeFolder, "System.Runtime.dll")),
-				MetadataReference.CreateFromFile(typeof(Expression).Assembly.Location)
+				MetadataReference.CreateFromFile(typeof(Expression).Assembly.Location),
+				.. references
 			],
 			new CSharpCompilationOptions(
 				outputKind,
@@ -59,6 +62,24 @@ internal static class CompilationFactory
 		}
 
 		return compilation;
+	}
+
+	/// <summary>
+	/// Compiles a compilation into the image of an assembly; one that does not compile throws
+	/// <see cref="ArgumentException" />.
+	/// </summary>
+	public static byte[] Emit(Compilation compilation)
+	{
+		using MemoryStream image = new();
+
+		EmitResult result = compilation.Emit(image);
+
+		if (!result.Success)
+		{
+			throw new ArgumentException($"The compilation does not compile: {string.Join(", ", result.Diagnostics)}.", nameof(compilation));
+		}
+
+		return image.ToArray();
 	}
 
 	/// <summary>
@@ -88,18 +109,6 @@ internal static class CompilationFactory
 	/// <summary>
 	/// Compiles a compilation into an assembly and loads it.
 	/// </summary>
-	public static Assembly LoadAssembly(Compilation compilation)
-	{
-		using MemoryStream image = new();
-
-		EmitResult result = compilation.Emit(image);
-
-		if (!result.Success)
-		{
-			throw new ArgumentException($"The compilation does not compile: {string.Join(", ", result.Diagnostics)}.", nameof(compilation));
-		}
-
-		return Assembly.Load(image.ToArray());
-	}
+	public static Assembly LoadAssembly(Compilation compilation) => Assembly.Load(Emit(compilation));
 	#endregion
 }

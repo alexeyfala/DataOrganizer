@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Code.Factories;
 using System.Collections.Generic;
 using System.Linq;
@@ -93,6 +94,49 @@ internal sealed class IlCallReaderTests
 			.Should()
 			.BeEquivalentTo(expected);
 	}
+
+	/// <summary>
+	/// <see cref="IlCallReader.ReadCalls" />: a call of <c>M</c> comes once for each type whose code calls it, a call in
+	/// a lambda with the type the compiler nests in the type of the source.
+	/// </summary>
+	[TestCaseSource(nameof(CallerSamples))]
+	public void ReadCalls_Takes_The_Types_That_Call_A_Method(string source, params string[] expected)
+	{
+		// Arrange
+		Assembly assembly = CompilationFactory.LoadAssembly(CompilationFactory.CreateCompilation(SourceMarkup.Parse(source)));
+
+		// Act
+		CompiledCall[] calls = [.. IlCallReader.ReadCalls(assembly)];
+
+		// Assert
+		calls.Where(static x => x.Method.Name == "M").Select(static x => x.Caller.FullName)
+			.Should()
+			.BeEquivalentTo(expected);
+	}
+
+	/// <summary>
+	/// <see cref="IlCallReader.ReadMethodsCalledBy" />: only the calls of the chosen methods are read.
+	/// </summary>
+	[Test]
+	public void ReadMethodsCalledBy_Leaves_Out_The_Calls_Of_Other_Methods()
+	{
+		// Arrange
+		Assembly assembly = CompilationFactory.LoadAssembly(CompilationFactory.CreateCompilation(SourceMarkup.Parse(
+			"class C { static void M() { } static void N() { } static void A() => M(); static void B() => N(); }")));
+
+		// Act
+		string[] called =
+		[
+			.. IlCallReader
+				.ReadMethodsCalledBy(assembly, static x => x.Name == "A")
+				.Select(static x => x.Name)
+		];
+
+		// Assert
+		called
+			.Should()
+			.Equal("M");
+	}
 	#endregion
 
 	#region Helpers
@@ -109,6 +153,24 @@ internal sealed class IlCallReaderTests
 
 		yield return new TestCaseData("class B { } class C : B { }")
 			.SetName("{m}(call of a base constructor)");
+	}
+
+	/// <summary>
+	/// Samples of code that calls the method <c>M</c>, each with the full names of the types that call it.
+	/// </summary>
+	private static IEnumerable<TestCaseData> CallerSamples()
+	{
+		yield return new TestCaseData("class C { static void M() { } static void A() { M(); M(); } static void B() => M(); }", "C")
+			.SetName("{m}(own type)");
+
+		yield return new TestCaseData(
+			"class C { public static void M() { } } class D { void A() => C.M(); class E { E() => C.M(); } }",
+			"D",
+			"D+E")
+			.SetName("{m}(other types)");
+
+		yield return new TestCaseData("class C { static void M() { } System.Action A() => static () => M(); }", "C+<>c")
+			.SetName("{m}(lambda)");
 	}
 
 	/// <summary>

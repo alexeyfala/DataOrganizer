@@ -1098,7 +1098,7 @@ internal sealed class DialogServiceTests
 		// Arrange
 		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings

@@ -13,7 +13,7 @@ using System;
 namespace DataOrganizer.UI.Services.Notifications;
 
 /// <inheritdoc cref="IToastPresenter" />
-public sealed class ToastPresenter : IToastPresenter
+internal sealed class ToastPresenter : IToastPresenter
 {
 	#region Properties
 	/// <inheritdoc />

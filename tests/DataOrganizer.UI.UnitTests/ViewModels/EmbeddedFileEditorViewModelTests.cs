@@ -4129,8 +4129,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	/// of the session refused it or the file is gone, stays unsaved and shows an error.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task Receive_Flush_Tells_Of_A_Text_The_Database_Did_Not_Take(
-		[Values(FileContentsWriteStatus.Closed, FileContentsWriteStatus.Missing)] FileContentsWriteStatus status)
+	public async Task Receive_Flush_Tells_Of_A_Text_The_Database_Did_Not_Take([Values(FileContentsWriteStatus.Closed, FileContentsWriteStatus.Missing)] FileContentsWriteStatus status)
 	{
 		// Arrange
 		INotificationService notification = Substitute.For<INotificationService>();
@@ -4565,7 +4564,10 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	[TestCase("script.ps1", "bat", "bat")]
 	[TestCase("script.ps1", null, FileEditorState.PlainTextLanguage)]
 	[TestCase("notes.txt", "bat", "bat")]
-	public async Task SyntaxLanguage_Saves_The_Chosen_Language(string fileName, string? chosen, string expected)
+	public async Task SyntaxLanguage_Saves_The_Chosen_Language(
+		string fileName,
+		string? chosen,
+		string expected)
 	{
 		// Arrange
 		string? reported = null;

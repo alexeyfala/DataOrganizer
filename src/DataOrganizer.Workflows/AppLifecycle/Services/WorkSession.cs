@@ -14,7 +14,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Services;
 /// <summary>
 /// State of the work that outlives the switch between the main windows and is never written to the settings files.
 /// </summary>
-public sealed class WorkSession :
+internal sealed class WorkSession :
 	ISessionEditorTabs,
 	ISessionHierarchy,
 	ISessionMultipleSelection,

@@ -11,7 +11,7 @@ using System.Linq;
 namespace DataOrganizer.UI.Services.Notifications;
 
 /// <inheritdoc cref="ISnackbarPresenter" />
-public sealed class SnackbarPresenter : ISnackbarPresenter
+internal sealed class SnackbarPresenter : ISnackbarPresenter
 {
 	#region Properties
 	/// <inheritdoc />

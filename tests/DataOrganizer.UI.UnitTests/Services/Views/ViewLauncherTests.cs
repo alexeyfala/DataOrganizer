@@ -1871,8 +1871,7 @@ internal sealed class ViewLauncherTests
 	/// selected before, and both are saved from the loaded window.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task CreateEditorWindow_Saves_The_Object_Shown_In_Place_Of_The_Object_Selected_Before(
-		[Values] bool isSelectedHidden)
+	public async Task CreateEditorWindow_Saves_The_Object_Shown_In_Place_Of_The_Object_Selected_Before([Values] bool isSelectedHidden)
 	{
 		// Arrange
 		List<SavedSelection> saved = [];
@@ -2342,6 +2341,7 @@ internal sealed class ViewLauncherTests
 				windowBuilder
 					.RegisterType<ExecutingFiles>()
 					.As<IExecutingFiles>()
+					.As<IFileExecutor>()
 					.SingleInstance();
 
 				windowBuilder
@@ -2352,7 +2352,7 @@ internal sealed class ViewLauncherTests
 
 			// The file runs before the editor opens, as it does when the favorites switch back to the editor.
 			_ = windowMock
-				.Create<IExecutingFiles>()
+				.Create<IFileExecutor>()
 				.ExecuteAsync(new ExecuteFileParameters
 				{
 					Contents = [],
@@ -4588,17 +4588,21 @@ internal sealed class ViewLauncherTests
 				]
 			};
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -4680,17 +4684,21 @@ internal sealed class ViewLauncherTests
 
 		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
 		{
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			builder
 				.RegisterType<FakeTimeProvider>()
@@ -5332,8 +5340,7 @@ internal sealed class ViewLauncherTests
 	/// fixed or not, and keeps the favorite selected in each category.
 	/// </summary>
 	[AvaloniaTest]
-	public void SwitchToEditor_Saves_The_Chosen_Category(
-		[Values] bool isPopupFixed)
+	public void SwitchToEditor_Saves_The_Chosen_Category([Values] bool isPopupFixed)
 	{
 		// Arrange
 		FavoriteCategory[] categories = [.. FavoriteFactory.CreateFavoriteCategories(2)];

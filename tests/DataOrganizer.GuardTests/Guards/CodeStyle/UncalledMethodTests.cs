@@ -21,22 +21,6 @@ internal sealed class UncalledMethodTests
 {
 	#region Data
 	/// <summary>
-	/// Name of the attribute of a custom action of the installer; the compilation lacks its library, so only the name
-	/// tells it.
-	/// </summary>
-	private const string CustomActionName = "CustomAction";
-
-	/// <summary>
-	/// Name of the method the runtime starts a program with.
-	/// </summary>
-	private const string EntryPointName = "Main";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
-
-	/// <summary>
 	/// Attributes of an interface of COM, whose methods hold their places in its table, called or not.
 	/// </summary>
 	private static readonly string[] ComInterfaceNames =
@@ -57,7 +41,7 @@ internal sealed class UncalledMethodTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, SourcePrefix)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
 		IMethodSymbol[] methods = [.. EnumerateMethods(compilation, types)];
 
@@ -90,7 +74,7 @@ internal sealed class UncalledMethodTests
 		string[] uncalled =
 		[
 			.. methods
-				.Where(x => !calledNames.Contains(x.Name) && !IsCalled(x, types, calledIds))
+				.Where(x => !calledNames.Contains(x.Name) && !CallTargetReader.IsCalled(x, types, calledIds))
 				.Select(static x => SymbolDescription.Describe(x))
 		];
 
@@ -111,15 +95,10 @@ internal sealed class UncalledMethodTests
 	/// </summary>
 	private static IEnumerable<IMethodSymbol> EnumerateMethods(Compilation compilation, INamedTypeSymbol[] types)
 	{
-		AvaloniaPropertyDeclaration[] properties = [.. AvaloniaPropertyReader.FindProperties(compilation, SourcePrefix)];
-
 		HashSet<IMethodSymbol> accessors =
 		[
 			with(SymbolEqualityComparer.Default),
-			.. properties
-				.Select(static x => x.Getter)
-				.Concat(properties.Select(static x => x.Setter))
-				.OfType<IMethodSymbol>()
+			.. AvaloniaPropertyReader.FindAccessors(compilation, RepositoryFiles.SourcePrefix)
 		];
 
 		return types
@@ -140,24 +119,11 @@ internal sealed class UncalledMethodTests
 		return compilation
 			.SyntaxTrees
 			.Select(static x => x.FilePath)
-			.Where(static x => x.StartsWith(SourcePrefix, StringComparison.Ordinal))
-			.Select(static x => x.Split('/')[1])
+			.Where(static x => x.StartsWith(RepositoryFiles.SourcePrefix, StringComparison.Ordinal))
+			.Select(SolutionProjects.GetName)
 			.Distinct()
 			.Where(x => !loaded.Contains(x))
-			.Select(static x => $"{SourcePrefix}{x}/");
-	}
-
-	/// <summary>
-	/// Tells whether the application calls a method or a member whose calls run it.
-	/// </summary>
-	private static bool IsCalled(
-		IMethodSymbol method,
-		INamedTypeSymbol[] types,
-		HashSet<string> calledIds)
-	{
-		return CallTargetReader
-			.FindTargets(method, types)
-			.Any(x => calledIds.Contains(x.GetDocumentationCommentId()!));
+			.Select(static x => $"{RepositoryFiles.SourcePrefix}{x}/");
 	}
 
 	/// <summary>
@@ -165,10 +131,7 @@ internal sealed class UncalledMethodTests
 	/// </summary>
 	private static bool IsCalledOutside(IMethodSymbol method, INamedTypeSymbol[] types)
 	{
-		return (method.IsStatic && method.Name == EntryPointName)
-			|| method
-				.GetAttributes()
-				.Any(static x => x.AttributeClass?.Name.StartsWith(CustomActionName, StringComparison.Ordinal) == true)
+		return OutsideCallers.IsCalled(method)
 			|| method
 				.ContainingType
 				.GetAttributes()

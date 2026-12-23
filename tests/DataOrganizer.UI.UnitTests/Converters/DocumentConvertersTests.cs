@@ -200,7 +200,10 @@ internal sealed class DocumentConvertersTests
 	/// <summary>
 	/// Runs a converter over a number with the format given as the parameter.
 	/// </summary>
-	private static object? Convert(FuncValueConverter<int, string, string> converter, int number, string format)
+	private static object? Convert(
+		FuncValueConverter<int, string, string> converter,
+		int number,
+		string format)
 	{
 		return converter.Convert(
 			number,

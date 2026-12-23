@@ -191,9 +191,7 @@ internal sealed class EditorViewModelTests
 	/// <see cref="EditorViewModel.AddCoreAsync" />: delegates to the hierarchy editor and, on success, refreshes the object count.
 	/// </summary>
 	[Test]
-	public async Task AddCoreAsync_Delegates_To_Hierarchy_Editor(
-		[Values] EntityKind type,
-		[Values] bool hasParent)
+	public async Task AddCoreAsync_Delegates_To_Hierarchy_Editor([Values] EntityKind type, [Values] bool hasParent)
 	{
 		// Arrange
 		IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
@@ -684,6 +682,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -695,7 +694,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1087,8 +1086,7 @@ internal sealed class EditorViewModelTests
 	/// that lie in no checked folder, after one question that is answered yes.
 	/// </summary>
 	[Test]
-	public async Task DeleteCommand_In_The_Multiple_Selection_Deletes_The_Checked_Objects_Once_Confirmed(
-		[Values] bool isConfirmed)
+	public async Task DeleteCommand_In_The_Multiple_Selection_Deletes_The_Checked_Objects_Once_Confirmed([Values] bool isConfirmed)
 	{
 		// Arrange
 		FileDto first = ItemDtoFactory.CreateFileDto();
@@ -1462,6 +1460,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1481,7 +1480,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1570,6 +1569,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1589,7 +1589,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -1706,6 +1706,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -1721,7 +1722,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		await mock
-			.Create<IExecutingFiles>()
+			.Create<IFileExecutor>()
 			.ExecuteAsync(new ExecuteFileParameters
 			{
 				Contents = [],
@@ -2272,9 +2273,7 @@ internal sealed class EditorViewModelTests
 	/// <see cref="EditorViewModel.EditNoteCommand" /> CanExecute.
 	/// </summary>
 	[Test]
-	public void EditNoteCommand_CanExecute_Is_Denied_In_Read_Only_Mode_And_For_An_Encrypted_Object(
-		[Values] bool isReadOnly,
-		[Values] EncryptionStatus encryptionStatus)
+	public void EditNoteCommand_CanExecute_Is_Denied_In_Read_Only_Mode_And_For_An_Encrypted_Object([Values] bool isReadOnly, [Values] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder => builder
@@ -2530,7 +2529,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2649,7 +2648,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2728,7 +2727,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder.RegisterInstance(sessionKeyStore);
@@ -2790,7 +2789,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2889,6 +2888,7 @@ internal sealed class EditorViewModelTests
 			builder
 				.RegisterType<ExecutingFiles>()
 				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -2993,7 +2993,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3071,7 +3071,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3126,7 +3126,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3172,7 +3172,7 @@ internal sealed class EditorViewModelTests
 
 			builder
 				.RegisterType<ExecutingFiles>()
-				.As<IExecutingFiles>()
+				.As<IFileExecutor>()
 				.SingleInstance();
 
 			builder
@@ -3324,7 +3324,7 @@ internal sealed class EditorViewModelTests
 
 		HashSet<Guid> ids = hasChecked ? [file.Id] : [];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataExporter dataExporter = Substitute.For<IDataExporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -3342,7 +3342,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(checkMarks);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataExporter);
 
 			builder
 				.RegisterInstance(session)
@@ -3357,11 +3357,11 @@ internal sealed class EditorViewModelTests
 			.ExecuteAsync(null);
 
 		// Assert
-		await dataExchange
+		await dataExporter
 			.Received(hasChecked ? 1 : 0)
 			.ExportPartAsync(sut.Hierarchy, ids);
 
-		await dataExchange
+		await dataExporter
 			.Received(hasChecked ? 0 : 1)
 			.ExportDataAsync(sut.Hierarchy);
 	}
@@ -3853,15 +3853,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Replace));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4004,15 +4004,15 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					LoadedHierarchy.Empty,
 					isReplacement ? ImportMode.Replace : ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4052,15 +4052,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4101,7 +4101,7 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			WorkSession session = new();
 
@@ -4109,13 +4109,13 @@ internal sealed class EditorViewModelTests
 
 			session.SetSelected(replaced.Id, true);
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Replace));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4164,7 +4164,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		FileDto opened = ItemDtoFactory.CreateFileDto(isEditing: true);
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -4177,7 +4177,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(confirmationPrompt);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4207,7 +4207,7 @@ internal sealed class EditorViewModelTests
 			.Should()
 			.BeTrue();
 
-		await dataExchange
+		await dataImporter
 			.DidNotReceive()
 			.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>());
 	}
@@ -4225,15 +4225,15 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy([imported]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4275,14 +4275,14 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 			// The import fails.
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns((ImportDataResult?)null);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<WorkSession>()
@@ -4324,7 +4324,7 @@ internal sealed class EditorViewModelTests
 			count: 5,
 			isExecuting: true)];
 
-		IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+		IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -4336,7 +4336,7 @@ internal sealed class EditorViewModelTests
 
 			builder.RegisterInstance(confirmationPrompt);
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder
 				.RegisterType<OpenFilesCloser>()
@@ -4366,7 +4366,7 @@ internal sealed class EditorViewModelTests
 		await sut.ImportAsync();
 
 		// Assert
-		await dataExchange
+		await dataImporter
 			.Received(1)
 			.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>());
 	}
@@ -4428,9 +4428,9 @@ internal sealed class EditorViewModelTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDataExchangeService dataExchange = Substitute.For<IDataExchangeService>();
+			IDataImporter dataImporter = Substitute.For<IDataImporter>();
 
-			dataExchange
+			dataImporter
 				.ImportDataAsync(Arg.Any<IReadOnlyCollection<ExplorerItemDtoBase>>())
 				.Returns(new ImportDataResult(
 					ItemDtoFactory.CreateLoadedHierarchy(
@@ -4439,7 +4439,7 @@ internal sealed class EditorViewModelTests
 						selectedIds: [selected.Id]),
 					ImportMode.Append));
 
-			builder.RegisterInstance(dataExchange);
+			builder.RegisterInstance(dataImporter);
 
 			builder.RegisterInstance(propertyWriter);
 
@@ -4535,8 +4535,7 @@ internal sealed class EditorViewModelTests
 	[TestCase(0.0)]
 	[TestCase(-10.0)]
 	[TestCase(double.PositiveInfinity)]
-	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(
-		double storedWidth)
+	public void Initialize_Without_A_Usable_Stored_Width_Gives_The_Navigation_Column_A_Third_Of_The_Window(double storedWidth)
 	{
 		// Arrange
 		EditorWindowSettings windowSettings = new()
@@ -6580,9 +6579,7 @@ internal sealed class EditorViewModelTests
 	/// no action runs.
 	/// </summary>
 	[Test]
-	public void SetMultipleSelectionCommand_Needs_Objects_And_No_Running_Action(
-		[Values] bool hasObjects,
-		[Values] bool isActionInProgress)
+	public void SetMultipleSelectionCommand_Needs_Objects_And_No_Running_Action([Values] bool hasObjects, [Values] bool isActionInProgress)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -7690,7 +7687,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 			settingsStore
 				.Settings
@@ -7737,7 +7734,7 @@ internal sealed class EditorViewModelTests
 	public async Task ShowSettingsCommand_Rolls_The_Theme_Back_When_Not_Saved()
 	{
 		// Arrange
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		IAppThemeService themeService = Substitute.For<IAppThemeService>();
 
@@ -7797,7 +7794,7 @@ internal sealed class EditorViewModelTests
 		// Arrange
 		AppSettings settings = SettingsFactory.CreateSettings(trackHotkeys: true);
 
-		IAppSettingsStore settingsStore = Substitute.For<IAppSettingsStore>();
+		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

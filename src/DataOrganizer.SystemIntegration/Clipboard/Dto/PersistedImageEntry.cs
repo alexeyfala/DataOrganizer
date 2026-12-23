@@ -3,7 +3,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Dto;
 /// <summary>
 /// Persisted image entry backed by the original full-size PNG bytes.
 /// </summary>
-public sealed class PersistedImageEntry : PersistedClipboardEntryBase
+internal sealed class PersistedImageEntry : PersistedClipboardEntryBase
 {
 	#region Properties
 	/// <summary>

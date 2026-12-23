@@ -101,13 +101,15 @@ internal sealed class PropertyReadReaderTests
 
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample);
 
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation)];
+
 		IPropertySymbol property = CompilationFactory.GetProperty(compilation);
 
 		// Act
 		PropertyRead[] reads = [.. PropertyReadReader.FindReads(compilation, ["P"])];
 
 		// Assert
-		reads.Where(x => PropertyReadReader.Reads(x, property)).Select(static x => x.Span)
+		reads.Where(x => PropertyReadReader.Reads(x, property, types)).Select(static x => x.Span)
 			.Should()
 			.BeEquivalentTo(sample.Spans);
 	}
@@ -124,13 +126,15 @@ internal sealed class PropertyReadReaderTests
 
 		CSharpCompilation compilation = CompilationFactory.CreateCompilation(sample);
 
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation)];
+
 		IPropertySymbol property = CompilationFactory.GetProperty(compilation);
 
 		// Act
 		PropertyRead[] reads = [.. PropertyReadReader.FindReads(compilation, ["P"])];
 
 		// Assert
-		reads.Where(x => PropertyReadReader.Reads(x, property))
+		reads.Where(x => PropertyReadReader.Reads(x, property, types))
 			.Should()
 			.HaveCount(0);
 	}
@@ -214,6 +218,15 @@ internal sealed class PropertyReadReaderTests
 			class E { int M(D d) => d.P; }
 			""")
 			.SetName("{m}(implementation of an interface member)");
+
+		yield return new TestCaseData(
+			"""
+			interface I { int P { get; } }
+			class C { public int P => 0; }
+			class D : C, I { public new int P => 1; }
+			class E { int M(I i) => i.P; }
+			""")
+			.SetName("{m}(interface member a derived class implements itself)");
 
 		yield return new TestCaseData(
 			"""
@@ -369,6 +382,15 @@ internal sealed class PropertyReadReaderTests
 			class D { int M(I i) => i.[|P|]; }
 			""")
 			.SetName("{m}(interface member of a base class)");
+
+		yield return new TestCaseData(
+			"""
+			interface I { int P { get; } }
+			class C { public int P => 0; }
+			class D : C, I { }
+			class E { int M(I i) => i.[|P|]; }
+			""")
+			.SetName("{m}(interface member of a derived class)");
 
 		yield return new TestCaseData(
 			"""

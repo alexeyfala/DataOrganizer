@@ -6,7 +6,7 @@ namespace DataOrganizer.Documents.TextProcessing.Dto;
 /// <summary>
 /// Encoding of the bytes of a file, together with the byte order mark they may start with.
 /// </summary>
-public sealed record FileEncoding
+internal sealed record FileEncoding
 {
 	#region Properties
 	/// <summary>

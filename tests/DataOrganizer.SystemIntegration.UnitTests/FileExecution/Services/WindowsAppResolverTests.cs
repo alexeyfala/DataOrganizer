@@ -37,7 +37,7 @@ internal sealed class WindowsAppResolverTests
 	public async Task ResolveAsync_Leaves_A_File_With_An_Associated_Program_To_The_System()
 	{
 		// Arrange
-		IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+		IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -77,7 +77,7 @@ internal sealed class WindowsAppResolverTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
@@ -117,7 +117,7 @@ internal sealed class WindowsAppResolverTests
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 

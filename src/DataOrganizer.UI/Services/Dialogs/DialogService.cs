@@ -34,7 +34,7 @@ namespace DataOrganizer.UI.Services.Dialogs;
 /// <summary>
 /// Shows the dialogs and the prompts of the application in the dialog hosts of its windows.
 /// </summary>
-public sealed class DialogService :
+internal sealed class DialogService :
 	IAppPickerPrompt,
 	IConfirmationPrompt,
 	IDialogService,
@@ -235,9 +235,7 @@ public sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public Task<bool> RequestYesNoAsync(
-		string text,
-		string dialogHostIdentifier = DialogHostIdentifiers.Main)
+	public Task<bool> RequestYesNoAsync(string text, string dialogHostIdentifier = DialogHostIdentifiers.Main)
 	{
 		return RequestYesAsync(
 			text,

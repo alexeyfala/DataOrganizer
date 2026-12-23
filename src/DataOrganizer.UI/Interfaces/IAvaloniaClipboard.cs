@@ -9,7 +9,7 @@ namespace DataOrganizer.UI.Interfaces;
 /// <summary>
 /// The Avalonia clipboard of the application, called on the UI thread.
 /// </summary>
-public interface IAvaloniaClipboard
+internal interface IAvaloniaClipboard
 {
 	#region Methods
 	/// <summary>

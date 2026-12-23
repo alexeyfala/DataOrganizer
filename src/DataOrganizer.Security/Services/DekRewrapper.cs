@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IDekRewrapper" />
-public sealed class DekRewrapper : IDekRewrapper
+internal sealed class DekRewrapper : IDekRewrapper
 {
 	#region Data
-	/// <inheritdoc cref="IPasswordDekWrapper" />
-	private readonly IPasswordDekWrapper _encryption;
+	/// <inheritdoc cref="IDekWrapperUpdater" />
+	private readonly IDekWrapperUpdater _encryption;
 
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
@@ -22,7 +22,7 @@ public sealed class DekRewrapper : IDekRewrapper
 	/// <summary>
 	/// Initializes a new instance of the <see cref="DekRewrapper" /> class.
 	/// </summary>
-	public DekRewrapper(IPasswordDekWrapper encryption, ILogger logger)
+	public DekRewrapper(IDekWrapperUpdater encryption, ILogger logger)
 	{
 		_encryption = encryption;
 

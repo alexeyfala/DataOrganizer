@@ -30,7 +30,10 @@ internal sealed class RealizedItems
 	/// <summary>
 	/// Keeps a container built for the item at <paramref name="index" />.
 	/// </summary>
-	public void Add(Control container, int index, object? item) => _items.Add(container, new RealizedItem(index, item));
+	public void Add(
+		Control container,
+		int index,
+		object? item) => _items.Add(container, new RealizedItem(index, item));
 
 	/// <summary>
 	/// Container of the item at <paramref name="index" />; <c>null</c> when none is built for it.

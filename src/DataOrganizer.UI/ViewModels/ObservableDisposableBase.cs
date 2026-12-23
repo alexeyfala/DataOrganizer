@@ -8,7 +8,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// Observable object that disposes its subscriptions once.
 /// </summary>
-public abstract class ObservableDisposableBase : ObservableObject, IDisposable
+internal abstract class ObservableDisposableBase : ObservableObject, IDisposable
 {
 	#region Properties
 	/// <summary>

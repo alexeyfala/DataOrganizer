@@ -9,7 +9,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <summary>
 /// <see cref="ILineFoldingStrategy" /> that folds by indentation and by the block markers of a language, as VS Code does.
 /// </summary>
-public sealed class IndentFoldingStrategy : ILineFoldingStrategy
+internal sealed class IndentFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>
@@ -298,7 +298,10 @@ public sealed class IndentFoldingStrategy : ILineFoldingStrategy
 	/// Returns the line that a lone opening bracket below it continues, as the head of a method or of a statement;
 	/// <c>null</c> when the bracket stands on its own.
 	/// </summary>
-	private int? FindHead(FoldingText text, int line, int indent)
+	private int? FindHead(
+		FoldingText text,
+		int line,
+		int indent)
 	{
 		for (int number = line - 1; number > 0; number--)
 		{

@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileContentsReader" />
-public sealed class FileContentsReader : IFileContentsReader
+internal sealed class FileContentsReader : IFileContentsReader
 {
 	#region Data
 	/// <inheritdoc cref="IContentCipher" />
@@ -24,8 +24,8 @@ public sealed class FileContentsReader : IFileContentsReader
 	/// <inheritdoc cref="IDbAccess" />
 	private readonly IDbAccess _dbAccess;
 
-	/// <inheritdoc cref="IDekCipher" />
-	private readonly IDekCipher _encryption;
+	/// <inheritdoc cref="IDekDecryptor" />
+	private readonly IDekDecryptor _encryption;
 
 	/// <inheritdoc cref="IEncryptionFailureReporter" />
 	private readonly IEncryptionFailureReporter _failureReporter;
@@ -44,7 +44,7 @@ public sealed class FileContentsReader : IFileContentsReader
 	public FileContentsReader(
 		IContentCipher contentCipher,
 		IDbAccess dbAccess,
-		IDekCipher encryption,
+		IDekDecryptor encryption,
 		IEncryptionFailureReporter failureReporter,
 		IKeeperUnlocker keeperUnlocker,
 		ILogger logger)
@@ -65,9 +65,7 @@ public sealed class FileContentsReader : IFileContentsReader
 
 	#region Methods
 	/// <inheritdoc />
-	public Task<FileContentsReading> ReadAsync(
-		FileDto file,
-		string header)
+	public Task<FileContentsReading> ReadAsync(FileDto file, string header)
 	{
 		return ReadAndOpenAsync(
 			file.Id,
@@ -203,9 +201,7 @@ public sealed class FileContentsReader : IFileContentsReader
 	/// Reads the stored contents of a file, checks them and opens them by <paramref name="open" />, which hands back
 	/// <c>null</c> for contents that stay closed.
 	/// </summary>
-	private async Task<FileContentsReading> ReadAndOpenAsync(
-		Guid fileId,
-		Func<byte[], Task<byte[]?>> open)
+	private async Task<FileContentsReading> ReadAndOpenAsync(Guid fileId, Func<byte[], Task<byte[]?>> open)
 	{
 		ValidatedContents result = await _dbAccess
 			.GetFileContentsAsync(fileId)

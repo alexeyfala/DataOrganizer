@@ -1,4 +1,5 @@
 using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,13 +23,30 @@ public sealed class CompositeFoldingStrategy
 	/// <summary>
 	/// Initializes a new instance of the <see cref="CompositeFoldingStrategy" /> class.
 	/// </summary>
-	public CompositeFoldingStrategy(params ILineFoldingStrategy[] strategies)
+	internal CompositeFoldingStrategy(params ILineFoldingStrategy[] strategies)
 	{
 		_strategies = strategies;
 	}
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// Creates the strategy with the ways that the rules of a language name, for a tab of the given width, which must be
+	/// positive: headings and comments, regions alone, or indentation, imports and comments.
+	/// </summary>
+	public static CompositeFoldingStrategy Create(SyntaxFoldingRules rules, int tabSize) => rules.Kind switch
+	{
+		SyntaxFoldingKind.Headings => new(
+			new MarkdownFoldingStrategy(rules, tabSize),
+			new CommentFoldingStrategy(rules)),
+		// The elements and the comments come from a parser, which joins its blocks with the regions.
+		SyntaxFoldingKind.Tags => new(new MarkerFoldingStrategy(rules)),
+		_ => new(
+			new IndentFoldingStrategy(rules, tabSize),
+			new ImportFoldingStrategy(rules),
+			new CommentFoldingStrategy(rules))
+	};
+
 	/// <summary>
 	/// Returns the blocks of a text sorted by their start: those of the ways, joined with the blocks found in the text
 	/// before, such as those of a parser, which come before those of the ways.

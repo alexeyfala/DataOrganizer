@@ -1092,6 +1092,8 @@ internal sealed class ClipboardLogStoreTests
 
 			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
 
+			IDekWrapperUpdater wrapperUpdater = Substitute.For<IDekWrapperUpdater>();
+
 			appEnvironment
 				.ClipboardHistoryDirectoryPath
 				.Returns(HistoryFolder);
@@ -1100,7 +1102,7 @@ internal sealed class ClipboardLogStoreTests
 				.Decrypt(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())
 				.Returns(new PinnedBuffer(32));
 
-			encryption
+			wrapperUpdater
 				.RewrapIfOutdated(
 					Arg.Any<byte[]>(),
 					Arg.Any<PinnedBuffer>(),
@@ -1121,6 +1123,8 @@ internal sealed class ClipboardLogStoreTests
 				.As<IFileEraser>();
 
 			builder.RegisterInstance(encryption);
+
+			builder.RegisterInstance(wrapperUpdater);
 
 			builder
 				.RegisterType<DekRewrapper>()

@@ -6,7 +6,7 @@ using System.IO;
 namespace DataOrganizer.Infrastructure.AppInstance.Services;
 
 /// <inheritdoc cref="IAppEnvironment" />
-public sealed class AppEnvironment : IAppEnvironment
+internal sealed class AppEnvironment : IAppEnvironment
 {
 	#region Properties
 	/// <inheritdoc />

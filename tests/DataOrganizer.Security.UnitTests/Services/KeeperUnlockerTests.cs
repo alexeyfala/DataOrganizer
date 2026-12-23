@@ -127,6 +127,8 @@ internal sealed class KeeperUnlockerTests
 
 			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
 
+			IDekWrapperUpdater wrapperUpdater = Substitute.For<IDekWrapperUpdater>();
+
 			passwordPrompt
 				.RequestPasswordAsync(Arg.Any<string>())
 				.ReturnsForAnyArgs(SecretFactory.CreateRandomSecret());
@@ -135,7 +137,7 @@ internal sealed class KeeperUnlockerTests
 				.Decrypt(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())
 				.Returns(dek);
 
-			encryption.RewrapIfOutdated(
+			wrapperUpdater.RewrapIfOutdated(
 				Arg.Any<byte[]>(),
 				Arg.Any<PinnedBuffer>(),
 				Arg.Any<PinnedBuffer>(),
@@ -145,6 +147,8 @@ internal sealed class KeeperUnlockerTests
 			builder.RegisterInstance(passwordPrompt);
 
 			builder.RegisterInstance(encryption);
+
+			builder.RegisterInstance(wrapperUpdater);
 
 			builder
 				.RegisterType<DekRewrapper>()
@@ -188,6 +192,8 @@ internal sealed class KeeperUnlockerTests
 
 			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
 
+			IDekWrapperUpdater wrapperUpdater = Substitute.For<IDekWrapperUpdater>();
+
 			passwordPrompt
 				.RequestPasswordAsync(Arg.Any<string>())
 				.ReturnsForAnyArgs(SecretFactory.CreateRandomSecret());
@@ -197,7 +203,7 @@ internal sealed class KeeperUnlockerTests
 				.Returns(SecretFactory.CreateRandomKey());
 
 			// A null rewrap stands for a wrapper already written at the current cost.
-			encryption.RewrapIfOutdated(
+			wrapperUpdater.RewrapIfOutdated(
 				Arg.Any<byte[]>(),
 				Arg.Any<PinnedBuffer>(),
 				Arg.Any<PinnedBuffer>(),
@@ -207,6 +213,8 @@ internal sealed class KeeperUnlockerTests
 			builder.RegisterInstance(passwordPrompt);
 
 			builder.RegisterInstance(encryption);
+
+			builder.RegisterInstance(wrapperUpdater);
 
 			builder
 				.RegisterType<DekRewrapper>()
@@ -254,6 +262,8 @@ internal sealed class KeeperUnlockerTests
 
 			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
 
+			IDekWrapperUpdater wrapperUpdater = Substitute.For<IDekWrapperUpdater>();
+
 			passwordPrompt
 				.RequestPasswordAsync(Arg.Any<string>())
 				.ReturnsForAnyArgs(SecretFactory.CreateRandomSecret());
@@ -262,7 +272,7 @@ internal sealed class KeeperUnlockerTests
 				.Decrypt(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())
 				.Returns(SecretFactory.CreateRandomKey());
 
-			encryption.RewrapIfOutdated(
+			wrapperUpdater.RewrapIfOutdated(
 				Arg.Any<byte[]>(),
 				Arg.Any<PinnedBuffer>(),
 				Arg.Any<PinnedBuffer>(),
@@ -272,6 +282,8 @@ internal sealed class KeeperUnlockerTests
 			builder.RegisterInstance(passwordPrompt);
 
 			builder.RegisterInstance(encryption);
+
+			builder.RegisterInstance(wrapperUpdater);
 
 			builder
 				.RegisterType<DekRewrapper>()
@@ -433,6 +445,8 @@ internal sealed class KeeperUnlockerTests
 
 			IPasswordDekWrapper encryption = Substitute.For<IPasswordDekWrapper>();
 
+			IDekWrapperUpdater wrapperUpdater = Substitute.For<IDekWrapperUpdater>();
+
 			passwordPrompt
 				.RequestPasswordAsync(Arg.Any<string>())
 				.ReturnsForAnyArgs(SecretFactory.CreateRandomSecret());
@@ -441,7 +455,7 @@ internal sealed class KeeperUnlockerTests
 				.Decrypt(Arg.Any<byte[]>(), Arg.Any<PinnedBuffer>(), Arg.Any<ContentIdentity>())
 				.Returns(dek);
 
-			encryption.RewrapIfOutdated(
+			wrapperUpdater.RewrapIfOutdated(
 				Arg.Any<byte[]>(),
 				Arg.Any<PinnedBuffer>(),
 				Arg.Any<PinnedBuffer>(),
@@ -451,6 +465,8 @@ internal sealed class KeeperUnlockerTests
 			builder.RegisterInstance(database.Context);
 
 			builder.RegisterInstance(encryption);
+
+			builder.RegisterInstance(wrapperUpdater);
 
 			builder
 				.RegisterType<DekRewrapper>()

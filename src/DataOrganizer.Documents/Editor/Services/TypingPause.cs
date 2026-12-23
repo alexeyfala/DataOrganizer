@@ -6,7 +6,7 @@ using System.Threading;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="ITypingPause" />
-public sealed class TypingPause : ITypingPause
+internal sealed class TypingPause : ITypingPause
 {
 	#region Data
 	/// <summary>
@@ -37,14 +37,17 @@ public sealed class TypingPause : ITypingPause
 	/// <summary>
 	/// Creates the timer that runs <paramref name="action" /> on the UI thread after a pause in typing.
 	/// </summary>
-	public TypingPause(Action action, IDispatcherAccessor dispatcher, TimeProvider timeProvider)
+	public TypingPause(
+		Action action,
+		IDispatcherAccessor dispatcher,
+		TimeProvider timeProvider)
 	{
 		_action = action;
 
 		_dispatcher = dispatcher;
 
 		_timer = timeProvider.CreateTimer(
-			_ => _dispatcher.Post(Flush),
+			_ => _dispatcher.Post(RunPending),
 			null,
 			Timeout.InfiniteTimeSpan,
 			Timeout.InfiniteTimeSpan);
@@ -61,7 +64,19 @@ public sealed class TypingPause : ITypingPause
 	}
 
 	/// <inheritdoc />
-	public void Flush()
+	public void Restart()
+	{
+		_isPending = true;
+
+		_timer.Change(Delay, Timeout.InfiniteTimeSpan);
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Runs the action unless it has run or been dropped since the pause ended.
+	/// </summary>
+	private void RunPending()
 	{
 		if (!_isPending)
 		{
@@ -71,14 +86,6 @@ public sealed class TypingPause : ITypingPause
 		_isPending = false;
 
 		_action();
-	}
-
-	/// <inheritdoc />
-	public void Restart()
-	{
-		_isPending = true;
-
-		_timer.Change(Delay, Timeout.InfiniteTimeSpan);
 	}
 	#endregion
 }

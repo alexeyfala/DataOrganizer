@@ -6,7 +6,7 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 /// <summary>
 /// Chooses the program that opens a file on the current operating system.
 /// </summary>
-public interface IAppResolver
+internal interface IAppResolver
 {
 	#region Methods
 	/// <summary>

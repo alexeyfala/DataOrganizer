@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.Editor.Services;
 
 /// <inheritdoc cref="IEditorStateStore" />
-public sealed class EditorStateStore : IEditorStateStore
+internal sealed class EditorStateStore : IEditorStateStore
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
@@ -39,9 +39,7 @@ public sealed class EditorStateStore : IEditorStateStore
 	}
 
 	/// <inheritdoc />
-	public Task WriteAsync(
-		Guid fileId,
-		[StringSyntax(StringSyntaxAttribute.Json)] string json)
+	public Task WriteAsync(Guid fileId, [StringSyntax(StringSyntaxAttribute.Json)] string json)
 	{
 		_logger.LogDebug(
 			$@"Saving the editor state of ""{fileId}"" in the database:{json}");

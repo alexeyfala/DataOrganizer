@@ -34,7 +34,7 @@ namespace DataOrganizer.Database.Repository.Services.Database;
 /// <summary>
 /// Works with the SQLite database in every role: connection, objects, backups and import.
 /// </summary>
-public sealed class DbAccess :
+internal sealed class DbAccess :
 	IDbAccess,
 	IDbBackupService,
 	IDbConnector,
@@ -288,9 +288,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<int> CountOfAsync(
-		Expression<Func<ExplorerItemBase, bool>> condition,
-		CancellationToken token = default)
+	public async Task<int> CountOfAsync(Expression<Func<ExplorerItemBase, bool>> condition, CancellationToken token = default)
 	{
 		using SemaphoreLock held = await _semaphore
 			.LockAsync(token)
@@ -405,9 +403,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<FileEntity[]> GetAllFilesAsync(
-		OptionalFileProperties optionalProperties,
-		CancellationToken token = default)
+	public async Task<FileEntity[]> GetAllFilesAsync(OptionalFileProperties optionalProperties, CancellationToken token = default)
 	{
 		using SemaphoreLock held = await _semaphore
 			.LockAsync(token)
@@ -456,9 +452,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async IAsyncEnumerable<ValidatedContents> GetFileContentsRangeAsync(
-		IEnumerable<Guid> ids,
-		[EnumeratorCancellation] CancellationToken token = default)
+	public async IAsyncEnumerable<ValidatedContents> GetFileContentsRangeAsync(IEnumerable<Guid> ids, [EnumeratorCancellation] CancellationToken token = default)
 	{
 		foreach (Guid id in ids)
 		{
@@ -660,9 +654,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> UpdateEncryptedDekAsync(
-		Guid folderId,
-		byte[] encryptedDek)
+	public async Task<bool> UpdateEncryptedDekAsync(Guid folderId, byte[] encryptedDek)
 	{
 		ThrowIfWriteRefused();
 
@@ -694,9 +686,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> UpdateFileEditorStateAsync(
-		Guid fileId,
-		string editorState)
+	public async Task<bool> UpdateFileEditorStateAsync(Guid fileId, string editorState)
 	{
 		ThrowIfWriteRefused();
 
@@ -707,9 +697,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> UpdateIsExpandedAsync(
-		Guid folderId,
-		bool isExpanded)
+	public async Task<bool> UpdateIsExpandedAsync(Guid folderId, bool isExpanded)
 	{
 		ThrowIfWriteRefused();
 
@@ -719,9 +707,7 @@ public sealed class DbAccess :
 	}
 
 	/// <inheritdoc />
-	public async Task<bool> UpdateIsFavoriteAsync(
-		Guid fileId,
-		bool isFavorite)
+	public async Task<bool> UpdateIsFavoriteAsync(Guid fileId, bool isFavorite)
 	{
 		ThrowIfWriteRefused();
 
@@ -794,7 +780,10 @@ public sealed class DbAccess :
 			}
 		}, token).ConfigureAwait(false);
 
-		void SetFile(UpdateSettersBuilder<FileEntity> builder, Guid fileId, byte[] contents)
+		void SetFile(
+			UpdateSettersBuilder<FileEntity> builder,
+			Guid fileId,
+			byte[] contents)
 		{
 			builder
 				.SetProperty(x => x.Contents, contents)
@@ -1132,9 +1121,7 @@ public sealed class DbAccess :
 	/// <summary>
 	/// Writes to a folder; <c>false</c> when there is no such folder.
 	/// </summary>
-	private async Task<bool> UpdateFolderAsync(
-		Guid id,
-		Action<UpdateSettersBuilder<FolderEntity>> setter)
+	private async Task<bool> UpdateFolderAsync(Guid id, Action<UpdateSettersBuilder<FolderEntity>> setter)
 	{
 		using SemaphoreLock held = await _semaphore
 			.LockAsync()

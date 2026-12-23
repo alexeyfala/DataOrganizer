@@ -23,7 +23,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>SelectedFavoritesView</c>.
 /// </summary>
-public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
+internal sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 {
 	#region Properties
 	/// <inheritdoc cref="FavoritesViewSettings.Categories" />
@@ -75,9 +75,7 @@ public sealed partial class SelectedFavoritesViewModel : FileListViewModelBase
 	/// <summary>
 	/// Called when <see cref="SelectedCategory" /> changes.
 	/// </summary>
-	partial void OnSelectedCategoryChanged(
-		FavoriteCategory? oldValue,
-		FavoriteCategory? newValue)
+	partial void OnSelectedCategoryChanged(FavoriteCategory? oldValue, FavoriteCategory? newValue)
 	{
 		_previousSelectedCategory = oldValue;
 

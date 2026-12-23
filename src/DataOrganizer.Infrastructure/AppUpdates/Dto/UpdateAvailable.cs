@@ -3,7 +3,7 @@ namespace DataOrganizer.Infrastructure.AppUpdates.Dto;
 /// <summary>
 /// A newer version is available.
 /// </summary>
-public sealed record UpdateAvailable : UpdateCheckResult
+internal sealed record UpdateAvailable : UpdateCheckResult
 {
 	#region Properties
 	/// <summary>

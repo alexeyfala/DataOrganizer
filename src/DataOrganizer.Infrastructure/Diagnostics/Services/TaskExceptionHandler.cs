@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Infrastructure.Diagnostics.Services;
 
 /// <inheritdoc cref="ITaskExceptionHandler" />
-public class TaskExceptionHandler : ITaskExceptionHandler
+internal class TaskExceptionHandler : ITaskExceptionHandler
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

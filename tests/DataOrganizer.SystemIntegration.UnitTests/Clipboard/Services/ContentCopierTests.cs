@@ -587,8 +587,7 @@ internal sealed class ContentCopierTests
 	/// <see cref="ContentCopier.CopyAsync" />: a file whose text is not copied stays out of the copy history.
 	/// </summary>
 	[Test]
-	public async Task CopyAsync_Keeps_The_Copy_History_When_Nothing_Is_Copied(
-		[Values(FileTextStatus.Empty, FileTextStatus.NotText, FileTextStatus.Damaged, FileTextStatus.Closed)] FileTextStatus status)
+	public async Task CopyAsync_Keeps_The_Copy_History_When_Nothing_Is_Copied([Values(FileTextStatus.Empty, FileTextStatus.NotText, FileTextStatus.Damaged, FileTextStatus.Closed)] FileTextStatus status)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();
@@ -635,8 +634,7 @@ internal sealed class ContentCopierTests
 	/// <see cref="ContentCopier.CopyAsync" />: the decrypted contents are wiped once their text is read.
 	/// </summary>
 	[Test]
-	public async Task CopyAsync_Zeroes_The_Decrypted_Contents(
-		[Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
+	public async Task CopyAsync_Zeroes_The_Decrypted_Contents([Values(EncryptionStatus.Encrypted, EncryptionStatus.Decrypted)] EncryptionStatus encryptionStatus)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: encryptionStatus);

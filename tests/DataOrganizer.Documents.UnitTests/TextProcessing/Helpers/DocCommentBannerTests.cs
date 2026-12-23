@@ -43,7 +43,10 @@ internal sealed class DocCommentBannerTests
 	[TestCase(70, "", 66)]
 	[TestCase(66, " b", 66)]
 	[TestCase(65, " b", 65)]
-	public void Create_Cuts_A_Long_Banner_After_The_Most_Characters(int count, string tail, int keptCount)
+	public void Create_Cuts_A_Long_Banner_After_The_Most_Characters(
+		int count,
+		string tail,
+		int keptCount)
 	{
 		// Act
 		string? banner = DocCommentBanner.Create(Token, $"/// <summary>{new string('a', count)}{tail}</summary>");

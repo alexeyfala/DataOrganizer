@@ -26,13 +26,11 @@ internal static class ClipboardEntryFactory
 	/// <summary>
 	/// Creates a <see cref="ClipboardFilesEntry" /> holding the given entries, a single plain file by default.
 	/// </summary>
-	public static ClipboardFilesEntry CreateFilesEntry(
-		IReadOnlyList<ClipboardFileSystemEntry>? entries = null,
-		byte[]? hash = null) => new()
-		{
-			FileSystemEntries = entries ?? [new(TestPath.Combine("file.txt"), IsFolder: false)],
-			Hash = hash ?? [1]
-		};
+	public static ClipboardFilesEntry CreateFilesEntry(IReadOnlyList<ClipboardFileSystemEntry>? entries = null, byte[]? hash = null) => new()
+	{
+		FileSystemEntries = entries ?? [new(TestPath.Combine("file.txt"), IsFolder: false)],
+		Hash = hash ?? [1]
+	};
 
 	/// <summary>
 	/// Creates a <see cref="ClipboardImageEntry" /> backed by the given PNG bytes.

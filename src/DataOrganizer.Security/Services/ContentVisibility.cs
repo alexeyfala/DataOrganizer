@@ -20,7 +20,7 @@ namespace DataOrganizer.Security.Services;
 /// <summary>
 /// Shows and hides the protected contents of explorer objects and drops the session keys that open them.
 /// </summary>
-public sealed class ContentVisibility : IContentKeys, IContentVisibility
+internal sealed class ContentVisibility : IContentKeys, IContentVisibility
 {
 	#region Data
 	/// <inheritdoc cref="IEncryptionFailureReporter" />
@@ -35,8 +35,8 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 
-	/// <inheritdoc cref="ISessionKeyStore" />
-	private readonly ISessionKeyStore _sessionKeyStore;
+	/// <inheritdoc cref="IKeeperKeyStore" />
+	private readonly IKeeperKeyStore _sessionKeyStore;
 	#endregion
 
 	#region Constructors
@@ -48,7 +48,7 @@ public sealed class ContentVisibility : IContentKeys, IContentVisibility
 		IKeeperUnlocker keeperUnlocker,
 		IMessenger messenger,
 		INotificationService notification,
-		ISessionKeyStore sessionKeyStore)
+		IKeeperKeyStore sessionKeyStore)
 	{
 		_failureReporter = failureReporter;
 

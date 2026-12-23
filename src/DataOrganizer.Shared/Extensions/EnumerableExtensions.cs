@@ -13,11 +13,6 @@ public static class EnumerableExtensions
 {
 	#region Methods
 	/// <summary>
-	/// Checks a sequence for null, if the condition is true, returns an empty sequence.
-	/// </summary>
-	public static IEnumerable<T> AsNotNull<T>(this IEnumerable<T>? sequence) => sequence ?? [];
-
-	/// <summary>
 	/// Checks an array for null, if the condition is true, returns an empty array.
 	/// </summary>
 	public static T[] AsNotNull<T>(this T[]? sequence) => sequence ?? [];
@@ -173,5 +168,12 @@ public static class EnumerableExtensions
 			}
 		}
 	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Checks a sequence for null, if the condition is true, returns an empty sequence.
+	/// </summary>
+	private static IEnumerable<T> AsNotNull<T>(this IEnumerable<T>? sequence) => sequence ?? [];
 	#endregion
 }

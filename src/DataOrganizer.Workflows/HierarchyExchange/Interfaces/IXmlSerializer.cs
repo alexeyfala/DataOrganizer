@@ -7,7 +7,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Interfaces;
 /// <summary>
 /// Serializes and deserializes Xml through <see cref="System.Xml.Serialization" />.
 /// </summary>
-public interface IXmlSerializer
+internal interface IXmlSerializer
 {
 	#region Methods
 	/// <summary>

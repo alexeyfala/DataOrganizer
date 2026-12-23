@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Infrastructure.AppUpdates.Services;
 
 /// <inheritdoc cref="IUpdateNotifier" />
-public sealed class UpdateNotifier : IUpdateNotifier
+internal sealed class UpdateNotifier : IUpdateNotifier
 {
 	#region Data
 	/// <inheritdoc cref="IProcessLauncher" />

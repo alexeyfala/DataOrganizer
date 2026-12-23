@@ -134,9 +134,7 @@ internal sealed class WindowPlacementTracker
 	/// </summary>
 	/// <param name="window">Window to track.</param>
 	/// <param name="sizeTracked"><c>False</c> for a window of a fixed size.</param>
-	public static WindowPlacementTracker Attach(
-		Window window,
-		bool sizeTracked = true) => new(window, sizeTracked);
+	public static WindowPlacementTracker Attach(Window window, bool sizeTracked = true) => new(window, sizeTracked);
 	#endregion
 
 	#region Helpers

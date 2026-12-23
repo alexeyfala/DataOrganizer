@@ -243,7 +243,10 @@ internal sealed class HotkeyXmlSanitizerTests
 	/// <summary>
 	/// Sets the value of the given element of the single hotkey of a document.
 	/// </summary>
-	private static void WriteHotkey(XDocument document, string elementName, string value)
+	private static void WriteHotkey(
+		XDocument document,
+		string elementName,
+		string value)
 	{
 		document
 			.Descendants(HotkeyEntity.HotkeyElementName)

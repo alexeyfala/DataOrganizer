@@ -19,9 +19,7 @@ internal static class ExplorerNodeExtensions
 	/// <summary>
 	/// Returns the row of an object; <c>null</c> when the rows show no such object.
 	/// </summary>
-	public static ExplorerNodeViewModelBase? FindNode(
-		this IEnumerable<ExplorerNodeViewModelBase> nodes,
-		ExplorerItemDtoBase model)
+	public static ExplorerNodeViewModelBase? FindNode(this IEnumerable<ExplorerNodeViewModelBase> nodes, ExplorerItemDtoBase model)
 	{
 		return nodes
 			.FindPath(model)
@@ -31,9 +29,7 @@ internal static class ExplorerNodeExtensions
 	/// <summary>
 	/// Returns the rows from the root down to the row of an object; empty when the rows show no such object.
 	/// </summary>
-	public static ExplorerNodeViewModelBase[] FindPath(
-		this IEnumerable<ExplorerNodeViewModelBase> nodes,
-		ExplorerItemDtoBase model)
+	public static ExplorerNodeViewModelBase[] FindPath(this IEnumerable<ExplorerNodeViewModelBase> nodes, ExplorerItemDtoBase model)
 	{
 		List<ExplorerNodeViewModelBase> path = [];
 
@@ -58,9 +54,7 @@ internal static class ExplorerNodeExtensions
 	/// Merges what <paramref name="selector" /> gives for each row of the tree at any depth, for as long as the row
 	/// stays in the tree.
 	/// </summary>
-	public static IObservable<T> MergeManyInTree<T>(
-		this ReadOnlyObservableCollection<ExplorerNodeViewModelBase> nodes,
-		Func<ExplorerNodeViewModelBase, IObservable<T>> selector)
+	public static IObservable<T> MergeManyInTree<T>(this ReadOnlyObservableCollection<ExplorerNodeViewModelBase> nodes, Func<ExplorerNodeViewModelBase, IObservable<T>> selector)
 	{
 		return nodes
 			.ToObservableChangeSet()

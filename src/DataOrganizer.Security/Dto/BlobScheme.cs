@@ -4,7 +4,7 @@ namespace DataOrganizer.Security.Dto;
 /// A blob format together with the derivation that opens it. The pair travels as one value,
 /// so a format cannot be read with the derivation of another.
 /// </summary>
-public readonly record struct BlobScheme
+internal readonly record struct BlobScheme
 {
 	#region Properties
 	/// <summary>

@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Hierarchy;
 /// <summary>
 /// View model of the search of the tree by the names of its objects.
 /// </summary>
-public sealed partial class HierarchySearchViewModel : ObservableDisposableBase
+internal sealed partial class HierarchySearchViewModel : ObservableDisposableBase
 {
 	#region Properties
 	/// <inheritdoc cref="FilteredHierarchy.Changes" />

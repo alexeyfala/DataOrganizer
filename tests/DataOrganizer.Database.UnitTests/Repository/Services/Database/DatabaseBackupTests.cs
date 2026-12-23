@@ -1,4 +1,5 @@
 using Autofac;
+using Autofac.Core.Activators.Reflection;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.Database.Repository.Services.Database;
@@ -9,6 +10,7 @@ using NSubstitute;
 using System;
 using System.IO;
 using System.IO.Abstractions;
+using System.Reflection;
 using Testably.Abstractions.Testing;
 
 namespace DataOrganizer.Database.UnitTests.Repository.Services.Database;
@@ -20,6 +22,12 @@ namespace DataOrganizer.Database.UnitTests.Repository.Services.Database;
 internal sealed class DatabaseBackupTests
 {
 	#region Data
+	/// <summary>
+	/// Constructor finder that also sees the internal constructor of the subject.
+	/// </summary>
+	private static readonly DefaultConstructorFinder AllConstructors = new(static type => type.GetConstructors(
+		BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public));
+
 	/// <summary>
 	/// Path of the database the copies are built from.
 	/// </summary>
@@ -87,6 +95,11 @@ internal sealed class DatabaseBackupTests
 			builder.RegisterInstance(fileEraser);
 
 			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<DatabaseBackup>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		DatabaseBackup sut = mock.Create<DatabaseBackup>(TypedParameter.From(FilePath));
@@ -124,6 +137,11 @@ internal sealed class DatabaseBackupTests
 			builder.RegisterInstance(fileEraser);
 
 			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<DatabaseBackup>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		DatabaseBackup sut = mock.Create<DatabaseBackup>(TypedParameter.From(FilePath));
@@ -156,6 +174,11 @@ internal sealed class DatabaseBackupTests
 				.RegisterType<MockFileSystem>()
 				.As<IFileSystem>()
 				.SingleInstance();
+
+			builder
+				.RegisterType<DatabaseBackup>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		DatabaseBackup sut = mock.Create<DatabaseBackup>(TypedParameter.From(FilePath));
@@ -197,6 +220,11 @@ internal sealed class DatabaseBackupTests
 			builder.RegisterInstance(fileEraser);
 
 			builder.RegisterInstance<IFileSystem>(files);
+
+			builder
+				.RegisterType<DatabaseBackup>()
+				.FindConstructorsWith(AllConstructors)
+				.ExternallyOwned();
 		});
 
 		DatabaseBackup sut = mock.Create<DatabaseBackup>(TypedParameter.From(FilePath));

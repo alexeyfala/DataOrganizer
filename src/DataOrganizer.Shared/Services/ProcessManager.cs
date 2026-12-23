@@ -15,7 +15,7 @@ namespace DataOrganizer.Shared.Services;
 /// Starts, runs and finds the processes of the operating system.
 /// </summary>
 [ExcludeFromCodeCoverage(Justification = "Starts and stops real processes")]
-public sealed class ProcessManager :
+internal sealed class ProcessManager :
 	IProcessFinder,
 	IProcessLauncher,
 	IProcessRunner
@@ -73,7 +73,10 @@ public sealed class ProcessManager :
 	}
 
 	/// <inheritdoc />
-	public int? Run(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout)
+	public int? Run(
+		string fileName,
+		IReadOnlyList<string> arguments,
+		TimeSpan timeout)
 	{
 		// The output goes to the null device, so no pipe can fill up and stall the process.
 		using SafeFileHandle nullDevice = File.OpenNullHandle();

@@ -31,7 +31,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IClipboardLogPersistenceCoordinator persistence = Substitute.For<IClipboardLogPersistenceCoordinator>();
+			IClipboardLogUnlock persistence = Substitute.For<IClipboardLogUnlock>();
 
 			persistence
 				.RequiresUnlock
@@ -80,7 +80,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IClipboardLogPersistenceCoordinator persistence = Substitute.For<IClipboardLogPersistenceCoordinator>();
+			IClipboardLogUnlock persistence = Substitute.For<IClipboardLogUnlock>();
 
 			persistence
 				.RequiresUnlock
@@ -149,7 +149,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IClipboardLogPersistenceCoordinator persistence = Substitute.For<IClipboardLogPersistenceCoordinator>();
+			IClipboardLogUnlock persistence = Substitute.For<IClipboardLogUnlock>();
 
 			persistence
 				.RequiresUnlock
@@ -193,7 +193,7 @@ internal sealed class ClipboardHistoryUnlockerTests
 	public async Task UnlockIfRequiredAsync_Tries_No_Unlock_When_The_Prompt_Is_Cancelled()
 	{
 		// Arrange
-		IClipboardLogPersistenceCoordinator persistence = Substitute.For<IClipboardLogPersistenceCoordinator>();
+		IClipboardLogUnlock persistence = Substitute.For<IClipboardLogUnlock>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{

@@ -1265,7 +1265,10 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of the item at <paramref name="index" />;
 	/// <c>null</c> while no container is built for it.
 	/// </summary>
-	private static double? FindTop(ItemsControl list, ScrollViewer scrollViewer, int index)
+	private static double? FindTop(
+		ItemsControl list,
+		ScrollViewer scrollViewer,
+		int index)
 	{
 		return list
 			.ContainerFromIndex(index)?
@@ -1294,7 +1297,10 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	/// <summary>
 	/// Scrolls the list so that the item at <paramref name="index" /> comes to the top, <see cref="WithinOffset" /> into it.
 	/// </summary>
-	private static void ScrollToItem(ItemsControl list, ScrollViewer scrollViewer, int index)
+	private static void ScrollToItem(
+		ItemsControl list,
+		ScrollViewer scrollViewer,
+		int index)
 	{
 		list.ScrollIntoView(index);
 

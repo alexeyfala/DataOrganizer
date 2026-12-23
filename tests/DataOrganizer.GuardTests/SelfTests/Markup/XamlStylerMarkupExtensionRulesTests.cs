@@ -45,7 +45,10 @@ internal sealed class XamlStylerMarkupExtensionRulesTests
 		"1 tab and 23 spaces, then macOS=False}\"")]
 	[TestCase("<Button\n\tName=\"A\"\n\tIsEnabled=\"{OnPlatform Default=True, macOS=False}\" />", 3, "IsEnabled=\"{OnPlatform Default=True,")]
 	[TestCase("<Button Content=\"{Binding A,Mode=OneWay}\" />", 1, "Content=\"{Binding A, Mode=OneWay}\"")]
-	public void FindViolations_Names_The_Line_XAML_Styler_Expects(string markup, int line, string expected)
+	public void FindViolations_Names_The_Line_XAML_Styler_Expects(
+		string markup,
+		int line,
+		string expected)
 	{
 		// Arrange
 		XamlStylerSettings settings = XamlStylerSettingsFactory.CreateSettings();

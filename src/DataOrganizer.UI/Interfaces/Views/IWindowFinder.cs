@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Interfaces.Views;
 /// <summary>
 /// Finds the open windows of the desktop application.
 /// </summary>
-public interface IWindowFinder
+internal interface IWindowFinder
 {
 	#region Methods
 	/// <summary>

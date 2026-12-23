@@ -7,7 +7,7 @@ namespace DataOrganizer.Hierarchy.FilteredLists.Helpers;
 /// <summary>
 /// Rule by which a search matches the names of objects.
 /// </summary>
-public static class NameFilter
+internal static class NameFilter
 {
 	#region Methods
 	/// <summary>

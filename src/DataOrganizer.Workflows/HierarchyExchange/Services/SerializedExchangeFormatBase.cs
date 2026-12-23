@@ -15,7 +15,7 @@ namespace DataOrganizer.Workflows.HierarchyExchange.Services;
 /// <summary>
 /// The base of the formats that serialize the objects of the database into a document, which keeps no dates.
 /// </summary>
-public abstract class SerializedExchangeFormatBase : IPartialExportFormat
+internal abstract class SerializedExchangeFormatBase : IPartialExportFormat
 {
 	#region Properties
 	/// <inheritdoc />
@@ -119,9 +119,7 @@ public abstract class SerializedExchangeFormatBase : IPartialExportFormat
 	/// <summary>
 	/// Writes the objects of the database that <paramref name="isExported" /> accepts to <paramref name="filePath" />.
 	/// </summary>
-	private async Task WriteAsync(
-		string filePath,
-		Func<ExplorerItemBase, bool> isExported)
+	private async Task WriteAsync(string filePath, Func<ExplorerItemBase, bool> isExported)
 	{
 		FolderEntity[] folders = await _dbAccess
 			.GetAllFoldersAsync()

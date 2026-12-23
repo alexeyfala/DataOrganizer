@@ -5,7 +5,7 @@ namespace DataOrganizer.Security.Dto;
 /// <summary>
 /// The contents and the notes of a folder in their converted form, next to the contents they came from.
 /// </summary>
-public sealed record FolderConversion
+internal sealed record FolderConversion
 {
 	#region Properties
 	/// <summary>

@@ -15,16 +15,12 @@ public interface IDeletionScenario
 	/// Deletes an object from the database and from the hierarchy, closes its files that are open, takes them out of the
 	/// copy history and forgets the keys of a deleted folder; <c>false</c> when nothing is deleted.
 	/// </summary>
-	Task<bool> DeleteAsync(
-		ExplorerItemDtoBase item,
-		Collection<ExplorerItemDtoBase> hierarchy);
+	Task<bool> DeleteAsync(ExplorerItemDtoBase item, Collection<ExplorerItemDtoBase> hierarchy);
 
 	/// <summary>
 	/// Deletes objects as <see cref="DeleteAsync(ExplorerItemDtoBase, Collection{ExplorerItemDtoBase})" />
 	/// does, one by one up to the first that fails; returns the deleted ones.
 	/// </summary>
-	Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(
-		IReadOnlyList<ExplorerItemDtoBase> items,
-		Collection<ExplorerItemDtoBase> hierarchy);
+	Task<IReadOnlyList<ExplorerItemDtoBase>> DeleteManyAsync(IReadOnlyList<ExplorerItemDtoBase> items, Collection<ExplorerItemDtoBase> hierarchy);
 	#endregion
 }

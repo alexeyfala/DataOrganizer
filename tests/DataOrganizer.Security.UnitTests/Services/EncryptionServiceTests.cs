@@ -54,9 +54,9 @@ internal sealed class EncryptionServiceTests
 		using PinnedBuffer input = sut.CreateRandomDek();
 
 		// Act, Assert
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
-		using PinnedBuffer wrongPassword = new(TextDefaults.Encoding.GetBytes("WrongPassword"));
+		using PinnedBuffer wrongPassword = SecretFactory.CreatePassword("WrongPassword");
 
 		byte[]? encrypted = sut.Encrypt(
 			input,
@@ -91,7 +91,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		Argon2Settings settings = Argon2SettingsFactory.CreateLowestCost();
 
@@ -122,7 +122,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = sut.Encrypt(
 			sut.CreateRandomDek(),
@@ -154,7 +154,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = sut.Encrypt(
 			sut.CreateRandomDek(),
@@ -187,7 +187,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[]? encrypted = sut.Encrypt(
 			input,
@@ -225,7 +225,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer secret = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer secret = SecretFactory.CreateRandomKey();
 
 		// Act
 		byte[]? encrypted = sut.EncryptWithSessionId(input, secret, Identity);
@@ -254,7 +254,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = sut.Encrypt(
 			sut.CreateRandomDek(),
@@ -286,7 +286,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act
 		Action act = () => sut.Decrypt(input, password, Identity);
@@ -508,9 +508,9 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer sessionId = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer sessionId = SecretFactory.CreateRandomKey();
 
-		using PinnedBuffer wrongSessionId = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer wrongSessionId = SecretFactory.CreateRandomKey();
 
 		// Act
 		byte[]? encrypted = sut.EncryptWithSessionId(input, sessionId, Identity);
@@ -540,7 +540,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act
 		byte[]? encrypted = sut.Encrypt(input, password, Identity);
@@ -571,7 +571,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer sessionId = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer sessionId = SecretFactory.CreateRandomKey();
 
 		// Act
 		Action act = () => sut.DecryptWithSessionId(input, sessionId, Identity);
@@ -595,7 +595,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act, Assert
 		byte[]? encrypted = sut.Encrypt(input, password, Identity);
@@ -642,7 +642,7 @@ internal sealed class EncryptionServiceTests
 
 		byte[] secret = RandomValues.CreateBytes(32);
 
-		using PinnedBuffer secretBuffer = new(secret);
+		using PinnedBuffer secretBuffer = SecretFactory.CreateBuffer(secret);
 
 		// Act
 		byte[]? password = sut.Encrypt(sut.CreateRandomDek(), secretBuffer, Identity);
@@ -692,7 +692,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act
 		byte[]? encrypted = sut.Encrypt(
@@ -722,9 +722,9 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer input = new(TextDefaults.Encoding.GetBytes(LoremIpsum));
+		using PinnedBuffer input = SecretFactory.CreateBuffer(TextDefaults.Encoding.GetBytes(LoremIpsum));
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act
 		Action act = () => sut.Encrypt(input, password, Identity);
@@ -746,7 +746,7 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Act
 		Action act = () => sut.Encrypt(null!, password, Identity);
@@ -785,7 +785,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		string[] nonces = new string[count];
 
@@ -1021,7 +1021,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer sessionId = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer sessionId = SecretFactory.CreateRandomKey();
 
 		// Act, Assert
 		byte[]? encrypted = sut.EncryptWithSessionId(input, sessionId, Identity);
@@ -1052,9 +1052,9 @@ internal sealed class EncryptionServiceTests
 
 		EncryptionService sut = mock.Create<EncryptionService>();
 
-		using PinnedBuffer input = new(TextDefaults.Encoding.GetBytes(LoremIpsum));
+		using PinnedBuffer input = SecretFactory.CreateBuffer(TextDefaults.Encoding.GetBytes(LoremIpsum));
 
-		using PinnedBuffer sessionId = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer sessionId = SecretFactory.CreateRandomKey();
 
 		// Act
 		Action act = () => sut.EncryptWithSessionId(input, sessionId, Identity);
@@ -1089,7 +1089,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer input = sut.CreateRandomDek();
 
-		using PinnedBuffer secret = new(RandomValues.CreateBytes(32));
+		using PinnedBuffer secret = SecretFactory.CreateRandomKey();
 
 		string[] nonces = new string[count];
 
@@ -1129,7 +1129,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer dek = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = sut.EncryptWithDek(BytesOf(dek), dek, Identity);
 
@@ -1160,7 +1160,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer dek = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		// Long enough for the password format, so only the version byte tells the two formats apart.
 		byte[] foreign = RandomValues.CreateBytes(105);
@@ -1197,7 +1197,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer dek = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = sut.Encrypt(dek, password, Identity);
 
@@ -1228,7 +1228,7 @@ internal sealed class EncryptionServiceTests
 
 		using PinnedBuffer dek = sut.CreateRandomDek();
 
-		using PinnedBuffer password = new(TextDefaults.Encoding.GetBytes("SomePassword"));
+		using PinnedBuffer password = SecretFactory.CreatePassword("SomePassword");
 
 		byte[] wrapped = WriteWithCost(dek, password, Argon2SettingsFactory.CreateOutdatedCost());
 

@@ -13,7 +13,7 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 /// Brings an already opened file manager window to the front through X11 and reveals files through the D-Bus
 /// <c>FileManager1.ShowItems</c> call.
 /// </summary>
-public sealed partial class LinuxExplorerManager : IExplorerManager
+internal sealed partial class LinuxExplorerManager : IExplorerManager
 {
 	#region Data
 	/// <summary>
@@ -300,7 +300,10 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 	/// <summary>
 	/// Reads the data of a 32-bit window property as native longs; null for another format.
 	/// </summary>
-	internal static IntPtr[]? ReadLongs(IntPtr data, int format, int count)
+	internal static IntPtr[]? ReadLongs(
+		IntPtr data,
+		int format,
+		int count)
 	{
 		if (format != 32)
 		{
@@ -323,7 +326,10 @@ public sealed partial class LinuxExplorerManager : IExplorerManager
 	/// <summary>
 	/// Decodes the data of a string window property as UTF-8; null for an empty one.
 	/// </summary>
-	internal static string? ReadUtf8(IntPtr data, int format, int count)
+	internal static string? ReadUtf8(
+		IntPtr data,
+		int format,
+		int count)
 	{
 		return count == 0
 			? null

@@ -21,12 +21,20 @@ public static partial class StringExtensions
 	public static bool IsUriFormat(this string? value) => Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
 	/// <summary>
+	/// Cuts <paramref name="value" /> to <paramref name="maxLength" /> characters and ends a cut text with <c>...</c>.
+	/// </summary>
+	public static string Truncate(this string value, int maxLength)
+	{
+		return value[..Math.Min(value.Length, maxLength)] + (value.Length > maxLength ? "..." : string.Empty);
+	}
+
+	/// <summary>
 	/// Wraps the string in quotes if necessary.
 	/// </summary>
 	/// <remarks>
 	/// This method should be used when wrapping paths to file system entries that may contain spaces.
 	/// </remarks>
-	public static string SurroundWithQuotesIfNeeded(this string value)
+	internal static string SurroundWithQuotesIfNeeded(this string value)
 	{
 		const char quote = '"';
 
@@ -41,14 +49,6 @@ public static partial class StringExtensions
 		}
 
 		return value;
-	}
-
-	/// <summary>
-	/// Cuts <paramref name="value" /> to <paramref name="maxLength" /> characters and ends a cut text with <c>...</c>.
-	/// </summary>
-	public static string Truncate(this string value, int maxLength)
-	{
-		return value[..Math.Min(value.Length, maxLength)] + (value.Length > maxLength ? "..." : string.Empty);
 	}
 	#endregion
 

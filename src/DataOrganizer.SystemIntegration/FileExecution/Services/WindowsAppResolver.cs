@@ -11,11 +11,11 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// Opens a file in its associated program and asks the user for one when the association is missing or only leads to
 /// the "Open with" dialog of Windows.
 /// </summary>
-public sealed class WindowsAppResolver : IAppResolver
+internal sealed class WindowsAppResolver : IAppResolver
 {
 	#region Data
-	/// <inheritdoc cref="IAppPickerService" />
-	private readonly IAppPickerService _appPicker;
+	/// <inheritdoc cref="IAppPicker" />
+	private readonly IAppPicker _appPicker;
 
 	/// <inheritdoc cref="IFileAssociationService" />
 	private readonly IFileAssociationService _fileAssociation;
@@ -29,7 +29,7 @@ public sealed class WindowsAppResolver : IAppResolver
 	/// Initializes a new instance of the <see cref="WindowsAppResolver" /> class.
 	/// </summary>
 	public WindowsAppResolver(
-		IAppPickerService appPicker,
+		IAppPicker appPicker,
 		IFileAssociationService fileAssociation,
 		ILogger logger)
 	{

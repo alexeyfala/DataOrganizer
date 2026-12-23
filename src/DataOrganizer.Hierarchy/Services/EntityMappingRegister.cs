@@ -7,7 +7,7 @@ namespace DataOrganizer.Hierarchy.Services;
 /// <summary>
 /// Rules that map the stored entities to the objects of the explorer tree.
 /// </summary>
-public sealed class EntityMappingRegister : IRegister
+internal sealed class EntityMappingRegister : IRegister
 {
 	#region Methods
 	/// <inheritdoc />

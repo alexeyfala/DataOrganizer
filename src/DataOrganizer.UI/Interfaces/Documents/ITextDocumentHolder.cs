@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.Interfaces.Documents;
 /// <summary>
 /// Holds the document of the editor that keeps a text.
 /// </summary>
-public interface ITextDocumentHolder
+internal interface ITextDocumentHolder
 {
 	#region Properties
 	/// <summary>

@@ -8,7 +8,7 @@ namespace DataOrganizer.Infrastructure.FileSystemOperations.Services;
 /// Reveals files through the "open" command. Bringing an already opened Finder window
 /// to the front is not supported.
 /// </summary>
-public sealed class MacOSExplorerManager : IExplorerManager
+internal sealed class MacOSExplorerManager : IExplorerManager
 {
 	#region Data
 	/// <inheritdoc cref="IProcessLauncher" />

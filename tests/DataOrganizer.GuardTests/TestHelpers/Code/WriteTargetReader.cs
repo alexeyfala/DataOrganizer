@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +33,18 @@ internal static class WriteTargetReader
 	public static IEnumerable<SimpleNameSyntax> EnumerateWritten(AssignmentExpressionSyntax assignment)
 	{
 		return assignment.Right is InitializerExpressionSyntax ? [] : EnumerateNames(assignment.Left);
+	}
+
+	/// <summary>
+	/// Tells whether a plain assignment writes a name, its target or a member an initializer sets; a compound assignment
+	/// also reads its target.
+	/// </summary>
+	public static bool IsAssigned(SimpleNameSyntax name)
+	{
+		return name
+			.Ancestors()
+			.OfType<AssignmentExpressionSyntax>()
+			.Any(x => x.IsKind(SyntaxKind.SimpleAssignmentExpression) && EnumerateWritten(x).Contains(name));
 	}
 	#endregion
 }

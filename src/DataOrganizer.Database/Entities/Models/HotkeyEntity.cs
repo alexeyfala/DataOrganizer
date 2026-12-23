@@ -43,6 +43,6 @@ public sealed class HotkeyEntity : EntityBase
 	/// <summary>
 	/// The name of the XML element that holds a hotkey.
 	/// </summary>
-	public const string HotkeyElementName = "Hotkey";
+	internal const string HotkeyElementName = "Hotkey";
 	#endregion
 }

@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using DataOrganizer.Infrastructure.AppInstance.Constants;
 using DataOrganizer.Infrastructure.AppInstance.Services;
 using Serilog.Events;
 using System;
@@ -26,9 +27,9 @@ internal sealed class CommandLineOptionsTests
 
 		string[] args =
 		[
-			CommandLineOptions.ConsoleArg,
-			CommandLineOptions.DebugArg,
-			CommandLineOptions.HelpArg
+			CommandLineArguments.ConsoleArg,
+			CommandLineArguments.DebugArg,
+			CommandLineArguments.HelpArg
 		];
 
 		// Act

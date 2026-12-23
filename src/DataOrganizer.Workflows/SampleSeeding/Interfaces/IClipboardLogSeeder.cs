@@ -5,7 +5,7 @@ namespace DataOrganizer.Workflows.SampleSeeding.Interfaces;
 /// <summary>
 /// Adds entries made up for trying the clipboard history to it.
 /// </summary>
-public interface IClipboardLogSeeder
+internal interface IClipboardLogSeeder
 {
 	#region Methods
 	/// <summary>

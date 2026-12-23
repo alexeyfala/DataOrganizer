@@ -9,7 +9,6 @@
 		<PackageReference Include="Avalonia.Themes.Fluent" />
 		<PackageReference Include="AvaloniaEdit.TextMate" />
 		<PackageReference Include="DialogHost.Avalonia" />
-		<PackageReference Include="Mapster.DependencyInjection" />
 		<PackageReference Include="Material.Avalonia" />
 		<PackageReference Include="Material.Icons.Avalonia" />
 		<PackageReference Include="Serilog.Enrichers.Demystifier" />
@@ -32,6 +31,7 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="DataOrganizer.UI.UnitTests" />
+		<InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
 	</ItemGroup>
 
 	<ItemGroup>

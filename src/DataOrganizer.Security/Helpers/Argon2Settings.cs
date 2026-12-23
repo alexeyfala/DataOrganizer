@@ -8,7 +8,7 @@ namespace DataOrganizer.Security.Helpers;
 /// Cost of the password based key derivation, recorded within the blob it produced,
 /// so a later change of the cost leaves earlier blobs readable.
 /// </summary>
-public readonly record struct Argon2Settings
+internal readonly record struct Argon2Settings
 {
 	#region Properties
 	/// <summary>

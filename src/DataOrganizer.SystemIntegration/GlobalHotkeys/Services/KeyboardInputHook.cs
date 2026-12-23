@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
 /// <inheritdoc cref="IKeyboardInputHook" />
-public sealed class KeyboardInputHook :
+internal sealed class KeyboardInputHook :
 	IDisposable,
 	IKeyboardInputHook,
 	IRecipient<GlobalKeyReleasedMessage>
@@ -48,8 +48,8 @@ public sealed class KeyboardInputHook :
 	/// <inheritdoc cref="ITaskExceptionHandler" />
 	private readonly ITaskExceptionHandler _exceptionHandler;
 
-	/// <inheritdoc cref="IGlobalHookRunner" />
-	private readonly IGlobalHookRunner _hookRunner;
+	/// <inheritdoc cref="IGlobalHookControl" />
+	private readonly IGlobalHookControl _hookRunner;
 
 	/// <inheritdoc cref="IHotkeyContentCopier" />
 	private readonly IHotkeyContentCopier _hotkeyContentCopier;
@@ -91,7 +91,7 @@ public sealed class KeyboardInputHook :
 	/// </summary>
 	public KeyboardInputHook(
 		IDispatcherAccessor dispatcher,
-		IGlobalHookRunner hookRunner,
+		IGlobalHookControl hookRunner,
 		IHotkeyContentCopier hotkeyContentCopier,
 		ILogger logger,
 		IMessenger messenger,
@@ -195,9 +195,7 @@ public sealed class KeyboardInputHook :
 	/// <summary>
 	/// Handles a released key.
 	/// </summary>
-	internal async Task HandleKeyReleasedAsync(
-		EventMask rawMask,
-		KeyCode code)
+	internal async Task HandleKeyReleasedAsync(EventMask rawMask, KeyCode code)
 	{
 		using SemaphoreLock held = await _semaphore
 			.LockAsync()

@@ -10,13 +10,11 @@ namespace DataOrganizer.Shared.Services;
 /// Reads and writes Json through <see cref="JsonSerializer" />.
 /// </summary>
 [ExcludeFromCodeCoverage(Justification = "A thin wrapper over System.Text.Json")]
-public sealed class SystemTextJsonSerializer : IJsonSerializer
+internal sealed class SystemTextJsonSerializer : IJsonSerializer
 {
 	#region Methods
 	/// <inheritdoc />
-	public T? Deserialize<T>(
-		[StringSyntax(StringSyntaxAttribute.Json)] string json,
-		JsonSerializerOptions? options = null)
+	public T? Deserialize<T>([StringSyntax(StringSyntaxAttribute.Json)] string json, JsonSerializerOptions? options = null)
 	{
 		return JsonSerializer.Deserialize<T>(json, options);
 	}

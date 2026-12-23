@@ -12,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>EntityCreationView</c>.
 /// </summary>
-public sealed partial class EntityCreationViewModel : BooleanAsyncResultViewModel
+internal sealed partial class EntityCreationViewModel : BooleanAsyncResultViewModel
 {
 	#region Properties
 	/// <summary>

@@ -16,7 +16,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Services;
 
 /// <inheritdoc cref="IStartupInfoLogger" />
 [ExcludeFromCodeCoverage(Justification = "Only writes to the log")]
-public sealed class StartupInfoLogger : IStartupInfoLogger
+internal sealed class StartupInfoLogger : IStartupInfoLogger
 {
 	#region Data
 	/// <inheritdoc cref="ILogger" />

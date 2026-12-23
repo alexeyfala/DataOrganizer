@@ -64,16 +64,12 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="DragDrop.DragLeaveEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragLeave(
-		object? sender,
-		DragEventArgs e) => RemoveAdorner();
+	private void AssociatedObject_DragLeave(object? sender, DragEventArgs e) => RemoveAdorner();
 
 	/// <summary>
 	/// <see cref="DragDrop.DragOverEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragOver(
-		object? sender,
-		DragEventArgs e)
+	private void AssociatedObject_DragOver(object? sender, DragEventArgs e)
 	{
 		// Disabled in read-only mode; internal moves are forbidden, external text drag-out is unaffected.
 		if (!IsEnabled)
@@ -110,9 +106,7 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="DragDrop.DropEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Drop(
-		object? sender,
-		DragEventArgs e)
+	private void AssociatedObject_Drop(object? sender, DragEventArgs e)
 	{
 		// Disabled in read-only mode; internal moves are forbidden, external text drag-out is unaffected.
 		if (!IsEnabled)

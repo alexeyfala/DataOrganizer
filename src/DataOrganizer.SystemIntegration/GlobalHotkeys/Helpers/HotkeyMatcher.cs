@@ -16,9 +16,7 @@ internal static class HotkeyMatcher
 	/// <summary>
 	/// Returns the file whose hotkey the typed keys end with, or <c>null</c> if there is none.
 	/// </summary>
-	public static FileDto? FindFile(
-		IEnumerable<ExplorerItemDtoBase> hierarchy,
-		KeyStroke[] typed)
+	public static FileDto? FindFile(IEnumerable<ExplorerItemDtoBase> hierarchy, KeyStroke[] typed)
 	{
 		foreach (FileDto file in hierarchy.GetFilesBy(static x => x.Hotkeys.Count > 0))
 		{

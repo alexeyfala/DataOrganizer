@@ -14,8 +14,8 @@ using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
-/// <inheritdoc cref="IGlobalHookRunner" />
-public sealed class GlobalHookRunner : IDisposable, IGlobalHookRunner
+/// <inheritdoc cref="IGlobalHookControl" />
+internal sealed class GlobalHookRunner : IDisposable, IGlobalHookControl
 {
 	#region Properties
 	/// <inheritdoc />

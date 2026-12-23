@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Workflows.AppLifecycle.Services;
 
 /// <inheritdoc cref="IAppController" />
-public sealed class AppController :
+internal sealed class AppController :
 	IAppController,
 	IRecipient<ExitAppMessage>,
 	IRecipient<RestartAppMessage>

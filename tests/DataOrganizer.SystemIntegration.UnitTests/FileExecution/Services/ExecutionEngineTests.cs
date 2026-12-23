@@ -56,11 +56,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(TestPath.Combine(RandomValues.CreateDirectoryName()));
 
@@ -81,7 +81,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -150,9 +150,9 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -162,7 +162,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -220,11 +220,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -241,7 +241,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -284,11 +284,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileLockChecker fileLockChecker = Substitute.For<IFileLockChecker>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -306,7 +306,7 @@ internal sealed class ExecutionEngineTests
 				.As<IFileSystem>()
 				.SingleInstance();
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -342,11 +342,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -366,7 +366,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -407,13 +407,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
 			IExecutingFileHolderFinder holderFinder = Substitute.For<IExecutingFileHolderFinder>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -429,7 +429,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(holderFinder);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			// Moq fakes the file system with no folders behind it, and the start writes the file into one.
 			builder.RegisterInstance(Substitute.For<IFileSystem>());
@@ -489,13 +489,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
 			IExecutingFileHolderFinder holderFinder = Substitute.For<IExecutingFileHolderFinder>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -511,7 +511,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(holderFinder);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			// Moq fakes the file system with no folders behind it, and the start writes the file into one.
 			builder.RegisterInstance(Substitute.For<IFileSystem>());
@@ -554,9 +554,9 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -564,7 +564,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -606,11 +606,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -624,7 +624,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			// Moq fakes the file system with no folders behind it, and the start writes the file into one.
 			builder.RegisterInstance(Substitute.For<IFileSystem>());
@@ -666,11 +666,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -678,7 +678,7 @@ internal sealed class ExecutionEngineTests
 				.TrackChangesAsync(Arg.Any<TrackChangesParameters>(), Arg.Do<CancellationToken>(x => trackerToken = x))
 				.Returns(tracking.Task);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(changeTracker);
 
@@ -735,11 +735,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileLockChecker fileLockChecker = Substitute.For<IFileLockChecker>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(TestPath.Combine(RandomValues.CreateDirectoryName()));
 
@@ -761,7 +761,7 @@ internal sealed class ExecutionEngineTests
 					return new ValueTask<bool>(unlocked.Task);
 				});
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileEraser);
 
@@ -821,9 +821,9 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(TestPath.Combine(RandomValues.CreateDirectoryName()));
 
@@ -835,7 +835,7 @@ internal sealed class ExecutionEngineTests
 				.WaitUntilUnlockedAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
 				.Returns(true);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileEraser);
 
@@ -891,11 +891,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(TestPath.Combine(RandomValues.CreateDirectoryName()));
 
@@ -903,7 +903,7 @@ internal sealed class ExecutionEngineTests
 				.OpenFile(Arg.Any<string>())
 				.Returns(process);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileEraser);
 
@@ -968,9 +968,9 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -978,7 +978,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			// The cap on the wait for the engine runs on this clock, which never moves.
 			builder
@@ -1027,11 +1027,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1041,7 +1041,7 @@ internal sealed class ExecutionEngineTests
 				.WriteAllBytesAsync(Arg.Any<string>(), Arg.Any<byte[]>(), Arg.Any<CancellationToken>())
 				.Returns(new TaskCompletionSource().Task);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1092,9 +1092,9 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(directoryPath);
 
@@ -1102,7 +1102,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance<IFileSystem>(files);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			// The cap on the wait for the engine runs on this clock, which never moves.
 			builder
@@ -1146,11 +1146,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1158,7 +1158,7 @@ internal sealed class ExecutionEngineTests
 				.TrackChangesAsync(Arg.Any<TrackChangesParameters>(), Arg.Do<CancellationToken>(x => trackerToken = x))
 				.Returns(Task.CompletedTask);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(changeTracker);
 
@@ -1206,13 +1206,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1274,11 +1274,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1286,7 +1286,7 @@ internal sealed class ExecutionEngineTests
 				.TrackChangesAsync(Arg.Any<TrackChangesParameters>(), Arg.Any<CancellationToken>())
 				.Returns(tracking);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(changeTracker);
 
@@ -1326,11 +1326,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			appPicker
 				.PickAppAsync(Arg.Any<string>())
@@ -1344,7 +1344,7 @@ internal sealed class ExecutionEngineTests
 				.HasAssociatedApp(Arg.Any<string>())
 				.Returns(false);
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1354,7 +1354,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder
 				.RegisterType<WindowsAppResolver>()
@@ -1398,13 +1398,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1412,7 +1412,7 @@ internal sealed class ExecutionEngineTests
 				.TrackChangesAsync(Arg.Do<TrackChangesParameters>(x => tracked = x), Arg.Any<CancellationToken>())
 				.Returns(Task.CompletedTask);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1473,11 +1473,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1487,7 +1487,7 @@ internal sealed class ExecutionEngineTests
 				.WriteAllBytesAsync(Arg.Any<string>(), Arg.Any<byte[]>(), Arg.Any<CancellationToken>())
 				.Returns(writing.Task);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1535,11 +1535,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1548,7 +1548,7 @@ internal sealed class ExecutionEngineTests
 				.WriteAllBytesAsync(Arg.Any<string>(), Arg.Any<byte[]>(), Arg.Any<CancellationToken>())
 				.ThrowsAsync(new IOException());
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1633,15 +1633,15 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1686,11 +1686,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileSystem fileSystem = Substitute.For<IFileSystem>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1700,7 +1700,7 @@ internal sealed class ExecutionEngineTests
 				.WriteAllBytesAsync(Arg.Any<string>(), Arg.Any<byte[]>(), Arg.Any<CancellationToken>())
 				.Returns(writing.Task);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 
@@ -1777,13 +1777,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(dto.Id)
 				.Returns(directoryPath);
 
@@ -1801,7 +1801,7 @@ internal sealed class ExecutionEngineTests
 				.TrackChangesAsync(Arg.Any<TrackChangesParameters>(), Arg.Do<CancellationToken>(x => trackerToken = x))
 				.Returns(Task.CompletedTask);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileEraser);
 
@@ -1884,7 +1884,7 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			IFileChangeTracker changeTracker = Substitute.For<IFileChangeTracker>();
 
@@ -1892,7 +1892,7 @@ internal sealed class ExecutionEngineTests
 
 			IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1908,7 +1908,7 @@ internal sealed class ExecutionEngineTests
 				.When(x => x.Watch(Arg.Any<Task>()))
 				.Throw(new InvalidOperationException());
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(processLauncher);
 
@@ -1964,11 +1964,11 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IAppPickerService appPicker = Substitute.For<IAppPickerService>();
+			IAppPicker appPicker = Substitute.For<IAppPicker>();
 
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			// The user closes the picker without a program.
 			appPicker
@@ -1980,7 +1980,7 @@ internal sealed class ExecutionEngineTests
 				.HasAssociatedApp(Arg.Any<string>())
 				.Returns(false);
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(Arg.Any<Guid>())
 				.Returns(RandomValues.CreateDirectoryName());
 
@@ -1992,7 +1992,7 @@ internal sealed class ExecutionEngineTests
 
 			builder.RegisterInstance(processLauncher);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder
 				.RegisterType<WindowsAppResolver>()
@@ -2047,13 +2047,13 @@ internal sealed class ExecutionEngineTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IExecutionSandbox sandbox = Substitute.For<IExecutionSandbox>();
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
-			sandbox
+			sandboxPaths
 				.GetFileDirectoryPath(dto.Id)
 				.Returns(directoryPath);
 
-			builder.RegisterInstance(sandbox);
+			builder.RegisterInstance(sandboxPaths);
 
 			builder.RegisterInstance(fileSystem);
 		});

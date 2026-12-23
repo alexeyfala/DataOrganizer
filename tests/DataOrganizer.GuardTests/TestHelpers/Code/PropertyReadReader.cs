@@ -63,11 +63,9 @@ internal static class PropertyReadReader
 
 			SemanticModel model = compilation.GetSemanticModel(tree);
 
-			HashSet<SimpleNameSyntax> assigned = [.. EnumerateAssignedNames(root)];
-
-			foreach (SimpleNameSyntax name in used.Where(x => !assigned.Contains(x) && !NameofSyntax.IsInside(x)))
+			foreach (SimpleNameSyntax name in used.Where(static x => !WriteTargetReader.IsAssigned(x) && !NameofSyntax.IsInside(x)))
 			{
-				foreach (IPropertySymbol? property in PropertyNameBinder.FindProperties(model, name))
+				foreach (IPropertySymbol? property in MemberNameBinder.FindMembers<IPropertySymbol>(model, name))
 				{
 					yield return CreateRead(model, name, name.Identifier.ValueText, property);
 				}
@@ -101,16 +99,20 @@ internal static class PropertyReadReader
 
 	/// <summary>
 	/// Tells whether a read counts for a property: a read of the property, of a member of its chain of overrides, or of
-	/// a member of an interface it implements; a read with its name only counts for every property of that name.
+	/// a member of an interface it implements for its type or for one of the given types that derive from it; a read with
+	/// its name only counts for every property of that name.
 	/// </summary>
-	public static bool Reads(PropertyRead read, IPropertySymbol property)
+	public static bool Reads(
+		PropertyRead read,
+		IPropertySymbol property,
+		IReadOnlyCollection<INamedTypeSymbol> types)
 	{
 		if (read.Property is not { } target)
 		{
 			return read.Name == property.Name;
 		}
 
-		return target.Name == property.Name && (AreOneMember(target, property) || Implements(property, target));
+		return target.Name == property.Name && (AreOneMember(target, property) || Implements(property, target, types));
 	}
 	#endregion
 
@@ -145,7 +147,11 @@ internal static class PropertyReadReader
 	/// <summary>
 	/// Creates a read of a property at a node, by the type around the node.
 	/// </summary>
-	private static PropertyRead CreateRead(SemanticModel model, SyntaxNode node, string name, IPropertySymbol? property)
+	private static PropertyRead CreateRead(
+		SemanticModel model,
+		SyntaxNode node,
+		string name,
+		IPropertySymbol? property)
 	{
 		return new()
 		{
@@ -155,19 +161,6 @@ internal static class PropertyReadReader
 			Reader = EnclosingTypeReader.Find(model, node),
 			Span = node.Span
 		};
-	}
-
-	/// <summary>
-	/// Enumerates the names that a plain assignment writes, its target or the members an initializer sets; a compound
-	/// assignment also reads its target.
-	/// </summary>
-	private static IEnumerable<SimpleNameSyntax> EnumerateAssignedNames(SyntaxNode root)
-	{
-		return root
-			.DescendantNodes()
-			.OfType<AssignmentExpressionSyntax>()
-			.Where(static x => x.IsKind(SyntaxKind.SimpleAssignmentExpression))
-			.SelectMany(WriteTargetReader.EnumerateWritten);
 	}
 
 	/// <summary>
@@ -209,23 +202,18 @@ internal static class PropertyReadReader
 	}
 
 	/// <summary>
-	/// Tells whether a property, or a member of its chain of overrides, implements a member of an interface.
+	/// Tells whether a property, or a property it overrides, implements a member of an interface for its type or for one
+	/// of the given types that derive from it.
 	/// </summary>
-	private static bool Implements(IPropertySymbol property, IPropertySymbol member)
+	private static bool Implements(
+		IPropertySymbol property,
+		IPropertySymbol member,
+		IReadOnlyCollection<INamedTypeSymbol> types)
 	{
-		if (member.ContainingType.TypeKind != TypeKind.Interface)
-		{
-			return false;
-		}
-
-		return property
-			.ContainingType
-			.AllInterfaces
-			.SelectMany(x => x.GetMembers(member.Name).OfType<IPropertySymbol>())
-			.Where(x => SymbolEqualityComparer.Default.Equals(x.OriginalDefinition, member))
-			.Select(property.ContainingType.FindImplementationForInterfaceMember)
-			.OfType<IPropertySymbol>()
-			.Any(x => AreOneMember(x.OriginalDefinition, property));
+		return member.ContainingType.TypeKind == TypeKind.Interface
+			&& EnumerateOverridden(property)
+				.SelectMany(x => InterfaceMembers.FindImplemented(x, types))
+				.Contains(member, SymbolEqualityComparer.Default);
 	}
 
 	/// <summary>

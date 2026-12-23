@@ -5,7 +5,7 @@ namespace DataOrganizer.Database.Entities.Serialization;
 /// <summary>
 /// Reads an enum value that is stored as a name.
 /// </summary>
-public static class EnumNameReader
+internal static class EnumNameReader
 {
 	#region Methods
 	/// <summary>

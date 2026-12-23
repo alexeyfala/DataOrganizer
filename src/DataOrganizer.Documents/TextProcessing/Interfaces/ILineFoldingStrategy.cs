@@ -6,7 +6,7 @@ namespace DataOrganizer.Documents.TextProcessing.Interfaces;
 /// <summary>
 /// Way of finding the blocks that fold in a text whose lines are read at once, so that several ways share one reading.
 /// </summary>
-public interface ILineFoldingStrategy
+internal interface ILineFoldingStrategy
 {
 	#region Methods
 	/// <summary>

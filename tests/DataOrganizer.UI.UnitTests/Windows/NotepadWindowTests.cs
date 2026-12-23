@@ -589,19 +589,23 @@ internal sealed class NotepadWindowTests
 				PreviousTabFileName = "b.txt"
 			};
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
 
-			store
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt", "c.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
 			builder.RegisterInstance<INotepadSessionState>(sessionState);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
 
 			builder
 				.RegisterType<NotepadTexts>()
@@ -885,23 +889,27 @@ internal sealed class NotepadWindowTests
 		{
 			IViewFactory viewFactory = Substitute.For<IViewFactory>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			viewFactory
 				.CreateUserControl<NotepadTabView>(Arg.Any<object[]>())
 				.Returns(x => new NotepadTabView((NotepadTabViewModel)x.Arg<object[]>()[0]));
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Text"));
 
 			builder.RegisterInstance(viewFactory);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			// The choice of an encoding is posted to the UI thread.
 			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
@@ -985,24 +993,28 @@ internal sealed class NotepadWindowTests
 		{
 			IViewFactory viewFactory = Substitute.For<IViewFactory>();
 
-			INotepadStore store = Substitute.For<INotepadStore>();
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 			viewFactory
 				.CreateUserControl<NotepadTabView>(Arg.Any<object[]>())
 				.Returns(x => new NotepadTabView((NotepadTabViewModel)x.Arg<object[]>()[0]));
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["notes.txt"]);
 
 			// Three bytes, which UTF-16 cannot read.
-			store
+			textFiles
 				.Read("notes.txt")
 				.Returns(Encoding.UTF8.GetBytes("Tex"));
 
 			builder.RegisterInstance(viewFactory);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(textFiles);
 
 			// The choice of an encoding is posted to the UI thread.
 			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
@@ -1107,30 +1119,38 @@ internal sealed class NotepadWindowTests
 	public void SelectedTab_Reads_No_File_Again_As_The_Window_Opens()
 	{
 		// Arrange
-		INotepadStore store = Substitute.For<INotepadStore>();
+		INotepadTextFiles textFiles = Substitute.For<INotepadTextFiles>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			INotepadFileList fileList = Substitute.For<INotepadFileList>();
+
+			INotepadSettingsStore settingsStore = Substitute.For<INotepadSettingsStore>();
+
 			NotepadViewSettings settings = new()
 			{
 				SelectedTabFileName = "b.txt",
 				Tabs = []
 			};
 
-			store
+			fileList
 				.FindFileNames()
 				.Returns(["a.txt", "b.txt"]);
 
-			store
-				.ReadSettings()
+			settingsStore
+				.Read()
 				.Returns(settings);
 
 			// The file of the first tab cannot be opened.
-			store
+			textFiles
 				.Read("a.txt")
 				.Returns((byte[]?)null);
 
-			builder.RegisterInstance(store);
+			builder.RegisterInstance(fileList);
+
+			builder.RegisterInstance(settingsStore);
+
+			builder.RegisterInstance(textFiles);
 
 			// The tries and the messages are posted to the UI thread.
 			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
@@ -1167,7 +1187,7 @@ internal sealed class NotepadWindowTests
 			.RunJobs();
 
 		// Assert
-		store
+		textFiles
 			.Received(1)
 			.Read("a.txt");
 	}

@@ -17,8 +17,13 @@ internal sealed class TopicOrderTests
 {
 	#region Data
 	/// <summary>
-	/// Each layer project with its topic folders in order: a topic may use only the topics listed before it, and the
-	/// files outside the topic folders come first.
+	/// Path of the class that registers the services of a project, relative to its folder: it comes after every topic.
+	/// </summary>
+	private static readonly string RegistrationFilePath = Path.Combine("Extensions", "ServiceCollectionExtensions.cs");
+
+	/// <summary>
+	/// Each layer project with its topic folders in order: a topic may use only the topics listed before it, the files
+	/// outside the topic folders come first, and the class that registers the services of the project comes last.
 	/// </summary>
 	private static readonly object[] TopicOrders =
 	[
@@ -68,7 +73,10 @@ internal sealed class TopicOrderTests
 				.SelectMany(file => topicUsing
 					.Matches(File.ReadAllText(file))
 					.Select(static x => x.Groups["topic"].Value)
-					.Where(topic => Array.IndexOf(topics, topic) > Array.IndexOf(topics, ReadTopic(root, file)))
+					.Where(topic => Array.IndexOf(topics, topic) > GetPlace(
+						root,
+						file,
+						topics))
 					.Select(topic => $"{Path.GetRelativePath(root, file)} uses {topic}"))
 		];
 
@@ -103,6 +111,25 @@ internal sealed class TopicOrderTests
 	}
 
 	/// <summary>
+	/// Gets the place of a file in the order of the topics of its project: the index of its topic, -1 outside the topic
+	/// folders, and after every topic for the class that registers the services of the project.
+	/// </summary>
+	private static int GetPlace(
+		string root,
+		string file,
+		string[] topics)
+	{
+		string path = Path.GetRelativePath(root, file);
+
+		if (path == RegistrationFilePath)
+		{
+			return topics.Length;
+		}
+
+		return Array.IndexOf(topics, path.Split(Path.DirectorySeparatorChar)[0]);
+	}
+
+	/// <summary>
 	/// Tells whether a top folder of a project is a topic: it holds no code itself but has code in its subfolders.
 	/// </summary>
 	private static bool IsTopicFolder(string path)
@@ -120,14 +147,5 @@ internal sealed class TopicOrderTests
 		return Path.Combine(RepositoryFiles.LocateRoot(), RepositoryFiles.SourceFolder, project);
 	}
 
-	/// <summary>
-	/// Reads the top folder of a file's project-relative path, which names its topic when the file lies in a topic.
-	/// </summary>
-	private static string ReadTopic(string root, string file)
-	{
-		return Path
-			.GetRelativePath(root, file)
-			.Split(Path.DirectorySeparatorChar)[0];
-	}
 	#endregion
 }

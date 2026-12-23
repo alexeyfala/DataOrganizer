@@ -178,9 +178,7 @@ internal sealed class HierarchyEditorTests
 	/// <see cref="HierarchyEditor.AddAsync" />: a new entity is created and, when a parent is given, linked to it.
 	/// </summary>
 	[Test]
-	public async Task AddAsync_Returns_Entity(
-		[Values] EntityKind type,
-		[Values] bool hasParent)
+	public async Task AddAsync_Returns_Entity([Values] EntityKind type, [Values] bool hasParent)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -314,8 +312,7 @@ internal sealed class HierarchyEditorTests
 	/// folder it lies in stays.
 	/// </summary>
 	[Test]
-	public async Task DeleteAsync_Deletes_A_File_In_Database_And_In_Treeview(
-		[Values(EntityKind.File, EntityKind.Dataset)] EntityKind kind)
+	public async Task DeleteAsync_Deletes_A_File_In_Database_And_In_Treeview([Values(EntityKind.File, EntityKind.Dataset)] EntityKind kind)
 	{
 		// Arrange
 		using TestDatabase database = new();

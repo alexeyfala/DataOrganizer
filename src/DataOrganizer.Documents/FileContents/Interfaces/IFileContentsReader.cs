@@ -8,15 +8,13 @@ namespace DataOrganizer.Documents.FileContents.Interfaces;
 /// <summary>
 /// Reads the stored contents of a file from the database: checks them and decrypts the protected ones.
 /// </summary>
-public interface IFileContentsReader
+internal interface IFileContentsReader
 {
 	#region Methods
 	/// <summary>
 	/// Reads the contents of a file; a locked keeper is asked for its password under <paramref name="header" />.
 	/// </summary>
-	Task<FileContentsReading> ReadAsync(
-		FileDto file,
-		string header);
+	Task<FileContentsReading> ReadAsync(FileDto file, string header);
 
 	/// <summary>
 	/// Reads the contents of a file without asking for a password: the contents under a locked keeper stay closed.

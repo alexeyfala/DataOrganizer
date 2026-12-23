@@ -3,7 +3,7 @@ namespace DataOrganizer.Infrastructure.Settings.Interfaces;
 /// <summary>
 /// Keeps values in Json files.
 /// </summary>
-public interface IJsonFileStore
+internal interface IJsonFileStore
 {
 	#region Methods
 	/// <summary>

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IFolderProtection" />
-public sealed class FolderProtection : IFolderProtection
+internal sealed class FolderProtection : IFolderProtection
 {
 	#region Data
 	/// <inheritdoc cref="IFolderCipher" />

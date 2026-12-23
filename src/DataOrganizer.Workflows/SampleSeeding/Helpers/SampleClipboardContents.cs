@@ -221,17 +221,28 @@ internal static class SampleClipboardContents
 	/// <summary>
 	/// Returns an opaque ARGB color.
 	/// </summary>
-	private static uint FromRgb(byte red, byte green, byte blue) => 0xFF000000 | ((uint)red << 16) | ((uint)green << 8) | blue;
+	private static uint FromRgb(
+		byte red,
+		byte green,
+		byte blue) => 0xFF000000 | ((uint)red << 16) | ((uint)green << 8) | blue;
 
 	/// <summary>
 	/// Returns the color of a pixel of upright bars of pure colors, like a test pattern.
 	/// </summary>
-	private static uint PaintBars(int x, int y, int width, int height) => BarColors[x * BarColors.Length / width];
+	private static uint PaintBars(
+		int x,
+		int y,
+		int width,
+		int height) => BarColors[x * BarColors.Length / width];
 
 	/// <summary>
 	/// Returns the color of a pixel of a gradient whose red grows to the right and green grows downwards.
 	/// </summary>
-	private static uint PaintDiagonalGradient(int x, int y, int width, int height) => FromRgb(
+	private static uint PaintDiagonalGradient(
+		int x,
+		int y,
+		int width,
+		int height) => FromRgb(
 		(byte)(x * byte.MaxValue / (width - 1)),
 		(byte)(y * byte.MaxValue / (height - 1)),
 		GradientLevel);
@@ -239,7 +250,11 @@ internal static class SampleClipboardContents
 	/// <summary>
 	/// Returns the color of a pixel of a disc on a transparent background.
 	/// </summary>
-	private static uint PaintDisc(int x, int y, int width, int height)
+	private static uint PaintDisc(
+		int x,
+		int y,
+		int width,
+		int height)
 	{
 		double radius = Math.Min(width, height) / 2.0;
 
@@ -253,7 +268,11 @@ internal static class SampleClipboardContents
 	/// <summary>
 	/// Returns the color of a pixel of a gradient from blue at the top to orange at the bottom.
 	/// </summary>
-	private static uint PaintVerticalGradient(int x, int y, int width, int height)
+	private static uint PaintVerticalGradient(
+		int x,
+		int y,
+		int width,
+		int height)
 	{
 		byte level = (byte)(y * byte.MaxValue / (height - 1));
 

@@ -33,8 +33,7 @@ internal sealed class FileTextCopierTests
 	/// comes back.
 	/// </summary>
 	[Test]
-	public async Task CopyAsync_Copies_Nothing_Without_A_Text(
-		[Values(FileTextStatus.Empty, FileTextStatus.NotText, FileTextStatus.Damaged, FileTextStatus.Closed)] FileTextStatus status)
+	public async Task CopyAsync_Copies_Nothing_Without_A_Text([Values(FileTextStatus.Empty, FileTextStatus.NotText, FileTextStatus.Damaged, FileTextStatus.Closed)] FileTextStatus status)
 	{
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto();

@@ -55,7 +55,10 @@ public static class EditorStateMapper
 	/// Returns the state that keeps the values of an editor together with the web name of the encoding to store; an
 	/// encrypted text keeps no folded blocks.
 	/// </summary>
-	public static FileEditorState Create(IEditorStateValues values, string? encoding, bool isEncrypted)
+	public static FileEditorState Create(
+		IEditorStateValues values,
+		string? encoding,
+		bool isEncrypted)
 	{
 		DocumentViewState view = values
 			.ViewState

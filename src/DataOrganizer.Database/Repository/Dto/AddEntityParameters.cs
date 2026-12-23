@@ -10,9 +10,6 @@ namespace DataOrganizer.Database.Repository.Dto;
 public readonly struct AddEntityParameters
 {
 	#region Properties
-	/// <inheritdoc cref="FileEntity.Contents" />
-	public byte[]? FileContents { get; init; }
-
 	/// <inheritdoc cref="EntityBase.Index" />
 	public required int Index { get; init; }
 
@@ -24,5 +21,8 @@ public readonly struct AddEntityParameters
 
 	/// <inheritdoc cref="ExplorerItemBase.ParentId" />
 	public required Guid? ParentId { get; init; }
+
+	/// <inheritdoc cref="FileEntity.Contents" />
+	internal byte[]? FileContents { get; init; }
 	#endregion
 }

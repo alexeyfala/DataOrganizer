@@ -15,7 +15,7 @@ namespace DataOrganizer.Database.Repository.Services.Database;
 
 /// <inheritdoc cref="IDbContextService" />
 [ExcludeFromCodeCoverage(Justification = "A thin wrapper over EF Core")]
-public sealed class DbContextService : IDbContextService, IDisposable
+internal sealed class DbContextService : IDbContextService, IDisposable
 {
 	#region Data
 	/// <inheritdoc cref="SqliteDbContext" />
@@ -79,9 +79,7 @@ public sealed class DbContextService : IDbContextService, IDisposable
 	}
 
 	/// <inheritdoc />
-	public async Task ExecuteInTransactionAsync(
-		Func<CancellationToken, Task> action,
-		CancellationToken token = default)
+	public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> action, CancellationToken token = default)
 	{
 		IDbContextTransaction transaction = await _dbContext
 			.Database

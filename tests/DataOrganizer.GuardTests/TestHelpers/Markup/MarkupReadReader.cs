@@ -15,19 +15,9 @@ internal static partial class MarkupReadReader
 {
 	#region Data
 	/// <summary>
-	/// Member of <c>x:Static</c> that names the static member it reads, which may also come as its positional argument.
-	/// </summary>
-	private const string MemberName = "Member";
-
-	/// <summary>
 	/// Attribute of a style that holds its selector.
 	/// </summary>
 	private const string SelectorName = "Selector";
-
-	/// <summary>
-	/// Type of the markup extension that reads a static member.
-	/// </summary>
-	private const string StaticTypeName = "x:Static";
 
 	/// <summary>
 	/// Modes of a binding that read its target to write the source; a binding without a mode takes the default mode of its
@@ -46,13 +36,21 @@ internal static partial class MarkupReadReader
 			.Read(document)
 			.SelectMany(EnumerateBindingNames);
 
-		IEnumerable<string> attributeNames = document
+		IEnumerable<string> staticNames = MarkupStaticReader
+			.EnumerateMembers(document)
+			.Select(static x => x.Name);
+
+		IEnumerable<string> conditionNames = document
 			.Descendants()
 			.SelectMany(static x => x.Attributes())
-			.SelectMany(EnumerateAttributeNames);
+			.Where(static x => x.Name.LocalName == SelectorName)
+			.SelectMany(static x => ConditionRegex()
+				.Matches(x.Value)
+				.Select(static match => match.Groups["name"].Value));
 
 		return bindingNames
-			.Concat(attributeNames)
+			.Concat(staticNames)
+			.Concat(conditionNames)
 			.Distinct();
 	}
 	#endregion
@@ -83,24 +81,6 @@ internal static partial class MarkupReadReader
 	private static partial Regex ConditionRegex();
 
 	/// <summary>
-	/// Enumerates the names an attribute reads outside its bindings: the members of <c>x:Static</c> in its value, nested
-	/// ones included, and the properties of the conditions of a selector.
-	/// </summary>
-	private static IEnumerable<string> EnumerateAttributeNames(XAttribute attribute)
-	{
-		if (attribute.Name.LocalName == SelectorName)
-		{
-			return ConditionRegex()
-				.Matches(attribute.Value)
-				.Select(static x => x.Groups["name"].Value);
-		}
-
-		return MarkupExtensionParser.Parse(attribute.Value) is { } extension
-			? EnumerateStaticNames(extension)
-			: [];
-	}
-
-	/// <summary>
 	/// Enumerates the names a binding reads: the members of its path and its target when it may write back.
 	/// </summary>
 	private static IEnumerable<string> EnumerateBindingNames(MarkupBinding binding)
@@ -129,26 +109,6 @@ internal static partial class MarkupReadReader
 		return IdentifierRegex()
 			.Matches(members)
 			.Select(static x => x.Value);
-	}
-
-	/// <summary>
-	/// Enumerates the members that <c>x:Static</c> reads in a markup extension and in the ones nested in its arguments.
-	/// </summary>
-	private static IEnumerable<string> EnumerateStaticNames(MarkupExtension extension)
-	{
-		IEnumerable<string> nested = extension
-			.Arguments
-			.Select(static x => x.Extension)
-			.OfType<MarkupExtension>()
-			.SelectMany(EnumerateStaticNames);
-
-		if (extension.TypeName != StaticTypeName
-			|| extension.Arguments.FirstOrDefault(static x => x.Name is null or MemberName)?.Literal is not { } member)
-		{
-			return nested;
-		}
-
-		return nested.Prepend(member[(member.LastIndexOf('.', StringComparison.Ordinal) + 1)..]);
 	}
 
 	/// <summary>

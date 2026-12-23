@@ -9,7 +9,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>MultilineTextEditView</c>.
 /// </summary>
-public sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewModel
+internal sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewModel
 {
 	#region Properties
 	/// <summary>
@@ -49,9 +49,7 @@ public sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewM
 	/// <summary>
 	/// Initializes a new instance of the <see cref="MultilineTextEditViewModel" /> class.
 	/// </summary>
-	public MultilineTextEditViewModel(
-		IDialogCloser dialogCloser,
-		ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
+	public MultilineTextEditViewModel(IDialogCloser dialogCloser, ITaskExceptionHandler exceptionHandler) : base(dialogCloser, exceptionHandler)
 	{
 	}
 	#endregion

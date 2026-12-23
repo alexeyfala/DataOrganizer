@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 
 /// <inheritdoc cref="IOpenFilesCloser" />
-public sealed class OpenFilesCloser : IOpenFilesCloser
+internal sealed class OpenFilesCloser : IOpenFilesCloser
 {
 	#region Data
 	/// <inheritdoc cref="IConfirmationPrompt" />

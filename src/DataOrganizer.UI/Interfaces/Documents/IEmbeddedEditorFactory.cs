@@ -6,7 +6,7 @@ namespace DataOrganizer.UI.Interfaces.Documents;
 /// <summary>
 /// Creates the view models of the editors of files opened in the built-in editor.
 /// </summary>
-public interface IEmbeddedEditorFactory
+internal interface IEmbeddedEditorFactory
 {
 	#region Methods
 	/// <summary>

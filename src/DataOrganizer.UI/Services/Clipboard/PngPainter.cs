@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 namespace DataOrganizer.UI.Services.Clipboard;
 
 /// <inheritdoc cref="IPngPainter" />
-public sealed class PngPainter : IPngPainter
+internal sealed class PngPainter : IPngPainter
 {
 	#region Data
 	/// <summary>

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Security.Services;
 
 /// <inheritdoc cref="IKeeperDekWriter" />
-public sealed class KeeperDekWriter : IKeeperDekWriter
+internal sealed class KeeperDekWriter : IKeeperDekWriter
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />
@@ -22,9 +22,7 @@ public sealed class KeeperDekWriter : IKeeperDekWriter
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<bool> WriteAsync(
-		IPasswordKeeper keeper,
-		byte[] wrappedDek)
+	public async Task<bool> WriteAsync(IPasswordKeeper keeper, byte[] wrappedDek)
 	{
 		if (!await _dbAccess
 			.UpdateEncryptedDekAsync(keeper.Id, wrappedDek)

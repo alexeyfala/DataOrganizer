@@ -9,7 +9,7 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 /// Clears the system clipboard inside the clipboard gate while a condition holds, trying again while another program holds
 /// the clipboard open.
 /// </summary>
-public interface IClipboardClearRetry
+internal interface IClipboardClearRetry
 {
 	#region Methods
 	/// <summary>

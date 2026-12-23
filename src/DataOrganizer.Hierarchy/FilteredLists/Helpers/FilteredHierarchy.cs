@@ -48,9 +48,7 @@ public sealed class FilteredHierarchy : IDisposable
 	/// <summary>
 	/// Applies each search of <paramref name="queries" /> to the hierarchy on the thread it was created on.
 	/// </summary>
-	public FilteredHierarchy(
-		IEnumerable<ExplorerItemDtoBase> hierarchy,
-		IObservable<string?> queries)
+	public FilteredHierarchy(IEnumerable<ExplorerItemDtoBase> hierarchy, IObservable<string?> queries)
 	{
 		_hierarchy = hierarchy;
 

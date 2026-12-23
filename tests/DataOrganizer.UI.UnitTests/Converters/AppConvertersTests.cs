@@ -364,7 +364,10 @@ internal sealed class AppConvertersTests
 	/// <summary>
 	/// Runs a converter over the label and the placeholder of an input field.
 	/// </summary>
-	private static object? Convert(FieldLabelAutomationNameConverter converter, string? label, string? placeholder)
+	private static object? Convert(
+		FieldLabelAutomationNameConverter converter,
+		string? label,
+		string? placeholder)
 	{
 		return converter.Convert(
 			[label, placeholder],
@@ -376,7 +379,10 @@ internal sealed class AppConvertersTests
 	/// <summary>
 	/// Runs a converter over the extent and the viewport heights of a scroll viewer.
 	/// </summary>
-	private static object? Convert(FuncMultiValueConverter<double, Thickness> converter, double extent, double viewport)
+	private static object? Convert(
+		FuncMultiValueConverter<double, Thickness> converter,
+		double extent,
+		double viewport)
 	{
 		return converter.Convert(
 			[extent, viewport],
@@ -388,7 +394,10 @@ internal sealed class AppConvertersTests
 	/// <summary>
 	/// Runs a converter over two objects.
 	/// </summary>
-	private static object? Convert(FuncMultiValueConverter<object?, bool> converter, object? first, object? second)
+	private static object? Convert(
+		FuncMultiValueConverter<object?, bool> converter,
+		object? first,
+		object? second)
 	{
 		return converter.Convert(
 			[first, second],
@@ -436,7 +445,10 @@ internal sealed class AppConvertersTests
 	/// <summary>
 	/// Runs a converter over the content and the tip of a button.
 	/// </summary>
-	private static object? Convert(ToolTipAutomationNameConverter converter, object? content, object? tip)
+	private static object? Convert(
+		ToolTipAutomationNameConverter converter,
+		object? content,
+		object? tip)
 	{
 		return converter.Convert(
 			[content, tip],

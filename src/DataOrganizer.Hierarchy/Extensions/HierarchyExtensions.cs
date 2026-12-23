@@ -18,9 +18,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// <c>True</c> when all elements in the hierarchy satisfy a certain condition.
 	/// </summary>
-	public static bool AllBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Predicate<ExplorerItemDtoBase> condition)
+	public static bool AllBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Predicate<ExplorerItemDtoBase> condition)
 	{
 		return hierarchy
 			.Flatten()
@@ -30,9 +28,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// <c>True</c> when the hierarchy contains <see cref="ExplorerItemDtoBase" /> with the certain condition.
 	/// </summary>
-	public static bool ContainsBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Predicate<ExplorerItemDtoBase> condition)
+	public static bool ContainsBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Predicate<ExplorerItemDtoBase> condition)
 	{
 		return hierarchy
 			.Flatten()
@@ -42,9 +38,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// <c>True</c> when the hierarchy contains <see cref="FileDto" /> with the certain condition.
 	/// </summary>
-	public static bool ContainsFileBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Predicate<FileDto> condition)
+	public static bool ContainsFileBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Predicate<FileDto> condition)
 	{
 		return hierarchy
 			.GetFiles()
@@ -55,9 +49,7 @@ public static class HierarchyExtensions
 	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by condition.
 	/// </summary>
 	/// <returns>Flat sequence <see cref="ExplorerItemDtoBase" />.</returns>
-	public static IEnumerable<ExplorerItemDtoBase> FilterBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Predicate<ExplorerItemDtoBase> condition)
+	public static IEnumerable<ExplorerItemDtoBase> FilterBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Predicate<ExplorerItemDtoBase> condition)
 	{
 		return hierarchy
 			.Flatten()
@@ -68,9 +60,7 @@ public static class HierarchyExtensions
 	/// Returns the files of a hierarchical sequence whose identifiers are in <paramref name="identifiers"/>, as a flat
 	/// sequence.
 	/// </summary>
-	public static IEnumerable<FileDto> FilterFilesById(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		IEnumerable<Guid> identifiers)
+	public static IEnumerable<FileDto> FilterFilesById(this IEnumerable<ExplorerItemDtoBase> hierarchy, IEnumerable<Guid> identifiers)
 	{
 		Dictionary<Guid, FileDto> filesById = GetFiles(hierarchy).ToDictionary(x => x.Id);
 
@@ -86,9 +76,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Performs a search for the <see cref="ExplorerItemDtoBase" /> object in a sequence with a condition.
 	/// </summary>
-	public static ExplorerItemDtoBase? FindBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Predicate<ExplorerItemDtoBase> condition)
+	public static ExplorerItemDtoBase? FindBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Predicate<ExplorerItemDtoBase> condition)
 	{
 		return hierarchy
 			.Flatten()
@@ -98,26 +86,14 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Performs a search for the <see cref="ExplorerItemDtoBase" /> object in the sequence by identifier.
 	/// </summary>
-	public static ExplorerItemDtoBase? FindById(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Guid id) => FindBy(hierarchy, x => x.Id == id);
+	public static ExplorerItemDtoBase? FindById(this IEnumerable<ExplorerItemDtoBase> hierarchy, Guid id) => FindBy(hierarchy, x => x.Id == id);
 
 	/// <summary>
 	/// Performs a search for the <see cref="FileDto" /> object in a sequence with a condition.
 	/// </summary>
-	public static FileDto? FindFileBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Func<FileDto, bool> condition)
+	public static FileDto? FindFileBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Func<FileDto, bool> condition)
 	{
 		return GetFiles(hierarchy).FirstOrDefault(condition);
-	}
-
-	/// <summary>
-	/// Lists every object of the hierarchy in the order of <see cref="EnumerableExtensions.Flatten{T}" />.
-	/// </summary>
-	public static IEnumerable<ExplorerItemDtoBase> Flatten(this IEnumerable<ExplorerItemDtoBase> hierarchy)
-	{
-		return hierarchy.Flatten(GetChildren);
 	}
 
 	/// <summary>
@@ -151,9 +127,7 @@ public static class HierarchyExtensions
 	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by condition.
 	/// </summary>
 	/// <returns>Flat sequence <see cref="FileDto" />.</returns>
-	public static IEnumerable<FileDto> GetFilesBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Func<FileDto, bool> condition)
+	public static IEnumerable<FileDto> GetFilesBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Func<FileDto, bool> condition)
 	{
 		return GetFiles(hierarchy).Where(condition);
 	}
@@ -173,17 +147,23 @@ public static class HierarchyExtensions
 	/// Filters a hierarchical sequence of <see cref="ExplorerItemDtoBase" /> by condition.
 	/// </summary>
 	/// <returns>Flat sequence <see cref="FolderDto" />.</returns>
-	public static IEnumerable<FolderDto> GetFoldersBy(
-		this IEnumerable<ExplorerItemDtoBase> hierarchy,
-		Func<FolderDto, bool> condition)
+	public static IEnumerable<FolderDto> GetFoldersBy(this IEnumerable<ExplorerItemDtoBase> hierarchy, Func<FolderDto, bool> condition)
 	{
 		return GetFolders(hierarchy).Where(condition);
 	}
 
 	/// <summary>
+	/// Lists every object of the hierarchy in the order of <see cref="EnumerableExtensions.Flatten{T}" />.
+	/// </summary>
+	internal static IEnumerable<ExplorerItemDtoBase> Flatten(this IEnumerable<ExplorerItemDtoBase> hierarchy)
+	{
+		return hierarchy.Flatten(GetChildren);
+	}
+
+	/// <summary>
 	/// Sorts the sequence <see cref="ExplorerItemDtoBase" /> by <see cref="EntityDtoBase.Index" /> recursively.
 	/// </summary>
-	public static ExplorerItemDtoBase[] SortByIndexRecursively(this ExplorerItemDtoBase[] hierarchy)
+	internal static ExplorerItemDtoBase[] SortByIndexRecursively(this ExplorerItemDtoBase[] hierarchy)
 	{
 		hierarchy
 			.OfType<FolderDto>()
@@ -195,7 +175,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Sorts the children of a folder and of every folder inside it by <see cref="EntityDtoBase.Index" />.
 	/// </summary>
-	public static void SortChildrenByIndexRecursively(this FolderDto target)
+	internal static void SortChildrenByIndexRecursively(this FolderDto target)
 	{
 		// Stryker disable once Block,Statement : an empty list has nothing to sort, so the early return only saves the walk
 		if (target.Children.Count == 0)
@@ -216,9 +196,7 @@ public static class HierarchyExtensions
 	/// <summary>
 	/// Converts flat sequences <see cref="FolderDto" /> and <see cref="FileDto" /> into a single hierarchical one.
 	/// </summary>
-	public static IEnumerable<ExplorerItemDtoBase> ToHierarchical(
-		this FolderDto[] folders,
-		FileDto[] files)
+	internal static IEnumerable<ExplorerItemDtoBase> ToHierarchical(this FolderDto[] folders, FileDto[] files)
 	{
 		Dictionary<Guid, FolderDto> foldersById = folders.ToDictionary(x => x.Id);
 

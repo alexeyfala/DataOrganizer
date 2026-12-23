@@ -18,7 +18,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Services;
 /// The one place that starts, adjusts and stops the hotkey tracking, the clipboard history with its saving and the
 /// auto-lock countdown.
 /// </summary>
-public sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, IHotkeyTrackingControl, ISettingsApplier
+internal sealed class BackgroundServices : IAutoLockControl, IBackgroundServices, IHotkeyTrackingControl, ISettingsApplier
 {
 	#region Data
 	/// <inheritdoc cref="IAutoLockService" />

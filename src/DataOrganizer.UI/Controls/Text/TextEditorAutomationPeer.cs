@@ -26,8 +26,7 @@ internal sealed class TextEditorAutomationPeer : ControlAutomationPeer, IValuePr
 	/// <summary>
 	/// Initializes a new instance of the <see cref="TextEditorAutomationPeer" /> class.
 	/// </summary>
-	public TextEditorAutomationPeer(TextEditorBase owner)
-		: base(owner)
+	public TextEditorAutomationPeer(TextEditorBase owner) : base(owner)
 	{
 	}
 	#endregion

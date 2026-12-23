@@ -67,7 +67,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>EditorWindow</c>.
 /// </summary>
-public sealed partial class EditorViewModel :
+internal sealed partial class EditorViewModel :
 	ViewModelBase,
 	IRecipient<CheckMarksChangedMessage>,
 	IRecipient<CloseEditingFileMessage>,
@@ -259,9 +259,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Called when <see cref="RightSideSheetContent" /> changes.
 	/// </summary>
-	partial void OnRightSideSheetContentChanged(
-		RightSideSheetContentKind oldValue,
-		RightSideSheetContentKind newValue)
+	partial void OnRightSideSheetContentChanged(RightSideSheetContentKind oldValue, RightSideSheetContentKind newValue)
 	{
 		if (oldValue == RightSideSheetContentKind.CopyHistory)
 		{
@@ -279,9 +277,7 @@ public sealed partial class EditorViewModel :
 	/// <summary>
 	/// Called when <see cref="SelectedNode" /> changes.
 	/// </summary>
-	partial void OnSelectedNodeChanging(
-		ExplorerNodeViewModelBase? oldValue,
-		ExplorerNodeViewModelBase? newValue)
+	partial void OnSelectedNodeChanging(ExplorerNodeViewModelBase? oldValue, ExplorerNodeViewModelBase? newValue)
 	{
 		// The tree clears only the rows it has shown, while one object at most stays selected.
 		oldValue?.IsSelected = false;
@@ -597,7 +593,7 @@ public sealed partial class EditorViewModel :
 				return;
 			}
 
-			_copyHistoryRecorder.Clear();
+			_copyHistoryCleaner.Clear();
 		}
 		else if (RightSideSheetContent == RightSideSheetContentKind.ExecutingFiles)
 		{
@@ -756,8 +752,8 @@ public sealed partial class EditorViewModel :
 		IReadOnlySet<Guid> ids = _checkMarks.GetCheckedWithParents(Hierarchy);
 
 		return ids.Count > 0
-			? _dataExchange.ExportPartAsync(Hierarchy, ids)
-			: _dataExchange.ExportDataAsync(Hierarchy);
+			? _dataExporter.ExportPartAsync(Hierarchy, ids)
+			: _dataExporter.ExportDataAsync(Hierarchy);
 	}
 
 	/// <summary>
@@ -982,11 +978,11 @@ public sealed partial class EditorViewModel :
 	/// <inheritdoc cref="IContentCopier" />
 	private readonly IContentCopier _contentCopier;
 
-	/// <inheritdoc cref="ICopyHistoryRecorder" />
-	private readonly ICopyHistoryRecorder _copyHistoryRecorder;
+	/// <inheritdoc cref="ICopyHistoryCleaner" />
+	private readonly ICopyHistoryCleaner _copyHistoryCleaner;
 
-	/// <inheritdoc cref="IDataExchangeService" />
-	private readonly IDataExchangeService _dataExchange;
+	/// <inheritdoc cref="IDataExporter" />
+	private readonly IDataExporter _dataExporter;
 
 	/// <inheritdoc cref="IDbFailureReporter" />
 	private readonly IDbFailureReporter _dbFailureReporter;
@@ -1097,8 +1093,8 @@ public sealed partial class EditorViewModel :
 		IConfirmationPrompt confirmationPrompt,
 		IContentCopier contentCopier,
 		ICopyHistory copyHistory,
-		ICopyHistoryRecorder copyHistoryRecorder,
-		IDataExchangeService dataExchange,
+		ICopyHistoryCleaner copyHistoryCleaner,
+		IDataExporter dataExporter,
 		IDbFailureReporter dbFailureReporter,
 		IDeletionScenario deletion,
 		IDialogService dialogService,
@@ -1156,9 +1152,9 @@ public sealed partial class EditorViewModel :
 
 		_contentCopier = contentCopier;
 
-		_copyHistoryRecorder = copyHistoryRecorder;
+		_copyHistoryCleaner = copyHistoryCleaner;
 
-		_dataExchange = dataExchange;
+		_dataExporter = dataExporter;
 
 		_dbFailureReporter = dbFailureReporter;
 

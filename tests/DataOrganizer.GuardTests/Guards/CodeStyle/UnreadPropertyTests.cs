@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
@@ -39,11 +40,6 @@ internal sealed class UnreadPropertyTests
 	/// Attribute of a method for which a generator writes a command property.
 	/// </summary>
 	private const string RelayCommandName = "CommunityToolkit.Mvvm.Input.RelayCommandAttribute";
-
-	/// <summary>
-	/// Start of the path of a syntax tree of the application.
-	/// </summary>
-	private const string SourcePrefix = $"{RepositoryFiles.SourceFolder}/";
 	#endregion
 
 	#region Methods
@@ -66,7 +62,7 @@ internal sealed class UnreadPropertyTests
 		HashSet<string> codeNames =
 		[
 			.. PropertyReadReader
-				.FindReads(compilation, [.. methods.Select(GetCommandName)], SourcePrefix)
+				.FindReads(compilation, [.. methods.Select(GetCommandName)], RepositoryFiles.SourcePrefix)
 				.Where(static x => x.Property is null)
 				.Select(static x => x.Name)
 		];
@@ -98,19 +94,28 @@ internal sealed class UnreadPropertyTests
 		// Arrange
 		CSharpCompilation compilation = SourceCompilation.Get();
 
-		IPropertySymbol[] properties = [.. EnumerateProperties(compilation)];
+		INamedTypeSymbol[] types = [.. DeclaredTypeReader.FindTypes(compilation, RepositoryFiles.SourcePrefix)];
 
-		HashSet<string> markupNames = [.. EnumerateMarkupNames()];
+		IPropertySymbol[] properties = [.. EnumerateProperties(compilation, types)];
 
 		// Act
+		HashSet<string> calledInMarkup =
+		[
+			.. AppAssemblies
+				.Enumerate()
+				.SelectMany(CompiledMarkupReader.ReadCalledMethods)
+				.Select(DocumentationIdWriter.Write)
+		];
+
 		ILookup<string, PropertyRead> reads = PropertyReadReader
-			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], SourcePrefix)
+			.FindReads(compilation, [.. properties.Select(static x => x.Name).Distinct()], RepositoryFiles.SourcePrefix)
 			.ToLookup(static x => x.Name);
 
 		string[] unread =
 		[
 			.. properties
-				.Where(x => !markupNames.Contains(x.Name) && !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x)))
+				.Where(x => !reads[x.Name].Any(read => PropertyReadReader.Reads(read, x, types))
+					&& !(x.GetMethod is { } getter && CallTargetReader.IsCalled(getter, types, calledInMarkup)))
 				.Select(static x => SymbolDescription.Describe(x))
 		];
 
@@ -132,7 +137,7 @@ internal sealed class UnreadPropertyTests
 	private static IEnumerable<IMethodSymbol> EnumerateCommandMethods(Compilation compilation)
 	{
 		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+			.FindTypes(compilation, RepositoryFiles.SourcePrefix)
 			.SelectMany(static x => x.GetMembers().OfType<IMethodSymbol>())
 			.Where(static x => x.GetAttributes().Any(static attribute => attribute.AttributeClass?.ToDisplayString() == RelayCommandName));
 	}
@@ -151,22 +156,21 @@ internal sealed class UnreadPropertyTests
 	/// Enumerates the properties of the application that are not private, positional ones of records included: no
 	/// indexer, no wrapper of a property of Avalonia, no override or implementation of a member outside the solution.
 	/// </summary>
-	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation)
+	private static IEnumerable<IPropertySymbol> EnumerateProperties(Compilation compilation, INamedTypeSymbol[] types)
 	{
 		HashSet<IPropertySymbol> wrappers = new(
 			AvaloniaPropertyReader
-				.FindProperties(compilation, SourcePrefix)
+				.FindProperties(compilation, RepositoryFiles.SourcePrefix)
 				.Select(static x => x.Wrapper)
 				.OfType<IPropertySymbol>(),
 			SymbolEqualityComparer.Default);
 
-		return DeclaredTypeReader
-			.FindTypes(compilation, SourcePrefix)
+		return types
 			.SelectMany(static x => x.GetMembers().OfType<IPropertySymbol>())
 			.Where(x => x is { IsImplicitlyDeclared: false, IsIndexer: false }
 				&& x.DeclaredAccessibility != Accessibility.Private
 				&& !wrappers.Contains(x)
-				&& !ServesOutside(x));
+				&& !CallTargetReader.ServesLibrary((x.GetMethod ?? x.SetMethod)!, types));
 	}
 
 	/// <summary>
@@ -188,31 +192,6 @@ internal sealed class UnreadPropertyTests
 		}
 
 		return name + CommandSuffix;
-	}
-
-	/// <summary>
-	/// Tells whether a property overrides or implements a member outside the solution, which the framework reads.
-	/// </summary>
-	private static bool ServesOutside(IPropertySymbol property)
-	{
-		IPropertySymbol root = property;
-
-		while (root.OverriddenProperty is { } overridden)
-		{
-			root = overridden;
-		}
-
-		if (root.Locations.All(static x => x.IsInMetadata))
-		{
-			return true;
-		}
-
-		return property
-			.ContainingType
-			.AllInterfaces
-			.Where(static x => x.Locations.All(static location => location.IsInMetadata))
-			.SelectMany(x => x.GetMembers(property.Name).OfType<IPropertySymbol>())
-			.Any(x => SymbolEqualityComparer.Default.Equals(property.ContainingType.FindImplementationForInterfaceMember(x), property));
 	}
 	#endregion
 }

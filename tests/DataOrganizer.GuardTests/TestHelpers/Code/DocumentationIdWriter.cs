@@ -7,7 +7,8 @@ using System.Text;
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
 
 /// <summary>
-/// Writes the documentation comment id of a method of a loaded assembly in the form Roslyn gives its declaration.
+/// Writes the documentation comment id of a method or a type of a loaded assembly in the form Roslyn gives its
+/// declaration.
 /// </summary>
 internal static class DocumentationIdWriter
 {
@@ -31,7 +32,7 @@ internal static class DocumentationIdWriter
 	{
 		StringBuilder id = new("M:");
 
-		AppendDeclaringType(id, method.DeclaringType!);
+		AppendDeclaredType(id, method.DeclaringType!);
 
 		id
 			.Append('.')
@@ -72,17 +73,29 @@ internal static class DocumentationIdWriter
 
 		return id.ToString();
 	}
+
+	/// <summary>
+	/// Writes the id of a type that is a definition, not a constructed generic one.
+	/// </summary>
+	public static string WriteType(Type type)
+	{
+		StringBuilder id = new("T:");
+
+		AppendDeclaredType(id, type);
+
+		return id.ToString();
+	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Appends the name of the type that declares a method.
+	/// Appends the name of a type as its declaration gives it, after the names of the types around it.
 	/// </summary>
-	private static void AppendDeclaringType(StringBuilder id, Type type)
+	private static void AppendDeclaredType(StringBuilder id, Type type)
 	{
 		if (type.DeclaringType is { } outer)
 		{
-			AppendDeclaringType(id, outer);
+			AppendDeclaredType(id, outer);
 
 			id.Append('.');
 		}
@@ -100,7 +113,10 @@ internal static class DocumentationIdWriter
 	/// Appends the name of a named type of a parameter with its type arguments; returns how many of the arguments it and
 	/// the types around it take.
 	/// </summary>
-	private static int AppendNamedType(StringBuilder id, Type type, Type[] arguments)
+	private static int AppendNamedType(
+		StringBuilder id,
+		Type type,
+		Type[] arguments)
 	{
 		int used = 0;
 

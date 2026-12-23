@@ -7,13 +7,6 @@ namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 /// </summary>
 public interface IGlobalHookRunner
 {
-	#region Properties
-	/// <summary>
-	/// <c>True</c> when the hook is running.
-	/// </summary>
-	bool IsRunning { get; }
-	#endregion
-
 	#region Methods
 	/// <summary>
 	/// Starts the hook and waits until it is actually running.

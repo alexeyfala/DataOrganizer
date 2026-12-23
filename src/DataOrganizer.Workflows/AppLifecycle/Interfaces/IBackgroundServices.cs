@@ -6,7 +6,7 @@ namespace DataOrganizer.Workflows.AppLifecycle.Interfaces;
 /// Starts and stops the services that run in the background for the whole application: the hotkey tracking, the
 /// clipboard history with its saving and the auto-lock countdown.
 /// </summary>
-public interface IBackgroundServices
+internal interface IBackgroundServices
 {
 	#region Methods
 	/// <summary>

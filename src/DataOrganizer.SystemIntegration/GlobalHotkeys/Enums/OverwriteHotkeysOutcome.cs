@@ -3,7 +3,7 @@ namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Enums;
 /// <summary>
 /// Outcome of assigning a new sequence of hotkeys to a file.
 /// </summary>
-public enum OverwriteHotkeysOutcome
+internal enum OverwriteHotkeysOutcome
 {
 	/// <summary>
 	/// The file already holds this very sequence, so nothing was written.

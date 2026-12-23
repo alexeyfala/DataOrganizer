@@ -27,14 +27,14 @@ public readonly record struct ContentIdentity(ContentPurpose Purpose)
 	public static ContentIdentity Contents { get; } = new(ContentPurpose.Contents);
 
 	/// <summary>
-	/// Identity of the data encryption key of a password keeper.
-	/// </summary>
-	public static ContentIdentity Dek { get; } = new(ContentPurpose.Dek);
-
-	/// <summary>
 	/// Identity of the note of a file or of a folder.
 	/// </summary>
 	public static ContentIdentity Note { get; } = new(ContentPurpose.Note);
+
+	/// <summary>
+	/// Identity of the data encryption key of a password keeper.
+	/// </summary>
+	internal static ContentIdentity Dek { get; } = new(ContentPurpose.Dek);
 	#endregion
 
 	#region Data
@@ -58,7 +58,7 @@ public readonly record struct ContentIdentity(ContentPurpose Purpose)
 	/// <summary>
 	/// Renders the purpose as the associated data of an authenticated encryption.
 	/// </summary>
-	public byte[] ToAssociatedData()
+	internal byte[] ToAssociatedData()
 	{
 		byte[] result = new byte[AssociatedDataSize];
 

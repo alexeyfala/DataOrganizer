@@ -7,7 +7,7 @@ namespace DataOrganizer.Security.Interfaces;
 /// <summary>
 /// Reads the contents of the files of a folder and converts them, and the notes, with a key.
 /// </summary>
-public interface IFolderContentsConverter
+internal interface IFolderContentsConverter
 {
 	#region Methods
 	/// <summary>
@@ -15,8 +15,6 @@ public interface IFolderContentsConverter
 	/// be read or converted, leaving nothing of them in plain text; the buffers of a returned
 	/// conversion are erased by whoever receives it.
 	/// </summary>
-	Task<FolderConversion?> ConvertAsync(
-		FolderConversionParameters parameters,
-		CancellationToken token = default);
+	Task<FolderConversion?> ConvertAsync(FolderConversionParameters parameters, CancellationToken token = default);
 	#endregion
 }

@@ -41,7 +41,10 @@ internal sealed class RecyclingStackPanel : RecyclingPanelBase
 	}
 
 	/// <inheritdoc />
-	protected override IInputElement? GetControl(NavigationDirection direction, IInputElement? from, bool wrap)
+	protected override IInputElement? GetControl(
+		NavigationDirection direction,
+		IInputElement? from,
+		bool wrap)
 	{
 		// No key moves the focus from item to item: the containers take none.
 		return null;

@@ -24,7 +24,7 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// <summary>
 /// View model for <c>ClipboardLogWindow</c>.
 /// </summary>
-public sealed partial class ClipboardLogViewModel :
+internal sealed partial class ClipboardLogViewModel :
 	ObservableObject,
 	IRecipient<ClipboardLogEntryCountChangedMessage>,
 	IDisposable

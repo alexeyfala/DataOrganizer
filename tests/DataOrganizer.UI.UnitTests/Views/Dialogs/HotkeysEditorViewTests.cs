@@ -78,8 +78,7 @@ internal sealed class HotkeysEditorViewTests
 	/// open.
 	/// </summary>
 	[AvaloniaTest]
-	public void Enter_Up_With_A_Modifier_Leaves_The_Dialog_Open(
-		[Values(KeyModifiers.Alt, KeyModifiers.Control, KeyModifiers.Shift)] KeyModifiers modifiers)
+	public void Enter_Up_With_A_Modifier_Leaves_The_Dialog_Open([Values(KeyModifiers.Alt, KeyModifiers.Control, KeyModifiers.Shift)] KeyModifiers modifiers)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();

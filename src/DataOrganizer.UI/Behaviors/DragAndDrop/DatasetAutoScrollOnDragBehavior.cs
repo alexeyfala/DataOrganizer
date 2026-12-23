@@ -95,9 +95,7 @@ internal sealed class DatasetAutoScrollOnDragBehavior :
 	/// <summary>
 	/// <see cref="DragDrop.DragOverEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragOver(
-		object? sender,
-		DragEventArgs e)
+	private void AssociatedObject_DragOver(object? sender, DragEventArgs e)
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null

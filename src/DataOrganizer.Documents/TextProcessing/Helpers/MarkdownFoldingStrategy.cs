@@ -10,7 +10,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// <see cref="ILineFoldingStrategy" /> of Markdown, which folds the section of each heading, as VS Code does, and the
 /// other blocks by indentation and by markers.
 /// </summary>
-public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
+internal sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 {
 	#region Data
 	/// <summary>
@@ -84,7 +84,11 @@ public sealed class MarkdownFoldingStrategy : ILineFoldingStrategy
 	/// <summary>
 	/// Adds the section of a heading down to a line, leaving a blank line before the next heading in view, as VS Code does.
 	/// </summary>
-	private static void AddSection(FoldingText text, List<TextFolding> sections, int heading, int end)
+	private static void AddSection(
+		FoldingText text,
+		List<TextFolding> sections,
+		int heading,
+		int end)
 	{
 		if (end > heading && text.GetLine(end).IsWhiteSpace())
 		{

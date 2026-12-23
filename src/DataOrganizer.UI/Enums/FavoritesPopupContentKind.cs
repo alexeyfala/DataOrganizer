@@ -3,7 +3,7 @@ namespace DataOrganizer.UI.Enums;
 /// <summary>
 /// The content of the popup in the favorites window.
 /// </summary>
-public enum FavoritesPopupContentKind
+internal enum FavoritesPopupContentKind
 {
 	/// <summary>
 	/// The popup is closed.

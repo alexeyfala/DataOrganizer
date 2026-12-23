@@ -1,13 +1,11 @@
 using DataOrganizer.Hierarchy.Dto;
-using DataOrganizer.SystemIntegration.FileExecution.Dto;
-using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 
 /// <summary>
-/// Files the operating system runs for the work session: the only place that starts and closes them and marks them.
+/// Files the operating system runs for the work session: their list and the ways to close them.
 /// </summary>
 public interface IExecutingFiles
 {
@@ -28,15 +26,5 @@ public interface IExecutingFiles
 	/// Closes every file the operating system runs and waits for it, leaving the list and the marks as they are.
 	/// </summary>
 	Task CloseAllAsync();
-
-	/// <summary>
-	/// Runs a file in the operating system; <c>false</c> when it does not run.
-	/// </summary>
-	Task<bool> ExecuteAsync(ExecuteFileParameters parameters);
-
-	/// <summary>
-	/// <c>True</c> when the operating system already runs the file.
-	/// </summary>
-	bool IsExecuting(Guid id);
 	#endregion
 }

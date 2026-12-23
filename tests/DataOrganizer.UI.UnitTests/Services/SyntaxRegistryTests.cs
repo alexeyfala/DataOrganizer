@@ -166,7 +166,10 @@ internal sealed class SyntaxRegistryTests
 	[TestCase("csharp", "/*", "*/")]
 	[TestCase("lua", "--[[", "]]")]
 	[TestCase("powershell", "<#", "#>")]
-	public void FindFoldingRules_Takes_The_Block_Comments_Of_The_Language(string language, string start, string end)
+	public void FindFoldingRules_Takes_The_Block_Comments_Of_The_Language(
+		string language,
+		string start,
+		string end)
 	{
 		// Arrange
 		SyntaxRegistry sut = SyntaxRegistry.Instance;
@@ -328,7 +331,10 @@ internal sealed class SyntaxRegistryTests
 	[TestCase("    #region Data", true, false)]
 	[TestCase("    #endregion", false, true)]
 	[TestCase("    // #region", false, false)]
-	public void FindFoldingRules_Takes_The_Markers_Of_The_Language(string line, bool isStart, bool isEnd)
+	public void FindFoldingRules_Takes_The_Markers_Of_The_Language(
+		string line,
+		bool isStart,
+		bool isEnd)
 	{
 		// Arrange
 		SyntaxRegistry sut = SyntaxRegistry.Instance;
@@ -463,30 +469,6 @@ internal sealed class SyntaxRegistryTests
 		language
 			.Should()
 			.BeNull();
-	}
-
-	/// <summary>
-	/// <see cref="SyntaxRegistry.FindScope" />: every language with a folding profile has a grammar.
-	/// </summary>
-	/// <remarks>
-	/// A language that a new version of the grammars renames only turns its profile off, so nothing but this test
-	/// catches it.
-	/// </remarks>
-	[Test]
-	public void FindScope_Finds_Every_Language_With_A_Folding_Profile()
-	{
-		// Arrange
-		SyntaxRegistry sut = SyntaxRegistry.Instance;
-
-		// Act
-		string[] missing = [.. SyntaxLanguageProfiles
-			.Languages
-			.Where(x => sut.FindScope(x) is null)];
-
-		// Assert
-		missing
-			.Should()
-			.BeEmpty();
 	}
 
 	/// <summary>
@@ -651,6 +633,75 @@ internal sealed class SyntaxRegistryTests
 			.Contain("diff")
 			.And
 			.OnlyHaveUniqueItems();
+	}
+
+	/// <summary>
+	/// <see cref="SyntaxRegistry.Languages" />: every language with a folding profile is in the list.
+	/// </summary>
+	/// <remarks>
+	/// A language that a new version of the grammars renames only turns its profile off, so nothing but this test
+	/// catches it.
+	/// </remarks>
+	[Test]
+	public void Languages_Hold_Every_Language_With_A_Folding_Profile()
+	{
+		// Arrange
+		SyntaxRegistry sut = SyntaxRegistry.Instance;
+
+		SyntaxFoldingRules unlisted = SyntaxLanguageProfiles.Find("unknown");
+
+		// Act
+		IReadOnlyList<SelectorChoice> languages = sut.Languages;
+
+		// Assert
+		languages.Select(static x => x.Id!).Where(x => SyntaxLanguageProfiles.Find(x) != unlisted)
+			.Should()
+			.BeEquivalentTo(
+				"bat",
+				"c",
+				"coffeescript",
+				"cpp",
+				"csharp",
+				"css",
+				"cuda-cpp",
+				"dart",
+				"fsharp",
+				"go",
+				"groovy",
+				"hlsl",
+				"html",
+				"jade",
+				"java",
+				"javascript",
+				"javascriptreact",
+				"julia",
+				"latex",
+				"less",
+				"lua",
+				"makefile",
+				"markdown",
+				"objective-c",
+				"objective-cpp",
+				"perl",
+				"perl6",
+				"php",
+				"powershell",
+				"python",
+				"r",
+				"razor",
+				"ruby",
+				"rust",
+				"scss",
+				"shaderlab",
+				"shellscript",
+				"swift",
+				"tex",
+				"typescript",
+				"typescriptreact",
+				"typst",
+				"vb",
+				"xml",
+				"xsl");
 	}
 
 	/// <summary>

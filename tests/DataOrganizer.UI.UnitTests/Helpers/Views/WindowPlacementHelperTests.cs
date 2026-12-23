@@ -77,7 +77,10 @@ internal sealed class WindowPlacementHelperTests
 	[TestCase(0, 0, true)]
 	[TestCase(-50, 100, true)]
 	[TestCase(-20000, -20000, false)]
-	public void IsOnScreen_Finds_The_Title_Bar_On_A_Screen(int offsetX, int offsetY, bool expected)
+	public void IsOnScreen_Finds_The_Title_Bar_On_A_Screen(
+		int offsetX,
+		int offsetY,
+		bool expected)
 	{
 		// Arrange
 		Window window = new();

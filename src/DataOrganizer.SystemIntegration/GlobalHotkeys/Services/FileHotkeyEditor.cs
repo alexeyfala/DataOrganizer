@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 
 /// <inheritdoc cref="IFileHotkeyEditor" />
-public sealed class FileHotkeyEditor : IFileHotkeyEditor
+internal sealed class FileHotkeyEditor : IFileHotkeyEditor
 {
 	#region Data
 	/// <inheritdoc cref="IDbAccess" />

@@ -8,7 +8,7 @@ namespace DataOrganizer.Documents.TextProcessing.Helpers;
 /// Text with the bounds of its lines, read at once for a pass over all lines; a line ends at "\r\n", "\r" or "\n", as
 /// in the editor.
 /// </summary>
-public sealed class FoldingText : IDisposable
+internal sealed class FoldingText : IDisposable
 {
 	#region Properties
 	/// <summary>

@@ -183,8 +183,7 @@ internal sealed class HotkeysEditorViewModelTests
 	/// <see cref="HotkeysEditorViewModel.HandleKeyReleased" />: strips the lock states from the stored mask.
 	/// </summary>
 	[Test]
-	public void HandleKeyReleased_Strips_The_Lock_States_From_The_Mask(
-		[Values(EventMask.NumLock, EventMask.CapsLock, EventMask.ScrollLock)] EventMask lockState)
+	public void HandleKeyReleased_Strips_The_Lock_States_From_The_Mask([Values(EventMask.NumLock, EventMask.CapsLock, EventMask.ScrollLock)] EventMask lockState)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
