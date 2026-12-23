@@ -115,11 +115,11 @@
 
 				<Panel
 					Classes="VerticalSeparatorPanelStyle"
-					IsVisible="{Binding ToolBarContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+					IsVisible="{Binding ToolBarContent, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}" />
 			</StackPanel>
 
 			<!--  The slot keeps the inherited data context for the buttons placed in it.  -->
-			<ContentPresenter Content="{Binding #View.ToolBarContent}" />
+			<ContentPresenter Content="{Binding #View.ToolBarContent, Mode=OneWay}" />
 		</StackPanel>
 
 		<textControls:SplitDocumentEditor
@@ -383,7 +383,7 @@
 						Choices="{x:Static text:FileTextCodec.EncodingChoices}"
 						DefaultChoice="{Binding #View.DefaultEncoding, Mode=OneWay}"
 						DefaultMark="{x:Static prop:Strings.ByContents}"
-						FlyoutOpeningCommand="{Binding #View.FindUnreadableEncodingsCommand, Mode=OneWay}"
+						FlyoutOpeningCommand="{Binding #View.FindUnreadableEncodingsCommand}"
 						FlyoutPlacement="TopEdgeAlignedRight"
 						FlyoutWidth="400.0"
 						IsVisible="{Binding #View.EncodingName, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
@@ -409,7 +409,7 @@
 						x:Name="LineEndingBlock"
 						Caption="{Binding #Editor.ActiveEditor.Status.LineEnding, Mode=OneWay, Converter={x:Static converters:DocumentConverters.LineEndingToCaption}}"
 						Choices="{Binding #View.LineEndingChoices, Mode=OneTime}"
-						ChooseCommand="{Binding #View.ConvertLineEndingsCommand, Mode=OneWay}"
+						ChooseCommand="{Binding #View.ConvertLineEndingsCommand}"
 						FlyoutPlacement="TopEdgeAlignedRight"
 						FlyoutWidth="200.0"
 						IsEnabled="{Binding #View.IsReadOnly, Mode=OneWay, Converter={x:Static BoolConverters.Not}}"

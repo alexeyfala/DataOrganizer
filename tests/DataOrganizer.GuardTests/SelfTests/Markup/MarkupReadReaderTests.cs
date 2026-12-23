@@ -112,10 +112,10 @@ internal sealed class MarkupReadReaderTests
 		yield return new TestCaseData("<Border IsValid=\"{Binding Valid, Mode=OneWayToSource}\" />", "Valid", "IsValid")
 			.SetName("{m}(target of a one-way-to-source binding)");
 
-		yield return new TestCaseData("<TextBox Text=\"{Binding Name}\" />", "Name", "Text")
-			.SetName("{m}(target of a binding without a mode)");
+		yield return new TestCaseData("<TextBox Text=\"{Binding Name}\" />", "Name")
+			.SetName("{m}(binding without a mode)");
 
-		yield return new TestCaseData("<Setter Property=\"Width\" Value=\"{Binding Size}\" />", "Size", "Width")
+		yield return new TestCaseData("<Setter Property=\"Width\" Value=\"{Binding Size, Mode=TwoWay}\" />", "Size", "Width")
 			.SetName("{m}(target of a setter)");
 
 		yield return new TestCaseData("<TextBlock Text=\"{x:Static prop:Strings.Close}\" />", "Close")

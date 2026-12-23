@@ -41,7 +41,7 @@
 					TextWrapping="Wrap" />
 
 				<controls:SelectablePathTextBlock
-					IsVisible="{Binding FilePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+					IsVisible="{Binding FilePath, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 					Path="{Binding FilePath, Mode=OneWay}"
 					TextWrapping="Wrap" />
 			</StackPanel>
@@ -55,7 +55,7 @@
 				Classes="primary"
 				Command="{Binding RevealFileCommand}"
 				Content="{Binding ActionCaption, Mode=OneWay}"
-				IsVisible="{Binding ActionCaption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+				IsVisible="{Binding ActionCaption, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
 			<Button
 				Classes="primary"

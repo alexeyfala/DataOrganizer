@@ -246,7 +246,7 @@
 		x:DataType="entities:FolderDto">
 		<StackPanel Orientation="Vertical">
 			<ContentPresenter
-				Content="{Binding}"
+				Content="{Binding Mode=OneWay}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
 
 			<Separator />
@@ -340,7 +340,7 @@
 		x:DataType="entities:FileDto">
 		<StackPanel Orientation="Vertical">
 			<ContentPresenter
-				Content="{Binding}"
+				Content="{Binding Mode=OneWay}"
 				ContentTemplate="{StaticResource ExplorerItemContextMenuHeaderTemplate}" />
 
 			<Separator />
@@ -368,8 +368,13 @@
 				IconForeground="{StaticResource WarningBrush}">
 				<controls:FlyoutButton.IsVisible>
 					<MultiBinding Converter="{x:Static BoolConverters.Or}">
-						<Binding Path="IsExecuting" />
-						<Binding Path="IsEditing" />
+						<Binding
+							Mode="OneWay"
+							Path="IsExecuting" />
+
+						<Binding
+							Mode="OneWay"
+							Path="IsEditing" />
 					</MultiBinding>
 				</controls:FlyoutButton.IsVisible>
 			</controls:FlyoutButton>

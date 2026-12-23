@@ -51,7 +51,7 @@
 						chrome:WindowDecorationProperties.ElementRole="MaximizeButton"
 						AutomationProperties.Name="{x:Static prop:Strings.Maximize}"
 						Classes="CaptionButtonStyle"
-						IsChecked="{Binding $parent[Window].WindowState, Converter={x:Static converters:AppConverters.WindowStateToBool}, Mode=TwoWay}" />
+						IsChecked="{Binding $parent[Window].WindowState, Mode=TwoWay, Converter={x:Static converters:AppConverters.WindowStateToBool}}" />
 
 					<Button
 						chrome:WindowDecorationProperties.ElementRole="CloseButton"

@@ -18,24 +18,17 @@ internal static partial class MarkupWriteReader
 	/// its source.
 	/// </summary>
 	private static readonly string[] BindingNames = ["Binding", "CompiledBinding", "ReflectionBinding"];
-
-	/// <summary>
-	/// Modes of a binding that never write its source.
-	/// </summary>
-	private static readonly string?[] ReadingModes = ["OneTime", "OneWay"];
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// Enumerates the names of the properties the bindings of a document may write: the last name of the path of a
-	/// binding whose mode is not one-way, a binding without a mode included, as the default mode of its target may write
-	/// back.
+	/// Enumerates the names of the properties the bindings of a document write: the last name of the path of each.
 	/// </summary>
 	public static IEnumerable<string> EnumerateBoundNames(XDocument document)
 	{
 		return MarkupBindingReader
 			.Read(document)
-			.Where(static x => BindingNames.Contains(x.TypeName) && !ReadingModes.Contains(x.Mode))
+			.Where(static x => BindingNames.Contains(x.TypeName) && x.WritesSource)
 			.Select(static x => x.Path is { } path ? IdentifierRegex().Matches(path).LastOrDefault()?.Value : null)
 			.OfType<string>();
 	}

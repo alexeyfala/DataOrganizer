@@ -133,7 +133,7 @@
 							FontSize="14.0"
 							TextWrapping="Wrap">
 							<Interaction.Behaviors>
-								<text:HyperlinkInlinesBehavior Text="{Binding DisplayedNote}" />
+								<text:HyperlinkInlinesBehavior Text="{Binding DisplayedNote, Mode=OneWay}" />
 
 								<security:SensitiveCopyBehavior
 									IsSensitive="{Binding IsSensitive, Mode=OneWay}"
