@@ -92,6 +92,24 @@ internal sealed class ListLayoutTests
 	}
 
 	/// <summary>
+	/// <see cref="ListLayout.IsLong" />: three items make a long list, and so does an item of several lines; the lines
+	/// the items stand on do not matter.
+	/// </summary>
+	[TestCase("void M(int a,\n\tint b) { }", false)]
+	[TestCase("void M(int a, int b, int c) { }", true)]
+	[TestCase("void M([A(\n\t1)] int a) { }", true)]
+	public void IsLong_Counts_The_Items_And_Their_Lines(string code, bool expected)
+	{
+		// Act
+		bool result = ListLayout.IsLong(CreateList(code).Items);
+
+		// Assert
+		result
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="ListLayout.IsSpread" />: a short list, one of up to two items of one line each, is spread when it does
 	/// not end on the line it starts on; a long list never is.
 	/// </summary>

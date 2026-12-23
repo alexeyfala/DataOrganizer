@@ -27,7 +27,7 @@ internal sealed class StatementLayoutTests
 	public void Statements_Stand_Apart_By_A_Blank_Line()
 	{
 		// Act
-		SyntaxNeighbours[] neighbours = [.. EnumerateNeighbours()];
+		SyntaxNeighbours[] neighbours = [.. EnumerateStatementLists().SelectMany(SourceSyntax.EnumerateNeighbours)];
 
 		string[] touching =
 		[
@@ -49,28 +49,19 @@ internal sealed class StatementLayoutTests
 
 	#region Helpers
 	/// <summary>
-	/// Enumerates every pair of neighbouring statements of a block or of a switch section.
+	/// Enumerates the statements of every block and of every switch section, one list for each.
 	/// </summary>
-	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
+	private static IEnumerable<IReadOnlyList<SyntaxNode>> EnumerateStatementLists()
 	{
-		IEnumerable<SyntaxList<StatementSyntax>> lists = SourceSyntax
-			.EnumerateNodes<SyntaxNode>()
-			.Select(static x => x switch
-			{
-				BlockSyntax block => block.Statements,
-				SwitchSectionSyntax section => section.Statements,
-				_ => default
-			});
-
-		foreach (SyntaxList<StatementSyntax> statements in lists)
+		foreach (SyntaxNode node in SourceSyntax.EnumerateNodes<SyntaxNode>())
 		{
-			for (int i = 1; i < statements.Count; i++)
+			if (node is BlockSyntax block)
 			{
-				yield return new()
-				{
-					Next = statements[i],
-					Previous = statements[i - 1]
-				};
+				yield return block.Statements;
+			}
+			else if (node is SwitchSectionSyntax section)
+			{
+				yield return section.Statements;
 			}
 		}
 	}

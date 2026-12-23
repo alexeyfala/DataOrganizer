@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -35,6 +36,21 @@ internal static class SourceSyntax
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// Enumerates every pair of neighbouring nodes of a list, in their order.
+	/// </summary>
+	public static IEnumerable<SyntaxNeighbours> EnumerateNeighbours(IReadOnlyList<SyntaxNode> nodes)
+	{
+		for (int i = 1; i < nodes.Count; i++)
+		{
+			yield return new()
+			{
+				Next = nodes[i],
+				Previous = nodes[i - 1]
+			};
+		}
+	}
+
 	/// <summary>
 	/// Enumerates the nodes of one kind in every syntax tree.
 	/// </summary>

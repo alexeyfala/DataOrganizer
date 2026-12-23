@@ -1,6 +1,7 @@
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
@@ -35,7 +36,7 @@ internal static class ListLayout
 	/// </summary>
 	public static bool HasMisplacedItem(DeclarationList list)
 	{
-		if (!IsLong(list))
+		if (!IsLong(list.Items))
 		{
 			return false;
 		}
@@ -65,9 +66,15 @@ internal static class ListLayout
 	public static bool IsDetached(SyntaxToken token) => GetLine(token) != GetLine(token.GetPreviousToken());
 
 	/// <summary>
+	/// Tells whether the items make a long list: there are more of them than a short list of the same kind takes, or one
+	/// of them has several lines.
+	/// </summary>
+	public static bool IsLong(IReadOnlyList<SyntaxNode> items) => items.Count > GetMostOnOneLine(items) || items.Any(SpansLines);
+
+	/// <summary>
 	/// Tells whether a short list takes several lines, its opening and closing tokens included.
 	/// </summary>
-	public static bool IsSpread(DeclarationList list) => !IsLong(list) && GetLine(list.Opening) != GetLine(list.Closing);
+	public static bool IsSpread(DeclarationList list) => !IsLong(list.Items) && GetLine(list.Opening) != GetLine(list.Closing);
 	#endregion
 
 	#region Helpers
@@ -89,18 +96,12 @@ internal static class ListLayout
 	/// <summary>
 	/// Gets the most items a short list of the same kind takes.
 	/// </summary>
-	private static int GetMostOnOneLine(DeclarationList list)
+	private static int GetMostOnOneLine(IReadOnlyList<SyntaxNode> items)
 	{
-		return list.Items is [TypeParameterConstraintClauseSyntax, ..]
+		return items is [TypeParameterConstraintClauseSyntax, ..]
 			? MostConstraintsOnOneLine
 			: MostItemsOnOneLine;
 	}
-
-	/// <summary>
-	/// Tells whether a list is long: it has more items than a short one of the same kind takes, or an item of several
-	/// lines.
-	/// </summary>
-	private static bool IsLong(DeclarationList list) => list.Items.Count > GetMostOnOneLine(list) || list.Items.Any(SpansLines);
 
 	/// <summary>
 	/// Reads the line a token starts on, without its line end.

@@ -55,7 +55,7 @@ internal sealed class MemberLayoutTests
 	public void Neighbours_Stand_Apart_By_A_Blank_Line()
 	{
 		// Act
-		SyntaxNeighbours[] neighbours = [.. EnumerateNeighbours()];
+		SyntaxNeighbours[] neighbours = [.. EnumerateMemberLists().SelectMany(SourceSyntax.EnumerateNeighbours)];
 
 		string[] touching =
 		[
@@ -94,24 +94,6 @@ internal sealed class MemberLayoutTests
 				TypeDeclarationSyntax x => x.Members,
 				_ => []
 			};
-		}
-	}
-
-	/// <summary>
-	/// Enumerates every pair of neighbouring members of a type and of neighbouring values of an enum.
-	/// </summary>
-	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
-	{
-		foreach (IReadOnlyList<SyntaxNode> members in EnumerateMemberLists())
-		{
-			for (int i = 1; i < members.Count; i++)
-			{
-				yield return new()
-				{
-					Next = members[i],
-					Previous = members[i - 1]
-				};
-			}
 		}
 	}
 

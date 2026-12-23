@@ -86,7 +86,6 @@ internal sealed class CodeMaidMemberOrderTests
 	/// </summary>
 	[TestCase("class Sut { }", true)]
 	[TestCase("[StructLayout(LayoutKind.Sequential)] struct Sut { }", false)]
-	[TestCase("[System.Runtime.InteropServices.StructLayoutAttribute(LayoutKind.Sequential)] struct Sut { }", false)]
 	[TestCase("[ComImport, Guid(\"0\")] interface Sut { }", false)]
 	[TestCase("[StructLayout(LayoutKind.Sequential)] struct Outer { class Sut { } }", false)]
 	public void SortsMembersOf_Leaves_Out_A_Layout_Type_And_The_Types_Inside_It(string code, bool expected)

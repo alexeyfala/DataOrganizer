@@ -1,3 +1,4 @@
+using DataOrganizer.GuardTests.TestHelpers.Code;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -93,9 +94,7 @@ internal static class CodeMaidMemberOrder
 		return !type
 			.AncestorsAndSelf()
 			.OfType<TypeDeclarationSyntax>()
-			.SelectMany(static x => x.AttributeLists)
-			.SelectMany(static x => x.Attributes)
-			.Any(static x => KeepOrderAttributes.Contains(GetAttributeName(x)));
+			.Any(static x => AttributeReader.HasAttribute(x, KeepOrderAttributes));
 	}
 	#endregion
 
@@ -142,21 +141,6 @@ internal static class CodeMaidMemberOrder
 			&& member.Ancestors().OfType<InterfaceDeclarationSyntax>().Any();
 
 		return isInterfaceMember ? 1 : 6;
-	}
-
-	/// <summary>
-	/// Gets the name of an attribute without its namespace and its <c>Attribute</c> suffix.
-	/// </summary>
-	private static string GetAttributeName(AttributeSyntax attribute)
-	{
-		string name = attribute.Name switch
-		{
-			QualifiedNameSyntax x => x.Right.Identifier.Text,
-			SimpleNameSyntax x => x.Identifier.Text,
-			_ => attribute.Name.ToString()
-		};
-
-		return name.EndsWith("Attribute", StringComparison.Ordinal) ? name[..^"Attribute".Length] : name;
 	}
 
 	/// <summary>
