@@ -498,6 +498,7 @@
 
 								<TextBlock
 									Grid.Column="0"
+									Margin="3.0,0.0,0.0,0.0"
 									FontWeight="SemiBold"
 									Text="{Binding HierarchySummary, Mode=OneWay}" />
 
