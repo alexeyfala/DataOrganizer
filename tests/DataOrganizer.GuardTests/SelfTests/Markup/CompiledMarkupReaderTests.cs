@@ -52,7 +52,13 @@ internal sealed class CompiledMarkupReaderTests
 			.SetName("{m}(shared code)");
 
 		yield return new TestCaseData(
-			"class C { public int P => 0; } class V { class XamlClosure_1 { static int N(C c) => c.P; } }", "C.get_P")
+			"""
+			using System.Runtime.CompilerServices;
+
+			class C { public int P => 0; }
+			class V { [CompilerGenerated] class T { static int Build_1(C c) => c.P; } }
+			""",
+			"C.get_P")
 			.SetName("{m}(template)");
 
 		yield return new TestCaseData(
@@ -61,6 +67,16 @@ internal sealed class CompiledMarkupReaderTests
 
 		yield return new TestCaseData("class C { public int P => 0; } class V { static int N(C c) => c.P; }")
 			.SetName("{m}(other code)");
+
+		yield return new TestCaseData("class C { public int P => 0; } class V { static int Build_1(C c) => c.P; }")
+			.SetName("{m}(other code named as a template)");
+
+		yield return new TestCaseData(
+			"""
+			class C { public int P => 0; }
+			class V { static System.Func<C, int> N() => c => c.P; }
+			""")
+			.SetName("{m}(lambda of other code)");
 	}
 
 	/// <summary>

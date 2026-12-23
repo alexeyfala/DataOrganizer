@@ -2,6 +2,7 @@ using DataOrganizer.GuardTests.TestHelpers.Code;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace DataOrganizer.GuardTests.TestHelpers.Markup;
 
@@ -12,9 +13,10 @@ internal static class CompiledMarkupReader
 {
 	#region Data
 	/// <summary>
-	/// Start of the name of a nested class that builds the contents of a template.
+	/// Start of the name of a method that builds the contents of a template; the class around it has a readable name in
+	/// Debug only.
 	/// </summary>
-	private const string ClosurePrefix = "XamlClosure_";
+	private const string BuildPrefix = "Build_";
 
 	/// <summary>
 	/// Namespace of the types that serve every markup file or hold the ones without a class of their own.
@@ -42,8 +44,9 @@ internal static class CompiledMarkupReader
 	private static bool IsMarkup(MethodBase method)
 	{
 		return method.DeclaringType!.Namespace == GeneratedNamespace
-			|| method.DeclaringType.Name.StartsWith(ClosurePrefix, StringComparison.Ordinal)
-			|| method.Name.StartsWith(PopulatePrefix, StringComparison.Ordinal);
+			|| method.Name.StartsWith(PopulatePrefix, StringComparison.Ordinal)
+			|| (method.Name.StartsWith(BuildPrefix, StringComparison.Ordinal)
+				&& method.DeclaringType.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false));
 	}
 	#endregion
 }
