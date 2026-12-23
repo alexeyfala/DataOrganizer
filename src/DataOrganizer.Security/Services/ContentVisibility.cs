@@ -45,10 +45,10 @@ internal sealed class ContentVisibility : IContentKeys, IContentVisibility
 	/// </summary>
 	public ContentVisibility(
 		IEncryptionFailureReporter failureReporter,
+		IKeeperKeyStore sessionKeyStore,
 		IKeeperUnlocker keeperUnlocker,
 		IMessenger messenger,
-		INotificationService notification,
-		IKeeperKeyStore sessionKeyStore)
+		INotificationService notification)
 	{
 		_failureReporter = failureReporter;
 

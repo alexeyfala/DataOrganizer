@@ -26,7 +26,7 @@
 			Grid.Row="1"
 			Grid.Column="0"
 			Grid.ColumnSpan="2"
-			ItemsSource="{Binding Candidates}"
+			ItemsSource="{Binding Candidates, Mode=OneTime}"
 			SelectedItem="{Binding SelectedApp, Mode=TwoWay}">
 			<ListBox.Styles>
 				<Style

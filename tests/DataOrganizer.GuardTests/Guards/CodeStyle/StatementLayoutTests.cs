@@ -27,13 +27,13 @@ internal sealed class StatementLayoutTests
 	public void Statements_Stand_Apart_By_A_Blank_Line()
 	{
 		// Act
-		SyntaxNeighbours[] neighbours = [.. EnumerateNeighbours()];
+		SyntaxNeighbours[] neighbours = [.. EnumerateStatementLists().SelectMany(SourceSyntax.EnumerateNeighbours)];
 
 		string[] touching =
 		[
 			.. neighbours
 				.Where(IsTouching)
-				.Select(static x => $"{Describe(x.Next)} touches the statement above")
+				.Select(static x => SymbolDescription.Describe(x.Next.GetLocation(), "touches the statement above"))
 		];
 
 		// Assert
@@ -49,34 +49,19 @@ internal sealed class StatementLayoutTests
 
 	#region Helpers
 	/// <summary>
-	/// Describes a statement by its file and its line.
+	/// Enumerates the statements of every block and of every switch section, one list for each.
 	/// </summary>
-	private static string Describe(SyntaxNode statement) => $"{statement.SyntaxTree.FilePath}:{SourceSyntax.GetLine(statement, statement.SpanStart) + 1}";
-
-	/// <summary>
-	/// Enumerates every pair of neighbouring statements of a block or of a switch section.
-	/// </summary>
-	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
+	private static IEnumerable<IReadOnlyList<SyntaxNode>> EnumerateStatementLists()
 	{
-		IEnumerable<SyntaxList<StatementSyntax>> lists = SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes())
-			.Select(static x => x switch
-			{
-				BlockSyntax block => block.Statements,
-				SwitchSectionSyntax section => section.Statements,
-				_ => default
-			});
-
-		foreach (SyntaxList<StatementSyntax> statements in lists)
+		foreach (SyntaxNode node in SourceSyntax.EnumerateNodes<SyntaxNode>())
 		{
-			for (int i = 1; i < statements.Count; i++)
+			if (node is BlockSyntax block)
 			{
-				yield return new()
-				{
-					Next = statements[i],
-					Previous = statements[i - 1]
-				};
+				yield return block.Statements;
+			}
+			else if (node is SwitchSectionSyntax section)
+			{
+				yield return section.Statements;
 			}
 		}
 	}

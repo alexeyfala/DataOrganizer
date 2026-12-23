@@ -20,9 +20,9 @@ internal sealed class ClipboardTextWriter : IClipboardTextWriter
 	/// </summary>
 	public ClipboardTextWriter(IClipboardAccessor clipboard, IClipboardAutoClear autoClear)
 	{
-		_clipboard = clipboard;
-
 		_autoClear = autoClear;
+
+		_clipboard = clipboard;
 	}
 	#endregion
 

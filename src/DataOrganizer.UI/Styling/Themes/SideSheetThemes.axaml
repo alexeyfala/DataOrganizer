@@ -42,7 +42,7 @@
 			<DataTemplate>
 				<TextBlock
 					Classes="Headline6"
-					Text="{Binding ., DataType={x:Type system:Object}}" />
+					Text="{Binding ., Mode=OneWay, DataType={x:Type system:Object}}" />
 			</DataTemplate>
 		</Setter>
 		<Setter Property="Template">
@@ -79,8 +79,7 @@
 									</Button>
 									<ContentPresenter
 										Name="PART_HeaderContentPresenter"
-										Content="{TemplateBinding SideSheetHeader,
-										                          Mode=OneWay}"
+										Content="{TemplateBinding SideSheetHeader}"
 										ContentTemplate="{TemplateBinding SideSheetHeaderTemplate}"
 										DockPanel.Dock="Left" />
 								</DockPanel>
@@ -135,7 +134,7 @@
 		</Style>
 
 		<Style Selector="^:left:closed /template/ Border#PART_SideSheet">
-			<Setter Property="Margin" Value="{Binding $self.Width, Converter={StaticResource DataOrganizerSideSheetMarginCreator}, ConverterParameter={StaticResource DataOrganizerSideSheetLeftMarginParam}}" />
+			<Setter Property="Margin" Value="{Binding $self.Width, Mode=OneWay, Converter={StaticResource DataOrganizerSideSheetMarginCreator}, ConverterParameter={StaticResource DataOrganizerSideSheetLeftMarginParam}}" />
 		</Style>
 
 		<Style Selector="^:left /template/ Border#PART_ContentPanel">
@@ -143,7 +142,7 @@
 		</Style>
 
 		<Style Selector="^:right:closed /template/ Border#PART_SideSheet">
-			<Setter Property="Margin" Value="{Binding $self.Width, Converter={StaticResource DataOrganizerSideSheetMarginCreator}, ConverterParameter={StaticResource DataOrganizerSideSheetRightMarginParam}}" />
+			<Setter Property="Margin" Value="{Binding $self.Width, Mode=OneWay, Converter={StaticResource DataOrganizerSideSheetMarginCreator}, ConverterParameter={StaticResource DataOrganizerSideSheetRightMarginParam}}" />
 		</Style>
 
 		<Style Selector="^:right /template/ Border#PART_ContentPanel">

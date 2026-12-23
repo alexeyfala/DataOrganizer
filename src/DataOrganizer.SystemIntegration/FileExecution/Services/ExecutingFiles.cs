@@ -17,7 +17,10 @@ namespace DataOrganizer.SystemIntegration.FileExecution.Services;
 /// <summary>
 /// Files the operating system runs for the work session: the only place that starts and closes them and marks them.
 /// </summary>
-internal sealed class ExecutingFiles : IExecutingFiles, IFileExecutor, IRecipient<CloseExecutingFileMessage>
+internal sealed class ExecutingFiles :
+	IExecutingFiles,
+	IFileExecutor,
+	IRecipient<CloseExecutingFileMessage>
 {
 	#region Properties
 	/// <inheritdoc />
@@ -56,9 +59,9 @@ internal sealed class ExecutingFiles : IExecutingFiles, IFileExecutor, IRecipien
 	{
 		_dispatcher = dispatcher;
 
-		_executionEngine = executionEngine;
-
 		_exceptionHandler = exceptionHandler;
+
+		_executionEngine = executionEngine;
 
 		_logger = logger;
 

@@ -13,10 +13,10 @@ internal sealed class MarkupWriteReaderTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="MarkupWriteReader.EnumerateBoundNames" />: each source a binding may write back to is found by its name.
+	/// <see cref="MarkupWriteReader.EnumerateBoundNames" />: each source a binding writes back to is found by its name.
 	/// </summary>
 	[TestCaseSource(nameof(BoundSamples))]
-	public void EnumerateBoundNames_Finds_The_Sources_A_Binding_May_Write(string markup, params string[] names)
+	public void EnumerateBoundNames_Finds_The_Sources_A_Binding_Writes(string markup, params string[] names)
 	{
 		// Act
 		string[] found = [.. MarkupWriteReader.EnumerateBoundNames(XDocument.Parse(markup))];
@@ -76,7 +76,7 @@ internal sealed class MarkupWriteReaderTests
 
 	#region Helpers
 	/// <summary>
-	/// Samples paired with the names of the sources their bindings may write back to.
+	/// Samples paired with the names of the sources their bindings write back to.
 	/// </summary>
 	private static IEnumerable<TestCaseData> BoundSamples()
 	{
@@ -85,9 +85,6 @@ internal sealed class MarkupWriteReaderTests
 
 		yield return new TestCaseData("<Border IsValid=\"{Binding Valid, Mode=OneWayToSource}\" />", "Valid")
 			.SetName("{m}(one-way-to-source)");
-
-		yield return new TestCaseData("<TextBox Text=\"{Binding Name}\" />", "Name")
-			.SetName("{m}(without a mode)");
 
 		yield return new TestCaseData("<TextBox Text=\"{CompiledBinding Path=Item.Title, Mode=TwoWay}\" />", "Title")
 			.SetName("{m}(last member of the path)");
@@ -107,7 +104,10 @@ internal sealed class MarkupWriteReaderTests
 		yield return new TestCaseData("<TextBlock Text=\"{Binding Name, Mode=OneTime}\" />")
 			.SetName("{m}(one-time)");
 
-		yield return new TestCaseData("<Border Background=\"{TemplateBinding Background}\" />")
+		yield return new TestCaseData("<TextBlock Text=\"{Binding Name}\" />")
+			.SetName("{m}(without a mode)");
+
+		yield return new TestCaseData("<TextBox Text=\"{TemplateBinding Text, Mode=TwoWay}\" />")
 			.SetName("{m}(template binding)");
 
 		yield return new TestCaseData("<TextBox Text=\"{Binding Mode=TwoWay}\" />")

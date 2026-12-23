@@ -122,7 +122,7 @@ internal sealed class GenericExtensionsTests
 	}
 	#endregion
 
-	#region Helpers
+	#region Nested Types
 	/// <summary>
 	/// Object with a writable property and a read-only one, which a copy passes over.
 	/// </summary>

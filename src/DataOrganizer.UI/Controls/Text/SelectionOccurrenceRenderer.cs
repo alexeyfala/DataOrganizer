@@ -37,10 +37,10 @@ internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 	/// </summary>
 	public SelectionOccurrenceRenderer(TextArea textArea, IObservable<TextArea> source)
 	{
-		_textArea = textArea;
-
 		// Until the source comes, the own selection is looked for.
 		_source = textArea;
+
+		_textArea = textArea;
 
 		// The engine repaints the view only when its own selection changes in or above the visible lines.
 		source.Subscribe(Source_SelectionChanged);

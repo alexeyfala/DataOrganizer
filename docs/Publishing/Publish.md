@@ -32,15 +32,15 @@ In Visual Studio:
 In a terminal, without Visual Studio, the same two builds take one command each. Open the terminal in the
 `src\Setup` project for the `*.msi` file alone:
 
-```powershell
-dotnet ..\..\build\Publishing\bin-obj-clean.cs
+```shell
+dotnet ../../build/Publishing/bin-obj-clean.cs
 dotnet build -c:Release
 ```
 
 Or open it in the `src\Bundle` project for the `*.exe` file together with a fresh `*.msi` file:
 
-```powershell
-dotnet ..\..\build\Publishing\bin-obj-clean.cs
+```shell
+dotnet ../../build/Publishing/bin-obj-clean.cs
 dotnet build -c:Release
 ```
 
@@ -56,7 +56,7 @@ file must match the checksum of the project, or the build fails.
 
 For a new patch of the .NET the application targets, from the repository root:
 
-```powershell
+```shell
 dotnet build/Publishing/update-dotnet-runtime.cs
 ```
 

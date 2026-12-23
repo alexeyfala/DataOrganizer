@@ -46,7 +46,7 @@ internal sealed class SyntaxFoldingTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: the blocks of the text are there at once.
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: the blocks of the text are there at once.
 	/// </summary>
 	[AvaloniaTest]
 	public void Constructor_Finds_The_Blocks()
@@ -58,7 +58,7 @@ internal sealed class SyntaxFoldingTests
 		};
 
 		// Act
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -67,7 +67,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a documentation comment folds into a box with its
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a documentation comment folds into a box with its
 	/// summary, by the token of its language.
 	/// </summary>
 	[AvaloniaTest]
@@ -87,7 +87,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules(language)!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, language, rules);
+		using SyntaxFolding sut = new(language, rules, textArea);
 
 		// Assert
 		FoldingSection[] blocks = GetFoldings(textArea);
@@ -106,7 +106,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a block comment whose inner lines are indented
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a block comment whose inner lines are indented
 	/// folds once, as a comment with its first line in the box.
 	/// </summary>
 	[AvaloniaTest]
@@ -123,7 +123,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules(Language)!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, Language, rules);
+		using SyntaxFolding sut = new(Language, rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.Title })
@@ -132,7 +132,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: Markdown folds the section of a heading, which
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: Markdown folds the section of a heading, which
 	/// has no indentation.
 	/// </summary>
 	[AvaloniaTest]
@@ -149,7 +149,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules("markdown")!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, "markdown", rules);
+		using SyntaxFolding sut = new("markdown", rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -158,7 +158,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a block takes in the directives at the start of
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a block takes in the directives at the start of
 	/// its lines and the regions they mark, as they stay out of the indentation of the code.
 	/// </summary>
 	[AvaloniaTest]
@@ -188,7 +188,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules("cpp")!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, "cpp", rules);
+		using SyntaxFolding sut = new("cpp", rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -200,7 +200,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a group of line comments folds into a box with
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a group of line comments folds into a box with
 	/// its first line.
 	/// </summary>
 	[AvaloniaTest]
@@ -217,7 +217,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules(Language)!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, Language, rules);
+		using SyntaxFolding sut = new(Language, rules, textArea);
 
 		// Assert
 		FoldingSection[] blocks = GetFoldings(textArea);
@@ -236,7 +236,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: Markdown folds its comments beside the sections of
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: Markdown folds its comments beside the sections of
 	/// its headings.
 	/// </summary>
 	[AvaloniaTest]
@@ -253,7 +253,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules("markdown")!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, "markdown", rules);
+		using SyntaxFolding sut = new("markdown", rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -264,7 +264,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a block folds with the line of the word that
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a block folds with the line of the word that
 	/// ends it.
 	/// </summary>
 	[AvaloniaTest]
@@ -287,7 +287,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules("vb")!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, "vb", rules);
+		using SyntaxFolding sut = new("vb", rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -298,7 +298,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: a run of imports folds behind its keyword, beside
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: a run of imports folds behind its keyword, beside
 	/// the blocks by indentation.
 	/// </summary>
 	[AvaloniaTest]
@@ -315,7 +315,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules(Language)!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, Language, rules);
+		using SyntaxFolding sut = new(Language, rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -326,7 +326,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: XML folds an element from its start tag, which
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: XML folds an element from its start tag, which
 	/// is where the line of the element starts.
 	/// </summary>
 	[AvaloniaTest]
@@ -343,7 +343,7 @@ internal sealed class SyntaxFoldingTests
 			.FindFoldingRules(language)!;
 
 		// Act
-		using SyntaxFolding sut = new(textArea, language, rules);
+		using SyntaxFolding sut = new(language, rules, textArea);
 
 		// Assert
 		GetFoldings(textArea).Select(static x => new { x.StartOffset, x.EndOffset })
@@ -352,7 +352,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: only a left click on a marker of the margin
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: only a left click on a marker of the margin
 	/// folds its block; the other buttons leave the block as it is.
 	/// </summary>
 	[AvaloniaTest]
@@ -368,9 +368,9 @@ internal sealed class SyntaxFoldingTests
 		};
 
 		using SyntaxFolding sut = new(
-			textArea,
 			Language,
-			Rules);
+			Rules,
+			textArea);
 
 		Window window = HeadlessWindow.ShowInFluentTheme(textArea);
 
@@ -392,7 +392,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: the markers that a new layout of the lines
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: the markers that a new layout of the lines
 	/// replaces leave the margin, rather than staying its children for good.
 	/// </summary>
 	[AvaloniaTest]
@@ -405,9 +405,9 @@ internal sealed class SyntaxFoldingTests
 		};
 
 		using SyntaxFolding sut = new(
-			textArea,
 			Language,
-			Rules);
+			Rules,
+			textArea);
 
 		HeadlessWindow.ShowInFluentTheme(textArea);
 
@@ -437,7 +437,7 @@ internal sealed class SyntaxFoldingTests
 	}
 
 	/// <summary>
-	/// <see cref="SyntaxFolding(TextArea, string, SyntaxFoldingRules)" />: the margin of the markers keeps an arrow cursor,
+	/// <see cref="SyntaxFolding(string, SyntaxFoldingRules, TextArea)" />: the margin of the markers keeps an arrow cursor,
 	/// as it would inherit the I-beam of the text area.
 	/// </summary>
 	[AvaloniaTest]
@@ -450,7 +450,7 @@ internal sealed class SyntaxFoldingTests
 		};
 
 		// Act
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Assert
 		// A local keeps the assertion from being skipped by the null-conditional operator when there is no cursor.
@@ -478,7 +478,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new("a\n    b")
 		};
 
-		SyntaxFolding sut = new(textArea, Language, Rules);
+		SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		sut.Dispose();
@@ -505,7 +505,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		FoldingSection? block = sut.FindBlock(5);
@@ -534,7 +534,7 @@ internal sealed class SyntaxFoldingTests
 			.Instance
 			.FindFoldingRules("xml")!;
 
-		using SyntaxFolding sut = new(textArea, "xml", rules);
+		using SyntaxFolding sut = new("xml", rules, textArea);
 
 		FoldingSection outer = GetFoldings(textArea)[0];
 
@@ -566,7 +566,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		FoldingSection block = sut.FindBlock(line)!;
@@ -590,7 +590,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new("a\n    b")
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection folded = GetFoldings(textArea).Single();
 
@@ -617,7 +617,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new("a\n    b")
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		FoldingSection? block = sut.FindFoldedBlock(textArea.Document.GetLineByNumber(2).Offset);
@@ -641,7 +641,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -670,7 +670,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		sut.FoldAll();
@@ -693,7 +693,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -720,7 +720,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(SiblingText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		if (isFolded)
 		{
@@ -748,7 +748,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(SiblingText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -777,7 +777,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		// Act
 		sut.SetBlocksFolded([], isFolded: false);
@@ -800,7 +800,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -828,7 +828,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -857,7 +857,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -884,7 +884,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new(NestedText)
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		FoldingSection[] blocks = GetFoldings(textArea);
 
@@ -913,7 +913,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new("a\nb")
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		textArea
 			.Document
@@ -940,7 +940,7 @@ internal sealed class SyntaxFoldingTests
 			Document = new("a\n    b\nc")
 		};
 
-		using SyntaxFolding sut = new(textArea, Language, Rules);
+		using SyntaxFolding sut = new(Language, Rules, textArea);
 
 		GetFoldings(textArea)
 			.Single()

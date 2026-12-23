@@ -4387,8 +4387,7 @@ internal sealed class DocumentTextEditorTests
 	/// <summary>
 	/// Records every message of a kind that the filter takes as one about the object under test.
 	/// </summary>
-	private static List<TMessage> Capture<TMessage>(Func<TMessage, bool> isAboutSut)
-		where TMessage : class
+	private static List<TMessage> Capture<TMessage>(Func<TMessage, bool> isAboutSut) where TMessage : class
 	{
 		List<TMessage> received = [];
 

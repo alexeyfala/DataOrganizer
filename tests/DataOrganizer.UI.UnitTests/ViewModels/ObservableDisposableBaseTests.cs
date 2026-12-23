@@ -63,7 +63,7 @@ internal sealed class ObservableDisposableBaseTests
 	}
 	#endregion
 
-	#region Helpers
+	#region Nested Types
 	/// <summary>
 	/// Minimal concrete subclass used to exercise the abstract base.
 	/// </summary>

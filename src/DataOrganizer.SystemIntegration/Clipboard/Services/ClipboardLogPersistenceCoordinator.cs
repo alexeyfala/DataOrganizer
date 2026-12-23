@@ -129,13 +129,13 @@ internal sealed class ClipboardLogPersistenceCoordinator :
 
 		_messenger = messenger;
 
+		_saveDebounce = saveDebounce;
+
 		_settingsStore = settingsStore;
 
 		_store = store;
 
 		_timeProvider = timeProvider;
-
-		_saveDebounce = saveDebounce;
 	}
 	#endregion
 

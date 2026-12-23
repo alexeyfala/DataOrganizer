@@ -66,7 +66,7 @@ internal sealed partial class NotifyPropertyChangedExtensionsTests
 	}
 	#endregion
 
-	#region Helpers
+	#region Nested Types
 	/// <summary>
 	/// Simple <see cref="INamed" /> implementation for predicate matching tests.
 	/// </summary>

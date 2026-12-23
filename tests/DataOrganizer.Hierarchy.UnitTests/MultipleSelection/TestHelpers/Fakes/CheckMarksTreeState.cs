@@ -19,15 +19,10 @@ internal sealed class CheckMarksTreeState : ISessionTreeState
 
 	#region Methods
 	/// <inheritdoc />
-	public bool? IsChecked(Guid id) => _checkStates.GetValueOrDefault(id, false);
-
-	/// <inheritdoc />
-	public void SetChecked(Guid id, bool? isChecked) => _checkStates[id] = isChecked;
-	#endregion
-
-	#region Unused
-	/// <inheritdoc />
 	public void Clear() => throw new NotSupportedException();
+
+	/// <inheritdoc />
+	public bool? IsChecked(Guid id) => _checkStates.GetValueOrDefault(id, false);
 
 	/// <inheritdoc />
 	public bool IsExpanded(Guid id) => throw new NotSupportedException();
@@ -37,6 +32,9 @@ internal sealed class CheckMarksTreeState : ISessionTreeState
 
 	/// <inheritdoc />
 	public void Remember(LoadedHierarchy loaded) => throw new NotSupportedException();
+
+	/// <inheritdoc />
+	public void SetChecked(Guid id, bool? isChecked) => _checkStates[id] = isChecked;
 
 	/// <inheritdoc />
 	public void SetExpanded(Guid id, bool isExpanded) => throw new NotSupportedException();

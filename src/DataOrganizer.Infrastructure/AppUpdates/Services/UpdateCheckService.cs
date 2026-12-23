@@ -62,25 +62,25 @@ internal sealed class UpdateCheckService : IUpdateCheckService
 	/// Initializes a new instance of the <see cref="UpdateCheckService" /> class.
 	/// </summary>
 	public UpdateCheckService(
+		IAppSettingsWriter settingsStore,
+		IAppVersionProvider versionProvider,
 		IBuildInfo buildInfo,
 		IHttpClientFactory httpClientFactory,
-		IAppSettingsWriter settingsStore,
 		IJsonSerializer jsonSerializer,
-		TimeProvider timeProvider,
 		ILogger logger,
-		IAppVersionProvider versionProvider)
+		TimeProvider timeProvider)
 	{
 		_buildInfo = buildInfo;
 
 		_httpClientFactory = httpClientFactory;
 
-		_settingsStore = settingsStore;
-
 		_jsonSerializer = jsonSerializer;
 
-		_timeProvider = timeProvider;
-
 		_logger = logger;
+
+		_settingsStore = settingsStore;
+
+		_timeProvider = timeProvider;
 
 		_versionProvider = versionProvider;
 	}

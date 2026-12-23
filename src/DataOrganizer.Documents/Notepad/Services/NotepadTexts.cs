@@ -64,9 +64,9 @@ internal sealed class NotepadTexts : INotepadTexts
 
 		_fileNames = fileNames;
 
-		_textFiles = textFiles;
-
 		_notification = notification;
+
+		_textFiles = textFiles;
 
 		_typingPauseFactory = typingPauseFactory;
 	}

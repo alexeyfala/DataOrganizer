@@ -8,8 +8,7 @@ namespace DataOrganizer.Shared.Common;
 /// Reads and writes an enum as the built-in converter does, but refuses a number that names no member of it; a
 /// combination of flags counts as such a number too.
 /// </summary>
-internal sealed class StrictEnumConverter<TEnum> : JsonConverter<TEnum>
-	where TEnum : struct, Enum
+internal sealed class StrictEnumConverter<TEnum> : JsonConverter<TEnum> where TEnum : struct, Enum
 {
 	#region Data
 	/// <summary>

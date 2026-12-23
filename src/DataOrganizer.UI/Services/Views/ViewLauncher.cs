@@ -525,8 +525,7 @@ internal class ViewLauncher :
 	/// Saves the settings of <paramref name="window" /> by <paramref name="save" /> once, as the window closes; a main
 	/// window then asks for the exit of the application.
 	/// </summary>
-	private void SaveOnClosing<TWindow, TSettings>(TWindow window, Action<TWindow> save)
-		where TWindow : Window
+	private void SaveOnClosing<TWindow, TSettings>(TWindow window, Action<TWindow> save) where TWindow : Window
 	{
 		Observable
 			.FromEventPattern<EventHandler<WindowClosingEventArgs>, WindowClosingEventArgs>(

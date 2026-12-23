@@ -1,7 +1,10 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using Markdig;
+using Markdig.Syntax;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace DataOrganizer.GuardTests.Guards.Tooling;
@@ -14,11 +17,6 @@ namespace DataOrganizer.GuardTests.Guards.Tooling;
 internal sealed partial class PublishRecipeConsistencyTests
 {
 	#region Data
-	/// <summary>
-	/// Line that opens or closes a block of code in Markdown.
-	/// </summary>
-	private const string CodeFence = "```";
-
 	/// <summary>
 	/// Configuration of a Debug recipe, as its heading and its commands name it.
 	/// </summary>
@@ -38,11 +36,6 @@ internal sealed partial class PublishRecipeConsistencyTests
 	/// Configuration of a Release recipe, as its heading and its commands name it.
 	/// </summary>
 	private const string Release = "Release";
-
-	/// <summary>
-	/// Markdown rule between the platforms of the guide.
-	/// </summary>
-	private const string RuleLine = "---";
 	#endregion
 
 	#region Methods
@@ -126,38 +119,26 @@ internal sealed partial class PublishRecipeConsistencyTests
 	}
 
 	/// <summary>
-	/// Splits the guide at its headings and rules outside blocks of code; each part has its trimmed lines after the heading.
+	/// Splits the guide at its headings and at the rules between its platforms.
 	/// </summary>
 	private static IEnumerable<GuideSection> ReadSections()
 	{
-		string heading = string.Empty;
+		string text = RepositoryFiles.ReadText(GuidePath);
 
-		List<string> lines = [];
+		Block[] borders = [.. Markdown
+			.Parse(text)
+			.Where(static x => x is HeadingBlock or ThematicBreakBlock)];
 
-		bool inCode = false;
-
-		foreach (string line in RepositoryFiles.ReadLines(GuidePath))
+		for (int i = 0; i < borders.Length; i++)
 		{
-			if (!inCode && (line.StartsWith('#', StringComparison.Ordinal) || line == RuleLine))
-			{
-				yield return new(heading, string.Join('\n', lines).Trim());
+			SourceSpan border = borders[i].Span;
 
-				heading = line;
+			int start = border.End + 1;
 
-				lines = [];
+			int end = i + 1 < borders.Length ? borders[i + 1].Span.Start : text.Length;
 
-				continue;
-			}
-
-			if (line.StartsWith(CodeFence, StringComparison.Ordinal))
-			{
-				inCode = !inCode;
-			}
-
-			lines.Add(line);
+			yield return new(text[border.Start..start], text[start..end].Trim());
 		}
-
-		yield return new(heading, string.Join('\n', lines).Trim());
 	}
 
 	/// <summary>
@@ -171,8 +152,8 @@ internal sealed partial class PublishRecipeConsistencyTests
 	/// <summary>
 	/// A part of the guide under one heading or rule.
 	/// </summary>
-	/// <param name="Heading">Line of the heading or of the rule; empty for the part before the first one.</param>
-	/// <param name="Text">Trimmed lines of the part after the heading.</param>
+	/// <param name="Heading">Line of the heading or of the rule.</param>
+	/// <param name="Text">Trimmed text of the part after the heading.</param>
 	private sealed record GuideSection(string Heading, string Text);
 	#endregion
 }

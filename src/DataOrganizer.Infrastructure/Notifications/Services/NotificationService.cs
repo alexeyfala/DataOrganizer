@@ -47,10 +47,10 @@ internal sealed class NotificationService : INotificationService
 	/// Sets up a message channel for each snackbar host and one for the toasts.
 	/// </summary>
 	public NotificationService(
-		IDispatcherAccessor dispatcher,
-		ILogger logger,
 		[FromKeyedServices(SnackbarHostIdentifiers.Main)] IMessagePresenter<SnackbarContent> mainSnackbarPresenter,
 		[FromKeyedServices(SnackbarHostIdentifiers.Notepad)] IMessagePresenter<SnackbarContent> notepadSnackbarPresenter,
+		IDispatcherAccessor dispatcher,
+		ILogger logger,
 		IToastPresenter toastPresenter,
 		IUiTimer uiTimer,
 		TimeProvider timeProvider)

@@ -28,18 +28,17 @@ internal sealed class MemberLayoutTests
 	public void Members_Follow_The_Order_Of_CodeMaid()
 	{
 		// Act
-		IReadOnlyList<SyntaxTree> trees = SourceSyntax.GetTrees();
+		TypeDeclarationSyntax[] types = [.. SourceSyntax.EnumerateNodes<TypeDeclarationSyntax>()];
 
 		string[] misplaced =
 		[
-			.. trees
-				.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
+			.. types
 				.Where(CodeMaidMemberOrder.SortsMembersOf)
 				.SelectMany(FindMisplaced)
 		];
 
 		// Assert
-		trees
+		types
 			.Should()
 			.NotBeEmpty();
 
@@ -56,7 +55,7 @@ internal sealed class MemberLayoutTests
 	public void Neighbours_Stand_Apart_By_A_Blank_Line()
 	{
 		// Act
-		SyntaxNeighbours[] neighbours = [.. EnumerateNeighbours()];
+		SyntaxNeighbours[] neighbours = [.. EnumerateMemberLists().SelectMany(SourceSyntax.EnumerateNeighbours)];
 
 		string[] touching =
 		[
@@ -80,18 +79,14 @@ internal sealed class MemberLayoutTests
 	/// <summary>
 	/// Describes a member by its file, its line and its name.
 	/// </summary>
-	private static string Describe(SyntaxNode member) => $"{member.SyntaxTree.FilePath}:{SourceSyntax.GetLine(member, member.SpanStart) + 1} {GetName(member)}";
+	private static string Describe(SyntaxNode member) => SymbolDescription.Describe(member.GetLocation(), GetName(member));
 
 	/// <summary>
 	/// Enumerates the members of every type and the values of every enum, one list per type.
 	/// </summary>
 	private static IEnumerable<IReadOnlyList<SyntaxNode>> EnumerateMemberLists()
 	{
-		IEnumerable<BaseTypeDeclarationSyntax> types = SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>());
-
-		foreach (BaseTypeDeclarationSyntax type in types)
+		foreach (BaseTypeDeclarationSyntax type in SourceSyntax.EnumerateNodes<BaseTypeDeclarationSyntax>())
 		{
 			yield return type switch
 			{
@@ -103,57 +98,16 @@ internal sealed class MemberLayoutTests
 	}
 
 	/// <summary>
-	/// Enumerates every pair of neighbouring members of a type and of neighbouring values of an enum.
-	/// </summary>
-	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
-	{
-		foreach (IReadOnlyList<SyntaxNode> members in EnumerateMemberLists())
-		{
-			for (int i = 1; i < members.Count; i++)
-			{
-				yield return new()
-				{
-					Next = members[i],
-					Previous = members[i - 1]
-				};
-			}
-		}
-	}
-
-	/// <summary>
 	/// Finds the members of a type that stand below a neighbour of their region that CodeMaid puts after them.
 	/// </summary>
 	private static IEnumerable<string> FindMisplaced(TypeDeclarationSyntax type)
 	{
-		Stack<int> regions = new();
-
-		Dictionary<int, MemberDeclarationSyntax> lastByRegion = [];
-
-		int opened = 0;
-
-		foreach (MemberDeclarationSyntax member in type.Members)
-		{
-			foreach (SyntaxTrivia directive in member.GetLeadingTrivia().Where(static x => x.IsDirective))
-			{
-				if (directive.IsKind(SyntaxKind.RegionDirectiveTrivia))
-				{
-					regions.Push(++opened);
-				}
-				else if (directive.IsKind(SyntaxKind.EndRegionDirectiveTrivia))
-				{
-					regions.TryPop(out _);
-				}
-			}
-
-			int region = regions.TryPeek(out int innermost) ? innermost : 0;
-
-			if (lastByRegion.TryGetValue(region, out MemberDeclarationSyntax? previous) && CodeMaidMemberOrder.Compare(previous, member) > 0)
-			{
-				yield return $"{Describe(member)} stands below {GetName(previous)}";
-			}
-
-			lastByRegion[region] = member;
-		}
+		return type
+			.Members
+			.GroupBy(RegionReader.FindRegion)
+			.SelectMany(static x => SourceSyntax.EnumerateNeighbours([.. x]))
+			.Where(static x => CodeMaidMemberOrder.Compare((MemberDeclarationSyntax)x.Previous, (MemberDeclarationSyntax)x.Next) > 0)
+			.Select(static x => $"{Describe(x.Next)} stands below {GetName(x.Previous)}");
 	}
 
 	/// <summary>

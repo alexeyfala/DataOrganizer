@@ -15,16 +15,14 @@ internal sealed class MarkupBindingReaderTests
 	#region Methods
 	/// <summary>
 	/// <see cref="MarkupBindingReader.Read" />: the target of a binding is the property it sets, without its owner: the
-	/// attribute that holds it, the property element around it, a multi-binding between them passed over, or the property
-	/// of the setter whose value it is; none when nothing around it names a property.
+	/// attribute that holds it, the property element around it, or the property of the setter whose value it is; none when
+	/// nothing around it names a property.
 	/// </summary>
 	[TestCase("<TextBlock Text=\"{Binding Name}\" />", "Text")]
 	[TestCase("<Border xmlns:a=\"urn:a\" a:Assist.IsOn=\"{Binding Flag}\" />", "IsOn")]
 	[TestCase("<TextBlock><TextBlock.Text><Binding Path=\"Name\" /></TextBlock.Text></TextBlock>", "Text")]
-	[TestCase("<Button><Button.IsVisible><MultiBinding><Binding Path=\"Shown\" /></MultiBinding></Button.IsVisible></Button>", "IsVisible")]
 	[TestCase("<Setter Property=\"AutomationProperties.Name\" Value=\"{Binding Title}\" />", "Name")]
 	[TestCase("<Setter Property=\"Margin\"><Binding Path=\"Gap\" /></Setter>", "Margin")]
-	[TestCase("<Setter Property=\"IsVisible\"><MultiBinding><Binding Path=\"Shown\" /></MultiBinding></Setter>", "IsVisible")]
 	[TestCase("<Setter Property=\"Width\"><Setter.Value><Binding Path=\"Size\" /></Setter.Value></Setter>", "Width")]
 	[TestCase("<Grid><Binding Path=\"Size\" /></Grid>", null)]
 	public void Read_Finds_The_Property_A_Binding_Sets(string markup, string? expected)
@@ -39,12 +37,32 @@ internal sealed class MarkupBindingReaderTests
 	}
 
 	/// <summary>
-	/// <see cref="MarkupBindingReader.Read" />: a value that is no binding, and a multi-binding itself, give no binding.
+	/// <see cref="MarkupBindingReader.Read" />: a multi-binding and the binding inside it set the same property, the one of
+	/// the property element or of the setter around them.
+	/// </summary>
+	[TestCase("<Button><Button.IsVisible><MultiBinding><Binding Path=\"Shown\" /></MultiBinding></Button.IsVisible></Button>")]
+	[TestCase("<Setter Property=\"IsVisible\"><MultiBinding><Binding Path=\"Shown\" /></MultiBinding></Setter>")]
+	public void Read_Gives_A_Multi_Binding_And_Its_Bindings_One_Property(string markup)
+	{
+		// Act
+		MarkupBinding[] bindings = [.. MarkupBindingReader.Read(XDocument.Parse(markup))];
+
+		// Assert
+		bindings.Select(static x => x.TypeName)
+			.Should()
+			.Equal("MultiBinding", "Binding");
+
+		bindings.Select(static x => x.Target)
+			.Should()
+			.Equal("IsVisible", "IsVisible");
+	}
+
+	/// <summary>
+	/// <see cref="MarkupBindingReader.Read" />: a value that is no binding gives none.
 	/// </summary>
 	[TestCase("<TextBlock Text=\"Name\" />")]
 	[TestCase("<TextBlock Text=\"{StaticResource Name}\" />")]
 	[TestCase("<TextBlock Text=\"{x:Static Texts.Name}\" />")]
-	[TestCase("<TextBlock><TextBlock.Text><MultiBinding /></TextBlock.Text></TextBlock>")]
 	public void Read_Leaves_Out_What_Is_No_Binding(string markup)
 	{
 		// Act

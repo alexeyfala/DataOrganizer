@@ -49,7 +49,7 @@
 
 				<Interaction.Behaviors>
 					<text:SearchHighlightBehavior
-						Query="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).SearchText}"
+						Query="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).SearchText, Mode=OneWay}"
 						SourceText="{Binding Text, Mode=OneTime}" />
 				</Interaction.Behaviors>
 			</controls:SensitiveTextBlock>
@@ -88,7 +88,7 @@
 			HorizontalContentAlignment="Stretch"
 			security:RevealAssist.IsRevealed="{Binding #RevealEye.IsChecked, Mode=OneWay}"
 			Background="{StaticResource MaterialDividerBrush}"
-			Classes.active="{Binding IsActive}"
+			Classes.active="{Binding IsActive, Mode=OneWay}"
 			Command="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).RestoreEntryCommand}"
 			CommandParameter="{Binding}"
 			Cursor="Arrow"
@@ -114,7 +114,7 @@
 
 			<Interaction.Behaviors>
 				<windowBehaviors:CloseWindowOnClickBehavior
-					KeepOpen="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).KeepOpen}"
+					KeepOpen="{Binding $parent[Window].((windows:ClipboardLogViewModel)DataContext).KeepOpen, Mode=OneWay}"
 					Window="{Binding $parent[Window]}" />
 			</Interaction.Behaviors>
 
@@ -122,7 +122,7 @@
 				<ContentControl
 					Classes.revealed="{Binding #RevealEye.IsChecked, Mode=OneWay}"
 					Classes.sensitive="{Binding IsSensitive, Mode=OneTime}"
-					Content="{Binding}">
+					Content="{Binding Mode=OneWay}">
 					<ContentControl.Styles>
 						<Style Selector="ContentControl.sensitive:not(.revealed)">
 							<Setter Property="Effect">
@@ -165,6 +165,7 @@
 						<StackPanel.MinHeight>
 							<Binding
 								ElementName="TypeGlyphBadge"
+								Mode="OneWay"
 								Path="Bounds.Height" />
 						</StackPanel.MinHeight>
 
@@ -173,7 +174,7 @@
 							Background="{StaticResource MaterialCardBackgroundBrush}"
 							Classes="primary"
 							Cursor="Hand"
-							IsVisible="{Binding $parent[Button].IsPointerOver}"
+							IsVisible="{Binding $parent[Button].IsPointerOver, Mode=OneWay}"
 							Theme="{StaticResource MaterialFlatButton}"
 							ToolTip.Tip="{x:Static prop:Strings.Delete}">
 
@@ -207,7 +208,9 @@
 										Mode="OneWay"
 										Path="IsPinned" />
 
-									<Binding Path="$parent[Button].IsPointerOver" />
+									<Binding
+										Mode="OneWay"
+										Path="$parent[Button].IsPointerOver" />
 								</MultiBinding>
 							</ToggleButton.IsVisible>
 
@@ -253,7 +256,7 @@
 							Cursor="Hand"
 							FontFamily="Segoe UI Emoji"
 							FontSize="12.0"
-							IsVisible="{Binding IsUrl}"
+							IsVisible="{Binding IsUrl, Mode=OneTime}"
 							ToolTip.Tip="{x:Static prop:Strings.OpenInBrowser}" />
 					</StackPanel>
 
@@ -276,11 +279,14 @@
 										Mode="OneTime"
 										Path="IsSensitive" />
 
-									<Binding Path="$parent[Button].IsPointerOver" />
+									<Binding
+										Mode="OneWay"
+										Path="$parent[Button].IsPointerOver" />
 
 									<!--  Hide the eye while the pointer is over the type-glyph badge.  -->
 									<Binding
 										ElementName="TypeGlyphBadge"
+										Mode="OneWay"
 										Path="!IsPointerOver" />
 								</MultiBinding>
 							</ToggleButton.IsVisible>

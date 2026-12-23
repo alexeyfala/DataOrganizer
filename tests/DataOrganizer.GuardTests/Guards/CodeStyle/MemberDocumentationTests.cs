@@ -5,7 +5,6 @@ using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
@@ -26,7 +25,7 @@ internal sealed class MemberDocumentationTests
 	public void Explicit_Implementations_Carry_A_Summary()
 	{
 		// Act
-		MemberDeclarationSyntax[] members = [.. EnumerateMembers()];
+		MemberDeclarationSyntax[] members = [.. SourceSyntax.EnumerateNodes<MemberDeclarationSyntax>()];
 
 		string[] undocumented =
 		[
@@ -53,7 +52,7 @@ internal sealed class MemberDocumentationTests
 	public void Partial_Parts_Carry_Their_Own_Summary()
 	{
 		// Act
-		MemberDeclarationSyntax[] members = [.. EnumerateMembers()];
+		MemberDeclarationSyntax[] members = [.. SourceSyntax.EnumerateNodes<MemberDeclarationSyntax>()];
 
 		string[] undocumented =
 		[
@@ -77,22 +76,7 @@ internal sealed class MemberDocumentationTests
 	/// <summary>
 	/// Describes a member by its file, its line and its name.
 	/// </summary>
-	private static string Describe(MemberDeclarationSyntax member)
-	{
-		int line = SourceSyntax.GetLine(member, member.SpanStart);
-
-		return $"{member.SyntaxTree.FilePath}:{line + 1} {CodeMaidMemberOrder.GetName(member)}";
-	}
-
-	/// <summary>
-	/// Enumerates the types and members of every hand-written source file.
-	/// </summary>
-	private static IEnumerable<MemberDeclarationSyntax> EnumerateMembers()
-	{
-		return SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<MemberDeclarationSyntax>());
-	}
+	private static string Describe(MemberDeclarationSyntax member) => SymbolDescription.Describe(member.GetLocation(), CodeMaidMemberOrder.GetName(member));
 
 	/// <summary>
 	/// Gets the name of an element of a documentation comment, or an empty name for text.

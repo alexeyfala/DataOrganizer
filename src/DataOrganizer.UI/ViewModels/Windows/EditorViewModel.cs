@@ -1086,8 +1086,8 @@ internal sealed partial class EditorViewModel :
 	public EditorViewModel(
 		EditingFilesViewModel editingFiles,
 		IAppSettingsStore settingsStore,
-		IAutoLockService autoLock,
 		IAutoLockControl autoLockControl,
+		IAutoLockService autoLock,
 		ICheckMarks checkMarks,
 		IClipboardTextWriter clipboardWriter,
 		IConfirmationPrompt confirmationPrompt,
@@ -1182,9 +1182,9 @@ internal sealed partial class EditorViewModel :
 
 		_openFilesCloser = openFilesCloser;
 
-		_protectionScenarios = protectionScenarios;
-
 		_propertyWriter = propertyWriter;
+
+		_protectionScenarios = protectionScenarios;
 
 		_seeding = seeding;
 

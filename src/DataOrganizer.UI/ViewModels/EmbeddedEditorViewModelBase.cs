@@ -317,8 +317,7 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	/// Reads the stored editor state; <c>null</c> when there is none or it cannot be read, and then
 	/// <paramref name="replacement" /> takes its place unless the read-only mode is on.
 	/// </summary>
-	protected async Task<TState?> ReadEditorStateAsync<TState>(TState replacement)
-		where TState : struct
+	protected async Task<TState?> ReadEditorStateAsync<TState>(TState replacement) where TState : struct
 	{
 		string? value = _initialEditorState ?? await _editorStateStore
 			.ReadAsync(FileId)

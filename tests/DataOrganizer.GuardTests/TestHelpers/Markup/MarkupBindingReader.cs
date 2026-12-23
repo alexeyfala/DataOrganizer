@@ -2,6 +2,7 @@ using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.TestHelpers.Markup;
@@ -45,7 +46,12 @@ internal static class MarkupBindingReader
 	/// <summary>
 	/// Types of a binding, as a markup extension and as an element.
 	/// </summary>
-	private static readonly string[] BindingTypeNames = ["Binding", "CompiledBinding", "ReflectionBinding", "TemplateBinding"];
+	private static readonly string[] BindingTypeNames = ["Binding", "CompiledBinding", MultiBindingName, "ReflectionBinding", "TemplateBinding"];
+
+	/// <summary>
+	/// Members of a binding that name its source.
+	/// </summary>
+	private static readonly string?[] SourceNames = ["ElementName", "RelativeSource", "Source"];
 	#endregion
 
 	#region Methods
@@ -60,6 +66,8 @@ internal static class MarkupBindingReader
 			{
 				yield return new()
 				{
+					HasSource = element.Attributes().Any(static x => SourceNames.Contains(x.Name.LocalName)),
+					Line = ((IXmlLineInfo)element).LineNumber,
 					Mode = element.Attribute(ModeName)?.Value,
 					Path = element.Attribute(PathName)?.Value,
 					Target = FindElementTarget(element),
@@ -76,6 +84,8 @@ internal static class MarkupBindingReader
 
 				yield return new()
 				{
+					HasSource = extension.Arguments.Any(static x => SourceNames.Contains(x.Name)),
+					Line = ((IXmlLineInfo)attribute).LineNumber,
 					Mode = extension.Arguments.FirstOrDefault(static x => x.Name == ModeName)?.Literal,
 					Path = extension.Arguments.FirstOrDefault(static x => x.Name is null or PathName)?.Literal,
 					Target = FindTarget(element, attribute.Name.LocalName),

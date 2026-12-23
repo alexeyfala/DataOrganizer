@@ -34,7 +34,7 @@ See the [README](../README.md#build-from-source) for platform-specific notes.
 
 Please make sure the test suite passes before opening a pull request:
 
-```bash
+```shell
 dotnet test DataOrganizerApp.Tests.slnf
 ```
 
@@ -46,7 +46,7 @@ whole solution can leave them out:
 - `Guard` — the tests that read the files of the repository (the solution file,
   `Directory.Build.props`, `.vscode`, the markup) instead of exercising the application.
 
-```bash
+```shell
 dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&TestCategory!=Guard"
 ```
 

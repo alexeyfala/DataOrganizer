@@ -27,7 +27,7 @@
 	WindowStartupLocation="Manual">
 
 	<Interaction.Behaviors>
-		<windowBehaviors:CloseWindowOnDeactivatedBehavior KeepOpen="{Binding KeepOpen}" />
+		<windowBehaviors:CloseWindowOnDeactivatedBehavior KeepOpen="{Binding KeepOpen, Mode=OneWay}" />
 
 		<KeyDownTrigger
 			Key="Escape"
@@ -143,35 +143,35 @@
 						Classes="typeChip"
 						Content="{x:Static sharedConstants:Glyphs.Clipboard}"
 						GroupName="ClipboardTypeFilter"
-						IsChecked="{Binding ActiveFilter, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.All}}"
+						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.All}}"
 						ToolTip.Tip="{x:Static prop:Strings.All}" />
 
 					<RadioButton
 						Classes="typeChip"
 						Content="{x:Static sharedConstants:Glyphs.Memo}"
 						GroupName="ClipboardTypeFilter"
-						IsChecked="{Binding ActiveFilter, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Text}}"
+						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Text}}"
 						ToolTip.Tip="{x:Static prop:Strings.Text}" />
 
 					<RadioButton
 						Classes="typeChip"
 						Content="{x:Static sharedConstants:Glyphs.Link}"
 						GroupName="ClipboardTypeFilter"
-						IsChecked="{Binding ActiveFilter, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Url}}"
+						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Url}}"
 						ToolTip.Tip="{x:Static prop:Strings.Hyperlink}" />
 
 					<RadioButton
 						Classes="typeChip"
 						Content="{x:Static sharedConstants:Glyphs.FramedPicture}"
 						GroupName="ClipboardTypeFilter"
-						IsChecked="{Binding ActiveFilter, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Image}}"
+						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Image}}"
 						ToolTip.Tip="{x:Static prop:Strings.Image}" />
 
 					<RadioButton
 						Classes="typeChip"
 						Content="{x:Static sharedConstants:Glyphs.CardIndexDividers}"
 						GroupName="ClipboardTypeFilter"
-						IsChecked="{Binding ActiveFilter, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Files}}"
+						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Files}}"
 						ToolTip.Tip="{x:Static prop:Strings.Files}" />
 				</StackPanel>
 
@@ -184,7 +184,7 @@
 					CornerRadius="4.0">
 					<TextBox
 						Classes="clearButton SearchTextBoxStyle"
-						IsEnabled="{Binding IsSearchEnabled}"
+						IsEnabled="{Binding IsSearchEnabled, Mode=OneWay}"
 						Text="{Binding SearchText, Mode=TwoWay}" />
 				</Border>
 
@@ -199,9 +199,13 @@
 
 						<ItemsControl.Margin>
 							<MultiBinding Converter="{x:Static converters:AppConverters.ScrollGutter}">
-								<Binding Path="$parent[ScrollViewer].Extent.Height" />
+								<Binding
+									Mode="OneWay"
+									Path="$parent[ScrollViewer].Extent.Height" />
 
-								<Binding Path="$parent[ScrollViewer].Viewport.Height" />
+								<Binding
+									Mode="OneWay"
+									Path="$parent[ScrollViewer].Viewport.Height" />
 							</MultiBinding>
 						</ItemsControl.Margin>
 

@@ -323,7 +323,7 @@
 					<Button
 						Classes="primary"
 						Command="{Binding ShowCustomClipboardCommand}"
-						IsVisible="{Binding IsClipboardHistoryEnabled}"
+						IsVisible="{Binding IsClipboardHistoryEnabled, Mode=OneWay}"
 						Theme="{StaticResource CustomClipboardButtonTheme}" />
 
 					<Panel>

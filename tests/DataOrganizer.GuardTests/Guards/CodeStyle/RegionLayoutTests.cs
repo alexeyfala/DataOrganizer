@@ -1,7 +1,9 @@
 using AwesomeAssertions;
+using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.TestSupport.Guards;
 using DataOrganizer.TestSupport.Guards.Dto;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,13 +12,18 @@ using System.Text.RegularExpressions;
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
 
 /// <summary>
-/// Guards the order of the regions that lay out the members of a type.
+/// Guards the regions that lay out the members of a type: their order and the one that holds the nested types.
 /// </summary>
 [Guard]
 [TestFixture]
-internal sealed partial class RegionOrderTests
+internal sealed partial class RegionLayoutTests
 {
 	#region Data
+	/// <summary>
+	/// Region that holds the types nested in a type.
+	/// </summary>
+	private const string NestedTypesRegion = "Nested Types";
+
 	/// <summary>
 	/// Regions that lay out the members of a type, in the order a type holds them.
 	/// </summary>
@@ -33,7 +40,7 @@ internal sealed partial class RegionOrderTests
 		"Event Handlers",
 		"Methods",
 		"Helpers",
-		"Nested Types"
+		NestedTypesRegion
 	];
 	#endregion
 
@@ -59,9 +66,47 @@ internal sealed partial class RegionOrderTests
 			.Should()
 			.HaveCount(0);
 	}
+
+	/// <summary>
+	/// Every type nested in another, an enum and a delegate included, stands in the region
+	/// <see cref="NestedTypesRegion" /> of that type.
+	/// </summary>
+	[Test]
+	public void Nested_Types_Stand_In_Their_Own_Region()
+	{
+		// Act
+		MemberDeclarationSyntax[] types = [.. EnumerateNestedTypes()];
+
+		string[] misplaced =
+		[
+			.. types
+				.Where(static x => GetRegionName(x) != NestedTypesRegion)
+				.Select(static x => SymbolDescription.Describe(x.GetLocation(), $"{CodeMaidMemberOrder.GetName(x)} stands in {GetRegionName(x)}"))
+		];
+
+		// Assert
+		types
+			.Should()
+			.NotBeEmpty();
+
+		misplaced
+			.Should()
+			.HaveCount(0);
+	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Enumerates every type nested in another.
+	/// </summary>
+	private static IEnumerable<MemberDeclarationSyntax> EnumerateNestedTypes()
+	{
+		return SourceSyntax
+			.EnumerateNodes<TypeDeclarationSyntax>()
+			.SelectMany(static x => x.Members)
+			.Where(static x => x is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax);
+	}
+
 	/// <summary>
 	/// Finds the opening brace of the body of a type from the end of its name, or <c>-1</c> for a type without a body.
 	/// </summary>
@@ -129,6 +174,14 @@ internal sealed partial class RegionOrderTests
 				previous = name;
 			}
 		}
+	}
+
+	/// <summary>
+	/// Gets the name of the region that holds a member, or the words <c>no region</c>.
+	/// </summary>
+	private static string GetRegionName(MemberDeclarationSyntax member)
+	{
+		return RegionReader.FindRegion(member) is { } region ? RegionReader.GetName(region) : "no region";
 	}
 
 	/// <summary>

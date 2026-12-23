@@ -64,9 +64,9 @@ internal abstract class ExplorerNodeViewModelBase : ObservableDisposableBase
 	/// </summary>
 	protected ExplorerNodeViewModelBase(ExplorerItemDtoBase model, ISessionTreeState treeState)
 	{
-		Model = model;
-
 		_treeState = treeState;
+
+		Model = model;
 	}
 	#endregion
 

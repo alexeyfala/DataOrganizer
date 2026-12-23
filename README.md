@@ -71,7 +71,7 @@ dotnet run --project src/DataOrganizer.Desktop
 
 On macOS, run the platform host instead:
 
-```bash
+```shell
 dotnet run --project src/DataOrganizer.MacOS
 ```
 

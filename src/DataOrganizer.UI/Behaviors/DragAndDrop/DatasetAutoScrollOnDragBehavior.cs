@@ -13,9 +13,7 @@ namespace DataOrganizer.UI.Behaviors.DragAndDrop;
 /// Scrolls the associated <see cref="ScrollViewer" /> vertically while a record drag hovers near its
 /// top or bottom edge, so distant drop targets can be reached during the drag.
 /// </summary>
-internal sealed class DatasetAutoScrollOnDragBehavior :
-	StyledElementBehavior<ScrollViewer>,
-	IRecipient<DatasetRecordDragEndedMessage>
+internal sealed class DatasetAutoScrollOnDragBehavior : StyledElementBehavior<ScrollViewer>, IRecipient<DatasetRecordDragEndedMessage>
 {
 	#region Properties
 	/// <summary>

@@ -400,8 +400,7 @@ internal sealed class DialogService :
 	/// <summary>
 	/// Shows the view of a view model in a dialog host; the task ends with the result of the dialog when it closes.
 	/// </summary>
-	private Task<object?> ShowDialogAsync<TView>(object viewModel, string dialogHostIdentifier = DialogHostIdentifiers.Main)
-		where TView : UserControl
+	private Task<object?> ShowDialogAsync<TView>(object viewModel, string dialogHostIdentifier = DialogHostIdentifiers.Main) where TView : UserControl
 	{
 		return DialogHost.Show(
 			_viewFactory.CreateUserControl<TView>(viewModel),

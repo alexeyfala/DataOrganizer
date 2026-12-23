@@ -87,9 +87,9 @@ internal sealed class SyntaxFolding : IDisposable
 	/// Installs the folding into the text area and finds the blocks of its text.
 	/// </summary>
 	public SyntaxFolding(
-		TextArea textArea,
 		string language,
-		SyntaxFoldingRules rules)
+		SyntaxFoldingRules rules,
+		TextArea textArea)
 	{
 		// The manager takes the document the text area has now and keeps it.
 		Document = textArea.Document;

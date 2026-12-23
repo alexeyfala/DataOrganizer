@@ -26,8 +26,8 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 /// </summary>
 internal sealed partial class ClipboardLogViewModel :
 	ObservableObject,
-	IRecipient<ClipboardLogEntryCountChangedMessage>,
-	IDisposable
+	IDisposable,
+	IRecipient<ClipboardLogEntryCountChangedMessage>
 {
 	#region Properties
 	/// <summary>

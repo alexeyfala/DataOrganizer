@@ -95,8 +95,8 @@ internal sealed class DbAccess :
 		IDbContextService dbContextService,
 		IDbMaintenance dbMaintenance,
 		IExplorerItemRepository explorerItemRepository,
-		IFileRepository fileRepository,
 		IFileEraser fileEraser,
+		IFileRepository fileRepository,
 		IFileSystem fileSystem,
 		IFolderRepository folderRepository,
 		IHotkeysRepository hotkeysRepository,
@@ -109,9 +109,9 @@ internal sealed class DbAccess :
 
 		_explorerItemRepository = explorerItemRepository;
 
-		_fileRepository = fileRepository;
-
 		_fileEraser = fileEraser;
+
+		_fileRepository = fileRepository;
 
 		_fileSystem = fileSystem;
 
@@ -340,10 +340,10 @@ internal sealed class DbAccess :
 		}
 
 		return new DatabaseBackup(
-			backupFilePath,
 			_fileEraser,
 			_fileSystem,
-			_logger);
+			_logger,
+			backupFilePath);
 	}
 
 	/// <inheritdoc />

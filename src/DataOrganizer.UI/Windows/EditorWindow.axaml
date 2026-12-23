@@ -274,8 +274,8 @@
 								<ToggleButton
 									x:Name="MultipleSelectionSwitch"
 									Classes="primary"
-									Command="{Binding SetMultipleSelectionCommand, Mode=OneWay}"
-									CommandParameter="{Binding $self.IsChecked, Mode=OneWay}"
+									Command="{Binding SetMultipleSelectionCommand}"
+									CommandParameter="{Binding $self.IsChecked}"
 									Content="{materialIcons:MaterialIconTextExt Kind=OrderBoolAscendingVariant,
 									                                            IconSize={StaticResource ToolBarIconSize}}"
 									IsChecked="{Binding IsMultipleSelection, Mode=OneWay}"
@@ -285,8 +285,8 @@
 								<ToggleButton
 									x:Name="CheckAllSwitch"
 									Classes="primary"
-									Command="{Binding SetCheckAllCommand, Mode=OneWay}"
-									CommandParameter="{Binding $self.IsChecked, Mode=OneWay}"
+									Command="{Binding SetCheckAllCommand}"
+									CommandParameter="{Binding $self.IsChecked}"
 									Content="{materialIcons:MaterialIconTextExt Kind=CheckboxMultipleOutline,
 									                                            IconSize={StaticResource ToolBarIconSize}}"
 									IsChecked="{Binding IsCheckAll, Mode=OneWay}"
@@ -411,7 +411,7 @@
 												ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
 												HighlightSignal="{Binding HighlightSignal, Mode=OneWay}"
 												ScrollSignal="{Binding ScrollSignal, Mode=OneWay}"
-												SelectCommand="{Binding SelectObjectCommand, Mode=OneWay}"
+												SelectCommand="{Binding SelectObjectCommand}"
 												ShowSignal="{Binding ShowSignal, Mode=OneWay}" />
 										</Interaction.Behaviors>
 
@@ -498,6 +498,7 @@
 
 								<TextBlock
 									Grid.Column="0"
+									Margin="3.0,0.0,0.0,0.0"
 									FontWeight="SemiBold"
 									Text="{Binding HierarchySummary, Mode=OneWay}" />
 

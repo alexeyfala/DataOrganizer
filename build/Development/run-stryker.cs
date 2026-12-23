@@ -400,9 +400,9 @@ namespace DataOrganizer.Build
 		/// Initializes a new instance of the <see cref="ProjectSurvey" /> class.
 		/// </summary>
 		private ProjectSurvey(
-			IReadOnlyList<StrykerProject> paired,
 			IReadOnlyList<string> unreferenced,
-			IReadOnlyList<string> withViews)
+			IReadOnlyList<string> withViews,
+			IReadOnlyList<StrykerProject> paired)
 		{
 			Paired = paired;
 
@@ -456,7 +456,10 @@ namespace DataOrganizer.Build
 				}
 			}
 
-			return new ProjectSurvey(paired, unreferenced, withViews);
+			return new ProjectSurvey(
+				unreferenced,
+				withViews,
+				paired);
 		}
 
 		/// <summary>

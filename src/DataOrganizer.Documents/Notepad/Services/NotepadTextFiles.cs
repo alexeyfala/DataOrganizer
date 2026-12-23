@@ -53,11 +53,11 @@ internal sealed class NotepadTextFiles : INotepadFileList, INotepadTextFiles
 
 		_fileEraser = fileEraser;
 
+		_fileFilter = fileFilter;
+
 		_fileSystem = fileSystem;
 
 		_logger = logger;
-
-		_fileFilter = fileFilter;
 	}
 	#endregion
 

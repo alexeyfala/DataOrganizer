@@ -92,8 +92,8 @@
 		<CheckBox
 			AutomationProperties.Name="{Binding Model.Name, Mode=OneWay}"
 			Classes="RowCheckBoxStyle"
-			Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ToggleCheckCommand, Mode=OneWay}"
-			CommandParameter="{Binding Model, Mode=OneWay}"
+			Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ToggleCheckCommand}"
+			CommandParameter="{Binding Model}"
 			IsChecked="{Binding IsChecked, Mode=OneWay}" />
 	</DataTemplate>
 
@@ -101,7 +101,7 @@
 	<TreeDataTemplate
 		x:Key="FolderInTreeViewTemplate"
 		x:DataType="nodes:FolderNodeViewModel"
-		ItemsSource="{Binding ShownChildren, DataType={x:Type nodes:ExplorerNodeViewModelBase}, Mode=OneTime}">
+		ItemsSource="{Binding ShownChildren, Mode=OneTime, DataType={x:Type nodes:ExplorerNodeViewModelBase}}">
 		<DockPanel>
 			<!--  The hover circle of the check box reaches past the box, so the wrapper does not clip it.  -->
 			<ContentControl

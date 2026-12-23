@@ -4,7 +4,6 @@ using DataOrganizer.TestSupport.Guards;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.CodeStyle;
@@ -32,7 +31,7 @@ internal sealed class RecordTests
 	public void Positional_Records_Take_At_Most_Two_Data_Members()
 	{
 		// Act
-		RecordDeclarationSyntax[] records = [.. EnumerateRecords()];
+		RecordDeclarationSyntax[] records = [.. SourceSyntax.EnumerateNodes<RecordDeclarationSyntax>()];
 
 		string[] wide =
 		[
@@ -61,7 +60,9 @@ internal sealed class RecordTests
 		// Act
 		PropertyDeclarationSyntax[] properties =
 		[
-			.. EnumerateRecords().SelectMany(static x => x.Members.OfType<PropertyDeclarationSyntax>())
+			.. SourceSyntax
+				.EnumerateNodes<RecordDeclarationSyntax>()
+				.SelectMany(static x => x.Members.OfType<PropertyDeclarationSyntax>())
 		];
 
 		string[] mutable =
@@ -101,31 +102,14 @@ internal sealed class RecordTests
 	/// <summary>
 	/// Describes a property by its file, its line and its name.
 	/// </summary>
-	private static string Describe(PropertyDeclarationSyntax property)
-	{
-		int line = SourceSyntax.GetLine(property, property.Identifier.SpanStart);
-
-		return $"{property.SyntaxTree.FilePath}:{line + 1} {property.Identifier.ValueText}";
-	}
+	private static string Describe(PropertyDeclarationSyntax property) => SymbolDescription.Describe(property.Identifier.GetLocation(), property.Identifier.ValueText);
 
 	/// <summary>
 	/// Describes a record by its file, its line, its name and the number of its data members.
 	/// </summary>
 	private static string Describe(RecordDeclarationSyntax record)
 	{
-		int line = SourceSyntax.GetLine(record, record.Identifier.SpanStart);
-
-		return $"{record.SyntaxTree.FilePath}:{line + 1} {record.Identifier.ValueText} ({CountDataMembers(record)})";
-	}
-
-	/// <summary>
-	/// Enumerates the records of every hand-written source file.
-	/// </summary>
-	private static IEnumerable<RecordDeclarationSyntax> EnumerateRecords()
-	{
-		return SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>());
+		return SymbolDescription.Describe(record.Identifier.GetLocation(), $"{record.Identifier.ValueText} ({CountDataMembers(record)})");
 	}
 
 	/// <summary>

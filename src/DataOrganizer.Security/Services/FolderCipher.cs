@@ -57,13 +57,13 @@ internal sealed class FolderCipher : IFolderCipher
 	public FolderCipher(
 		IBackedUpWriter backedUpWriter,
 		IContentKeys contentKeys,
-		IEncryptedContentWriter contentWriter,
-		IFolderContentsConverter converter,
 		IDbFailureReporter dbFailureReporter,
-		IPasswordDekWrapper encryption,
+		IEncryptedContentWriter contentWriter,
 		IEncryptionFailureReporter encryptionFailureReporter,
+		IFolderContentsConverter converter,
 		IKeeperDekWriter keeperDekWriter,
-		INotificationService notification)
+		INotificationService notification,
+		IPasswordDekWrapper encryption)
 	{
 		_backedUpWriter = backedUpWriter;
 

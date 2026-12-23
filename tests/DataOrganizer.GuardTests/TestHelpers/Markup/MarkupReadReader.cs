@@ -1,5 +1,4 @@
 using DataOrganizer.GuardTests.TestHelpers.Markup.Dto;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -9,7 +8,7 @@ namespace DataOrganizer.GuardTests.TestHelpers.Markup;
 
 /// <summary>
 /// Reads the names of the properties that a markup document reads: the members of the paths of its bindings, the targets
-/// of the bindings that may write back, the members of <c>x:Static</c> and the properties of the conditions of selectors.
+/// of the bindings that write back, the members of <c>x:Static</c> and the properties of the conditions of selectors.
 /// </summary>
 internal static partial class MarkupReadReader
 {
@@ -18,12 +17,6 @@ internal static partial class MarkupReadReader
 	/// Attribute of a style that holds its selector.
 	/// </summary>
 	private const string SelectorName = "Selector";
-
-	/// <summary>
-	/// Modes of a binding that read its target to write the source; a binding without a mode takes the default mode of its
-	/// target, which may be one of them.
-	/// </summary>
-	private static readonly string?[] WritingModes = [null, "TwoWay", "OneWayToSource"];
 	#endregion
 
 	#region Methods
@@ -81,13 +74,13 @@ internal static partial class MarkupReadReader
 	private static partial Regex ConditionRegex();
 
 	/// <summary>
-	/// Enumerates the names a binding reads: the members of its path and its target when it may write back.
+	/// Enumerates the names a binding reads: the members of its path and its target when it writes back.
 	/// </summary>
 	private static IEnumerable<string> EnumerateBindingNames(MarkupBinding binding)
 	{
 		IEnumerable<string> pathNames = binding.Path is { } path ? EnumeratePathNames(path) : [];
 
-		return binding.Target is { } target && WritingModes.Contains(binding.Mode)
+		return binding.Target is { } target && binding.WritesSource
 			? pathNames.Append(target)
 			: pathNames;
 	}

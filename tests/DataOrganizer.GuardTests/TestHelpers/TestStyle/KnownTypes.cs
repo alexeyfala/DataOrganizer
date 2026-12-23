@@ -63,12 +63,10 @@ internal static class KnownTypes
 	/// Tells whether a name stands for a class the container can build without a registration.
 	/// </summary>
 	public static bool IsConcreteClass(string name) => TypeCatalog.IsConcreteClass(name) || TestTypeIndex.IsConcreteClass(name);
-	#endregion
 
-	#region Helpers
 	/// <summary>
-	/// Tells whether a name follows the naming of an interface.
+	/// Tells whether a name follows the naming of an interface: <c>I</c> and a capital letter.
 	/// </summary>
-	private static bool IsInterfaceName(string name) => name.Length > 1 && name[0] == 'I' && char.IsUpper(name[1]);
+	public static bool IsInterfaceName(string name) => name.Length > 1 && name[0] == 'I' && char.IsUpper(name[1]);
 	#endregion
 }

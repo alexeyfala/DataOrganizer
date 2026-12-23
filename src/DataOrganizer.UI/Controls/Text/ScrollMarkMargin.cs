@@ -110,8 +110,8 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// the pause counted by <paramref name="timeProvider" />.
 	/// </summary>
 	public ScrollMarkMargin(
-		TextEditorBase editor,
 		IObservable<TextArea> occurrenceSource,
+		TextEditorBase editor,
 		TimeProvider timeProvider)
 	{
 		_editor = editor;

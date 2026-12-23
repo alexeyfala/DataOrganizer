@@ -99,26 +99,26 @@ internal sealed class ClipboardLogStore : IClipboardLogStore, IDisposable
 	/// instance.
 	/// </summary>
 	public ClipboardLogStore(
+		[FromKeyedServices(SessionKeyStoreKey)] ISessionKeyStore sessionKeyStore,
 		IAppEnvironment appEnvironment,
 		IAtomicFileWriter atomicFileWriter,
 		IDekRewrapper dekRewrapper,
 		IFileEraser fileEraser,
 		IFileSystem fileSystem,
 		ILogger logger,
-		IPasswordDekWrapper encryption,
-		[FromKeyedServices(SessionKeyStoreKey)] ISessionKeyStore sessionKeyStore)
+		IPasswordDekWrapper encryption)
 	{
 		_atomicFileWriter = atomicFileWriter;
 
 		_dekRewrapper = dekRewrapper;
+
+		_encryption = encryption;
 
 		_fileEraser = fileEraser;
 
 		_fileSystem = fileSystem;
 
 		_logger = logger;
-
-		_encryption = encryption;
 
 		_sessionKeyStore = sessionKeyStore;
 

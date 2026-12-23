@@ -107,7 +107,7 @@ dpkg-deb --version
 
 **10) Install the PupNet tool**, a global dotnet tool in `~/.dotnet/tools`, which step 8 put on `PATH`, and check that `kuiperzone.pupnet` is listed:
 
-```bash
+```shell
 dotnet tool install -g KuiperZone.PupNet
 dotnet tool list -g
 ```

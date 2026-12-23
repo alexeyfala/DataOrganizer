@@ -24,7 +24,11 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 /// <summary>
 /// Log of the system clipboard, tracked in the background, that the user works with and that stored entries merge into.
 /// </summary>
-internal sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger, IClipboardLogRunner, IClipboardLogService
+internal sealed class ClipboardLogService :
+	IAsyncDisposable,
+	IClipboardLogMerger,
+	IClipboardLogRunner,
+	IClipboardLogService
 {
 	#region Properties
 	/// <inheritdoc />
@@ -131,27 +135,27 @@ internal sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerge
 		IToastNotifier toastNotifier,
 		TimeProvider timeProvider)
 	{
-		_clipboard = clipboard;
-
 		_autoClear = autoClear;
-
-		_clearRetry = clearRetry;
 
 		_clearGate = clearGate;
 
-		_history = history;
+		_clearRetry = clearRetry;
+
+		_clipboard = clipboard;
 
 		_dispatcher = dispatcher;
+
+		_exceptionHandler = exceptionHandler;
+
+		_history = history;
 
 		_logger = logger;
 
 		_messenger = messenger;
 
-		_exceptionHandler = exceptionHandler;
+		_timeProvider = timeProvider;
 
 		_toastNotifier = toastNotifier;
-
-		_timeProvider = timeProvider;
 	}
 	#endregion
 

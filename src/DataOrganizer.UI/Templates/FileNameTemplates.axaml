@@ -35,9 +35,7 @@
 				NoteName="{Binding Name, Mode=OneWay}"
 				NoteReader="{markup:Resolve {x:Type notes:INoteReader}}">
 				<views:IconsBlock.HotkeysToolTip>
-					<MultiBinding
-						Converter="{x:Static converters:ExplorerConverters.HotkeysToToolTip}"
-						Mode="OneWay">
+					<MultiBinding Converter="{x:Static converters:ExplorerConverters.HotkeysToToolTip}">
 						<Binding
 							Mode="OneWay"
 							Path="Hotkeys" />
