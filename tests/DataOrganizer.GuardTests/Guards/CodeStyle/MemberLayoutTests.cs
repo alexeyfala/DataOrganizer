@@ -28,18 +28,17 @@ internal sealed class MemberLayoutTests
 	public void Members_Follow_The_Order_Of_CodeMaid()
 	{
 		// Act
-		IReadOnlyList<SyntaxTree> trees = SourceSyntax.GetTrees();
+		TypeDeclarationSyntax[] types = [.. SourceSyntax.EnumerateNodes<TypeDeclarationSyntax>()];
 
 		string[] misplaced =
 		[
-			.. trees
-				.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
+			.. types
 				.Where(CodeMaidMemberOrder.SortsMembersOf)
 				.SelectMany(FindMisplaced)
 		];
 
 		// Assert
-		trees
+		types
 			.Should()
 			.NotBeEmpty();
 
@@ -80,18 +79,14 @@ internal sealed class MemberLayoutTests
 	/// <summary>
 	/// Describes a member by its file, its line and its name.
 	/// </summary>
-	private static string Describe(SyntaxNode member) => $"{member.SyntaxTree.FilePath}:{SourceSyntax.GetLine(member, member.SpanStart) + 1} {GetName(member)}";
+	private static string Describe(SyntaxNode member) => SymbolDescription.Describe(member.GetLocation(), GetName(member));
 
 	/// <summary>
 	/// Enumerates the members of every type and the values of every enum, one list per type.
 	/// </summary>
 	private static IEnumerable<IReadOnlyList<SyntaxNode>> EnumerateMemberLists()
 	{
-		IEnumerable<BaseTypeDeclarationSyntax> types = SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>());
-
-		foreach (BaseTypeDeclarationSyntax type in types)
+		foreach (BaseTypeDeclarationSyntax type in SourceSyntax.EnumerateNodes<BaseTypeDeclarationSyntax>())
 		{
 			yield return type switch
 			{

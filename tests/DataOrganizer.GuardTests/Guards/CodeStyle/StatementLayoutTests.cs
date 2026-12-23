@@ -33,7 +33,7 @@ internal sealed class StatementLayoutTests
 		[
 			.. neighbours
 				.Where(IsTouching)
-				.Select(static x => $"{Describe(x.Next)} touches the statement above")
+				.Select(static x => SymbolDescription.Describe(x.Next.GetLocation(), "touches the statement above"))
 		];
 
 		// Assert
@@ -49,18 +49,12 @@ internal sealed class StatementLayoutTests
 
 	#region Helpers
 	/// <summary>
-	/// Describes a statement by its file and its line.
-	/// </summary>
-	private static string Describe(SyntaxNode statement) => $"{statement.SyntaxTree.FilePath}:{SourceSyntax.GetLine(statement, statement.SpanStart) + 1}";
-
-	/// <summary>
 	/// Enumerates every pair of neighbouring statements of a block or of a switch section.
 	/// </summary>
 	private static IEnumerable<SyntaxNeighbours> EnumerateNeighbours()
 	{
 		IEnumerable<SyntaxList<StatementSyntax>> lists = SourceSyntax
-			.GetTrees()
-			.SelectMany(static x => x.GetRoot().DescendantNodes())
+			.EnumerateNodes<SyntaxNode>()
 			.Select(static x => x switch
 			{
 				BlockSyntax block => block.Statements,

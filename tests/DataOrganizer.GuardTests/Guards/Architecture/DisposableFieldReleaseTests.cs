@@ -62,19 +62,6 @@ internal sealed class DisposableFieldReleaseTests
 
 	#region Helpers
 	/// <summary>
-	/// Describes a member by its file, its line, its type and its name.
-	/// </summary>
-	private static string Describe(
-		SyntaxNode declaration,
-		Type type,
-		string name)
-	{
-		int line = SourceSyntax.GetLine(declaration, declaration.SpanStart);
-
-		return $"{declaration.SyntaxTree.FilePath}:{line + 1} {type.Name}.{name}";
-	}
-
-	/// <summary>
 	/// Enumerates the fields of a disposable type, a task aside, that a type of the application declares in its
 	/// hand-written code and whose value it creates.
 	/// </summary>
@@ -102,7 +89,7 @@ internal sealed class DisposableFieldReleaseTests
 					yield return new CreatedField
 					{
 						CompositeNames = compositeNames,
-						Description = Describe(declaration, type, name),
+						Description = SymbolDescription.Describe(declaration.GetLocation(), $"{type.Name}.{name}"),
 						Name = name,
 						Parts = parts,
 						Type = field.FieldType

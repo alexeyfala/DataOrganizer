@@ -31,18 +31,16 @@ internal sealed class TupleTests
 	public void Code_Has_No_Tuples()
 	{
 		// Act
-		SyntaxTree[] trees = [.. SourceSyntax.GetTrees()];
-
 		string[] tuples =
 		[
-			.. trees
-				.SelectMany(static x => x.GetRoot().DescendantNodes())
+			.. SourceSyntax
+				.EnumerateNodes<SyntaxNode>()
 				.Where(IsTuple)
 				.Select(Describe)
 		];
 
 		// Assert
-		trees
+		SourceSyntax.GetTrees()
 			.Should()
 			.NotBeEmpty();
 
@@ -58,14 +56,12 @@ internal sealed class TupleTests
 	/// </summary>
 	private static string Describe(SyntaxNode tuple)
 	{
-		int line = SourceSyntax.GetLine(tuple, tuple.SpanStart);
-
 		string text = tuple
 			.ToString()
 			.Split('\n')[0]
 			.Trim();
 
-		return $"{tuple.SyntaxTree.FilePath}:{line + 1} {text}";
+		return SymbolDescription.Describe(tuple.GetLocation(), text);
 	}
 
 	/// <summary>
