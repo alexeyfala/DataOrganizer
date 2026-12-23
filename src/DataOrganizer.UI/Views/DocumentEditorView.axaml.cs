@@ -22,9 +22,7 @@ namespace DataOrganizer.UI.Views;
 /// <summary>
 /// Text editor of a <see cref="TextDocument" /> with its toolbar, context menu, status bar and zoom.
 /// </summary>
-internal sealed partial class DocumentEditorView :
-	UserControl,
-	IDisposable
+internal sealed partial class DocumentEditorView : UserControl, IDisposable
 {
 	#region Properties
 	/// <summary>

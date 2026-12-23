@@ -1,5 +1,6 @@
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Linq;
 
 namespace DataOrganizer.GuardTests.TestHelpers.Code;
@@ -12,7 +13,12 @@ internal static class ListLayout
 {
 	#region Data
 	/// <summary>
-	/// The most items of a short list.
+	/// The most items of a short list of constraints.
+	/// </summary>
+	private const int MostConstraintsOnOneLine = 1;
+
+	/// <summary>
+	/// The most items of a short list of any other kind.
 	/// </summary>
 	private const int MostItemsOnOneLine = 2;
 	#endregion
@@ -81,10 +87,20 @@ internal static class ListLayout
 	private static int GetLine(SyntaxToken token) => SourceSyntax.GetLine(token.Parent!, token.SpanStart);
 
 	/// <summary>
-	/// Tells whether a list is long: it has more items than <see cref="MostItemsOnOneLine" />, or an item of several
+	/// Gets the most items a short list of the same kind takes.
+	/// </summary>
+	private static int GetMostOnOneLine(DeclarationList list)
+	{
+		return list.Items is [TypeParameterConstraintClauseSyntax, ..]
+			? MostConstraintsOnOneLine
+			: MostItemsOnOneLine;
+	}
+
+	/// <summary>
+	/// Tells whether a list is long: it has more items than a short one of the same kind takes, or an item of several
 	/// lines.
 	/// </summary>
-	private static bool IsLong(DeclarationList list) => list.Items.Count > MostItemsOnOneLine || list.Items.Any(SpansLines);
+	private static bool IsLong(DeclarationList list) => list.Items.Count > GetMostOnOneLine(list) || list.Items.Any(SpansLines);
 
 	/// <summary>
 	/// Reads the line a token starts on, without its line end.

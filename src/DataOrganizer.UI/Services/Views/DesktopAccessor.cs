@@ -17,7 +17,11 @@ namespace DataOrganizer.UI.Services.Views;
 /// <summary>
 /// The desktop the application runs on: its open windows and its end.
 /// </summary>
-internal sealed class DesktopAccessor : IAppShutdown, IDialogHostFinder, IWindowCloser, IWindowFinder
+internal sealed class DesktopAccessor :
+	IAppShutdown,
+	IDialogHostFinder,
+	IWindowCloser,
+	IWindowFinder
 {
 	#region Properties
 	/// <summary>

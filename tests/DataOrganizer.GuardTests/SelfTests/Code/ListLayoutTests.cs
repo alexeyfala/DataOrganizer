@@ -60,6 +60,22 @@ internal sealed class ListLayoutTests
 	}
 
 	/// <summary>
+	/// <see cref="ListLayout.HasMisplacedItem" />: a list of constraints is long from the second one on.
+	/// </summary>
+	[TestCase("void M<T, U>()\n\twhere T : class\n\twhere U : class { }", false)]
+	[TestCase("void M<T, U>() where T : class where U : class { }", true)]
+	public void HasMisplacedItem_Finds_One_Of_Two_Constraints_Out_Of_Its_Place(string code, bool expected)
+	{
+		// Act
+		bool result = ListLayout.HasMisplacedItem(CreateConstraintList(code));
+
+		// Assert
+		result
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="ListLayout.IsDetached" />: a token is detached when the token before it stands on another line.
 	/// </summary>
 	[TestCase("class C { C() : base() { } }", false)]
@@ -94,9 +110,46 @@ internal sealed class ListLayoutTests
 			.Should()
 			.Be(expected);
 	}
+
+	/// <summary>
+	/// <see cref="ListLayout.IsSpread" />: a single constraint is a short list, spread when it stands below the
+	/// declaration.
+	/// </summary>
+	[TestCase("void M<T>() where T : class { }", false)]
+	[TestCase("void M<T>()\n\twhere T : class { }", true)]
+	public void IsSpread_Finds_A_Single_Constraint_On_A_Line_Of_Its_Own(string code, bool expected)
+	{
+		// Act
+		bool result = ListLayout.IsSpread(CreateConstraintList(code));
+
+		// Assert
+		result
+			.Should()
+			.Be(expected);
+	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Creates the list of the constraints of the only method of a sample.
+	/// </summary>
+	private static DeclarationList CreateConstraintList(string code)
+	{
+		TypeParameterConstraintClauseSyntax[] constraints =
+		[
+			.. Parse(code)
+				.DescendantNodes()
+				.OfType<TypeParameterConstraintClauseSyntax>()
+		];
+
+		return new()
+		{
+			Closing = constraints[^1].GetLastToken(),
+			Items = constraints,
+			Opening = constraints[0].WhereKeyword.GetPreviousToken()
+		};
+	}
+
 	/// <summary>
 	/// Creates the list of the parameters of the only method of a sample.
 	/// </summary>

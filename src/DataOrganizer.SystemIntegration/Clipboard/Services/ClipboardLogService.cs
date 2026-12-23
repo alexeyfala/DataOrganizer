@@ -24,7 +24,11 @@ namespace DataOrganizer.SystemIntegration.Clipboard.Services;
 /// <summary>
 /// Log of the system clipboard, tracked in the background, that the user works with and that stored entries merge into.
 /// </summary>
-internal sealed class ClipboardLogService : IAsyncDisposable, IClipboardLogMerger, IClipboardLogRunner, IClipboardLogService
+internal sealed class ClipboardLogService :
+	IAsyncDisposable,
+	IClipboardLogMerger,
+	IClipboardLogRunner,
+	IClipboardLogService
 {
 	#region Properties
 	/// <inheritdoc />

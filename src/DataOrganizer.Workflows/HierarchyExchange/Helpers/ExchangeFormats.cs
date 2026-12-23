@@ -28,8 +28,7 @@ internal static class ExchangeFormats
 	/// <summary>
 	/// Returns the format of <paramref name="filePath" /> among <paramref name="formats" /> by its extension.
 	/// </summary>
-	public static TFormat GetFormat<TFormat>(TFormat[] formats, string filePath)
-		where TFormat : class, IExchangeFormat
+	public static TFormat GetFormat<TFormat>(TFormat[] formats, string filePath) where TFormat : class, IExchangeFormat
 	{
 		string extension = Path.GetExtension(filePath);
 
