@@ -6,7 +6,7 @@
 
 2\. **Generate the release text** — from the repository root, run:
 
-```powershell
+```shell
 dotnet build/Publishing/gen-release-notes.cs
 ```
 
