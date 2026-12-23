@@ -121,7 +121,7 @@ internal sealed class EnumToBoolConverterTests
 	}
 	#endregion
 
-	#region Helpers
+	#region Nested Types
 	/// <summary>
 	/// Sample enum used as the converter value and parameter.
 	/// </summary>

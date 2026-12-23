@@ -93,7 +93,7 @@ internal sealed class ExpressionExtensionsTests
 	}
 	#endregion
 
-	#region Helpers
+	#region Nested Types
 	/// <summary>
 	/// Owner with reference-, value- and nested-typed properties for the set-value tests.
 	/// </summary>

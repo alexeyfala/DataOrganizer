@@ -182,7 +182,7 @@ public static class ExecutableFileDetector
 		".osax",				// Scripting Additions
 	#endregion
 
-	#region Cross-platform interpreted scripts
+	#region Cross-Platform Interpreted Scripts
 		".py",					// Python
 		".pyw",					// Python (no-console on Windows)
 		".pyc",					// Python compiled
