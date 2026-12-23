@@ -102,35 +102,12 @@ internal sealed class MemberLayoutTests
 	/// </summary>
 	private static IEnumerable<string> FindMisplaced(TypeDeclarationSyntax type)
 	{
-		Stack<int> regions = new();
-
-		Dictionary<int, MemberDeclarationSyntax> lastByRegion = [];
-
-		int opened = 0;
-
-		foreach (MemberDeclarationSyntax member in type.Members)
-		{
-			foreach (SyntaxTrivia directive in member.GetLeadingTrivia().Where(static x => x.IsDirective))
-			{
-				if (directive.IsKind(SyntaxKind.RegionDirectiveTrivia))
-				{
-					regions.Push(++opened);
-				}
-				else if (directive.IsKind(SyntaxKind.EndRegionDirectiveTrivia))
-				{
-					regions.TryPop(out _);
-				}
-			}
-
-			int region = regions.TryPeek(out int innermost) ? innermost : 0;
-
-			if (lastByRegion.TryGetValue(region, out MemberDeclarationSyntax? previous) && CodeMaidMemberOrder.Compare(previous, member) > 0)
-			{
-				yield return $"{Describe(member)} stands below {GetName(previous)}";
-			}
-
-			lastByRegion[region] = member;
-		}
+		return type
+			.Members
+			.GroupBy(RegionReader.FindRegion)
+			.SelectMany(static x => SourceSyntax.EnumerateNeighbours([.. x]))
+			.Where(static x => CodeMaidMemberOrder.Compare((MemberDeclarationSyntax)x.Previous, (MemberDeclarationSyntax)x.Next) > 0)
+			.Select(static x => $"{Describe(x.Next)} stands below {GetName(x.Previous)}");
 	}
 
 	/// <summary>
