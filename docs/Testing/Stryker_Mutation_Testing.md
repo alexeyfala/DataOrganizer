@@ -140,9 +140,10 @@ Noise is marked where it lives, so a moved or renamed member keeps its mark:
   a comment at every call: the calls on `_logger`; `.LogWarning` and `.LogException` (Stryker sees only the
   name after `?.`); `Trace.WriteLine`; exception messages (`*Exception.ctor`; the `throw` is still mutated);
   the calls on `_notification` and on the failure reporters (`_failureReporter`, `_dbFailureReporter`,
-  `_encryptionFailureReporter`); and `ArgumentNullException.ThrowIfNull`, as a non-nullable parameter gets
-  `null` only through `null!`. The guard test `StrykerIgnoreMethodsConsistencyTests` fails when a pattern no
-  longer matches any call.
+  `_encryptionFailureReporter`); the registrations of services (`services.Add*`), as the tests of the
+  application check the whole container; and `ArgumentNullException.ThrowIfNull`, as a non-nullable
+  parameter gets `null` only through `null!`. The guard test `StrykerIgnoreMethodsConsistencyTests` fails
+  when a pattern no longer matches any call.
 
 The calls on `_notification` include those of `DbFailureReporter` and `EncryptionFailureReporter`, whose
 notification is their contract: their own tests check it, Stryker does not.

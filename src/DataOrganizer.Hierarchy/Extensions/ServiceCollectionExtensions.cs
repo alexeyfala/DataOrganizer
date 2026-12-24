@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
 
 		config.Apply(new EntityMappingRegister());
 
+		// Stryker disable once all : names a wrong mapping rule to the developer, in the Debug build only
 		if (AppInfo.IsDebug)
 		{
 			try
