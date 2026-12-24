@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Stryker takes a project with NUnit for a test project, and its run fails on one without tests. -->
+		<IsTestProject>false</IsTestProject>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- The test projects bring NUnit themselves, so it does not flow from here. -->
 		<PackageReference Include="NUnit" PrivateAssets="all" />

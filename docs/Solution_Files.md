@@ -4,7 +4,6 @@
   - 📁 **`Development/`**
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
     - 💻 [`report-analyzers.cs`](../build/Development/report-analyzers.cs) — the findings of every analyzer, grouped by rule.
-    - 💻 [`run-stryker.cs`](../build/Development/run-stryker.cs) — the mutation run.
   - 📁 **`Installer/`** — run by the builds of the installers.
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
     - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
@@ -29,10 +28,19 @@
       - 💻 [`PackageKind.cs`](../build/Shared/Packaging/PackageKind.cs) — the packages the recipes make.
       - 💻 [`PackageOptions.cs`](../build/Shared/Packaging/PackageOptions.cs) — the options of the programs.
       - 💻 [`PortableFiles.cs`](../build/Shared/Packaging/PortableFiles.cs) — the files of a portable application for Windows and Linux.
+    - 📁 **`Testing/`**
+      - 💻 [`MutationReports.cs`](../build/Shared/Testing/MutationReports.cs) — reads the reports of Stryker.
+      - 💻 [`ReportedMutant.cs`](../build/Shared/Testing/ReportedMutant.cs) — a mutant of a report.
+      - 💻 [`StrykerPaths.cs`](../build/Shared/Testing/StrykerPaths.cs) — the files that a mutation run leaves.
+      - 💻 [`StrykerRun.cs`](../build/Shared/Testing/StrykerRun.cs) — the latest mutation run and its projects.
     - 💻 [`BuildProperties.cs`](../build/Shared/BuildProperties.cs) — the properties of the application that `Directory.Build.props` sets.
     - 💻 [`ExternalTool.cs`](../build/Shared/ExternalTool.cs) — runs command-line tools.
     - 💻 [`ProjectProperties.cs`](../build/Shared/ProjectProperties.cs) — the properties of a project as MSBuild evaluates them.
     - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
+  - 📁 **`Testing/`**
+    - 💻 [`join-stryker-reports.cs`](../build/Testing/join-stryker-reports.cs) — one report of all projects of the latest mutation run.
+    - 💻 [`report-stryker.cs`](../build/Testing/report-stryker.cs) — the scores of the latest mutation run.
+    - 💻 [`run-stryker.cs`](../build/Testing/run-stryker.cs) — the mutation run.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
   - ⚙️ [`Directory.Packages.props`](../build/Directory.Packages.props) — the version of every NuGet package that only the programs take.

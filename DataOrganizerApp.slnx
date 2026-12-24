@@ -14,7 +14,6 @@
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
     <File Path="build/Development/report-analyzers.cs" />
-    <File Path="build/Development/run-stryker.cs" />
   </Folder>
   <Folder Name="/build/Installer/">
     <File Path="build/Installer/gen-license-rtf.cs" />
@@ -48,6 +47,17 @@
     <File Path="build/Shared/Packaging/PackageKind.cs" />
     <File Path="build/Shared/Packaging/PackageOptions.cs" />
     <File Path="build/Shared/Packaging/PortableFiles.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Testing/">
+    <File Path="build/Shared/Testing/MutationReports.cs" />
+    <File Path="build/Shared/Testing/ReportedMutant.cs" />
+    <File Path="build/Shared/Testing/StrykerPaths.cs" />
+    <File Path="build/Shared/Testing/StrykerRun.cs" />
+  </Folder>
+  <Folder Name="/build/Testing/">
+    <File Path="build/Testing/join-stryker-reports.cs" />
+    <File Path="build/Testing/report-stryker.cs" />
+    <File Path="build/Testing/run-stryker.cs" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/Solution_Files.md" />
