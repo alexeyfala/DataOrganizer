@@ -7,6 +7,11 @@ internal static class RepositoryPaths
 {
 	#region Properties
 	/// <summary>
+	/// Gets the full path of the folder that takes the packages and the other files of a release.
+	/// </summary>
+	public static string ArtifactsFolder => Path.Combine(Root, "artifacts");
+
+	/// <summary>
 	/// Gets the path of the program that runs, relative to the root of the repository, with a slash between folders on
 	/// every system.
 	/// </summary>

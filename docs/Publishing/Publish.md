@@ -9,7 +9,7 @@
 > dotnet build/Publishing/gen-third-party-notices.cs
 > ```
 >
-> Check the console summary for `UNKNOWN` licenses and commit the updated `THIRD-PARTY-NOTICES.txt`.
+> Commit the updated `THIRD-PARTY-NOTICES.txt`.
 
 > **Every recipe builds from scratch.** Its first command, `build/Publishing/bin-obj-clean.cs`, deletes the `bin` and
 > `obj` folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe

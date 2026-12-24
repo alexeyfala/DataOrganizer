@@ -9,7 +9,7 @@ internal sealed class Package
 	/// <summary>
 	/// Gets the full path of the package in the artifacts folder.
 	/// </summary>
-	public string ArtifactPath => Path.Combine(RepositoryPaths.Root, "artifacts", Name + Extension);
+	public string ArtifactPath => Path.Combine(RepositoryPaths.ArtifactsFolder, Name + Extension);
 
 	/// <summary>
 	/// Gets the extension of the package, with its dot.
