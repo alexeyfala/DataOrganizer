@@ -2,8 +2,8 @@
 
 ## The symptom
 
-`Debug All Tests` (Ctrl+R, Ctrl+A) stops on about thirty exceptions, while a plain run is clean. All are
-thrown on purpose: the suite asserts a wrong password, damaged data, a refused write, a locked keeper.
+`Debug All Tests` (Ctrl+R, Ctrl+A) stops on exceptions, while a plain run is clean. All are thrown on
+purpose: the suite asserts a wrong password, damaged data, a refused write, a locked keeper.
 
 ## Why it happens
 
@@ -44,5 +44,4 @@ loses the settings; repeat the two steps.
 ## Calls to Debugger.Break
 
 `Debugger.Break()` stops the debugger whatever is configured, so such calls are guarded by
-`IsRunningFromNUnit()`, as in `SerilogExtensions` and `EntityLoader`. If the debugger still stops after both
-steps, look for an unguarded one.
+`IsRunningFromNUnit()`. If the debugger still stops after both steps, look for an unguarded one.
