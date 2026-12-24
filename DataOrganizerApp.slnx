@@ -13,7 +13,11 @@
   </Folder>
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
-    <File Path="build/Development/report-analyzers.cs" />
+  </Folder>
+  <Folder Name="/build/Development/Analysis/">
+    <File Path="build/Development/Analysis/gen-analyzer-report.cs" />
+    <File Path="build/Development/Analysis/report-analyzers.cs" />
+    <File Path="build/Development/Analysis/run-analyzers.cs" />
   </Folder>
   <Folder Name="/build/Installer/">
     <File Path="build/Installer/gen-license-rtf.cs" />
@@ -40,6 +44,17 @@
     <File Path="build/Shared/ExternalTool.cs" />
     <File Path="build/Shared/ProjectProperties.cs" />
     <File Path="build/Shared/RepositoryPaths.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Analysis/">
+    <File Path="build/Shared/Analysis/AnalyzerRun.cs" />
+    <File Path="build/Shared/Analysis/Finding.cs" />
+    <File Path="build/Shared/Analysis/FindingGrouper.cs" />
+    <File Path="build/Shared/Analysis/FindingParser.cs" />
+    <File Path="build/Shared/Analysis/MessageKind.cs" />
+    <File Path="build/Shared/Analysis/Place.cs" />
+    <File Path="build/Shared/Analysis/ReportPatterns.cs" />
+    <File Path="build/Shared/Analysis/RuleGroup.cs" />
+    <File Path="build/Shared/Analysis/SimilarMessages.cs" />
   </Folder>
   <Folder Name="/build/Shared/Packaging/">
     <File Path="build/Shared/Packaging/MacApp.cs" />

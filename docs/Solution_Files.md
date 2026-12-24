@@ -2,8 +2,11 @@
 
 - 📁 **`build/`** — C# programs (file-based apps) in folders by topic, a POSIX shell script and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
+    - 📁 **`Analysis/`**
+      - 💻 [`gen-analyzer-report.cs`](../build/Development/Analysis/gen-analyzer-report.cs) — the findings of the latest run of the analyzers as a Markdown table.
+      - 💻 [`report-analyzers.cs`](../build/Development/Analysis/report-analyzers.cs) — the findings of the latest run of the analyzers, grouped by rule.
+      - 💻 [`run-analyzers.cs`](../build/Development/Analysis/run-analyzers.cs) — the run of every analyzer.
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
-    - 💻 [`report-analyzers.cs`](../build/Development/report-analyzers.cs) — the findings of every analyzer, grouped by rule.
   - 📁 **`Installer/`** — run by the builds of the installers.
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
     - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
@@ -22,6 +25,16 @@
     - 💻 [`gen-third-party-notices.cs`](../build/Publishing/gen-third-party-notices.cs) — generates `THIRD-PARTY-NOTICES.txt`.
     - 💻 [`update-dotnet-runtime.cs`](../build/Publishing/update-dotnet-runtime.cs) — pins the bundle to the latest .NET runtime patch.
   - 📁 **`Shared/`** — code the programs include.
+    - 📁 **`Analysis/`**
+      - 💻 [`AnalyzerRun.cs`](../build/Shared/Analysis/AnalyzerRun.cs) — a run of the analyzers and its files.
+      - 💻 [`Finding.cs`](../build/Shared/Analysis/Finding.cs) — a finding of an analyzer.
+      - 💻 [`FindingGrouper.cs`](../build/Shared/Analysis/FindingGrouper.cs) — groups the findings by rule.
+      - 💻 [`FindingParser.cs`](../build/Shared/Analysis/FindingParser.cs) — reads the findings from the output of a run.
+      - 💻 [`MessageKind.cs`](../build/Shared/Analysis/MessageKind.cs) — a kind of message of a rule.
+      - 💻 [`Place.cs`](../build/Shared/Analysis/Place.cs) — a place of a finding.
+      - 💻 [`ReportPatterns.cs`](../build/Shared/Analysis/ReportPatterns.cs) — the patterns of the findings and their messages.
+      - 💻 [`RuleGroup.cs`](../build/Shared/Analysis/RuleGroup.cs) — the findings of one rule.
+      - 💻 [`SimilarMessages.cs`](../build/Shared/Analysis/SimilarMessages.cs) — joins messages that differ in a few words.
     - 📁 **`Packaging/`**
       - 💻 [`MacApp.cs`](../build/Shared/Packaging/MacApp.cs) — the published macOS application.
       - 💻 [`Package.cs`](../build/Shared/Packaging/Package.cs) — a package: its file and the published files it is made of.

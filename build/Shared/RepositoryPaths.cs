@@ -17,6 +17,11 @@ internal static class RepositoryPaths
 	/// file.
 	/// </summary>
 	public static string Root { get; } = FindRoot();
+
+	/// <summary>
+	/// Gets the full path of the solution file.
+	/// </summary>
+	public static string SolutionFile => Path.Combine(Root, SolutionFileName);
 	#endregion
 
 	#region Data
