@@ -32,8 +32,9 @@ static int PackApp(string configuration)
 
 	package.CreateArtifactFolder();
 
-	// ditto keeps the signature and the links of the bundle.
-	ExternalTool.Run("ditto", "-c", "-k", "--keepParent", bundle, package.ArtifactPath);
+	// ditto keeps the links of the bundle. The extended attributes stay out: unzip would leave them in the bundle as ._ files,
+	// which break its signature.
+	ExternalTool.Run("ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent", bundle, package.ArtifactPath);
 
 	Console.WriteLine($"Packed {package.ArtifactPath}.");
 
