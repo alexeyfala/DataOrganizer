@@ -26,9 +26,28 @@
     <File Path="build/Publishing/gen-third-party-notices.cs" />
     <File Path="build/Publishing/update-dotnet-runtime.cs" />
   </Folder>
+  <Folder Name="/build/Publishing/Packaging/">
+    <File Path="build/Publishing/Packaging/delete-package.cs" />
+    <File Path="build/Publishing/Packaging/pack-dmg.cs" />
+    <File Path="build/Publishing/Packaging/pack-pkg.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-linux.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-macos.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-win.cs" />
+    <File Path="build/Publishing/Packaging/reveal-package.cs" />
+    <File Path="build/Publishing/Packaging/verify-app-signature.cs" />
+  </Folder>
   <Folder Name="/build/Shared/">
     <File Path="build/Shared/BuildProperties.cs" />
+    <File Path="build/Shared/ExternalTool.cs" />
+    <File Path="build/Shared/ProjectProperties.cs" />
     <File Path="build/Shared/RepositoryPaths.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Packaging/">
+    <File Path="build/Shared/Packaging/MacApp.cs" />
+    <File Path="build/Shared/Packaging/Package.cs" />
+    <File Path="build/Shared/Packaging/PackageKind.cs" />
+    <File Path="build/Shared/Packaging/PackageOptions.cs" />
+    <File Path="build/Shared/Packaging/PortableFiles.cs" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/Solution_Files.md" />

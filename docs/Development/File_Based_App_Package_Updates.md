@@ -7,7 +7,7 @@ recipe, run from the root of the repository.
 In PowerShell:
 
 ```powershell
-Get-ChildItem build -Recurse -Filter *.cs | Where-Object { $_.Directory.Name -ne 'Shared' } |
+Get-ChildItem build -Recurse -Filter *.cs | Where-Object { $_.FullName -notlike '*\build\Shared\*' } |
     ForEach-Object { (dotnet package list --file $_.FullName --outdated --format json | Out-String | ConvertFrom-Json).projects.frameworks.topLevelPackages } |
     Sort-Object id -Unique | Format-Table id, requestedVersion, latestVersion
 ```

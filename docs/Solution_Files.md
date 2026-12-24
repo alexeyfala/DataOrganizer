@@ -9,12 +9,29 @@
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
     - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
   - 📁 **`Publishing/`**
+    - 📁 **`Packaging/`**
+      - 💻 [`delete-package.cs`](../build/Publishing/Packaging/delete-package.cs) — deletes a package of an earlier run.
+      - 💻 [`pack-dmg.cs`](../build/Publishing/Packaging/pack-dmg.cs) — the disk image for macOS.
+      - 💻 [`pack-pkg.cs`](../build/Publishing/Packaging/pack-pkg.cs) — the installer for macOS.
+      - 💻 [`pack-portable-linux.cs`](../build/Publishing/Packaging/pack-portable-linux.cs) — the portable `.tar.gz` for Linux.
+      - 💻 [`pack-portable-macos.cs`](../build/Publishing/Packaging/pack-portable-macos.cs) — the portable `.zip` for macOS.
+      - 💻 [`pack-portable-win.cs`](../build/Publishing/Packaging/pack-portable-win.cs) — the portable `.zip` for Windows.
+      - 💻 [`reveal-package.cs`](../build/Publishing/Packaging/reveal-package.cs) — shows a package in the file manager.
+      - 💻 [`verify-app-signature.cs`](../build/Publishing/Packaging/verify-app-signature.cs) — checks the signature of the macOS application.
     - 💻 [`bin-obj-clean.cs`](../build/Publishing/bin-obj-clean.cs) — deletes `bin` and `obj` of every project, for a build from scratch.
     - 💻 [`gen-release-notes.cs`](../build/Publishing/gen-release-notes.cs) — release notes from the template.
     - 💻 [`gen-third-party-notices.cs`](../build/Publishing/gen-third-party-notices.cs) — generates `THIRD-PARTY-NOTICES.txt`.
     - 💻 [`update-dotnet-runtime.cs`](../build/Publishing/update-dotnet-runtime.cs) — pins the bundle to the latest .NET runtime patch.
   - 📁 **`Shared/`** — code the programs include.
+    - 📁 **`Packaging/`**
+      - 💻 [`MacApp.cs`](../build/Shared/Packaging/MacApp.cs) — the published macOS application.
+      - 💻 [`Package.cs`](../build/Shared/Packaging/Package.cs) — a package: its file and the published files it is made of.
+      - 💻 [`PackageKind.cs`](../build/Shared/Packaging/PackageKind.cs) — the packages the recipes make.
+      - 💻 [`PackageOptions.cs`](../build/Shared/Packaging/PackageOptions.cs) — the options of the programs.
+      - 💻 [`PortableFiles.cs`](../build/Shared/Packaging/PortableFiles.cs) — the files of a portable application for Windows and Linux.
     - 💻 [`BuildProperties.cs`](../build/Shared/BuildProperties.cs) — the properties of the application that `Directory.Build.props` sets.
+    - 💻 [`ExternalTool.cs`](../build/Shared/ExternalTool.cs) — runs command-line tools.
+    - 💻 [`ProjectProperties.cs`](../build/Shared/ProjectProperties.cs) — the properties of a project as MSBuild evaluates them.
     - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
