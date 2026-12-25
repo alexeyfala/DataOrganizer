@@ -12,6 +12,7 @@ using DataOrganizer.Infrastructure.Notifications.Dto;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Guards;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Services;
@@ -158,7 +159,7 @@ internal sealed partial class AppTests
 
 		// Assert
 		// The limit only guards against a hang of the logger that logs through itself.
-		Func<Task> wait = () => task.WaitAsync(TimeSpan.FromSeconds(10));
+		Func<Task> wait = () => task.WithHangLimitAsync();
 
 		await wait
 			.Should()

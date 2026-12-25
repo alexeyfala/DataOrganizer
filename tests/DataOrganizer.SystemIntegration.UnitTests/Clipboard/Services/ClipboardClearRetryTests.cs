@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
+using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Serilog;
@@ -233,7 +234,7 @@ internal sealed class ClipboardClearRetryTests
 
 		await Task.Run(() => time.Advance(RetryDelay));
 
-		await running;
+		await running.WithHangLimitAsync();
 
 		// Assert
 		logger
@@ -287,13 +288,8 @@ internal sealed class ClipboardClearRetryTests
 		await Task.Run(() => time.Advance(RetryDelay));
 
 		// Assert
-		bool isDone = running.IsCompleted;
-
-		isDone
-			.Should()
-			.BeTrue();
-
-		await running;
+		// The cancelled run ends on the thread pool.
+		await running.WithHangLimitAsync();
 
 		await clipboard
 			.Received(1)

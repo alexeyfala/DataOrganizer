@@ -26,6 +26,7 @@ using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Messages;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
+using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using SharpHook;
@@ -1397,10 +1398,10 @@ internal sealed class KeyboardInputHookTests
 		await sut.StopTrackingAsync();
 
 		// Act
-		// The limit only guards against a hang: a lock not given back leaves the second stop waiting forever.
+		// A lock not given back leaves the second stop waiting forever.
 		Func<Task> stopAgain = () => sut
 			.StopTrackingAsync()
-			.WaitAsync(TimeSpan.FromSeconds(5));
+			.WithHangLimitAsync();
 
 		// Assert
 		await stopAgain

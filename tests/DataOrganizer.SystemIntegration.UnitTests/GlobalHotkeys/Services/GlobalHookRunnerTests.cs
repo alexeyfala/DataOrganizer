@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Messages;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
+using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Serilog;
@@ -225,7 +226,7 @@ internal sealed class GlobalHookRunnerTests
 		Task starting = sut.StartAsync();
 
 		// Assert
-		await starting.WaitAsync(TimeSpan.FromSeconds(5));
+		await starting.WithHangLimitAsync();
 	}
 
 	/// <summary>
@@ -501,7 +502,7 @@ internal sealed class GlobalHookRunnerTests
 
 		time.Advance(TimeSpan.FromSeconds(1));
 
-		await stopping;
+		await stopping.WithHangLimitAsync();
 
 		released.Set();
 

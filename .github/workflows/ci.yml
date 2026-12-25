@@ -36,9 +36,10 @@ jobs:
       - name: Build desktop app
         run: dotnet build src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj --configuration Release 2>&1 | tee logs/build.log
 
+      # A project where no test starts or ends for five minutes is stopped, and the log names the test that hangs.
       - name: Test
         if: ${{ !cancelled() }}
-        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release 2>&1 | tee logs/test.log
+        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release --blame-hang-timeout 5m --blame-hang-dump-type none 2>&1 | tee logs/test.log
 
       - name: Upload the logs of a failed job
         if: failure()

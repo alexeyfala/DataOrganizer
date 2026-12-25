@@ -773,6 +773,11 @@ internal sealed class ExecutionEngineTests
 				.SingleInstance();
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			// The container would wait on the fake clock for an engine that never lets the file go.
+			builder
+				.RegisterType<ExecutionEngine>()
+				.ExternallyOwned();
 		});
 
 		ExecutionEngine sut = mock.Create<ExecutionEngine>();
@@ -798,8 +803,8 @@ internal sealed class ExecutionEngineTests
 
 		await Task.Run(() => time.Advance(TimeSpan.FromSeconds(1)));
 
-		// Shorter than the cap, so a cap on the real clock fails here; otherwise only a guard against a hang.
-		await closing.WaitAsync(TimeSpan.FromSeconds(5));
+		// The limit is shorter than the cap, so a cap on the real clock fails here.
+		await closing.WithHangLimitAsync();
 
 		fileEraser
 			.Received(1)
@@ -1073,8 +1078,8 @@ internal sealed class ExecutionEngineTests
 
 		await Task.Run(() => time.Advance(TimeSpan.FromSeconds(1)));
 
-		// Shorter than the cap, so a cap on the real clock fails here; otherwise only a guard against a hang.
-		await disposing.WaitAsync(TimeSpan.FromSeconds(5));
+		// The limit is shorter than the cap, so a cap on the real clock fails here.
+		await disposing.WithHangLimitAsync();
 	}
 
 	/// <summary>
