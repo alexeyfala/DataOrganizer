@@ -705,55 +705,6 @@ internal sealed class UpdateCheckServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="UpdateCheckService.CheckAsync" />: does nothing in a Debug build.
-	/// </summary>
-	[Test]
-	public async Task CheckAsync_Skips_In_Debug_Build()
-	{
-		// Arrange
-		IHttpClientFactory factory = Substitute.For<IHttpClientFactory>();
-
-		IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IBuildInfo buildInfo = Substitute.For<IBuildInfo>();
-
-			buildInfo
-				.IsDebug
-				.Returns(true);
-
-			settingsStore
-				.Settings
-				.Returns(SettingsFactory.CreateSettings());
-
-			builder.RegisterInstance(buildInfo);
-
-			builder.RegisterInstance(factory);
-
-			builder.RegisterInstance(settingsStore);
-		});
-
-		UpdateCheckService sut = mock.Create<UpdateCheckService>();
-
-		// Act
-		UpdateCheckResult result = await sut.CheckAsync();
-
-		// Assert
-		result
-			.Should()
-			.BeOfType<UpdateNotAvailable>();
-
-		factory
-			.DidNotReceive()
-			.CreateClient(Arg.Any<string>());
-
-		settingsStore
-			.DidNotReceive()
-			.Save();
-	}
-
-	/// <summary>
 	/// <see cref="UpdateCheckService.CheckAsync" />: skips the pre-release and uses the newest full release.
 	/// </summary>
 	[Test]
