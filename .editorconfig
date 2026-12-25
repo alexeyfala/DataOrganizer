@@ -323,6 +323,13 @@ dotnet_naming_style.begins_with_underscore.capitalization = camel_case
 # Every code style rule is a warning, so the build reports it; the category also holds the style rules of NUnit.
 dotnet_analyzer_diagnostic.category-Style.severity = warning
 
+# IDE0043 (invalid format string), IDE0064 (readonly fields of a struct that assigns this), IDE0076, IDE0077 (invalid or
+# legacy target of a global suppression): warnings on lines of their own, as their categories are not Style.
+dotnet_diagnostic.IDE0043.severity = warning
+dotnet_diagnostic.IDE0064.severity = warning
+dotnet_diagnostic.IDE0076.severity = warning
+dotnet_diagnostic.IDE0077.severity = warning
+
 # The rules below are off, hints included: the code does not follow them, and their hints would fill the editor.
 
 # IDE0004, IDE0370 (redundant cast, unnecessary !): a cast or a ! the compiler does not need may still tell the reader
@@ -355,12 +362,51 @@ dotnet_diagnostic.IDE0033.severity = none
 dotnet_diagnostic.IDE0054.severity = none
 dotnet_diagnostic.IDE0065.severity = none
 
+# IDE0007 (var), IDE0009 (this. before a member), IDE0160 (namespace with braces), IDE0180 (swap through a tuple),
+# IDE0211 (Program.Main), IDE0290 (primary constructor), IDE2000, IDE2001, IDE2002, IDE2003, IDE2004, IDE2005, IDE2006
+# (blank lines and embedded statements): the options choose the other form, so these rules never report. When such an
+# option changes, its rule goes back on.
+dotnet_diagnostic.IDE0007.severity = none
+dotnet_diagnostic.IDE0009.severity = none
+dotnet_diagnostic.IDE0160.severity = none
+dotnet_diagnostic.IDE0180.severity = none
+dotnet_diagnostic.IDE0211.severity = none
+dotnet_diagnostic.IDE0290.severity = none
+dotnet_diagnostic.IDE2000.severity = none
+dotnet_diagnostic.IDE2001.severity = none
+dotnet_diagnostic.IDE2002.severity = none
+dotnet_diagnostic.IDE2003.severity = none
+dotnet_diagnostic.IDE2004.severity = none
+dotnet_diagnostic.IDE2005.severity = none
+dotnet_diagnostic.IDE2006.severity = none
+
+# IDE0073 (file header): files carry no header, so no file_header_template is set, without which the rule never reports.
+dotnet_diagnostic.IDE0073.severity = none
+
 # The rules below keep a warning line of their own: the build never reports them, even with EnforceCodeStyleInBuild;
 # only Visual Studio and dotnet format check them.
 
 # IDE0001, IDE0002 (simplify names)
 dotnet_diagnostic.IDE0001.severity = warning
 dotnet_diagnostic.IDE0002.severity = warning
+
+# IDE0003 (this. before a member)
+dotnet_diagnostic.IDE0003.severity = warning
+
+# IDE0038 (cast after a type check instead of a pattern)
+dotnet_diagnostic.IDE0038.severity = warning
+
+# IDE0049 (framework name of a type that has a keyword)
+dotnet_diagnostic.IDE0049.severity = warning
+
+# IDE0079 (unnecessary suppression): Visual Studio only.
+dotnet_diagnostic.IDE0079.severity = warning
+
+# JSON001 (invalid JSON in a string)
+dotnet_diagnostic.JSON001.severity = warning
+
+# RE0001 (invalid regular expression in a string)
+dotnet_diagnostic.RE0001.severity = warning
 
 ###############################################################################
 # .NET analyzers
@@ -602,6 +648,10 @@ dotnet_diagnostic.SA1201.severity = none
 dotnet_diagnostic.SA1202.severity = none
 dotnet_diagnostic.SA1203.severity = none
 dotnet_diagnostic.SA1204.severity = none
+
+# SA1208 (System usings first): dotnet_sort_system_directives_first is false, so the rule never reports. When the option
+# changes, the rule goes back on.
+dotnet_diagnostic.SA1208.severity = none
 
 # SA1307, SA1310 (names of accessible fields): the fields of native structures keep their native names.
 dotnet_diagnostic.SA1307.severity = none

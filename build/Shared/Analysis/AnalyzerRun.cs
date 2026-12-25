@@ -14,11 +14,6 @@ internal sealed record AnalyzerRun(string Folder)
 	/// none.
 	/// </summary>
 	public string OutputFile => Path.Combine(Folder, "output.log");
-
-	/// <summary>
-	/// Gets the full path of the folder of all runs; the last name is the latest run.
-	/// </summary>
-	private static string RunsFolder => Path.Combine(RepositoryPaths.Root, "Analyzers");
 	#endregion
 
 	#region Methods
@@ -29,20 +24,22 @@ internal sealed record AnalyzerRun(string Folder)
 	{
 		string name = TimeProvider.System.GetLocalNow().ToString("yyyy-MM-dd.HH-mm-ss", CultureInfo.InvariantCulture);
 
-		return new AnalyzerRun(Directory.CreateDirectory(Path.Combine(RunsFolder, name)).FullName);
+		return new AnalyzerRun(Directory.CreateDirectory(Path.Combine(RepositoryPaths.AnalyzersFolder, name)).FullName);
 	}
 
 	/// <summary>
-	/// Finds the latest run.
+	/// Finds the latest run: the one whose folder has the last name.
 	/// </summary>
 	/// <exception cref="DirectoryNotFoundException">There is no run.</exception>
 	/// <exception cref="FileNotFoundException">The run has no output.</exception>
 	public static AnalyzerRun FindLatest()
 	{
-		string[] folders = Directory.Exists(RunsFolder) ? Directory.GetDirectories(RunsFolder) : [];
+		string runs = RepositoryPaths.AnalyzersFolder;
+
+		string[] folders = Directory.Exists(runs) ? Directory.GetDirectories(runs) : [];
 
 		string folder = folders.Max(StringComparer.Ordinal)
-			?? throw new DirectoryNotFoundException($"No run in {RunsFolder}: run the analyzers first.");
+			?? throw new DirectoryNotFoundException($"No run in {runs}: run the analyzers first.");
 
 		AnalyzerRun run = new(folder);
 

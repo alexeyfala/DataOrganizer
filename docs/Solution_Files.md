@@ -4,6 +4,7 @@
   - 📁 **`Development/`**
     - 📁 **`Analysis/`**
       - 💻 [`gen-analyzer-report.cs`](../build/Development/Analysis/gen-analyzer-report.cs) — the findings of the latest run of the analyzers as a Markdown table.
+      - 💻 [`gen-rules-and-guards-report.cs`](../build/Development/Analysis/gen-rules-and-guards-report.cs) — the rules of the analyzers and the guard tests with their descriptions, as a Markdown document.
       - 💻 [`report-analyzers.cs`](../build/Development/Analysis/report-analyzers.cs) — the findings of the latest run of the analyzers, grouped by rule.
       - 💻 [`run-analyzers.cs`](../build/Development/Analysis/run-analyzers.cs) — the run of every analyzer.
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.

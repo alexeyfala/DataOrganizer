@@ -6,7 +6,8 @@
   their own sections. A rule that does not fit is switched off there with a reason, never suppressed in the code. The
   rules whose findings lie outside the C# files take their levels from [`.globalconfig`](../../.globalconfig).
 - .NET analyzers: every rule is a warning (`AnalysisMode` `All` in `Directory.Build.props`).
-- Code style (IDE) and NUnit style: every rule is a warning through the category `Style`.
+- Code style (IDE) and NUnit style: every rule is a warning through the category `Style`; a rule of another category
+  has a line of its own.
 - Roslynator: every rule the package enables is a warning, except the hidden ones listed as `silent`; another hidden
   rule that fires is fixed in the code or added to that list.
 - StyleCop: every rule the package enables is a warning; its subsection sets the options of the rules.
@@ -47,3 +48,13 @@ $devenv = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.
 ```
 
 Every report reads the latest run, so a second one needs no new run.
+
+## Rules and guards
+
+To a Markdown file in Visual Studio:
+
+```powershell
+dotnet build/Development/Analysis/gen-rules-and-guards-report.cs
+$devenv = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property productPath
+& $devenv /Edit "$PWD\Analyzers\rules-and-guards.md"
+```

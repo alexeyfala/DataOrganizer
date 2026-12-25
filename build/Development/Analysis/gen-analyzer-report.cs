@@ -5,6 +5,7 @@
 #:include ../../Shared/Analysis/Finding.cs
 #:include ../../Shared/Analysis/FindingGrouper.cs
 #:include ../../Shared/Analysis/FindingParser.cs
+#:include ../../Shared/Analysis/MarkdownText.cs
 #:include ../../Shared/Analysis/MessageKind.cs
 #:include ../../Shared/Analysis/Place.cs
 #:include ../../Shared/Analysis/ReportPatterns.cs
@@ -78,7 +79,7 @@ namespace DataOrganizer.Build
 
 			foreach (RuleGroup rule in groups)
 			{
-				string id = Text(rule.Id.Length > 0 ? rule.Id : rule.Level);
+				string id = MarkdownText.Escape(rule.Id.Length > 0 ? rule.Id : rule.Level);
 
 				foreach (MessageKind kind in rule.Kinds)
 				{
@@ -92,29 +93,11 @@ namespace DataOrganizer.Build
 
 		#region Helpers
 		/// <summary>
-		/// A run of backticks.
-		/// </summary>
-		[GeneratedRegex("`+")]
-		private static partial Regex BackticksRegex();
-
-		/// <summary>
-		/// Shows a name of a message as code, without its quotes; the fence is longer than any run of backticks inside,
-		/// as in the generic name List`1.
+		/// Shows a name of a message as code, without its quotes.
 		/// </summary>
 		private static string Code(string name)
 		{
-			string code = QuotedNameRegex().Replace(name, "$1");
-
-			int longest = BackticksRegex().Matches(code).Select(static x => x.Length).DefaultIfEmpty(0).Max();
-
-			string fence = new('`', longest + 1);
-
-			if (code.StartsWith('`', StringComparison.Ordinal) || code.EndsWith('`', StringComparison.Ordinal))
-			{
-				code = $" {code} ";
-			}
-
-			return $"{fence}{code}{fence}";
+			return MarkdownText.Code(QuotedNameRegex().Replace(name, "$1"));
 		}
 
 		/// <summary>
@@ -125,16 +108,11 @@ namespace DataOrganizer.Build
 		{
 			string path = (file.StartsWith(@".\", StringComparison.Ordinal) ? file[2..] : file).Replace('\\', '/');
 
-			string text = Text(line != 0 ? $"{path}:{line}" : path);
+			string text = line != 0 ? $"{path}:{line}" : path;
 
-			if (Path.IsPathRooted(file) || !File.Exists(Path.Combine(RepositoryPaths.Root, file)))
-			{
-				return text;
-			}
-
-			string target = string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
-
-			return $"[{text}]({RootLink}{target})";
+			return Path.IsPathRooted(file) || !File.Exists(Path.Combine(RepositoryPaths.Root, file))
+				? MarkdownText.Escape(text)
+				: MarkdownText.LinkToFile(text, RootLink, path);
 		}
 
 		/// <summary>
@@ -148,14 +126,6 @@ namespace DataOrganizer.Build
 		}
 
 		/// <summary>
-		/// Signs that Markdown escapes: those of its syntax anywhere; any sign that starts a word, and a colon or a dash
-		/// right after the first letter of a word, as the preview of Visual Studio turns a word that starts as :) or ->
-		/// into an emoji.
-		/// </summary>
-		[GeneratedRegex(@"[\\`*_\[\]<>|~&]|(?<=^|\s)[!-/:-@\[-`{-~]|(?<=(?:^|\s)[A-Za-z0-9])[:-]")]
-		private static partial Regex MarkdownSignRegex();
-
-		/// <summary>
 		/// Gives a message with its names as code and the rest as escaped text.
 		/// </summary>
 		private static string Message(string text)
@@ -167,14 +137,14 @@ namespace DataOrganizer.Build
 			foreach (Match match in ReportPatterns.MessageName().Matches(text))
 			{
 				result
-					.Append(Text(text[at..match.Index]))
+					.Append(MarkdownText.Escape(text[at..match.Index]))
 					.Append(Code(match.Value));
 
 				at = match.Index + match.Length;
 			}
 
 			return result
-				.Append(Text(text[at..]))
+				.Append(MarkdownText.Escape(text[at..]))
 				.ToString();
 		}
 
@@ -183,14 +153,6 @@ namespace DataOrganizer.Build
 		/// </summary>
 		[GeneratedRegex("^'(.*)'$")]
 		private static partial Regex QuotedNameRegex();
-
-		/// <summary>
-		/// Gives plain text escaped for Markdown, so it shows as written.
-		/// </summary>
-		private static string Text(string text)
-		{
-			return MarkdownSignRegex().Replace(text, @"\$&");
-		}
 		#endregion
 	}
 }

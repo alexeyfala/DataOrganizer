@@ -7,6 +7,12 @@ internal static class RepositoryPaths
 {
 	#region Properties
 	/// <summary>
+	/// Gets the full path of the folder that takes the runs of the analyzers, a folder each, and the documents about their
+	/// rules.
+	/// </summary>
+	public static string AnalyzersFolder => Path.Combine(Root, "Analyzers");
+
+	/// <summary>
 	/// Gets the full path of the folder that takes the packages and the other files of a release.
 	/// </summary>
 	public static string ArtifactsFolder => Path.Combine(Root, "artifacts");
