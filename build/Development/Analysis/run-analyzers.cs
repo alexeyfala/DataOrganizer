@@ -51,12 +51,20 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 		.. programs.Select(static x => (string[])["build", x, "--no-incremental", "-c", "Release", "-v", "q", "--nologo"])
 	];
 
+	string[] checks = ["analyzers", "style"];
+
+	int commandCount = builds.Length + (targets.Length * checks.Length);
+
+	int commandNumber = 0;
+
 	List<string> lines = [];
 
 	bool buildFailed = false;
 
 	foreach (string[] arguments in builds)
 	{
+		ShowCommand(++commandNumber, commandCount, "build", arguments[1]);
+
 		CommandResult build = await DotnetCommand
 			.RunAsync(arguments, invariantCulture: false, cancellationToken)
 			.ConfigureAwait(false);
@@ -76,12 +84,12 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 		return 1;
 	}
 
-	string[] checks = ["analyzers", "style"];
-
 	foreach (string target in targets)
 	{
 		foreach (string check in checks)
 		{
+			ShowCommand(++commandNumber, commandCount, $"format {check}", target);
+
 			// Without --verify-no-changes, dotnet format would apply the fixes of the rules.
 			CommandResult format = await DotnetCommand
 				.RunAsync(["format", check, target, "--verify-no-changes", "--severity", "info", "--no-restore"], invariantCulture: true, cancellationToken)
@@ -96,6 +104,16 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 	Console.WriteLine($"Output of the run: {run.OutputFile}");
 
 	return 0;
+}
+
+// The output of the commands goes to the file alone, so without these lines a run looks hung.
+static void ShowCommand(
+	int number,
+	int count,
+	string name,
+	string target)
+{
+	Console.WriteLine($"[{number}/{count}] {name} {RepositoryPaths.GetRelativePath(target)}");
 }
 
 namespace DataOrganizer.Build

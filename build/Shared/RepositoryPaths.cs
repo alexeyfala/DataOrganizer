@@ -21,7 +21,7 @@ internal static class RepositoryPaths
 	/// Gets the path of the program that runs, relative to the root of the repository, with a slash between folders on
 	/// every system.
 	/// </summary>
-	public static string ProgramPath => Path.GetRelativePath(Root, ReadEntryPoint()).Replace('\\', '/');
+	public static string ProgramPath => GetRelativePath(ReadEntryPoint());
 
 	/// <summary>
 	/// Gets the full path of the root of the repository: the nearest folder above the program that holds the solution
@@ -40,6 +40,17 @@ internal static class RepositoryPaths
 	/// Name of the solution file, which lies at the root of the repository.
 	/// </summary>
 	private const string SolutionFileName = "DataOrganizerApp.slnx";
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Gets a path relative to the root of the repository, with a slash between folders on every system.
+	/// </summary>
+	/// <param name="path">Full path inside the repository.</param>
+	public static string GetRelativePath(string path)
+	{
+		return Path.GetRelativePath(Root, path).Replace('\\', '/');
+	}
 	#endregion
 
 	#region Helpers
