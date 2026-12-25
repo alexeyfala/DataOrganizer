@@ -66,15 +66,13 @@ internal static class RuleReader
 
 		try
 		{
-			string log = Path.Combine(logs.FullName, "rules.sarif");
-
-			RuleLog.Create(scope.Target, log);
+			RuleLog.Create(scope.Target, logs.FullName);
 
 			FolderLevels levels = new(scope.Folder);
 
 			return
 			[
-				.. RuleLog.Read(log).Select(x => x with
+				.. RuleLog.Read(logs.EnumerateFiles().Single().FullName).Select(x => x with
 				{
 					Level = levels.Resolve(x)
 				})

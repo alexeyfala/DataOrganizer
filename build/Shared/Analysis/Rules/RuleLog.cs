@@ -14,8 +14,8 @@ internal static partial class RuleLog
 	/// Builds a project or a program with a log.
 	/// </summary>
 	/// <param name="target">Path of the project or the program, relative to the root of the repository.</param>
-	/// <param name="file">Full path of the log.</param>
-	public static void Create(string target, string file)
+	/// <param name="folder">Full path of the folder for the log.</param>
+	public static void Create(string target, string folder)
 	{
 		// The program that runs holds its Debug build, and an incremental build may skip the compiler and its log.
 		ExternalTool.Run(
@@ -29,7 +29,7 @@ internal static partial class RuleLog
 				"--verbosity",
 				"quiet",
 				"--nologo",
-				$"-p:ErrorLog={file}%2Cversion=2.1"
+				CompilerLog.GetArgument(folder)
 			]);
 	}
 
@@ -39,11 +39,7 @@ internal static partial class RuleLog
 	/// </summary>
 	public static IReadOnlyList<LoggedRule> Read(string file)
 	{
-		using FileStream stream = File.OpenRead(file);
-
-		using JsonDocument log = JsonDocument.Parse(stream);
-
-		JsonElement run = log.RootElement.GetProperty("runs")[0];
+		JsonElement run = CompilerLog.ReadRun(file);
 
 		// The levels of the files differ only by the lines of the settings, which go before the log: any level will do.
 		Dictionary<string, JsonElement> configurations = run

@@ -12,8 +12,8 @@ internal sealed record RuleScope(string Folder, string Target)
 	/// Gets the folders of the code, the one of the application first.
 	/// </summary>
 	/// <remarks>
-	/// A target references no project, as the builds of several would write one log, and takes no library package with
-	/// analyzers of its own, so the log has only the analyzers that the repository chooses.
+	/// A target references no project, so its build writes one log, and takes no library package with analyzers of its
+	/// own, so the log has only the analyzers that the repository chooses.
 	/// </remarks>
 	public static IReadOnlyList<RuleScope> All { get; } =
 	[

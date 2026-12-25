@@ -2,6 +2,7 @@
 
 #:package System.CommandLine
 #:include ../../Shared/Analysis/AnalyzerRun.cs
+#:include ../../Shared/Analysis/CompilerLog.cs
 #:include ../../Shared/Analysis/Finding.cs
 #:include ../../Shared/Analysis/FindingParser.cs
 #:include ../../Shared/Analysis/ReportPatterns.cs
@@ -51,9 +52,7 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 		.. programs.Select(static x => (string[])["build", x, "--no-incremental", "-c", "Release", "-v", "q", "--nologo"])
 	];
 
-	string[] checks = ["analyzers", "style"];
-
-	int commandCount = builds.Length + (targets.Length * checks.Length);
+	int commandCount = builds.Length + targets.Length;
 
 	int commandNumber = 0;
 
@@ -61,42 +60,51 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 
 	bool buildFailed = false;
 
-	foreach (string[] arguments in builds)
+	DirectoryInfo logs = Directory.CreateTempSubdirectory();
+
+	try
 	{
-		ShowCommand(++commandNumber, commandCount, "build", arguments[1]);
-
-		CommandResult build = await DotnetCommand
-			.RunAsync(arguments, invariantCulture: false, cancellationToken)
-			.ConfigureAwait(false);
-
-		lines.AddRange(build.Lines);
-
-		buildFailed |= build.ExitCode != 0;
-	}
-
-	// Without the build, dotnet format reports the code as if no reference loaded, so its findings say nothing.
-	if (buildFailed)
-	{
-		IEnumerable<string> errors = lines.Where(FindingParser.IsError).Select(static x => x.Trim()).Distinct(StringComparer.Ordinal);
-
-		await Console.Error.WriteLineAsync(string.Join(Environment.NewLine, ["Build failed", .. errors]).AsMemory(), cancellationToken).ConfigureAwait(false);
-
-		return 1;
-	}
-
-	foreach (string target in targets)
-	{
-		foreach (string check in checks)
+		foreach (string[] arguments in builds)
 		{
-			ShowCommand(++commandNumber, commandCount, $"format {check}", target);
+			ShowCommand(++commandNumber, commandCount, "build", arguments[1]);
 
-			// Without --verify-no-changes, dotnet format would apply the fixes of the rules.
-			CommandResult format = await DotnetCommand
-				.RunAsync(["format", check, target, "--verify-no-changes", "--severity", "info", "--no-restore"], invariantCulture: true, cancellationToken)
+			CommandResult build = await DotnetCommand
+				.RunAsync([.. arguments, CompilerLog.GetArgument(logs.FullName)], invariantCulture: false, cancellationToken)
 				.ConfigureAwait(false);
 
-			lines.AddRange(format.Lines);
+			lines.AddRange(build.Lines);
+
+			buildFailed |= build.ExitCode != 0;
 		}
+
+		// Without the build, dotnet format reports the code as if no reference loaded, so its findings say nothing.
+		if (buildFailed)
+		{
+			IEnumerable<string> errors = lines.Where(FindingParser.IsError).Select(static x => x.Trim()).Distinct(StringComparer.Ordinal);
+
+			await Console.Error.WriteLineAsync(string.Join(Environment.NewLine, ["Build failed", .. errors]).AsMemory(), cancellationToken).ConfigureAwait(false);
+
+			return 1;
+		}
+
+		lines.AddRange(logs.EnumerateFiles().SelectMany(static x => CompilerLog.ReadHints(x.FullName)));
+	}
+	finally
+	{
+		logs.Delete(recursive: true);
+	}
+
+	// The build leaves some rules of the code style to the editor, as IDE0001 and JSON001; dotnet format checks them.
+	foreach (string target in targets)
+	{
+		ShowCommand(++commandNumber, commandCount, "format style", target);
+
+		// Without --verify-no-changes, dotnet format would apply the fixes of the rules.
+		CommandResult format = await DotnetCommand
+			.RunAsync(["format", "style", target, "--verify-no-changes", "--severity", "info", "--no-restore"], invariantCulture: true, cancellationToken)
+			.ConfigureAwait(false);
+
+		lines.AddRange(format.Lines);
 	}
 
 	await File.WriteAllLinesAsync(run.OutputFile, lines, cancellationToken).ConfigureAwait(false);

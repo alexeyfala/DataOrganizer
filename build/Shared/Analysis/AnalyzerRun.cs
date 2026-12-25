@@ -10,8 +10,8 @@ internal sealed record AnalyzerRun(string Folder)
 {
 	#region Properties
 	/// <summary>
-	/// Gets the full path of the output of the builds and of dotnet format; a run that failed or was interrupted leaves
-	/// none.
+	/// Gets the full path of the output of the builds, with the hints of their logs, and of dotnet format; a run that
+	/// failed or was interrupted leaves none.
 	/// </summary>
 	public string OutputFile => Path.Combine(Folder, "output.log");
 	#endregion

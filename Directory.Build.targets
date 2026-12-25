@@ -6,4 +6,12 @@
 	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' AND $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', '$(AppTargetFramework)'))">
 		<Features>$(Features);runtime-async=on</Features>
 	</PropertyGroup>
+
+	<!--
+		The log of the compiler holds every finding of the analyzers, also the hints, which the build does not print.
+		A build writes it only when it gets the folder for the logs.
+	-->
+	<PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' AND '$(CompilerLogFolder)' != ''">
+		<ErrorLog>$(CompilerLogFolder)/$(MSBuildProjectName).sarif,version=2.1</ErrorLog>
+	</PropertyGroup>
 </Project>

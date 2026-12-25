@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace DataOrganizer.Build;
 
 /// <summary>
-/// Reads findings from the output of the builds and of dotnet format.
+/// Reads findings from the output of a run of the analyzers.
 /// </summary>
 internal static class FindingParser
 {

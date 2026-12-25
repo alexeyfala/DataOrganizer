@@ -2,6 +2,7 @@
 
 #:package Microsoft.CodeAnalysis.CSharp
 #:package System.CommandLine
+#:include ../../Shared/Analysis/CompilerLog.cs
 #:include ../../Shared/Analysis/Guards/GuardClass.cs
 #:include ../../Shared/Analysis/Guards/GuardReader.cs
 #:include ../../Shared/Analysis/Guards/GuardSection.cs
