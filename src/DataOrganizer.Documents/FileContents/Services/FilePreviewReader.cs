@@ -77,7 +77,7 @@ internal sealed class FilePreviewReader : IFilePreviewReader
 			return null;
 		}
 
-		_logger.LogDebug($@"Display content prewiew for ""{file.Id}""");
+		_logger.LogDebug($@"Display content preview for ""{file.Id}""");
 
 		return reading
 			.Text

@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces;
 using System;
@@ -86,8 +87,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// Application-private format carrying the dragged record; never serialized to other processes.
 	/// </summary>
-	public static readonly DataFormat<DatasetRecordBase> RecordFormat = DataFormat
-		.CreateInProcessFormat<DatasetRecordBase>("DataOrganizer.Dataset.RecordReorder");
+	public static readonly DataFormat<DatasetRecordDrag> RecordFormat = DataFormat.CreateInProcessFormat<DatasetRecordDrag>("DataOrganizer.Dataset.RecordReorder");
 
 	/// <summary>
 	/// <c>True</c> once the drag operation has been started for the current press.
@@ -235,9 +235,9 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 
 	#region Helpers
 	/// <summary>
-	/// Builds the drag payload: plain text for other applications and the record for in-editor reordering.
+	/// Builds the drag payload: plain text for other applications and <paramref name="drag" /> for in-editor reordering.
 	/// </summary>
-	private DataTransfer? CreateDataTransfer()
+	private DataTransfer? CreateDataTransfer(DatasetRecordDrag? drag)
 	{
 		DataTransferItem? item = null;
 
@@ -246,15 +246,15 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			item = DataTransferItem.CreateText(Text);
 		}
 
-		if (Record is { } record)
+		if (drag is not null)
 		{
 			if (item is null)
 			{
-				item = DataTransferItem.Create(RecordFormat, record);
+				item = DataTransferItem.Create(RecordFormat, drag);
 			}
 			else
 			{
-				item.Set(RecordFormat, record);
+				item.Set(RecordFormat, drag);
 			}
 		}
 
@@ -292,9 +292,14 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			return;
 		}
 
-		DatasetRecordBase? record = Record;
+		DatasetRecordDrag? drag = Record is { } record
+			? new DatasetRecordDrag
+			{
+				Record = record
+			}
+			: null;
 
-		using DataTransfer? data = CreateDataTransfer();
+		using DataTransfer? data = CreateDataTransfer(drag);
 
 		if (data is null)
 		{
@@ -307,8 +312,11 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 				.DoDragDropAsync(triggerEvent, data, DragDropEffects.Copy | DragDropEffects.Move)
 				.ConfigureAwait(true);
 
+			// Other programs answer a taken text with a copy or a move, so only the mark tells a move inside the editor.
 			// A list scrolled during the drag may have reused the element for another record, which must not pulse.
-			if (result.HasFlag(DragDropEffects.Copy) && ReferenceEquals(Record, record))
+			if (result != DragDropEffects.None
+				&& drag is not { IsAccepted: true }
+				&& ReferenceEquals(Record, drag?.Record))
 			{
 				(AssociatedObject as IHighlightable)?.PulseHighlight();
 			}

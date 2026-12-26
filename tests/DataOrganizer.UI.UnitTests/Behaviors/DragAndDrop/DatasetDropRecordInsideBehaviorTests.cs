@@ -18,6 +18,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.DragAndDrop;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels;
 using Microsoft.Extensions.Time.Testing;
@@ -124,7 +125,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		element.RaiseEvent(new DragEventArgs(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None));
 
@@ -172,7 +176,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None);
 
@@ -229,7 +236,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None);
 
@@ -285,7 +295,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, LowerHalf, KeyModifiers.None);
 
@@ -345,7 +358,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None);
 
@@ -406,7 +422,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		element.RaiseEvent(new DragEventArgs(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None));
 
@@ -424,11 +443,11 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetDropRecordInsideBehavior" />: a drag of something else than a record, such as a text, is left to
-	/// the element.
+	/// <see cref="DatasetDropRecordInsideBehavior" />: a drag of something else than a record, such as a text, is refused, with
+	/// no line.
 	/// </summary>
 	[AvaloniaTest]
-	public void DragOver_Leaves_A_Foreign_Drag_Alone()
+	public void DragOver_Refuses_A_Foreign_Drag()
 	{
 		// Arrange
 		ValueRecord target = new();
@@ -469,11 +488,76 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 		// Assert
 		args.DragEffects
 			.Should()
-			.Be(DragDropEffects.Copy);
+			.Be(DragDropEffects.None);
 
 		args.Handled
 			.Should()
-			.BeFalse();
+			.BeTrue();
+
+		AdornerLayer.GetAdornerLayer(element)!.Children.OfType<Border>()
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a behavior turned off refuses the drag and takes its line away.
+	/// </summary>
+	[AvaloniaTest]
+	public void DragOver_Refuses_A_Record_And_Removes_The_Line_When_Disabled()
+	{
+		// Arrange
+		ValueRecord dragged = new();
+
+		ValueRecord target = new();
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = target,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetDropRecordInsideBehavior sut = new()
+		{
+			Records = [dragged, target]
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		HeadlessWindow.Show(element);
+
+		using DataTransfer data = new();
+
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
+
+		element.RaiseEvent(new DragEventArgs(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None));
+
+		sut.IsEnabled = false;
+
+		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None)
+		{
+			DragEffects = DragDropEffects.Move
+		};
+
+		// Act
+		element.RaiseEvent(args);
+
+		// Assert
+		args.DragEffects
+			.Should()
+			.Be(DragDropEffects.None);
+
+		args.Handled
+			.Should()
+			.BeTrue();
 
 		AdornerLayer.GetAdornerLayer(element)!.Children.OfType<Border>()
 			.Should()
@@ -512,7 +596,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None)
 		{
@@ -530,62 +617,6 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 		args.Handled
 			.Should()
 			.BeTrue();
-
-		AdornerLayer.GetAdornerLayer(element)!.Children.OfType<Border>()
-			.Should()
-			.BeEmpty();
-	}
-
-	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: a behavior turned off takes its line away and leaves the drag to the
-	/// element.
-	/// </summary>
-	[AvaloniaTest]
-	public void DragOver_Removes_The_Line_When_Disabled()
-	{
-		// Arrange
-		ValueRecord dragged = new();
-
-		ValueRecord target = new();
-
-		Border element = new()
-		{
-			Background = Brushes.Transparent,
-			DataContext = target,
-			Height = ElementHeight,
-			HorizontalAlignment = HorizontalAlignment.Left,
-			VerticalAlignment = VerticalAlignment.Top,
-			Width = ElementWidth
-		};
-
-		DatasetDropRecordInsideBehavior sut = new()
-		{
-			Records = [dragged, target]
-		};
-
-		Interaction
-			.GetBehaviors(element)
-			.Add(sut);
-
-		HeadlessWindow.Show(element);
-
-		using DataTransfer data = new();
-
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
-
-		element.RaiseEvent(new DragEventArgs(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None));
-
-		sut.IsEnabled = false;
-
-		DragEventArgs args = new(DragDrop.DragOverEvent, data, element, UpperHalf, KeyModifiers.None);
-
-		// Act
-		element.RaiseEvent(args);
-
-		// Assert
-		args.Handled
-			.Should()
-			.BeFalse();
 
 		AdornerLayer.GetAdornerLayer(element)!.Children.OfType<Border>()
 			.Should()
@@ -634,7 +665,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, third));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = third
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, UpperHalf, KeyModifiers.None);
 
@@ -696,7 +730,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, first));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = first
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None);
 
@@ -771,7 +808,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, UpperHalf, KeyModifiers.None);
 
@@ -836,7 +876,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None);
 
@@ -854,128 +897,6 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 		move
 			.Received(1)
 			.Execute(expected);
-	}
-
-	/// <summary>
-	/// <see cref="StyledElementBehavior.IsEnabled" />: a behavior turned off moves nothing and leaves the drop to the element.
-	/// </summary>
-	[AvaloniaTest]
-	public void Drop_Does_Nothing_When_Disabled()
-	{
-		// Arrange
-		ValueRecord first = new();
-
-		ValueRecord second = new();
-
-		ObservableCollection<DatasetRecordBase> records = [first, second];
-
-		ICommand move = Substitute.For<ICommand>();
-
-		Border element = new()
-		{
-			Background = Brushes.Transparent,
-			DataContext = second,
-			Height = ElementHeight,
-			HorizontalAlignment = HorizontalAlignment.Left,
-			VerticalAlignment = VerticalAlignment.Top,
-			Width = ElementWidth
-		};
-
-		DatasetDropRecordInsideBehavior sut = new()
-		{
-			IsEnabled = false,
-			MoveCommand = move,
-			Records = records
-		};
-
-		Interaction
-			.GetBehaviors(element)
-			.Add(sut);
-
-		HeadlessWindow.Show(element);
-
-		using DataTransfer data = new();
-
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, first));
-
-		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None);
-
-		// Act
-		element.RaiseEvent(args);
-
-		// Assert
-		args.Handled
-			.Should()
-			.BeFalse();
-
-		records
-			.Should()
-			.Equal(first, second);
-
-		move
-			.DidNotReceiveWithAnyArgs()
-			.Execute(default);
-	}
-
-	/// <summary>
-	/// <see cref="DatasetDropRecordInsideBehavior" />: a drop of something else than a record, such as a text, is left to
-	/// the element.
-	/// </summary>
-	[AvaloniaTest]
-	public void Drop_Leaves_A_Foreign_Drag_Alone()
-	{
-		// Arrange
-		ValueRecord first = new();
-
-		ValueRecord second = new();
-
-		ObservableCollection<DatasetRecordBase> records = [first, second];
-
-		ICommand move = Substitute.For<ICommand>();
-
-		Border element = new()
-		{
-			Background = Brushes.Transparent,
-			DataContext = second,
-			Height = ElementHeight,
-			HorizontalAlignment = HorizontalAlignment.Left,
-			VerticalAlignment = VerticalAlignment.Top,
-			Width = ElementWidth
-		};
-
-		DatasetDropRecordInsideBehavior sut = new()
-		{
-			MoveCommand = move,
-			Records = records
-		};
-
-		Interaction
-			.GetBehaviors(element)
-			.Add(sut);
-
-		HeadlessWindow.Show(element);
-
-		using DataTransfer data = new();
-
-		data.Add(DataTransferItem.CreateText(RandomString.Create(10)));
-
-		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None);
-
-		// Act
-		element.RaiseEvent(args);
-
-		// Assert
-		args.Handled
-			.Should()
-			.BeFalse();
-
-		records
-			.Should()
-			.Equal(first, second);
-
-		move
-			.DidNotReceiveWithAnyArgs()
-			.Execute(default);
 	}
 
 	/// <summary>
@@ -1047,7 +968,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, first));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = first
+		}));
 
 		// Act
 		element.RaiseEvent(new DragEventArgs(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None));
@@ -1065,6 +989,74 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetDropRecordInsideBehavior" />: a drop of something else than a record, such as a text, is refused and
+	/// moves nothing.
+	/// </summary>
+	[AvaloniaTest]
+	public void Drop_Refuses_A_Foreign_Drag()
+	{
+		// Arrange
+		ValueRecord first = new();
+
+		ValueRecord second = new();
+
+		ObservableCollection<DatasetRecordBase> records = [first, second];
+
+		ICommand move = Substitute.For<ICommand>();
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = second,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetDropRecordInsideBehavior sut = new()
+		{
+			MoveCommand = move,
+			Records = records
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		HeadlessWindow.Show(element);
+
+		using DataTransfer data = new();
+
+		data.Add(DataTransferItem.CreateText(RandomString.Create(10)));
+
+		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None)
+		{
+			DragEffects = DragDropEffects.Copy
+		};
+
+		// Act
+		element.RaiseEvent(args);
+
+		// Assert
+		args.DragEffects
+			.Should()
+			.Be(DragDropEffects.None);
+
+		args.Handled
+			.Should()
+			.BeTrue();
+
+		records
+			.Should()
+			.Equal(first, second);
+
+		move
+			.DidNotReceiveWithAnyArgs()
+			.Execute(default);
 	}
 
 	/// <summary>
@@ -1107,7 +1099,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new ValueRecord()));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = new ValueRecord()
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None)
 		{
@@ -1174,7 +1169,81 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, first));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = first
+		}));
+
+		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None)
+		{
+			DragEffects = DragDropEffects.Move
+		};
+
+		// Act
+		element.RaiseEvent(args);
+
+		// Assert
+		args.DragEffects
+			.Should()
+			.Be(DragDropEffects.None);
+
+		args.Handled
+			.Should()
+			.BeTrue();
+
+		records
+			.Should()
+			.Equal(first, second);
+
+		move
+			.DidNotReceiveWithAnyArgs()
+			.Execute(default);
+	}
+
+	/// <summary>
+	/// <see cref="StyledElementBehavior.IsEnabled" />: a behavior turned off refuses the drop and moves nothing.
+	/// </summary>
+	[AvaloniaTest]
+	public void Drop_Refuses_A_Record_When_Disabled()
+	{
+		// Arrange
+		ValueRecord first = new();
+
+		ValueRecord second = new();
+
+		ObservableCollection<DatasetRecordBase> records = [first, second];
+
+		ICommand move = Substitute.For<ICommand>();
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = second,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetDropRecordInsideBehavior sut = new()
+		{
+			IsEnabled = false,
+			MoveCommand = move,
+			Records = records
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		HeadlessWindow.Show(element);
+
+		using DataTransfer data = new();
+
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = first
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None)
 		{
@@ -1238,7 +1307,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		DragEventArgs args = new(DragDrop.DropEvent, data, element, LowerHalf, KeyModifiers.None)
 		{
@@ -1296,7 +1368,10 @@ internal sealed class DatasetDropRecordInsideBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, dragged));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = dragged
+		}));
 
 		element.RaiseEvent(new DragEventArgs(DragDrop.DragOverEvent, data, element, LowerHalf, KeyModifiers.None));
 

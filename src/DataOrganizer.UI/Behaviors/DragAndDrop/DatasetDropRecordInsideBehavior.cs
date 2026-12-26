@@ -71,21 +71,9 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_DragOver(object? sender, DragEventArgs e)
 	{
-		// Disabled in read-only mode; internal moves are forbidden, external text drag-out is unaffected.
-		if (!IsEnabled)
-		{
-			RemoveAdorner();
-
-			return;
-		}
-
-		// Ignore foreign drags (e.g. text drag-out or external files); leave them to default handling.
-		if (e.DataTransfer.TryGetValue(DatasetRecordDragBehavior.RecordFormat) is null)
-		{
-			return;
-		}
-
-		if (!TryResolve(e, out _, out _, out DropPlacement placement))
+		// A drag nobody handles counts as taken, so the element refuses all it does not take: foreign data and, in the
+		// read-only mode, which disables the behavior, records too.
+		if (!IsEnabled || !TryResolve(e, out _, out _, out DropPlacement placement))
 		{
 			e.DragEffects = DragDropEffects.None;
 
@@ -108,23 +96,14 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_Drop(object? sender, DragEventArgs e)
 	{
-		// Disabled in read-only mode; internal moves are forbidden, external text drag-out is unaffected.
-		if (!IsEnabled)
-		{
-			return;
-		}
-
-		// Ignore foreign drags (e.g. text drag-out or external files); leave them to default handling.
-		if (e.DataTransfer.TryGetValue(DatasetRecordDragBehavior.RecordFormat) is not { } dragged)
-		{
-			return;
-		}
-
 		RemoveAdorner();
 
-		if (!TryResolve(e, out ObservableCollection<DatasetRecordBase> target, out int index, out _)
+		// Refuses the same as the drag over the element, and a record of another dataset.
+		if (!IsEnabled
+			|| e.DataTransfer.TryGetValue(DatasetRecordDragBehavior.RecordFormat) is not { } drag
+			|| !TryResolve(e, out ObservableCollection<DatasetRecordBase> target, out int index, out _)
 			|| Records is null
-			|| DatasetRecordTree.FindOwner(Records, dragged) is null)
+			|| DatasetRecordTree.FindOwner(Records, drag.Record) is null)
 		{
 			e.DragEffects = DragDropEffects.None;
 
@@ -137,10 +116,12 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 
 		e.Handled = true;
 
+		drag.IsAccepted = true;
+
 		MoveCommand?.Execute(new DatasetRecordMove
 		{
 			Index = index,
-			Record = dragged,
+			Record = drag.Record,
 			Target = target
 		});
 	}
@@ -268,7 +249,7 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 
 		if (Records is null
 			|| AssociatedObject is null
-			|| e.DataTransfer.TryGetValue(DatasetRecordDragBehavior.RecordFormat) is not { } dragged)
+			|| e.DataTransfer.TryGetValue(DatasetRecordDragBehavior.RecordFormat) is not { } drag)
 		{
 			return false;
 		}
@@ -279,7 +260,7 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 
 		return DatasetRecordTree.TryResolveTarget(
 			Records,
-			dragged,
+			drag.Record,
 			AssociatedObject.DataContext as DatasetRecordBase,
 			pointerYRatio,
 			out target,

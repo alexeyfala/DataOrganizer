@@ -16,12 +16,14 @@ using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.DragAndDrop;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.DragAndDrop;
 
@@ -261,7 +263,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 
 		DragDropEffects offered = DragDropEffects.None;
 
-		DatasetRecordBase? droppedRecord = null;
+		DatasetRecordDrag? drag = null;
 
 		string? droppedText = null;
 
@@ -290,7 +292,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 
 			offered = e.DragEffects;
 
-			droppedRecord = e
+			drag = e
 				.DataTransfer
 				.TryGetValue(DatasetRecordDragBehavior.RecordFormat);
 
@@ -335,7 +337,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 			.Should()
 			.Be(DragDropEffects.Copy | DragDropEffects.Move);
 
-		droppedRecord
+		drag!.Record
 			.Should()
 			.BeSameAs(record);
 
@@ -483,11 +485,11 @@ internal sealed class DatasetRecordDragBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetRecordDragBehavior" />: a drop that copies, as a drop into another application does, pulses the
-	/// dragged element; a move or a refused drop does not.
+	/// <see cref="DatasetRecordDragBehavior" />: a drop that copies or moves, as a drop into another application does, pulses
+	/// the dragged element; a refused drop does not.
 	/// </summary>
 	[AvaloniaTest]
-	public void Pointer_Drag_Pulses_The_Element_After_A_Copy([Values(DragDropEffects.None, DragDropEffects.Copy, DragDropEffects.Move)] DragDropEffects effects)
+	public void Pointer_Drag_Pulses_The_Element_Unless_The_Drop_Is_Refused([Values(DragDropEffects.None, DragDropEffects.Copy, DragDropEffects.Move)] DragDropEffects effects)
 	{
 		// Arrange
 		HighlightableBorder element = new()
@@ -537,7 +539,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		// Assert
 		element.Pulses
 			.Should()
-			.Be(effects == DragDropEffects.Copy ? 1 : 0);
+			.Be(effects == DragDropEffects.None ? 0 : 1);
 	}
 
 	/// <summary>
@@ -584,6 +586,80 @@ internal sealed class DatasetRecordDragBehaviorTests
 		drags
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior" />: a record that the dataset editor takes does not pulse the dragged element.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Drag_Skips_The_Pulse_When_The_Editor_Takes_The_Record()
+	{
+		// Arrange
+		ValueRecord dragged = new();
+
+		ValueRecord other = new();
+
+		ICommand move = Substitute.For<ICommand>();
+
+		HighlightableBorder element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = other,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				element,
+				target
+			},
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Orientation = Orientation.Vertical,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			Record = dragged
+		};
+
+		DatasetDropRecordInsideBehavior dropBehavior = new()
+		{
+			MoveCommand = move,
+			Records = [dragged, other]
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Interaction
+			.GetBehaviors(target)
+			.Add(dropBehavior);
+
+		Window window = HeadlessWindow.Show(panel);
+
+		// Act
+		window.DragAndDrop(Start, OverTarget);
+
+		// Assert
+		move
+			.Received(1)
+			.Execute(Arg.Any<object?>());
+
+		element.Pulses
+			.Should()
+			.Be(0);
 	}
 
 	/// <summary>
@@ -917,7 +993,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		// Arrange
 		ValueRecord record = new();
 
-		DatasetRecordBase? droppedRecord = null;
+		DatasetRecordDrag? drag = null;
 
 		string? droppedText = null;
 
@@ -939,7 +1015,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 
 		target.AddHandler(DragDrop.DropEvent, (_, e) =>
 		{
-			droppedRecord = e
+			drag = e
 				.DataTransfer
 				.TryGetValue(DatasetRecordDragBehavior.RecordFormat);
 
@@ -976,7 +1052,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
-		droppedRecord
+		drag!.Record
 			.Should()
 			.BeSameAs(record);
 
@@ -996,7 +1072,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 
 		bool isDropped = false;
 
-		DatasetRecordBase? droppedRecord = null;
+		DatasetRecordDrag? drag = null;
 
 		string? droppedText = null;
 
@@ -1020,7 +1096,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		{
 			isDropped = true;
 
-			droppedRecord = e
+			drag = e
 				.DataTransfer
 				.TryGetValue(DatasetRecordDragBehavior.RecordFormat);
 
@@ -1061,7 +1137,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 			.Should()
 			.BeTrue();
 
-		droppedRecord
+		drag
 			.Should()
 			.BeNull();
 

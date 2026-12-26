@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.UI.Behaviors.DragAndDrop;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
 using System;
@@ -77,7 +78,10 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new ValueRecord()));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = new ValueRecord()
+		}));
 
 		DragOver(scrollViewer, data, ViewportHeight / 2.0);
 
@@ -128,7 +132,10 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 
 		using DataTransfer data = new();
 
-		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new ValueRecord()));
+		data.Add(DataTransferItem.Create(DatasetRecordDragBehavior.RecordFormat, new DatasetRecordDrag
+		{
+			Record = new ValueRecord()
+		}));
 
 		// A drag that passed the middle of the list and ended there.
 		if (isAfterAnotherDrag)
