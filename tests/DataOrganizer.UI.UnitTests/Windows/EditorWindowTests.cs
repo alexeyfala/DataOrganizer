@@ -46,6 +46,7 @@ using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
+using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.ViewModels.Hierarchy;
 using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Views;
@@ -71,6 +72,12 @@ namespace DataOrganizer.UI.UnitTests.Windows;
 internal sealed class EditorWindowTests
 {
 	#region Data
+	/// <summary>
+	/// Modifiers of the keys that show the content search.
+	/// </summary>
+	private static readonly RawInputModifiers ContentSearchModifiers = RawInputModifiers.Shift
+		| (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
+
 	/// <summary>
 	/// Time longer than the pause between the selection of a shown object and its highlight.
 	/// </summary>
@@ -525,6 +532,144 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.ToggleCommand" />: a second click on the switch of the toolbar hides the content
+	/// search and gives the focus back to where it was before the first one.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Content_Search_Switch_Again_Returns_The_Focus()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.ObjectSearchInput
+			.Focus();
+
+		sut.Click(sut.ContentSearchSwitch);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool wasInPanel = FindContentSearchBox(sut).IsFocused;
+
+		// Act
+		sut.Click(sut.ContentSearchSwitch);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isReturned = sut
+			.ObjectSearchInput
+			.IsFocused;
+
+		sut.Close();
+
+		// Assert
+		wasInPanel
+			.Should()
+			.BeTrue();
+
+		isReturned
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.ToggleCommand" />: a click on the switch of the toolbar shows the content search
+	/// with the focus in its search box.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Content_Search_Switch_Shows_The_Panel_And_Focuses_Its_Box()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.Click(sut.ContentSearchSwitch);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBox searchBox = FindContentSearchBox(sut);
+
+		bool isShown = searchBox.IsEffectivelyVisible;
+
+		bool isFocused = searchBox.IsFocused;
+
+		bool? isSwitchChecked = sut
+			.ContentSearchSwitch
+			.IsChecked;
+
+		sut.Close();
+
+		// Assert
+		isShown
+			.Should()
+			.BeTrue();
+
+		isFocused
+			.Should()
+			.BeTrue();
+
+		isSwitchChecked
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="EditorWindow" />: a click on the copy history button opens the side sheet with the focus inside it, so that
 	/// Escape reaches the sheet at once.
 	/// </summary>
@@ -961,6 +1106,66 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.Height" />: a drag of the splitter over the content search changes its height.
+	/// </summary>
+	[AvaloniaTest]
+	public void ContentSearch_Height_Follows_The_Splitter()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		viewModel
+			.ContentSearch
+			.ShowCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		double height = viewModel
+			.ContentSearch
+			.Height;
+
+		Point start = sut.CenterOf(sut.ContentSearchSplitter);
+
+		// Act
+		sut.Drag(start, start + new Vector(0.0, 30.0));
+
+		sut.Close();
+
+		// Assert
+		viewModel.ContentSearch.Height
+			.Should()
+			.BeApproximately(height - 30.0, 0.01);
+	}
+
+	/// <summary>
 	/// <see cref="EditorWindow" />: the context menu of an object in the tree hands the object to its commands.
 	/// </summary>
 	[AvaloniaTest]
@@ -1189,6 +1394,122 @@ internal sealed class EditorWindowTests
 		await clipboardWriter
 			.Received(1)
 			.WriteTextAsync(file.Name, false);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.ShowCommand" />: the keys leave the content search alone under an open dialog.
+	/// </summary>
+	[AvaloniaTest]
+	public void Ctrl_Shift_F_Does_Nothing_Under_A_Dialog()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.MainDialogHost
+			.DialogContent = new TextBox();
+
+		sut
+			.MainDialogHost
+			.IsOpen = true;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.KeyPressQwerty(PhysicalKey.F, ContentSearchModifiers);
+
+		sut.Close();
+
+		// Assert
+		viewModel.ContentSearch.IsOpen
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.ShowCommand" />: the keys show the content search while nothing in the window has
+	/// the focus, as after its start, and from inside it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Ctrl_Shift_F_Shows_The_Content_Search([Values] bool isFocusInside)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		if (isFocusInside)
+		{
+			sut
+				.ObjectSearchInput
+				.Focus();
+		}
+
+		// Act
+		sut.KeyPressQwerty(PhysicalKey.F, ContentSearchModifiers);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isFocused = FindContentSearchBox(sut).IsFocused;
+
+		sut.Close();
+
+		// Assert
+		isFocused
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>
@@ -1766,6 +2087,83 @@ internal sealed class EditorWindowTests
 			.BeTrue();
 
 		isOpened
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.HideCommand" />: Escape in the search box clears it first and hides the content
+	/// search once the box is empty.
+	/// </summary>
+	[AvaloniaTest]
+	public void Escape_In_The_Content_Search_Box_Clears_It_And_Then_Hides_The_Panel()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		viewModel
+			.ContentSearch
+			.Text = "query";
+
+		viewModel
+			.ContentSearch
+			.ShowCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		bool isOpenAfterFirst = viewModel
+			.ContentSearch
+			.IsOpen;
+
+		string? textAfterFirst = viewModel
+			.ContentSearch
+			.Text;
+
+		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		sut.Close();
+
+		// Assert
+		isOpenAfterFirst
+			.Should()
+			.BeTrue();
+
+		textAfterFirst
+			.Should()
+			.BeNullOrEmpty();
+
+		viewModel.ContentSearch.IsOpen
 			.Should()
 			.BeFalse();
 	}
@@ -3931,6 +4329,18 @@ internal sealed class EditorWindowTests
 			X = 0,
 			Y = 0
 		};
+	}
+
+	/// <summary>
+	/// Returns the search box of the content search in a window.
+	/// </summary>
+	private static TextBox FindContentSearchBox(EditorWindow window)
+	{
+		return window
+			.GetVisualDescendants()
+			.OfType<ContentSearchView>()
+			.Single()
+			.ContentSearchInput;
 	}
 
 	/// <summary>

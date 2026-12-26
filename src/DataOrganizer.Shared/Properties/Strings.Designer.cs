@@ -520,6 +520,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Content Search.
+        /// </summary>
+        public static string ContentSearch {
+            get {
+                return ResourceManager.GetString("ContentSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The file contents are hidden by the auto-lock.
         /// </summary>
         public static string ContentsHiddenByAutoLock {

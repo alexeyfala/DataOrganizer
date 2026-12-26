@@ -23,6 +23,7 @@
 	xmlns:selectors="using:DataOrganizer.UI.Templates.Selectors"
 	xmlns:system="using:System"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:views="using:DataOrganizer.UI.Views"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows"
 	Width="{Binding ViewWidth, Mode=OneWayToSource}"
@@ -56,6 +57,17 @@
 		</Style>
 	</Window.Styles>
 
+	<Interaction.Behaviors>
+		<!--  The keys of the window reach it from under an open dialog too, so the trigger is off meanwhile.  -->
+		<KeyGestureTrigger
+			EventRoutingStrategy="Bubble"
+			Gesture="{OnPlatform Default='Ctrl+Shift+F',
+			                     macOS='Cmd+Shift+F'}"
+			IsEnabled="{Binding !#MainDialogHost.IsOpen, Mode=OneWay}">
+			<InvokeCommandAction Command="{Binding ContentSearch.ShowCommand}" />
+		</KeyGestureTrigger>
+	</Interaction.Behaviors>
+
 	<DockPanel Margin="{Binding $parent[Window].OffScreenMargin, Mode=OneWay}">
 		<views:TitleBarView DockPanel.Dock="Top">
 			<views:TitleBarView.ButtonContent>
@@ -77,6 +89,7 @@
 		</views:TitleBarView>
 
 		<dialogHost:DialogHost
+			x:Name="MainDialogHost"
 			dialogHost:DialogHostStyle.CornerRadius="6.0"
 			CloseOnClickAway="True"
 			Identifier="{x:Static dialogConstants:DialogHostIdentifiers.Main}">
@@ -293,6 +306,26 @@
 									Theme="{StaticResource MaterialFlatToggleButton}"
 									ToolTip.Tip="{x:Static prop:Strings.CheckAll}" />
 
+								<!--  The switch takes no focus, so the panel can give it back to where it was before the click.  -->
+								<ToggleButton
+									x:Name="ContentSearchSwitch"
+									AutomationProperties.Name="{x:Static prop:Strings.ContentSearch}"
+									Classes="primary"
+									Command="{Binding ContentSearch.ToggleCommand}"
+									Content="{materialIcons:MaterialIconTextExt Kind=TextSearch,
+									                                            IconSize={StaticResource ToolBarIconSize}}"
+									Focusable="False"
+									IsChecked="{Binding ContentSearch.IsOpen, Mode=OneWay}"
+									Theme="{StaticResource MaterialFlatToggleButton}">
+									<ToolTip.Tip>
+										<MultiBinding StringFormat="{x:Static viewHelpers:UiConstants.TipWithKeysFormat}">
+											<Binding Source="{x:Static prop:Strings.ContentSearch}" />
+
+											<Binding Source="{OnPlatform Default='Ctrl+Shift+F', macOS='⌘+Shift+F'}" />
+										</MultiBinding>
+									</ToolTip.Tip>
+								</ToggleButton>
+
 								<Panel Classes="VerticalSeparatorPanelStyle" />
 
 								<Button
@@ -361,13 +394,20 @@
 							</StackPanel>
 						</Grid>
 
-						<Grid RowDefinitions="*,Auto">
+						<Grid RowDefinitions="*,0,Auto">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="{Binding NavigationColumnWidth, Mode=TwoWay, Converter={x:Static converters:AppConverters.PixelsToGridLength}}" />
 								<ColumnDefinition Width="Auto" />
 								<ColumnDefinition />
 								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
+
+							<Interaction.Behaviors>
+								<behaviors:BottomPanelRowBehavior
+									IsOpen="{Binding ContentSearch.IsOpen, Mode=OneWay}"
+									PanelHeight="{Binding ContentSearch.Height, Mode=TwoWay}"
+									Row="1" />
+							</Interaction.Behaviors>
 
 							<DockPanel
 								Grid.Row="0"
@@ -488,8 +528,27 @@
 								</materialControls:SideSheet.SideSheetContentTemplate>
 							</materialControls:SideSheet>
 
-							<Grid
+							<views:ContentSearchView
 								Grid.Row="1"
+								Grid.Column="0"
+								Grid.ColumnSpan="4"
+								Margin="0.0,8.0,0.0,0.0"
+								DataContext="{Binding ContentSearch, Mode=OneWay}"
+								IsVisible="{Binding IsOpen, Mode=OneWay}" />
+
+							<!--  At the top of the row of the panel, it changes the height of that row.  -->
+							<GridSplitter
+								x:Name="ContentSearchSplitter"
+								Grid.Row="1"
+								Grid.Column="0"
+								Grid.ColumnSpan="4"
+								VerticalAlignment="Top"
+								IsVisible="{Binding ContentSearch.IsOpen, Mode=OneWay}"
+								ResizeDirection="Rows"
+								Theme="{StaticResource SingleLineGridSplitterTheme}" />
+
+							<Grid
+								Grid.Row="2"
 								Grid.Column="0"
 								Grid.ColumnSpan="4"
 								Margin="4.0"

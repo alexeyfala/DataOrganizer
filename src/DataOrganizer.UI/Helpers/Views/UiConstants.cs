@@ -20,5 +20,10 @@ internal static class UiConstants
 	/// Delay in milliseconds for displaying the tip.
 	/// </summary>
 	public static int TipDelay => 400;
+
+	/// <summary>
+	/// Format of a tip with the keys of the command after its text.
+	/// </summary>
+	public static string TipWithKeysFormat => "{0} ({1})";
 	#endregion
 }

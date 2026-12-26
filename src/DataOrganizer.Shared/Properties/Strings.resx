@@ -952,4 +952,7 @@
   <data name="NotepadFolder" xml:space="preserve">
     <value>Notepad folder</value>
   </data>
+  <data name="ContentSearch" xml:space="preserve">
+    <value>Content Search</value>
+  </data>
 </root>

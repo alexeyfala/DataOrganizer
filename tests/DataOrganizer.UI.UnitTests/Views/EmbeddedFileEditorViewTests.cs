@@ -6,6 +6,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Editor.Dto;
@@ -19,7 +20,9 @@ using DataOrganizer.Documents.TextProcessing.Interfaces;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.Services.Views;
@@ -932,6 +935,69 @@ internal sealed class EmbeddedFileEditorViewTests
 		sut.Editor.IsSplit
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="SelectedTextReplyBehavior" />: the shown editor of a file replies with its selected text.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Selection_Is_The_Reply_Of_The_Shown_Editor()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			ValidatedContents fileContents = new()
+			{
+				Contents = Encoding.UTF8.GetBytes("first\nsecond"),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(fileContents);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
+
+		await viewModel.EditorLoadedAsync();
+
+		using EmbeddedFileEditorView sut = new(viewModel);
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut
+			.Editor
+			.Editor
+			.PrimaryEditor
+			.Select(0, 5);
+
+		// Act
+		SelectedTextMessage message = WeakReferenceMessenger
+			.Default
+			.Send(new SelectedTextMessage());
+
+		window.Close();
+
+		// Assert
+		message.Response
+			.Should()
+			.Be("first");
 	}
 
 	/// <summary>

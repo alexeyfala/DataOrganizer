@@ -1,0 +1,32 @@
+<UserControl
+	x:Class="DataOrganizer.UI.Views.ContentSearchView"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
+	x:DataType="contentSearch:ContentSearchViewModel">
+
+	<UserControl.KeyBindings>
+		<!--  The search box takes Escape itself while it holds text.  -->
+		<KeyBinding
+			Command="{Binding HideCommand}"
+			Gesture="Escape" />
+	</UserControl.KeyBindings>
+
+	<Interaction.Behaviors>
+		<input:ReturnFocusOnHideBehavior />
+	</Interaction.Behaviors>
+
+	<Grid RowDefinitions="Auto,*">
+		<TextBox
+			x:Name="ContentSearchInput"
+			Grid.Row="0"
+			Margin="6.0,0.0"
+			Classes="clearButton SearchTextBoxStyle"
+			Text="{Binding Text, Mode=TwoWay}">
+			<Interaction.Behaviors>
+				<input:FocusTextOnSignalBehavior Signal="{Binding FocusSignal, Mode=OneWay}" />
+			</Interaction.Behaviors>
+		</TextBox>
+	</Grid>
+</UserControl>

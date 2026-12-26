@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using DataOrganizer.UI.Helpers.Views;
 using Material.Icons;
 using Material.Icons.Avalonia;
 using System;
@@ -92,11 +93,6 @@ internal sealed class FlyoutButton : Button
 	/// Style class of a menu item, which gives every menu item of the app its look.
 	/// </summary>
 	private const string MenuItemClass = "MenuItemStyle";
-
-	/// <summary>
-	/// Format of a tip with the keys after it.
-	/// </summary>
-	private const string TipFormat = "{0} ({1})";
 	#endregion
 
 	#region Constructors
@@ -149,7 +145,7 @@ internal sealed class FlyoutButton : Button
 
 		ToolTip.SetTip(this, string.Format(
 			CultureInfo.CurrentCulture,
-			TipFormat,
+			UiConstants.TipWithKeysFormat,
 			tip,
 			gesture));
 	}

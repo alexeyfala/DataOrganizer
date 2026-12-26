@@ -41,6 +41,7 @@ using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
+using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.ViewModels.Hierarchy;
 using DataOrganizer.Workflows.HierarchyExchange.Enums;
 using DataOrganizer.Workflows.HierarchyExchange.Interfaces;
@@ -79,6 +80,11 @@ internal sealed partial class EditorViewModel :
 	#region Properties
 	/// <inheritdoc cref="IAutoLockService" />
 	public IAutoLockService AutoLock { get; }
+
+	/// <summary>
+	/// The panel that searches the contents of the files; it lives and ends with the window.
+	/// </summary>
+	public ContentSearchViewModel ContentSearch => _contentSearch ??= _viewModelFactory.CreateViewModel<ContentSearchViewModel>();
 
 	/// <summary>
 	/// The tabs of the files open in the editor.
@@ -1077,6 +1083,9 @@ internal sealed partial class EditorViewModel :
 	/// Number of operations showing the progress bar.
 	/// </summary>
 	private int _actionsInProgress;
+
+	/// <inheritdoc cref="ContentSearch" />
+	private ContentSearchViewModel? _contentSearch;
 	#endregion
 
 	#region Constructors
@@ -1466,6 +1475,14 @@ internal sealed partial class EditorViewModel :
 		}
 
 		_showSignal.OnNext(path);
+	}
+
+	/// <inheritdoc />
+	protected override void AfterDispose()
+	{
+		base.AfterDispose();
+
+		_contentSearch?.Dispose();
 	}
 	#endregion
 

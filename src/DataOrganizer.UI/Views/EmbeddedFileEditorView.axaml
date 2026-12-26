@@ -5,6 +5,7 @@
 	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
 	xmlns:views="using:DataOrganizer.UI.Views"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	x:DataType="vm:EmbeddedFileEditorViewModel">
@@ -34,6 +35,8 @@
 			<EventTriggerBehavior EventName="Loaded">
 				<InvokeCommandAction Command="{Binding EditorLoadedCommand}" />
 			</EventTriggerBehavior>
+
+			<text:SelectedTextReplyBehavior />
 		</Interaction.Behaviors>
 
 		<views:DocumentEditorView.ToolBarContent>

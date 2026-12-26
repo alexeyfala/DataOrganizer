@@ -59,6 +59,7 @@ using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
+using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.ViewModels.Hierarchy;
 using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Windows;
@@ -1905,6 +1906,38 @@ internal sealed class EditorViewModelTests
 		copyHistory.ItemIds
 			.Should()
 			.Equal(keptFile.Id);
+	}
+
+	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the editor disposes its content search.
+	/// </summary>
+	[Test]
+	public void Dispose_Disposes_The_Content_Search()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		ContentSearchViewModel contentSearch = sut.ContentSearch;
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		contentSearch.IsDisposed
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

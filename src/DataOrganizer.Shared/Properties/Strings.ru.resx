@@ -972,4 +972,7 @@
   <data name="NotepadFolder" xml:space="preserve">
     <value>Папка блокнота</value>
   </data>
+  <data name="ContentSearch" xml:space="preserve">
+    <value>Поиск по содержимому</value>
+  </data>
 </root>

@@ -43,6 +43,15 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 		""";
 
 	/// <summary>
+	/// Settings of the content search as an earlier build wrote them.
+	/// </summary>
+	private const string RecordedContentSearchSettings = """
+		{
+		  "Height": 312.5
+		}
+		""";
+
+	/// <summary>
 	/// Settings of the copy history as an earlier build wrote them.
 	/// </summary>
 	private const string RecordedCopyHistorySettings = """
@@ -144,6 +153,30 @@ internal sealed class WindowSettingsFormatCompatibilityTests
 				WordWrap = true,
 				X = 120,
 				Y = 80
+			});
+	}
+
+	/// <summary>
+	/// <see cref="SystemTextJsonSerializer.Deserialize{T}(string,JsonSerializerOptions)" />: the settings of the content
+	/// search that an earlier build wrote are read whole.
+	/// </summary>
+	[Test]
+	public void Deserialize_Reads_The_Content_Search_Settings_Of_An_Earlier_Build()
+	{
+		// Arrange
+		SystemTextJsonSerializer sut = new();
+
+		// Act
+		ContentSearchViewSettings? result = sut.Deserialize<ContentSearchViewSettings>(
+			RecordedContentSearchSettings,
+			JsonDefaults.StrictReadOptions);
+
+		// Assert
+		result
+			.Should()
+			.BeEquivalentTo(new ContentSearchViewSettings
+			{
+				Height = 312.5
 			});
 	}
 
