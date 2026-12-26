@@ -35,9 +35,6 @@ internal sealed class UpdateCheckService : IUpdateCheckService
 	/// </summary>
 	private static readonly TimeSpan CheckInterval = TimeSpan.FromDays(1.0);
 
-	/// <inheritdoc cref="IBuildInfo" />
-	private readonly IBuildInfo _buildInfo;
-
 	/// <inheritdoc cref="IHttpClientFactory" />
 	private readonly IHttpClientFactory _httpClientFactory;
 
@@ -64,14 +61,11 @@ internal sealed class UpdateCheckService : IUpdateCheckService
 	public UpdateCheckService(
 		IAppSettingsWriter settingsStore,
 		IAppVersionProvider versionProvider,
-		IBuildInfo buildInfo,
 		IHttpClientFactory httpClientFactory,
 		IJsonSerializer jsonSerializer,
 		ILogger logger,
 		TimeProvider timeProvider)
 	{
-		_buildInfo = buildInfo;
-
 		_httpClientFactory = httpClientFactory;
 
 		_jsonSerializer = jsonSerializer;
@@ -92,7 +86,7 @@ internal sealed class UpdateCheckService : IUpdateCheckService
 	{
 		AppSettings settings = _settingsStore.Settings;
 
-		if (_buildInfo.IsDebug || !settings.CheckForUpdates)
+		if (!settings.CheckForUpdates)
 		{
 			return new UpdateNotAvailable();
 		}

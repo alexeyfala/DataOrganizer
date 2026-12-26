@@ -35,12 +35,11 @@ sudo xcode-select -s /Applications/Xcode.app
 xcodebuild -version
 ```
 
-2\. Build once from the folder of the macOS project and start the app it built:
+2\. Build once from the root folder of the repository and start the app it built:
 
 ```bash
-cd src/DataOrganizer.MacOS
-dotnet build -p:ValidateXcodeVersion=false -p:Registrar=dynamic
-open bin/Debug/*/DataOrganizer.app
+dotnet build src/DataOrganizer.MacOS/DataOrganizer.MacOS.csproj -p:ValidateXcodeVersion=false -p:Registrar=dynamic
+open src/DataOrganizer.MacOS/bin/Debug/*/DataOrganizer.app
 ```
 
 3\. For F5 in VS Code and for the recipes of [Publish.md](../Publishing/Publish.md), set both properties as environment

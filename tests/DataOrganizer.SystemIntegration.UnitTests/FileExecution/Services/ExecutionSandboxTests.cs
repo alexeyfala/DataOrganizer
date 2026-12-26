@@ -198,7 +198,7 @@ internal sealed class ExecutionSandboxTests
 
 		time.Advance(TimeSpan.FromSeconds(1));
 
-		await task;
+		await task.WithHangLimitAsync();
 
 		// Assert
 		attempts

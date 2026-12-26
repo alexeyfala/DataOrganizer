@@ -33,7 +33,6 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddTransient<IAppVersionProvider, AppVersionProvider>();
 		services.AddTransient<IBackedUpWriter, BackedUpWriter>();
-		services.AddTransient<IBuildInfo, BuildInfo>();
 		services.AddTransient<IDirectoryAccessor, DirectoryAccessor>();
 		services.AddTransient<IJsonFileStore, JsonFileStore>();
 		services.AddTransient<IProcessTerminator, ProcessTerminator>();

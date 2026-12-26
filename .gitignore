@@ -439,5 +439,5 @@ src/Setup/LICENSE.rtf
 # Mutation testing reports and sandboxes (dotnet-stryker)
 StrykerOutput/
 
-# Analyzer reports, saved by the recipes of the code analysis guide
+# Runs of the analyzers and their reports
 /Analyzers/

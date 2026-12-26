@@ -59,7 +59,7 @@ internal sealed class AppSettingsStore : IAppSettingsWriter
 	/// </summary>
 	private AppSettings LoadFromFile()
 	{
-		if (_jsonFileStore.Read<AppSettings>(GetFilePath()) is not { } settings || !settings.IsNotDefault())
+		if (_jsonFileStore.Read<AppSettings>(GetFilePath()) is not { } settings || settings.IsDefault())
 		{
 			return AppSettingsDefaults.Create();
 		}

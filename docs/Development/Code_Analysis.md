@@ -6,7 +6,8 @@
   their own sections. A rule that does not fit is switched off there with a reason, never suppressed in the code. The
   rules whose findings lie outside the C# files take their levels from [`.globalconfig`](../../.globalconfig).
 - .NET analyzers: every rule is a warning (`AnalysisMode` `All` in `Directory.Build.props`).
-- Code style (IDE) and NUnit style: every rule is a warning through the category `Style`.
+- Code style (IDE) and NUnit style: every rule is a warning through the category `Style`; a rule of another category
+  has a line of its own.
 - Roslynator: every rule the package enables is a warning, except the hidden ones listed as `silent`; another hidden
   rule that fires is fixed in the code or added to that list.
 - StyleCop: every rule the package enables is a warning; its subsection sets the options of the rules.
@@ -23,24 +24,37 @@
 To the screen:
 
 ```shell
-dotnet build/Development/report-analyzers.cs
+dotnet build/Development/Analysis/run-analyzers.cs
+dotnet build/Development/Analysis/report-analyzers.cs
 ```
 
 To a text file:
 
 ```powershell
-New-Item -ItemType Directory -Force Analyzers | Out-Null
-$report = "Analyzers\report-$(Get-Date -Format yyyy-MM-dd_HH-mm).txt"
-dotnet build/Development/report-analyzers.cs | Set-Content -Encoding utf8 $report
-explorer.exe "/select,$((Resolve-Path $report).Path)"
+dotnet build/Development/Analysis/run-analyzers.cs
+$run = (Get-ChildItem Analyzers -Directory | Sort-Object Name | Select-Object -Last 1).FullName
+dotnet build/Development/Analysis/report-analyzers.cs | Set-Content -Encoding utf8 "$run\report.txt"
+explorer.exe "/select,$run\report.txt"
 ```
 
 To a Markdown file in Visual Studio:
 
 ```powershell
-New-Item -ItemType Directory -Force Analyzers | Out-Null
-$report = "Analyzers\report-$(Get-Date -Format yyyy-MM-dd_HH-mm).md"
-dotnet build/Development/report-analyzers.cs -- --markdown | Set-Content -Encoding utf8 $report
+dotnet build/Development/Analysis/run-analyzers.cs
+dotnet build/Development/Analysis/gen-analyzer-report.cs
+$run = (Get-ChildItem Analyzers -Directory | Sort-Object Name | Select-Object -Last 1).FullName
 $devenv = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property productPath
-& $devenv /Edit (Resolve-Path $report).Path
+& $devenv /Edit "$run\report.md"
+```
+
+Every report reads the latest run, so a second one needs no new run.
+
+## Rules and guards
+
+To a Markdown file in Visual Studio:
+
+```powershell
+dotnet build/Development/Analysis/gen-rules-and-guards-report.cs
+$devenv = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property productPath
+& $devenv /Edit "$PWD\Analyzers\rules-and-guards.md"
 ```

@@ -406,7 +406,9 @@ internal sealed class ContentsWriteQueueTests
 		// Act
 		time.Advance(TimeSpan.FromSeconds(5));
 
-		bool isProcessed = await waiting;
+		bool isProcessed = await waiting
+			.AsTask()
+			.WithHangLimitAsync();
 
 		written.SetResult(true);
 

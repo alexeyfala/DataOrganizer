@@ -31,9 +31,9 @@ static int WriteReleaseNotes()
 		.Replace("{version}", version, StringComparison.OrdinalIgnoreCase)
 		.ReplaceLineEndings("\r\n");
 
-	string output = Path.Combine(RepositoryPaths.Root, "artifacts", "release-notes.md");
+	string output = Path.Combine(RepositoryPaths.ArtifactsFolder, "release-notes.md");
 
-	Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+	Directory.CreateDirectory(RepositoryPaths.ArtifactsFolder);
 
 	File.WriteAllText(output, notes, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 

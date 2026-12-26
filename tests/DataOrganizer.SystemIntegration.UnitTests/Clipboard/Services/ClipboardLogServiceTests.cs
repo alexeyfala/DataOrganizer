@@ -695,13 +695,8 @@ internal sealed class ClipboardLogServiceTests
 		await Task.Run(() => time.Advance(RetryDelay));
 
 		// Assert
-		bool isDone = scheduled!.IsCompleted;
-
-		isDone
-			.Should()
-			.BeTrue();
-
-		await scheduled;
+		// The cancelled run ends on the thread pool.
+		await scheduled!.WithHangLimitAsync();
 
 		await clipboard
 			.Received(1)
@@ -2945,9 +2940,14 @@ internal sealed class ClipboardLogServiceTests
 			builder.RegisterInstance(clipboard);
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			// The test disposes it within the limit: the container would wait forever for a loop that does not end.
+			builder
+				.RegisterType<ClipboardLogService>()
+				.ExternallyOwned();
 		});
 
-		await using ClipboardLogService sut = mock.Create<ClipboardLogService>();
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
 
 		// Act
 		await sut.StartAsync();
@@ -2960,6 +2960,11 @@ internal sealed class ClipboardLogServiceTests
 		await clipboard
 			.Received(2)
 			.ContainsSensitivityMarkerAsync();
+
+		await sut
+			.DisposeAsync()
+			.AsTask()
+			.WithHangLimitAsync();
 	}
 
 	/// <summary>
@@ -2978,9 +2983,14 @@ internal sealed class ClipboardLogServiceTests
 			builder.RegisterInstance(clipboard);
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			// The test disposes it within the limit: the container would wait forever for a loop that does not end.
+			builder
+				.RegisterType<ClipboardLogService>()
+				.ExternallyOwned();
 		});
 
-		await using ClipboardLogService sut = mock.Create<ClipboardLogService>();
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
 
 		await sut.StartAsync();
 
@@ -2993,6 +3003,11 @@ internal sealed class ClipboardLogServiceTests
 		await clipboard
 			.Received(1)
 			.ContainsSensitivityMarkerAsync();
+
+		await sut
+			.DisposeAsync()
+			.AsTask()
+			.WithHangLimitAsync();
 	}
 
 	/// <summary>
@@ -3011,9 +3026,14 @@ internal sealed class ClipboardLogServiceTests
 			builder.RegisterInstance(clipboard);
 
 			builder.RegisterInstance<TimeProvider>(time);
+
+			// The test disposes it within the limit: the container would wait forever for a loop that does not end.
+			builder
+				.RegisterType<ClipboardLogService>()
+				.ExternallyOwned();
 		});
 
-		await using ClipboardLogService sut = mock.Create<ClipboardLogService>();
+		ClipboardLogService sut = mock.Create<ClipboardLogService>();
 
 		await sut.StartAsync();
 
@@ -3026,6 +3046,11 @@ internal sealed class ClipboardLogServiceTests
 		await clipboard
 			.DidNotReceive()
 			.ContainsSensitivityMarkerAsync();
+
+		await sut
+			.DisposeAsync()
+			.AsTask()
+			.WithHangLimitAsync();
 	}
 
 	/// <summary>

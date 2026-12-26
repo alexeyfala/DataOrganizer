@@ -5,6 +5,7 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
+using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
@@ -77,7 +78,7 @@ internal sealed class ClipboardAutoClearTests
 
 		time.Advance(Timeout);
 
-		await scheduled!;
+		await scheduled!.WithHangLimitAsync();
 
 		// Assert
 		await clipboard
@@ -131,7 +132,7 @@ internal sealed class ClipboardAutoClearTests
 
 		time.Advance(Timeout);
 
-		await scheduled!;
+		await scheduled!.WithHangLimitAsync();
 
 		// Assert
 		await clipboard
@@ -197,7 +198,7 @@ internal sealed class ClipboardAutoClearTests
 		// The second window now elapses.
 		time.Advance(TimeSpan.FromSeconds(5.0));
 
-		await scheduled!;
+		await scheduled!.WithHangLimitAsync();
 
 		await clipboard
 			.Received(1)
@@ -253,13 +254,8 @@ internal sealed class ClipboardAutoClearTests
 		await Task.Run(() => time.Advance(Timeout));
 
 		// Assert
-		bool isDone = scheduled!.IsCompleted;
-
-		isDone
-			.Should()
-			.BeTrue();
-
-		await scheduled;
+		// The cancelled run ends on the thread pool.
+		await scheduled!.WithHangLimitAsync();
 
 		await clipboard
 			.Received(1)
@@ -310,7 +306,7 @@ internal sealed class ClipboardAutoClearTests
 
 		time.Advance(Timeout);
 
-		await scheduled!;
+		await scheduled!.WithHangLimitAsync();
 
 		// Act
 		await sut.DisposeAsync();
@@ -429,13 +425,8 @@ internal sealed class ClipboardAutoClearTests
 		await Task.Run(() => time.Advance(RetryDelay));
 
 		// Assert
-		bool isDone = scheduled!.IsCompleted;
-
-		isDone
-			.Should()
-			.BeTrue();
-
-		await scheduled;
+		// The cancelled run ends on the thread pool.
+		await scheduled!.WithHangLimitAsync();
 
 		// The try at the timeout and the one on exit.
 		await clipboard

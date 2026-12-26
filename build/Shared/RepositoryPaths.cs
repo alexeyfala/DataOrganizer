@@ -7,16 +7,32 @@ internal static class RepositoryPaths
 {
 	#region Properties
 	/// <summary>
+	/// Gets the full path of the folder that takes the runs of the analyzers, a folder each, and the documents about their
+	/// rules.
+	/// </summary>
+	public static string AnalyzersFolder => Path.Combine(Root, "Analyzers");
+
+	/// <summary>
+	/// Gets the full path of the folder that takes the packages and the other files of a release.
+	/// </summary>
+	public static string ArtifactsFolder => Path.Combine(Root, "artifacts");
+
+	/// <summary>
 	/// Gets the path of the program that runs, relative to the root of the repository, with a slash between folders on
 	/// every system.
 	/// </summary>
-	public static string ProgramPath => Path.GetRelativePath(Root, ReadEntryPoint()).Replace('\\', '/');
+	public static string ProgramPath => GetRelativePath(ReadEntryPoint());
 
 	/// <summary>
 	/// Gets the full path of the root of the repository: the nearest folder above the program that holds the solution
 	/// file.
 	/// </summary>
 	public static string Root { get; } = FindRoot();
+
+	/// <summary>
+	/// Gets the full path of the solution file.
+	/// </summary>
+	public static string SolutionFile => Path.Combine(Root, SolutionFileName);
 	#endregion
 
 	#region Data
@@ -24,6 +40,17 @@ internal static class RepositoryPaths
 	/// Name of the solution file, which lies at the root of the repository.
 	/// </summary>
 	private const string SolutionFileName = "DataOrganizerApp.slnx";
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Gets a path relative to the root of the repository, with a slash between folders on every system.
+	/// </summary>
+	/// <param name="path">Full path inside the repository.</param>
+	public static string GetRelativePath(string path)
+	{
+		return Path.GetRelativePath(Root, path).Replace('\\', '/');
+	}
 	#endregion
 
 	#region Helpers

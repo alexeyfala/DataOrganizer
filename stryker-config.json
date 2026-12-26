@@ -10,7 +10,8 @@
 			"_failureReporter.*",
 			"_dbFailureReporter.*",
 			"_encryptionFailureReporter.*",
-			"ArgumentNullException.ThrowIfNull"
+			"ArgumentNullException.ThrowIfNull",
+			"services.Add*"
 		],
 		"additional-timeout": 20000,
 		"reporters": [ "progress", "html", "json" ]

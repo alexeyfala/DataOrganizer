@@ -13,8 +13,12 @@
   </Folder>
   <Folder Name="/build/Development/">
     <File Path="build/Development/gen-app-icons.cs" />
-    <File Path="build/Development/report-analyzers.cs" />
-    <File Path="build/Development/run-stryker.cs" />
+  </Folder>
+  <Folder Name="/build/Development/Analysis/">
+    <File Path="build/Development/Analysis/gen-analyzer-report.cs" />
+    <File Path="build/Development/Analysis/gen-rules-and-guards-report.cs" />
+    <File Path="build/Development/Analysis/report-analyzers.cs" />
+    <File Path="build/Development/Analysis/run-analyzers.cs" />
   </Folder>
   <Folder Name="/build/Installer/">
     <File Path="build/Installer/gen-license-rtf.cs" />
@@ -26,9 +30,73 @@
     <File Path="build/Publishing/gen-third-party-notices.cs" />
     <File Path="build/Publishing/update-dotnet-runtime.cs" />
   </Folder>
+  <Folder Name="/build/Publishing/Packaging/">
+    <File Path="build/Publishing/Packaging/delete-package.cs" />
+    <File Path="build/Publishing/Packaging/pack-dmg.cs" />
+    <File Path="build/Publishing/Packaging/pack-pkg.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-linux.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-macos.cs" />
+    <File Path="build/Publishing/Packaging/pack-portable-win.cs" />
+    <File Path="build/Publishing/Packaging/reveal-package.cs" />
+    <File Path="build/Publishing/Packaging/verify-app-signature.cs" />
+  </Folder>
   <Folder Name="/build/Shared/">
     <File Path="build/Shared/BuildProperties.cs" />
+    <File Path="build/Shared/ExternalTool.cs" />
+    <File Path="build/Shared/ProjectProperties.cs" />
     <File Path="build/Shared/RepositoryPaths.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Analysis/">
+    <File Path="build/Shared/Analysis/AnalyzerRun.cs" />
+    <File Path="build/Shared/Analysis/CompilerLog.cs" />
+    <File Path="build/Shared/Analysis/Finding.cs" />
+    <File Path="build/Shared/Analysis/FindingGrouper.cs" />
+    <File Path="build/Shared/Analysis/FindingParser.cs" />
+    <File Path="build/Shared/Analysis/MarkdownText.cs" />
+    <File Path="build/Shared/Analysis/MessageKind.cs" />
+    <File Path="build/Shared/Analysis/Place.cs" />
+    <File Path="build/Shared/Analysis/ReportPatterns.cs" />
+    <File Path="build/Shared/Analysis/RuleGroup.cs" />
+    <File Path="build/Shared/Analysis/SimilarMessages.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Analysis/Guards/">
+    <File Path="build/Shared/Analysis/Guards/GuardClass.cs" />
+    <File Path="build/Shared/Analysis/Guards/GuardReader.cs" />
+    <File Path="build/Shared/Analysis/Guards/GuardSection.cs" />
+    <File Path="build/Shared/Analysis/Guards/SummaryText.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Analysis/Rules/">
+    <File Path="build/Shared/Analysis/Rules/AnalyzerNames.cs" />
+    <File Path="build/Shared/Analysis/Rules/FolderLevels.cs" />
+    <File Path="build/Shared/Analysis/Rules/LevelNames.cs" />
+    <File Path="build/Shared/Analysis/Rules/LoggedRule.cs" />
+    <File Path="build/Shared/Analysis/Rules/ReportedRule.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleLevel.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleLog.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleReader.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleScope.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleSection.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleSetting.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleSettings.cs" />
+    <File Path="build/Shared/Analysis/Rules/RuleState.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Packaging/">
+    <File Path="build/Shared/Packaging/MacApp.cs" />
+    <File Path="build/Shared/Packaging/Package.cs" />
+    <File Path="build/Shared/Packaging/PackageKind.cs" />
+    <File Path="build/Shared/Packaging/PackageOptions.cs" />
+    <File Path="build/Shared/Packaging/PortableFiles.cs" />
+  </Folder>
+  <Folder Name="/build/Shared/Testing/">
+    <File Path="build/Shared/Testing/MutationReports.cs" />
+    <File Path="build/Shared/Testing/ReportedMutant.cs" />
+    <File Path="build/Shared/Testing/StrykerPaths.cs" />
+    <File Path="build/Shared/Testing/StrykerRun.cs" />
+  </Folder>
+  <Folder Name="/build/Testing/">
+    <File Path="build/Testing/join-stryker-reports.cs" />
+    <File Path="build/Testing/report-stryker.cs" />
+    <File Path="build/Testing/run-stryker.cs" />
   </Folder>
   <Folder Name="/docs/">
     <File Path="docs/Solution_Files.md" />
@@ -41,12 +109,10 @@
     <File Path="docs/Development/App_Icon.md" />
     <File Path="docs/Development/Code_Analysis.md" />
     <File Path="docs/Development/Database_Migrations.md" />
-    <File Path="docs/Development/Debugging_Tests.md" />
     <File Path="docs/Development/Development_Setup.md" />
     <File Path="docs/Development/File_Based_App_Package_Updates.md" />
     <File Path="docs/Development/MacOS_Intel_Build.md" />
     <File Path="docs/Development/Markup_Formatting.md" />
-    <File Path="docs/Development/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/docs/Images/">
     <File Path="docs/Images/clipboard-log.png" />
@@ -62,6 +128,10 @@
   <Folder Name="/docs/Publishing/PupNet_Instructions/">
     <File Path="docs/Publishing/PupNet_Instructions/1_Setup.md" />
     <File Path="docs/Publishing/PupNet_Instructions/2_Build.md" />
+  </Folder>
+  <Folder Name="/docs/Testing/">
+    <File Path="docs/Testing/Debugging_Tests.md" />
+    <File Path="docs/Testing/Stryker_Mutation_Testing.md" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />

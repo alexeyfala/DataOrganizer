@@ -425,7 +425,9 @@ internal sealed class FileChangeTrackerTests
 
 		// Act
 		// A stopped tracking makes only the last check.
-		await sut.TrackChangesAsync(parameters, new CancellationToken(canceled: true));
+		await sut
+			.TrackChangesAsync(parameters, new CancellationToken(canceled: true))
+			.WithHangLimitAsync();
 
 		// Assert
 		// The file can be taken alone, so no stream of the check holds it any more.
@@ -523,7 +525,7 @@ internal sealed class FileChangeTrackerTests
 
 		await cancellation.CancelAsync();
 
-		await tracking;
+		await tracking.WithHangLimitAsync();
 	}
 
 	/// <summary>
@@ -577,7 +579,7 @@ internal sealed class FileChangeTrackerTests
 
 		await cancellation.CancelAsync();
 
-		await tracking;
+		await tracking.WithHangLimitAsync();
 
 		// Assert
 		await dbAccess.DidNotReceive().UpdateFileContentsAsync(
@@ -656,7 +658,9 @@ internal sealed class FileChangeTrackerTests
 		};
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		contentCipher
@@ -832,7 +836,9 @@ internal sealed class FileChangeTrackerTests
 			.UpdatedAt;
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		parameters.File.UpdatedAt
@@ -898,7 +904,9 @@ internal sealed class FileChangeTrackerTests
 		};
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		await dbAccess.Received(1).UpdateFileContentsAsync(
@@ -973,7 +981,9 @@ internal sealed class FileChangeTrackerTests
 		};
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		await dbAccess.Received(1).UpdateFileContentsAsync(
@@ -1101,7 +1111,9 @@ internal sealed class FileChangeTrackerTests
 
 		// Act
 		// A stopped tracking makes only the last check.
-		await sut.TrackChangesAsync(parameters, new CancellationToken(canceled: true));
+		await sut
+			.TrackChangesAsync(parameters, new CancellationToken(canceled: true))
+			.WithHangLimitAsync();
 
 		// Assert
 		notification
@@ -1268,7 +1280,9 @@ internal sealed class FileChangeTrackerTests
 		};
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		contentCipher
@@ -1425,7 +1439,9 @@ internal sealed class FileChangeTrackerTests
 		};
 
 		// Act
-		await sut.TrackChangesAsync(parameters, cancellation.Token);
+		await sut
+			.TrackChangesAsync(parameters, cancellation.Token)
+			.WithHangLimitAsync();
 
 		// Assert
 		await dbAccess.Received(1).UpdateFileContentsAsync(
@@ -1497,7 +1513,9 @@ internal sealed class FileChangeTrackerTests
 
 		// Act
 		// A stopped tracking makes only the last check.
-		await sut.TrackChangesAsync(parameters, new CancellationToken(canceled: true));
+		await sut
+			.TrackChangesAsync(parameters, new CancellationToken(canceled: true))
+			.WithHangLimitAsync();
 
 		// Assert
 		written

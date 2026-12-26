@@ -295,7 +295,7 @@ internal sealed class FileLockCheckerTests
 		await cancellation.CancelAsync();
 
 		// Assert
-		(await waiting.WaitAsync(TimeSpan.FromSeconds(10)))
+		(await waiting.WithHangLimitAsync())
 			.Should()
 			.BeFalse();
 	}

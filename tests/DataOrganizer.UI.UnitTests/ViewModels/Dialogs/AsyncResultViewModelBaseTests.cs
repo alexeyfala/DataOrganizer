@@ -5,6 +5,7 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using NSubstitute;
 using System;
@@ -65,13 +66,13 @@ internal sealed class AsyncResultViewModelBaseTests
 		// The answer is looked at once the view model waits for the dialog to fade out.
 		await waiting
 			.Task
-			.WaitAsync(TimeSpan.FromSeconds(5.0));
+			.WithHangLimitAsync();
 
 		bool isAnsweredWhileShown = answer.IsCompleted;
 
 		hidden.SetResult();
 
-		YesNoCancelAnswer actual = await answer.WaitAsync(TimeSpan.FromSeconds(5.0));
+		YesNoCancelAnswer actual = await answer.WithHangLimitAsync();
 
 		// Assert
 		isAnsweredWhileShown
@@ -101,7 +102,7 @@ internal sealed class AsyncResultViewModelBaseTests
 		// Act
 		dialogClosed.SetResult();
 
-		YesNoCancelAnswer actual = await answer.WaitAsync(TimeSpan.FromSeconds(5.0));
+		YesNoCancelAnswer actual = await answer.WithHangLimitAsync();
 
 		// Assert
 		actual
@@ -127,7 +128,7 @@ internal sealed class AsyncResultViewModelBaseTests
 		// Act
 		YesNoCancelAnswer actual = await sut
 			.GetResultAsync(dialogClosed, YesNoCancelButtons.YesNoCancel)
-			.WaitAsync(TimeSpan.FromSeconds(5.0));
+			.WithHangLimitAsync();
 
 		// Assert
 		actual

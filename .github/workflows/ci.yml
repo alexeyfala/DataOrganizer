@@ -36,17 +36,10 @@ jobs:
       - name: Build desktop app
         run: dotnet build src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj --configuration Release 2>&1 | tee logs/build.log
 
-      # The programs of build compile alike on every system, so the Linux job alone builds them.
-      - name: Build the programs of build
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: |
-          for PROGRAM in $(find build -name '*.cs' -not -path 'build/Shared/*' | sort); do
-            dotnet build "$PROGRAM"
-          done 2>&1 | tee logs/programs.log
-
+      # A project where no test starts or ends for five minutes is stopped, and the log names the test that hangs.
       - name: Test
         if: ${{ !cancelled() }}
-        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release 2>&1 | tee logs/test.log
+        run: dotnet test DataOrganizerApp.Tests.slnf --configuration Release --blame-hang-timeout 5m --blame-hang-dump-type none 2>&1 | tee logs/test.log
 
       - name: Upload the logs of a failed job
         if: failure()

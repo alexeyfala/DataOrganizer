@@ -17,6 +17,7 @@ using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factories;
+using DataOrganizer.TestSupport.Common;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
@@ -815,7 +816,9 @@ internal sealed class ClipboardLogPersistenceCoordinatorTests
 
 		time.Advance(SaveDebounce);
 
-		await Task.WhenAll([.. scheduled]);
+		await Task
+			.WhenAll([.. scheduled])
+			.WithHangLimitAsync();
 
 		// Assert
 		await store

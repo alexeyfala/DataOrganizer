@@ -1,4 +1,5 @@
 using DataOrganizer.Infrastructure.Settings.Enums;
+using DataOrganizer.Shared.Common;
 using Generator.Equals;
 using System;
 
@@ -23,7 +24,7 @@ public sealed partial class AppSettings
 	/// <summary>
 	/// <c>True</c> when a check for a newer application version runs on startup.
 	/// </summary>
-	public bool CheckForUpdates { get; set; } = true;
+	public bool CheckForUpdates { get; set; } = !AppInfo.IsDebug;
 
 	/// <summary>
 	/// Application language.

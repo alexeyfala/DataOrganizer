@@ -43,37 +43,30 @@ static int WriteNotices()
 
 	PackageIdentity[] shipped = [.. AssetsFile.ReadShippedPackages(assets.RootElement)];
 
-	string[] stale = [.. BundledComponents.FindStale(shipped)];
+	PackageComponent[] packages = [.. shipped.Select(x => PackageMetadata.Describe(x, folders.Find(x)))];
 
-	if (stale.Length > 0)
+	string[] problems = [.. BundledComponents.FindStale(shipped), .. PackageMetadata.FindUnlicensed(packages)];
+
+	if (problems.Length > 0)
 	{
-		foreach (string message in stale)
+		foreach (string problem in problems)
 		{
-			Console.Error.WriteLine(message);
+			Console.Error.WriteLine(problem);
 		}
 
 		return 1;
 	}
 
-	PackageComponent[] packages = [.. shipped.Select(x => PackageMetadata.Describe(x, folders.Find(x)))];
-
-	string appLicense = BuildProperties.Read("License");
-
-	IGrouping<string, PackageComponent>[] licenses =
-	[
-		.. packages
-			.GroupBy(static x => x.License, StringComparer.OrdinalIgnoreCase)
-			.OrderBy(static x => LicenseTexts.Rank(x.Key))
-			.ThenBy(static x => x.Key, StringComparer.OrdinalIgnoreCase)
-	];
+	ILookup<string, PackageComponent> licenses = packages.ToLookup(static x => x.License, StringComparer.OrdinalIgnoreCase);
 
 	NoticesDocument document = new();
 
 	document.AddIntroduction(BuildProperties.Read("AppDisplayName"), RepositoryPaths.ProgramPath);
 
-	document.AddLibuiohook();
-
-	document.AddOniguruma();
+	foreach (BundledComponent component in BundledComponents.All)
+	{
+		document.AddBundledComponent(component);
+	}
 
 	PackageIdentity? grammarsPackage = shipped.FirstOrDefault(static x => x.Id.Equals(GrammarManifests.PackageId, StringComparison.OrdinalIgnoreCase));
 
@@ -90,9 +83,9 @@ static int WriteNotices()
 		}
 	}
 
-	foreach (IGrouping<string, PackageComponent> license in licenses)
+	foreach (LicenseSection section in LicenseTexts.Arrange([.. licenses.Select(static x => x.Key)], BuildProperties.Read("License")))
 	{
-		document.AddLicense(LicenseTexts.Describe(license.Key, appLicense), license);
+		document.AddLicense(section, licenses[section.License]);
 	}
 
 	document.AddNotes();
@@ -108,18 +101,6 @@ static int WriteNotices()
 	foreach (IGrouping<string, PackageComponent> license in licenses.OrderBy(static x => x.Key, StringComparer.OrdinalIgnoreCase))
 	{
 		Console.WriteLine($"  {license.Key,-16} {license.Count()}");
-	}
-
-	PackageComponent[] unknown = [.. packages.Where(static x => x.License == LicenseTexts.Unknown).OrderBy(static x => x.Id, StringComparer.OrdinalIgnoreCase)];
-
-	if (unknown.Length > 0)
-	{
-		Console.WriteLine($"WARNING: packages with an {LicenseTexts.Unknown} license; add them to the license overrides of the generator:");
-
-		foreach (PackageComponent package in unknown)
-		{
-			Console.WriteLine($"  {package.Id} {package.Version}");
-		}
 	}
 
 	return 0;
@@ -181,8 +162,8 @@ namespace DataOrganizer.Build
 	}
 
 	/// <summary>
-	/// A component built into a package, whose version the notices give by hand, with the version of the package it
-	/// was checked against.
+	/// A component built into a package, whose section and version the notices give by hand, with the version of the
+	/// package it was checked against.
 	/// </summary>
 	internal sealed record BundledComponent
 	{
@@ -198,6 +179,11 @@ namespace DataOrganizer.Build
 		public required string Name { get; init; }
 
 		/// <summary>
+		/// Text of the section of the component.
+		/// </summary>
+		public required string Notice { get; init; }
+
+		/// <summary>
 		/// Id of the package that builds the component in.
 		/// </summary>
 		public required string PackageId { get; init; }
@@ -206,6 +192,11 @@ namespace DataOrganizer.Build
 		/// Where a release of the package gives the version of the component.
 		/// </summary>
 		public required string Source { get; init; }
+
+		/// <summary>
+		/// Title of the section of the component.
+		/// </summary>
+		public required string Title { get; init; }
 
 		/// <summary>
 		/// Version of the component.
@@ -222,28 +213,77 @@ namespace DataOrganizer.Build
 	{
 		#region Data
 		/// <summary>
-		/// libuiohook, which ships inside SharpHook.
+		/// The components, in the order of their sections in the notices.
 		/// </summary>
-		public static readonly BundledComponent Libuiohook = new()
-		{
-			CheckedPackageVersion = "8.0.3",
-			Name = "libuiohook",
-			PackageId = "SharpHook",
-			Source = "the tag of the libuiohook fork at the commit that the libuiohook submodule of the SharpHook release points to",
-			Version = "2.0.3"
-		};
+		public static readonly IReadOnlyList<BundledComponent> All =
+		[
+			new()
+			{
+				CheckedPackageVersion = "8.0.3",
+				Name = "libuiohook",
+				Notice = $"""
+					  * libuiohook {LibuiohookVersion}
+					      Copyright (c) 2006-2023 Alexander Barker.
+					      https://github.com/TolikPylypchuk/libuiohook/tree/{LibuiohookVersion}
+
+					libuiohook is a native C library that provides the global keyboard/mouse
+					hooks used by this application. It is distributed as a native binary bundled
+					inside the SharpHook NuGet package and is loaded dynamically at runtime (via
+					P/Invoke): uiohook.dll on Windows, libuiohook.dylib on macOS, and on Linux a
+					loader (libuiohook.so) with three backends (libuiohook-xrecord.so,
+					libuiohook-x11.so and libuiohook-wayland.so).
+
+					This component is licensed under the GNU Lesser General Public License,
+					version 3.0 or later. In accordance with the LGPL, the native library is
+					linked dynamically and may be replaced by the end user with a compatible
+					version of their own. The full text of the LGPL v3.0 and the GNU GPL v3.0
+					(which the LGPL incorporates by reference) is available at:
+
+					    https://www.gnu.org/licenses/lgpl-3.0.txt
+					    https://www.gnu.org/licenses/gpl-3.0.txt
+
+					The corresponding source code for libuiohook is available from the fork
+					listed above, which is the source of the binaries bundled with SharpHook.
+					""",
+				PackageId = "SharpHook",
+				Source = "the tag of the libuiohook fork at the commit that the libuiohook submodule of the SharpHook release points to",
+				Title = "GNU Lesser General Public License, version 3.0 or later (LGPL-3.0-or-later)",
+				Version = LibuiohookVersion
+			},
+			new()
+			{
+				CheckedPackageVersion = "0.7.2",
+				Name = "Oniguruma",
+				Notice = $"""
+					  * Oniguruma {OnigurumaVersion}
+					      Copyright (c) 2002-2021 K.Kosako <kkosako0@gmail.com>
+					      https://github.com/kkos/oniguruma/tree/v{OnigurumaVersion}
+
+					Oniguruma is a C library of regular expressions. The syntax highlighting runs
+					on GregsEx, a managed implementation of the Oniguruma regular expressions,
+					whose assembly (GregsEx.dll) contains Unicode tables generated from the data
+					files of Oniguruma. No Oniguruma code or native library is shipped.
+
+					This component is licensed under the BSD 2-Clause License:
+
+					{LicenseTexts.Bsd2}
+					""",
+				PackageId = "GregsEx",
+				Source = "the third-party notices in the licenses folder of the GregsEx package",
+				Title = "BSD 2-Clause License (BSD-2-Clause)",
+				Version = OnigurumaVersion
+			}
+		];
 
 		/// <summary>
-		/// Oniguruma, whose data GregsEx builds into its own assembly.
+		/// Version of libuiohook, which ships inside SharpHook.
 		/// </summary>
-		public static readonly BundledComponent Oniguruma = new()
-		{
-			CheckedPackageVersion = "0.7.2",
-			Name = "Oniguruma",
-			PackageId = "GregsEx",
-			Source = "the third-party notices in the licenses folder of the GregsEx package",
-			Version = "6.9.10"
-		};
+		private const string LibuiohookVersion = "2.0.3";
+
+		/// <summary>
+		/// Version of Oniguruma, whose data GregsEx builds into its own assembly.
+		/// </summary>
+		private const string OnigurumaVersion = "6.9.10";
 		#endregion
 
 		#region Methods
@@ -253,9 +293,7 @@ namespace DataOrganizer.Build
 		/// </summary>
 		public static IEnumerable<string> FindStale(IReadOnlyList<PackageIdentity> shipped)
 		{
-			BundledComponent[] components = [Libuiohook, Oniguruma];
-
-			foreach (BundledComponent component in components)
+			foreach (BundledComponent component in All)
 			{
 				string? resolved = shipped.FirstOrDefault(x => x.Id.Equals(component.PackageId, StringComparison.OrdinalIgnoreCase))?.Version;
 
@@ -416,12 +454,28 @@ namespace DataOrganizer.Build
 	/// <summary>
 	/// A section of the notices that a license of packages takes.
 	/// </summary>
-	/// <param name="Title">Title of the section.</param>
-	/// <param name="Body">Text under the list of packages: the license or where to read it.</param>
-	internal sealed record LicenseSection(string Title, string Body);
+	internal sealed record LicenseSection
+	{
+		#region Properties
+		/// <summary>
+		/// Text under the list of packages: the license or where to read it.
+		/// </summary>
+		public required string Body { get; init; }
+
+		/// <summary>
+		/// SPDX expression of the license.
+		/// </summary>
+		public required string License { get; init; }
+
+		/// <summary>
+		/// Title of the section.
+		/// </summary>
+		public required string Title { get; init; }
+		#endregion
+	}
 
 	/// <summary>
-	/// The license texts that the notices quote, and the section each license of packages takes.
+	/// The license texts that the notices quote, and the sections of the licenses of packages.
 	/// </summary>
 	internal static class LicenseTexts
 	{
@@ -451,34 +505,6 @@ namespace DataOrganizer.Build
 			    OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 			    SUCH DAMAGE.
 			""";
-
-		/// <summary>
-		/// Text of the MIT License, indented as the notices quote it.
-		/// </summary>
-		public const string Mit = """
-			    Permission is hereby granted, free of charge, to any person obtaining a
-			    copy of this software and associated documentation files (the "Software"),
-			    to deal in the Software without restriction, including without limitation
-			    the rights to use, copy, modify, merge, publish, distribute, sublicense,
-			    and/or sell copies of the Software, and to permit persons to whom the
-			    Software is furnished to do so, subject to the following conditions:
-
-			    The above copyright notice and this permission notice shall be included in
-			    all copies or substantial portions of the Software.
-
-			    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-			    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-			    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-			    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-			    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-			    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-			    DEALINGS IN THE SOFTWARE.
-			""";
-
-		/// <summary>
-		/// License of a package whose metadata gives no SPDX expression and that has no override.
-		/// </summary>
-		public const string Unknown = "UNKNOWN";
 
 		/// <summary>
 		/// Text of the BSD 3-Clause License, indented as the notices quote it.
@@ -525,101 +551,135 @@ namespace DataOrganizer.Build
 			    ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 			    IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 			""";
+
+		/// <summary>
+		/// Text of the MIT License, indented as the notices quote it.
+		/// </summary>
+		private const string Mit = """
+			    Permission is hereby granted, free of charge, to any person obtaining a
+			    copy of this software and associated documentation files (the "Software"),
+			    to deal in the Software without restriction, including without limitation
+			    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+			    and/or sell copies of the Software, and to permit persons to whom the
+			    Software is furnished to do so, subject to the following conditions:
+
+			    The above copyright notice and this permission notice shall be included in
+			    all copies or substantial portions of the Software.
+
+			    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+			    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+			    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+			    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+			    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+			    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+			    DEALINGS IN THE SOFTWARE.
+			""";
 		#endregion
 
 		#region Methods
 		/// <summary>
-		/// Gives the section of the packages under a license. SPDX identifiers match without regard to case.
+		/// Arranges the sections of licenses: those the notices quote come first, in the order of their list, then the
+		/// others by name.
 		/// </summary>
-		/// <param name="license">License of the packages.</param>
-		/// <param name="appLicense">License of the application: an Apache-2.0 application carries the Apache text in its
-		/// own LICENSE file.</param>
-		public static LicenseSection Describe(string license, string appLicense)
+		/// <param name="licenses">SPDX expressions of the licenses, which match without regard to case.</param>
+		/// <param name="appLicense">License of the application.</param>
+		public static IEnumerable<LicenseSection> Arrange(IReadOnlyList<string> licenses, string appLicense)
 		{
-			return license.ToUpperInvariant() switch
-			{
-				"APACHE-2.0" => new LicenseSection(
-					"Apache License, Version 2.0 (Apache-2.0)",
-					appLicense.Equals("Apache-2.0", StringComparison.OrdinalIgnoreCase)
-						? """
-							    These components are licensed under the Apache License, Version 2.0. The full
-							    text of the Apache License 2.0 is reproduced in the LICENSE file that
-							    accompanies this software and is also available at:
+			LicenseSection[] quoted = [.. ListQuoted(appLicense)];
 
-							        http://www.apache.org/licenses/LICENSE-2.0
-							"""
-						: """
-							    These components are licensed under the Apache License, Version 2.0. The full
-							    text of the Apache License 2.0 is available at:
-
-							        http://www.apache.org/licenses/LICENSE-2.0
-							"""),
-				"BLESSING" => new LicenseSection(
-					"SQLite Blessing (blessing)",
-					"""
-					The above components are in the public domain; the SQLite authors disclaim
-					copyright to the source code:
-
-					    https://sqlite.org/copyright.html
-					"""),
-				"BSD-3-CLAUSE" => new LicenseSection(
-					"BSD 3-Clause License (BSD-3-Clause)",
-					$"""
-					The above components are licensed under the BSD 3-Clause License:
-
-					{Bsd3}
-					"""),
-				"ISC" => new LicenseSection(
-					"ISC License (ISC)",
-					$"""
-					The above components are licensed under the ISC License:
-
-					{Isc}
-					"""),
-				"MIT" => new LicenseSection(
-					"MIT License (MIT)",
-					$"""
-					The above components are licensed under the MIT License. Copyright is held by
-					the respective authors and contributors of each component. The MIT License
-					text is reproduced below:
-
-					{Mit}
-					"""),
-				Unknown => new LicenseSection(
-					$"{Unknown} (review manually and add to the license overrides of the generator)",
-					DescribeUnquoted(license)),
-				_ => new LicenseSection(license, DescribeUnquoted(license))
-			};
-		}
-
-		/// <summary>
-		/// Gives the place of the section of a license among the sections of packages: the common licenses first, the
-		/// others by name, the unknown last.
-		/// </summary>
-		public static int Rank(string license)
-		{
-			return license.ToUpperInvariant() switch
-			{
-				"APACHE-2.0" => 0,
-				"MIT" => 1,
-				"BSD-3-CLAUSE" => 2,
-				"ISC" => 3,
-				Unknown => 5,
-				_ => 4
-			};
+			return
+			[
+				.. quoted.Where(x => licenses.Contains(x.License, StringComparer.OrdinalIgnoreCase)),
+				.. licenses
+					.Except(quoted.Select(static x => x.License), StringComparer.OrdinalIgnoreCase)
+					.Order(StringComparer.OrdinalIgnoreCase)
+					.Select(static x => new LicenseSection
+					{
+						Body = $"""
+							The above components are licensed under {x}. Refer to each package or
+							its repository for the authoritative license text.
+							""",
+						License = x,
+						Title = x
+					})
+			];
 		}
 		#endregion
 
 		#region Helpers
 		/// <summary>
-		/// Gives the text under the packages of a license that the notices do not quote.
+		/// Lists the sections of the licenses that the notices quote, in their order.
 		/// </summary>
-		private static string DescribeUnquoted(string license)
+		/// <param name="appLicense">License of the application: an Apache-2.0 application carries the Apache text in its
+		/// own LICENSE file.</param>
+		private static IEnumerable<LicenseSection> ListQuoted(string appLicense)
 		{
-			return $"""
-				The above components are licensed under {license}. Refer to each package or
-				its repository for the authoritative license text.
-				""";
+			yield return new LicenseSection
+			{
+				Body = appLicense.Equals("Apache-2.0", StringComparison.OrdinalIgnoreCase)
+					? """
+						    These components are licensed under the Apache License, Version 2.0. The full
+						    text of the Apache License 2.0 is reproduced in the LICENSE file that
+						    accompanies this software and is also available at:
+
+						        http://www.apache.org/licenses/LICENSE-2.0
+						"""
+					: """
+						    These components are licensed under the Apache License, Version 2.0. The full
+						    text of the Apache License 2.0 is available at:
+
+						        http://www.apache.org/licenses/LICENSE-2.0
+						""",
+				License = "Apache-2.0",
+				Title = "Apache License, Version 2.0 (Apache-2.0)"
+			};
+
+			yield return new LicenseSection
+			{
+				Body = $"""
+					The above components are licensed under the MIT License. Copyright is held by
+					the respective authors and contributors of each component. The MIT License
+					text is reproduced below:
+
+					{Mit}
+					""",
+				License = "MIT",
+				Title = "MIT License (MIT)"
+			};
+
+			yield return new LicenseSection
+			{
+				Body = $"""
+					The above components are licensed under the BSD 3-Clause License:
+
+					{Bsd3}
+					""",
+				License = "BSD-3-Clause",
+				Title = "BSD 3-Clause License (BSD-3-Clause)"
+			};
+
+			yield return new LicenseSection
+			{
+				Body = $"""
+					The above components are licensed under the ISC License:
+
+					{Isc}
+					""",
+				License = "ISC",
+				Title = "ISC License (ISC)"
+			};
+
+			yield return new LicenseSection
+			{
+				Body = """
+					The above components are in the public domain; the SQLite authors disclaim
+					copyright to the source code:
+
+					    https://sqlite.org/copyright.html
+					""",
+				License = "blessing",
+				Title = "SQLite Blessing (blessing)"
+			};
 		}
 		#endregion
 	}
@@ -647,6 +707,16 @@ namespace DataOrganizer.Build
 		#endregion
 
 		#region Methods
+		/// <summary>
+		/// Adds the section of a component built into a package.
+		/// </summary>
+		public void AddBundledComponent(BundledComponent component)
+		{
+			AddHeader(component.Title);
+
+			AddLine(component.Notice);
+		}
+
 		/// <summary>
 		/// Adds the section of the grammars that TextMateSharp.Grammars bundles, with the license texts their projects
 		/// give.
@@ -715,39 +785,6 @@ namespace DataOrganizer.Build
 		}
 
 		/// <summary>
-		/// Adds the section of libuiohook, which SharpHook bundles.
-		/// </summary>
-		public void AddLibuiohook()
-		{
-			AddHeader("GNU Lesser General Public License, version 3.0 or later (LGPL-3.0-or-later)");
-
-			AddLine($"""
-				  * libuiohook {BundledComponents.Libuiohook.Version}
-				      Copyright (c) 2006-2023 Alexander Barker.
-				      https://github.com/TolikPylypchuk/libuiohook/tree/{BundledComponents.Libuiohook.Version}
-
-				libuiohook is a native C library that provides the global keyboard/mouse
-				hooks used by this application. It is distributed as a native binary bundled
-				inside the SharpHook NuGet package and is loaded dynamically at runtime (via
-				P/Invoke): uiohook.dll on Windows, libuiohook.dylib on macOS, and on Linux a
-				loader (libuiohook.so) with three backends (libuiohook-xrecord.so,
-				libuiohook-x11.so and libuiohook-wayland.so).
-
-				This component is licensed under the GNU Lesser General Public License,
-				version 3.0 or later. In accordance with the LGPL, the native library is
-				linked dynamically and may be replaced by the end user with a compatible
-				version of their own. The full text of the LGPL v3.0 and the GNU GPL v3.0
-				(which the LGPL incorporates by reference) is available at:
-
-				    https://www.gnu.org/licenses/lgpl-3.0.txt
-				    https://www.gnu.org/licenses/gpl-3.0.txt
-
-				The corresponding source code for libuiohook is available from the fork
-				listed above, which is the source of the binaries bundled with SharpHook.
-				""");
-		}
-
-		/// <summary>
 		/// Adds the section of the packages under one license.
 		/// </summary>
 		public void AddLicense(LicenseSection section, IEnumerable<PackageComponent> packages)
@@ -786,29 +823,6 @@ namespace DataOrganizer.Build
 				the respective authors and contributors. For the authoritative and complete
 				license text of any component, refer to the package or repository of that
 				component.
-				""");
-		}
-
-		/// <summary>
-		/// Adds the section of Oniguruma, whose data GregsEx builds in.
-		/// </summary>
-		public void AddOniguruma()
-		{
-			AddHeader("BSD 2-Clause License (BSD-2-Clause)");
-
-			AddLine($"""
-				  * Oniguruma {BundledComponents.Oniguruma.Version}
-				      Copyright (c) 2002-2021 K.Kosako <kkosako0@gmail.com>
-				      https://github.com/kkos/oniguruma/tree/v{BundledComponents.Oniguruma.Version}
-
-				Oniguruma is a C library of regular expressions. The syntax highlighting runs
-				on GregsEx, a managed implementation of the Oniguruma regular expressions,
-				whose assembly (GregsEx.dll) contains Unicode tables generated from the data
-				files of Oniguruma. No Oniguruma code or native library is shipped.
-
-				This component is licensed under the BSD 2-Clause License:
-
-				{LicenseTexts.Bsd2}
 				""");
 		}
 
@@ -868,7 +882,7 @@ namespace DataOrganizer.Build
 		public required string Id { get; init; }
 
 		/// <summary>
-		/// SPDX expression of the license, or <see cref="LicenseTexts.Unknown" />.
+		/// SPDX expression of the license, empty when the package names none and has no override.
 		/// </summary>
 		public required string License { get; init; }
 
@@ -952,9 +966,21 @@ namespace DataOrganizer.Build
 				// Runs of whitespace, line breaks among them, become one space.
 				Authors = string.IsNullOrEmpty(authors) ? UnnamedAuthors : string.Join(' ', authors.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)),
 				Id = package.Id,
-				License = ReadExpression(metadata) ?? FindLicenseOverride(package.Id) ?? LicenseTexts.Unknown,
+				License = ReadExpression(metadata) ?? FindLicenseOverride(package.Id) ?? string.Empty,
 				Version = package.Version
 			};
+		}
+
+		/// <summary>
+		/// Describes each package whose license is unknown; empty when every package has one.
+		/// </summary>
+		public static IEnumerable<string> FindUnlicensed(IEnumerable<PackageComponent> packages)
+		{
+			return packages
+				.Where(static x => x.License.Length == 0)
+				.OrderBy(static x => x.Id, StringComparer.OrdinalIgnoreCase)
+				.Select(static x => $"{x.Id} {x.Version} names no license in its metadata. Read the license of the package, then add it " +
+					"to the license overrides of the generator.");
 		}
 		#endregion
 

@@ -2,10 +2,13 @@ using AwesomeAssertions;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Services;
 using DataOrganizer.Infrastructure.Extensions;
+using DataOrganizer.Infrastructure.FileSystemOperations.Interfaces;
+using DataOrganizer.Infrastructure.FileSystemOperations.Services;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Common;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
@@ -18,6 +21,33 @@ namespace DataOrganizer.Infrastructure.UnitTests.Extensions;
 internal sealed class ServiceCollectionExtensionsTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddInfrastructureServices" />: files and folders are shown the way of the
+	/// operating system the application runs on.
+	/// </summary>
+	[Test]
+	public void AddInfrastructureServices_Picks_The_Explorer_Manager_Of_The_Operating_System()
+	{
+		// Arrange
+		Type expected = OperatingSystem.IsWindows()
+			? typeof(WindowsExplorerManager)
+			: OperatingSystem.IsLinux() ? typeof(LinuxExplorerManager) : typeof(MacOSExplorerManager);
+
+		ServiceCollection services = [];
+
+		// Act
+		services.AddInfrastructureServices([]);
+
+		// Assert
+		services
+			.Should()
+			.ContainSingle(x => x.ServiceType == typeof(IExplorerManager))
+			.Which
+			.ImplementationType
+			.Should()
+			.Be(expected);
+	}
+
 	/// <summary>
 	/// <see cref="ServiceCollectionExtensions.AddInfrastructureServices" />: the client of the GitHub releases names the
 	/// app and pins the format of the answers of GitHub.

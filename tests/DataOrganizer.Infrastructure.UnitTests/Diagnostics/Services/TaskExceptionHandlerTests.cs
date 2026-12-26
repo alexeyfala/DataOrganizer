@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using DataOrganizer.Infrastructure.Diagnostics.Services;
+using DataOrganizer.TestSupport.Common;
 using NSubstitute;
 using Serilog;
 using System;
@@ -46,7 +47,7 @@ internal sealed class TaskExceptionHandlerTests
 		// The continuation runs on the thread pool: the entry of the log ends the wait, the timeout only fails a miss.
 		await logged
 			.Task
-			.WaitAsync(TimeSpan.FromSeconds(5));
+			.WithHangLimitAsync();
 	}
 	#endregion
 }

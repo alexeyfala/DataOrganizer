@@ -27,21 +27,25 @@ dotnet tool restore
 From the solution root, every project:
 
 ```shell
-dotnet build/Development/run-stryker.cs
+dotnet build/Testing/run-stryker.cs
+dotnet build/Testing/report-stryker.cs
+dotnet build/Testing/join-stryker-reports.cs
 ```
 
 Some projects, by folder name, separated by spaces:
 
 ```shell
-dotnet build/Development/run-stryker.cs -- DataOrganizer.Hierarchy DataOrganizer.Documents
+dotnet build/Testing/run-stryker.cs -- DataOrganizer.Hierarchy DataOrganizer.Documents
+dotnet build/Testing/report-stryker.cs
+dotnet build/Testing/join-stryker-reports.cs
 ```
 
-The program pairs `src/X/X.csproj` with `tests/X.UnitTests` and `tests/X.IntegrationTests`, whichever exist.
+`run-stryker.cs` pairs `src/X/X.csproj` with `tests/X.UnitTests` and `tests/X.IntegrationTests`, whichever exist.
 It skips a project without a test project, a project with Avalonia views (see below) and
 `Setup.CustomActions`: that targets .NET Framework, and its tests compile its files instead of
 referencing it, while Stryker mutates only a referenced project.
 
-Only the project's own tests catch its mutants, so the score says how well they pin it. The program
+Only the project's own tests catch its mutants, so the score says how well they pin it. `run-stryker.cs`
 starts Stryker from the project folder for that reason: from the solution root Stryker switches to
 solution mode and takes every test project that depends on the project, whatever `-tp` says — for
 `DataOrganizer.Hierarchy`, minutes instead of seconds.
@@ -50,7 +54,7 @@ Stryker runs half as many test sessions as there are logical processors; `--conc
 and more sessions than processors are not faster (see *Timeout*). A run changes nothing in the
 repository.
 
-The program ends with a table, one line per project:
+`report-stryker.cs` prints the scores of the latest run, an interrupted one too, one line per project:
 
 - **Mutants** — every mutant planted, the ignored ones included.
 - **Killed**, **Survived**, **NoCoverage**, **Timeout**, **CompileError** — see *Reading the report*.
@@ -58,7 +62,7 @@ The program ends with a table, one line per project:
 - **Without flips** — the same without the flips of `ConfigureAwait` (see *What is noise*); compare
   runs by this one.
 
-Below the table: the methods Stryker dropped in safe mode, and the path of the report of all projects.
+Below the table: the methods Stryker dropped in safe mode, and the projects without a report.
 
 ## Projects Stryker cannot run
 
@@ -75,20 +79,20 @@ A build error that cannot be pinned on one mutant makes Stryker drop every mutan
 Most often it is CS0165 from a variable declared in a condition, such as `if (… is not { } files)` or
 `while (reader.TryRead(out var item))`: a mutant that turns the condition around leaves the variable
 unassigned, and the compiler reports the line that uses it. Such mutants count as CompileError and stay
-out of the score, so the percentage hides the unchecked method. The program lists these methods after the
-table; the list depends on the whole set of mutants, so take it from the latest run. A method under
-`[ExcludeFromCodeCoverage]` may show up too and needs no check.
+out of the score, so the percentage hides the unchecked method. `report-stryker.cs` lists these methods
+after the table; the list depends on the whole set of mutants, so take it from the latest run. A method
+under `[ExcludeFromCodeCoverage]` may show up too and needs no check.
 
 Check a dropped method by hand: copy the file aside, change one line, run the tests, put the file back and compare
 it with the copy.
 
 ## Reading the report
 
-The program joins the reports of all projects in `StrykerOutput/<time>/mutation-report.html` (not in git):
-a tree of projects with their scores, and the source with every mutant on its own line. Here the flips of
+`join-stryker-reports.cs` joins the reports of the latest run in `StrykerOutput/<time>/mutation-report.html`
+(not in git): a tree of projects with their scores, and the source with every mutant on its own line. Here the flips of
 `ConfigureAwait` are Ignored, with the reason, so its scores are the *Without flips* column;
 `mutation-report.json` next to it is the same for parsing. Each project's own reports, flips included,
-lie in `StrykerOutput/<time>/<Project>/reports/`.
+lie in `StrykerOutput/<time>/<Project>/reports/`, and what Stryker printed in `output.log` next to that folder.
 
 Statuses, in the order worth looking at:
 
@@ -136,9 +140,10 @@ Noise is marked where it lives, so a moved or renamed member keeps its mark:
   a comment at every call: the calls on `_logger`; `.LogWarning` and `.LogException` (Stryker sees only the
   name after `?.`); `Trace.WriteLine`; exception messages (`*Exception.ctor`; the `throw` is still mutated);
   the calls on `_notification` and on the failure reporters (`_failureReporter`, `_dbFailureReporter`,
-  `_encryptionFailureReporter`); and `ArgumentNullException.ThrowIfNull`, as a non-nullable parameter gets
-  `null` only through `null!`. The guard test `StrykerIgnoreMethodsConsistencyTests` fails when a pattern no
-  longer matches any call.
+  `_encryptionFailureReporter`); the registrations of services (`services.Add*`), as the tests of the
+  application check the whole container; and `ArgumentNullException.ThrowIfNull`, as a non-nullable
+  parameter gets `null` only through `null!`. The guard test `StrykerIgnoreMethodsConsistencyTests` fails
+  when a pattern no longer matches any call.
 
 The calls on `_notification` include those of `DbFailureReporter` and `EncryptionFailureReporter`, whose
 notification is their contract: their own tests check it, Stryker does not.

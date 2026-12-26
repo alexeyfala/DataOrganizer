@@ -4,6 +4,7 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.Threading.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace DataOrganizer.Shared.Extensions;
 
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtensions
 	/// <summary>
 	/// Registers the services of the <c>DataOrganizer.Shared</c> project.
 	/// </summary>
+	[ExcludeFromCodeCoverage(Justification = "Only registrations, which the tests of the application check")]
 	public static IServiceCollection AddSharedServices(this IServiceCollection services)
 	{
 		services.AddTransient<IAppProcess, AppProcess>();

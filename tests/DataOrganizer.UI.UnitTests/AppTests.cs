@@ -10,12 +10,16 @@ using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Dto;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
+using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.TestSupport.Guards;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.Services.Documents;
+using DataOrganizer.UI.Templates;
 using DataOrganizer.UI.ViewModels.Windows;
+using DataOrganizer.Workflows.AppLifecycle.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Serilog;
@@ -155,7 +159,7 @@ internal sealed partial class AppTests
 
 		// Assert
 		// The limit only guards against a hang of the logger that logs through itself.
-		Func<Task> wait = () => task.WaitAsync(TimeSpan.FromSeconds(10));
+		Func<Task> wait = () => task.WithHangLimitAsync();
 
 		await wait
 			.Should()
@@ -339,6 +343,28 @@ internal sealed partial class AppTests
 		repeated
 			.Should()
 			.HaveCount(0);
+	}
+
+	/// <summary>
+	/// <see cref="App.RegisterServices" />: the services the application itself resolves are registered, though no
+	/// constructor names them.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(typeof(DocumentTabTemplate))]
+	[TestCase(typeof(IAppController))]
+	[TestCase(typeof(IUiCultureService))]
+	public void RegisterServices_Registers_The_Services_The_Application_Resolves(Type serviceType)
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		// Act
+		((App)Application.Current!).RegisterServices(services, []);
+
+		// Assert
+		services
+			.Should()
+			.Contain(x => x.ServiceType == serviceType);
 	}
 
 	/// <summary>

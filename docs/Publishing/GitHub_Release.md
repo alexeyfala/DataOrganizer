@@ -20,7 +20,7 @@ dotnet build/Publishing/gen-release-notes.cs
 
 7\. **Paste the notes** from `artifacts/release-notes.md` at the top of the description, above the generated section, and replace the highlights comment with 2–4 plain-language highlights.
 
-8\. **Attach binaries:** drag the files from `artifacts/` into the assets area — but not `LICENSE`, `NOTICE` or `THIRD-PARTY-NOTICES.txt`, which ship in the repo and in each artifact, nor the scratch file `release-notes.md`.
+8\. **Attach binaries:** drag the files from `artifacts/` into the assets area — but not `dotnet-runtime-<version>-win-x64.exe`, which the `-setup.exe` already holds, nor the scratch file `release-notes.md`.
 
 9\. **Release label:** **Pre-release** while the project is early; switch to **Latest** once a build is production-ready. The update check of the app skips pre-releases: it tells users of no release before the first **Latest**.
 

@@ -2,20 +2,34 @@
 
 - 📁 **`build/`** — C# programs (file-based apps) in folders by topic, a POSIX shell script and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
+    - 📁 **`Analysis/`**
+      - 💻 [`gen-analyzer-report.cs`](../build/Development/Analysis/gen-analyzer-report.cs) — the findings of the latest run of the analyzers as a Markdown table.
+      - 💻 [`gen-rules-and-guards-report.cs`](../build/Development/Analysis/gen-rules-and-guards-report.cs) — the rules of the analyzers and the guard tests with their descriptions, as a Markdown document.
+      - 💻 [`report-analyzers.cs`](../build/Development/Analysis/report-analyzers.cs) — the findings of the latest run of the analyzers, grouped by rule.
+      - 💻 [`run-analyzers.cs`](../build/Development/Analysis/run-analyzers.cs) — the run of every analyzer.
     - 💻 [`gen-app-icons.cs`](../build/Development/gen-app-icons.cs) — makes the icon files of the application from `Logo.svg`.
-    - 💻 [`report-analyzers.cs`](../build/Development/report-analyzers.cs) — the findings of every analyzer, grouped by rule.
-    - 💻 [`run-stryker.cs`](../build/Development/run-stryker.cs) — the mutation run.
   - 📁 **`Installer/`** — run by the builds of the installers.
     - 💻 [`gen-license-rtf.cs`](../build/Installer/gen-license-rtf.cs) — `LICENSE` → `src/Setup/LICENSE.rtf`.
     - 💻 [`get-msi-product-code.cs`](../build/Installer/get-msi-product-code.cs) — the ProductCode of the `.msi`, for the bundle.
   - 📁 **`Publishing/`**
+    - 📁 **`Packaging/`**
+      - 💻 [`delete-package.cs`](../build/Publishing/Packaging/delete-package.cs) — deletes a package of an earlier run.
+      - 💻 [`pack-dmg.cs`](../build/Publishing/Packaging/pack-dmg.cs) — the disk image for macOS.
+      - 💻 [`pack-pkg.cs`](../build/Publishing/Packaging/pack-pkg.cs) — the installer for macOS.
+      - 💻 [`pack-portable-linux.cs`](../build/Publishing/Packaging/pack-portable-linux.cs) — the portable `.tar.gz` for Linux.
+      - 💻 [`pack-portable-macos.cs`](../build/Publishing/Packaging/pack-portable-macos.cs) — the portable `.zip` for macOS.
+      - 💻 [`pack-portable-win.cs`](../build/Publishing/Packaging/pack-portable-win.cs) — the portable `.zip` for Windows.
+      - 💻 [`reveal-package.cs`](../build/Publishing/Packaging/reveal-package.cs) — shows a package in the file manager.
+      - 💻 [`verify-app-signature.cs`](../build/Publishing/Packaging/verify-app-signature.cs) — checks the signature of the macOS application.
     - 💻 [`bin-obj-clean.cs`](../build/Publishing/bin-obj-clean.cs) — deletes `bin` and `obj` of every project, for a build from scratch.
     - 💻 [`gen-release-notes.cs`](../build/Publishing/gen-release-notes.cs) — release notes from the template.
     - 💻 [`gen-third-party-notices.cs`](../build/Publishing/gen-third-party-notices.cs) — generates `THIRD-PARTY-NOTICES.txt`.
     - 💻 [`update-dotnet-runtime.cs`](../build/Publishing/update-dotnet-runtime.cs) — pins the bundle to the latest .NET runtime patch.
   - 📁 **`Shared/`** — code the programs include.
-    - 💻 [`BuildProperties.cs`](../build/Shared/BuildProperties.cs) — the properties of the application that `Directory.Build.props` sets.
-    - 💻 [`RepositoryPaths.cs`](../build/Shared/RepositoryPaths.cs) — the root of the repository and the path of the program that runs.
+  - 📁 **`Testing/`**
+    - 💻 [`join-stryker-reports.cs`](../build/Testing/join-stryker-reports.cs) — one report of all projects of the latest mutation run.
+    - 💻 [`report-stryker.cs`](../build/Testing/report-stryker.cs) — the scores of the latest mutation run.
+    - 💻 [`run-stryker.cs`](../build/Testing/run-stryker.cs) — the mutation run.
   - ⚙️ [`app.metainfo.xml`](../build/app.metainfo.xml) — AppStream metadata for software centres.
   - ⚙️ [`app.pupnet.conf`](../build/app.pupnet.conf) — PupNet configuration.
   - ⚙️ [`Directory.Packages.props`](../build/Directory.Packages.props) — the version of every NuGet package that only the programs take.
@@ -28,12 +42,10 @@
     - 📄 [`App_Icon.md`](Development/App_Icon.md) — changing the application icon.
     - 📄 [`Code_Analysis.md`](Development/Code_Analysis.md) — the analyzers of the build, the levels of their rules and the report of their findings.
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
-    - 📄 [`Debugging_Tests.md`](Development/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
     - 📄 [`File_Based_App_Package_Updates.md`](Development/File_Based_App_Package_Updates.md) — finding updates of the packages that only the programs of `build` take.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
-    - 📄 [`Stryker_Mutation_Testing.md`](Development/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📁 **`Images/`**
     - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
   - 📁 **`Publishing/`**
@@ -43,6 +55,9 @@
     - 📄 [`GitHub_Release.md`](Publishing/GitHub_Release.md) — checklist for publishing a release.
     - 📄 [`Publish.md`](Publishing/Publish.md) — building the distributables for Windows, Linux and macOS.
     - 📄 [`release-notes.template.md`](Publishing/release-notes.template.md) — release description template.
+  - 📁 **`Testing/`**
+    - 📄 [`Debugging_Tests.md`](Testing/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
+    - 📄 [`Stryker_Mutation_Testing.md`](Testing/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
   - 📄 [`Solution_Files.md`](Solution_Files.md) — this file; `SolutionFilesReferenceTests` checks it against the solution.
 - 📁 **`Solution Items/`** — a virtual folder; the files live in the repository root.
   - 📁 **`.config/`**

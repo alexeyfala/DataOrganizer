@@ -1,5 +1,8 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using Markdig;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +12,7 @@ using System.Xml.Linq;
 namespace DataOrganizer.GuardTests.Guards.Solution;
 
 /// <summary>
-/// Guards that the solution files reference describes every non-code file it covers.
+/// Guards that the solution files reference describes every file it covers and links only files that exist.
 /// </summary>
 [Guard]
 [TestFixture]
@@ -39,12 +42,43 @@ internal sealed class SolutionFilesReferenceTests
 	/// <summary>
 	/// Folders described as a whole, so their files need no individual mention.
 	/// </summary>
-	private static readonly string[] FoldersDescribedAsGroup = ["docs/Images"];
+	private static readonly string[] FoldersDescribedAsGroup = [$"{RepositoryFiles.BuildFolder}/Shared", "docs/Images"];
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// Every non-code file covered by the reference is named in it.
+	/// Every link of the reference to a file of the repository leads to a file that exists.
+	/// </summary>
+	[Test]
+	public void SolutionFilesReference_Links_Only_Existing_Files()
+	{
+		// Arrange
+		string folder = Path.Combine(RepositoryFiles.LocateRoot(), ReferenceFolderPath);
+
+		// Act
+		string[] links =
+		[
+			.. Markdown
+				.Parse(RepositoryFiles.ReadText(ReferenceFilePath))
+				.Descendants<LinkInline>()
+				.Select(static x => x.Url!)
+				.Where(static x => !Uri.TryCreate(x, UriKind.Absolute, out _))
+		];
+
+		string[] missing = [.. links.Where(x => !File.Exists(Path.Combine(folder, x)))];
+
+		// Assert
+		links
+			.Should()
+			.NotBeEmpty();
+
+		missing
+			.Should()
+			.HaveCount(0, $"{ReferenceFilePath} must link only files that exist");
+	}
+
+	/// <summary>
+	/// Every file the reference covers is named in it.
 	/// </summary>
 	[Test]
 	public void SolutionFilesReference_Mentions_Every_Covered_File()
