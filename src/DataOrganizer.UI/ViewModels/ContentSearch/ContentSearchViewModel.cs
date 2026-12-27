@@ -5,6 +5,7 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -40,6 +41,7 @@ namespace DataOrganizer.UI.ViewModels.ContentSearch;
 /// </summary>
 internal sealed partial class ContentSearchViewModel :
 	ObservableDisposableBase,
+	IRecipient<FileContentsEditedMessage>,
 	IRecipient<ObjectDeletedMessage>,
 	IRecipient<ShowProgressBarMessage>
 {
@@ -74,6 +76,10 @@ internal sealed partial class ContentSearchViewModel :
 	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
 	public partial bool IsSearching { get; private set; }
 
+	/// <inheritdoc cref="ContentSearchViewSettings.MatchCase" />
+	[ObservableProperty]
+	public partial bool MatchCase { get; set; }
+
 	/// <inheritdoc cref="ContentSearchResultsViewModel" />
 	public ContentSearchResultsViewModel Results { get; }
 
@@ -84,6 +90,10 @@ internal sealed partial class ContentSearchViewModel :
 	[NotifyCanExecuteChangedFor(nameof(SearchCommand))]
 	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
 	public partial string? Text { get; set; }
+
+	/// <inheritdoc cref="ContentSearchViewSettings.WholeWord" />
+	[ObservableProperty]
+	public partial bool WholeWord { get; set; }
 	#endregion
 
 	#region Partial
@@ -136,7 +146,7 @@ internal sealed partial class ContentSearchViewModel :
 	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearch))]
 	private async Task SearchAsync()
 	{
-		if (Text is not { Length: > 0 } query)
+		if (Text is not { Length: > 0 } text)
 		{
 			return;
 		}
@@ -146,7 +156,12 @@ internal sealed partial class ContentSearchViewModel :
 		ContentSearchRequest request = new()
 		{
 			Objects = GetObjectsToSearch(),
-			Query = query
+			Query = new()
+			{
+				MatchCase = MatchCase,
+				Text = text,
+				WholeWord = WholeWord
+			}
 		};
 
 		Results.Begin(request.Objects.Count);
@@ -257,7 +272,7 @@ internal sealed partial class ContentSearchViewModel :
 
 	#region Constructors
 	/// <summary>
-	/// Reads the height kept from the last start; one that is missing or cannot size a view is the default one.
+	/// Reads the settings kept from the last start; a height that is missing or cannot size a view is the default one.
 	/// </summary>
 	public ContentSearchViewModel(
 		ICheckMarks checkMarks,
@@ -282,9 +297,15 @@ internal sealed partial class ContentSearchViewModel :
 
 		_windowSettings = windowSettings;
 
-		Height = windowSettings.Read<ContentSearchViewSettings>() is { } settings && ViewLengthHelper.IsUsable(settings.Height)
+		ContentSearchViewSettings settings = windowSettings.Read<ContentSearchViewSettings>() ?? new();
+
+		Height = ViewLengthHelper.IsUsable(settings.Height)
 			? settings.Height
 			: DefaultHeight;
+
+		MatchCase = settings.MatchCase;
+
+		WholeWord = settings.WholeWord;
 
 		Results = new ContentSearchResultsViewModel(dispatcher);
 
@@ -309,6 +330,9 @@ internal sealed partial class ContentSearchViewModel :
 
 		ForgetDecryptedText();
 	}
+
+	/// <inheritdoc />
+	public void Receive(FileContentsEditedMessage message) => _dispatcher.Post(() => Results.MarkChanged(message.FileId));
 
 	/// <inheritdoc />
 	public void Receive(ObjectDeletedMessage message)
@@ -457,7 +481,9 @@ internal sealed partial class ContentSearchViewModel :
 		{
 			_windowSettings.Write(new ContentSearchViewSettings
 			{
-				Height = Height
+				Height = Height,
+				MatchCase = MatchCase,
+				WholeWord = WholeWord
 			});
 		}
 		catch (Exception ex)

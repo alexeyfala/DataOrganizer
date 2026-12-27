@@ -188,17 +188,23 @@ internal sealed partial class AutomationNameMarkupTests
 	}
 
 	/// <summary>
-	/// An icon that tells the state of an object has a tip or an automation name, as the tree shows it as an image.
+	/// An icon that tells the state of an object has a tip, set on it or by a style class, or an automation name, as the tree
+	/// shows it as an image.
 	/// </summary>
 	[Test]
 	public void Status_Icons_Have_A_Tip_Or_A_Name()
 	{
 		// Arrange
+		// The class of these icons names an icon by its tip, so a name set by a class proves nothing.
+		HashSet<string> tippingClasses = [.. RepositoryFiles
+			.EnumerateProjectMarkup()
+			.SelectMany(x => FindNamingClasses(x.Document, [ToolTipProperty], IconClassRegex()))];
+
 		MarkupElement[] icons = [.. FindElements(["MaterialIcon"]).Where(static x => GetClasses(x.Element).Contains(StatusIconClass))];
 
 		// Act
 		string[] unnamed = [.. icons
-			.Where(x => !HasAny(x.Element, AutomationNameProperty, ToolTipProperty))
+			.Where(x => !HasAny(x.Element, AutomationNameProperty, ToolTipProperty) && !GetClasses(x.Element).Overlaps(tippingClasses))
 			.Select(Describe)];
 
 		// Assert
@@ -220,7 +226,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Arrange
 		MarkupFile[] markup = [.. RepositoryFiles.EnumerateProjectMarkup()];
 
-		HashSet<string> namingClasses = [.. markup.SelectMany(x => FindNamingClasses(x.Document))];
+		HashSet<string> namingClasses = [.. markup.SelectMany(x => FindNamingClasses(x.Document, TextBoxNamers, TextBoxClassRegex()))];
 
 		MarkupElement[] textBoxes = [.. FindElements(TextBoxKinds)];
 
@@ -289,17 +295,21 @@ internal sealed partial class AutomationNameMarkupTests
 	}
 
 	/// <summary>
-	/// Returns the classes of text boxes whose styles set a label, a placeholder or an automation name.
+	/// Returns the classes that <paramref name="classRegex" /> finds in the selectors of the styles that set one of
+	/// <paramref name="namers" />.
 	/// </summary>
-	private static IEnumerable<string> FindNamingClasses(XDocument document)
+	private static IEnumerable<string> FindNamingClasses(
+		XDocument document,
+		IReadOnlyCollection<string> namers,
+		Regex classRegex)
 	{
 		return document
 			.Descendants()
 			.Where(element => element.Name.LocalName == "Style"
 				&& element
 					.Elements()
-					.Any(setter => setter.Name.LocalName == "Setter" && TextBoxNamers.Contains(LocalName(setter.Attribute("Property")?.Value))))
-			.SelectMany(style => TextBoxClassRegex()
+					.Any(setter => setter.Name.LocalName == "Setter" && namers.Contains(LocalName(setter.Attribute("Property")?.Value))))
+			.SelectMany(style => classRegex
 				.Matches(style.Attribute("Selector")?.Value ?? string.Empty)
 				.Select(match => match.Groups[1].Value));
 	}
@@ -349,6 +359,12 @@ internal sealed partial class AutomationNameMarkupTests
 	/// Whether the element sets a tip of text, which names a button: a literal or a static string.
 	/// </summary>
 	private static bool HasTextTip(XElement element) => FindValues(element, ToolTipProperty).Any(IsTextTip);
+
+	/// <summary>
+	/// Matches the class of an icon in a style selector, such as <c>materialIcons|MaterialIcon.DecryptedIconStyle</c>.
+	/// </summary>
+	[GeneratedRegex(@"MaterialIcon\.(\w+)")]
+	private static partial Regex IconClassRegex();
 
 	/// <summary>
 	/// Whether another element of its markup reads the state of the toggle by its name, as <c>#RevealEye.IsChecked</c>.

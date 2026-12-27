@@ -58,6 +58,11 @@ public static class Glyphs
 	public const string InputLatinLetters = "🔤";
 
 	/// <summary>
+	/// <c>Aa</c> — a capital and a small letter, the conventional symbol of matching the case.
+	/// </summary>
+	public const string LetterCase = "Aa";
+
+	/// <summary>
 	/// Link.
 	/// </summary>
 	public const string Link = "🔗";
@@ -81,5 +86,10 @@ public static class Glyphs
 	/// <c>...</c> — three full stops, the ellipsis of plain text.
 	/// </summary>
 	public const string ThreeDots = "...";
+
+	/// <summary>
+	/// <c>|ab|</c> — letters between two bars, the conventional symbol of matching a whole word.
+	/// </summary>
+	public const string WholeWord = "|ab|";
 	#endregion
 }

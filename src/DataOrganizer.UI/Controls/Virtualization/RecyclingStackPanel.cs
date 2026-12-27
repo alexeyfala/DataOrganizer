@@ -96,7 +96,7 @@ internal sealed class RecyclingStackPanel : RecyclingPanelBase
 	protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
 	{
 		// The containers of the items gone become spares, the others stay with their items.
-		foreach (Control container in Realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
+		foreach (Control container in Realized.Renumber(items, e, ItemContainerGenerator!.ItemContainerIndexChanged))
 		{
 			Recycle(container);
 		}

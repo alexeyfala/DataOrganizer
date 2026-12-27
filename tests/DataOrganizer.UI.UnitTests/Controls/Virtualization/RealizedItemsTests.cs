@@ -5,6 +5,7 @@ using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Factories;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Controls.Virtualization;
@@ -170,6 +171,11 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[2], items[0], items[1]],
+			new(
+				NotifyCollectionChangedAction.Move,
+				items[2],
+				0,
+				2),
 			(container, oldIndex, newIndex) => changes.Add(new(
 				container,
 				oldIndex,
@@ -219,7 +225,12 @@ internal sealed class RealizedItemsTests
 
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
-			[items[0], items[2]],
+			// Not looked into: a pass over a long list at each of its many events would take seconds.
+			[],
+			new(
+				NotifyCollectionChangedAction.Remove,
+				items[1],
+				1),
 			(container, oldIndex, newIndex) => changes.Add(new(
 				container,
 				oldIndex,
@@ -276,6 +287,7 @@ internal sealed class RealizedItemsTests
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
 			[items[1], items[3]],
+			new(NotifyCollectionChangedAction.Reset),
 			(container, oldIndex, newIndex) => changes.Add(new(
 				container,
 				oldIndex,
@@ -325,7 +337,12 @@ internal sealed class RealizedItemsTests
 
 		// Act
 		IReadOnlyList<Control> gone = sut.Renumber(
-			[items[0], items[3], items[1], items[2]],
+			// Not looked into: a pass over a long list at each of its many events would take seconds.
+			[],
+			new(
+				NotifyCollectionChangedAction.Add,
+				items[3],
+				1),
 			(container, oldIndex, newIndex) => changes.Add(new(
 				container,
 				oldIndex,

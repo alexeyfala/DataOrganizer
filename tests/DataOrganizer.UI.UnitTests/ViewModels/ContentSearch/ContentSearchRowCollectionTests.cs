@@ -56,6 +56,44 @@ internal sealed class ContentSearchRowCollectionTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchRowCollection.InsertRange" />: the rows come before the one at the index with one event.
+	/// </summary>
+	[Test]
+	public void InsertRange_Raises_One_Event()
+	{
+		// Arrange
+		ContentSearchRowViewModelBase[] rows = CreateRows(4);
+
+		List<NotifyCollectionChangedEventArgs> events = [];
+
+		ContentSearchRowCollection sut = [];
+
+		sut.AddRange([rows[0], rows[3]]);
+
+		sut.CollectionChanged += (_, e) => events.Add(e);
+
+		// Act
+		sut.InsertRange(1, rows[1..3]);
+
+		// Assert
+		sut
+			.Should()
+			.Equal(rows);
+
+		events.Select(static x => x.Action)
+			.Should()
+			.Equal(NotifyCollectionChangedAction.Add);
+
+		events[0].NewStartingIndex
+			.Should()
+			.Be(1);
+
+		events[0].NewItems!.Cast<ContentSearchRowViewModelBase>()
+			.Should()
+			.Equal(rows[1..3]);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchRowCollection.RemoveAll" />: the last rows leave as a removal, not as a reset.
 	/// </summary>
 	[Test]

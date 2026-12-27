@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Hierarchy.Enums;
@@ -33,7 +34,7 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	public partial int RequestedObjects { get; private set; }
 
 	/// <summary>
-	/// Rows of the list: each object found, then its matches.
+	/// Rows of the list: each object found, then its matches unless it is collapsed.
 	/// </summary>
 	public ContentSearchRowCollection Rows { get; } = [];
 
@@ -42,6 +43,60 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// </summary>
 	[ObservableProperty]
 	public partial ContentSearchTotals? Totals { get; private set; }
+	#endregion
+
+	#region Auto-Generated Commands
+	/// <summary>
+	/// Leaves only the rows of the objects in the list, of those still to be found too.
+	/// </summary>
+	[RelayCommand]
+	private void CollapseAll()
+	{
+		_isCollapsed = true;
+
+		foreach (FoundObjectRowViewModel foundObject in _foundObjects.Items)
+		{
+			foundObject.IsExpanded = false;
+		}
+
+		Rows.RemoveAll(static x => x is not FoundObjectRowViewModel);
+	}
+
+	/// <summary>
+	/// Shows the matches of every object, of those still to be found too.
+	/// </summary>
+	[RelayCommand]
+	private void ExpandAll()
+	{
+		_isCollapsed = false;
+
+		// From the end up, so that the rows above keep their places.
+		for (int index = Rows.Count - 1; index >= 0; index--)
+		{
+			if (Rows[index] is FoundObjectRowViewModel { IsExpanded: false } foundObject)
+			{
+				Expand(foundObject, index);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Takes the matches of an object off the list or puts them back.
+	/// </summary>
+	[RelayCommand]
+	private void ToggleExpanded(FoundObjectRowViewModel foundObject)
+	{
+		if (!foundObject.IsExpanded)
+		{
+			Expand(foundObject, Rows.IndexOf(foundObject));
+
+			return;
+		}
+
+		foundObject.IsExpanded = false;
+
+		Rows.RemoveAll(x => x.Item == foundObject.Item && x != foundObject);
+	}
 	#endregion
 
 	#region Data
@@ -72,6 +127,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// Number of objects that stay encrypted.
 	/// </summary>
 	private int _closedCount;
+
+	/// <summary>
+	/// <c>True</c> while an object found comes to the list without its matches.
+	/// </summary>
+	private bool _isCollapsed;
 
 	/// <summary>
 	/// Number of objects whose contents were searched.
@@ -130,13 +190,19 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 				continue;
 			}
 
-			FoundObjectRowViewModel foundObject = new(result);
+			FoundObjectRowViewModel foundObject = new(result)
+			{
+				IsExpanded = !_isCollapsed
+			};
 
 			foundObjects.Add(foundObject);
 
 			rows.Add(foundObject);
 
-			rows.AddRange(result.Matches.Select(x => new TextMatchRowViewModel(result.Item, x)));
+			if (foundObject.IsExpanded)
+			{
+				rows.AddRange(foundObject.MatchRows);
+			}
 		}
 
 		_foundObjects.AddOrUpdate(foundObjects);
@@ -180,11 +246,26 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 
 		_closedCount = 0;
 
+		_isCollapsed = false;
+
 		_searchedCount = 0;
 
 		PassedObjects = 0;
 
 		Totals = null;
+	}
+
+	/// <summary>
+	/// Marks an object in the list as edited after the search.
+	/// </summary>
+	public void MarkChanged(Guid id)
+	{
+		if (_foundObjects.Lookup(id) is not { HasValue: true } foundObject)
+		{
+			return;
+		}
+
+		foundObject.Value.IsChangedAfterSearch = true;
 	}
 
 	/// <summary>
@@ -229,6 +310,16 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 				_ = _unreadableIds.Add(result.Item.Id);
 				break;
 		}
+	}
+
+	/// <summary>
+	/// Puts the matches of an object below its row at <paramref name="index" />.
+	/// </summary>
+	private void Expand(FoundObjectRowViewModel foundObject, int index)
+	{
+		foundObject.IsExpanded = true;
+
+		Rows.InsertRange(index + 1, foundObject.MatchRows);
 	}
 
 	/// <summary>

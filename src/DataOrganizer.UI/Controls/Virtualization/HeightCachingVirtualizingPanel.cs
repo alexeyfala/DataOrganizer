@@ -234,7 +234,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		InvalidateMeasure();
 
 		// A reset is renumbered too: the containers of the items gone go to the pool, the others stay with their items.
-		foreach (Control container in Realized.Renumber(items, ItemContainerGenerator!.ItemContainerIndexChanged))
+		foreach (Control container in Realized.Renumber(items, e, ItemContainerGenerator!.ItemContainerIndexChanged))
 		{
 			Recycle(container);
 		}

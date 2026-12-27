@@ -6,6 +6,7 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System.Linq;
 using System.Threading;
@@ -37,7 +38,7 @@ internal sealed class TextFileSearcher : IObjectSearcher
 	/// <inheritdoc />
 	public async Task<ObjectSearchResult> SearchAsync(
 		ExplorerItemDtoBase item,
-		string query,
+		TextQuery query,
 		int limit,
 		CancellationToken token)
 	{

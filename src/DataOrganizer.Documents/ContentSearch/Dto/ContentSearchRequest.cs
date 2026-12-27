@@ -1,3 +1,4 @@
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
 
@@ -15,8 +16,8 @@ public sealed record ContentSearchRequest
 	public required IReadOnlyList<ExplorerItemDtoBase> Objects { get; init; }
 
 	/// <summary>
-	/// Text to find; not empty.
+	/// Text to find and the rules it is compared by.
 	/// </summary>
-	public required string Query { get; init; }
+	public required TextQuery Query { get; init; }
 	#endregion
 }

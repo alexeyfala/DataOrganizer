@@ -36,40 +36,6 @@
 		</KeyDownTrigger>
 	</Interaction.Behaviors>
 
-	<Window.Styles>
-		<Style Selector="RadioButton.typeChip">
-			<Setter Property="FontFamily" Value="Segoe UI Emoji" />
-			<Setter Property="FontSize" Value="14.0" />
-			<Setter Property="Template">
-				<ControlTemplate>
-					<Border
-						x:Name="ChipBorder"
-						Padding="6.0,3.0"
-						Background="{StaticResource MaterialCardBackgroundBrush}"
-						BorderBrush="{StaticResource MaterialDividerBrush}"
-						BorderThickness="1.0"
-						CornerRadius="4.0">
-						<ContentPresenter
-							HorizontalAlignment="Center"
-							VerticalAlignment="Center"
-							Content="{TemplateBinding Content}"
-							FontFamily="{TemplateBinding FontFamily}"
-							FontSize="{TemplateBinding FontSize}" />
-					</Border>
-				</ControlTemplate>
-			</Setter>
-		</Style>
-
-		<Style Selector="RadioButton.typeChip:pointerover /template/ Border#ChipBorder">
-			<Setter Property="Opacity" Value="0.75" />
-		</Style>
-
-		<Style Selector="RadioButton.typeChip:checked /template/ Border#ChipBorder">
-			<Setter Property="Background" Value="{StaticResource MaterialPrimaryMidBrush}" />
-			<Setter Property="BorderBrush" Value="{StaticResource MaterialPrimaryMidBrush}" />
-		</Style>
-	</Window.Styles>
-
 	<Panel>
 		<Panel.Styles>
 			<Style Selector="Border.resizeGrip">
@@ -140,35 +106,35 @@
 					Orientation="Horizontal"
 					Spacing="4.0">
 					<RadioButton
-						Classes="typeChip"
+						Classes="ChipToggleStyle"
 						Content="{x:Static sharedConstants:Glyphs.Clipboard}"
 						GroupName="ClipboardTypeFilter"
 						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.All}}"
 						ToolTip.Tip="{x:Static prop:Strings.All}" />
 
 					<RadioButton
-						Classes="typeChip"
+						Classes="ChipToggleStyle"
 						Content="{x:Static sharedConstants:Glyphs.Memo}"
 						GroupName="ClipboardTypeFilter"
 						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Text}}"
 						ToolTip.Tip="{x:Static prop:Strings.Text}" />
 
 					<RadioButton
-						Classes="typeChip"
+						Classes="ChipToggleStyle"
 						Content="{x:Static sharedConstants:Glyphs.Link}"
 						GroupName="ClipboardTypeFilter"
 						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Url}}"
 						ToolTip.Tip="{x:Static prop:Strings.Hyperlink}" />
 
 					<RadioButton
-						Classes="typeChip"
+						Classes="ChipToggleStyle"
 						Content="{x:Static sharedConstants:Glyphs.FramedPicture}"
 						GroupName="ClipboardTypeFilter"
 						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Image}}"
 						ToolTip.Tip="{x:Static prop:Strings.Image}" />
 
 					<RadioButton
-						Classes="typeChip"
+						Classes="ChipToggleStyle"
 						Content="{x:Static sharedConstants:Glyphs.CardIndexDividers}"
 						GroupName="ClipboardTypeFilter"
 						IsChecked="{Binding ActiveFilter, Mode=TwoWay, Converter={x:Static converters:AppConverters.EnumToBool}, ConverterParameter={x:Static enums:ClipboardLogEntryFilter.Files}}"

@@ -3,23 +3,70 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:encryption="using:DataOrganizer.Hierarchy.Enums"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
+	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text">
 
 	<!--  FoundObjectRowTemplate  -->
 	<DataTemplate
 		x:Key="FoundObjectRowTemplate"
 		x:DataType="contentSearch:FoundObjectRowViewModel">
-		<Grid ColumnDefinitions="Auto,Auto,*,Auto">
-			<materialIcons:MaterialIcon
+		<Grid
+			Background="Transparent"
+			ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+			<Interaction.Behaviors>
+				<EventTriggerBehavior EventName="DoubleTapped">
+					<InvokeCommandAction
+						Command="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).Results.ToggleExpandedCommand}"
+						CommandParameter="{Binding}" />
+				</EventTriggerBehavior>
+			</Interaction.Behaviors>
+
+			<ToggleButton
 				Grid.Column="0"
+				Padding="0.0"
+				VerticalAlignment="Center"
+				Command="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).Results.ToggleExpandedCommand}"
+				CommandParameter="{Binding}"
+				Focusable="False"
+				IsChecked="{Binding IsExpanded, Mode=OneWay}"
+				Theme="{StaticResource MaterialFlatButton}">
+				<ToggleButton.Styles>
+					<Style Selector="ToggleButton:unchecked">
+						<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Expand}" />
+					</Style>
+
+					<Style Selector="ToggleButton:checked">
+						<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Collapse}" />
+					</Style>
+
+					<Style Selector="ToggleButton:checked materialIcons|MaterialIcon">
+						<Setter Property="RenderTransform" Value="rotate(90deg)" />
+					</Style>
+				</ToggleButton.Styles>
+
+				<!--  Both clicks of a double click turn the arrow, and the row must not turn it once more.  -->
+				<Interaction.Behaviors>
+					<DoubleTappedTrigger MarkAsHandled="True" />
+				</Interaction.Behaviors>
+
+				<materialIcons:MaterialIcon
+					Width="{StaticResource SmallButtonIconSize}"
+					Height="{StaticResource SmallButtonIconSize}"
+					Kind="ChevronRight" />
+			</ToggleButton>
+
+			<materialIcons:MaterialIcon
+				Grid.Column="1"
 				Width="{StaticResource SmallButtonIconSize}"
 				Height="{StaticResource SmallButtonIconSize}"
 				Foreground="{StaticResource FileBrush}"
 				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}" />
 
 			<TextBlock
-				Grid.Column="1"
+				Grid.Column="2"
 				MaxWidth="400.0"
 				Classes="DtoNameTextBlockStyle"
 				FontWeight="Bold"
@@ -29,8 +76,16 @@
 				</Interaction.Behaviors>
 			</TextBlock>
 
+			<materialIcons:MaterialIcon
+				Grid.Column="3"
+				Width="{StaticResource SmallButtonIconSize}"
+				Height="{StaticResource SmallButtonIconSize}"
+				Margin="4.0,0.0,0.0,0.0"
+				Classes="DecryptedIconStyle StatusIconStyle"
+				IsVisible="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}" />
+
 			<TextBlock
-				Grid.Column="2"
+				Grid.Column="4"
 				Margin="16.0,0.0"
 				VerticalAlignment="Center"
 				Foreground="{StaticResource MaterialBodyLightBrush}"
@@ -41,7 +96,15 @@
 			</TextBlock>
 
 			<TextBlock
-				Grid.Column="3"
+				Grid.Column="5"
+				Margin="0.0,0.0,16.0,0.0"
+				VerticalAlignment="Center"
+				FontStyle="Italic"
+				IsVisible="{Binding IsChangedAfterSearch, Mode=OneWay}"
+				Text="{x:Static prop:Strings.ChangedAfterSearch}" />
+
+			<TextBlock
+				Grid.Column="6"
 				Margin="0.0,0.0,10.0,0.0"
 				VerticalAlignment="Center"
 				Text="{Binding MatchCount, Mode=OneWay}" />

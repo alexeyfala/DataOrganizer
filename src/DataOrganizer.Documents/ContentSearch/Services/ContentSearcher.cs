@@ -2,6 +2,7 @@ using DataOrganizer.Documents.ContentSearch.Constants;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Shared.Extensions;
 using Serilog;
@@ -81,7 +82,7 @@ internal sealed class ContentSearcher : IContentSearcher
 	private async Task<ObjectSearchResult> SearchObjectAsync(
 		IObjectSearcher searcher,
 		ExplorerItemDtoBase item,
-		string query,
+		TextQuery query,
 		int limit,
 		CancellationToken token)
 	{

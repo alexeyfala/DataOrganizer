@@ -10,5 +10,15 @@ public sealed class ContentSearchViewSettings
 	/// Height of the panel in pixels.
 	/// </summary>
 	public double Height { get; init; }
+
+	/// <summary>
+	/// <c>True</c> to tell upper case from lower case.
+	/// </summary>
+	public bool MatchCase { get; init; }
+
+	/// <summary>
+	/// <c>True</c> to find whole words only.
+	/// </summary>
+	public bool WholeWord { get; init; }
 	#endregion
 }

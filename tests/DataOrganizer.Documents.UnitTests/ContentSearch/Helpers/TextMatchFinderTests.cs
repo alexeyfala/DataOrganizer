@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Helpers;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using System.Linq;
 
 namespace DataOrganizer.Documents.UnitTests.ContentSearch.Helpers;
@@ -31,12 +32,27 @@ internal sealed class TextMatchFinderTests
 	public void Find_Accepts_A_Query_With_A_Line_Break()
 	{
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find("first\nsecond", "st\nse")];
+		TextMatch[] matches = [.. TextMatchFinder.Find("first\nsecond", TextQueryFactory.CreateTextQuery("st\nse"))];
 
 		// Assert
 		matches.Select(static x => x.Piece)
 			.Should()
 			.Equal("first\nse");
+	}
+
+	/// <summary>
+	/// <see cref="TextMatchFinder.Find" />: the case and the whole word of the query count.
+	/// </summary>
+	[Test]
+	public void Find_Compares_By_The_Rules_Of_The_Query()
+	{
+		// Act
+		TextMatch[] matches = [.. TextMatchFinder.Find("Needle needles needle", TextQueryFactory.CreateTextQuery(matchCase: true, wholeWord: true))];
+
+		// Assert
+		matches.Select(static x => x.MatchStart)
+			.Should()
+			.Equal(15);
 	}
 
 	/// <summary>
@@ -52,7 +68,7 @@ internal sealed class TextMatchFinderTests
 		string tail = new('b', 300);
 
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find($"first\n{lead}needle{tail}\nneedle\nlast", "needle")];
+		TextMatch[] matches = [.. TextMatchFinder.Find($"first\n{lead}needle{tail}\nneedle\nlast", TextQueryFactory.CreateTextQuery())];
 
 		// Assert
 		matches.Select(static x => x.Piece)
@@ -72,7 +88,7 @@ internal sealed class TextMatchFinderTests
 	public void Find_Finds_Every_Match_Of_A_Line_Regardless_Of_Case()
 	{
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find("Aaa aA", "AA")];
+		TextMatch[] matches = [.. TextMatchFinder.Find("Aaa aA", TextQueryFactory.CreateTextQuery("AA"))];
 
 		// Assert
 		matches.Select(static x => x.MatchStart)
@@ -96,7 +112,7 @@ internal sealed class TextMatchFinderTests
 		string tail = string.Concat(Enumerable.Repeat(Emoji, 150));
 
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find($"{lead}a#b{tail}", "#")];
+		TextMatch[] matches = [.. TextMatchFinder.Find($"{lead}a#b{tail}", TextQueryFactory.CreateTextQuery("#"))];
 
 		// Assert
 		matches.Select(static x => x.Piece)
@@ -124,7 +140,7 @@ internal sealed class TextMatchFinderTests
 		int expectedStart)
 	{
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find(text, query)];
+		TextMatch[] matches = [.. TextMatchFinder.Find(text, TextQueryFactory.CreateTextQuery(query))];
 
 		// Assert
 		matches.Select(static x => x.Piece)
@@ -146,7 +162,7 @@ internal sealed class TextMatchFinderTests
 		string space = new(' ', 300);
 
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find($"needle{space}", "needle")];
+		TextMatch[] matches = [.. TextMatchFinder.Find($"needle{space}", TextQueryFactory.CreateTextQuery())];
 
 		// Assert
 		matches.Select(static x => x.Piece)
@@ -161,7 +177,7 @@ internal sealed class TextMatchFinderTests
 	public void Find_Numbers_The_Lines_By_Every_Kind_Of_Line_Break()
 	{
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find("x\r\nx\nx\r\r\nx\n\n\rx", "x")];
+		TextMatch[] matches = [.. TextMatchFinder.Find("x\r\nx\nx\r\r\nx\n\n\rx", TextQueryFactory.CreateTextQuery("x"))];
 
 		// Assert
 		matches.Select(static x => x.LineNumber)

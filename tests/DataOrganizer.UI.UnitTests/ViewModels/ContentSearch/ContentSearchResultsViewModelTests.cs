@@ -166,6 +166,136 @@ internal sealed class ContentSearchResultsViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.CollapseAllCommand" />: only the objects stay in the list, of the later
+	/// results too, with the numbers as they were; the results of the next search come expanded.
+	/// </summary>
+	[Test]
+	public void CollapseAllCommand_Holds_Until_The_Next_Search()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(2);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 2)));
+
+		// Act
+		sut
+			.CollapseAllCommand
+			.Execute(null);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 3)));
+
+		ContentSearchRowViewModelBase[] collapsed = [.. sut.Rows];
+
+		int? matches = sut
+			.Totals?
+			.Matches;
+
+		sut.Begin(1);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Assert
+		collapsed
+			.Should()
+			.HaveCount(2);
+
+		collapsed
+			.Should()
+			.AllBeOfType<FoundObjectRowViewModel>();
+
+		matches
+			.Should()
+			.Be(5);
+
+		sut.Rows
+			.Should()
+			.HaveCount(2);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.ExpandAllCommand" />: every object shows its matches below it, the later
+	/// results too.
+	/// </summary>
+	[Test]
+	public void ExpandAllCommand_Shows_The_Matches_Of_Every_Object()
+	{
+		// Arrange
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(4)];
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(4);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			[.. files[..3].Select(static x => SearchResultFactory.CreateObjectSearchResult(x, matchCount: 2))]));
+
+		sut
+			.CollapseAllCommand
+			.Execute(null);
+
+		sut
+			.ToggleExpandedCommand
+			.Execute((FoundObjectRowViewModel)sut.Rows[1]);
+
+		// Act
+		sut
+			.ExpandAllCommand
+			.Execute(null);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(files[3], matchCount: 2)));
+
+		// Assert
+		sut.Rows.Select(static x => x.Name)
+			.Should()
+			.Equal(files.SelectMany(static x => new[] { x.Name, "needle 1", "needle 2" }));
+
+		sut.Rows.OfType<FoundObjectRowViewModel>()
+			.Should()
+			.OnlyContain(static x => x.IsExpanded);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.MarkChanged" />: only the edited object is marked, one that is not in the
+	/// list is left alone.
+	/// </summary>
+	[Test]
+	public void MarkChanged_Marks_The_Edited_Object()
+	{
+		// Arrange
+		FileDto edited = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(2);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(edited, matchCount: 1),
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		sut.MarkChanged(edited.Id);
+
+		sut.MarkChanged(Guid.NewGuid());
+
+		// Assert
+		sut.Rows.OfType<FoundObjectRowViewModel>().Select(static x => x.IsChangedAfterSearch)
+			.Should()
+			.Equal(true, false);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchRowViewModelBase.Name" />: a renamed object has its new name in the list at once.
 	/// </summary>
 	[Test]
@@ -351,6 +481,48 @@ internal sealed class ContentSearchResultsViewModelTests
 		sut.Totals!.Matches
 			.Should()
 			.Be(2);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.ToggleExpandedCommand" />: the matches of one object leave the list and come
+	/// back to their places.
+	/// </summary>
+	[Test]
+	public void ToggleExpandedCommand_Turns_One_Object_Around()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(2);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 2),
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		ContentSearchRowViewModelBase[] rows = [.. sut.Rows];
+
+		// Act
+		sut
+			.ToggleExpandedCommand
+			.Execute((FoundObjectRowViewModel)rows[0]);
+
+		ContentSearchRowViewModelBase[] collapsed = [.. sut.Rows];
+
+		sut
+			.ToggleExpandedCommand
+			.Execute((FoundObjectRowViewModel)rows[0]);
+
+		// Assert
+		collapsed
+			.Should()
+			.Equal(rows[0], rows[3], rows[4]);
+
+		sut.Rows
+			.Should()
+			.Equal(rows);
 	}
 	#endregion
 }

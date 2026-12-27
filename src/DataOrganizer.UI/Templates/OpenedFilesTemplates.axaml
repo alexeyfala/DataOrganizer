@@ -91,11 +91,8 @@
 				Text="{Binding Name, Mode=OneWay}" />
 
 			<materialIcons:MaterialIcon
-				Background="Transparent"
-				Foreground="{StaticResource WarningBrush}"
-				IsVisible="{Binding EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static encryption:EncryptionStatus.None}}"
-				Kind="LockOpenVariantOutline"
-				ToolTip.Tip="{x:Static prop:Strings.ContentIsDecrypted}" />
+				Classes="DecryptedIconStyle"
+				IsVisible="{Binding EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static encryption:EncryptionStatus.None}}" />
 		</StackPanel>
 	</DataTemplate>
 

@@ -1,4 +1,6 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Shared.Constants;
 using System;
 using System.Collections.Generic;
@@ -24,10 +26,10 @@ internal static class TextMatchFinder
 
 	#region Methods
 	/// <summary>
-	/// Finds the matches of <paramref name="query" /> regardless of case, one after another. The lines end as in the text
-	/// editor: by CR LF, LF or CR.
+	/// Finds the matches of <paramref name="query" /> one after another. The lines end as in the text editor: by CR LF, LF or
+	/// CR.
 	/// </summary>
-	public static IEnumerable<TextMatch> Find(string text, string query)
+	public static IEnumerable<TextMatch> Find(string text, TextQuery query)
 	{
 		int lineNumber = 1;
 
@@ -35,9 +37,11 @@ internal static class TextMatchFinder
 
 		int lineEnd = FindLineEnd(text, lineStart);
 
-		int offset = text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+		int length = query
+			.Text
+			.Length;
 
-		while (offset >= 0)
+		foreach (int offset in TextQueryFinder.Find(text, query))
 		{
 			while (offset > lineEnd)
 			{
@@ -52,19 +56,17 @@ internal static class TextMatchFinder
 
 			string startMark = GetCutMark(text, lineStart, pieceStart);
 
-			int matchEnd = offset + query.Length;
+			int matchEnd = offset + length;
 
 			int pieceEnd = FindPieceEnd(text, matchEnd, lineEnd);
 
 			yield return new()
 			{
 				LineNumber = lineNumber,
-				MatchLength = query.Length,
+				MatchLength = length,
 				MatchStart = startMark.Length + offset - pieceStart,
 				Piece = startMark + text[pieceStart..pieceEnd] + GetCutMark(text, pieceEnd, lineEnd)
 			};
-
-			offset = text.IndexOf(query, matchEnd, StringComparison.OrdinalIgnoreCase);
 		}
 	}
 	#endregion

@@ -1,6 +1,7 @@
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using System;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -13,7 +14,8 @@ internal static class SelectionOccurrenceFinder
 {
 	#region Methods
 	/// <summary>
-	/// Finds the occurrences of the selected text between two offsets of the document, the selection itself included.
+	/// Finds the occurrences of the selected text in the whole lines between two offsets of the document, the selection
+	/// itself included.
 	/// </summary>
 	public static IEnumerable<SimpleSegment> Find(
 		TextDocument document,
@@ -26,58 +28,32 @@ internal static class SelectionOccurrenceFinder
 			|| selection.IsMultiline
 			|| selection.SurroundingSegment is not { Length: > 0 } selected)
 		{
-			yield break;
+			return [];
 		}
 
-		string pattern = document.GetText(selected);
+		string text = document.GetText(selected);
 
-		if (string.IsNullOrWhiteSpace(pattern))
+		if (string.IsNullOrWhiteSpace(text))
 		{
-			yield break;
+			return [];
 		}
 
-		// A selected word matches whole words only, any other piece matches inside words too.
-		bool isWord = pattern.All(IsWordPart) && HasWordBoundaries(document, selected.Offset, selected.Length);
+		DocumentLine line = document.GetLineByOffset(selected.Offset);
 
-		string text = document.GetText(start, end - start);
-
-		int index = 0;
-
-		while ((index = text.IndexOf(pattern, index, StringComparison.OrdinalIgnoreCase)) >= 0)
+		TextQuery query = new()
 		{
-			int offset = start + index;
+			Text = text,
 
-			if (!isWord || HasWordBoundaries(document, offset, pattern.Length))
-			{
-				yield return new SimpleSegment(offset, pattern.Length);
-			}
+			// A selected word matches whole words only, any other piece matches inside words too.
+			WholeWord = TextQueryFinder.IsWord(
+				document.GetText(line),
+				selected.Offset - line.Offset,
+				selected.Length)
+		};
 
-			index += pattern.Length;
-		}
-	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Returns <c>true</c> when no word character adjoins the segment.
-	/// </summary>
-	private static bool HasWordBoundaries(
-		TextDocument document,
-		int offset,
-		int length)
-	{
-		int end = offset + length;
-
-		return (offset == 0 || !IsWordPart(document.GetCharAt(offset - 1)))
-			&& (end == document.TextLength || !IsWordPart(document.GetCharAt(end)));
-	}
-
-	/// <summary>
-	/// Returns <c>true</c> for a character of a word.
-	/// </summary>
-	private static bool IsWordPart(char c)
-	{
-		return TextUtilities.GetCharacterClass(c) is CharacterClass.IdentifierPart or CharacterClass.CombiningMark;
+		return TextQueryFinder
+			.Find(document.GetText(start, end - start), query)
+			.Select(x => new SimpleSegment(start + x, text.Length));
 	}
 	#endregion
 }

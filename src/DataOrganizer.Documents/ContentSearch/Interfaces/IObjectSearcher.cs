@@ -1,4 +1,5 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,7 +23,7 @@ internal interface IObjectSearcher
 	/// </summary>
 	Task<ObjectSearchResult> SearchAsync(
 		ExplorerItemDtoBase item,
-		string query,
+		TextQuery query,
 		int limit,
 		CancellationToken token);
 	#endregion

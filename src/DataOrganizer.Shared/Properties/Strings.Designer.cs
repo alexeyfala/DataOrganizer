@@ -304,6 +304,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to changed after the search.
+        /// </summary>
+        public static string ChangedAfterSearch {
+            get {
+                return ResourceManager.GetString("ChangedAfterSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Change password.
         /// </summary>
         public static string ChangePassword {
@@ -1470,6 +1479,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string MainWindow {
             get {
                 return ResourceManager.GetString("MainWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match Case.
+        /// </summary>
+        public static string MatchCase {
+            get {
+                return ResourceManager.GetString("MatchCase", resourceCulture);
             }
         }
         
@@ -2685,6 +2703,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string Value {
             get {
                 return ResourceManager.GetString("Value", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whole Word.
+        /// </summary>
+        public static string WholeWord {
+            get {
+                return ResourceManager.GetString("WholeWord", resourceCulture);
             }
         }
         

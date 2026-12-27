@@ -1,8 +1,10 @@
 using Autofac;
 using Autofac.Extras.Moq;
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
@@ -14,6 +16,7 @@ using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
 using DataOrganizer.Hierarchy.MultipleSelection.Services;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
@@ -103,6 +106,223 @@ internal sealed class ContentSearchViewTests
 		stopCaption
 			.Should()
 			.NotBe(findCaption);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.MatchCase" />, <see cref="ContentSearchViewModel.WholeWord" />: a click turns each
+	/// parameter on, and none of them changes while a search runs.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Chips_Sets_The_Parameters_Between_Searches()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		viewModel.Text = "needle";
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		// Act
+		window.Click(sut.ContentSearchMatchCase);
+
+		window.Click(sut.ContentSearchWholeWord);
+
+		bool isMatchCaseOn = viewModel.MatchCase;
+
+		bool isWholeWordOn = viewModel.WholeWord;
+
+		window.Click(sut.ContentSearchStart);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Click(sut.ContentSearchMatchCase);
+
+		window.Click(sut.ContentSearchWholeWord);
+
+		// Assert
+		isMatchCaseOn
+			.Should()
+			.BeTrue();
+
+		isWholeWordOn
+			.Should()
+			.BeTrue();
+
+		viewModel.MatchCase
+			.Should()
+			.BeTrue();
+
+		viewModel.WholeWord
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.CollapseAllCommand" />: the object at the top of the list stays there, and the
+	/// selected object stays selected.
+	/// </summary>
+	[AvaloniaTest]
+	public void CollapseAllCommand_Holds_The_Object_At_The_Top()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(200);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results:
+				[.. Enumerable.Range(0, 200).Select(static _ => SearchResultFactory.CreateObjectSearchResult(matchCount: 5))]));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ContentSearchRowViewModelBase selected = viewModel.Results.Rows[600];
+
+		sut
+			.ContentSearchResults
+			.ScrollIntoView(selected);
+
+		sut.ContentSearchResults.SelectedItem = selected;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ExplorerItemDtoBase topBefore = FindTopObject(sut.ContentSearchResults);
+
+		// Act
+		viewModel
+			.Results
+			.CollapseAllCommand
+			.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.Results.Rows
+			.Should()
+			.HaveCount(200);
+
+		FindTopObject(sut.ContentSearchResults)
+			.Should()
+			.BeSameAs(topBefore);
+
+		sut.ContentSearchResults.SelectedItem
+			.Should()
+			.BeSameAs(selected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.ToggleExpandedCommand" />: a double click on the row of an object and a single
+	/// click on its arrow collapse it, while a double click on the arrow turns it twice.
+	/// </summary>
+	[AvaloniaTest]
+	public void Double_Click_On_An_Object_And_A_Click_On_Its_Arrow_Collapse_It()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(2);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 1),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		FoundObjectRowViewModel first = (FoundObjectRowViewModel)viewModel.Results.Rows[0];
+
+		FoundObjectRowViewModel second = (FoundObjectRowViewModel)viewModel.Results.Rows[2];
+
+		Control firstRow = sut.ContentSearchResults.ContainerFromIndex(0)!;
+
+		ToggleButton secondArrow = sut
+			.ContentSearchResults
+			.ContainerFromIndex(2)!
+			.GetVisualDescendants()
+			.OfType<ToggleButton>()
+			.Single();
+
+		// Act
+		window.Click(secondArrow);
+
+		window.Click(secondArrow);
+
+		bool isExpandedAfterDoubleClick = second.IsExpanded;
+
+		string? collapseName = ControlAutomationPeer
+			.CreatePeerForElement(secondArrow)
+			.GetName();
+
+		window.Click(firstRow);
+
+		window.Click(firstRow);
+
+		window.Click(secondArrow);
+
+		// Assert
+		isExpandedAfterDoubleClick
+			.Should()
+			.BeTrue();
+
+		first.IsExpanded
+			.Should()
+			.BeFalse();
+
+		second.IsExpanded
+			.Should()
+			.BeFalse();
+
+		collapseName
+			.Should()
+			.NotBeNullOrEmpty();
+
+		ControlAutomationPeer.CreatePeerForElement(secondArrow).GetName()
+			.Should()
+			.NotBeNullOrEmpty()
+			.And
+			.NotBe(collapseName);
 	}
 
 	/// <summary>
@@ -242,6 +462,57 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchStart.IsEffectivelyEnabled
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <c>FoundObjectRowTemplate</c>: the row of an object tells that its contents are decrypted and that they were edited
+	/// after the search, each by an element of its own with a name for UI Automation.
+	/// </summary>
+	[AvaloniaTest]
+	public void Rows_Show_The_Marks_Of_An_Object()
+	{
+		// Arrange
+		FileDto edited = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(3);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 1),
+				SearchResultFactory.CreateObjectSearchResult(ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted), matchCount: 1),
+				SearchResultFactory.CreateObjectSearchResult(edited, matchCount: 1)));
+
+		// Act
+		viewModel
+			.Results
+			.MarkChanged(edited.Id);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		int plainCount = CountNames(sut.ContentSearchResults.ContainerFromIndex(0)!);
+
+		CountNames(sut.ContentSearchResults.ContainerFromIndex(2)!)
+			.Should()
+			.Be(plainCount + 1);
+
+		CountNames(sut.ContentSearchResults.ContainerFromIndex(4)!)
+			.Should()
+			.Be(plainCount + 1);
 	}
 
 	/// <summary>
@@ -428,6 +699,34 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchResults.SelectedItem
 			.Should()
 			.BeSameAs(selected);
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Counts the shown elements of a row that UI Automation knows by a name.
+	/// </summary>
+	private static int CountNames(Control row)
+	{
+		return row
+			.GetVisualDescendants()
+			.OfType<Control>()
+			.Where(static x => x.IsEffectivelyVisible)
+			.Select(static x => ControlAutomationPeer.CreatePeerForElement(x))
+			.Count(static x => x.IsControlElement() && !string.IsNullOrEmpty(x.GetName()));
+	}
+
+	/// <summary>
+	/// Returns the object of the row at the top of the list.
+	/// </summary>
+	private static ExplorerItemDtoBase FindTopObject(ListBox list)
+	{
+		Control top = list
+			.GetRealizedContainers()
+			.Where(x => x.TranslatePoint(new Point(0.0, x.Bounds.Height), list)!.Value.Y > 0.5)
+			.MinBy(x => x.TranslatePoint(default, list)!.Value.Y)!;
+
+		return ((ContentSearchRowViewModelBase)list.ItemFromContainer(top)!).Item;
 	}
 	#endregion
 }

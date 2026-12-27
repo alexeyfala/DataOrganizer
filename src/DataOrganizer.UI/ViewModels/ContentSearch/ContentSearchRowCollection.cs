@@ -18,7 +18,12 @@ internal sealed class ContentSearchRowCollection : ObservableCollection<ContentS
 	/// <summary>
 	/// Adds the rows to the end.
 	/// </summary>
-	public void AddRange(IReadOnlyList<ContentSearchRowViewModelBase> rows)
+	public void AddRange(IReadOnlyList<ContentSearchRowViewModelBase> rows) => InsertRange(Count, rows);
+
+	/// <summary>
+	/// Puts the rows before the one at <paramref name="index" />.
+	/// </summary>
+	public void InsertRange(int index, IReadOnlyList<ContentSearchRowViewModelBase> rows)
 	{
 		if (rows.Count == 0)
 		{
@@ -27,12 +32,7 @@ internal sealed class ContentSearchRowCollection : ObservableCollection<ContentS
 
 		CheckReentrancy();
 
-		int index = Count;
-
-		foreach (ContentSearchRowViewModelBase row in rows)
-		{
-			Items.Add(row);
-		}
+		((List<ContentSearchRowViewModelBase>)Items).InsertRange(index, rows);
 
 		NotifyChanged(NotifyCollectionChangedAction.Add, [.. rows], index);
 	}

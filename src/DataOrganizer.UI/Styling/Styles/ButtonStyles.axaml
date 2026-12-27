@@ -1,5 +1,6 @@
 <Styles
 	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:assists="using:Material.Styles.Assists"
 	xmlns:materialIcons="using:Material.Icons.Avalonia">
 
@@ -16,6 +17,48 @@
 	<!--  The buttons inside an element of this class keep apart.  -->
 	<Style Selector=".SpacedButtonsStyle Button">
 		<Setter Property="Margin" Value="6.0,0.0" />
+	</Style>
+
+	<!--  A small toggle that shows a glyph or a few letters; a radio button is one too.  -->
+	<Style Selector=":is(ToggleButton).ChipToggleStyle">
+		<Setter Property="FontFamily" Value="Segoe UI Emoji" />
+		<Setter Property="FontSize" Value="14.0" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					x:Name="ChipBorder"
+					Padding="6.0,3.0"
+					Background="{StaticResource MaterialCardBackgroundBrush}"
+					BorderBrush="{StaticResource MaterialDividerBrush}"
+					BorderThickness="1.0"
+					CornerRadius="4.0">
+					<ContentPresenter
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Content="{TemplateBinding Content}"
+						FontFamily="{TemplateBinding FontFamily}"
+						FontSize="{TemplateBinding FontSize}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:pointerover /template/ Border#ChipBorder">
+			<Setter Property="Opacity" Value="0.75" />
+		</Style>
+
+		<Style Selector="^:checked /template/ Border#ChipBorder">
+			<Setter Property="Background" Value="{StaticResource MaterialPrimaryMidBrush}" />
+			<Setter Property="BorderBrush" Value="{StaticResource MaterialPrimaryMidBrush}" />
+		</Style>
+
+		<!--  The letters of a selected chip take the color that its fill asks for; an emoji keeps its own colors.  -->
+		<Style Selector="^.LetterChipStyle:checked">
+			<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidForegroundBrush}" />
+		</Style>
+
+		<Style Selector="^:disabled /template/ Border#ChipBorder">
+			<Setter Property="Opacity" Value="0.38" />
+		</Style>
 	</Style>
 
 	<Style Selector="ToggleSwitch.CompactToggleSwitchStyle">

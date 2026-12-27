@@ -6,7 +6,9 @@ using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.ContentSearch.Services;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using NSubstitute;
@@ -48,7 +50,7 @@ internal sealed class ContentSearcherTests
 			even
 				.SearchAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					"needle",
+					TextQueryFactory.CreateTextQuery(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.Returns(static x => SearchResultFactory.CreateObjectSearchResult(x.Arg<ExplorerItemDtoBase>(), matchCount: 1));
@@ -60,7 +62,7 @@ internal sealed class ContentSearcherTests
 			odd
 				.SearchAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					"needle",
+					TextQueryFactory.CreateTextQuery(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.Returns(static x => SearchResultFactory.CreateObjectSearchResult(x.Arg<ExplorerItemDtoBase>(), matchCount: 2));
@@ -75,7 +77,7 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = "needle"
+			Query = TextQueryFactory.CreateTextQuery()
 		};
 
 		// Act
@@ -115,7 +117,7 @@ internal sealed class ContentSearcherTests
 			searcher
 				.SearchAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
+					Arg.Any<TextQuery>(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.Returns(static x => SearchResultFactory.CreateObjectSearchResult(
@@ -130,7 +132,7 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = "needle"
+			Query = TextQueryFactory.CreateTextQuery()
 		};
 
 		// Act
@@ -166,7 +168,7 @@ internal sealed class ContentSearcherTests
 			searcher
 				.SearchAsync(
 					Arg.Any<ExplorerItemDtoBase>(),
-					Arg.Any<string>(),
+					Arg.Any<TextQuery>(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.Returns(x =>
@@ -184,7 +186,7 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = "needle"
+			Query = TextQueryFactory.CreateTextQuery()
 		};
 
 		// Act
@@ -218,7 +220,7 @@ internal sealed class ContentSearcherTests
 			searcher
 				.SearchAsync(
 					objects[0],
-					Arg.Any<string>(),
+					Arg.Any<TextQuery>(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.ThrowsAsync(new IOException());
@@ -226,7 +228,7 @@ internal sealed class ContentSearcherTests
 			searcher
 				.SearchAsync(
 					objects[1],
-					Arg.Any<string>(),
+					Arg.Any<TextQuery>(),
 					Arg.Any<int>(),
 					Arg.Any<CancellationToken>())
 				.Returns(SearchResultFactory.CreateObjectSearchResult(objects[1]));
@@ -239,7 +241,7 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = "needle"
+			Query = TextQueryFactory.CreateTextQuery()
 		};
 
 		// Act

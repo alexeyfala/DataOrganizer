@@ -9,6 +9,7 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.ContentSearch.Services;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.TestSupport.Common;
@@ -492,7 +493,7 @@ internal sealed class ContentSearchRunnerTests
 		return new()
 		{
 			Objects = [],
-			Query = "needle"
+			Query = TextQueryFactory.CreateTextQuery()
 		};
 	}
 

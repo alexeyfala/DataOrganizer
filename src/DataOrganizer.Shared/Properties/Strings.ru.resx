@@ -999,4 +999,13 @@
   <data name="NotRead" xml:space="preserve">
     <value>не удалось прочитать</value>
   </data>
+  <data name="MatchCase" xml:space="preserve">
+    <value>С учётом регистра</value>
+  </data>
+  <data name="WholeWord" xml:space="preserve">
+    <value>Слово целиком</value>
+  </data>
+  <data name="ChangedAfterSearch" xml:space="preserve">
+    <value>изменён после поиска</value>
+  </data>
 </root>

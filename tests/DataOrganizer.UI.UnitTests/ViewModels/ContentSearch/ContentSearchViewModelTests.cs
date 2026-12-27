@@ -6,6 +6,8 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.FileContents.Messages;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
@@ -213,6 +215,42 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel" />: the stored parameters of the search come back.
+	/// </summary>
+	[TestCase(true, false)]
+	[TestCase(false, true)]
+	public void Constructor_Takes_The_Stored_Parameters(bool matchCase, bool wholeWord)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			windowSettings
+				.Read<ContentSearchViewSettings>()
+				.Returns(new ContentSearchViewSettings
+				{
+					MatchCase = matchCase,
+					WholeWord = wholeWord
+				});
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		// Act
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		// Assert
+		sut.MatchCase
+			.Should()
+			.Be(matchCase);
+
+		sut.WholeWord
+			.Should()
+			.Be(wholeWord);
+	}
+
+	/// <summary>
 	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window cancels the running search.
 	/// </summary>
 	[Test]
@@ -253,10 +291,12 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window keeps the height of the panel.
+	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window keeps the height of the panel and the parameters of
+	/// the search.
 	/// </summary>
-	[Test]
-	public void Dispose_Saves_The_Height()
+	[TestCase(true, false)]
+	[TestCase(false, true)]
+	public void Dispose_Saves_The_Settings(bool matchCase, bool wholeWord)
 	{
 		// Arrange
 		IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
@@ -267,13 +307,17 @@ internal sealed class ContentSearchViewModelTests
 
 		sut.Height = 312.5;
 
+		sut.MatchCase = matchCase;
+
+		sut.WholeWord = wholeWord;
+
 		// Act
 		sut.Dispose();
 
 		// Assert
 		windowSettings
 			.Received(1)
-			.Write(Arg.Is<ContentSearchViewSettings>(x => x.Height == 312.5));
+			.Write(Arg.Is<ContentSearchViewSettings>(x => x.Height == 312.5 && x.MatchCase == matchCase && x.WholeWord == wholeWord));
 	}
 
 	/// <summary>
@@ -363,6 +407,78 @@ internal sealed class ContentSearchViewModelTests
 		sut.Results.Totals!.State
 			.Should()
 			.Be(ContentSearchState.Cancelled);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(FileContentsEditedMessage)" />: a file edited after the search is marked,
+	/// on the UI thread only.
+	/// </summary>
+	[Test]
+	public async Task Receive_FileContentsEdited_Marks_The_File()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		List<Action> posted = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			dispatcher.Post(Arg.Do<Action>(posted.Add));
+
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(dispatcher);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(file, matchCount: 1)));
+
+		FoundObjectRowViewModel row = (FoundObjectRowViewModel)sut.Results.Rows[0];
+
+		// Act
+		sut.Receive(new FileContentsEditedMessage(file.Id));
+
+		bool isMarkedAtOnce = row.IsChangedAfterSearch;
+
+		foreach (Action action in posted)
+		{
+			action();
+		}
+
+		// Assert
+		isMarkedAtOnce
+			.Should()
+			.BeFalse();
+
+		row.IsChangedAfterSearch
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>
@@ -693,7 +809,7 @@ internal sealed class ContentSearchViewModelTests
 			.Should()
 			.Equal(first, second);
 
-		request.Query
+		request.Query.Text
 			.Should()
 			.Be(" needle ");
 	}
@@ -758,6 +874,60 @@ internal sealed class ContentSearchViewModelTests
 		sut.Results.RequestedObjects
 			.Should()
 			.Be(3);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: the query takes the text and the parameters of the panel.
+	/// </summary>
+	[TestCase(true, false)]
+	[TestCase(false, true)]
+	public async Task SearchCommand_Takes_The_Parameters(bool matchCase, bool wholeWord)
+	{
+		// Arrange
+		ContentSearchRequest? request = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Do<ContentSearchRequest>(x => request = x), Arg.Any<Action<ContentSearchReport>>())
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.MatchCase = matchCase;
+
+		sut.Text = "needle";
+
+		sut.WholeWord = wholeWord;
+
+		// Act
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		request!.Query
+			.Should()
+			.Be(new TextQuery
+			{
+				MatchCase = matchCase,
+				Text = "needle",
+				WholeWord = wholeWord
+			});
 	}
 
 	/// <summary>

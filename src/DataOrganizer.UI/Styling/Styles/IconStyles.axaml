@@ -1,12 +1,22 @@
 <Styles
 	xmlns="https://github.com/avaloniaui"
-	xmlns:materialIcons="using:Material.Icons.Avalonia">
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:materialIcons="using:Material.Icons.Avalonia"
+	xmlns:prop="using:DataOrganizer.Shared.Properties">
 
 	<Style Selector="materialIcons|MaterialIcon.FolderIconStyle">
 		<Setter Property="Foreground" Value="{StaticResource FolderBrush}" />
 		<Setter Property="Height" Value="{StaticResource EntityKindIconSize}" />
 		<Setter Property="Kind" Value="{StaticResource FolderIconKind}" />
 		<Setter Property="Width" Value="{StaticResource EntityKindIconSize}" />
+	</Style>
+
+	<!--  Marks an object whose contents are decrypted.  -->
+	<Style Selector="materialIcons|MaterialIcon.DecryptedIconStyle">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+		<Setter Property="Kind" Value="LockOpenVariantOutline" />
+		<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.ContentIsDecrypted}" />
 	</Style>
 
 	<Style Selector="Rectangle.ColorSampleStyle">

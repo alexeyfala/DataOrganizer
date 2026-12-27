@@ -8,6 +8,7 @@ using DataOrganizer.Documents.ContentSearch.Services;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using NSubstitute;
@@ -75,7 +76,7 @@ internal sealed class TextFileSearcherTests
 		// Act
 		ObjectSearchResult result = await sut.SearchAsync(
 			file,
-			"x",
+			TextQueryFactory.CreateTextQuery("x"),
 			2,
 			CancellationToken.None);
 
@@ -121,7 +122,7 @@ internal sealed class TextFileSearcherTests
 		// Act
 		ObjectSearchResult result = await sut.SearchAsync(
 			file,
-			"x",
+			TextQueryFactory.CreateTextQuery("x"),
 			10,
 			cancellation.Token);
 
@@ -161,7 +162,7 @@ internal sealed class TextFileSearcherTests
 		// Act
 		ObjectSearchResult result = await sut.SearchAsync(
 			file,
-			"x",
+			TextQueryFactory.CreateTextQuery("x"),
 			10,
 			CancellationToken.None);
 

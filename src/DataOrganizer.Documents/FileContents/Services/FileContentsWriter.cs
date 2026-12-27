@@ -1,8 +1,10 @@
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
@@ -26,6 +28,9 @@ internal sealed class FileContentsWriter : IFileContentsWriter
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
 
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
+
 	/// <inheritdoc cref="TimeProvider" />
 	private readonly TimeProvider _timeProvider;
 	#endregion
@@ -38,6 +43,7 @@ internal sealed class FileContentsWriter : IFileContentsWriter
 		IContentCipher contentCipher,
 		IDbAccess dbAccess,
 		ILogger logger,
+		IMessenger messenger,
 		TimeProvider timeProvider)
 	{
 		_contentCipher = contentCipher;
@@ -45,6 +51,8 @@ internal sealed class FileContentsWriter : IFileContentsWriter
 		_dbAccess = dbAccess;
 
 		_logger = logger;
+
+		_messenger = messenger;
 
 		_timeProvider = timeProvider;
 	}
@@ -84,6 +92,11 @@ internal sealed class FileContentsWriter : IFileContentsWriter
 			}
 
 			_logger.LogDebug($@"Contents of file ""{fileId}"" are written in the database, {output.Length} bytes");
+
+			if (change == FileContentsChange.Edit)
+			{
+				_messenger.Send(new FileContentsEditedMessage(fileId));
+			}
 
 			return new()
 			{

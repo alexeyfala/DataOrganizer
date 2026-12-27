@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Enums;
 using DataOrganizer.Database.Repository.Interfaces;
@@ -9,6 +10,7 @@ using DataOrganizer.Database.Repository.Services;
 using DataOrganizer.Database.Repository.Services.Database;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
+using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
@@ -19,6 +21,8 @@ using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.FileContents.Services;
@@ -340,6 +344,58 @@ internal sealed class FileContentsWriterTests
 			{
 				Status = FileContentsWriteStatus.Missing
 			});
+	}
+
+	/// <summary>
+	/// <see cref="FileContentsWriter.WriteAsync" />: a written edit is announced, a change of the view is not.
+	/// </summary>
+	[TestCase(FileContentsChange.Edit, 1)]
+	[TestCase(FileContentsChange.View, 0)]
+	public async Task WriteAsync_Sends_A_Message_About_An_Edit(FileContentsChange change, int expected)
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		List<Guid> edited = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			StrongReferenceMessenger messenger = new();
+
+			dbAccess
+				.UpdateFileContentsAsync(fileId, Arg.Any<byte[]>(), Arg.Any<DateTime?>(), Arg.Any<CancellationToken>())
+				.Returns(true);
+
+			messenger.Register<FileContentsEditedMessage>(new object(), (_, message) => edited.Add(message.FileId));
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		FileContentsWriter sut = mock.Create<FileContentsWriter>();
+
+		// Act
+		await sut.WriteAsync(
+			fileId,
+			null,
+			RandomValues.CreateBytes(10),
+			change);
+
+		// Assert
+		edited
+			.Should()
+			.HaveCount(expected);
+
+		edited
+			.Should()
+			.OnlyContain(x => x == fileId);
 	}
 
 	/// <summary>
