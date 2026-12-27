@@ -18,6 +18,7 @@ using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Services.Dialogs;
@@ -516,6 +517,48 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.RequestPasswordAsync" />: a request that comes while the main host shows a dialog gets no
+	/// password and builds no dialog.
+	/// </summary>
+	[Test]
+	public async Task RequestPasswordAsync_Gives_No_Password_Over_An_Open_Dialog()
+	{
+		// Arrange
+		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+
+			dialogCloser
+				.FindShownDialog(DialogHostIdentifiers.Main)
+				.Returns(Substitute.For<IShownDialog>());
+
+			builder.RegisterInstance(dialogCloser);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		// Act
+		using PinnedSecret password = await sut.RequestPasswordAsync("header");
+
+		// Assert
+		password.IsEmpty
+			.Should()
+			.BeTrue();
+
+		viewFactory
+			.DidNotReceive()
+			.CreateViewModel<PasswordBoxViewModel>();
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestPasswordAsync" />: the dialog is left to the UI thread; nothing of it is built on the
 	/// calling one.
 	/// </summary>
@@ -612,6 +655,49 @@ internal sealed class DialogServiceTests
 		viewModel.IsNoButtonVisible
 			.Should()
 			.Be(!isYesCancel);
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.RequestYesNoAsync" />: a question that comes while its host shows a dialog is answered «No»
+	/// and builds no dialog.
+	/// </summary>
+	[Test]
+	public async Task RequestYesNoAsync_Answers_No_Over_An_Open_Dialog()
+	{
+		// Arrange
+		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+
+			// A substitute would return a dialog of its own.
+			dialogCloser
+				.FindShownDialog(DialogHostIdentifiers.Main)
+				.Returns((IShownDialog?)null);
+
+			dialogCloser
+				.FindShownDialog(DialogHostIdentifiers.Notepad)
+				.Returns(Substitute.For<IShownDialog>());
+
+			builder.RegisterInstance(dialogCloser);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		// Act
+		bool answer = await sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
+
+		// Assert
+		answer
+			.Should()
+			.BeFalse();
+
+		viewFactory
+			.DidNotReceive()
+			.CreateViewModel<YesNoCancelBoxViewModel>();
 	}
 
 	/// <summary>

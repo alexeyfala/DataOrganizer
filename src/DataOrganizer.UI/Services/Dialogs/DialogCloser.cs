@@ -33,38 +33,36 @@ internal sealed class DialogCloser : IDialogCloser
 	/// <inheritdoc />
 	public Task CloseAsync(string dialogHostIdentifier)
 	{
-		if (!IsOpened(dialogHostIdentifier))
+		if (FindSession(dialogHostIdentifier) is not { } session)
 		{
 			return Task.CompletedTask;
 		}
 
-		IShownDialog? shown = FindShownDialog(dialogHostIdentifier);
+		session.Close();
 
-		DialogHost.Close(dialogHostIdentifier);
-
-		return shown?.WaitUntilHiddenAsync() ?? Task.CompletedTask;
+		return new ShownDialog(session.Host, _uiTimer).WaitUntilHiddenAsync();
 	}
 
 	/// <inheritdoc />
 	public IShownDialog? FindShownDialog(string dialogHostIdentifier)
 	{
-		if (!IsOpened(dialogHostIdentifier)
-			|| DialogHost.GetDialogSession(dialogHostIdentifier)?.Host is not { } host)
-		{
-			return null;
-		}
-
-		return new ShownDialog(host, _uiTimer);
+		return FindSession(dialogHostIdentifier) is { } session
+			? new ShownDialog(session.Host, _uiTimer)
+			: null;
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// <c>True</c> when the dialog host with <paramref name="dialogHostIdentifier" /> shows a dialog.
+	/// Returns the session of the dialog that the host with <paramref name="dialogHostIdentifier" /> shows; <c>null</c> when it
+	/// shows none.
 	/// </summary>
-	private bool IsOpened(string dialogHostIdentifier)
+	private DialogSession? FindSession(string dialogHostIdentifier)
 	{
-		return _dialogHostFinder.FindDialogHost(dialogHostIdentifier) is { IsOpen: true };
+		// The static members of DialogHost do not see a host inside a closed popup, as it has left the visual tree.
+		return _dialogHostFinder
+			.FindDialogHost(dialogHostIdentifier)?
+			.CurrentSession;
 	}
 	#endregion
 }

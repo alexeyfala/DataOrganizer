@@ -197,66 +197,15 @@ internal sealed class KeyboardInputHook :
 	/// </summary>
 	internal async Task HandleKeyReleasedAsync(EventMask rawMask, KeyCode code)
 	{
-		using SemaphoreLock held = await _semaphore
-			.LockAsync()
-			.ConfigureAwait(false);
-
 		try
 		{
-			if (Hierarchy is not { } hierarchy)
+			if (await FindTypedFileAsync(rawMask, code).ConfigureAwait(false) is not { } file)
 			{
 				return;
 			}
 
-			// A modifier or a lock key takes part in a hotkey only through the mask, so releasing one breaks nothing.
-			if (code.IsModifierOrLock())
-			{
-				return;
-			}
-
-			EventMask mask = rawMask.ToModifiers();
-
-			// A key typed without a modifier ends the hotkey being typed.
-			if (mask.IsDefault())
-			{
-				_inputStack.Clear();
-
-				return;
-			}
-
-			long timestamp = _timeProvider.GetTimestamp();
-
-			if (_lastStrokeTimestamp is { } lastTimestamp && _timeProvider.GetElapsedTime(lastTimestamp, timestamp) > StrokeTimeout)
-			{
-				_inputStack.Clear();
-			}
-
-			_lastStrokeTimestamp = timestamp;
-
-			if (_inputStack.Count == HotkeyLimits.MaxHotkeys)
-			{
-				_inputStack.RemoveAt(0);
-			}
-
-			_inputStack.Add(new()
-			{
-				Code = code,
-				Mask = mask
-			});
-
-			KeyStroke[] typed = [.. _inputStack];
-
-			// The tree is read on the UI thread that changes it, so it cannot change during the search.
-			if (await _dispatcher
-				.PostAsync(() => HotkeyMatcher.FindFile(hierarchy, typed))
-				.ConfigureAwait(false) is not { } file)
-			{
-				return;
-			}
-
-			// The keys of a hotkey that fired do not start the next one.
-			_inputStack.Clear();
-
+			// Outside the lock: the copy may wait for a password, and neither the next keys nor a stop of the tracking waits
+			// with it.
 			await _hotkeyContentCopier
 				.CopyAsync(file)
 				.ConfigureAwait(false);
@@ -265,6 +214,75 @@ internal sealed class KeyboardInputHook :
 		{
 			_logger.LogException(ex);
 		}
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Adds a released key to the typed ones and returns the file whose hotkey they complete; <c>null</c> when they complete
+	/// none.
+	/// </summary>
+	private async Task<FileDto?> FindTypedFileAsync(EventMask rawMask, KeyCode code)
+	{
+		using SemaphoreLock held = await _semaphore
+			.LockAsync()
+			.ConfigureAwait(false);
+
+		if (Hierarchy is not { } hierarchy)
+		{
+			return null;
+		}
+
+		// A modifier or a lock key takes part in a hotkey only through the mask, so releasing one breaks nothing.
+		if (code.IsModifierOrLock())
+		{
+			return null;
+		}
+
+		EventMask mask = rawMask.ToModifiers();
+
+		// A key typed without a modifier ends the hotkey being typed.
+		if (mask.IsDefault())
+		{
+			_inputStack.Clear();
+
+			return null;
+		}
+
+		long timestamp = _timeProvider.GetTimestamp();
+
+		if (_lastStrokeTimestamp is { } lastTimestamp && _timeProvider.GetElapsedTime(lastTimestamp, timestamp) > StrokeTimeout)
+		{
+			_inputStack.Clear();
+		}
+
+		_lastStrokeTimestamp = timestamp;
+
+		if (_inputStack.Count == HotkeyLimits.MaxHotkeys)
+		{
+			_inputStack.RemoveAt(0);
+		}
+
+		_inputStack.Add(new()
+		{
+			Code = code,
+			Mask = mask
+		});
+
+		KeyStroke[] typed = [.. _inputStack];
+
+		// The tree is read on the UI thread that changes it, so it cannot change during the search.
+		if (await _dispatcher
+			.PostAsync(() => HotkeyMatcher.FindFile(hierarchy, typed))
+			.ConfigureAwait(false) is not { } file)
+		{
+			return null;
+		}
+
+		// The keys of a hotkey that fired do not start the next one.
+		_inputStack.Clear();
+
+		return file;
 	}
 	#endregion
 }

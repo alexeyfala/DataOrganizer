@@ -44,6 +44,9 @@ internal sealed class DialogService :
 	ITextInputPrompt
 {
 	#region Data
+	/// <inheritdoc cref="IDialogCloser" />
+	private readonly IDialogCloser _dialogCloser;
+
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
 
@@ -62,11 +65,14 @@ internal sealed class DialogService :
 	/// Initializes a new instance of the <see cref="DialogService" /> class.
 	/// </summary>
 	public DialogService(
+		IDialogCloser dialogCloser,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
 		ISettingsCloseGuard settingsCloseGuard,
 		IViewFactory viewFactory)
 	{
+		_dialogCloser = dialogCloser;
+
 		_dispatcher = dispatcher;
 
 		_logger = logger;
@@ -189,6 +195,11 @@ internal sealed class DialogService :
 
 		return _dispatcher.PostAsync(async () =>
 		{
+			if (IsHostBusy(DialogHostIdentifiers.Main))
+			{
+				return new(length: 0);
+			}
+
 			try
 			{
 				PasswordBoxViewModel viewModel = _viewFactory.CreateViewModel<PasswordBoxViewModel>();
@@ -374,6 +385,22 @@ internal sealed class DialogService :
 
 	#region Helpers
 	/// <summary>
+	/// <c>True</c> while a dialog host shows a dialog: the open one waits for its answer, and a request that comes meanwhile is
+	/// answered as a cancelled one.
+	/// </summary>
+	private bool IsHostBusy(string dialogHostIdentifier)
+	{
+		if (_dialogCloser.FindShownDialog(dialogHostIdentifier) is null)
+		{
+			return false;
+		}
+
+		_logger.LogInformation($@"The dialog host ""{dialogHostIdentifier}"" shows a dialog already, the request is cancelled");
+
+		return true;
+	}
+
+	/// <summary>
 	/// Asks a question with the buttons in a dialog host; <c>True</c> when the answer is
 	/// <see cref="YesNoCancelAnswer.Yes" />.
 	/// </summary>
@@ -382,6 +409,11 @@ internal sealed class DialogService :
 		YesNoCancelButtons buttons,
 		string dialogHostIdentifier)
 	{
+		if (IsHostBusy(dialogHostIdentifier))
+		{
+			return false;
+		}
+
 		YesNoCancelBoxViewModel viewModel = _viewFactory.CreateViewModel<YesNoCancelBoxViewModel>();
 
 		viewModel.Text = text;

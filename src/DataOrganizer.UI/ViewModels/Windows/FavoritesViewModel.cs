@@ -330,7 +330,7 @@ internal sealed partial class FavoritesViewModel :
 	public void Receive(ShowContentSearchMessage message)
 	{
 		// The switch would close an open dialog without its answer.
-		if (_dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null)
+		if (IsDialogOpen())
 		{
 			_mainWindowActivator.ActivateMainWindow();
 
@@ -341,7 +341,16 @@ internal sealed partial class FavoritesViewModel :
 	}
 
 	/// <inheritdoc />
-	public void Receive(ShowFavoritesMessage message) => ShowFavorites();
+	public void Receive(ShowFavoritesMessage message)
+	{
+		// An open dialog keeps the content under it.
+		if (IsDialogOpen())
+		{
+			return;
+		}
+
+		ShowFavorites();
+	}
 
 	/// <inheritdoc />
 	public void Receive(ShowInEditorMessage message) => _mainWindowLauncher.SwitchToEditor(message.Id);
@@ -416,6 +425,12 @@ internal sealed partial class FavoritesViewModel :
 	/// </summary>
 	private Task<bool> ConfirmUpdateAsync(string text)
 	{
+		// An open dialog keeps the content under it.
+		if (IsDialogOpen())
+		{
+			return Task.FromResult(false);
+		}
+
 		bool wasPopupOpen = IsPopupOpen;
 
 		ShowContentInPopup(FavoritesPopupContentKind.Favorites);
@@ -437,6 +452,11 @@ internal sealed partial class FavoritesViewModel :
 			}
 		}, UiPriority.Background);
 	}
+
+	/// <summary>
+	/// <c>True</c> while a dialog waits for its answer over the content of the popup.
+	/// </summary>
+	private bool IsDialogOpen() => _dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null;
 
 	/// <summary>
 	/// Creates the favorites that the popup starts to show, from the stored settings.

@@ -2,15 +2,23 @@ using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Shapes;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Xaml.Interactions.Custom;
+using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
@@ -18,6 +26,8 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Interfaces;
+using DataOrganizer.UI.Services.Dialogs;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
@@ -26,10 +36,13 @@ using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Views;
 using DataOrganizer.UI.Windows;
 using DataOrganizer.Workflows.AppLifecycle.Services;
+using DialogHostAvalonia;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
 
@@ -77,6 +90,152 @@ internal sealed class FavoritesWindowTests
 		secondaryWindowLauncher
 			.Received(1)
 			.ShowNotepadWindow();
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesWindow" />: a dialog in the open popup ends without an answer when the window closes.
+	/// </summary>
+	[AvaloniaTest]
+	public void Close_Ends_The_Dialog_In_The_Popup()
+	{
+		// Arrange
+		List<Window> windows = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			// The closer looks for the host among the windows of the application, which the headless one does not list.
+			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
+
+			Application app = Substitute.For<Application>();
+
+			lifetime
+				.Windows
+				.Returns(windows);
+
+			app.ApplicationLifetime = lifetime;
+
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
+
+			builder
+				.RegisterType<DesktopAccessor>()
+				.As<IDialogHostFinder>();
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		FavoritesWindow sut = new(viewModel);
+
+		windows.Add(sut);
+
+		sut.Show();
+
+		viewModel.ShowFavorites();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Task dialogClosed = DialogHost.Show(new TextBlock(), sut.MainDialogHost);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.Close();
+
+		// Assert
+		dialogClosed.IsCompleted
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesWindow" />: the button that would switch the content of the popup is disabled while a dialog is open
+	/// over it, and comes back once the dialog has closed.
+	/// </summary>
+	[AvaloniaTest]
+	public void Dialog_In_The_Popup_Disables_The_Button_Of_The_Other_Content([Values] bool isHistoryShown)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<CopyHistory>()
+				.As<ICopyHistory>();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		FavoritesWindow sut = new(viewModel);
+
+		sut.Show();
+
+		IRelayCommand shown = isHistoryShown ? viewModel.ShowCopyHistoryCommand : viewModel.ShowFavoritesCommand;
+
+		IRelayCommand other = isHistoryShown ? viewModel.ShowFavoritesCommand : viewModel.ShowCopyHistoryCommand;
+
+		shown.Execute(null);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Button button = sut
+			.GetLogicalDescendants()
+			.OfType<Button>()
+			.Single(x => x.Command == other);
+
+		// Act
+		_ = DialogHost.Show(new TextBlock(), sut.MainDialogHost);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isEnabledUnderDialog = button.IsEffectivelyEnabled;
+
+		sut
+			.MainDialogHost
+			.CurrentSession!
+			.Close();
+
+		bool isEnabledAfterDialog = button.IsEffectivelyEnabled;
+
+		sut.Close();
+
+		// Assert
+		isEnabledUnderDialog
+			.Should()
+			.BeFalse();
+
+		isEnabledAfterDialog
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>
@@ -579,6 +738,87 @@ internal sealed class FavoritesWindowTests
 		log.Entries
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesWindow" />: a press beside a dialog in the popup does not reach the frame that moves the window,
+	/// as the move would take the release that closes the dialog.
+	/// </summary>
+	[AvaloniaTest]
+	public void Press_Beside_A_Dialog_Does_Not_Reach_The_Frame_That_Moves_The_Window()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		// Gives the popup its default size.
+		viewModel.Initialize(windowSettings: null, new());
+
+		FavoritesWindow sut = new(viewModel);
+
+		sut.Show();
+
+		viewModel.ShowFavorites();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(new TextBlock(), sut.MainDialogHost);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Rectangle cover = sut
+			.MainDialogHost
+			.GetVisualDescendants()
+			.OfType<Rectangle>()
+			.Single(static x => x.Name == DialogHost.ContentCoverName);
+
+		Border frame = sut
+			.GetLogicalDescendants()
+			.OfType<Border>()
+			.Single(static x => Interaction
+				.GetBehaviors(x)
+				.OfType<WindowDragMoveBehavior>()
+				.Any());
+
+		int coverPresses = 0;
+
+		int framePresses = 0;
+
+		cover.PointerPressed += (_, _) => coverPresses++;
+
+		frame.PointerPressed += (_, _) => framePresses++;
+
+		// The corner of the cover: the dialog lies in its middle.
+		Point point = cover.TranslatePoint(new(2.0, 2.0), sut) ?? default;
+
+		// Act
+		sut.MouseDown(point, MouseButton.Left);
+
+		sut.Close();
+
+		// Assert
+		coverPresses
+			.Should()
+			.Be(1);
+
+		framePresses
+			.Should()
+			.Be(0);
 	}
 
 	/// <summary>

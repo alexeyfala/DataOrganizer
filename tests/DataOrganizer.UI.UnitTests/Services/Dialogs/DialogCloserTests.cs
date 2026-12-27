@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using AwesomeAssertions;
@@ -95,6 +96,79 @@ internal sealed class DialogCloserTests
 		mainWindow.Close();
 
 		notepadWindow.Close();
+
+		// Assert
+		isClosed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DialogCloser.CloseAsync" />: the dialog closes in a host that its popup has already taken out of the visual
+	/// tree.
+	/// </summary>
+	[AvaloniaTest]
+	public void CloseAsync_Closes_The_Dialog_Of_A_Closed_Popup()
+	{
+		// Arrange
+		Popup popup = new()
+		{
+			Child = new DialogHost
+			{
+				Identifier = DialogHostIdentifiers.Main
+			}
+		};
+
+		Window window = new()
+		{
+			Content = popup
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClassicDesktopStyleApplicationLifetime lifetime = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
+
+			Application app = Substitute.For<Application>();
+
+			lifetime
+				.Windows
+				.Returns([window]);
+
+			app.ApplicationLifetime = lifetime;
+
+			builder
+				.RegisterInstance(app)
+				.As<Application>();
+
+			builder
+				.RegisterType<DesktopAccessor>()
+				.AsImplementedInterfaces();
+		});
+
+		DialogCloser sut = mock.Create<DialogCloser>();
+
+		window.Show();
+
+		popup.IsOpen = true;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Task dialogClosed = DialogHost.Show(new TextBlock(), DialogHostIdentifiers.Main);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		popup.IsOpen = false;
+
+		// Act
+		_ = sut.CloseAsync(DialogHostIdentifiers.Main);
+
+		bool isClosed = dialogClosed.IsCompleted;
+
+		window.Close();
 
 		// Assert
 		isClosed

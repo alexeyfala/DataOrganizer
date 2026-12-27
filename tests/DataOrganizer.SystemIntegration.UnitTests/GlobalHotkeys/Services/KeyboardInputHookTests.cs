@@ -659,6 +659,52 @@ internal sealed class KeyboardInputHookTests
 	}
 
 	/// <summary>
+	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: a hotkey pressed again fires at once while its copy still
+	/// waits, as for a password, and is not kept until the copy ends.
+	/// </summary>
+	[Test]
+	public async Task HandleKeyReleasedAsync_Fires_A_Hotkey_Again_While_Its_Copy_Runs()
+	{
+		// Arrange
+		FileDto dto = CreateFileDto(KeyCode.VcQ);
+
+		IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			TaskCompletionSource endless = new();
+
+			hotkeyContentCopier
+				.CopyAsync(dto)
+				.Returns(endless.Task);
+
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
+
+		sut.Hierarchy = [dto];
+
+		// Act
+		_ = sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
+
+		_ = sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
+
+		// Assert
+		await hotkeyContentCopier
+			.Received(2)
+			.CopyAsync(dto);
+	}
+
+	/// <summary>
 	/// <see cref="KeyboardInputHook.HandleKeyReleasedAsync" />: the lock states count neither in the typed keys nor in the
 	/// stored hotkey.
 	/// </summary>
@@ -1332,6 +1378,54 @@ internal sealed class KeyboardInputHookTests
 		sut.Hierarchy
 			.Should()
 			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="KeyboardInputHook.StopTrackingAsync" />: the tracking stops while a copy still waits, as for a password that
+	/// a closed window will never give, so the exit of the application does not wait for it.
+	/// </summary>
+	[Test]
+	public async Task StopTrackingAsync_Does_Not_Wait_For_A_Running_Copy()
+	{
+		// Arrange
+		FileDto dto = CreateFileDto(KeyCode.VcQ);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHotkeyContentCopier hotkeyContentCopier = Substitute.For<IHotkeyContentCopier>();
+
+			TaskCompletionSource endless = new();
+
+			hotkeyContentCopier
+				.CopyAsync(dto)
+				.Returns(endless.Task);
+
+			builder.RegisterInstance(hotkeyContentCopier);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		KeyboardInputHook sut = mock.Create<KeyboardInputHook>();
+
+		sut.Hierarchy = [dto];
+
+		_ = sut.HandleKeyReleasedAsync(EventMask.LeftCtrl, KeyCode.VcQ);
+
+		// Act
+		Func<Task> stop = () => sut
+			.StopTrackingAsync()
+			.WithHangLimitAsync();
+
+		// Assert
+		await stop
+			.Should()
+			.NotThrowAsync();
 	}
 
 	/// <summary>
