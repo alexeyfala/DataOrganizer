@@ -1,6 +1,6 @@
 using System;
 
-namespace DataOrganizer.UI.UnitTests.TestHelpers;
+namespace DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 
 /// <summary>
 /// Marks a test of the input inside an open note with the view that shows the note.

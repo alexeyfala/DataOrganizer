@@ -3,6 +3,7 @@ using DataOrganizer.GuardTests.TestHelpers.Code;
 using DataOrganizer.GuardTests.TestHelpers.Code.Dto;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

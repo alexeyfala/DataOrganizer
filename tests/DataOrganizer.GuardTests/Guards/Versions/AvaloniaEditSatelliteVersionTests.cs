@@ -1,6 +1,6 @@
 using AvaloniaEdit;
 using AwesomeAssertions;
-using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using System;
 using System.IO;
 using System.Reflection;

@@ -1,7 +1,8 @@
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using DataOrganizer.TestSupport.Guards.Dto;
-using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 using DataOrganizer.UI.Views;
 using System.Collections.Generic;
 using System.Linq;

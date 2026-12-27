@@ -21,6 +21,7 @@ using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.Views;

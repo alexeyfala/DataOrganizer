@@ -44,6 +44,7 @@ using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.ViewModels.ContentSearch;

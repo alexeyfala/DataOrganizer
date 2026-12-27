@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DataOrganizer.UI.UnitTests.TestHelpers;
+namespace DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 
 /// <summary>
 /// Closes the windows that the headless tests of the assembly leave open.

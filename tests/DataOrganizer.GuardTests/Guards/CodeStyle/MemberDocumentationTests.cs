@@ -1,7 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers;
 using DataOrganizer.GuardTests.TestHelpers.Code;
-using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

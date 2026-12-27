@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using DataOrganizer.TestSupport.Guards.Dto;
 using System.Linq;
 

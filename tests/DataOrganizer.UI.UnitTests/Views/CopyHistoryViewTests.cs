@@ -21,6 +21,7 @@ using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.Views;
 using DataOrganizer.Workflows.AppLifecycle.Services;

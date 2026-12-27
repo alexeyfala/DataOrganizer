@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using System;
 
-namespace DataOrganizer.TestSupport.Guards;
+namespace DataOrganizer.TestSupport.Guards.Attributes;
 
 /// <summary>
 /// Puts a test into the <c>Guard</c> category: it checks the repository itself instead of

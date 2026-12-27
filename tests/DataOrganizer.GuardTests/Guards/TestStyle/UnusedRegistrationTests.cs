@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.TestStyle;
 using DataOrganizer.GuardTests.TestHelpers.TestStyle.Dto;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;

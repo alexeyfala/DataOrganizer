@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
 using DataOrganizer.TestSupport.Guards;
+using DataOrganizer.TestSupport.Guards.Attributes;
 using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
