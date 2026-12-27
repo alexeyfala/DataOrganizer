@@ -188,7 +188,7 @@
     </Project>
     <Project Path="src/DataOrganizer.Database.Migrations/DataOrganizer.Database.Migrations.csproj" />
     <Project Path="src/DataOrganizer.Database/DataOrganizer.Database.csproj" />
-    <Project Path="src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj" />
+    <Project Path="src/DataOrganizer.Desktop/DataOrganizer.Desktop.csproj" DefaultStartup="true" />
     <Project Path="src/DataOrganizer.Documents/DataOrganizer.Documents.csproj" />
     <Project Path="src/DataOrganizer.Hierarchy/DataOrganizer.Hierarchy.csproj" />
     <Project Path="src/DataOrganizer.Infrastructure/DataOrganizer.Infrastructure.csproj" />
