@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataOrganizer.Shared.Extensions;
 using NUnit.Framework.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -62,12 +63,10 @@ internal sealed class CloseWindowsAttribute : Attribute, ITestAction
 	private static void CloseWindows()
 	{
 		// A plain test runs on another thread, where a window cannot be closed: the next headless test closes it.
-		Window[] windows = [.. OpenWindows.Where(static x => x.CheckAccess())];
-
-		foreach (Window window in windows)
-		{
-			window.Close();
-		}
+		OpenWindows
+			.Where(static x => x.CheckAccess())
+			.ToArray()
+			.ForEach(static x => x.Close());
 	}
 	#endregion
 }
