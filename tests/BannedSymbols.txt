@@ -3,3 +3,4 @@ M:Autofac.Extras.Moq.AutoMock.Mock``1(Autofac.Core.Parameter[]);Use NSubstitute:
 M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan);Use WithHangLimitAsync, which holds the limit of every wait
 M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan);Use WithHangLimitAsync, which holds the limit of every wait
 N:Moq;Use NSubstitute: a double is a substitute configured inside the setup of the container
+P:NUnit.Framework.TestCaseAttribute.TestName;Test Explorer shows a second row that never runs: leave the name to NUnit or use SetName in a TestCaseSource

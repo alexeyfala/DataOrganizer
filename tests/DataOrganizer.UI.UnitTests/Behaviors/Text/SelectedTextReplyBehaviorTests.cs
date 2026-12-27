@@ -91,8 +91,8 @@ internal sealed class SelectedTextReplyBehaviorTests
 	/// <summary>
 	/// <see cref="SelectedTextReplyBehavior.Receive" />: no selection and one over several lines get no reply.
 	/// </summary>
-	[TestCase(0, TestName = "{m}(No selection)")]
-	[TestCase(10, TestName = "{m}(Two lines)")]
+	[TestCase(0)]
+	[TestCase(10)]
 	[AvaloniaTest]
 	public void Receive_Gives_No_Reply_Without_A_Selection_Inside_One_Line(int length)
 	{

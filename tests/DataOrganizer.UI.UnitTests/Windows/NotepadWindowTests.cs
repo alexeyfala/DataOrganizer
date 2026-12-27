@@ -603,9 +603,9 @@ internal sealed class NotepadWindowTests
 	/// <see cref="NotepadViewModel.ShowContentSearchCommand" />: the keys ask for the content search once, with the text
 	/// selected inside one line of the shown tab.
 	/// </summary>
-	[TestCase(0, null, TestName = "{m}(No selection)")]
-	[TestCase(5, "first", TestName = "{m}(One line)")]
-	[TestCase(10, null, TestName = "{m}(Two lines)")]
+	[TestCase(0, null)]
+	[TestCase(5, "first")]
+	[TestCase(10, null)]
 	[AvaloniaTest]
 	public void Ctrl_Shift_F_Shows_The_Content_Search_With_The_Selected_Text(int length, string? expected)
 	{
