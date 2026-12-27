@@ -28,6 +28,11 @@ internal sealed class PasswordBoxViewTests
 {
 	#region Data
 	/// <summary>
+	/// Name of the text block with the error of an input in the template of Material.
+	/// </summary>
+	private const string ErrorTextName = "PART_ErrorText";
+
+	/// <summary>
 	/// Height of a host the dialog of a new password does not fit in, as the popup of the favorites has by default.
 	/// </summary>
 	private const double LowHostHeight = 250.0;
@@ -99,74 +104,6 @@ internal sealed class PasswordBoxViewTests
 		scroller
 			.Should()
 			.BeNull();
-	}
-
-	/// <summary>
-	/// <see cref="PasswordBoxView" />: in a host lower than the dialog of a new password, Enter in the first input scrolls to
-	/// the confirmation.
-	/// </summary>
-	[AvaloniaTest]
-	public void Enter_Scrolls_To_The_Confirmation_In_A_Low_Host()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose();
-
-		PasswordBoxViewModel viewModel = mock.Create<PasswordBoxViewModel>();
-
-		viewModel.IsConfirmationVisible = true;
-
-		PasswordBoxView view = new(viewModel);
-
-		// The opening animation would scale the dialog while it is measured.
-		DialogHost host = new()
-		{
-			DisableOpeningAnimation = true
-		};
-
-		Window window = new()
-		{
-			Content = host,
-			Height = LowHostHeight
-		};
-
-		window.Show();
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		_ = DialogHost.Show(view, host);
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		view.PasswordInput.Text = Password;
-
-		// Act
-		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-
-		window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		DialogButtons buttons = view
-			.GetVisualDescendants()
-			.OfType<DialogButtons>()
-			.Single();
-
-		double inputBottom = GetRect(view.ConfirmationInput, host).Bottom;
-
-		double buttonsTop = GetRect(buttons, host).Top;
-
-		window.Close();
-
-		// Assert
-		inputBottom
-			.Should()
-			.BeLessThanOrEqualTo(buttonsTop);
 	}
 
 	/// <summary>
@@ -261,6 +198,85 @@ internal sealed class PasswordBoxViewTests
 			.HaveCount(2)
 			.And
 			.OnlyContain(x => string.IsNullOrEmpty(x));
+	}
+
+	/// <summary>
+	/// <see cref="PasswordBoxView" />: in a host lower than the dialog of a new password, Enter in the first input scrolls to
+	/// the confirmation, and the message of a mismatch shows in sight under it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Mismatch_Shows_Its_Message_In_A_Low_Host()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		PasswordBoxViewModel viewModel = mock.Create<PasswordBoxViewModel>();
+
+		viewModel.IsConfirmationVisible = true;
+
+		PasswordBoxView view = new(viewModel);
+
+		// The opening animation would scale the dialog while it is measured.
+		DialogHost host = new()
+		{
+			DisableOpeningAnimation = true
+		};
+
+		Window window = new()
+		{
+			Content = host,
+			Height = LowHostHeight
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(view, host);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		view.PasswordInput.Text = Password;
+
+		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		view.ConfirmationInput.Text = "x";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextBlock message = view
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Single(static x => x.Name == ErrorTextName);
+
+		DialogButtons buttons = view
+			.GetVisualDescendants()
+			.OfType<DialogButtons>()
+			.Single();
+
+		double messageBottom = GetRect(message, host).Bottom;
+
+		double buttonsTop = GetRect(buttons, host).Top;
+
+		window.Close();
+
+		// Assert
+		messageBottom
+			.Should()
+			.BeLessThanOrEqualTo(buttonsTop);
 	}
 
 	/// <summary>
