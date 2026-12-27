@@ -18,6 +18,32 @@ internal sealed class EditingFilesViewModelTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="EditingFilesViewModel.CloseTab" />: hands the focus on, after a tab closed from outside did not.
+	/// </summary>
+	[Test]
+	public void CloseTab_Hands_The_Focus_On()
+	{
+		// Arrange
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(count: 2)];
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel sut = mock.Create<EditingFilesViewModel>();
+
+		files.ForEach(sut.OpenInEditor);
+
+		sut.CloseTabFromOutside(files[0]);
+
+		// Act
+		sut.CloseTab(files[1]);
+
+		// Assert
+		sut.HandsFocusOn
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="EditingFilesViewModel.CloseTab" />: removes the tab from the control and clears the file's editing flag.
 	/// </summary>
 	[Test]
@@ -41,6 +67,39 @@ internal sealed class EditingFilesViewModelTests
 			.NotContain(dto);
 
 		dto.IsEditing
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="EditingFilesViewModel.CloseTabFromOutside" />: removes the tab, clears the file's editing flag and does
+	/// not hand the focus on.
+	/// </summary>
+	[Test]
+	public void CloseTabFromOutside_Removes_The_Tab_Without_Handing_The_Focus_On()
+	{
+		// Arrange
+		FileDto dto = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel sut = mock.Create<EditingFilesViewModel>();
+
+		sut.OpenInEditor(dto);
+
+		// Act
+		sut.CloseTabFromOutside(dto);
+
+		// Assert
+		sut.Items
+			.Should()
+			.BeEmpty();
+
+		dto.IsEditing
+			.Should()
+			.BeFalse();
+
+		sut.HandsFocusOn
 			.Should()
 			.BeFalse();
 	}
@@ -170,6 +229,44 @@ internal sealed class EditingFilesViewModelTests
 		sut.PreviousFile
 			.Should()
 			.BeSameAs(files[2]);
+	}
+
+	/// <summary>
+	/// <see cref="EditingFilesViewModel.RestoreTabsCommand" />: the first tab is selected when the tab of the selected file
+	/// has been dropped meanwhile.
+	/// </summary>
+	[Test]
+	public void RestoreTabsCommand_Selects_The_First_Tab_Without_The_Selected_File()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			WorkSession session = new()
+			{
+				EditorTabs = new()
+				{
+					Files = [.. ItemDtoFactory.CreateFileDtos(count: 2)],
+					PreviousFile = null,
+					SelectedFile = ItemDtoFactory.CreateFileDto()
+				}
+			};
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		EditingFilesViewModel sut = mock.Create<EditingFilesViewModel>();
+
+		// Act
+		sut
+			.RestoreTabsCommand
+			.Execute(null);
+
+		// Assert
+		sut.SelectedIndex
+			.Should()
+			.Be(0);
 	}
 
 	/// <summary>

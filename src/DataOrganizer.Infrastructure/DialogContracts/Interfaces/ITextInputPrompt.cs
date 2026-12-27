@@ -16,7 +16,6 @@ public interface ITextInputPrompt
 
 	/// <summary>
 	/// Requests the user to enter a multiline text; <paramref name="name" /> is put into the header of the dialog.
-	/// A sensitive text is copied out of the dialog with the clipboard sensitivity markers.
 	/// </summary>
 	Task<TextInputResult> RequestMultilineTextAsync(
 		string? text,

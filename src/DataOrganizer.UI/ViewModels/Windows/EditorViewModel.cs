@@ -1318,7 +1318,7 @@ internal sealed partial class EditorViewModel :
 	}
 
 	/// <inheritdoc />
-	public void Receive(CloseEditingFileMessage message) => EditingFiles.CloseTab(message.File);
+	public void Receive(CloseEditingFileMessage message) => EditingFiles.CloseTabFromOutside(message.File);
 
 	/// <inheritdoc />
 	public void Receive(ConfirmUpdateMessage message)

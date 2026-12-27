@@ -392,7 +392,7 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 		{
 			Dispatcher
 				.UIThread
-				.Post(FocusText, DispatcherPriority.Loaded);
+				.Post(() => FocusText(fromElsewhere: false), DispatcherPriority.Loaded);
 
 			return;
 		}
@@ -400,7 +400,7 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 		_hasBeenLoaded = true;
 
 		_ = RunOnce(
-			() => Editor.ActiveEditor.Focus(),
+			() => FocusText(fromElsewhere: true),
 			TimeSpan.FromMilliseconds(100));
 	}
 	#endregion
@@ -447,13 +447,11 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 	}
 
 	/// <summary>
-	/// Moves the keyboard focus into the text of the active half while the focus is nowhere or in the tabs that show
-	/// the control.
+	/// Moves the keyboard focus into the text of the active half while the control may take it.
 	/// </summary>
-	private void FocusText()
+	private void FocusText(bool fromElsewhere)
 	{
-		// The focus elsewhere in the window, such as in a tree a tab was closed from, stays where it is.
-		if (!this.IsFocusInTabsOrNowhere())
+		if (!this.CanTakeFocus(fromElsewhere))
 		{
 			return;
 		}

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.UI.Interfaces;
 using System;
 using System.Threading.Tasks;
 
@@ -11,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>KeyValueInputView</c>.
 /// </summary>
-internal sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel
+internal sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewModel, ISensitiveDialog
 {
 	#region Properties
 	/// <summary>
@@ -43,7 +44,7 @@ internal sealed partial class KeyValueInputViewModel : BooleanAsyncResultViewMod
 	public bool IsSecondaryConfirmed { get; private set; }
 
 	/// <summary>
-	/// <c>True</c> when the edited text is sensitive: a copy of it carries the clipboard sensitivity markers.
+	/// <c>True</c> when the edited text belongs to protected contents.
 	/// </summary>
 	[ObservableProperty]
 	public partial bool IsSensitive { get; set; }

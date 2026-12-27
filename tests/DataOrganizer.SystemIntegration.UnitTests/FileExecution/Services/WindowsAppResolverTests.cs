@@ -55,7 +55,7 @@ internal sealed class WindowsAppResolverTests
 		WindowsAppResolver sut = mock.Create<WindowsAppResolver>();
 
 		// Act
-		AppResolution result = await sut.ResolveAsync(FilePath);
+		AppResolution result = await sut.ResolveAsync(FilePath, isSensitive: false);
 
 		// Assert
 		result
@@ -64,7 +64,7 @@ internal sealed class WindowsAppResolverTests
 
 		await appPicker
 			.DidNotReceive()
-			.PickAppAsync(Arg.Any<string>());
+			.PickAppAsync(Arg.Any<string>(), Arg.Any<bool>());
 	}
 
 	/// <summary>
@@ -83,7 +83,7 @@ internal sealed class WindowsAppResolverTests
 
 			// The user closes the picker without a program.
 			appPicker
-				.PickAppAsync(FilePath)
+				.PickAppAsync(FilePath, Arg.Any<bool>())
 				.Returns((AssociatedAppInfo?)null);
 
 			// No program is associated with the extension.
@@ -99,7 +99,7 @@ internal sealed class WindowsAppResolverTests
 		WindowsAppResolver sut = mock.Create<WindowsAppResolver>();
 
 		// Act
-		AppResolution result = await sut.ResolveAsync(FilePath);
+		AppResolution result = await sut.ResolveAsync(FilePath, isSensitive: false);
 
 		// Assert
 		result
@@ -109,10 +109,10 @@ internal sealed class WindowsAppResolverTests
 
 	/// <summary>
 	/// <see cref="WindowsAppResolver.ResolveAsync" />: without an associated program the program the user picks opens the
-	/// file.
+	/// file, and the picker learns whether the file is sensitive.
 	/// </summary>
 	[Test]
-	public async Task ResolveAsync_Returns_The_Picked_Program_Without_An_Associated_Program()
+	public async Task ResolveAsync_Returns_The_Picked_Program_Without_An_Associated_Program([Values] bool isSensitive)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(builder =>
@@ -122,7 +122,7 @@ internal sealed class WindowsAppResolverTests
 			IFileAssociationService fileAssociation = Substitute.For<IFileAssociationService>();
 
 			appPicker
-				.PickAppAsync(FilePath)
+				.PickAppAsync(FilePath, isSensitive)
 				.Returns(new AssociatedAppInfo
 				{
 					AppName = "Picked",
@@ -141,7 +141,7 @@ internal sealed class WindowsAppResolverTests
 		WindowsAppResolver sut = mock.Create<WindowsAppResolver>();
 
 		// Act
-		AppResolution result = await sut.ResolveAsync(FilePath);
+		AppResolution result = await sut.ResolveAsync(FilePath, isSensitive);
 
 		// Assert
 		result

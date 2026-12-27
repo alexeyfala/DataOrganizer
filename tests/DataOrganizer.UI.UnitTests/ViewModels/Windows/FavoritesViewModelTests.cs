@@ -1013,9 +1013,9 @@ internal sealed class FavoritesViewModelTests
 			.Should()
 			.BeFalse();
 
-		session.EditorTabs
+		session.EditorTabs.Files
 			.Should()
-			.BeNull();
+			.BeEmpty();
 
 		contentVisibility
 			.Received(1)
@@ -1023,16 +1023,18 @@ internal sealed class FavoritesViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="FavoritesViewModel.Receive(SessionAutoLockedMessage)" />: the files of the editor tabs that wait in the work
-	/// session are no longer marked as edited.
+	/// <see cref="FavoritesViewModel.Receive(SessionAutoLockedMessage)" />: of the files of the editor tabs that wait in the
+	/// work session only the decrypted ones are no longer marked as edited.
 	/// </summary>
 	[Test]
-	public async Task Receive_SessionAutoLocked_Unmarks_The_Files_Of_The_Waiting_Tabs()
+	public async Task Receive_SessionAutoLocked_Unmarks_Only_The_Decrypted_Files_Of_The_Waiting_Tabs()
 	{
 		// Arrange
-		FileDto first = ItemDtoFactory.CreateFileDto(isEditing: true);
+		FileDto decrypted = ItemDtoFactory.CreateFileDto(
+			isEditing: true,
+			encryptionStatus: EncryptionStatus.Decrypted);
 
-		FileDto second = ItemDtoFactory.CreateFileDto(isEditing: true);
+		FileDto plain = ItemDtoFactory.CreateFileDto(isEditing: true);
 
 		IMessenger messenger = new WeakReferenceMessenger();
 
@@ -1046,9 +1048,9 @@ internal sealed class FavoritesViewModelTests
 			{
 				EditorTabs = new()
 				{
-					Files = [first, second],
-					PreviousFile = first,
-					SelectedFile = second
+					Files = [decrypted, plain],
+					PreviousFile = plain,
+					SelectedFile = decrypted
 				}
 			};
 
@@ -1079,7 +1081,7 @@ internal sealed class FavoritesViewModelTests
 
 		sut
 			.Hierarchy
-			.AddRange([first, second]);
+			.AddRange([decrypted, plain]);
 
 		// Act
 		messenger.Send(new SessionAutoLockedMessage());
@@ -1087,13 +1089,13 @@ internal sealed class FavoritesViewModelTests
 		await Task.WhenAll([.. scheduled]);
 
 		// Assert
-		first.IsEditing
+		decrypted.IsEditing
 			.Should()
 			.BeFalse();
 
-		second.IsEditing
+		plain.IsEditing
 			.Should()
-			.BeFalse();
+			.BeTrue();
 	}
 
 	/// <summary>

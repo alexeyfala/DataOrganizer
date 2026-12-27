@@ -872,7 +872,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 
 		// The save does not wait for the scroll, and a failure of the scroll comes out after the save.
 		Task shown = scrollToRecord
-			? _dispatcher.PostAsync(() => _scrollToRecordSignal.OnNext(record), UiPriority.Background)
+			? _dispatcher.PostAsync(() => ScrollToRecord(record), UiPriority.Background)
 			: Task.CompletedTask;
 
 		await SaveContentsAsync(FileContentsChange.Edit).ConfigureAwait(false);
@@ -893,7 +893,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 		}, "?");
 
 		if (!await _confirmationPrompt
-			.RequestYesNoAsync(question)
+			.RequestYesNoAsync(question, isSensitive: IsEncrypted)
 			.ConfigureAwait(true))
 		{
 			return;
@@ -906,7 +906,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	private async Task DeleteRecordAsync(DatasetRecordBase record, string? questionText)
 	{
 		if (!await _confirmationPrompt
-			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?")
+			.RequestYesNoAsync($"{Strings.Delete} {QuoteBuilder.Build(questionText)}?", isSensitive: IsEncrypted)
 			.ConfigureAwait(true))
 		{
 			return;
@@ -964,6 +964,20 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 		{
 			contents.ZeroMemory();
 		}
+	}
+
+	/// <summary>
+	/// Asks the view to scroll to a record.
+	/// </summary>
+	private void ScrollToRecord(DatasetRecordBase record)
+	{
+		// The dataset may have closed while its dialog faded out.
+		if (IsDisposed)
+		{
+			return;
+		}
+
+		_scrollToRecordSignal.OnNext(record);
 	}
 	#endregion
 }

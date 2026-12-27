@@ -151,6 +151,50 @@ internal sealed class NoteViewTests
 	}
 
 	/// <summary>
+	/// <see cref="NoteView.IsLocked" />: a note open when its object is locked closes and its plain text is dropped.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsLocked_Closes_An_Open_Note()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			Note = "Note"
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut.OpenNote();
+
+		Popup popup = sut
+			.GetLogicalDescendants()
+			.OfType<Popup>()
+			.Single();
+
+		// Act
+		sut.IsLocked = true;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isOpen = popup.IsOpen;
+
+		string? displayedNote = sut.DisplayedNote;
+
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.BeFalse();
+
+		displayedNote
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="NoteView.IsLocked" />: the icon of the note shows to UI Automation as an image of the same name, locked or
 	/// not, so a locked note is not taken for the lock of its object.
 	/// </summary>

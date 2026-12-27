@@ -181,4 +181,20 @@ internal sealed partial class NoteView : UserControl
 	/// </summary>
 	public NoteView() => InitializeComponent();
 	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+	{
+		base.OnPropertyChanged(change);
+
+		// The popup outlives the icon it hangs on: only a removed target closes it, not a hidden one.
+		if (change.Property != IsLockedProperty || !IsLocked)
+		{
+			return;
+		}
+
+		IsNoteOpen = false;
+	}
+	#endregion
 }

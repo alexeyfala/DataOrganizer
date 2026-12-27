@@ -23,7 +23,7 @@ internal sealed class SystemAppResolverTests
 		SystemAppResolver sut = new();
 
 		// Act
-		AppResolution result = await sut.ResolveAsync(TestPath.Combine("Sandbox", "notes.txt"));
+		AppResolution result = await sut.ResolveAsync(TestPath.Combine("Sandbox", "notes.txt"), isSensitive: false);
 
 		// Assert
 		result

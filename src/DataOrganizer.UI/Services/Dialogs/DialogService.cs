@@ -121,11 +121,13 @@ internal sealed class DialogService :
 	}
 
 	/// <inheritdoc />
-	public async Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates)
+	public async Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates, bool isSensitive)
 	{
 		AppPickerViewModel viewModel = _viewFactory.CreateViewModel<AppPickerViewModel>();
 
 		viewModel.Header = Strings.OpenWith;
+
+		viewModel.IsSensitive = isSensitive;
 
 		viewModel
 			.Candidates
@@ -241,16 +243,21 @@ internal sealed class DialogService :
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesCancel,
-			DialogHostIdentifiers.Main);
+			DialogHostIdentifiers.Main,
+			isSensitive: false);
 	}
 
 	/// <inheritdoc />
-	public Task<bool> RequestYesNoAsync(string text, string dialogHostIdentifier = DialogHostIdentifiers.Main)
+	public Task<bool> RequestYesNoAsync(
+		string text,
+		string dialogHostIdentifier = DialogHostIdentifiers.Main,
+		bool isSensitive = false)
 	{
 		return RequestYesAsync(
 			text,
 			YesNoCancelButtons.YesNo,
-			dialogHostIdentifier);
+			dialogHostIdentifier,
+			isSensitive);
 	}
 
 	/// <inheritdoc />
@@ -391,9 +398,12 @@ internal sealed class DialogService :
 	private async Task<bool> RequestYesAsync(
 		string text,
 		YesNoCancelButtons buttons,
-		string dialogHostIdentifier)
+		string dialogHostIdentifier,
+		bool isSensitive)
 	{
 		YesNoCancelBoxViewModel viewModel = _viewFactory.CreateViewModel<YesNoCancelBoxViewModel>();
+
+		viewModel.IsSensitive = isSensitive;
 
 		viewModel.Text = text;
 

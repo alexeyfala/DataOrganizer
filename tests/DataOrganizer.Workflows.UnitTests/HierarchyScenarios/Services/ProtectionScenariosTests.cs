@@ -2,12 +2,15 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Infrastructure.DialogContracts.Constants;
+using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
@@ -861,71 +864,16 @@ internal sealed class ProtectionScenariosTests
 	}
 
 	/// <summary>
-	/// <see cref="ProtectionScenarios.LockAsync" />: the editors are asked to save before the open files close.
+	/// <see cref="ProtectionScenarios.LockAsync" />: of the open files only the decrypted ones are closed, without a
+	/// question.
 	/// </summary>
 	[Test]
-	public async Task LockAsync_Asks_The_Editors_To_Save_Before_The_Files_Close()
-	{
-		// Arrange
-		List<string> steps = [];
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IMessenger messenger = new StrongReferenceMessenger();
-
-			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
-
-			ISessionHierarchy sessionHierarchy = Substitute.For<ISessionHierarchy>();
-
-			messenger.Register<FlushEditorsMessage>(
-				new object(),
-				(_, message) =>
-				{
-					steps.Add("save");
-
-					message.Reply(true);
-				});
-
-			openFilesCloser
-				.When(x => x.Close(Arg.Any<IReadOnlyCollection<FileDto>>()))
-				.Do(_ => steps.Add("close"));
-
-			sessionHierarchy
-				.Hierarchy
-				.Returns([]);
-
-			builder.RegisterInstance(messenger);
-
-			builder.RegisterInstance(openFilesCloser);
-
-			builder.RegisterInstance(sessionHierarchy);
-		});
-
-		ProtectionScenarios sut = mock.Create<ProtectionScenarios>();
-
-		// Act
-		await sut.LockAsync();
-
-		// Assert
-		steps
-			.Should()
-			.Equal("save", "close");
-	}
-
-	/// <summary>
-	/// <see cref="ProtectionScenarios.LockAsync" />: every open file is closed without a question, decrypted or not.
-	/// </summary>
-	[Test]
-	public async Task LockAsync_Closes_Every_Open_File()
+	public async Task LockAsync_Closes_Only_The_Open_Decrypted_Files()
 	{
 		// Arrange
 		FileDto openDecrypted = ItemDtoFactory.CreateFileDto(
 			isEditing: true,
 			encryptionStatus: EncryptionStatus.Decrypted);
-
-		FileDto openPlain = ItemDtoFactory.CreateFileDto(isExecuting: true);
-
-		FileDto[] expected = [openDecrypted, openPlain];
 
 		IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
 
@@ -934,7 +882,8 @@ internal sealed class ProtectionScenariosTests
 			ObservableCollection<ExplorerItemDtoBase> hierarchy =
 			[
 				openDecrypted,
-				openPlain,
+				ItemDtoFactory.CreateFileDto(isEditing: true),
+				ItemDtoFactory.CreateFileDto(isExecuting: true),
 				ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted)
 			];
 
@@ -957,37 +906,111 @@ internal sealed class ProtectionScenariosTests
 		// Assert
 		openFilesCloser
 			.Received(1)
-			.Close(Arg.Is<IReadOnlyCollection<FileDto>>(x => x.ToHashSet().SetEquals(expected)));
+			.Close(Arg.Is<IReadOnlyCollection<FileDto>>(x => x.Count == 1 && x.Contains(openDecrypted)));
 	}
 
 	/// <summary>
-	/// <see cref="ProtectionScenarios.LockAsync" />: the editor tabs that wait in the work session are dropped with the
-	/// marks of their files.
+	/// <see cref="ProtectionScenarios.LockAsync" />: the sensitive dialog is closed first, so that it cannot answer while the
+	/// editors are asked to save, and the open files close after that.
 	/// </summary>
 	[Test]
-	public async Task LockAsync_Drops_The_Editor_Tabs_And_Unmarks_Their_Files()
+	public async Task LockAsync_Closes_The_Dialog_Then_Saves_The_Editors_Then_Closes_The_Files()
 	{
 		// Arrange
-		FileDto tabFile = ItemDtoFactory.CreateFileDto(
+		List<string> steps = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+
+			IMessenger messenger = new StrongReferenceMessenger();
+
+			IOpenFilesCloser openFilesCloser = Substitute.For<IOpenFilesCloser>();
+
+			ISessionHierarchy sessionHierarchy = Substitute.For<ISessionHierarchy>();
+
+			dialogCloser
+				.When(static x => x.CloseSensitive(DialogHostIdentifiers.Main))
+				.Do(_ => steps.Add("dialog"));
+
+			messenger.Register<FlushEditorsMessage>(
+				new object(),
+				(_, message) =>
+				{
+					steps.Add("save");
+
+					message.Reply(true);
+				});
+
+			openFilesCloser
+				.When(x => x.Close(Arg.Any<IReadOnlyCollection<FileDto>>()))
+				.Do(_ => steps.Add("close"));
+
+			sessionHierarchy
+				.Hierarchy
+				.Returns([]);
+
+			builder.RegisterInstance(dialogCloser);
+
+			builder.RegisterInstance(messenger);
+
+			builder.RegisterInstance(openFilesCloser);
+
+			builder.RegisterInstance(sessionHierarchy);
+		});
+
+		ProtectionScenarios sut = mock.Create<ProtectionScenarios>();
+
+		// Act
+		await sut.LockAsync();
+
+		// Assert
+		steps
+			.Should()
+			.Equal("dialog", "save", "close");
+	}
+
+	/// <summary>
+	/// <see cref="ProtectionScenarios.LockAsync" />: of the editor tabs that wait in the work session the decrypted ones are
+	/// dropped with the marks of their files, and the rest stay with the selected and the previous one.
+	/// </summary>
+	[Test]
+	public async Task LockAsync_Drops_Only_The_Decrypted_Editor_Tabs()
+	{
+		// Arrange
+		FileDto decrypted = ItemDtoFactory.CreateFileDto(
 			isEditing: true,
 			encryptionStatus: EncryptionStatus.Decrypted);
+
+		FileDto previous = ItemDtoFactory.CreateFileDto(isEditing: true);
+
+		FileDto selected = ItemDtoFactory.CreateFileDto(isEditing: true);
 
 		ISessionEditorTabs sessionEditorTabs = Substitute.For<ISessionEditorTabs>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IContentVisibility contentVisibility = Substitute.For<IContentVisibility>();
+
 			ISessionHierarchy sessionHierarchy = Substitute.For<ISessionHierarchy>();
+
+			// Hidden contents no longer show which tabs were decrypted.
+			contentVisibility
+				.When(x => x.HideAllContents(Arg.Any<IEnumerable<ExplorerItemDtoBase>>()))
+				.Do(_ => decrypted.EncryptionStatus = EncryptionStatus.Encrypted);
 
 			sessionEditorTabs.EditorTabs = new()
 			{
-				Files = [tabFile],
-				PreviousFile = null,
-				SelectedFile = tabFile
+				Files = [previous, decrypted, selected],
+				PreviousFile = previous,
+				SelectedFile = selected
 			};
 
 			sessionHierarchy
 				.Hierarchy
 				.Returns([]);
+
+			builder.RegisterInstance(contentVisibility);
 
 			builder.RegisterInstance(sessionEditorTabs);
 
@@ -1000,13 +1023,31 @@ internal sealed class ProtectionScenariosTests
 		await sut.LockAsync();
 
 		// Assert
-		tabFile.IsEditing
+		EditorTabsState tabs = sessionEditorTabs.EditorTabs!;
+
+		tabs.Files
+			.Should()
+			.Equal(previous, selected);
+
+		tabs.PreviousFile
+			.Should()
+			.BeSameAs(previous);
+
+		tabs.SelectedFile
+			.Should()
+			.BeSameAs(selected);
+
+		decrypted.IsEditing
 			.Should()
 			.BeFalse();
 
-		sessionEditorTabs.EditorTabs
+		previous.IsEditing
 			.Should()
-			.BeNull();
+			.BeTrue();
+
+		selected.IsEditing
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

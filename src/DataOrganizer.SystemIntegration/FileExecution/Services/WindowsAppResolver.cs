@@ -43,7 +43,7 @@ internal sealed class WindowsAppResolver : IAppResolver
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<AppResolution> ResolveAsync(string filePath)
+	public async Task<AppResolution> ResolveAsync(string filePath, bool isSensitive)
 	{
 		string fileName = Path.GetFileName(filePath);
 
@@ -55,7 +55,7 @@ internal sealed class WindowsAppResolver : IAppResolver
 		}
 
 		AssociatedAppInfo? selected = await _appPicker
-			.PickAppAsync(filePath)
+			.PickAppAsync(filePath, isSensitive)
 			.ConfigureAwait(false);
 
 		if (selected is null)

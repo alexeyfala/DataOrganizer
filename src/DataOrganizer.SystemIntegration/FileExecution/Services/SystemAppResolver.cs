@@ -11,7 +11,7 @@ internal sealed class SystemAppResolver : IAppResolver
 {
 	#region Methods
 	/// <inheritdoc />
-	public Task<AppResolution> ResolveAsync(string filePath)
+	public Task<AppResolution> ResolveAsync(string filePath, bool isSensitive)
 	{
 		return Task.FromResult<AppResolution>(new SystemAppResolution());
 	}

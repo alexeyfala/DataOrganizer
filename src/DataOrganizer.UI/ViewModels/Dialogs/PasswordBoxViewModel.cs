@@ -4,6 +4,7 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Security.Enums;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.UI.Interfaces;
 using System.Globalization;
 using System.Threading.Tasks;
 
@@ -12,7 +13,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>PasswordBoxView</c>.
 /// </summary>
-internal sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
+internal sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel, ISensitiveDialog
 {
 	#region Properties
 	/// <summary>
@@ -47,6 +48,9 @@ internal sealed partial class PasswordBoxViewModel : BooleanAsyncResultViewModel
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
 	public partial bool IsPasswordValid { get; set; }
+
+	/// <inheritdoc />
+	public bool IsSensitive => true;
 
 	/// <summary>
 	/// Floating placeholder shown above the password input.

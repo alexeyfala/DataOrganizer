@@ -5032,7 +5032,8 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EditorViewModel.Receive(CloseEditingFileMessage)" />: a file the editor is asked to close loses its tab.
+	/// <see cref="EditorViewModel.Receive(CloseEditingFileMessage)" />: a file the editor is asked to close loses its tab,
+	/// which does not hand the focus on.
 	/// </summary>
 	[Test]
 	public void Receive_CloseEditingFile_Closes_The_Tab()
@@ -5060,6 +5061,10 @@ internal sealed class EditorViewModelTests
 			.BeEmpty();
 
 		file.IsEditing
+			.Should()
+			.BeFalse();
+
+		sut.EditingFiles.HandsFocusOn
 			.Should()
 			.BeFalse();
 	}
@@ -5103,65 +5108,6 @@ internal sealed class EditorViewModelTests
 		answer
 			.Should()
 			.BeTrue();
-	}
-
-	/// <summary>
-	/// <see cref="EditorViewModel.Receive(SessionAutoLockedMessage)" />: the expiry closes every open file, the plain ones
-	/// too.
-	/// </summary>
-	[Test]
-	public async Task Receive_SessionAutoLocked_Closes_Every_Open_File()
-	{
-		// Arrange
-		FileDto file = ItemDtoFactory.CreateFileDto(isEditing: true);
-
-		IMessenger messenger = new WeakReferenceMessenger();
-
-		List<Task> scheduled = [];
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
-
-			exceptionHandler
-				.When(static x => x.Watch(Arg.Any<Task>()))
-				.Do(callInfo => scheduled.Add(callInfo.Arg<Task>()));
-
-			builder
-				.RegisterInstance(messenger)
-				.As<IMessenger>();
-
-			builder.RegisterInstance(exceptionHandler);
-
-			builder
-				.RegisterType<OpenFilesCloser>()
-				.As<IOpenFilesCloser>();
-
-			builder
-				.RegisterType<ProtectionScenarios>()
-				.As<IProtectionScenarios>();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		EditorViewModel sut = mock.Create<EditorViewModel>();
-
-		sut
-			.Hierarchy
-			.AddRange([file]);
-
-		// Act
-		messenger.Send(new SessionAutoLockedMessage());
-
-		await Task.WhenAll([.. scheduled]);
-
-		// Assert
-		file.IsEditing
-			.Should()
-			.BeFalse();
 	}
 
 	/// <summary>
@@ -5252,9 +5198,9 @@ internal sealed class EditorViewModelTests
 			.Should()
 			.BeFalse();
 
-		session.EditorTabs
+		session.EditorTabs.Files
 			.Should()
-			.BeNull();
+			.BeEmpty();
 
 		contentVisibility
 			.Received(1)
@@ -5336,6 +5282,72 @@ internal sealed class EditorViewModelTests
 		contentVisibility
 			.Received(1)
 			.HideAllContents(Arg.Any<IEnumerable<ExplorerItemDtoBase>>());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Receive(SessionAutoLockedMessage)" />: a plain file stays open in its tab.
+	/// </summary>
+	[Test]
+	public async Task Receive_SessionAutoLocked_Leaves_A_Plain_File_Open()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IMessenger messenger = new WeakReferenceMessenger();
+
+		List<Task> scheduled = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			exceptionHandler
+				.When(static x => x.Watch(Arg.Any<Task>()))
+				.Do(callInfo => scheduled.Add(callInfo.Arg<Task>()));
+
+			builder
+				.RegisterInstance(messenger)
+				.As<IMessenger>();
+
+			builder.RegisterInstance(exceptionHandler);
+
+			builder
+				.RegisterType<OpenFilesCloser>()
+				.As<IOpenFilesCloser>();
+
+			builder
+				.RegisterType<ProtectionScenarios>()
+				.As<IProtectionScenarios>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.AddRange([file]);
+
+		sut
+			.EditingFiles
+			.OpenInEditor(file);
+
+		// Act
+		messenger.Send(new SessionAutoLockedMessage());
+
+		await Task.WhenAll([.. scheduled]);
+
+		// Assert
+		file.IsEditing
+			.Should()
+			.BeTrue();
+
+		sut.EditingFiles.Items
+			.Should()
+			.Equal(file);
 	}
 
 	/// <summary>

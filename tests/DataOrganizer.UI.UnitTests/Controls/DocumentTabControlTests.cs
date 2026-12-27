@@ -1036,6 +1036,116 @@ internal sealed class DocumentTabControlTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentTabControl.HandsFocusOn" />: turned off, the selected tab leaves the focus nowhere when it closes.
+	/// </summary>
+	[AvaloniaTest]
+	public void HandsFocusOn_Turned_Off_Leaves_The_Focus_Nowhere_When_The_Selected_Tab_Closes()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first", "second", "third"];
+
+		DocumentTabControl sut = new()
+		{
+			HandsFocusOn = false,
+			ItemsSource = items
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut.SelectedIndex = 1;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		items.Remove("second");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTabControl.HandsFocusOn" />: turned off, a tab opened after all the others have closed still takes
+	/// the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public void HandsFocusOn_Turned_Off_Still_Gives_The_Focus_To_A_Tab_Opened_After_All_Have_Closed()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first"];
+
+		DocumentTabControl sut = new()
+		{
+			HandsFocusOn = false,
+			ItemsSource = items
+		};
+
+		HeadlessWindow.Show(sut);
+
+		items.Remove("first");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		items.Add("second");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.ContainerFromIndex(0)!.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTabControl.HandsFocusOn" />: turned off, a tab selected after another one has closed still takes
+	/// the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public void HandsFocusOn_Turned_Off_Still_Gives_The_Focus_To_A_Tab_Selected_Later()
+	{
+		// Arrange
+		ObservableCollection<string> items = ["first", "second", "third"];
+
+		DocumentTabControl sut = new()
+		{
+			HandsFocusOn = false,
+			ItemsSource = items
+		};
+
+		HeadlessWindow.Show(sut);
+
+		items.Remove("first");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.SelectedItem = "third";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.ContainerFromIndex(1)!.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ItemsControl.ItemsSource" />: an item removed from a list the tabs no longer show keeps its view, after
 	/// the tabs were left with no items.
 	/// </summary>

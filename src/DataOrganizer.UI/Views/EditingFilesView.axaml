@@ -8,6 +8,7 @@
 
 	<controls:DocumentTabControl
 		CloseCommand="{Binding CloseTabCommand}"
+		HandsFocusOn="{Binding HandsFocusOn, Mode=OneWay}"
 		IsVisible="{Binding Items.Count, Mode=OneWay}"
 		ItemTemplate="{StaticResource EditingFileTabControlHeaderTemplate}"
 		ItemsSource="{Binding Items, Mode=OneTime}"

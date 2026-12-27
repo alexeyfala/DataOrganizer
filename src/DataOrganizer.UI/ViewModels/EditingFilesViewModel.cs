@@ -17,6 +17,12 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 {
 	#region Properties
 	/// <summary>
+	/// <c>True</c> when a closed tab hands the keyboard focus on to the tab in its place.
+	/// </summary>
+	[ObservableProperty]
+	public partial bool HandsFocusOn { get; private set; } = true;
+
+	/// <summary>
 	/// Files opened in the editor.
 	/// </summary>
 	public ObservableCollection<FileDto> Items { get; } = [];
@@ -57,15 +63,7 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 			return;
 		}
 
-		_logger.LogInformation($"Closing opened in editor file:{dto.GetPropertyValues(
-			true,
-			nameof(FileDto.Id),
-			nameof(FileDto.Name),
-			nameof(FileDto.Kind))}");
-
-		dto.IsEditing = false;
-
-		CloseEditor(dto);
+		CloseTabCore(dto, handsFocusOn: true);
 	}
 
 	/// <summary>
@@ -110,6 +108,11 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 	public void CloseEditor(FileDto dto) => Items.Remove(dto);
 
 	/// <summary>
+	/// Closes the tab of a file from outside the tabs, without handing the keyboard focus on.
+	/// </summary>
+	public void CloseTabFromOutside(FileDto dto) => CloseTabCore(dto, handsFocusOn: false);
+
+	/// <summary>
 	/// Opens a file in built-in the editor.
 	/// </summary>
 	public void OpenInEditor(FileDto dto)
@@ -144,6 +147,25 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Closes the tab of a file, which hands the keyboard focus on or not.
+	/// </summary>
+	private void CloseTabCore(FileDto dto, bool handsFocusOn)
+	{
+		_logger.LogInformation($"Closing opened in editor file:{dto.GetPropertyValues(
+			true,
+			nameof(FileDto.Id),
+			nameof(FileDto.Name),
+			nameof(FileDto.Kind))}");
+
+		// Before the tab goes, as the tabs read it while they select the next one.
+		HandsFocusOn = handsFocusOn;
+
+		dto.IsEditing = false;
+
+		CloseEditor(dto);
+	}
+
 	/// <summary>
 	/// Opens the files of the tabs, selects the tab of the selected file and gives Ctrl+Tab its way back.
 	/// </summary>

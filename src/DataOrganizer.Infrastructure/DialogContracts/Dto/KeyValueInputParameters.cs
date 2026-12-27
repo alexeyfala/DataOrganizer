@@ -25,7 +25,7 @@ public sealed class KeyValueInputParameters
 	public required string Header { get; init; }
 
 	/// <summary>
-	/// <c>True</c> when the edited text is sensitive: a copy of it carries the clipboard sensitivity markers.
+	/// <c>True</c> when the edited text belongs to protected contents.
 	/// </summary>
 	public bool IsSensitive { get; init; }
 

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.UI.Interfaces;
 using System;
 using System.Threading.Tasks;
 
@@ -11,7 +12,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>YesNoCancelBoxView</c>.
 /// </summary>
-internal sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<YesNoCancelAnswer>
+internal sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase<YesNoCancelAnswer>, ISensitiveDialog
 {
 	#region Properties
 	/// <summary>
@@ -31,6 +32,9 @@ internal sealed partial class YesNoCancelBoxViewModel : AsyncResultViewModelBase
 	/// </summary>
 	[ObservableProperty]
 	public partial bool IsNoButtonVisible { get; set; }
+
+	/// <inheritdoc />
+	public bool IsSensitive { get; set; }
 
 	/// <summary>
 	/// <c>True</c> when the Escape key activates the "No" button.

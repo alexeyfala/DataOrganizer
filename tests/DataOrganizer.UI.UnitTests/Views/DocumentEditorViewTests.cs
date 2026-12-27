@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
@@ -22,6 +23,7 @@ using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.UI.Behaviors.Text;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services;
@@ -30,6 +32,7 @@ using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.Views;
 using Microsoft.Extensions.Time.Testing;
 using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Windows.Input;
@@ -1507,6 +1510,107 @@ internal sealed class DocumentEditorViewTests
 		splitEditor.TextArea.IsFocused
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView" />: shown the first time in place of a closed tab that does not hand the focus on, the
+	/// control leaves the focus elsewhere in the window.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnLoaded_Leaves_The_Focus_Elsewhere_In_Place_Of_A_Closed_Tab()
+	{
+		// Arrange
+		const string closed = "closed";
+
+		FakeTimeProvider time = new();
+
+		using DocumentEditorView sut = new()
+		{
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		};
+
+		TextBox outside = new();
+
+		ObservableCollection<string> items = [closed, "shown"];
+
+		HeadlessWindow.Show(new DockPanel
+		{
+			Children =
+			{
+				outside,
+				new DocumentTabControl
+				{
+					ContentTemplate = new FuncDataTemplate<string>((x, _) => x == closed ? new Border() : sut),
+					HandsFocusOn = false,
+					ItemsSource = items
+				}
+			}
+		});
+
+		outside.Focus();
+
+		// Act
+		items.Remove(closed);
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
+		outside.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView" />: shown in place of a closed tab that does not hand the focus on, the control leaves
+	/// the focus nowhere.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnLoaded_Leaves_The_Focus_Nowhere_In_Place_Of_A_Closed_Tab([Values] bool isShownAgain)
+	{
+		// Arrange
+		const string closed = "closed";
+
+		FakeTimeProvider time = new();
+
+		using DocumentEditorView sut = new()
+		{
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		};
+
+		ObservableCollection<string> items = [closed, "shown"];
+
+		DocumentTabControl tabs = new()
+		{
+			ContentTemplate = new FuncDataTemplate<string>((x, _) => x == closed ? new Border() : sut),
+			HandsFocusOn = false,
+			ItemsSource = items
+		};
+
+		Window window = HeadlessWindow.Show(tabs);
+
+		if (isShownAgain)
+		{
+			tabs.SelectedIndex = 1;
+
+			// The first focus comes after a pause, which runs out here, so that it cannot come later.
+			time.RunJobsFor(PastThePause);
+
+			tabs.SelectedIndex = 0;
+
+			Dispatcher
+				.UIThread
+				.RunJobs();
+		}
+
+		// Act
+		items.Remove(closed);
+
+		time.RunJobsFor(PastThePause);
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>

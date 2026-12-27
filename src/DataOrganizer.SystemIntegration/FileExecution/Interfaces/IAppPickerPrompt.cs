@@ -14,6 +14,6 @@ public interface IAppPickerPrompt
 	/// Shows the "open with" picker with <paramref name="candidates" /> and returns the
 	/// chosen application, or <c>null</c> when the user cancels.
 	/// </summary>
-	Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates);
+	Task<AssociatedAppInfo?> PickAppAsync(IEnumerable<AssociatedAppInfo> candidates, bool isSensitive);
 	#endregion
 }

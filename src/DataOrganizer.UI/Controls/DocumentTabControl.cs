@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Interfaces.Views;
 using System;
 using System.Collections;
@@ -73,6 +74,20 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <summary>
+	/// <c>True</c> when a closed tab hands the keyboard focus on to the tab in its place.
+	/// </summary>
+	public bool HandsFocusOn
+	{
+		get => GetValue(HandsFocusOnProperty);
+		set => SetValue(HandsFocusOnProperty, value);
+	}
+
+	/// <summary>
+	/// <c>True</c> while the selected tab is in place of a closed one that did not hand the keyboard focus on.
+	/// </summary>
+	public bool IsFocusWithheld { get; private set; }
+
+	/// <summary>
 	/// Item selected before the current one, which Ctrl+Tab goes back to while its tab is open.
 	/// </summary>
 	public object? PreviousItem
@@ -126,6 +141,10 @@ internal sealed class DocumentTabControl : TabControl
 	/// <inheritdoc cref="CloseTabsCommand" />
 	public static readonly StyledProperty<ICommand?> CloseTabsCommandProperty = AvaloniaProperty
 		.Register<DocumentTabControl, ICommand?>(nameof(CloseTabsCommand));
+
+	/// <inheritdoc cref="HandsFocusOn" />
+	public static readonly StyledProperty<bool> HandsFocusOnProperty = AvaloniaProperty
+		.Register<DocumentTabControl, bool>(nameof(HandsFocusOn), defaultValue: true);
 
 	/// <inheritdoc cref="PreviousItem" />
 	public static readonly StyledProperty<object?> PreviousItemProperty = AvaloniaProperty
@@ -395,12 +414,19 @@ internal sealed class DocumentTabControl : TabControl
 			return;
 		}
 
+		object? oldItem = change.OldValue;
+
+		bool isOldTabOpen = ItemsView.Contains(oldItem);
+
 		// A closed tab is no way back. Selections made before the tabs show belong to their loading, so they keep the
 		// item set from outside.
-		if (ItemsPanelRoot is not null && change.OldValue is { } oldItem && ItemsView.Contains(oldItem))
+		if (ItemsPanelRoot is not null && isOldTabOpen)
 		{
 			SetCurrentValue(PreviousItemProperty, oldItem);
 		}
+
+		// Only the tab in place of the closed one goes without the focus, not a tab selected later.
+		IsFocusWithheld = !HandsFocusOn && oldItem is not null && !isOldTabOpen;
 
 		// Keeps Ctrl+Tab at hand after a tab is selected, such as a newly opened one; posted, so it sees the focus after
 		// the content of the old tab has left.
@@ -501,14 +527,13 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <summary>
-	/// Moves the keyboard focus to the selected tab while the focus is in the tabs or nowhere.
+	/// Moves the keyboard focus to the selected tab while the tabs may take it.
 	/// </summary>
 	private void FocusSelectedTab()
 	{
-		// The focus elsewhere in the window, such as in a tree a tab was closed from, stays where it is.
 		if (SelectedItem is not { } item
 			|| ContainerFromItem(item) is not { } tab
-			|| (!IsKeyboardFocusWithin && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not null))
+			|| !this.CanTakeFocus(fromElsewhere: false))
 		{
 			return;
 		}

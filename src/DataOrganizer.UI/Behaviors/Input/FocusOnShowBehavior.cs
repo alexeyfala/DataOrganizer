@@ -6,9 +6,8 @@ using DataOrganizer.UI.Extensions.Views;
 namespace DataOrganizer.UI.Behaviors.Input;
 
 /// <summary>
-/// Gives the keyboard focus to the associated <see cref="InputElement" /> as it is shown: the first time wherever the
-/// focus is, as an editor that has just opened; again, as after a switch of tabs, only while the focus is in the tabs or
-/// nowhere.
+/// Gives the keyboard focus to the associated <see cref="InputElement" /> as it is shown, while
+/// <see cref="FocusExtensions.CanTakeFocus" /> allows it; the first time from elsewhere in the window too.
 /// </summary>
 internal sealed class FocusOnShowBehavior : StyledElementBehavior<InputElement>
 {
@@ -25,25 +24,24 @@ internal sealed class FocusOnShowBehavior : StyledElementBehavior<InputElement>
 	{
 		base.OnLoaded();
 
-		bool isShownAgain = _hasBeenShown;
+		bool isFirstShow = !_hasBeenShown;
 
 		_hasBeenShown = true;
 
 		// Posted, so it comes after the tabs move the focus to their header.
 		Dispatcher
 			.UIThread
-			.Post(() => Focus(isShownAgain), DispatcherPriority.Loaded);
+			.Post(() => Focus(fromElsewhere: isFirstShow), DispatcherPriority.Loaded);
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Moves the keyboard focus to the associated element; shown again, only while the focus is in the tabs or nowhere.
+	/// Moves the keyboard focus to the associated element while it may take it.
 	/// </summary>
-	private void Focus(bool isShownAgain)
+	private void Focus(bool fromElsewhere)
 	{
-		// The focus elsewhere in the window, such as in a tree a tab was closed from, stays where it is.
-		if (AssociatedObject is not { } element || (isShownAgain && !element.IsFocusInTabsOrNowhere()))
+		if (AssociatedObject is not { } element || !element.CanTakeFocus(fromElsewhere))
 		{
 			return;
 		}

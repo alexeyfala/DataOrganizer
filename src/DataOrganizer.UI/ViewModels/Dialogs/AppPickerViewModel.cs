@@ -5,6 +5,7 @@ using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
+using DataOrganizer.UI.Interfaces;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
@@ -14,7 +15,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// View model for <c>AppPickerView</c>. Lets the user choose one application
 /// from the supplied <see cref="Candidates" /> list to open a file with.
 /// </summary>
-internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<AssociatedAppInfo?>
+internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<AssociatedAppInfo?>, ISensitiveDialog
 {
 	#region Properties
 	/// <summary>
@@ -27,6 +28,9 @@ internal sealed partial class AppPickerViewModel : AsyncResultViewModelBase<Asso
 	/// </summary>
 	[ObservableProperty]
 	public partial string? Header { get; set; }
+
+	/// <inheritdoc />
+	public bool IsSensitive { get; set; }
 
 	/// <summary>
 	/// Currently selected application; two-way bound to the ListBox.

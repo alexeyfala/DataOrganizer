@@ -12,6 +12,7 @@ using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.Threading.Services;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Services.Dialogs;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -297,6 +298,99 @@ internal sealed class DialogCloserTests
 		isClosedAtOnce
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="DialogCloser.CloseSensitive" />: a dialog whose view model declares it sensitive closes, any other one
+	/// stays.
+	/// </summary>
+	[AvaloniaTest]
+	public void CloseSensitive_Closes_Only_A_Sensitive_Dialog([Values] bool isSensitive)
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		ISensitiveDialog viewModel = Substitute.For<ISensitiveDialog>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewModel
+				.IsSensitive
+				.Returns(isSensitive);
+
+			builder.RegisterInstance(dialogHostFinder);
+		});
+
+		DialogCloser sut = mock.Create<DialogCloser>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = DialogHost.Show(new UserControl { DataContext = viewModel }, host);
+
+		// Act
+		sut.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.Be(!isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="DialogCloser.CloseSensitive" />: a dialog that is never sensitive, as the settings, stays.
+	/// </summary>
+	[AvaloniaTest]
+	public void CloseSensitive_Leaves_A_Dialog_That_Is_Never_Sensitive()
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			builder.RegisterInstance(dialogHostFinder);
+		});
+
+		DialogCloser sut = mock.Create<DialogCloser>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = DialogHost.Show(new UserControl(), host);
+
+		// Act
+		sut.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

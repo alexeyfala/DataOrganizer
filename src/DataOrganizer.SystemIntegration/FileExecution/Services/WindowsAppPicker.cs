@@ -60,7 +60,7 @@ internal sealed partial class WindowsAppPicker : IAppPicker
 	#region Methods
 	/// <inheritdoc />
 	[ExcludeFromCodeCoverage(Justification = "Reads the Windows registry and shell, runs only on Windows")]
-	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath)
+	public async Task<AssociatedAppInfo?> PickAppAsync(string filePath, bool isSensitive)
 	{
 		string extension = Path.GetExtension(filePath);
 
@@ -88,7 +88,7 @@ internal sealed partial class WindowsAppPicker : IAppPicker
 		}
 
 		return await _appPickerPrompt
-			.PickAppAsync(candidates)
+			.PickAppAsync(candidates, isSensitive)
 			.ConfigureAwait(false);
 	}
 

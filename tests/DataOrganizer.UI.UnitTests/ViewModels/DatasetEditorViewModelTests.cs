@@ -139,6 +139,98 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the name of a group added to an encrypted dataset is declared
+	/// sensitive to the dialog.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCommand_Declares_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted));
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: a group added the way that scrolls to it does not fail the
+	/// command when the dataset has closed before the dialog answers.
+	/// </summary>
+	[Test]
+	public async Task AddGroupCommand_Does_Not_Fail_When_The_Dialog_Answers_After_Dispose()
+	{
+		// Arrange
+		TaskCompletionSource<KeyValueInput?> answer = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+			IJsonSerializer serializer = Substitute.For<IJsonSerializer>();
+
+			textInputPrompt
+				.RequestKeyValueInputAsync(Arg.Any<KeyValueInputParameters>())
+				.Returns(answer.Task);
+
+			serializer
+				.SerializeToUtf8Bytes(Arg.Any<ObservableCollection<DatasetRecordBase>>())
+				.Returns(RandomValues.CreateBytes(10));
+
+			builder.RegisterInstance(textInputPrompt);
+
+			builder.RegisterInstance(serializer);
+
+			builder.RegisterInstance(Substitute.For<IDbAccess>());
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		Task adding = sut
+			.AddGroupCommand
+			.ExecuteAsync(null);
+
+		sut.Dispose();
+
+		// Act
+		answer.SetResult(new KeyValueInput
+		{
+			IsSecondaryConfirmed = true,
+			Key = RandomString.Create(10)
+		});
+
+		// Assert
+		Func<Task> act = () => adding;
+
+		await act
+			.Should()
+			.NotThrowAsync();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.AddGroupCommand" />: the dialog is headed by where the group goes, the dataset or
 	/// a group of the same name, each in words of its own.
 	/// </summary>
@@ -943,6 +1035,32 @@ internal sealed class DatasetEditorViewModelTests
 			.NotBeEmpty()
 			.And
 			.OnlyContain(static x => x);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.AddValueCommand" />: the value added to an encrypted dataset is declared sensitive to
+	/// the dialog.
+	/// </summary>
+	[Test]
+	public async Task AddValueCommand_Declares_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.AddValueCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted));
 	}
 
 	/// <summary>
@@ -2639,6 +2757,34 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the question about a record of an encrypted dataset is
+	/// declared sensitive.
+	/// </summary>
+	[Test]
+	public async Task DeleteValueRecordCommand_Declares_The_Question_Of_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.DeleteValueRecordCommand
+			.ExecuteAsync(new ValueRecord());
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Any<string>(),
+			Arg.Any<string>(),
+			isEncrypted);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.DeleteValueRecordCommand" />: the record is deleted on the UI thread when the
 	/// question is answered there after the command has started.
 	/// </summary>
@@ -3316,6 +3462,32 @@ internal sealed class DatasetEditorViewModelTests
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.EditValueCommand" />: the value edited in an encrypted dataset is declared sensitive to
+	/// the dialog.
+	/// </summary>
+	[Test]
+	public async Task EditValueCommand_Declares_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		ITextInputPrompt textInputPrompt = Substitute.For<ITextInputPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(textInputPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.EditValueCommand
+			.ExecuteAsync(new ValueRecord());
+
+		// Assert
+		await textInputPrompt.Received(1).RequestKeyValueInputAsync(
+			Arg.Is<KeyValueInputParameters>(x => x.IsSensitive == isEncrypted));
 	}
 
 	/// <summary>
@@ -4879,6 +5051,34 @@ internal sealed class DatasetEditorViewModelTests
 			.Select(static x => x.Value)
 			.Should()
 			.Equal(isConfirmed ? ["A", "B"] : ["B", "A"]);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.SortAscendingDescendingCommand" />: the question about the order of an encrypted dataset
+	/// is declared sensitive.
+	/// </summary>
+	[Test]
+	public async Task SortAscendingDescendingCommand_Declares_The_Question_Of_An_Encrypted_Dataset_Sensitive([Values] bool isEncrypted)
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(confirmationPrompt));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(keeperId: isEncrypted ? Guid.NewGuid() : null));
+
+		// Act
+		await sut
+			.SortAscendingDescendingCommand
+			.ExecuteAsync(ListSortDirection.Ascending);
+
+		// Assert
+		await confirmationPrompt.Received(1).RequestYesNoAsync(
+			Arg.Any<string>(),
+			Arg.Any<string>(),
+			isEncrypted);
 	}
 
 	/// <summary>

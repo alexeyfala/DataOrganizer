@@ -8,6 +8,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Hierarchy.Dto;
@@ -20,8 +21,12 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.Views;
 using DataOrganizer.Workflows.AppLifecycle.Services;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
@@ -31,7 +36,167 @@ namespace DataOrganizer.UI.UnitTests.Views;
 [TestFixture]
 internal sealed class EditingFilesViewTests
 {
+	#region Data
+	/// <summary>
+	/// Time longer than the pause before the first focus of a text.
+	/// </summary>
+	private static readonly TimeSpan PastThePause = TimeSpan.FromSeconds(1.0);
+	#endregion
+
 	#region Methods
+	/// <summary>
+	/// <see cref="EditingFilesViewModel.CloseTabFromOutside" />: after such a close, a click on another tab and Ctrl+Tab back
+	/// to the tab in place of the closed one give the focus to their texts.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_And_CtrlTab_After_A_Close_From_Outside_Give_The_Focus_To_The_Texts()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(count: 3)];
+
+		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
+		{
+			Document = new TextDocument(),
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		});
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel viewModel = mock.Create<EditingFilesViewModel>();
+
+		files.ForEach(viewModel.OpenInEditor);
+
+		viewModel.SelectedIndex = 0;
+
+		Window window = new()
+		{
+			Content = new EditingFilesView
+			{
+				DataContext = viewModel
+			},
+			Height = 600.0,
+			Width = 800.0
+		};
+
+		// The application keeps the template among its own, which the tests do without.
+		window
+			.DataTemplates
+			.Add(new FuncDataTemplate<FileDto>((x, _) => editors[x]));
+
+		window.Show();
+
+		time.RunJobsFor(PastThePause);
+
+		viewModel.CloseTabFromOutside(files[0]);
+
+		time.RunJobsFor(PastThePause);
+
+		DocumentTabControl tabs = window
+			.GetVisualDescendants()
+			.OfType<DocumentTabControl>()
+			.Single();
+
+		Point point = window.CenterOf(tabs.GetHeaderText(files[2].Name));
+
+		// Act
+		window.Click(point);
+
+		time.RunJobsFor(PastThePause);
+
+		window.KeyTextInput("clicked");
+
+		window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.Control);
+
+		window.KeyReleaseQwerty(PhysicalKey.Tab, RawInputModifiers.Control);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.KeyTextInput("switched");
+
+		// Assert
+		editors[files[2]].Document!.Text
+			.Should()
+			.Be("clicked");
+
+		editors[files[1]].Document!.Text
+			.Should()
+			.Be("switched");
+	}
+
+	/// <summary>
+	/// <see cref="EditingFilesViewModel.CloseTabCommand" />: after a tab has closed from outside, the close button of a tab
+	/// gives the focus to the text of the tab in its place.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Close_Button_After_A_Close_From_Outside_Gives_The_Focus_To_The_Next_Text()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(count: 3)];
+
+		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
+		{
+			Document = new TextDocument(),
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		});
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel viewModel = mock.Create<EditingFilesViewModel>();
+
+		files.ForEach(viewModel.OpenInEditor);
+
+		viewModel.SelectedIndex = 0;
+
+		Window window = new()
+		{
+			Content = new EditingFilesView
+			{
+				DataContext = viewModel
+			},
+			Height = 600.0,
+			Width = 800.0
+		};
+
+		// The application keeps the template among its own, which the tests do without.
+		window
+			.DataTemplates
+			.Add(new FuncDataTemplate<FileDto>((x, _) => editors[x]));
+
+		window.Show();
+
+		time.RunJobsFor(PastThePause);
+
+		viewModel.CloseTabFromOutside(files[0]);
+
+		time.RunJobsFor(PastThePause);
+
+		Button closeButton = window
+			.GetVisualDescendants()
+			.OfType<DocumentTabControl>()
+			.Single()
+			.GetCloseButton(0);
+
+		Point point = window.CenterOf(closeButton);
+
+		// Act
+		window.Click(point);
+
+		time.RunJobsFor(PastThePause);
+
+		window.KeyTextInput("typed");
+
+		// Assert
+		editors[files[2]].Document!.Text
+			.Should()
+			.Be("typed");
+	}
+
 	/// <summary>
 	/// <see cref="EditingFilesViewModel.CloseTabCommand" />: the close button of a tab closes its file.
 	/// </summary>
@@ -219,6 +384,64 @@ internal sealed class EditingFilesViewTests
 		((IViewCache)template)
 			.Received(1)
 			.Remove(dto);
+	}
+
+	/// <summary>
+	/// <see cref="EditingFilesViewModel.CloseTabFromOutside" />: what is typed on after the tab has closed stays out of the
+	/// text of the tab in its place.
+	/// </summary>
+	[AvaloniaTest]
+	public void CloseTabFromOutside_Keeps_The_Typing_Out_Of_The_Next_Text()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(count: 2)];
+
+		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
+		{
+			Document = new TextDocument(),
+			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+		});
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel viewModel = mock.Create<EditingFilesViewModel>();
+
+		files.ForEach(viewModel.OpenInEditor);
+
+		viewModel.SelectedIndex = 0;
+
+		Window window = new()
+		{
+			Content = new EditingFilesView
+			{
+				DataContext = viewModel
+			},
+			Height = 600.0,
+			Width = 800.0
+		};
+
+		// The application keeps the template among its own, which the tests do without.
+		window
+			.DataTemplates
+			.Add(new FuncDataTemplate<FileDto>((x, _) => editors[x]));
+
+		window.Show();
+
+		time.RunJobsFor(PastThePause);
+
+		// Act
+		viewModel.CloseTabFromOutside(files[0]);
+
+		time.RunJobsFor(PastThePause);
+
+		window.KeyTextInput("typed");
+
+		// Assert
+		editors[files[1]].Document!.Text
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>

@@ -20,6 +20,9 @@ public interface IConfirmationPrompt
 	/// Asks a question with options <see cref="YesNoCancelButtons.YesNo" /> in the dialog host named by
 	/// <paramref name="dialogHostIdentifier" />, returns <c>True</c> if the answer was <see cref="YesNoCancelAnswer.Yes" />.
 	/// </summary>
-	Task<bool> RequestYesNoAsync(string text, string dialogHostIdentifier = DialogHostIdentifiers.Main);
+	Task<bool> RequestYesNoAsync(
+		string text,
+		string dialogHostIdentifier = DialogHostIdentifiers.Main,
+		bool isSensitive = false);
 	#endregion
 }

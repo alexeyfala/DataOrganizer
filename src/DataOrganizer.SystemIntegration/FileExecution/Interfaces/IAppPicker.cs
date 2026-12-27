@@ -15,6 +15,6 @@ internal interface IAppPicker
 	/// picker dialog. Returns the selected <see cref="AssociatedAppInfo" /> or
 	/// <c>null</c> when the user cancels or no candidates exist on the current OS.
 	/// </summary>
-	Task<AssociatedAppInfo?> PickAppAsync(string filePath);
+	Task<AssociatedAppInfo?> PickAppAsync(string filePath, bool isSensitive);
 	#endregion
 }

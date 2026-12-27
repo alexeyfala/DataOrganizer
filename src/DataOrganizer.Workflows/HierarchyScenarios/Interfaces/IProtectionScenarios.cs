@@ -41,8 +41,7 @@ public interface IProtectionScenarios
 	Task<bool> HideFolderContentsAsync(FolderDto folder);
 
 	/// <summary>
-	/// Hides every decrypted contents once the auto-lock expires: the open files close without a question and the editor
-	/// tabs of the work session are dropped with the marks of their files.
+	/// Hides every decrypted contents once the auto-lock expires, without a question.
 	/// </summary>
 	Task LockAsync();
 

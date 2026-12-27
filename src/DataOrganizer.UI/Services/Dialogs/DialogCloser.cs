@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.UI.Interfaces;
@@ -41,6 +42,15 @@ internal sealed class DialogCloser : IDialogCloser
 		session.Close();
 
 		return new ShownDialog(session.Host, _uiTimer).WaitUntilHiddenAsync();
+	}
+
+	/// <inheritdoc />
+	public void CloseSensitive(string dialogHostIdentifier)
+	{
+		if (FindSession(dialogHostIdentifier) is { Content: Control { DataContext: ISensitiveDialog { IsSensitive: true } } } session)
+		{
+			session.Close();
+		}
 	}
 
 	/// <inheritdoc />

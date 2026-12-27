@@ -26,6 +26,7 @@ using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Services.Dialogs;
 using DataOrganizer.UI.Services.Views;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels.Dialogs;
 using DataOrganizer.UI.ViewModels.Windows;
@@ -367,6 +368,143 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.PickAppAsync" />: the auto-lock closes the choice of a program for a sensitive file and
+	/// leaves any other one.
+	/// </summary>
+	[AvaloniaTest]
+	public void PickAppAsync_Lets_The_Auto_Lock_Close_Only_A_Sensitive_Choice([Values] bool isSensitive)
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		AppPickerViewModel viewModel = viewModelMock.Create<AppPickerViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<AppPickerViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<AppPickerView>(Arg.Any<object[]>())
+				.Returns(new AppPickerView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = sut.PickAppAsync([], isSensitive);
+
+		// Act
+		mock
+			.Create<IDialogCloser>()
+			.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.Be(!isSensitive);
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.RequestKeyValueInputAsync" />: the auto-lock closes the input of a sensitive text and leaves
+	/// any other one.
+	/// </summary>
+	[AvaloniaTest]
+	public void RequestKeyValueInputAsync_Lets_The_Auto_Lock_Close_Only_A_Sensitive_Input([Values] bool isSensitive)
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		KeyValueInputViewModel viewModel = viewModelMock.Create<KeyValueInputViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<KeyValueInputViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<KeyValueInputView>(Arg.Any<object[]>())
+				.Returns(new KeyValueInputView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = sut.RequestKeyValueInputAsync(new()
+		{
+			DefaultButtonText = "Save",
+			Header = "Header",
+			IsSensitive = isSensitive
+		});
+
+		// Act
+		mock
+			.Create<IDialogCloser>()
+			.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.Be(!isSensitive);
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestKeyValueInputAsync" />: the dialog opens in the host named by the parameters, while
 	/// the main window has a host of its own.
 	/// </summary>
@@ -604,6 +742,72 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.RequestMultilineTextAsync" />: the auto-lock closes the input of a sensitive text and leaves
+	/// any other one.
+	/// </summary>
+	[AvaloniaTest]
+	public void RequestMultilineTextAsync_Lets_The_Auto_Lock_Close_Only_A_Sensitive_Text([Values] bool isSensitive)
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		MultilineTextEditViewModel viewModel = viewModelMock.Create<MultilineTextEditViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<MultilineTextEditViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<MultilineTextEditView>(Arg.Any<object[]>())
+				.Returns(new MultilineTextEditView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = sut.RequestMultilineTextAsync("text", isSensitive: isSensitive);
+
+		// Act
+		mock
+			.Create<IDialogCloser>()
+			.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.Be(!isSensitive);
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestPasswordAsync" />: a request that comes while the main host shows a dialog gets no
 	/// password, and nothing fails on the way.
 	/// </summary>
@@ -726,6 +930,75 @@ internal sealed class DialogServiceTests
 		viewFactory
 			.DidNotReceive()
 			.CreateViewModel<PasswordBoxViewModel>();
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.RequestPasswordAsync" />: the auto-lock closes the input of a password.
+	/// </summary>
+	[AvaloniaTest]
+	public void RequestPasswordAsync_Lets_The_Auto_Lock_Close_The_Dialog()
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		PasswordBoxViewModel viewModel = viewModelMock.Create<PasswordBoxViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<PasswordBoxViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<PasswordBoxView>(Arg.Any<object[]>())
+				.Returns(new PasswordBoxView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = sut.RequestPasswordAsync("header");
+
+		// Act
+		mock
+			.Create<IDialogCloser>()
+			.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>
@@ -970,6 +1243,71 @@ internal sealed class DialogServiceTests
 		isNotepadHostOpen
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.RequestYesNoAsync" />: the auto-lock closes a sensitive question and leaves any other one.
+	/// </summary>
+	[AvaloniaTest]
+	public void RequestYesNoAsync_Lets_The_Auto_Lock_Close_Only_A_Sensitive_Question([Values] bool isSensitive)
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose();
+
+		YesNoCancelBoxViewModel viewModel = viewModelMock.Create<YesNoCancelBoxViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<YesNoCancelBoxViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<YesNoCancelBoxView>(Arg.Any<object[]>())
+				.Returns(new YesNoCancelBoxView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = HeadlessWindow.Show(host);
+
+		_ = sut.RequestYesNoAsync("Text", isSensitive: isSensitive);
+
+		// Act
+		mock
+			.Create<IDialogCloser>()
+			.CloseSensitive(DialogHostIdentifiers.Main);
+
+		bool isOpen = host.IsOpen;
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		isOpen
+			.Should()
+			.Be(!isSensitive);
 	}
 
 	/// <summary>

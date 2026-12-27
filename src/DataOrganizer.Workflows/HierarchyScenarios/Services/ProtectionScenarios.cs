@@ -5,6 +5,8 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
 using DataOrganizer.Hierarchy.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Constants;
+using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
@@ -26,6 +28,9 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 
 	/// <inheritdoc cref="IContentVisibility" />
 	private readonly IContentVisibility _contentVisibility;
+
+	/// <inheritdoc cref="IDialogCloser" />
+	private readonly IDialogCloser _dialogCloser;
 
 	/// <inheritdoc cref="IFolderProtection" />
 	private readonly IFolderProtection _folderProtection;
@@ -56,6 +61,7 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 	public ProtectionScenarios(
 		IAutoLockControl autoLockControl,
 		IContentVisibility contentVisibility,
+		IDialogCloser dialogCloser,
 		IFolderProtection folderProtection,
 		ILogger logger,
 		IMessenger messenger,
@@ -67,6 +73,8 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 		_autoLockControl = autoLockControl;
 
 		_contentVisibility = contentVisibility;
+
+		_dialogCloser = dialogCloser;
 
 		_folderProtection = folderProtection;
 
@@ -140,12 +148,8 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 			return false;
 		}
 
-		FileDto[] openedFiles = [.. _sessionHierarchy
-			.Hierarchy
-			.GetFilesBy(static x => x.IsOpened() && x.EncryptionStatus == EncryptionStatus.Decrypted)];
-
 		if (!await _openFilesCloser
-			.TryCloseAsync(openedFiles)
+			.TryCloseAsync(GetOpenDecryptedFiles())
 			.ConfigureAwait(true))
 		{
 			return false;
@@ -211,22 +215,17 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 	{
 		_logger.LogInformation("Auto-lock: hiding the decrypted contents");
 
+		// First, so that no answer of the dialog comes while the editors save and close.
+		_dialogCloser.CloseSensitive(DialogHostIdentifiers.Main);
+
 		// Unlike hiding by hand, the lock is not called off by an editor that failed to persist its changes.
 		await _messenger
 			.FlushEditorsAsync()
 			.ConfigureAwait(true);
 
-		_openFilesCloser.Close([.. _sessionHierarchy
-			.Hierarchy
-			.GetFilesBy(static x => x.IsOpened())]);
+		_openFilesCloser.Close(GetOpenDecryptedFiles());
 
-		// No editor shows the tabs that wait in the work session, so their files are unmarked here.
-		_sessionEditorTabs
-			.EditorTabs?
-			.Files
-			.ForEach(static x => x.IsEditing = false);
-
-		_sessionEditorTabs.EditorTabs = null;
+		DropDecryptedTabs();
 
 		_contentVisibility.HideAllContents(_sessionHierarchy.Hierarchy);
 
@@ -273,6 +272,39 @@ internal sealed class ProtectionScenarios : IProtectionScenarios
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Drops the decrypted files from the tabs that wait in the work session.
+	/// </summary>
+	private void DropDecryptedTabs()
+	{
+		if (_sessionEditorTabs.EditorTabs is not { } tabs)
+		{
+			return;
+		}
+
+		FileDto[] decrypted = [.. tabs.Files.Where(static x => x.EncryptionStatus == EncryptionStatus.Decrypted)];
+
+		// No editor shows these tabs, so their files are unmarked here.
+		decrypted.ForEach(static x => x.IsEditing = false);
+
+		_sessionEditorTabs.EditorTabs = new()
+		{
+			Files = [.. tabs.Files.Except(decrypted)],
+			PreviousFile = tabs.PreviousFile,
+			SelectedFile = tabs.SelectedFile
+		};
+	}
+
+	/// <summary>
+	/// Returns the decrypted files that are open in the editor or in the operating system.
+	/// </summary>
+	private FileDto[] GetOpenDecryptedFiles()
+	{
+		return [.. _sessionHierarchy
+			.Hierarchy
+			.GetFilesBy(static x => x.IsOpened() && x.EncryptionStatus == EncryptionStatus.Decrypted)];
+	}
+
 	/// <summary>
 	/// Returns the files of a folder once their open ones are closed; <c>null</c> when the folder has no files, which the
 	/// user is told, or when the user keeps the files open.

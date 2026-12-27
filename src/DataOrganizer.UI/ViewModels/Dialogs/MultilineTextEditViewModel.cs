@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.UI.Interfaces;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.Dialogs;
@@ -9,7 +10,7 @@ namespace DataOrganizer.UI.ViewModels.Dialogs;
 /// <summary>
 /// View model for <c>MultilineTextEditView</c>.
 /// </summary>
-internal sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewModel
+internal sealed partial class MultilineTextEditViewModel : BooleanAsyncResultViewModel, ISensitiveDialog
 {
 	#region Properties
 	/// <summary>
@@ -19,7 +20,7 @@ internal sealed partial class MultilineTextEditViewModel : BooleanAsyncResultVie
 	public partial string? Header { get; set; }
 
 	/// <summary>
-	/// <c>True</c> when the edited text is sensitive: a copy of it carries the clipboard sensitivity markers.
+	/// <c>True</c> when the edited text belongs to protected contents.
 	/// </summary>
 	[ObservableProperty]
 	public partial bool IsSensitive { get; set; }

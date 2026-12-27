@@ -282,7 +282,7 @@ internal sealed class ExecutionEngine : IAsyncDisposable, IExecutionEngine
 		string filePath = Path.Combine(directoryPath, fileName);
 
 		AppResolution app = await _appResolver
-			.ResolveAsync(filePath)
+			.ResolveAsync(filePath, isSensitive: parameters.KeeperId is not null)
 			.ConfigureAwait(false);
 
 		if (app is CancelledAppResolution)

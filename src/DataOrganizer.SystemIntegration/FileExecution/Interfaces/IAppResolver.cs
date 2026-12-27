@@ -12,6 +12,6 @@ internal interface IAppResolver
 	/// <summary>
 	/// Returns the program that opens <paramref name="filePath" />, asking the user when the system has no usable one.
 	/// </summary>
-	Task<AppResolution> ResolveAsync(string filePath);
+	Task<AppResolution> ResolveAsync(string filePath, bool isSensitive);
 	#endregion
 }

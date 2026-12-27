@@ -1,10 +1,13 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Input;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using System.Collections.ObjectModel;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
@@ -234,6 +237,47 @@ internal sealed class FocusOnShowBehaviorTests
 		element.IsFocused
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="FocusOnShowBehavior" />: shown the first time in place of a closed tab that does not hand the focus on,
+	/// the element leaves the focus nowhere.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnLoaded_Leaves_The_Focus_Nowhere_In_Place_Of_A_Closed_Tab()
+	{
+		// Arrange
+		const string closed = "closed";
+
+		Border element = new()
+		{
+			Focusable = true
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(new FocusOnShowBehavior());
+
+		ObservableCollection<string> items = [closed, "shown"];
+
+		Window window = HeadlessWindow.Show(new DocumentTabControl
+		{
+			ContentTemplate = new FuncDataTemplate<string>((x, _) => x == closed ? new Border() : element),
+			HandsFocusOn = false,
+			ItemsSource = items
+		});
+
+		// Act
+		items.Remove(closed);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.FocusManager.GetFocusedElement()
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>

@@ -1197,6 +1197,52 @@ internal sealed class ExecutionEngineTests
 	}
 
 	/// <summary>
+	/// <see cref="ExecutionEngine.ExecuteAsync" />: the choice of a program for a protected file is declared sensitive.
+	/// </summary>
+	[Test]
+	public async Task ExecuteAsync_Declares_The_Choice_For_A_Protected_File_Sensitive([Values] bool isProtected)
+	{
+		// Arrange
+		IAppResolver appResolver = Substitute.For<IAppResolver>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
+
+			// A cancelled choice ends the opening right after it.
+			appResolver
+				.ResolveAsync(Arg.Any<string>(), Arg.Any<bool>())
+				.Returns(new CancelledAppResolution());
+
+			sandboxPaths
+				.GetFileDirectoryPath(Arg.Any<Guid>())
+				.Returns(RandomValues.CreateDirectoryName());
+
+			builder.RegisterInstance(appResolver);
+
+			builder.RegisterInstance(sandboxPaths);
+		});
+
+		ExecutionEngine sut = mock.Create<ExecutionEngine>();
+
+		ExecuteFileParameters parameters = new()
+		{
+			Contents = [],
+			File = ItemDtoFactory.CreateFileDto(id: Guid.NewGuid()),
+			IsReadOnly = false,
+			KeeperId = isProtected ? Guid.NewGuid() : null
+		};
+
+		// Act
+		await sut.ExecuteAsync(parameters);
+
+		// Assert
+		await appResolver
+			.Received(1)
+			.ResolveAsync(Arg.Any<string>(), isProtected);
+	}
+
+	/// <summary>
 	/// <see cref="ExecutionEngine.ExecuteAsync" />: writes the file into the sandbox, marks it read-only when asked and starts the process.
 	/// </summary>
 	[Test]
@@ -1338,7 +1384,7 @@ internal sealed class ExecutionEngineTests
 			ISandboxPaths sandboxPaths = Substitute.For<ISandboxPaths>();
 
 			appPicker
-				.PickAppAsync(Arg.Any<string>())
+				.PickAppAsync(Arg.Any<string>(), Arg.Any<bool>())
 				.Returns(new AssociatedAppInfo
 				{
 					AppName = "Picked",
@@ -1977,7 +2023,7 @@ internal sealed class ExecutionEngineTests
 
 			// The user closes the picker without a program.
 			appPicker
-				.PickAppAsync(Arg.Any<string>())
+				.PickAppAsync(Arg.Any<string>(), Arg.Any<bool>())
 				.Returns((AssociatedAppInfo?)null);
 
 			// No program is associated with the extension.
