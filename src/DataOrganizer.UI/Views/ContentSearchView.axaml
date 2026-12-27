@@ -3,7 +3,10 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
+	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
+	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	x:DataType="contentSearch:ContentSearchViewModel">
 
 	<UserControl.KeyBindings>
@@ -17,16 +20,94 @@
 		<input:ReturnFocusOnHideBehavior />
 	</Interaction.Behaviors>
 
-	<Grid RowDefinitions="Auto,*">
+	<!--  The row of the progress keeps its height, so the list stays in place as a search begins and ends.  -->
+	<Grid
+		ColumnDefinitions="*,Auto"
+		RowDefinitions="Auto,4.0,*,Auto">
 		<TextBox
 			x:Name="ContentSearchInput"
 			Grid.Row="0"
+			Grid.Column="0"
 			Margin="6.0,0.0"
 			Classes="clearButton SearchTextBoxStyle"
 			Text="{Binding Text, Mode=TwoWay}">
+			<TextBox.KeyBindings>
+				<KeyBinding
+					Command="{Binding SearchCommand}"
+					Gesture="Enter" />
+			</TextBox.KeyBindings>
+
 			<Interaction.Behaviors>
 				<input:FocusTextOnSignalBehavior Signal="{Binding FocusSignal, Mode=OneWay}" />
 			</Interaction.Behaviors>
 		</TextBox>
+
+		<Button
+			x:Name="ContentSearchStart"
+			Grid.Row="0"
+			Grid.Column="1"
+			Margin="0.0,0.0,6.0,0.0"
+			Classes.searching="{Binding IsSearching, Mode=OneWay}"
+			Command="{Binding SearchOrStopCommand}"
+			Theme="{StaticResource MaterialFlatButton}">
+			<Button.Styles>
+				<Style Selector="Button">
+					<Setter Property="Content" Value="{x:Static prop:Strings.Find}" />
+				</Style>
+
+				<Style Selector="Button.searching">
+					<Setter Property="Content" Value="{x:Static prop:Strings.Stop}" />
+				</Style>
+			</Button.Styles>
+		</Button>
+
+		<ProgressBar
+			Grid.Row="1"
+			Grid.Column="0"
+			Grid.ColumnSpan="2"
+			Height="4.0"
+			IsVisible="{Binding IsSearching, Mode=OneWay}"
+			Maximum="{Binding Results.RequestedObjects, Mode=OneWay}"
+			Value="{Binding Results.PassedObjects, Mode=OneWay}" />
+
+		<virtualizationControls:TypeRecyclingListBox
+			x:Name="ContentSearchResults"
+			Grid.Row="2"
+			Grid.Column="0"
+			Grid.ColumnSpan="2"
+			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
+			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+			<ListBox.DataTemplates>
+				<StaticResource ResourceKey="FoundObjectRowTemplate" />
+
+				<StaticResource ResourceKey="TextMatchRowTemplate" />
+			</ListBox.DataTemplates>
+
+			<ListBox.ItemsPanel>
+				<ItemsPanelTemplate>
+					<virtualizationControls:HeightCachingVirtualizingPanel />
+				</ItemsPanelTemplate>
+			</ListBox.ItemsPanel>
+
+			<ListBox.Styles>
+				<!--  The name follows a renamed object, unlike the one that the common style gives to a list item.  -->
+				<Style
+					x:DataType="contentSearch:ContentSearchRowViewModelBase"
+					Selector="ListBoxItem">
+					<Setter Property="AutomationProperties.Name" Value="{Binding Name, Mode=OneWay}" />
+					<Setter Property="MinHeight" Value="0.0" />
+					<Setter Property="Padding" Value="6.0,2.0" />
+				</Style>
+			</ListBox.Styles>
+		</virtualizationControls:TypeRecyclingListBox>
+
+		<TextBlock
+			x:Name="ContentSearchSummary"
+			Grid.Row="3"
+			Grid.Column="0"
+			Grid.ColumnSpan="2"
+			Margin="6.0,2.0"
+			Text="{Binding Results.Totals, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.TotalsToText}}"
+			TextTrimming="CharacterEllipsis" />
 	</Grid>
 </UserControl>

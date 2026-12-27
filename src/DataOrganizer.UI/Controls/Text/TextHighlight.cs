@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using System.Collections.Generic;
 
 namespace DataOrganizer.UI.Controls.Text;
 
@@ -44,9 +45,47 @@ internal static class TextHighlight
 	/// </summary>
 	public static InlineCollection CreateInlines(string text, string? query)
 	{
+		return CreateInlines(SearchHighlight.SplitSegments(text, query));
+	}
+
+	/// <summary>
+	/// Builds the runs of <paramref name="text" />, the one match at <paramref name="matchStart" /> on the highlight brush.
+	/// </summary>
+	public static InlineCollection CreateInlines(
+		string text,
+		int matchStart,
+		int matchLength)
+	{
+		int matchEnd = matchStart + matchLength;
+
+		return CreateInlines(
+		[
+			new SearchHighlightSegment(text[..matchStart], IsMatch: false),
+			new SearchHighlightSegment(text[matchStart..matchEnd], IsMatch: true),
+			new SearchHighlightSegment(text[matchEnd..], IsMatch: false)
+		]);
+	}
+
+	/// <summary>
+	/// Returns the brush of the bookmarks, a color of its own outside the theme.
+	/// </summary>
+	public static IBrush FindBookmarkBrush(IResourceHost host)
+	{
+		return host.TryFindResource(BookmarkBrushKey, out object? resource) && resource is IBrush brush
+			? brush
+			: Brushes.DodgerBlue;
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Builds the runs of <paramref name="segments" />, each match on the highlight brush.
+	/// </summary>
+	private static InlineCollection CreateInlines(IReadOnlyList<SearchHighlightSegment> segments)
+	{
 		InlineCollection inlines = [];
 
-		foreach (SearchHighlightSegment segment in SearchHighlight.SplitSegments(text, query))
+		foreach (SearchHighlightSegment segment in segments)
 		{
 			Run run = new(segment.Text);
 
@@ -59,16 +98,6 @@ internal static class TextHighlight
 		}
 
 		return inlines;
-	}
-
-	/// <summary>
-	/// Returns the brush of the bookmarks, a color of its own outside the theme.
-	/// </summary>
-	public static IBrush FindBookmarkBrush(IResourceHost host)
-	{
-		return host.TryFindResource(BookmarkBrushKey, out object? resource) && resource is IBrush brush
-			? brush
-			: Brushes.DodgerBlue;
 	}
 	#endregion
 }

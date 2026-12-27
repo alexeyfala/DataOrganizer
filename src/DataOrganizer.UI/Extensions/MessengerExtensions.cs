@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 
@@ -14,7 +15,7 @@ internal static class MessengerExtensions
 	/// Returns the text selected inside one line in the window <paramref name="source" />; <c>null</c> without such a
 	/// selection.
 	/// </summary>
-	public static string? RequestSelectedText(this IMessenger messenger, SelectedTextSource source)
+	public static SelectedText? RequestSelectedText(this IMessenger messenger, SelectedTextSource source)
 	{
 		SelectedTextMessage request = messenger.Send(new SelectedTextMessage(source));
 

@@ -97,6 +97,14 @@ public static class HierarchyExtensions
 	}
 
 	/// <summary>
+	/// Lists every object of the hierarchy as the tree shows them: a folder, then everything it holds, then its neighbour.
+	/// </summary>
+	public static IEnumerable<ExplorerItemDtoBase> FlattenInOrder(this IEnumerable<ExplorerItemDtoBase> hierarchy)
+	{
+		return hierarchy.FlattenInOrder(GetChildren);
+	}
+
+	/// <summary>
 	/// Counts files and folders in the hierarchy.
 	/// </summary>
 	public static HierarchyCounts GetCount(this IEnumerable<ExplorerItemDtoBase> hierarchy)

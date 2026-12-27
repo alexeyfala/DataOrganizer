@@ -1,10 +1,13 @@
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using AwesomeAssertions;
 using DataOrganizer.UI.Controls.Virtualization;
 using DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
@@ -1162,6 +1165,76 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		FindTop(list, scrollViewer, TopIndex)
 			.Should()
 			.BeApproximately(-WithinOffset, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: the view of a removed item leaves the tree, so a popup
+	/// open in it closes, and the other views stay with their items.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnItemsChanged_Removal_Takes_The_View_Out_Of_The_Tree()
+	{
+		// Arrange
+		ObservableCollection<SizedItem> items = [.. SizedItemFactory.CreateSizedItems(Heights)];
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(static () => new HeightCachingVirtualizingPanel()),
+			ItemsSource = items,
+			ItemTemplate = new FuncDataTemplate<SizedItem>(static (_, _) => new Panel
+			{
+				Children =
+				{
+					new Popup
+					{
+						Child = new Border()
+					}
+				},
+				Height = 30.0
+			})
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		Control removed = list.ContainerFromIndex(1)!;
+
+		Control kept = list.ContainerFromIndex(2)!;
+
+		Popup popup = removed
+			.GetLogicalDescendants()
+			.OfType<Popup>()
+			.Single();
+
+		popup.Open();
+
+		bool wasOpen = popup.IsOpen;
+
+		// Act
+		items.RemoveAt(1);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		popup.IsOpen
+			.Should()
+			.BeFalse();
+
+		removed.IsAttachedToVisualTree()
+			.Should()
+			.BeFalse();
+
+		list.ContainerFromIndex(1)
+			.Should()
+			.BeSameAs(kept);
 	}
 
 	/// <summary>

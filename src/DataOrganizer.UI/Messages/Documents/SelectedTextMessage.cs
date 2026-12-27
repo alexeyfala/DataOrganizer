@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging.Messages;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 
 namespace DataOrganizer.UI.Messages.Documents;
@@ -6,7 +7,7 @@ namespace DataOrganizer.UI.Messages.Documents;
 /// <summary>
 /// Request for the text selected in the text that a window shows; without a selection inside one line no one replies.
 /// </summary>
-internal sealed class SelectedTextMessage : RequestMessage<string>
+internal sealed class SelectedTextMessage : RequestMessage<SelectedText>
 {
 	#region Properties
 	/// <inheritdoc cref="SelectedTextSource" />

@@ -2,15 +2,34 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
+using DataOrganizer.Hierarchy.MultipleSelection.Services;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
+using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.ViewModels.ContentSearch;
+using DataOrganizer.Workflows.AppLifecycle.Services;
+using DataOrganizer.Workflows.HierarchyScenarios.Messages;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.ContentSearch;
 
@@ -29,8 +48,114 @@ internal sealed class ContentSearchViewModelTests
 
 	#region Methods
 	/// <summary>
-	/// <see cref="ContentSearchViewModel(Serilog.ILogger, IMessenger, IWindowSettingsStore)" />: without stored settings the
-	/// panel has its default height.
+	/// <see cref="ContentSearchViewModel.Clear" />: the results are forgotten and the running search is stopped.
+	/// </summary>
+	[Test]
+	public async Task Clear_Forgets_The_Results_And_Stops_The_Search()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		sut.Clear();
+
+		// Assert
+		runner
+			.Received(1)
+			.Cancel();
+
+		sut.IsSearching
+			.Should()
+			.BeFalse();
+
+		sut.Results.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.Results.Totals
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Clear" />: the text selected in a decrypted file leaves the search box together
+	/// with the file, the text of a plain file stays.
+	/// </summary>
+	[TestCase(EncryptionStatus.Decrypted, null)]
+	[TestCase(EncryptionStatus.None, "selected")]
+	public void Clear_Takes_Out_The_Text_Of_A_Decrypted_File(EncryptionStatus status, string? expected)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<SelectedTextMessage>(this, (_, message) => message.Reply(new SelectedText("selected", file.Id)));
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.Add(file);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut
+			.ShowCommand
+			.Execute(null);
+
+		// Act
+		sut.Clear();
+
+		// Assert
+		sut.Text
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel" />: without stored settings the panel has its default height.
 	/// </summary>
 	[Test]
 	public void Constructor_Takes_The_Default_Height_Without_Settings()
@@ -57,8 +182,8 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel(Serilog.ILogger, IMessenger, IWindowSettingsStore)" />: a stored height comes back,
-	/// one that cannot size a view gives way to the default one.
+	/// <see cref="ContentSearchViewModel" />: a stored height comes back, one that cannot size a view gives way to the
+	/// default one.
 	/// </summary>
 	[TestCase(312.5, 312.5)]
 	[TestCase(0.0, DefaultHeight)]
@@ -85,6 +210,46 @@ internal sealed class ContentSearchViewModelTests
 		sut.Height
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window cancels the running search.
+	/// </summary>
+	[Test]
+	public async Task Dispose_Cancels_The_Running_Search()
+	{
+		// Arrange
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		runner
+			.Received(1)
+			.Cancel();
 	}
 
 	/// <summary>
@@ -138,6 +303,528 @@ internal sealed class ContentSearchViewModelTests
 		act
 			.Should()
 			.NotThrow();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.HideCommand" />: the closed panel stops the search and keeps what it has found.
+	/// </summary>
+	[Test]
+	public async Task HideCommand_Stops_The_Search_And_Keeps_The_Results()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.ShowWithText("needle");
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		sut
+			.HideCommand
+			.Execute(null);
+
+		// Assert
+		runner
+			.Received(1)
+			.Cancel();
+
+		sut.Results.Rows
+			.Should()
+			.HaveCount(2);
+
+		sut.Results.Totals!.State
+			.Should()
+			.Be(ContentSearchState.Cancelled);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(ObjectDeletedMessage)" />: the text selected in a deleted decrypted file
+	/// leaves the search box; the text of a plain file and of a file that stays do not.
+	/// </summary>
+	[TestCase(EncryptionStatus.Decrypted, true, null)]
+	[TestCase(EncryptionStatus.Decrypted, false, "selected")]
+	[TestCase(EncryptionStatus.None, true, "selected")]
+	public void Receive_ObjectDeleted_Takes_Out_The_Text_Of_A_Decrypted_File(
+		EncryptionStatus status,
+		bool isDeleted,
+		string? expected)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
+
+		FileDto other = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<SelectedTextMessage>(this, (_, message) => message.Reply(new SelectedText("selected", file.Id)));
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.Add(file);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut
+			.ShowCommand
+			.Execute(null);
+
+		// Act
+		sut.Receive(new ObjectDeletedMessage(isDeleted ? file : other));
+
+		// Assert
+		sut.Text
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(ObjectDeletedMessage)" />: a deleted folder takes the rows of everything it
+	/// held off the list.
+	/// </summary>
+	[Test]
+	public async Task Receive_ObjectDeleted_Takes_The_Contents_Of_A_Folder_Off_The_List()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		FileDto nested = ItemDtoFactory.CreateFileDto();
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [ItemDtoFactory.CreateFolderDto(children: [nested])]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(nested, matchCount: 1)));
+
+		// Act
+		sut.Receive(new ObjectDeletedMessage(folder));
+
+		// Assert
+		sut.Results.Rows
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(ShowProgressBarMessage)" />: an action that goes on stops the search and
+	/// keeps a new one off until it ends; one that has ended by the time the UI thread hears of it does neither.
+	/// </summary>
+	[Test]
+	public async Task Receive_ShowProgressBar_Stops_The_Search_While_The_Action_Goes_On([Values] bool isEndedAtOnce)
+	{
+		// Arrange
+		List<Action> posted = [];
+
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			dispatcher.Post(Arg.Do<Action>(posted.Add));
+
+			builder.RegisterInstance(dispatcher);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Act
+		sut.Receive(new ShowProgressBarMessage(true));
+
+		if (isEndedAtOnce)
+		{
+			sut.Receive(new ShowProgressBarMessage(false));
+		}
+
+		foreach (Action action in posted)
+		{
+			action();
+		}
+
+		// Assert
+		runner
+			.Received(isEndedAtOnce ? 0 : 1)
+			.Cancel();
+
+		sut.IsSearching
+			.Should()
+			.Be(isEndedAtOnce);
+
+		sut.SearchCommand.CanExecute(null)
+			.Should()
+			.Be(isEndedAtOnce);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: an empty search box starts no search, white space is a query as
+	/// any other.
+	/// </summary>
+	[TestCase(null, false)]
+	[TestCase("", false)]
+	[TestCase(" ", true)]
+	public void SearchCommand_Is_Off_Without_A_Text(string? text, bool expected)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		// Act
+		sut.Text = text;
+
+		// Assert
+		sut.SearchCommand.CanExecute(null)
+			.Should()
+			.Be(expected);
+
+		sut.SearchOrStopCommand.CanExecute(null)
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: the second search takes the results of the first one off the
+	/// list as it starts, while an emptied search box leaves them.
+	/// </summary>
+	[Test]
+	public async Task SearchCommand_Replaces_The_Results()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		sut.Text = null;
+
+		int rowsOfAnEmptyBox = sut.Results.Rows.Count;
+
+		sut.Text = "other";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		rowsOfAnEmptyBox
+			.Should()
+			.Be(2);
+
+		sut.Results.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.IsSearching
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: with checks only the checked objects are searched, a folder with
+	/// everything inside it; the white space of the query stays.
+	/// </summary>
+	[Test]
+	public async Task SearchCommand_Searches_Only_The_Checked_Files()
+	{
+		// Arrange
+		ContentSearchRequest? request = null;
+
+		FileDto first = ItemDtoFactory.CreateFileDto();
+
+		FileDto second = ItemDtoFactory.CreateFileDto();
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [first, second]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Do<ContentSearchRequest>(x => request = x), Arg.Any<Action<ContentSearchReport>>())
+				.Returns(Task.CompletedTask);
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.AddRange([ItemDtoFactory.CreateFileDto(), folder]);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+		});
+
+		mock
+			.Create<ICheckMarks>()
+			.Toggle(folder);
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = " needle ";
+
+		// Act
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		request!.Objects
+			.Should()
+			.Equal(first, second);
+
+		request.Query
+			.Should()
+			.Be(" needle ");
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: without checks every text file is searched in the order of the
+	/// tree.
+	/// </summary>
+	[Test]
+	public async Task SearchCommand_Searches_The_Text_Files_Of_The_Tree_In_Its_Order()
+	{
+		// Arrange
+		ContentSearchRequest? request = null;
+
+		FileDto first = ItemDtoFactory.CreateFileDto();
+
+		FileDto second = ItemDtoFactory.CreateFileDto();
+
+		FileDto last = ItemDtoFactory.CreateFileDto();
+
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Do<ContentSearchRequest>(x => request = x), Arg.Any<Action<ContentSearchReport>>())
+				.Returns(Task.CompletedTask);
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.AddRange([ItemDtoFactory.CreateFolderDto(children: [first, dataset, second]), last]);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		// Act
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		request!.Objects
+			.Should()
+			.Equal(first, second, last);
+
+		sut.Results.RequestedObjects
+			.Should()
+			.Be(3);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchOrStopCommand" />: the command stops the running search, also with an empty
+	/// search box, and starts one otherwise.
+	/// </summary>
+	[Test]
+	public async Task SearchOrStopCommand_Turns_The_Search_Around()
+	{
+		// Arrange
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		// Act
+		await sut
+			.SearchOrStopCommand
+			.ExecuteAsync(null);
+
+		bool isStarted = sut.IsSearching;
+
+		sut.Text = null;
+
+		bool canStop = sut
+			.SearchOrStopCommand
+			.CanExecute(null);
+
+		await sut
+			.SearchOrStopCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		isStarted
+			.Should()
+			.BeTrue();
+
+		canStop
+			.Should()
+			.BeTrue();
+
+		sut.IsSearching
+			.Should()
+			.BeFalse();
+
+		runner
+			.Received(1)
+			.Cancel();
+
+		sut.Results.Totals!.State
+			.Should()
+			.Be(ContentSearchState.Cancelled);
 	}
 
 	/// <summary>
@@ -218,7 +905,7 @@ internal sealed class ContentSearchViewModelTests
 		{
 			if (message.Source == SelectedTextSource.Editor)
 			{
-				message.Reply("selected");
+				message.Reply(new SelectedText("selected", FileId: null));
 			}
 		});
 
@@ -250,7 +937,7 @@ internal sealed class ContentSearchViewModelTests
 		// Arrange
 		StrongReferenceMessenger messenger = new();
 
-		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply("selected"));
+		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply(new SelectedText("selected", FileId: null)));
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IMessenger>(messenger));
 
@@ -260,6 +947,65 @@ internal sealed class ContentSearchViewModelTests
 
 		// Act
 		sut.ShowWithText(text);
+
+		// Assert
+		sut.Text
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Text" />: the text selected in a file leaves the search box once the contents of the
+	/// file are hidden; an edited text stays, and so does one that came from another window.
+	/// </summary>
+	[TestCase(null, false, null)]
+	[TestCase("edited", false, "edited")]
+	[TestCase(null, true, "selected")]
+	public void Text_Of_A_File_Goes_Once_Its_Contents_Are_Hidden(
+		string? edited,
+		bool isFromAnotherWindow,
+		string? expected)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<SelectedTextMessage>(this, (_, message) => message.Reply(new SelectedText("selected", file.Id)));
+
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.Add(file);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut
+			.ShowCommand
+			.Execute(null);
+
+		if (edited is not null)
+		{
+			sut.Text = edited;
+		}
+
+		if (isFromAnotherWindow)
+		{
+			sut.ShowWithText("selected");
+		}
+
+		// Act
+		file.EncryptionStatus = EncryptionStatus.Encrypted;
 
 		// Assert
 		sut.Text

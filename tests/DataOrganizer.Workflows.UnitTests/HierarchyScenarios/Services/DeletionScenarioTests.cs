@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Storage.Interfaces;
@@ -9,6 +10,7 @@ using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
+using DataOrganizer.Workflows.HierarchyScenarios.Messages;
 using DataOrganizer.Workflows.HierarchyScenarios.Services;
 using NSubstitute;
 using System.Collections.Generic;
@@ -464,6 +466,47 @@ internal sealed class DeletionScenarioTests
 		result
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DeletionScenario.DeleteAsync" />: a deleted file or folder is announced, one that stays is not.
+	/// </summary>
+	[Test]
+	public async Task DeleteAsync_Tells_Of_The_Deleted_Object([Values] bool isFolder, [Values] bool isDeleted)
+	{
+		// Arrange
+		ExplorerItemDtoBase item = isFolder ? ItemDtoFactory.CreateFolderDto() : ItemDtoFactory.CreateFileDto();
+
+		Collection<ExplorerItemDtoBase> hierarchy = [item];
+
+		List<ObjectDeletedMessage> messages = [];
+
+		StrongReferenceMessenger messenger = new();
+
+		messenger.Register<ObjectDeletedMessage>(this, (_, message) => messages.Add(message));
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHierarchyEditor hierarchyEditor = Substitute.For<IHierarchyEditor>();
+
+			hierarchyEditor
+				.DeleteAsync(item, hierarchy)
+				.Returns(isDeleted);
+
+			builder.RegisterInstance(hierarchyEditor);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+		});
+
+		DeletionScenario sut = mock.Create<DeletionScenario>();
+
+		// Act
+		await sut.DeleteAsync(item, hierarchy);
+
+		// Assert
+		messages.Select(static x => x.Item)
+			.Should()
+			.Equal(isDeleted ? [item] : []);
 	}
 
 	/// <summary>

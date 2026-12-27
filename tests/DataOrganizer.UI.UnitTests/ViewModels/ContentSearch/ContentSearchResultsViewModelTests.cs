@@ -1,0 +1,356 @@
+using Autofac;
+using Autofac.Extras.Moq;
+using AwesomeAssertions;
+using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.UI.ViewModels.ContentSearch;
+using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
+
+namespace DataOrganizer.UI.UnitTests.ViewModels.ContentSearch;
+
+/// <summary>
+/// Tests of <see cref="ContentSearchResultsViewModel" /> type.
+/// </summary>
+[TestFixture]
+internal sealed class ContentSearchResultsViewModelTests
+{
+	#region Methods
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Add" />: each object found heads its matches, and every portion adds to the
+	/// numbers.
+	/// </summary>
+	[Test]
+	public void Add_Shows_And_Counts_The_Results()
+	{
+		// Arrange
+		FileDto first = ItemDtoFactory.CreateFileDto();
+
+		FileDto second = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(6);
+
+		// Act
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(first, matchCount: 2),
+			SearchResultFactory.CreateObjectSearchResult(),
+			SearchResultFactory.CreateObjectSearchResult(status: ObjectSearchStatus.Closed)));
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(status: ObjectSearchStatus.Unreadable),
+			SearchResultFactory.CreateObjectSearchResult(second, matchCount: 1)));
+
+		// Assert
+		sut.Rows.Select(static x => x.Name)
+			.Should()
+			.Equal(first.Name, "needle 1", "needle 2", second.Name, "needle 1");
+
+		sut.PassedObjects
+			.Should()
+			.Be(5);
+
+		sut.Totals!.Matches
+			.Should()
+			.Be(3);
+
+		sut.Totals.MatchingObjects
+			.Should()
+			.Be(2);
+
+		sut.Totals.Searched
+			.Should()
+			.Be(3);
+
+		sut.Totals.Closed
+			.Should()
+			.Be(1);
+
+		sut.Totals.Unreadable
+			.Should()
+			.Be(1);
+
+		sut.Totals.State
+			.Should()
+			.Be(ContentSearchState.Completed);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Add" />: contents hidden after the search looked at them get no rows.
+	/// </summary>
+	[Test]
+	public void Add_Shows_No_Contents_Hidden_Meanwhile()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Encrypted);
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(1);
+
+		// Act
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2)));
+
+		// Assert
+		sut.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.Totals!.Matches
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Begin" />: a new search takes the results of the previous one off the list
+	/// at once.
+	/// </summary>
+	[Test]
+	public void Begin_Forgets_The_Previous_Results()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(3);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 2),
+			SearchResultFactory.CreateObjectSearchResult(status: ObjectSearchStatus.Closed),
+			SearchResultFactory.CreateObjectSearchResult(status: ObjectSearchStatus.Unreadable)));
+
+		// Act
+		sut.Begin(7);
+
+		// Assert
+		sut.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.PassedObjects
+			.Should()
+			.Be(0);
+
+		sut.RequestedObjects
+			.Should()
+			.Be(7);
+
+		sut.Totals
+			.Should()
+			.BeEquivalentTo(new
+			{
+				Closed = 0,
+				Matches = 0,
+				MatchingObjects = 0,
+				Searched = 0,
+				State = ContentSearchState.Running,
+				Unreadable = 0
+			});
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchRowViewModelBase.Name" />: a renamed object has its new name in the list at once.
+	/// </summary>
+	[Test]
+	public void Name_Follows_A_Renamed_Object()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		List<string?> changes = [];
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(1);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(file, matchCount: 1)));
+
+		sut.Rows[0].PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+		// Act
+		file.Name = "renamed";
+
+		// Assert
+		changes
+			.Should()
+			.Equal(nameof(ContentSearchRowViewModelBase.Name));
+
+		sut.Rows[0].Name
+			.Should()
+			.Be("renamed");
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.RemoveDeleted" />: an object deleted while the search goes on gets no rows
+	/// from a later portion, and its missing contents do not count as unreadable.
+	/// </summary>
+	[Test]
+	public void RemoveDeleted_Keeps_Later_Results_Out()
+	{
+		// Arrange
+		FileDto found = ItemDtoFactory.CreateFileDto();
+
+		FileDto missing = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(2);
+
+		// Act
+		sut.RemoveDeleted(new HashSet<Guid> { found.Id, missing.Id });
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(found, matchCount: 1),
+			SearchResultFactory.CreateObjectSearchResult(missing, status: ObjectSearchStatus.Unreadable)));
+
+		// Assert
+		sut.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.Totals!.Unreadable
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.RemoveDeleted" />: a deleted object leaves the list and the numbers of the
+	/// matches; what was searched stays counted.
+	/// </summary>
+	[Test]
+	public void RemoveDeleted_Takes_The_Rows_Off()
+	{
+		// Arrange
+		FileDto deleted = ItemDtoFactory.CreateFileDto();
+
+		FileDto kept = ItemDtoFactory.CreateFileDto();
+
+		FileDto unreadable = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder
+			.RegisterType<InlineDispatcherAccessor>()
+			.As<IDispatcherAccessor>());
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(3);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(deleted, matchCount: 2),
+			SearchResultFactory.CreateObjectSearchResult(kept, matchCount: 1),
+			SearchResultFactory.CreateObjectSearchResult(unreadable, status: ObjectSearchStatus.Unreadable)));
+
+		// Act
+		sut.RemoveDeleted(new HashSet<Guid> { deleted.Id, unreadable.Id });
+
+		// Assert
+		sut.Rows.Select(static x => x.Item)
+			.Should()
+			.Equal(kept, kept);
+
+		sut.Totals!.Matches
+			.Should()
+			.Be(1);
+
+		sut.Totals.MatchingObjects
+			.Should()
+			.Be(1);
+
+		sut.Totals.Searched
+			.Should()
+			.Be(2);
+
+		sut.Totals.Unreadable
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Rows" />: the files whose contents get hidden one by one leave the list
+	/// together, neighbours with one event, also those hidden from the plain state by an encryption.
+	/// </summary>
+	[TestCase(EncryptionStatus.Decrypted)]
+	[TestCase(EncryptionStatus.None)]
+	public void Rows_Of_Hidden_Files_Leave_Together(EncryptionStatus status)
+	{
+		// Arrange
+		FileDto[] hidden = [.. ItemDtoFactory.CreateFileDtos(3, encryptionStatus: status)];
+
+		FileDto kept = ItemDtoFactory.CreateFileDto();
+
+		List<Action> posted = [];
+
+		List<NotifyCollectionChangedEventArgs> events = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDispatcherAccessor dispatcher = Substitute.For<IDispatcherAccessor>();
+
+			dispatcher.Post(Arg.Do<Action>(posted.Add));
+
+			builder.RegisterInstance(dispatcher);
+		});
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(4);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			[.. hidden.Append(kept).Select(static x => SearchResultFactory.CreateObjectSearchResult(x, matchCount: 2))]));
+
+		sut.Rows.CollectionChanged += (_, e) => events.Add(e);
+
+		// Act
+		foreach (FileDto file in hidden)
+		{
+			file.EncryptionStatus = EncryptionStatus.Encrypted;
+		}
+
+		foreach (Action action in posted)
+		{
+			action();
+		}
+
+		// Assert
+		posted
+			.Should()
+			.ContainSingle();
+
+		events
+			.Should()
+			.ContainSingle();
+
+		sut.Rows.Select(static x => x.Item)
+			.Should()
+			.Equal(kept, kept, kept);
+
+		sut.Totals!.Matches
+			.Should()
+			.Be(2);
+	}
+	#endregion
+}

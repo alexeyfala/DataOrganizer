@@ -1,3 +1,5 @@
+using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.ContentSearch.Services;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.FileContents.Interfaces;
@@ -21,6 +23,7 @@ public static class ServiceCollectionExtensions
 	/// </summary>
 	public static IServiceCollection AddDocumentsServices(this IServiceCollection services)
 	{
+		services.AddTransient<IContentSearcher, ContentSearcher>();
 		services.AddTransient<IDocumentEncodingSwitcher, DocumentEncodingSwitcher>();
 		services.AddTransient<IEditorStateStore, EditorStateStore>();
 		services.AddTransient<IFileContentsOpener, FileContentsOpener>();
@@ -37,9 +40,11 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<INotepadTextFiles, NotepadTextFiles>();
 		services.AddTransient<INotepadTexts, NotepadTexts>();
 		services.AddTransient<INoteReader, NoteReader>();
+		services.AddTransient<IObjectSearcher, TextFileSearcher>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
 		services.AddTransient<IUnlockedFileTextReader, FileTextReader>();
 
+		services.AddSingleton<IContentSearchRunner, ContentSearchRunner>();
 		services.AddSingleton<IEditorSplitStore, EditorSplitStore>();
 		services.AddSingleton<INotepadSessionState, NotepadSessionState>();
 

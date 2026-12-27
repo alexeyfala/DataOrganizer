@@ -553,6 +553,35 @@ internal sealed class HierarchyExtensionsTests
 	}
 
 	/// <summary>
+	/// <see cref="HierarchyExtensions.FlattenInOrder" />: lists the objects as the tree shows them, what a folder holds right
+	/// after the folder.
+	/// </summary>
+	[Test]
+	public void FlattenInOrder_Lists_The_Objects_As_The_Tree_Shows_Them()
+	{
+		// Arrange
+		FileDto first = ItemDtoFactory.CreateFileDto();
+
+		FileDto nested = ItemDtoFactory.CreateFileDto();
+
+		FileDto last = ItemDtoFactory.CreateFileDto();
+
+		FolderDto subfolder = ItemDtoFactory.CreateFolderDto(children: [nested]);
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [first, subfolder]);
+
+		ExplorerItemDtoBase[] hierarchy = [folder, last];
+
+		// Act
+		ExplorerItemDtoBase[] result = [.. hierarchy.FlattenInOrder()];
+
+		// Assert
+		result
+			.Should()
+			.Equal(folder, first, subfolder, nested, last);
+	}
+
+	/// <summary>
 	/// <see cref="HierarchyExtensions.GetCount(IEnumerable{ExplorerItemDtoBase})" />: a dataset counts as a file.
 	/// </summary>
 	[Test]

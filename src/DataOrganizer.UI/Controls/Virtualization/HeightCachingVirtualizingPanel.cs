@@ -239,6 +239,12 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			Recycle(container);
 		}
 
+		// The view of a removed item leaves the tree: hidden there, it would keep its popups on the screen and its text.
+		if (e.Action == NotifyCollectionChangedAction.Remove)
+		{
+			RemoveSpares();
+		}
+
 		// The item that comes to the index of a removed anchor takes its place on the screen: the items below move up, instead
 		// of the items above moving down.
 		if (removedAnchorTop is { } top && Realized.GetContainer(e.OldStartingIndex) is { } successor)

@@ -36,7 +36,9 @@
 				<InvokeCommandAction Command="{Binding EditorLoadedCommand}" />
 			</EventTriggerBehavior>
 
-			<text:SelectedTextReplyBehavior Source="Editor" />
+			<text:SelectedTextReplyBehavior
+				FileId="{Binding FileId, Mode=OneWay}"
+				Source="Editor" />
 		</Interaction.Behaviors>
 
 		<views:DocumentEditorView.ToolBarContent>

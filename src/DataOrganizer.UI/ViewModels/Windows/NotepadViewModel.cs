@@ -220,7 +220,7 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 	[RelayCommand]
 	private void ShowContentSearch()
 	{
-		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Notepad)));
+		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Notepad)?.Text));
 	}
 	#endregion
 

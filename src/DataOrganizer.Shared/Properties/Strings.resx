@@ -955,4 +955,28 @@
   <data name="ContentSearch" xml:space="preserve">
     <value>Content Search</value>
   </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="SearchCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="FirstMatchesShownFormat" xml:space="preserve">
+    <value>The first {0} matches are shown</value>
+  </data>
+  <data name="Matches" xml:space="preserve">
+    <value>Matches</value>
+  </data>
+  <data name="MatchingObjects" xml:space="preserve">
+    <value>matching objects</value>
+  </data>
+  <data name="TotalObjectsSearched" xml:space="preserve">
+    <value>total objects searched</value>
+  </data>
+  <data name="EncryptedNotSearched" xml:space="preserve">
+    <value>encrypted, not searched</value>
+  </data>
+  <data name="NotRead" xml:space="preserve">
+    <value>could not be read</value>
+  </data>
 </root>

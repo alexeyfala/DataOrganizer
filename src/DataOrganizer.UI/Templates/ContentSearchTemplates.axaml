@@ -1,0 +1,70 @@
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
+	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:materialIcons="using:Material.Icons.Avalonia"
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text">
+
+	<!--  FoundObjectRowTemplate  -->
+	<DataTemplate
+		x:Key="FoundObjectRowTemplate"
+		x:DataType="contentSearch:FoundObjectRowViewModel">
+		<Grid ColumnDefinitions="Auto,Auto,*,Auto">
+			<materialIcons:MaterialIcon
+				Grid.Column="0"
+				Width="{StaticResource SmallButtonIconSize}"
+				Height="{StaticResource SmallButtonIconSize}"
+				Foreground="{StaticResource FileBrush}"
+				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}" />
+
+			<TextBlock
+				Grid.Column="1"
+				MaxWidth="400.0"
+				Classes="DtoNameTextBlockStyle"
+				FontWeight="Bold"
+				Text="{Binding Name, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<text:TextBlockAutoToolTipBehavior />
+				</Interaction.Behaviors>
+			</TextBlock>
+
+			<TextBlock
+				Grid.Column="2"
+				Margin="16.0,0.0"
+				VerticalAlignment="Center"
+				Foreground="{StaticResource MaterialBodyLightBrush}"
+				Text="{Binding FolderPath, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<text:TextBlockAutoToolTipBehavior />
+				</Interaction.Behaviors>
+			</TextBlock>
+
+			<TextBlock
+				Grid.Column="3"
+				Margin="0.0,0.0,10.0,0.0"
+				VerticalAlignment="Center"
+				Text="{Binding MatchCount, Mode=OneWay}" />
+		</Grid>
+	</DataTemplate>
+
+	<!--  TextMatchRowTemplate  -->
+	<DataTemplate
+		x:Key="TextMatchRowTemplate"
+		x:DataType="contentSearch:TextMatchRowViewModel">
+		<Grid ColumnDefinitions="Auto,*">
+			<TextBlock
+				Grid.Column="0"
+				MinWidth="64.0"
+				Foreground="{StaticResource MaterialBodyLightBrush}"
+				Text="{Binding Match.LineNumber, Mode=OneWay}"
+				TextAlignment="Right" />
+
+			<TextBlock
+				Grid.Column="1"
+				Margin="12.0,0.0,10.0,0.0"
+				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
+				TextTrimming="CharacterEllipsis" />
+		</Grid>
+	</DataTemplate>
+</ResourceDictionary>

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
@@ -108,6 +109,35 @@ internal sealed partial class AppTests
 		duplicated
 			.Should()
 			.HaveCount(0);
+	}
+
+	/// <summary>
+	/// <see cref="App.RegisterServices" />: the controller that starts and stops the application is built with everything
+	/// behind it. A circle of services that runs through a factory shows only here, not in the checks of the container.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task RegisterServices_Builds_The_Application_Controller()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		((App)Application.Current!).RegisterServices(services, []);
+
+		// The environment of the test keeps the folders of the application untouched.
+		services.AddSingleton(Substitute.For<IAppEnvironment>());
+
+		// The messages of other tests do not reach the controller.
+		services.AddSingleton<IMessenger>(new StrongReferenceMessenger());
+
+		await using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		Func<IAppController> act = provider.GetRequiredService<IAppController>;
+
+		// Assert
+		act
+			.Should()
+			.NotThrow();
 	}
 
 	/// <summary>

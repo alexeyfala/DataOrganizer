@@ -17,6 +17,7 @@ using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -3926,6 +3927,67 @@ internal sealed class EditorViewModelTests
 		sut.HierarchySummary
 			.Should()
 			.Be(hierarchy.GetCount().AsString());
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.ImportAsync" />: the results of the content search go with the objects that an import
+	/// replaces, and stay when it adds to them.
+	/// </summary>
+	[Test]
+	public async Task ImportAsync_Clears_The_Content_Search_Only_On_Replacement([Values] bool isReplacement)
+	{
+		// Arrange
+		SynchronizationContext.SetSynchronizationContext(null);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IImportScenario import = Substitute.For<IImportScenario>();
+
+			import
+				.ImportAsync(Arg.Any<Collection<ExplorerItemDtoBase>>())
+				.Returns(new ImportDataResult(
+					ItemDtoFactory.CreateLoadedHierarchy([]),
+					isReplacement ? ImportMode.Replace : ImportMode.Append));
+
+			builder.RegisterInstance(import);
+
+			// The search of the tree waits for a pause in typing.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		ContentSearchResultsViewModel results = sut
+			.ContentSearch
+			.Results;
+
+		results.Begin(1);
+
+		results.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		await sut.ImportAsync();
+
+		// Assert
+		results.Rows
+			.Should()
+			.HaveCount(isReplacement ? 0 : 2);
 	}
 
 	/// <summary>

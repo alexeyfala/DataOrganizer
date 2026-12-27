@@ -3,9 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Views;
+using System;
 
 namespace DataOrganizer.UI.Behaviors.Text;
 
@@ -16,6 +18,13 @@ namespace DataOrganizer.UI.Behaviors.Text;
 internal sealed class SelectedTextReplyBehavior : StyledElementBehavior<Control>, IRecipient<SelectedTextMessage>
 {
 	#region Properties
+	/// <inheritdoc cref="SelectedText.FileId" />
+	public Guid? FileId
+	{
+		get => GetValue(FileIdProperty);
+		set => SetValue(FileIdProperty, value);
+	}
+
 	/// <summary>
 	/// Window whose requests the associated control replies to.
 	/// </summary>
@@ -27,6 +36,12 @@ internal sealed class SelectedTextReplyBehavior : StyledElementBehavior<Control>
 	#endregion
 
 	#region Styled Properties
+	/// <summary>
+	/// Identifies the <see cref="FileId" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<Guid?> FileIdProperty = AvaloniaProperty
+		.Register<SelectedTextReplyBehavior, Guid?>(name: nameof(FileId));
+
 	/// <summary>
 	/// Identifies the <see cref="Source" /> avalonia property.
 	/// </summary>
@@ -47,7 +62,7 @@ internal sealed class SelectedTextReplyBehavior : StyledElementBehavior<Control>
 			return;
 		}
 
-		message.Reply(selection.GetText());
+		message.Reply(new SelectedText(selection.GetText(), FileId));
 	}
 
 	/// <inheritdoc />

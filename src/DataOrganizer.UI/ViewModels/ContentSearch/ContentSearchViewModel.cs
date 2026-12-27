@@ -1,23 +1,47 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Hierarchy.Extensions;
+using DataOrganizer.Hierarchy.Interfaces;
+using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
+using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Extensions;
+using DataOrganizer.UI.Helpers;
 using DataOrganizer.UI.Helpers.Views;
+using DataOrganizer.Workflows.HierarchyScenarios.Messages;
+using DynamicData.Binding;
 using Serilog;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reactive;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
 
 /// <summary>
 /// View model of the panel that searches the contents of the files.
 /// </summary>
-internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
+internal sealed partial class ContentSearchViewModel :
+	ObservableDisposableBase,
+	IRecipient<ObjectDeletedMessage>,
+	IRecipient<ShowProgressBarMessage>
 {
 	#region Properties
 	/// <summary>
@@ -30,16 +54,73 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	public partial double Height { get; set; }
 
 	/// <summary>
+	/// <c>True</c> while an action such as an encryption or an import keeps the search off.
+	/// </summary>
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(SearchCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
+	public partial bool IsActionInProgress { get; private set; }
+
+	/// <summary>
 	/// <c>True</c> while the panel is shown.
 	/// </summary>
 	[ObservableProperty]
 	public partial bool IsOpen { get; private set; }
 
 	/// <summary>
+	/// <c>True</c> while a search runs.
+	/// </summary>
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
+	public partial bool IsSearching { get; private set; }
+
+	/// <inheritdoc cref="ContentSearchResultsViewModel" />
+	public ContentSearchResultsViewModel Results { get; }
+
+	/// <summary>
 	/// Text typed into the search box.
 	/// </summary>
 	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(SearchCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
 	public partial string? Text { get; set; }
+	#endregion
+
+	#region Partial
+	/// <summary>
+	/// Called when <see cref="IsActionInProgress" /> changes.
+	/// </summary>
+	partial void OnIsActionInProgressChanged(bool value)
+	{
+		if (!value)
+		{
+			return;
+		}
+
+		Stop();
+	}
+
+	/// <summary>
+	/// Called when <see cref="IsOpen" /> changes.
+	/// </summary>
+	partial void OnIsOpenChanged(bool value)
+	{
+		if (value)
+		{
+			return;
+		}
+
+		Stop();
+	}
+
+	/// <summary>
+	/// Called when <see cref="Text" /> changes.
+	/// </summary>
+	partial void OnTextChanged(string? value)
+	{
+		// The text is no longer the one taken from the file.
+		FollowTextFile(null);
+	}
 	#endregion
 
 	#region Auto-Generated Commands
@@ -50,10 +131,66 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	private void Hide() => IsOpen = false;
 
 	/// <summary>
+	/// Searches the checked files, or all of them without checks, for <see cref="Text" /> in place of the running search.
+	/// </summary>
+	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearch))]
+	private async Task SearchAsync()
+	{
+		if (Text is not { Length: > 0 } query)
+		{
+			return;
+		}
+
+		_logger.LogInformation("Search the contents of files");
+
+		ContentSearchRequest request = new()
+		{
+			Objects = GetObjectsToSearch(),
+			Query = query
+		};
+
+		Results.Begin(request.Objects.Count);
+
+		IsSearching = true;
+
+		await _runner
+			.RunAsync(request, Apply)
+			.ConfigureAwait(true);
+	}
+
+	/// <summary>
+	/// Stops the running search or starts one.
+	/// </summary>
+	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearchOrStop))]
+	private Task SearchOrStopAsync()
+	{
+		if (!IsSearching)
+		{
+			return SearchAsync();
+		}
+
+		Stop();
+
+		return Task.CompletedTask;
+	}
+
+	/// <summary>
 	/// Shows the panel, takes over the text selected in the editor and moves the focus to the search box.
 	/// </summary>
 	[RelayCommand]
-	private void Show() => ShowWithText(_messenger.RequestSelectedText(SelectedTextSource.Editor));
+	private void Show()
+	{
+		SelectedText? selected = _messenger.RequestSelectedText(SelectedTextSource.Editor);
+
+		ShowWithText(selected?.Text);
+
+		if (selected is null)
+		{
+			return;
+		}
+
+		FollowTextFile(selected.FileId);
+	}
 
 	/// <summary>
 	/// Shows the hidden panel and hides the shown one.
@@ -78,6 +215,12 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	/// </summary>
 	private const double DefaultHeight = 240.0;
 
+	/// <inheritdoc cref="ICheckMarks" />
+	private readonly ICheckMarks _checkMarks;
+
+	/// <inheritdoc cref="IDispatcherAccessor" />
+	private readonly IDispatcherAccessor _dispatcher;
+
 	/// <inheritdoc cref="FocusSignal" />
 	private readonly Subject<Unit> _focusSignal = new();
 
@@ -87,8 +230,29 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	/// <inheritdoc cref="IMessenger" />
 	private readonly IMessenger _messenger;
 
+	/// <inheritdoc cref="IContentSearchRunner" />
+	private readonly IContentSearchRunner _runner;
+
+	/// <inheritdoc cref="ISessionHierarchy" />
+	private readonly ISessionHierarchy _sessionHierarchy;
+
+	/// <summary>
+	/// Subscription to the encryption status of <see cref="_textFile" />.
+	/// </summary>
+	private readonly SerialDisposable _textFileStatus = new();
+
 	/// <inheritdoc cref="IWindowSettingsStore" />
 	private readonly IWindowSettingsStore _windowSettings;
+
+	/// <summary>
+	/// Number of actions in progress; they can nest.
+	/// </summary>
+	private int _actionsInProgress;
+
+	/// <summary>
+	/// File that <see cref="Text" /> was selected in; <c>null</c> once the text is another one.
+	/// </summary>
+	private FileDto? _textFile;
 	#endregion
 
 	#region Constructors
@@ -96,13 +260,25 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	/// Reads the height kept from the last start; one that is missing or cannot size a view is the default one.
 	/// </summary>
 	public ContentSearchViewModel(
+		ICheckMarks checkMarks,
+		IContentSearchRunner runner,
+		IDispatcherAccessor dispatcher,
 		ILogger logger,
 		IMessenger messenger,
+		ISessionHierarchy sessionHierarchy,
 		IWindowSettingsStore windowSettings)
 	{
+		_checkMarks = checkMarks;
+
+		_dispatcher = dispatcher;
+
 		_logger = logger;
 
 		_messenger = messenger;
+
+		_runner = runner;
+
+		_sessionHierarchy = sessionHierarchy;
 
 		_windowSettings = windowSettings;
 
@@ -110,11 +286,59 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 			? settings.Height
 			: DefaultHeight;
 
+		Results = new ContentSearchResultsViewModel(dispatcher);
+
 		_disposables.Add(_focusSignal);
+
+		_disposables.Add(_textFileStatus);
+
+		messenger.RegisterAll(this);
 	}
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// Forgets the results, and the text of the search box if it was selected in a decrypted file, before the tree shows
+	/// other objects.
+	/// </summary>
+	public void Clear()
+	{
+		Stop();
+
+		Results.Clear();
+
+		ForgetDecryptedText();
+	}
+
+	/// <inheritdoc />
+	public void Receive(ObjectDeletedMessage message)
+	{
+		HashSet<Guid> deletedIds = [message.Item.Id];
+
+		if (message.Item is FolderDto folder)
+		{
+			deletedIds.UnionWith(folder.GetAllChildren().Select(static x => x.Id));
+		}
+
+		Results.RemoveDeleted(deletedIds);
+
+		if (_textFile is null || !deletedIds.Contains(_textFile.Id))
+		{
+			return;
+		}
+
+		ForgetDecryptedText();
+	}
+
+	/// <inheritdoc />
+	public void Receive(ShowProgressBarMessage message)
+	{
+		_ = Interlocked.Add(ref _actionsInProgress, message.IsVisible ? 1 : -1);
+
+		// An action reports from any thread; one that has ended by the time the UI thread comes to it stops no search.
+		_dispatcher.Post(() => IsActionInProgress = Volatile.Read(ref _actionsInProgress) > 0);
+	}
+
 	/// <summary>
 	/// Shows the panel and moves the focus to the search box with <paramref name="text" /> in it; <c>null</c> keeps the text
 	/// of the box.
@@ -126,6 +350,9 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 		if (text is not null)
 		{
 			Text = text;
+
+			// The box may hold the same text already, taken from a file.
+			FollowTextFile(null);
 		}
 
 		_focusSignal.OnNext(Unit.Default);
@@ -136,11 +363,91 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	{
 		base.AfterDispose();
 
+		if (MessengerSubscriptions.FormatUnsubscriptionLog(this) is { } logLine)
+		{
+			_logger.LogDebug(logLine);
+		}
+
+		_messenger.UnregisterAll(this);
+
+		Stop();
+
+		Results.Dispose();
+
 		SaveSettings();
 	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Shows a portion of the results; the last one ends the search.
+	/// </summary>
+	private void Apply(ContentSearchReport report)
+	{
+		Results.Add(report);
+
+		IsSearching = report.State == ContentSearchState.Running;
+	}
+
+	/// <summary>
+	/// Validates <see cref="SearchCommand" />.
+	/// </summary>
+	private bool CanSearch() => !IsActionInProgress && !string.IsNullOrEmpty(Text);
+
+	/// <summary>
+	/// Validates <see cref="SearchOrStopCommand" />.
+	/// </summary>
+	private bool CanSearchOrStop() => IsSearching || CanSearch();
+
+	/// <summary>
+	/// Follows the file that <see cref="Text" /> was selected in: once its contents are hidden, the text leaves the search
+	/// box.
+	/// </summary>
+	private void FollowTextFile(Guid? fileId)
+	{
+		_textFile = fileId is { } id
+			? _sessionHierarchy
+				.Hierarchy
+				.FindFileBy(x => x.Id == id)
+			: null;
+
+		_textFileStatus.Disposable = _textFile?
+			.WhenPropertyChanged(static x => x.EncryptionStatus, notifyOnInitialValue: false)
+			.Where(static x => x.Value == EncryptionStatus.Encrypted)
+			.Subscribe(_ => Text = null);
+	}
+
+	/// <summary>
+	/// Empties the search box when its text was selected in a decrypted file: the status of a file that leaves the tree
+	/// changes no more.
+	/// </summary>
+	private void ForgetDecryptedText()
+	{
+		if (_textFile?.EncryptionStatus != EncryptionStatus.Decrypted)
+		{
+			return;
+		}
+
+		Text = null;
+	}
+
+	/// <summary>
+	/// Returns the files to search in the order of the tree.
+	/// </summary>
+	private ExplorerItemDtoBase[] GetObjectsToSearch()
+	{
+		IReadOnlyList<ExplorerItemDtoBase> hierarchy = _sessionHierarchy.Hierarchy;
+
+		IReadOnlyList<ExplorerItemDtoBase> checkedObjects = _checkMarks.GetTopmostChecked(hierarchy);
+
+		return
+		[
+			.. (checkedObjects.Count > 0 ? checkedObjects : hierarchy)
+				.FlattenInOrder()
+				.Where(static x => x.Kind == EntityKind.File)
+		];
+	}
+
 	/// <summary>
 	/// Writes the settings of the panel; a failure only reaches the log, as the window is closing.
 	/// </summary>
@@ -157,6 +464,23 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 		{
 			_logger.LogException(ex);
 		}
+	}
+
+	/// <summary>
+	/// Stops the running search and keeps what it has found.
+	/// </summary>
+	private void Stop()
+	{
+		if (!IsSearching)
+		{
+			return;
+		}
+
+		_runner.Cancel();
+
+		IsSearching = false;
+
+		Results.Cancel();
 	}
 	#endregion
 }

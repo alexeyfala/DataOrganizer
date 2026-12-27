@@ -975,4 +975,28 @@
   <data name="ContentSearch" xml:space="preserve">
     <value>Поиск по содержимому</value>
   </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="SearchCancelled" xml:space="preserve">
+    <value>Отменено</value>
+  </data>
+  <data name="FirstMatchesShownFormat" xml:space="preserve">
+    <value>Показаны первые {0} совпадений</value>
+  </data>
+  <data name="Matches" xml:space="preserve">
+    <value>Совпадений</value>
+  </data>
+  <data name="MatchingObjects" xml:space="preserve">
+    <value>совпадающих объектов</value>
+  </data>
+  <data name="TotalObjectsSearched" xml:space="preserve">
+    <value>всего просмотрено объектов</value>
+  </data>
+  <data name="EncryptedNotSearched" xml:space="preserve">
+    <value>зашифровано, не просмотрено</value>
+  </data>
+  <data name="NotRead" xml:space="preserve">
+    <value>не удалось прочитать</value>
+  </data>
 </root>

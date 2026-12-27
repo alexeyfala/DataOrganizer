@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -6,6 +7,7 @@ using DataOrganizer.Security.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
+using DataOrganizer.Workflows.HierarchyScenarios.Messages;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -28,6 +30,9 @@ internal sealed class DeletionScenario : IDeletionScenario
 	/// <inheritdoc cref="IHierarchyEditor" />
 	private readonly IHierarchyEditor _hierarchyEditor;
 
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
+
 	/// <inheritdoc cref="IOpenFilesCloser" />
 	private readonly IOpenFilesCloser _openFilesCloser;
 	#endregion
@@ -41,6 +46,7 @@ internal sealed class DeletionScenario : IDeletionScenario
 		IContentKeys contentKeys,
 		ICopyHistoryCleaner copyHistoryCleaner,
 		IHierarchyEditor hierarchyEditor,
+		IMessenger messenger,
 		IOpenFilesCloser openFilesCloser)
 	{
 		_autoLockControl = autoLockControl;
@@ -50,6 +56,8 @@ internal sealed class DeletionScenario : IDeletionScenario
 		_copyHistoryCleaner = copyHistoryCleaner;
 
 		_hierarchyEditor = hierarchyEditor;
+
+		_messenger = messenger;
 
 		_openFilesCloser = openFilesCloser;
 	}
@@ -95,8 +103,8 @@ internal sealed class DeletionScenario : IDeletionScenario
 
 	#region Helpers
 	/// <summary>
-	/// Closes the files of a deleted object, takes them out of the copy history, forgets the keys of a deleted folder and
-	/// the key of a keeper that has nothing shown left.
+	/// Closes the files of a deleted object, takes them out of the copy history, forgets the keys of a deleted folder,
+	/// the key of a keeper that has nothing shown left, and tells the rest of the application.
 	/// </summary>
 	private void ForgetDeleted(ExplorerItemDtoBase item)
 	{
@@ -121,6 +129,8 @@ internal sealed class DeletionScenario : IDeletionScenario
 
 		// The object still knows its parents, so the keeper above it is found.
 		_contentKeys.DiscardUnusedKey(item);
+
+		_messenger.Send(new ObjectDeletedMessage(item));
 	}
 
 	/// <summary>

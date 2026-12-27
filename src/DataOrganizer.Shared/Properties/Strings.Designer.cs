@@ -781,6 +781,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to encrypted, not searched.
+        /// </summary>
+        public static string EncryptedNotSearched {
+            get {
+                return ResourceManager.GetString("EncryptedNotSearched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Encrypt Files.
         /// </summary>
         public static string EncryptFiles {
@@ -1101,6 +1110,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string Find {
             get {
                 return ResourceManager.GetString("Find", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The first {0} matches are shown.
+        /// </summary>
+        public static string FirstMatchesShownFormat {
+            get {
+                return ResourceManager.GetString("FirstMatchesShownFormat", resourceCulture);
             }
         }
         
@@ -1456,6 +1474,24 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Matches.
+        /// </summary>
+        public static string Matches {
+            get {
+                return ResourceManager.GetString("Matches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to matching objects.
+        /// </summary>
+        public static string MatchingObjects {
+            get {
+                return ResourceManager.GetString("MatchingObjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Maximize.
         /// </summary>
         public static string Maximize {
@@ -1713,6 +1749,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string NothingFound {
             get {
                 return ResourceManager.GetString("NothingFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to could not be read.
+        /// </summary>
+        public static string NotRead {
+            get {
+                return ResourceManager.GetString("NotRead", resourceCulture);
             }
         }
         
@@ -2158,6 +2203,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancelled.
+        /// </summary>
+        public static string SearchCancelled {
+            get {
+                return ResourceManager.GetString("SearchCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Secondary Color.
         /// </summary>
         public static string SecondaryColor {
@@ -2316,6 +2370,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string SplitWindow {
             get {
                 return ResourceManager.GetString("SplitWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop.
+        /// </summary>
+        public static string Stop {
+            get {
+                return ResourceManager.GetString("Stop", resourceCulture);
             }
         }
         
@@ -2496,6 +2559,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string Total {
             get {
                 return ResourceManager.GetString("Total", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to total objects searched.
+        /// </summary>
+        public static string TotalObjectsSearched {
+            get {
+                return ResourceManager.GetString("TotalObjectsSearched", resourceCulture);
             }
         }
         

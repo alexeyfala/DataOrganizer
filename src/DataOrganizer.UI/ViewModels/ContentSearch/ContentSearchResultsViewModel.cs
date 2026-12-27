@@ -1,0 +1,288 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Shared.Threading.Interfaces;
+using DynamicData;
+using DynamicData.Binding;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
+
+namespace DataOrganizer.UI.ViewModels.ContentSearch;
+
+/// <summary>
+/// View model of the results of the content search: the rows of the objects found, which leave the list once their
+/// contents are hidden or the object is deleted, and the numbers of the search.
+/// </summary>
+internal sealed partial class ContentSearchResultsViewModel : ObservableDisposableBase
+{
+	#region Properties
+	/// <summary>
+	/// Number of objects the search has passed.
+	/// </summary>
+	[ObservableProperty]
+	public partial int PassedObjects { get; private set; }
+
+	/// <summary>
+	/// Number of objects the search goes through.
+	/// </summary>
+	[ObservableProperty]
+	public partial int RequestedObjects { get; private set; }
+
+	/// <summary>
+	/// Rows of the list: each object found, then its matches.
+	/// </summary>
+	public ContentSearchRowCollection Rows { get; } = [];
+
+	/// <summary>
+	/// Numbers of the last search; <c>null</c> without one.
+	/// </summary>
+	[ObservableProperty]
+	public partial ContentSearchTotals? Totals { get; private set; }
+	#endregion
+
+	#region Data
+	/// <summary>
+	/// Identifiers of the objects deleted since the search began, whose results may still come.
+	/// </summary>
+	private readonly HashSet<Guid> _deletedIds = [];
+
+	/// <inheritdoc cref="IDispatcherAccessor" />
+	private readonly IDispatcherAccessor _dispatcher;
+
+	/// <summary>
+	/// Rows of the objects found, by the identifier of the object.
+	/// </summary>
+	private readonly SourceCache<FoundObjectRowViewModel, Guid> _foundObjects = new(static x => x.Item.Id);
+
+	/// <summary>
+	/// Identifiers of the objects whose rows are about to leave the list.
+	/// </summary>
+	private readonly HashSet<Guid> _leavingIds = [];
+
+	/// <summary>
+	/// Identifiers of the objects whose contents could not be read.
+	/// </summary>
+	private readonly HashSet<Guid> _unreadableIds = [];
+
+	/// <summary>
+	/// Number of objects that stay encrypted.
+	/// </summary>
+	private int _closedCount;
+
+	/// <summary>
+	/// Number of objects whose contents were searched.
+	/// </summary>
+	private int _searchedCount;
+	#endregion
+
+	#region Constructors
+	/// <summary>
+	/// Follows the encryption status and the name of the objects found.
+	/// </summary>
+	public ContentSearchResultsViewModel(IDispatcherAccessor dispatcher)
+	{
+		_dispatcher = dispatcher;
+
+		// Contents get hidden in several ways, and each of them ends in this status.
+		_foundObjects
+			.Connect()
+			.MergeMany(static x => x.Item.WhenPropertyChanged(static y => y.EncryptionStatus, notifyOnInitialValue: false))
+			.Where(static x => x.Value == EncryptionStatus.Encrypted)
+			.Subscribe(x => RemoveSoon(x.Sender.Id))
+			.DisposeWith(_disposables);
+
+		_foundObjects
+			.Connect()
+			.MergeMany(static x => x.Item
+				.WhenPropertyChanged(static y => y.Name, notifyOnInitialValue: false)
+				.Select(_ => x))
+			.Subscribe(static x => x.NotifyNameChanged())
+			.DisposeWith(_disposables);
+
+		_disposables.Add(_foundObjects);
+	}
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Adds a portion of the results; an object deleted or hidden since the search looked at it gets no rows.
+	/// </summary>
+	public void Add(ContentSearchReport report)
+	{
+		List<FoundObjectRowViewModel> foundObjects = [];
+
+		List<ContentSearchRowViewModelBase> rows = [];
+
+		foreach (ObjectSearchResult result in report.Results)
+		{
+			bool isDeleted = _deletedIds.Contains(result.Item.Id);
+
+			Count(result, isDeleted);
+
+			if (result.Matches.Count == 0
+				|| isDeleted
+				|| result.Item.EncryptionStatus == EncryptionStatus.Encrypted)
+			{
+				continue;
+			}
+
+			FoundObjectRowViewModel foundObject = new(result);
+
+			foundObjects.Add(foundObject);
+
+			rows.Add(foundObject);
+
+			rows.AddRange(result.Matches.Select(x => new TextMatchRowViewModel(result.Item, x)));
+		}
+
+		_foundObjects.AddOrUpdate(foundObjects);
+
+		Rows.AddRange(rows);
+
+		PassedObjects += report.Results.Count;
+
+		UpdateTotals(report.State);
+	}
+
+	/// <summary>
+	/// Empties the list for a new search that goes through <paramref name="requestedObjects" /> objects.
+	/// </summary>
+	public void Begin(int requestedObjects)
+	{
+		Clear();
+
+		RequestedObjects = requestedObjects;
+
+		UpdateTotals(ContentSearchState.Running);
+	}
+
+	/// <summary>
+	/// Marks the search as stopped and keeps what it has found.
+	/// </summary>
+	public void Cancel() => UpdateTotals(ContentSearchState.Cancelled);
+
+	/// <summary>
+	/// Forgets the search and its results.
+	/// </summary>
+	public void Clear()
+	{
+		Rows.RemoveAll(static _ => true);
+
+		_foundObjects.Clear();
+
+		_deletedIds.Clear();
+
+		_unreadableIds.Clear();
+
+		_closedCount = 0;
+
+		_searchedCount = 0;
+
+		PassedObjects = 0;
+
+		Totals = null;
+	}
+
+	/// <summary>
+	/// Takes the rows of deleted objects off the list.
+	/// </summary>
+	public void RemoveDeleted(IReadOnlySet<Guid> ids)
+	{
+		if (Totals is not { } totals)
+		{
+			return;
+		}
+
+		_deletedIds.UnionWith(ids);
+
+		// A file deleted before the search came to it reads as a damaged one.
+		_unreadableIds.ExceptWith(ids);
+
+		UpdateTotals(totals.State);
+
+		foreach (Guid id in ids.Where(x => _foundObjects.Lookup(x).HasValue))
+		{
+			RemoveSoon(id);
+		}
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Counts the result of an object by its status.
+	/// </summary>
+	private void Count(ObjectSearchResult result, bool isDeleted)
+	{
+		switch (result.Status)
+		{
+			case ObjectSearchStatus.Closed:
+				_closedCount++;
+				break;
+			case ObjectSearchStatus.Searched:
+				_searchedCount++;
+				break;
+			case ObjectSearchStatus.Unreadable when !isDeleted:
+				_ = _unreadableIds.Add(result.Item.Id);
+				break;
+		}
+	}
+
+	/// <summary>
+	/// Takes the rows of the objects in <see cref="_leavingIds" /> off the list.
+	/// </summary>
+	private void RemoveLeaving()
+	{
+		if (IsDisposed)
+		{
+			return;
+		}
+
+		Rows.RemoveAll(x => _leavingIds.Contains(x.Item.Id));
+
+		_foundObjects.RemoveKeys(_leavingIds);
+
+		_leavingIds.Clear();
+
+		if (Totals is not { } totals)
+		{
+			return;
+		}
+
+		UpdateTotals(totals.State);
+	}
+
+	/// <summary>
+	/// Takes the rows of an object off the list together with those of the other objects that leave at the same moment: the
+	/// contents of thousands of files get hidden one by one.
+	/// </summary>
+	private void RemoveSoon(Guid id)
+	{
+		if (!_leavingIds.Add(id) || _leavingIds.Count > 1)
+		{
+			return;
+		}
+
+		_dispatcher.Post(RemoveLeaving);
+	}
+
+	/// <summary>
+	/// Counts the results again for a search in <paramref name="state" />.
+	/// </summary>
+	private void UpdateTotals(ContentSearchState state)
+	{
+		Totals = new()
+		{
+			Closed = _closedCount,
+			Matches = _foundObjects.Items.Sum(static x => x.MatchCount),
+			MatchingObjects = _foundObjects.Count,
+			Searched = _searchedCount,
+			State = state,
+			Unreadable = _unreadableIds.Count
+		};
+	}
+	#endregion
+}

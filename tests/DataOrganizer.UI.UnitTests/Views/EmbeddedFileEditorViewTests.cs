@@ -939,12 +939,15 @@ internal sealed class EmbeddedFileEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="SelectedTextReplyBehavior" />: the shown editor of a file replies with its selected text.
+	/// <see cref="SelectedTextReplyBehavior" />: the shown editor of a file replies with its selected text and
+	/// tells the file it comes from.
 	/// </summary>
 	[AvaloniaTest]
 	public async Task Selection_Is_The_Reply_Of_The_Shown_Editor()
 	{
 		// Arrange
+		Guid fileId = Guid.NewGuid();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IDbAccess dbAccess = Substitute.For<IDbAccess>();
@@ -976,6 +979,8 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
 
+		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
 		await viewModel.EditorLoadedAsync();
 
 		using EmbeddedFileEditorView sut = new(viewModel);
@@ -994,9 +999,13 @@ internal sealed class EmbeddedFileEditorViewTests
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
 		// Assert
-		message.Response
+		message.Response.Text
 			.Should()
 			.Be("first");
+
+		message.Response.FileId
+			.Should()
+			.Be(fileId);
 	}
 
 	/// <summary>

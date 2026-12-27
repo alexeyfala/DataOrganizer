@@ -23,6 +23,7 @@ The projects of `src/`, in the order of the Solution Explorer:
 - `DataOrganizer.Database.Migrations` — the migrations of the database.
 - `DataOrganizer.Desktop` — the host of the application on Windows and Linux.
 - `DataOrganizer.Documents` — the texts of files, notes and the notepad.
+  - `ContentSearch` — the search of the contents of files.
   - `DatasetRecords` — the records of datasets.
   - `Editor` — the documents of the editor and their state.
   - `FileContents` — reading and writing the contents of files.

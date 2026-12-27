@@ -165,7 +165,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
 		// Assert
-		message.Response
+		message.Response.Text
 			.Should()
 			.Be("second");
 	}

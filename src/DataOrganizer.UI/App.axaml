@@ -26,6 +26,8 @@
 
 				<ResourceInclude Source="/Templates/ClipboardLogTemplates.axaml" />
 
+				<ResourceInclude Source="/Templates/ContentSearchTemplates.axaml" />
+
 				<ResourceInclude Source="/Templates/ContextMenuTemplates.axaml" />
 
 				<ResourceInclude Source="/Templates/DatasetTemplates.axaml" />

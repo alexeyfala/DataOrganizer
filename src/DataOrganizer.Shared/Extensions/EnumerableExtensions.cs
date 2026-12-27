@@ -39,6 +39,27 @@ public static class EnumerableExtensions
 	}
 
 	/// <summary>
+	/// Walks the trees under <paramref name="roots" /> depth first in their order: the first root first, every item before
+	/// its children and the first child first; the children of an item are taken when the walk reaches it.
+	/// </summary>
+	public static IEnumerable<T> FlattenInOrder<T>(this IEnumerable<T> roots, Func<T, IEnumerable<T>> getChildren)
+	{
+		Stack<T> stack = new(roots.Reverse());
+
+		while (stack.Count > 0)
+		{
+			T item = stack.Pop();
+
+			yield return item;
+
+			foreach (T child in getChildren(item).Reverse())
+			{
+				stack.Push(child);
+			}
+		}
+	}
+
+	/// <summary>
 	/// Performs the specified action on each element of the sequence.
 	/// </summary>
 	public static IEnumerable<T> ForEach<T>(this IEnumerable<T> sequence, Action<T> action)

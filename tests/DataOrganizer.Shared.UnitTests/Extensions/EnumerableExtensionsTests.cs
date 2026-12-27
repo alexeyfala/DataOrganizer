@@ -109,6 +109,31 @@ internal sealed class EnumerableExtensionsTests
 	}
 
 	/// <summary>
+	/// <see cref="EnumerableExtensions.FlattenInOrder{T}" />: lists the items as the trees stand, the first root first, every
+	/// item before its children and the first child first.
+	/// </summary>
+	[Test]
+	public void FlattenInOrder_Lists_The_Items_As_The_Trees_Stand()
+	{
+		// Arrange
+		Dictionary<int, int[]> children = new()
+		{
+			[1] = [3, 4],
+			[3] = [5]
+		};
+
+		int[] roots = [1, 2];
+
+		// Act
+		int[] result = [.. roots.FlattenInOrder(x => children.TryGetValue(x, out int[]? found) ? found : [])];
+
+		// Assert
+		result
+			.Should()
+			.Equal(1, 3, 5, 4, 2);
+	}
+
+	/// <summary>
 	/// <see cref="EnumerableExtensions.ForEach{T}" />: the action runs on each item, in the order of the sequence.
 	/// </summary>
 	[Test]

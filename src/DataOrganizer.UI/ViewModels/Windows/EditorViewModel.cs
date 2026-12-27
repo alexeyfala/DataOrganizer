@@ -472,6 +472,8 @@ internal sealed partial class EditorViewModel :
 		{
 			IsRightSideSheetOpened = false;
 
+			_contentSearch?.Clear();
+
 			// The replaced objects may have been shown.
 			HideAllFileContentsCommand.NotifyCanExecuteChanged();
 		}
