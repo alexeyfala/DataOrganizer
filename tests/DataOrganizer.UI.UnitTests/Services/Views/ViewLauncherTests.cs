@@ -137,9 +137,6 @@ internal sealed class ViewLauncherTests
 
 		Window.SortWindowsByZOrder(windows);
 
-		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
-		notepad.Close();
-
 		// Assert
 		state
 			.Should()
@@ -326,9 +323,6 @@ internal sealed class ViewLauncherTests
 
 		PixelRect bounds = new(notepad.Position, new PixelSize(400, 300));
 
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		notepad.Close();
-
 		// Assert
 		bounds.Center
 			.Should()
@@ -388,9 +382,6 @@ internal sealed class ViewLauncherTests
 		sut.CenterNotepadWindow();
 
 		PixelPoint actual = notepad.Position;
-
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		notepad.Close();
 
 		// Assert
 		actual
@@ -663,8 +654,6 @@ internal sealed class ViewLauncherTests
 		await sut.CloseSecondaryWindowsAsync();
 
 		bool isLeftOpen = !isClosed;
-
-		console.Close();
 
 		// Assert
 		isLeftOpen
@@ -1974,8 +1963,6 @@ internal sealed class ViewLauncherTests
 				millisecondsDelay: 20,
 				maxRepeats: 250);
 
-		window.Close();
-
 		// Assert
 		session.IsSelected(selected.Id)
 			.Should()
@@ -2188,8 +2175,6 @@ internal sealed class ViewLauncherTests
 			.RunJobs();
 
 		bool isSelected = window.FindTreeItem(chosen) is { IsSelected: true };
-
-		window.Close();
 
 		// Assert
 		isSelected
@@ -4021,9 +4006,6 @@ internal sealed class ViewLauncherTests
 
 		bool isShown = editorWindow!.IsVisible;
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow.Close();
-
 		// Assert
 		isShown
 			.Should()
@@ -4069,9 +4051,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowMainWindow();
 
 		bool isShown = editorWindow!.IsVisible;
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow.Close();
 
 		// Assert
 		isShown
@@ -4131,9 +4110,6 @@ internal sealed class ViewLauncherTests
 
 		bool isShown = editorWindow!.IsVisible;
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow.Close();
-
 		// Assert
 		isShown
 			.Should()
@@ -4191,9 +4167,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowMainWindow();
 
 		bool isShown = favoritesWindow!.IsVisible;
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		favoritesWindow.Close();
 
 		// Assert
 		isShown
@@ -4269,9 +4242,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowNotepadWindow();
 
 		PixelPoint position = window.Position;
-
-		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		window.Width
@@ -4362,9 +4332,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowNotepadWindow();
 
 		PixelRect bounds = new(window.Position, new PixelSize(500, 400));
-
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		bounds.Center
@@ -4474,9 +4441,6 @@ internal sealed class ViewLauncherTests
 
 		bool isVisible = notepad.IsVisible;
 
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		notepad.Close();
-
 		// Assert
 		isVisible
 			.Should()
@@ -4535,9 +4499,6 @@ internal sealed class ViewLauncherTests
 		PixelRect bounds = new(
 			window.Position,
 			new PixelSize(WindowPlacementHelper.DefaultWindowSize.Width, WindowPlacementHelper.DefaultWindowSize.Height));
-
-		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		window.Width
@@ -4662,9 +4623,6 @@ internal sealed class ViewLauncherTests
 			.Tabs
 			.SelectedItem;
 
-		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		window.ViewModel.Tabs.Select(x => x.FileName)
 			.Should()
@@ -4760,9 +4718,6 @@ internal sealed class ViewLauncherTests
 			.Document
 			.Text;
 
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		text
 			.Should()
@@ -4823,9 +4778,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowNotepadWindow();
 
 		WindowState state = notepad.WindowState;
-
-		// Closed before the assertions: a closed notepad takes its dialog host out of the list every headless test shares.
-		notepad.Close();
 
 		// Assert
 		state
@@ -4907,9 +4859,6 @@ internal sealed class ViewLauncherTests
 		sut.ShowNotepadWindow();
 
 		WindowState state = window.WindowState;
-
-		// Closed before the assertion: a closed notepad takes its dialog host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		state
@@ -5333,9 +5282,6 @@ internal sealed class ViewLauncherTests
 
 		bool isFocused = searchBox.IsFocused;
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		shownWindow.Close();
-
 		// Assert
 		isClosed
 			.Should()
@@ -5424,10 +5370,6 @@ internal sealed class ViewLauncherTests
 		sut.SwitchToEditor();
 
 		ExitAppMessage? sentOnSwitch = sent;
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares. Its own close
-		// asks for the exit.
-		editorWindow!.Close();
 
 		// Assert
 		sentOnSwitch
@@ -5563,9 +5505,6 @@ internal sealed class ViewLauncherTests
 		// Act
 		sut.SwitchToEditor();
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow!.Close();
-
 		// Assert
 		savedCategoryId
 			.Should()
@@ -5687,9 +5626,6 @@ internal sealed class ViewLauncherTests
 		// Act
 		sut.SwitchToEditor();
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow!.Close();
-
 		// Assert
 		savedItemId
 			.Should()
@@ -5778,9 +5714,6 @@ internal sealed class ViewLauncherTests
 			.Create<ISessionTreeState>()
 			.IsExpanded(folder.Id);
 
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		editorWindow.Close();
-
 		// Assert
 		isClosed
 			.Should()
@@ -5863,9 +5796,6 @@ internal sealed class ViewLauncherTests
 		sut.SwitchToFavorites();
 
 		bool isFavoritesShown = favoritesWindow!.IsVisible;
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		favoritesWindow.Close();
 
 		// Assert
 		isEditorClosed
@@ -5951,10 +5881,6 @@ internal sealed class ViewLauncherTests
 		sut.SwitchToFavorites();
 
 		ExitAppMessage? sentOnSwitch = sent;
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares. Its own close
-		// asks for the exit.
-		favoritesWindow!.Close();
 
 		// Assert
 		sentOnSwitch
@@ -6072,9 +5998,6 @@ internal sealed class ViewLauncherTests
 
 		// Act
 		sut.SwitchToFavorites();
-
-		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
-		favoritesWindow!.Close();
 
 		// Assert
 		savedItemId

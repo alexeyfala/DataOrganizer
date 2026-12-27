@@ -93,11 +93,6 @@ internal sealed class DialogCloserTests
 
 		bool isClosed = dialogClosed.IsCompleted;
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		mainWindow.Close();
-
-		notepadWindow.Close();
-
 		// Assert
 		isClosed
 			.Should()
@@ -169,8 +164,6 @@ internal sealed class DialogCloserTests
 
 		bool isClosed = dialogClosed.IsCompleted;
 
-		window.Close();
-
 		// Assert
 		isClosed
 			.Should()
@@ -225,9 +218,6 @@ internal sealed class DialogCloserTests
 		Task closing = sut.CloseAsync(DialogHostIdentifiers.Main);
 
 		bool isCompleted = closing.IsCompleted;
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isCompleted
@@ -291,9 +281,6 @@ internal sealed class DialogCloserTests
 			.UIThread
 			.RunJobsUntilAsync(() => closing.IsCompleted);
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		isClosedAtOnce
 			.Should()
@@ -341,9 +328,6 @@ internal sealed class DialogCloserTests
 
 		bool isOpen = host.IsOpen;
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		isOpen
 			.Should()
@@ -383,9 +367,6 @@ internal sealed class DialogCloserTests
 		sut.CloseSensitive(DialogHostIdentifiers.Main);
 
 		bool isOpen = host.IsOpen;
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isOpen
@@ -472,13 +453,7 @@ internal sealed class DialogCloserTests
 			.UIThread
 			.RunJobs();
 
-		// Taken before the close, which would end the wait by itself.
 		bool isHidden = hiding.IsCompleted;
-
-		DialogHost.Close(DialogHostIdentifiers.Main);
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isHiddenEarly
@@ -537,8 +512,6 @@ internal sealed class DialogCloserTests
 		// Act
 		IShownDialog? shown = sut.FindShownDialog(DialogHostIdentifiers.Main);
 
-		window.Close();
-
 		// Assert
 		shown
 			.Should()
@@ -591,8 +564,6 @@ internal sealed class DialogCloserTests
 
 		// Act
 		IShownDialog? shown = sut.FindShownDialog(nameof(FindShownDialog_Finds_None_Without_A_Host_Of_That_Name));
-
-		window.Close();
 
 		// Assert
 		shown
@@ -659,9 +630,6 @@ internal sealed class DialogCloserTests
 		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(() => hiding.IsCompleted);
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		hiding.IsCompleted

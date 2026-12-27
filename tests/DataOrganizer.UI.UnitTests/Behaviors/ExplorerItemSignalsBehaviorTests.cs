@@ -85,8 +85,6 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 
 		Control? rowAfter = list.ContainerFromItem(items[^1]);
 
-		window.Close();
-
 		// Assert
 		rowBefore
 			.Should()
@@ -152,8 +150,6 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		// Act
 		showSignal.OnNext([Item]);
 
-		window.Close();
-
 		// Assert
 		exceptionHandler
 			.Received(1)
@@ -209,8 +205,6 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			.UIThread
 			.RunJobsForAsync(repeats: 30);
 
-		window.Close();
-
 		// Assert
 		selectCommand
 			.DidNotReceiveWithAnyArgs()
@@ -261,8 +255,6 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			.UIThread
 			.RunJobs();
 
-		window.Close();
-
 		// Assert
 		selectCommand
 			.Received(1)
@@ -311,8 +303,6 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 
 		// Act
 		showSignal.OnNext([Item]);
-
-		window.Close();
 
 		// Assert
 		selectCommand

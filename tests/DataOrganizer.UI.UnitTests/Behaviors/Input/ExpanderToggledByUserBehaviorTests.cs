@@ -75,8 +75,6 @@ internal sealed class ExpanderToggledByUserBehaviorTests
 		// Act
 		window.Click(point);
 
-		window.Close();
-
 		// Assert
 		command
 			.DidNotReceiveWithAnyArgs()

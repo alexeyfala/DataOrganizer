@@ -70,7 +70,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 			.GetBehaviors(editor)
 			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Notepad });
 
-		Window window = HeadlessWindow.Show(editor);
+		HeadlessWindow.Show(editor);
 
 		editor
 			.Editor
@@ -81,8 +81,6 @@ internal sealed class SelectedTextReplyBehaviorTests
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
-
-		window.Close();
 
 		// Assert
 		message.HasReceivedResponse
@@ -108,7 +106,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 			.GetBehaviors(editor)
 			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Editor });
 
-		Window window = HeadlessWindow.Show(editor);
+		HeadlessWindow.Show(editor);
 
 		editor
 			.Editor
@@ -119,8 +117,6 @@ internal sealed class SelectedTextReplyBehaviorTests
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
-
-		window.Close();
 
 		// Assert
 		message.HasReceivedResponse
@@ -145,7 +141,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 			.GetBehaviors(editor)
 			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Editor });
 
-		Window window = HeadlessWindow.Show(editor);
+		HeadlessWindow.Show(editor);
 
 		editor
 			.Editor
@@ -167,8 +163,6 @@ internal sealed class SelectedTextReplyBehaviorTests
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
-
-		window.Close();
 
 		// Assert
 		message.Response

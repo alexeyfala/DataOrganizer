@@ -60,8 +60,6 @@ internal sealed class PropertiesViewTests
 			.UIThread
 			.RunJobs();
 
-		window.Close();
-
 		// Assert
 		dialogHostCloser
 			.Received(1)

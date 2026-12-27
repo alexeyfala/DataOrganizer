@@ -993,8 +993,6 @@ internal sealed class EmbeddedFileEditorViewTests
 			.Default
 			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
-		window.Close();
-
 		// Assert
 		message.Response
 			.Should()

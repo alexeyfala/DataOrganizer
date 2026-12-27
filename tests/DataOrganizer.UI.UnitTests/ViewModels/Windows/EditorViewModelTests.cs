@@ -7727,8 +7727,6 @@ internal sealed class EditorViewModelTests
 				millisecondsDelay: 20,
 				maxRepeats: 250);
 
-		window.Close();
-
 		// Assert
 		isLoadedAtSelection
 			.Should()

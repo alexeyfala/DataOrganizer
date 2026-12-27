@@ -226,8 +226,6 @@ internal sealed class FavoritesWindowTests
 
 		bool isEnabledAfterDialog = button.IsEffectivelyEnabled;
 
-		sut.Close();
-
 		// Assert
 		isEnabledUnderDialog
 			.Should()
@@ -341,8 +339,6 @@ internal sealed class FavoritesWindowTests
 			Logger.Sink = previous;
 		}
 
-		sut.Close();
-
 		// Assert
 		shownFiles
 			.Should()
@@ -388,8 +384,6 @@ internal sealed class FavoritesWindowTests
 
 		sut.Click(point);
 
-		sut.Close();
-
 		// Assert
 		mainWindowLauncher
 			.DidNotReceiveWithAnyArgs()
@@ -434,8 +428,6 @@ internal sealed class FavoritesWindowTests
 		sut.Click(point);
 
 		sut.Click(point);
-
-		sut.Close();
 
 		// Assert
 		mainWindowLauncher
@@ -518,8 +510,6 @@ internal sealed class FavoritesWindowTests
 		sut.Click(point);
 
 		sut.Click(point);
-
-		sut.Close();
 
 		// Assert
 		mainWindowLauncher
@@ -631,8 +621,6 @@ internal sealed class FavoritesWindowTests
 			Logger.Sink = previous;
 		}
 
-		sut.Close();
-
 		// Assert
 		shownFiles
 			.Should()
@@ -728,8 +716,6 @@ internal sealed class FavoritesWindowTests
 			Logger.Sink = previous;
 		}
 
-		sut.Close();
-
 		// Assert
 		isMenuOpen
 			.Should()
@@ -809,8 +795,6 @@ internal sealed class FavoritesWindowTests
 		// Act
 		sut.MouseDown(point, MouseButton.Left);
 
-		sut.Close();
-
 		// Assert
 		coverPresses
 			.Should()
@@ -877,8 +861,6 @@ internal sealed class FavoritesWindowTests
 
 		CopyHistoryViewModel? list = viewModel.CopyHistoryList;
 
-		sut.Close();
-
 		// Assert
 		shown
 			.Should()
@@ -933,8 +915,6 @@ internal sealed class FavoritesWindowTests
 			.DataContext;
 
 		SelectedFavoritesViewModel? favorites = viewModel.SelectedFavorites;
-
-		sut.Close();
 
 		// Assert
 		shown

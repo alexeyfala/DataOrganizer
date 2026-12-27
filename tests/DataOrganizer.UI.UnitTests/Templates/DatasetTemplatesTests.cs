@@ -77,8 +77,6 @@ internal sealed class DatasetTemplatesTests
 		// Assert
 		DatasetFieldView[] shown = [.. host.GetVisualDescendants().OfType<DatasetFieldView>().Where(static x => x.IsEffectivelyVisible)];
 
-		window.Close();
-
 		shown
 			.Should()
 			.HaveCount(built.Length);
@@ -135,8 +133,6 @@ internal sealed class DatasetTemplatesTests
 			.RenderTransform!
 			.Value
 			.M12;
-
-		window.Close();
 
 		multiplier
 			.Should()
@@ -199,8 +195,6 @@ internal sealed class DatasetTemplatesTests
 			.Single();
 
 		string? noteName = note.NoteName;
-
-		window.Close();
 
 		noteName
 			.Should()

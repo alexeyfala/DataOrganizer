@@ -180,8 +180,6 @@ internal sealed class EditorWindowTests
 			.FindRowCheckBox(folder)!
 			.IsChecked;
 
-		sut.Close();
-
 		// Assert
 		folderShown
 			.Should()
@@ -254,8 +252,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool isExpanded = sut.FindTreeItem(folder) is { IsExpanded: true };
-
-		sut.Close();
 
 		// Assert
 		isExpanded
@@ -371,8 +367,6 @@ internal sealed class EditorWindowTests
 			.FindRowCheckBox(folder)!
 			.IsChecked;
 
-		sut.Close();
-
 		// Assert
 		folderShown
 			.Should()
@@ -442,8 +436,6 @@ internal sealed class EditorWindowTests
 			sut.FindRowCheckBox(first)!.IsChecked,
 			sut.FindRowCheckBox(second)!.IsChecked
 		];
-
-		sut.Close();
 
 		// Assert
 		shown
@@ -515,8 +507,6 @@ internal sealed class EditorWindowTests
 			.FindRowCheckBox(folder)!
 			.IsChecked;
 
-		sut.Close();
-
 		// Assert
 		bool?[] states = [session.IsChecked(checkedFile.Id), folderShown];
 
@@ -583,8 +573,6 @@ internal sealed class EditorWindowTests
 			.ObjectSearchInput
 			.IsFocused;
 
-		sut.Close();
-
 		// Assert
 		wasInPanel
 			.Should()
@@ -646,8 +634,6 @@ internal sealed class EditorWindowTests
 		bool? isSwitchChecked = sut
 			.ContentSearchSwitch
 			.IsChecked;
-
-		sut.Close();
 
 		// Assert
 		isShown
@@ -718,8 +704,6 @@ internal sealed class EditorWindowTests
 			.OfType<SideSheet>()
 			.Single()
 			.IsKeyboardFocusWithin;
-
-		sut.Close();
 
 		// Assert
 		isOpened
@@ -795,8 +779,6 @@ internal sealed class EditorWindowTests
 			.Single()
 			.IsKeyboardFocusWithin;
 
-		sut.Close();
-
 		// Assert
 		content
 			.Should()
@@ -862,8 +844,6 @@ internal sealed class EditorWindowTests
 		// Act
 		invoker.Invoke();
 
-		sut.Close();
-
 		// Assert
 		mainWindowLauncher
 			.Received(1)
@@ -920,8 +900,6 @@ internal sealed class EditorWindowTests
 		bool isVisible = sut
 			.FindRowCheckBox(file)!
 			.IsVisible;
-
-		sut.Close();
 
 		// Assert
 		isVisible
@@ -1058,8 +1036,6 @@ internal sealed class EditorWindowTests
 
 		object? selected = tree.SelectedItem;
 
-		sut.Close();
-
 		// Assert
 		wasShown
 			.Should()
@@ -1151,8 +1127,6 @@ internal sealed class EditorWindowTests
 		// Act
 		sut.Drag(start, start + new Vector(0.0, 30.0));
 
-		sut.Close();
-
 		// Assert
 		viewModel.ContentSearch.Height
 			.Should()
@@ -1213,8 +1187,6 @@ internal sealed class EditorWindowTests
 		row
 			.ContextFlyout
 			.Hide();
-
-		sut.Close();
 
 		// Assert
 		parameters
@@ -1287,8 +1259,6 @@ internal sealed class EditorWindowTests
 
 		IBrush? highlight = item.Background;
 
-		sut.Close();
-
 		// Assert
 		highlight
 			.Should()
@@ -1333,8 +1303,6 @@ internal sealed class EditorWindowTests
 			.Execute(file);
 
 		IBrush? highlight = item.Background;
-
-		sut.Close();
 
 		// Assert
 		highlight
@@ -1381,8 +1349,6 @@ internal sealed class EditorWindowTests
 		viewModel
 			.CopyNameCommand
 			.Execute(file);
-
-		sut.Close();
 
 		// Assert
 		await clipboardWriter
@@ -1438,8 +1404,6 @@ internal sealed class EditorWindowTests
 
 		// Act
 		sut.PressContentSearchKeys();
-
-		sut.Close();
 
 		// Assert
 		viewModel.ContentSearch.IsOpen
@@ -1497,8 +1461,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool isFocused = FindContentSearchBox(sut).IsFocused;
-
-		sut.Close();
 
 		// Assert
 		isFocused
@@ -1595,8 +1557,6 @@ internal sealed class EditorWindowTests
 		bool? folderShown = sut
 			.FindRowCheckBox(folder)!
 			.IsChecked;
-
-		sut.Close();
 
 		// Assert
 		folderShown
@@ -1706,8 +1666,6 @@ internal sealed class EditorWindowTests
 			.FindRowCheckBox(folder)!
 			.IsChecked;
 
-		sut.Close();
-
 		// Assert
 		folderShown
 			.Should()
@@ -1771,8 +1729,6 @@ internal sealed class EditorWindowTests
 		await viewModel
 			.DeleteCommand
 			.ExecuteAsync(null);
-
-		sut.Close();
 
 		// Assert
 		await deletion.Received(1).DeleteAsync(
@@ -1860,8 +1816,6 @@ internal sealed class EditorWindowTests
 			Logger.Sink = previous;
 		}
 
-		sut.Close();
-
 		// Assert
 		shownFiles
 			.Should()
@@ -1917,8 +1871,6 @@ internal sealed class EditorWindowTests
 		item
 			.ContextFlyout?
 			.Hide();
-
-		sut.Close();
 
 		// Assert
 		isOpen
@@ -2005,8 +1957,6 @@ internal sealed class EditorWindowTests
 			.UIThread
 			.RunJobs();
 
-		sut.Close();
-
 		// Assert
 		viewModel.EditingFiles.Items
 			.Should()
@@ -2072,8 +2022,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
-
-		sut.Close();
 
 		// Assert
 		wasOpened
@@ -2145,8 +2093,6 @@ internal sealed class EditorWindowTests
 			.Text;
 
 		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-
-		sut.Close();
 
 		// Assert
 		isOpenAfterFirst
@@ -2250,8 +2196,6 @@ internal sealed class EditorWindowTests
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
-		sut.Close();
-
 		// Assert
 		wasFocusInside
 			.Should()
@@ -2327,8 +2271,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
-
-		sut.Close();
 
 		// Assert
 		wasButtonFocused
@@ -2421,8 +2363,6 @@ internal sealed class EditorWindowTests
 
 		bool isOpened = viewModel.IsRightSideSheetOpened;
 
-		sut.Close();
-
 		// Assert
 		isOpened
 			.Should()
@@ -2496,8 +2436,6 @@ internal sealed class EditorWindowTests
 
 		bool isExpanded = sut.FindTreeItem(folder) is { IsExpanded: true };
 
-		sut.Close();
-
 		// Assert
 		isExpanded
 			.Should()
@@ -2551,8 +2489,6 @@ internal sealed class EditorWindowTests
 
 		// Act
 		item.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
-
-		sut.Close();
 
 		// Assert
 		await propertyWriter
@@ -2621,8 +2557,6 @@ internal sealed class EditorWindowTests
 
 		bool isFileShown = sut.FindTreeItem(file) is { IsEffectivelyVisible: true };
 
-		sut.Close();
-
 		// Assert
 		states
 			.Should()
@@ -2672,8 +2606,6 @@ internal sealed class EditorWindowTests
 		bool hasTip = ToolTip.GetTip(sut.ClipboardHistorySeeding) is not null;
 
 		bool showsTipWhileDisabled = ToolTip.GetShowOnDisabled(sut.ClipboardHistorySeeding);
-
-		sut.Close();
 
 		// Assert
 		isItemEnabled
@@ -2726,8 +2658,6 @@ internal sealed class EditorWindowTests
 			.FindRowCheckBox(file)!
 			.IsVisible;
 
-		sut.Close();
-
 		// Assert
 		isVisible
 			.Should()
@@ -2769,8 +2699,6 @@ internal sealed class EditorWindowTests
 
 		// Act
 		viewModel.ShownNodes.Single().IsSelected = true;
-
-		window.Close();
 
 		// Assert
 		await propertyWriter
@@ -2819,8 +2747,6 @@ internal sealed class EditorWindowTests
 		// Act
 		viewModel.ShownNodes.Single().IsSelected = true;
 
-		window.Close();
-
 		// Assert
 		await propertyWriter
 			.DidNotReceive()
@@ -2866,8 +2792,6 @@ internal sealed class EditorWindowTests
 		// Act
 		viewModel.ShownNodes.Single().IsSelected = true;
 
-		window.Close();
-
 		// Assert
 		await propertyWriter
 			.Received(1)
@@ -2905,8 +2829,6 @@ internal sealed class EditorWindowTests
 		// Act
 		FindNavigationColumn(sut).Width = new GridLength(222.0);
 
-		sut.Close();
-
 		// Assert
 		viewModel.NavigationColumnWidth
 			.Should()
@@ -2942,8 +2864,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		GridLength width = FindNavigationColumn(sut).Width;
-
-		sut.Close();
 
 		// Assert
 		width
@@ -3009,8 +2929,6 @@ internal sealed class EditorWindowTests
 		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
 
 		bool isSelected = sut.FindTreeItem(file)!.IsSelected;
-
-		sut.Close();
 
 		// Assert
 		isFileMenuOpen
@@ -3093,8 +3011,6 @@ internal sealed class EditorWindowTests
 
 		bool isSelected = item.IsSelected;
 
-		sut.Close();
-
 		// Assert
 		isFolderMenuOpen
 			.Should()
@@ -3152,8 +3068,6 @@ internal sealed class EditorWindowTests
 		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
-
-		sut.Close();
 
 		// Assert
 		viewModel.SelectedNode!.Model
@@ -3220,8 +3134,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool[] afterAction = [addButton.IsEffectivelyEnabled, sut.MultipleSelectionSwitch.IsEffectivelyEnabled];
-
-		sut.Close();
 
 		// Assert
 		duringAction
@@ -3314,8 +3226,6 @@ internal sealed class EditorWindowTests
 		{
 			Logger.Sink = previous;
 		}
-
-		sut.Close();
 
 		// Assert
 		shownFiles
@@ -3419,8 +3329,6 @@ internal sealed class EditorWindowTests
 		{
 			Logger.Sink = previous;
 		}
-
-		sut.Close();
 
 		// Assert
 		isMenuOpen
@@ -3606,8 +3514,6 @@ internal sealed class EditorWindowTests
 				.Select(static x => new ShownItem((ExplorerItemDtoBase)x.DataContext!, x.FindAncestorOfType<TreeViewItem>()!.ItemCount))
 		];
 
-		sut.Close();
-
 		// Assert
 		shown
 			.Should()
@@ -3671,8 +3577,6 @@ internal sealed class EditorWindowTests
 
 		CopyHistoryViewModel? list = viewModel.CopyHistoryList;
 
-		sut.Close();
-
 		// Assert
 		shown
 			.Should()
@@ -3727,8 +3631,6 @@ internal sealed class EditorWindowTests
 				.OfType<Control>()
 				.Where(x => x is ExecutingFilesView or CopyHistoryView)
 		];
-
-		sut.Close();
 
 		// Assert
 		shown
@@ -3819,8 +3721,6 @@ internal sealed class EditorWindowTests
 			Logger.Sink = previous;
 		}
 
-		sut.Close();
-
 		// Assert
 		shownFiles
 			.Should()
@@ -3868,8 +3768,6 @@ internal sealed class EditorWindowTests
 		await Dispatcher
 			.UIThread
 			.RunJobsUntilAsync(() => viewModel.SelectedNode?.Model == file);
-
-		sut.Close();
 
 		// Assert
 		viewModel.SelectedNode!.Model
@@ -3951,8 +3849,6 @@ internal sealed class EditorWindowTests
 			IsHighlighted(sut, file, inner)
 		];
 
-		sut.Close();
-
 		// Assert
 		states
 			.Should()
@@ -4004,8 +3900,6 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		bool isShown = sut.FindTreeItem(shown) is { IsEffectivelyVisible: true };
-
-		sut.Close();
 
 		// Assert
 		isShown
@@ -4077,8 +3971,6 @@ internal sealed class EditorWindowTests
 			sut.FindTreeItem(inner) is { IsExpanded: true },
 			sut.FindTreeItem(file) is { IsEffectivelyVisible: true }
 		];
-
-		sut.Close();
 
 		// Assert
 		states
@@ -4168,8 +4060,6 @@ internal sealed class EditorWindowTests
 
 		IBrush? highlight = item.Background;
 
-		sut.Close();
-
 		// Assert
 		highlight
 			.Should()
@@ -4223,8 +4113,6 @@ internal sealed class EditorWindowTests
 		time.RunJobsFor(PastThePause);
 
 		IBrush? highlight = item.Background;
-
-		sut.Close();
 
 		// Assert
 		highlight
@@ -4297,8 +4185,6 @@ internal sealed class EditorWindowTests
 			viewModel.SelectedNode?.Model == file,
 			sut.FindTreeItem(file) is { IsSelected: true }
 		];
-
-		sut.Close();
 
 		// Assert
 		states

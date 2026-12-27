@@ -94,8 +94,6 @@ internal sealed class PasswordBoxViewTests
 
 		ScrollViewer? scroller = buttons.FindAncestorOfType<ScrollViewer>();
 
-		window.Close();
-
 		// Assert
 		bottom
 			.Should()
@@ -139,8 +137,6 @@ internal sealed class PasswordBoxViewTests
 			.OfType<TextBlock>()
 			.Single(x => x.Text == header)
 			.TextTrimming;
-
-		window.Close();
 
 		trimming
 			.Should()
@@ -271,8 +267,6 @@ internal sealed class PasswordBoxViewTests
 
 		double buttonsTop = GetRect(buttons, host).Top;
 
-		window.Close();
-
 		// Assert
 		messageBottom
 			.Should()
@@ -332,8 +326,6 @@ internal sealed class PasswordBoxViewTests
 		double barLeft = GetRect(scrollBar, host).Left;
 
 		double inputRight = GetRect(view.PasswordInput, host).Right;
-
-		window.Close();
 
 		// Assert
 		inputRight

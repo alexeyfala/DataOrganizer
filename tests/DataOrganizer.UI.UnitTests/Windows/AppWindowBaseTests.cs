@@ -87,8 +87,6 @@ internal sealed class AppWindowBaseTests
 		window.ClientSize
 			.Should()
 			.Be(new Size(640, 480));
-
-		window.Close();
 	}
 	#endregion
 

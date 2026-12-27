@@ -82,8 +82,6 @@ internal sealed class ConsoleWindowTests
 		// Act
 		sut.PressContentSearchKeys();
 
-		sut.Close();
-
 		WeakReferenceMessenger
 			.Default
 			.UnregisterAll(this);

@@ -593,8 +593,6 @@ internal sealed class NotepadWindowTests
 		// Act
 		sut.PressContentSearchKeys();
 
-		sut.Close();
-
 		// Assert
 		requests
 			.Should()
@@ -658,8 +656,6 @@ internal sealed class NotepadWindowTests
 
 		// Act
 		sut.PressContentSearchKeys();
-
-		sut.Close();
 
 		WeakReferenceMessenger
 			.Default

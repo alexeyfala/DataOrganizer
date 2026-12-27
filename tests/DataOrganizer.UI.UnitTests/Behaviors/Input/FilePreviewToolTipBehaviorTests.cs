@@ -101,8 +101,6 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
-		window.Close();
-
 		// Assert
 		exceptionHandler
 			.Received(1)
@@ -164,8 +162,6 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
 		object? tip = ToolTip.GetTip(target);
-
-		window.Close();
 
 		// Assert
 		tip
@@ -234,8 +230,6 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		// Act
 		time.Advance(TimeSpan.FromMilliseconds(Delay));
 
-		window.Close();
-
 		// Assert
 		await reader
 			.Received(1)
@@ -302,8 +296,6 @@ internal sealed class FilePreviewToolTipBehaviorTests
 
 		ToolTip.SetIsOpen(target, false);
 
-		window.Close();
-
 		// Assert
 		tip
 			.Should()
@@ -355,8 +347,6 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		window.MouseMove(Outside);
 
 		object? tip = ToolTip.GetTip(target);
-
-		window.Close();
 
 		// Assert
 		tip

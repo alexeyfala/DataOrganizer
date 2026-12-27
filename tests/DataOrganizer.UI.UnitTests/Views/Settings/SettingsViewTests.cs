@@ -83,11 +83,6 @@ internal sealed class SettingsViewTests
 
 		bool isClosed = dialogClosed.IsCompleted;
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		mainWindow.Close();
-
-		notepadWindow.Close();
-
 		// Assert
 		isClosed
 			.Should()

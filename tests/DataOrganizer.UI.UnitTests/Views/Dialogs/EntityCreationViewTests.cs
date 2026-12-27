@@ -52,8 +52,6 @@ internal sealed class EntityCreationViewTests
 			.Single(x => x.Text == header)
 			.TextTrimming;
 
-		window.Close();
-
 		trimming
 			.Should()
 			.Be(TextTrimming.CharacterEllipsis);

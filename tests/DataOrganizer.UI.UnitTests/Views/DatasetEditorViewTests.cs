@@ -2353,8 +2353,6 @@ internal sealed class DatasetEditorViewTests
 
 		bool[] expanded = [.. viewModel.Records.OfType<RecordsGroup>().Select(static x => x.IsExpanded)];
 
-		window.Close();
-
 		// Assert
 		isRecordMenuOpen
 			.Should()

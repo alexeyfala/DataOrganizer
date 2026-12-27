@@ -130,8 +130,6 @@ internal sealed class CopyHistoryViewTests
 			.UIThread
 			.RunJobsUntilAsync(() => fileTextCopier.ReceivedCalls().Any());
 
-		window.Close();
-
 		// Assert
 		await fileTextCopier
 			.Received(1)
@@ -227,8 +225,6 @@ internal sealed class CopyHistoryViewTests
 
 		IBrush? highlight = item.Background;
 
-		window.Close();
-
 		// Assert
 		highlight
 			.Should()
@@ -299,8 +295,6 @@ internal sealed class CopyHistoryViewTests
 			.UIThread
 			.RunJobs();
 
-		window.Close();
-
 		// Assert
 		viewModel.SelectedItem
 			.Should()
@@ -359,8 +353,6 @@ internal sealed class CopyHistoryViewTests
 			.RunJobs();
 
 		bool isEnabled = FindCopyButton(window, viewModel, file).IsEffectivelyEnabled;
-
-		window.Close();
 
 		// Assert
 		isEnabled
@@ -443,8 +435,6 @@ internal sealed class CopyHistoryViewTests
 		bool isTextMenuOpen = note.GetNoteText().ContextFlyout!.IsOpen;
 
 		FileDto? selected = viewModel.SelectedItem;
-
-		window.Close();
 
 		// Assert
 		isFileMenuOpen
@@ -550,8 +540,6 @@ internal sealed class CopyHistoryViewTests
 		object? tip = ToolTip.GetTip(icon);
 
 		ToolTip.SetIsOpen(icon, false);
-
-		window.Close();
 
 		// Assert
 		tip

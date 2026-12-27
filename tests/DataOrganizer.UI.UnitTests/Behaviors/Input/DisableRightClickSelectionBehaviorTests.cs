@@ -75,8 +75,6 @@ internal sealed class DisableRightClickSelectionBehaviorTests
 		// Act
 		window.Click(window.CenterOf(content), MouseButton.Right);
 
-		window.Close();
-
 		// Assert
 		presses
 			.Should()
@@ -112,8 +110,6 @@ internal sealed class DisableRightClickSelectionBehaviorTests
 
 		// Act
 		window.Click(new Point(ElementSize / 2.0, ElementSize / 2.0), MouseButton.Right);
-
-		window.Close();
 
 		// Assert
 		presses

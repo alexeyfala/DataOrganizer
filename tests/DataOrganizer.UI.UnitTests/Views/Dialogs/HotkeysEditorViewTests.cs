@@ -167,8 +167,6 @@ internal sealed class HotkeysEditorViewTests
 			KeyModifiers = modifiers,
 			RoutedEvent = routedEvent
 		});
-
-		window.Close();
 	}
 	#endregion
 }

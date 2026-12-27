@@ -56,8 +56,6 @@ internal sealed class SelectedFavoritesViewTests
 
 		SelectedFavoritesView view = (SelectedFavoritesView)window.Content!;
 
-		window.Close();
-
 		// Assert
 		view.CategoriesList.ItemsSource
 			.Should()
@@ -90,8 +88,6 @@ internal sealed class SelectedFavoritesViewTests
 
 		// Act
 		view.CategorySearchInput.Text = search;
-
-		window.Close();
 
 		// Assert
 		viewModel.CategorySearch
@@ -194,8 +190,6 @@ internal sealed class SelectedFavoritesViewTests
 
 		IBrush? highlight = item.Background;
 
-		window.Close();
-
 		// Assert
 		highlight
 			.Should()
@@ -229,8 +223,6 @@ internal sealed class SelectedFavoritesViewTests
 		// Act
 		view.FavoriteSearchInput.Text = search;
 
-		window.Close();
-
 		// Assert
 		viewModel.FavoriteSearch
 			.Should()
@@ -252,8 +244,6 @@ internal sealed class SelectedFavoritesViewTests
 		Window window = Show(viewModel, navigationColumnWidth: 150.0);
 
 		SelectedFavoritesView view = (SelectedFavoritesView)window.Content!;
-
-		window.Close();
 
 		// Assert
 		view.FavoritesList.ItemsSource
@@ -278,8 +268,6 @@ internal sealed class SelectedFavoritesViewTests
 		// Act
 		FindNavigationColumn(window).Width = new GridLength(222.0);
 
-		window.Close();
-
 		// Assert
 		viewModel.NavigationColumnWidth
 			.Should()
@@ -302,8 +290,6 @@ internal sealed class SelectedFavoritesViewTests
 		Window window = Show(viewModel, navigationColumnWidth: 150.0);
 
 		GridLength width = FindNavigationColumn(window).Width;
-
-		window.Close();
 
 		// Assert
 		width
@@ -404,8 +390,6 @@ internal sealed class SelectedFavoritesViewTests
 		FavoriteCategory? selected = viewModel.SelectedCategory;
 
 		FavoriteCategory[] order = [.. viewModel.Categories];
-
-		window.Close();
 
 		// Assert
 		isCategoryMenuOpen
@@ -515,8 +499,6 @@ internal sealed class SelectedFavoritesViewTests
 
 		FileDto? selected = viewModel.SelectedFavorite;
 
-		window.Close();
-
 		// Assert
 		isFavoriteMenuOpen
 			.Should()
@@ -561,8 +543,6 @@ internal sealed class SelectedFavoritesViewTests
 			.RunJobs();
 
 		GridLength width = FindNavigationColumn(window).Width;
-
-		window.Close();
 
 		// Assert
 		width

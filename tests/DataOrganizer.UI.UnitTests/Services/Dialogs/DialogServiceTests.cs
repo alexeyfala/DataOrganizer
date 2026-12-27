@@ -271,7 +271,7 @@ internal sealed class DialogServiceTests
 
 		string? header = viewModel.Header;
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		// The request ends with its dialog.
 		DialogHost.Close(DialogHostIdentifiers.Main);
 
 		Dispatcher
@@ -279,8 +279,6 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		await task;
-
-		window.Close();
 
 		// Assert
 		header
@@ -352,9 +350,6 @@ internal sealed class DialogServiceTests
 		// Act
 		Task<EditingHotkeysResult> task = sut.EditHotkeysAsync("file.txt", []);
 
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		EditingHotkeysResult result = await task.WithHangLimitAsync();
 
@@ -424,9 +419,6 @@ internal sealed class DialogServiceTests
 
 		bool isOpen = host.IsOpen;
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		isOpen
 			.Should()
@@ -494,9 +486,6 @@ internal sealed class DialogServiceTests
 			.CloseSensitive(DialogHostIdentifiers.Main);
 
 		bool isOpen = host.IsOpen;
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isOpen
@@ -577,11 +566,6 @@ internal sealed class DialogServiceTests
 
 		bool isMainHostOpen = mainHost.IsOpen;
 
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		mainWindow.Close();
-
-		notepadWindow.Close();
-
 		// Assert
 		isNotepadHostOpen
 			.Should()
@@ -654,15 +638,6 @@ internal sealed class DialogServiceTests
 
 		KeyValueInput? input = await task;
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
-		DialogHost.Close(DialogHostIdentifiers.Main);
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		window.Close();
-
 		// Assert
 		input
 			.Should()
@@ -727,7 +702,7 @@ internal sealed class DialogServiceTests
 			.Should()
 			.Be(NoteHeaderBuilder.Build(name));
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		// The request ends with its dialog.
 		await viewModel
 			.CancelCommand
 			.ExecuteAsync(null);
@@ -737,8 +712,6 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		await task;
-
-		window.Close();
 	}
 
 	/// <summary>
@@ -797,9 +770,6 @@ internal sealed class DialogServiceTests
 			.CloseSensitive(DialogHostIdentifiers.Main);
 
 		bool isOpen = host.IsOpen;
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isOpen
@@ -882,9 +852,6 @@ internal sealed class DialogServiceTests
 
 		// Act
 		Task<PinnedSecret> task = sut.RequestPasswordAsync("header");
-
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		using PinnedSecret password = await task.WithHangLimitAsync();
@@ -992,9 +959,6 @@ internal sealed class DialogServiceTests
 
 		bool isOpen = host.IsOpen;
 
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
-
 		// Assert
 		isOpen
 			.Should()
@@ -1052,9 +1016,6 @@ internal sealed class DialogServiceTests
 		Dispatcher
 			.UIThread
 			.RunJobs();
-
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		viewModel.IsCancelButtonVisible
@@ -1137,9 +1098,6 @@ internal sealed class DialogServiceTests
 
 		// Act
 		Task<bool> task = sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
-
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		bool answer = await task.WithHangLimitAsync();
@@ -1236,9 +1194,6 @@ internal sealed class DialogServiceTests
 
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		notepadWindow.Close();
-
 		// Assert
 		isNotepadHostOpen
 			.Should()
@@ -1300,9 +1255,6 @@ internal sealed class DialogServiceTests
 			.CloseSensitive(DialogHostIdentifiers.Main);
 
 		bool isOpen = host.IsOpen;
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		isOpen
@@ -1384,11 +1336,6 @@ internal sealed class DialogServiceTests
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
 		bool isPopupOpen = viewModel.IsPopupOpen;
-
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		favoritesWindow.Close();
-
-		notepadWindow.Close();
 
 		// Assert
 		isFavoritesHostOpen
@@ -1472,11 +1419,6 @@ internal sealed class DialogServiceTests
 
 		bool isNotepadHostOpen = notepadHost.IsOpen;
 
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		mainWindow.Close();
-
-		notepadWindow.Close();
-
 		// Assert
 		isMainHostOpen
 			.Should()
@@ -1555,11 +1497,6 @@ internal sealed class DialogServiceTests
 
 		bool isMainHostOpen = mainHost.IsOpen;
 
-		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
-		mainWindow.Close();
-
-		notepadWindow.Close();
-
 		// Assert
 		isNotepadHostOpen
 			.Should()
@@ -1623,7 +1560,7 @@ internal sealed class DialogServiceTests
 
 		string? header = viewModel.Header;
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		// The request ends with its dialog.
 		await viewModel
 			.CancelCommand
 			.ExecuteAsync(null);
@@ -1633,8 +1570,6 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		await task;
-
-		window.Close();
 
 		// Assert
 		header
@@ -1693,7 +1628,7 @@ internal sealed class DialogServiceTests
 
 		string? header = viewModel.Header;
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		// The request ends with its dialog.
 		await viewModel
 			.CancelCommand
 			.ExecuteAsync(null);
@@ -1703,8 +1638,6 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		await task;
-
-		window.Close();
 
 		// Assert
 		header
@@ -1769,7 +1702,7 @@ internal sealed class DialogServiceTests
 
 		string header = viewModel.Header;
 
-		// The dialog and the window are closed here, otherwise the host leaks into the following tests.
+		// The request ends with its dialog.
 		DialogHost.Close(DialogHostIdentifiers.Main);
 
 		Dispatcher
@@ -1777,8 +1710,6 @@ internal sealed class DialogServiceTests
 			.RunJobs();
 
 		await task;
-
-		window.Close();
 
 		// Assert
 		header
@@ -1887,9 +1818,6 @@ internal sealed class DialogServiceTests
 		// Assert
 		await showTask;
 
-		// Closed before the assertion, otherwise the host leaks into the following tests.
-		window.Close();
-
 		AppSettings? saved = await viewModelMock
 			.Create<SettingsSession>()
 			.EndAsync();
@@ -1972,9 +1900,6 @@ internal sealed class DialogServiceTests
 
 		// Act
 		Task task = sut.ShowSettingsAsync();
-
-		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
-		window.Close();
 
 		// Assert
 		task.IsCompletedSuccessfully

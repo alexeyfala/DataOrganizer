@@ -38,7 +38,7 @@ internal sealed class InputSourceHelperTests
 			}
 		};
 
-		Window window = HeadlessWindow.Show(element);
+		HeadlessWindow.Show(element);
 
 		popup.Open();
 
@@ -48,8 +48,6 @@ internal sealed class InputSourceHelperTests
 
 		// Act
 		bool result = InputSourceHelper.IsFromVisualSubtree(element, content);
-
-		window.Close();
 
 		// Assert
 		result

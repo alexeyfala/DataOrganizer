@@ -120,8 +120,6 @@ internal sealed class ExpanderDoubleClickToggleBehaviorTests
 		// Act
 		window.Click(window.CenterOf(content));
 
-		window.Close();
-
 		// Assert
 		presses
 			.Should()

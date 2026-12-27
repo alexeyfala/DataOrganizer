@@ -81,8 +81,6 @@ internal sealed class KeyValueInputViewTests
 		// Assert
 		TextTrimming trimming = view.HeaderText.TextTrimming;
 
-		window.Close();
-
 		trimming
 			.Should()
 			.Be(TextTrimming.CharacterEllipsis);
@@ -130,8 +128,6 @@ internal sealed class KeyValueInputViewTests
 		string name = ControlAutomationPeer
 			.CreatePeerForElement(view.HeaderText)
 			.GetName();
-
-		window.Close();
 
 		shown
 			.Should()
@@ -329,8 +325,6 @@ internal sealed class KeyValueInputViewTests
 		// Assert
 		object[] shown = [.. DataValidationErrors.GetErrors(input) ?? []];
 
-		window.Close();
-
 		shown
 			.Should()
 			.Equal(error);
@@ -387,8 +381,6 @@ internal sealed class KeyValueInputViewTests
 
 		// Assert
 		bool hasErrors = DataValidationErrors.GetHasErrors(input);
-
-		window.Close();
 
 		shown
 			.Should()

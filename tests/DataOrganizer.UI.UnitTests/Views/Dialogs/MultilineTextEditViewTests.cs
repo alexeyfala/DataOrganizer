@@ -58,8 +58,6 @@ internal sealed class MultilineTextEditViewTests
 			.Single(x => x.Text == header)
 			.TextTrimming;
 
-		window.Close();
-
 		trimming
 			.Should()
 			.Be(TextTrimming.CharacterEllipsis);
@@ -117,8 +115,6 @@ internal sealed class MultilineTextEditViewTests
 		string inputName = ControlAutomationPeer
 			.CreatePeerForElement(input)
 			.GetName();
-
-		window.Close();
 
 		headerName
 			.Should()

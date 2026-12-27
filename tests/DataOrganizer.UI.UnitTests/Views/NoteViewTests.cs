@@ -119,7 +119,7 @@ internal sealed class NoteViewTests
 		};
 
 		// The note belongs to an element with a menu of its own, as a row of the tree or of a dataset.
-		Window window = HeadlessWindow.Show(new Border
+		HeadlessWindow.Show(new Border
 		{
 			Child = sut,
 			ContextFlyout = ownerMenu
@@ -142,8 +142,6 @@ internal sealed class NoteViewTests
 
 		bool isOpen = ownerMenu.IsOpen;
 
-		window.Close();
-
 		// Assert
 		isOpen
 			.Should()
@@ -162,7 +160,7 @@ internal sealed class NoteViewTests
 			Note = "Note"
 		};
 
-		Window window = HeadlessWindow.Show(sut);
+		HeadlessWindow.Show(sut);
 
 		sut.OpenNote();
 
@@ -181,8 +179,6 @@ internal sealed class NoteViewTests
 		bool isOpen = popup.IsOpen;
 
 		string? displayedNote = sut.DisplayedNote;
-
-		window.Close();
 
 		// Assert
 		isOpen
@@ -378,8 +374,6 @@ internal sealed class NoteViewTests
 			.Single(x => x.Text == header)
 			.TextTrimming;
 
-		window.Close();
-
 		trimming
 			.Should()
 			.Be(TextTrimming.CharacterEllipsis);
@@ -431,8 +425,6 @@ internal sealed class NoteViewTests
 		string name = ControlAutomationPeer
 			.CreatePeerForElement(shown)
 			.GetName();
-
-		window.Close();
 
 		name
 			.Should()
@@ -491,8 +483,6 @@ internal sealed class NoteViewTests
 		bool isOpen = menu.IsOpen;
 
 		Control? target = menu.Target;
-
-		window.Close();
 
 		isOpen
 			.Should()

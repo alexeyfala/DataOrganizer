@@ -68,9 +68,6 @@ internal sealed class YesNoCancelBoxViewTests
 
 		YesNoCancelAnswer actual = await answer;
 
-		// Closed before the assertion, otherwise a failure leaves the window to the following tests.
-		window.Close();
-
 		// Assert
 		YesNoCancelAnswer expected = variant == YesNoCancelButtons.YesNo
 			? YesNoCancelAnswer.No
@@ -124,8 +121,6 @@ internal sealed class YesNoCancelBoxViewTests
 		string name = ControlAutomationPeer
 			.CreatePeerForElement(question)
 			.GetName();
-
-		window.Close();
 
 		name
 			.Should()
