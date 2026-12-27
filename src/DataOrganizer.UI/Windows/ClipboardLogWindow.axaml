@@ -191,24 +191,12 @@
 				<ScrollViewer
 					Grid.Row="3"
 					Margin="0.0,10.0,0.0,0.0"
+					Classes="GutterScrollViewerStyle"
 					HorizontalScrollBarVisibility="Disabled"
 					VerticalScrollBarVisibility="Auto">
 					<ItemsControl
 						ItemTemplate="{StaticResource ClipboardEntryItemTemplate}"
 						ItemsSource="{Binding VisibleEntries, Mode=OneTime}">
-
-						<ItemsControl.Margin>
-							<MultiBinding Converter="{x:Static converters:AppConverters.ScrollGutter}">
-								<Binding
-									Mode="OneWay"
-									Path="$parent[ScrollViewer].Extent.Height" />
-
-								<Binding
-									Mode="OneWay"
-									Path="$parent[ScrollViewer].Viewport.Height" />
-							</MultiBinding>
-						</ItemsControl.Margin>
-
 						<ItemsControl.ItemsPanel>
 							<ItemsPanelTemplate>
 								<StackPanel
