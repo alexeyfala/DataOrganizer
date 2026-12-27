@@ -1841,7 +1841,8 @@ internal sealed partial class EditorViewModel :
 	/// </summary>
 	private void Highlight(ExplorerItemDtoBase dto)
 	{
-		if (_nodes.FindNode(dto) is not { } node)
+		// The window may have closed while the contents were copied.
+		if (IsDisposed || _nodes.FindNode(dto) is not { } node)
 		{
 			return;
 		}

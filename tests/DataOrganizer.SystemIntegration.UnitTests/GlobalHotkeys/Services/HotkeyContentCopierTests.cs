@@ -1,11 +1,9 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
-using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
-using DataOrganizer.Hierarchy.Favorites.Messages;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Helpers;
@@ -27,8 +25,8 @@ internal sealed class HotkeyContentCopierTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="HotkeyContentCopier.CopyAsync" />: the main window comes back with its favorites before the copy of an
-	/// encrypted file, for the password of its keeper.
+	/// <see cref="HotkeyContentCopier.CopyAsync" />: the main window comes back before the copy of an encrypted file, for the
+	/// password of its keeper.
 	/// </summary>
 	[Test]
 	public async Task CopyAsync_Brings_Back_The_Main_Window_For_An_Encrypted_File()
@@ -38,25 +36,32 @@ internal sealed class HotkeyContentCopierTests
 
 		List<string> steps = [];
 
-		IMessenger messenger = new StrongReferenceMessenger();
-
-		messenger.Register<ShowFavoritesMessage>(this, (_, _) => steps.Add("favorites"));
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IFileTextCopier fileTextCopier = Substitute.For<IFileTextCopier>();
+
 			IMainWindowActivator mainWindowActivator = Substitute.For<IMainWindowActivator>();
+
+			fileTextCopier
+				.CopyAsync(file, Arg.Any<string>())
+				.Returns(_ =>
+				{
+					steps.Add("copy");
+
+					return FileTextStatus.Closed;
+				});
 
 			mainWindowActivator
 				.When(x => x.ActivateMainWindow())
 				.Do(_ => steps.Add("activate"));
+
+			builder.RegisterInstance(fileTextCopier);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
 				.As<IDispatcherAccessor>();
 
 			builder.RegisterInstance(mainWindowActivator);
-
-			builder.RegisterInstance(messenger);
 		});
 
 		HotkeyContentCopier sut = mock.Create<HotkeyContentCopier>();
@@ -67,7 +72,7 @@ internal sealed class HotkeyContentCopierTests
 		// Assert
 		steps
 			.Should()
-			.Equal("activate", "favorites");
+			.Equal("activate", "copy");
 	}
 
 	/// <summary>

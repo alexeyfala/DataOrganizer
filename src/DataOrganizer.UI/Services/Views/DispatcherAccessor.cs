@@ -74,9 +74,9 @@ internal sealed class DispatcherAccessor : IDispatcherAccessor
 	}
 
 	/// <inheritdoc />
-	public Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func, UiPriority priority = default)
+	public Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func)
 	{
-		return PostAsync<Task<TResult>>(func, priority).Unwrap();
+		return PostAsync<Task<TResult>>(func).Unwrap();
 	}
 	#endregion
 

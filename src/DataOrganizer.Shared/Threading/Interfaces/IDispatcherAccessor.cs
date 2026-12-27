@@ -34,9 +34,9 @@ public interface IDispatcherAccessor
 	Task<TResult> PostAsync<TResult>(Func<TResult> func, UiPriority priority = default);
 
 	/// <summary>
-	/// Posts an asynchronous <paramref name="func"/> that is started on the dispatcher thread
-	/// at the specified <paramref name="priority"/> and returns its unwrapped result.
+	/// Posts an asynchronous <paramref name="func"/> that is started on the dispatcher thread and returns its unwrapped
+	/// result.
 	/// </summary>
-	Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func, UiPriority priority = default);
+	Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func);
 	#endregion
 }

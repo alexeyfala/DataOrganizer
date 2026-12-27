@@ -6,7 +6,9 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Notes.Helpers;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -16,19 +18,25 @@ using DataOrganizer.Infrastructure.Settings.Services;
 using DataOrganizer.Infrastructure.UnitTests.Settings.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Helpers;
-using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Services.Dialogs;
 using DataOrganizer.UI.Services.Views;
+using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels.Dialogs;
+using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Views.Dialogs;
 using DataOrganizer.UI.Views.Settings;
+using DataOrganizer.UI.Windows;
+using DataOrganizer.Workflows.AppLifecycle.Services;
 using DialogHostAvalonia;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Dialogs;
@@ -280,6 +288,85 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
+	/// <see cref="DialogService.EditHotkeysAsync" />: a call that comes while the main host shows a dialog saves nothing and
+	/// stops the global hook that its editor started.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditHotkeysAsync_Saves_Nothing_Over_An_Open_Dialog()
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		IGlobalHookRunner hookRunner = Substitute.For<IGlobalHookRunner>();
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder => builder.RegisterInstance(hookRunner));
+
+		HotkeysEditorViewModel viewModel = viewModelMock.Create<HotkeysEditorViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<HotkeysEditorViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<HotkeysEditorView>(Arg.Any<object[]>())
+				.Returns(new HotkeysEditorView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(new TextBlock(), host);
+
+		// Act
+		Task<EditingHotkeysResult> task = sut.EditHotkeysAsync("file.txt", []);
+
+		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		EditingHotkeysResult result = await task.WithHangLimitAsync();
+
+		result.IsSaved
+			.Should()
+			.BeFalse();
+
+		await hookRunner
+			.Received(1)
+			.StopAsync();
+	}
+
+	/// <summary>
 	/// <see cref="DialogService.RequestKeyValueInputAsync" />: the dialog opens in the host named by the parameters, while
 	/// the main window has a host of its own.
 	/// </summary>
@@ -518,23 +605,54 @@ internal sealed class DialogServiceTests
 
 	/// <summary>
 	/// <see cref="DialogService.RequestPasswordAsync" />: a request that comes while the main host shows a dialog gets no
-	/// password and builds no dialog.
+	/// password, and nothing fails on the way.
 	/// </summary>
-	[Test]
+	[AvaloniaTest]
 	public async Task RequestPasswordAsync_Gives_No_Password_Over_An_Open_Dialog()
 	{
 		// Arrange
-		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		List<Task> watched = [];
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			// The host refuses a second dialog with a failed task.
+			exceptionHandler.Watch(Arg.Do<Task>(watched.Add));
+
+			builder.RegisterInstance(exceptionHandler);
+		});
+
+		PasswordBoxViewModel viewModel = viewModelMock.Create<PasswordBoxViewModel>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
 
-			dialogCloser
-				.FindShownDialog(DialogHostIdentifiers.Main)
-				.Returns(Substitute.For<IShownDialog>());
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
 
-			builder.RegisterInstance(dialogCloser);
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<PasswordBoxViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<PasswordBoxView>(Arg.Any<object[]>())
+				.Returns(new PasswordBoxView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
 
 			builder
 				.RegisterType<InlineDispatcherAccessor>()
@@ -545,17 +663,35 @@ internal sealed class DialogServiceTests
 
 		DialogService sut = mock.Create<DialogService>();
 
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(new TextBlock(), host);
+
 		// Act
-		using PinnedSecret password = await sut.RequestPasswordAsync("header");
+		Task<PinnedSecret> task = sut.RequestPasswordAsync("header");
+
+		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
+		window.Close();
 
 		// Assert
+		using PinnedSecret password = await task.WithHangLimitAsync();
+
 		password.IsEmpty
 			.Should()
 			.BeTrue();
 
-		viewFactory
-			.DidNotReceive()
-			.CreateViewModel<PasswordBoxViewModel>();
+		watched
+			.Should()
+			.OnlyContain(static x => x.IsCompletedSuccessfully);
 	}
 
 	/// <summary>
@@ -585,7 +721,7 @@ internal sealed class DialogServiceTests
 		// Assert
 		await dispatcher
 			.Received(1)
-			.PostAsync(Arg.Any<Func<Task<PinnedSecret>>>(), Arg.Any<UiPriority>());
+			.PostAsync(Arg.Any<Func<Task<PinnedSecret>>>());
 
 		viewFactory
 			.DidNotReceive()
@@ -658,46 +794,90 @@ internal sealed class DialogServiceTests
 	}
 
 	/// <summary>
-	/// <see cref="DialogService.RequestYesNoAsync" />: a question that comes while its host shows a dialog is answered «No»
-	/// and builds no dialog.
+	/// <see cref="DialogService.RequestYesNoAsync" />: a question that comes while its host shows a dialog is answered «No»,
+	/// and nothing fails on the way.
 	/// </summary>
-	[Test]
+	[AvaloniaTest]
 	public async Task RequestYesNoAsync_Answers_No_Over_An_Open_Dialog()
 	{
 		// Arrange
-		IViewFactory viewFactory = Substitute.For<IViewFactory>();
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Notepad
+		};
+
+		List<Task> watched = [];
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			// The host refuses a second dialog with a failed task.
+			exceptionHandler.Watch(Arg.Do<Task>(watched.Add));
+
+			builder.RegisterInstance(exceptionHandler);
+		});
+
+		YesNoCancelBoxViewModel viewModel = viewModelMock.Create<YesNoCancelBoxViewModel>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
 
-			// A substitute would return a dialog of its own.
-			dialogCloser
-				.FindShownDialog(DialogHostIdentifiers.Main)
-				.Returns((IShownDialog?)null);
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
 
-			dialogCloser
-				.FindShownDialog(DialogHostIdentifiers.Notepad)
-				.Returns(Substitute.For<IShownDialog>());
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Notepad)
+				.Returns(host);
 
-			builder.RegisterInstance(dialogCloser);
+			viewFactory
+				.CreateViewModel<YesNoCancelBoxViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<YesNoCancelBoxView>(Arg.Any<object[]>())
+				.Returns(new YesNoCancelBoxView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
 
 			builder.RegisterInstance(viewFactory);
 		});
 
 		DialogService sut = mock.Create<DialogService>();
 
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(new TextBlock(), host);
+
 		// Act
-		bool answer = await sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
+		Task<bool> task = sut.RequestYesNoAsync("Text", DialogHostIdentifiers.Notepad);
+
+		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
+		window.Close();
 
 		// Assert
+		bool answer = await task.WithHangLimitAsync();
+
 		answer
 			.Should()
 			.BeFalse();
 
-		viewFactory
-			.DidNotReceive()
-			.CreateViewModel<YesNoCancelBoxViewModel>();
+		watched
+			.Should()
+			.OnlyContain(static x => x.IsCompletedSuccessfully);
 	}
 
 	/// <summary>
@@ -790,6 +970,100 @@ internal sealed class DialogServiceTests
 		isNotepadHostOpen
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.RequestYesNoAsync" />: the closed popup of the favorites window, which holds its host, opens
+	/// for a dialog of that window and stays closed for a dialog of another one.
+	/// </summary>
+	[AvaloniaTest]
+	public void RequestYesNoAsync_Opens_The_Popup_Of_The_Favorites_For_Its_Dialog([Values] bool isAskedInFavorites)
+	{
+		// Arrange
+		using AutoMock boxMock = AutoMock.GetLoose();
+
+		YesNoCancelBoxViewModel box = boxMock.Create<YesNoCancelBoxViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<YesNoCancelBoxViewModel>()
+				.Returns(box);
+
+			viewFactory
+				.CreateUserControl<YesNoCancelBoxView>(Arg.Any<object[]>())
+				.Returns(new YesNoCancelBoxView(box));
+
+			// The favorites of the popup.
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.As<IViewModelFactory>();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder.RegisterInstance(viewFactory);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		FavoritesWindow favoritesWindow = new(viewModel);
+
+		DialogHost notepadHost = new()
+		{
+			Identifier = DialogHostIdentifiers.Notepad
+		};
+
+		Window notepadWindow = new()
+		{
+			Content = notepadHost
+		};
+
+		DialogService sut = mock.Create<DialogService>();
+
+		favoritesWindow.Show();
+
+		notepadWindow.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		_ = sut.RequestYesNoAsync("Text", isAskedInFavorites ? DialogHostIdentifiers.Main : DialogHostIdentifiers.Notepad);
+
+		bool isFavoritesHostOpen = favoritesWindow.MainDialogHost.IsOpen;
+
+		bool isNotepadHostOpen = notepadHost.IsOpen;
+
+		bool isPopupOpen = viewModel.IsPopupOpen;
+
+		// Closed before the assertions: a closed window takes its host out of the list every headless test shares.
+		favoritesWindow.Close();
+
+		notepadWindow.Close();
+
+		// Assert
+		isFavoritesHostOpen
+			.Should()
+			.Be(isAskedInFavorites);
+
+		isNotepadHostOpen
+			.Should()
+			.Be(!isAskedInFavorites);
+
+		isPopupOpen
+			.Should()
+			.Be(isAskedInFavorites);
 	}
 
 	/// <summary>
@@ -1285,6 +1559,89 @@ internal sealed class DialogServiceTests
 		saved
 			.Should()
 			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="DialogService.ShowSettingsAsync" />: a call that comes while the main host shows a dialog ends at once.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowSettingsAsync_Ends_At_Once_Over_An_Open_Dialog()
+	{
+		// Arrange
+		DialogHost host = new()
+		{
+			Identifier = DialogHostIdentifiers.Main
+		};
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			IAppSettingsWriter settingsStore = Substitute.For<IAppSettingsWriter>();
+
+			settingsStore
+				.Settings
+				.Returns(SettingsFactory.CreateSettings());
+
+			builder.RegisterInstance(settingsStore);
+
+			builder
+				.RegisterType<SettingsSession>()
+				.As<ISettingsDraft>();
+		});
+
+		SettingsViewModel viewModel = viewModelMock.Create<SettingsViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogHostFinder dialogHostFinder = Substitute.For<IDialogHostFinder>();
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			dialogHostFinder
+				.FindDialogHost(DialogHostIdentifiers.Main)
+				.Returns(host);
+
+			viewFactory
+				.CreateViewModel<SettingsViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateUserControl<SettingsView>(Arg.Any<object[]>())
+				.Returns(new SettingsView(viewModel));
+
+			builder
+				.RegisterType<DialogCloser>()
+				.As<IDialogCloser>();
+
+			builder.RegisterInstance(dialogHostFinder);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		DialogService sut = mock.Create<DialogService>();
+
+		Window window = new()
+		{
+			Content = host
+		};
+
+		window.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		_ = DialogHost.Show(new TextBlock(), host);
+
+		// Act
+		Task task = sut.ShowSettingsAsync();
+
+		// Closed before the assertion: a closed window takes its host out of the list every headless test shares.
+		window.Close();
+
+		// Assert
+		task.IsCompletedSuccessfully
+			.Should()
+			.BeTrue();
 	}
 	#endregion
 }

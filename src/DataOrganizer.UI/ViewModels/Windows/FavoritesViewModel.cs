@@ -4,12 +4,12 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.Favorites.Helpers;
-using DataOrganizer.Hierarchy.Favorites.Messages;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
@@ -36,9 +36,9 @@ namespace DataOrganizer.UI.ViewModels.Windows;
 internal sealed partial class FavoritesViewModel :
 	ViewModelBase,
 	IRecipient<ConfirmUpdateMessage>,
+	IRecipient<DialogRequestedMessage>,
 	IRecipient<SessionAutoLockedMessage>,
 	IRecipient<ShowContentSearchMessage>,
-	IRecipient<ShowFavoritesMessage>,
 	IRecipient<ShowInEditorMessage>
 {
 	#region Properties
@@ -324,13 +324,25 @@ internal sealed partial class FavoritesViewModel :
 	public void Receive(ConfirmUpdateMessage message) => message.Reply(ConfirmUpdateAsync(message.Text));
 
 	/// <inheritdoc />
+	public void Receive(DialogRequestedMessage message)
+	{
+		// The popup holds the dialog host, and an open one keeps its content under the dialog.
+		if (IsPopupOpen)
+		{
+			return;
+		}
+
+		ShowFavorites();
+	}
+
+	/// <inheritdoc />
 	public void Receive(SessionAutoLockedMessage message) => _exceptionHandler.Watch(_protectionScenarios.LockAsync());
 
 	/// <inheritdoc />
 	public void Receive(ShowContentSearchMessage message)
 	{
 		// The switch would close an open dialog without its answer.
-		if (IsDialogOpen())
+		if (_dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null)
 		{
 			_mainWindowActivator.ActivateMainWindow();
 
@@ -338,18 +350,6 @@ internal sealed partial class FavoritesViewModel :
 		}
 
 		_mainWindowLauncher.SwitchToContentSearch(message.Text);
-	}
-
-	/// <inheritdoc />
-	public void Receive(ShowFavoritesMessage message)
-	{
-		// An open dialog keeps the content under it.
-		if (IsDialogOpen())
-		{
-			return;
-		}
-
-		ShowFavorites();
 	}
 
 	/// <inheritdoc />
@@ -421,42 +421,27 @@ internal sealed partial class FavoritesViewModel :
 	}
 
 	/// <summary>
-	/// Asks whether to open the page of a newer application version, over the favorites shown in the popup.
+	/// Asks whether to open the page of a newer application version; a popup that opens for the question closes again with the
+	/// answer.
 	/// </summary>
-	private Task<bool> ConfirmUpdateAsync(string text)
+	private async Task<bool> ConfirmUpdateAsync(string text)
 	{
-		// An open dialog keeps the content under it.
-		if (IsDialogOpen())
-		{
-			return Task.FromResult(false);
-		}
-
 		bool wasPopupOpen = IsPopupOpen;
 
-		ShowContentInPopup(FavoritesPopupContentKind.Favorites);
-
-		return _dispatcher.PostAsync(async () =>
+		try
 		{
-			try
+			return await _confirmationPrompt
+				.RequestYesNoAsync(text)
+				.ConfigureAwait(true);
+		}
+		finally
+		{
+			if (!wasPopupOpen)
 			{
-				return await _confirmationPrompt
-					.RequestYesNoAsync(text)
-					.ConfigureAwait(true);
+				IsPopupOpen = false;
 			}
-			finally
-			{
-				if (!wasPopupOpen)
-				{
-					IsPopupOpen = false;
-				}
-			}
-		}, UiPriority.Background);
+		}
 	}
-
-	/// <summary>
-	/// <c>True</c> while a dialog waits for its answer over the content of the popup.
-	/// </summary>
-	private bool IsDialogOpen() => _dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null;
 
 	/// <summary>
 	/// Creates the favorites that the popup starts to show, from the stored settings.

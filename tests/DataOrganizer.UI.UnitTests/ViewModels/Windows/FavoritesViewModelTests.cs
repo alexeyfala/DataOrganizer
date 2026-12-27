@@ -11,13 +11,13 @@ using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Favorites.Dto;
-using DataOrganizer.Hierarchy.Favorites.Messages;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Infrastructure.UnitTests.Settings.TestHelpers.Factories;
@@ -752,30 +752,42 @@ internal sealed class FavoritesViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="FavoritesViewModel.Receive(ConfirmUpdateMessage)" />: the question is asked over the favorites shown in
-	/// the popup, which closes again with the answer.
+	/// <see cref="FavoritesViewModel.Receive(ConfirmUpdateMessage)" />: a popup that opens for the question closes again with
+	/// the answer, and one that was open before stays open with its content.
 	/// </summary>
-	[Test]
-	public async Task Receive_ConfirmUpdate_Asks_Over_The_Favorites_And_Closes_The_Popup_Again()
+	[AvaloniaTest]
+	public async Task Receive_ConfirmUpdate_Leaves_The_Popup_As_It_Was([Values] bool wasPopupOpen)
 	{
 		// Arrange
 		const string text = "Version 0.2.0 is available.";
 
-		FavoritesPopupContentKind askedOver = FavoritesPopupContentKind.None;
-
-		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+		FavoritesPopupContentKind content = wasPopupOpen
+			? FavoritesPopupContentKind.CopyHistory
+			: FavoritesPopupContentKind.None;
 
 		IMessenger messenger = new StrongReferenceMessenger();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+			// The prompt asks for the popup, as before each dialog of the main window.
+			confirmationPrompt
+				.RequestYesNoAsync(text, Arg.Any<string>())
+				.Returns(_ =>
+				{
+					messenger.Send(new DialogRequestedMessage());
+
+					return true;
+				});
+
 			builder.RegisterInstance(confirmationPrompt);
 
 			builder.RegisterInstance(messenger);
 
 			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
+				.RegisterType<CopyHistory>()
+				.As<ICopyHistory>();
 
 			builder
 				.RegisterType<ScopeViewFactory>()
@@ -789,15 +801,9 @@ internal sealed class FavoritesViewModelTests
 
 		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
 
-		// The popup content is read while the question is open: closing the popup clears it.
-		confirmationPrompt
-			.RequestYesNoAsync(text, Arg.Any<string>())
-			.Returns(_ =>
-			{
-				askedOver = sut.PopupContent;
+		sut.PopupContent = content;
 
-				return true;
-			});
+		sut.IsPopupOpen = wasPopupOpen;
 
 		// Act
 		bool answer = await messenger.Send(new ConfirmUpdateMessage(text));
@@ -807,57 +813,36 @@ internal sealed class FavoritesViewModelTests
 			.Should()
 			.BeTrue();
 
-		askedOver
-			.Should()
-			.Be(FavoritesPopupContentKind.Favorites);
-
 		sut.IsPopupOpen
 			.Should()
-			.BeFalse();
+			.Be(wasPopupOpen);
+
+		sut.PopupContent
+			.Should()
+			.Be(content);
 	}
 
 	/// <summary>
-	/// <see cref="FavoritesViewModel.Receive(ConfirmUpdateMessage)" />: a question that comes while a dialog is open is
-	/// answered «No», and the popup keeps the content under the dialog.
+	/// <see cref="FavoritesViewModel.Receive(DialogRequestedMessage)" />: an open popup keeps its content under the dialog.
 	/// </summary>
 	[AvaloniaTest]
-	public async Task Receive_ConfirmUpdate_Leaves_An_Open_Dialog_Alone()
+	public void Receive_DialogRequested_Keeps_The_Content_Of_An_Open_Popup()
 	{
 		// Arrange
-		IMessenger messenger = new StrongReferenceMessenger();
-
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
-
-			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
-
-			dialogCloser
-				.FindShownDialog(DialogHostIdentifiers.Main)
-				.Returns(Substitute.For<IShownDialog>());
-
-			// The question itself would be answered «Yes».
-			confirmationPrompt
-				.RequestYesNoAsync(Arg.Any<string>(), Arg.Any<string>())
-				.Returns(true);
-
-			builder.RegisterInstance(confirmationPrompt);
-
-			builder.RegisterInstance(dialogCloser);
-
-			builder.RegisterInstance(messenger);
-
 			builder
 				.RegisterType<CopyHistory>()
 				.As<ICopyHistory>();
 
 			builder
-				.RegisterType<InlineDispatcherAccessor>()
-				.As<IDispatcherAccessor>();
-
-			builder
 				.RegisterType<ScopeViewFactory>()
 				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
 
 			builder
 				.RegisterType<WorkSession>()
@@ -869,17 +854,58 @@ internal sealed class FavoritesViewModelTests
 
 		sut.PopupContent = FavoritesPopupContentKind.CopyHistory;
 
+		sut.IsPopupOpen = true;
+
 		// Act
-		bool answer = await messenger.Send(new ConfirmUpdateMessage("text"));
+		mock
+			.Create<IMessenger>()
+			.Send(new DialogRequestedMessage());
 
 		// Assert
-		answer
-			.Should()
-			.BeFalse();
-
 		sut.PopupContent
 			.Should()
 			.Be(FavoritesPopupContentKind.CopyHistory);
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesViewModel.Receive(DialogRequestedMessage)" />: a closed popup opens with the favorites.
+	/// </summary>
+	[AvaloniaTest]
+	public void Receive_DialogRequested_Opens_A_Closed_Popup_With_The_Favorites()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		mock
+			.Create<IMessenger>()
+			.Send(new DialogRequestedMessage());
+
+		// Assert
+		sut.IsPopupOpen
+			.Should()
+			.BeTrue();
+
+		sut.PopupContent
+			.Should()
+			.Be(FavoritesPopupContentKind.Favorites);
 	}
 
 	/// <summary>
@@ -1116,84 +1142,6 @@ internal sealed class FavoritesViewModelTests
 		mainWindowLauncher
 			.Received(isDialogOpen ? 0 : 1)
 			.SwitchToContentSearch("text");
-	}
-
-	/// <summary>
-	/// <see cref="FavoritesViewModel.Receive(ShowFavoritesMessage)" />: the popup keeps the content under an open dialog.
-	/// </summary>
-	[AvaloniaTest]
-	public void Receive_ShowFavorites_Leaves_An_Open_Dialog_Alone()
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
-
-			dialogCloser
-				.FindShownDialog(DialogHostIdentifiers.Main)
-				.Returns(Substitute.For<IShownDialog>());
-
-			builder.RegisterInstance(dialogCloser);
-
-			builder
-				.RegisterType<CopyHistory>()
-				.As<ICopyHistory>();
-
-			builder
-				.RegisterType<ScopeViewFactory>()
-				.AsImplementedInterfaces();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
-
-		sut.PopupContent = FavoritesPopupContentKind.CopyHistory;
-
-		// Act
-		sut.Receive(new ShowFavoritesMessage());
-
-		// Assert
-		sut.PopupContent
-			.Should()
-			.Be(FavoritesPopupContentKind.CopyHistory);
-	}
-
-	/// <summary>
-	/// <see cref="FavoritesViewModel.Receive(ShowFavoritesMessage)" />: the favorites open in the popup.
-	/// </summary>
-	[AvaloniaTest]
-	public void Receive_ShowFavorites_Opens_The_Favorites()
-	{
-		// Arrange
-		IMessenger messenger = new StrongReferenceMessenger();
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			builder.RegisterInstance(messenger);
-
-			builder
-				.RegisterType<ScopeViewFactory>()
-				.AsImplementedInterfaces();
-
-			builder
-				.RegisterType<WorkSession>()
-				.AsImplementedInterfaces()
-				.SingleInstance();
-		});
-
-		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
-
-		// Act
-		messenger.Send(new ShowFavoritesMessage());
-
-		// Assert
-		sut.PopupContent
-			.Should()
-			.Be(FavoritesPopupContentKind.Favorites);
 	}
 
 	/// <summary>

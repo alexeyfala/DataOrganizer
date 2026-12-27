@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Documents.Notes.Helpers;
@@ -7,6 +8,7 @@ using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Enums;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Messages;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Security.Enums;
 using DataOrganizer.Security.Helpers;
@@ -53,6 +55,9 @@ internal sealed class DialogService :
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
 
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
+
 	/// <inheritdoc cref="ISettingsCloseGuard" />
 	private readonly ISettingsCloseGuard _settingsCloseGuard;
 
@@ -68,6 +73,7 @@ internal sealed class DialogService :
 		IDialogCloser dialogCloser,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
+		IMessenger messenger,
 		ISettingsCloseGuard settingsCloseGuard,
 		IViewFactory viewFactory)
 	{
@@ -76,6 +82,8 @@ internal sealed class DialogService :
 		_dispatcher = dispatcher;
 
 		_logger = logger;
+
+		_messenger = messenger;
 
 		_settingsCloseGuard = settingsCloseGuard;
 
@@ -95,9 +103,7 @@ internal sealed class DialogService :
 			.Buffer
 			.AddRange(initialHotkeys);
 
-		await DialogHost
-			.Show(_viewFactory.CreateUserControl<HotkeysEditorView>(viewModel), DialogHostIdentifiers.Main)
-			.ConfigureAwait(false);
+		await ShowDialogAsync<HotkeysEditorView>(viewModel).ConfigureAwait(false);
 
 		// The native hook is process-wide, it must be fully down before the next one starts.
 		await viewModel
@@ -195,11 +201,6 @@ internal sealed class DialogService :
 
 		return _dispatcher.PostAsync(async () =>
 		{
-			if (IsHostBusy(DialogHostIdentifiers.Main))
-			{
-				return new(length: 0);
-			}
-
 			try
 			{
 				PasswordBoxViewModel viewModel = _viewFactory.CreateViewModel<PasswordBoxViewModel>();
@@ -214,9 +215,7 @@ internal sealed class DialogService :
 
 				PasswordBoxView view = _viewFactory.CreateUserControl<PasswordBoxView>(viewModel);
 
-				Task dialogClosed = DialogHost.Show(
-					view,
-					DialogHostIdentifiers.Main);
+				Task dialogClosed = ShowInHostAsync(view, DialogHostIdentifiers.Main);
 
 				bool confirmed = await viewModel
 					.GetResultAsync(dialogClosed)
@@ -321,9 +320,10 @@ internal sealed class DialogService :
 	{
 		SettingsViewModel viewModel = _viewFactory.CreateViewModel<SettingsViewModel>();
 
-		await DialogHost
-			.Show(_viewFactory.CreateUserControl<SettingsView>(viewModel), DialogHostIdentifiers.Main, ClosingSettings)
-			.ConfigureAwait(false);
+		await ShowInHostAsync(
+			_viewFactory.CreateUserControl<SettingsView>(viewModel),
+			DialogHostIdentifiers.Main,
+			ClosingSettings).ConfigureAwait(false);
 
 		// Turns closing with unsaved changes (Escape, the close button, a click away) into
 		// an in-place confirmation instead of a silent discard.
@@ -385,22 +385,6 @@ internal sealed class DialogService :
 
 	#region Helpers
 	/// <summary>
-	/// <c>True</c> while a dialog host shows a dialog: the open one waits for its answer, and a request that comes meanwhile is
-	/// answered as a cancelled one.
-	/// </summary>
-	private bool IsHostBusy(string dialogHostIdentifier)
-	{
-		if (_dialogCloser.FindShownDialog(dialogHostIdentifier) is null)
-		{
-			return false;
-		}
-
-		_logger.LogInformation($@"The dialog host ""{dialogHostIdentifier}"" shows a dialog already, the request is cancelled");
-
-		return true;
-	}
-
-	/// <summary>
 	/// Asks a question with the buttons in a dialog host; <c>True</c> when the answer is
 	/// <see cref="YesNoCancelAnswer.Yes" />.
 	/// </summary>
@@ -409,11 +393,6 @@ internal sealed class DialogService :
 		YesNoCancelButtons buttons,
 		string dialogHostIdentifier)
 	{
-		if (IsHostBusy(dialogHostIdentifier))
-		{
-			return false;
-		}
-
 		YesNoCancelBoxViewModel viewModel = _viewFactory.CreateViewModel<YesNoCancelBoxViewModel>();
 
 		viewModel.Text = text;
@@ -434,9 +413,36 @@ internal sealed class DialogService :
 	/// </summary>
 	private Task<object?> ShowDialogAsync<TView>(object viewModel, string dialogHostIdentifier = DialogHostIdentifiers.Main) where TView : UserControl
 	{
+		return ShowInHostAsync(_viewFactory.CreateUserControl<TView>(viewModel), dialogHostIdentifier);
+	}
+
+	/// <summary>
+	/// Shows a view in a dialog host; the task ends with the result of the dialog when it closes, and at once while the host
+	/// shows another dialog, which the callers take for a cancel.
+	/// </summary>
+	private Task<object?> ShowInHostAsync(
+		UserControl view,
+		string dialogHostIdentifier,
+		DialogClosingEventHandler? closingHandler = null)
+	{
+		// A host takes one dialog at a time, and the open one waits for its answer.
+		if (_dialogCloser.FindShownDialog(dialogHostIdentifier) is not null)
+		{
+			_logger.LogInformation($@"The dialog host ""{dialogHostIdentifier}"" shows a dialog already, the request is cancelled");
+
+			return Task.FromResult<object?>(null);
+		}
+
+		if (dialogHostIdentifier == DialogHostIdentifiers.Main)
+		{
+			_messenger.Send(new DialogRequestedMessage());
+		}
+
 		return DialogHost.Show(
-			_viewFactory.CreateUserControl<TView>(viewModel),
-			dialogHostIdentifier);
+			view,
+			dialogHostIdentifier,
+			openedEventHandler: null,
+			closingHandler);
 	}
 	#endregion
 }

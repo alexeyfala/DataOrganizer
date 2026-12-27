@@ -8,6 +8,7 @@ using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
@@ -22,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels;
 
@@ -93,6 +95,56 @@ internal sealed class SelectedFavoritesViewModelTests
 		sut.SelectedCategory
 			.Should()
 			.BeSameAs(chosen);
+	}
+
+	/// <summary>
+	/// <see cref="FileListViewModelBase.CopyContentCommand" />: a copy that ends after the list is disposed, as when the
+	/// popup closes meanwhile, does not fail.
+	/// </summary>
+	[Test]
+	public async Task CopyContentCommand_Does_Not_Fail_When_The_Copy_Ends_After_Dispose()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		List<Task> scheduled = [];
+
+		TaskCompletionSource<bool> copied = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentCopier contentCopier = Substitute.For<IContentCopier>();
+
+			ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+			contentCopier
+				.CopyAsync(file, Arg.Any<bool>())
+				.Returns(copied.Task);
+
+			exceptionHandler.Watch(Arg.Do<Task>(scheduled.Add));
+
+			builder.RegisterInstance(contentCopier);
+
+			builder.RegisterInstance(exceptionHandler);
+		});
+
+		SelectedFavoritesViewModel sut = mock.Create<SelectedFavoritesViewModel>();
+
+		sut
+			.CopyContentCommand
+			.Execute(file);
+
+		sut.Dispose();
+
+		// Act
+		copied.SetResult(true);
+
+		// Assert
+		Func<Task> copy = () => scheduled.Single();
+
+		await copy
+			.Should()
+			.NotThrowAsync();
 	}
 
 	/// <summary>

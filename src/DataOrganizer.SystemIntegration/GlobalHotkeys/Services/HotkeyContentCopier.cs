@@ -1,8 +1,6 @@
-using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.FileContents.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
-using DataOrganizer.Hierarchy.Favorites.Messages;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
@@ -34,9 +32,6 @@ internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCop
 	/// <inheritdoc cref="IMainWindowActivator" />
 	private readonly IMainWindowActivator _mainWindowActivator;
 
-	/// <inheritdoc cref="IMessenger" />
-	private readonly IMessenger _messenger;
-
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 	#endregion
@@ -51,7 +46,6 @@ internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCop
 		IFileTextCopier fileTextCopier,
 		ILogger logger,
 		IMainWindowActivator mainWindowActivator,
-		IMessenger messenger,
 		INotificationService notification) : base(fileTextCopier)
 	{
 		_copyHistory = copyHistory;
@@ -61,8 +55,6 @@ internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCop
 		_logger = logger;
 
 		_mainWindowActivator = mainWindowActivator;
-
-		_messenger = messenger;
 
 		_notification = notification;
 	}
@@ -75,7 +67,9 @@ internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCop
 		// The password of a locked keeper is asked for over the main window.
 		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
 		{
-			await ActivateWindowAsync().ConfigureAwait(false);
+			await _dispatcher
+				.PostAsync(_mainWindowActivator.ActivateMainWindow)
+				.ConfigureAwait(false);
 		}
 
 		// Stryker disable once String : wording of the description
@@ -112,17 +106,5 @@ internal sealed class HotkeyContentCopier : ContentCopierBase, IHotkeyContentCop
 
 		_notification.ShowToast(FileContentsMessages.NotText(file.Name));
 	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Activates the main window and opens its favorites.
-	/// </summary>
-	private Task ActivateWindowAsync() => _dispatcher.PostAsync(() =>
-	{
-		_mainWindowActivator.ActivateMainWindow();
-
-		_messenger.Send(new ShowFavoritesMessage());
-	});
 	#endregion
 }

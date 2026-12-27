@@ -1,5 +1,3 @@
-using CommunityToolkit.Mvvm.Messaging;
-using DataOrganizer.Hierarchy.Favorites.Messages;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Security.Enums;
 using DataOrganizer.Security.Helpers;
@@ -18,9 +16,6 @@ internal sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 	/// <inheritdoc cref="IClipboardLogUnlock" />
 	private readonly IClipboardLogUnlock _clipboardLogUnlock;
 
-	/// <inheritdoc cref="IMessenger" />
-	private readonly IMessenger _messenger;
-
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 
@@ -34,13 +29,10 @@ internal sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 	/// </summary>
 	public ClipboardHistoryUnlocker(
 		IClipboardLogUnlock clipboardLogUnlock,
-		IMessenger messenger,
 		INotificationService notification,
 		IPasswordPrompt passwordPrompt)
 	{
 		_clipboardLogUnlock = clipboardLogUnlock;
-
-		_messenger = messenger;
 
 		_notification = notification;
 
@@ -63,9 +55,6 @@ internal sealed class ClipboardHistoryUnlocker : IClipboardHistoryUnlocker
 			label ??= hasPassword
 				? Strings.Password
 				: Strings.NewPassword;
-
-			// The favorites window shows a dialog only over its open popup.
-			_messenger.Send(new ShowFavoritesMessage());
 
 			using PinnedSecret password = await _passwordPrompt.RequestPasswordAsync(
 				header: Strings.ClipboardHistory,

@@ -35,7 +35,7 @@ internal sealed class InlineDispatcherAccessor : IDispatcherAccessor
 	}
 
 	/// <inheritdoc />
-	public Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func, UiPriority priority = default)
+	public Task<TResult> PostAsync<TResult>(Func<Task<TResult>> func)
 	{
 		return func();
 	}

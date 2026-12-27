@@ -269,6 +269,12 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 			return;
 		}
 
+		// The dataset may have closed while the text was written.
+		if (IsDisposed)
+		{
+			return;
+		}
+
 		_highlightSignal.OnNext(record);
 	}
 

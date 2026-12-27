@@ -2176,6 +2176,52 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.CopyKeyValueToClipboardCommand" />: a copy that ends after the dataset is closed does
+	/// not fail.
+	/// </summary>
+	[Test]
+	public async Task CopyKeyValueToClipboardCommand_Does_Not_Fail_When_The_Copy_Ends_After_Dispose()
+	{
+		// Arrange
+		KeyValueRecord record = new()
+		{
+			Key = RandomString.Create(10),
+			Value = RandomString.Create(10)
+		};
+
+		TaskCompletionSource<bool> written = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IClipboardTextWriter clipboardWriter = Substitute.For<IClipboardTextWriter>();
+
+			clipboardWriter
+				.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>())
+				.Returns(written.Task);
+
+			builder.RegisterInstance(clipboardWriter);
+		});
+
+		DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		Task copy = sut
+			.CopyKeyValueToClipboardCommand
+			.ExecuteAsync(record);
+
+		sut.Dispose();
+
+		// Act
+		written.SetResult(true);
+
+		// Assert
+		Func<Task> act = () => copy;
+
+		await act
+			.Should()
+			.NotThrowAsync();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.CopyKeyValueToClipboardCommand" />: encrypted copies are flagged sensitive, plaintext copies are not.
 	/// </summary>
 	[Test]

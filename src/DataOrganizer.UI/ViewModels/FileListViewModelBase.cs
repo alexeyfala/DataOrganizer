@@ -104,6 +104,12 @@ internal abstract partial class FileListViewModelBase : ObservableDisposableBase
 			return;
 		}
 
+		// The list may have closed while its file was copied.
+		if (IsDisposed)
+		{
+			return;
+		}
+
 		_highlightSignal.OnNext(file);
 	}
 	#endregion

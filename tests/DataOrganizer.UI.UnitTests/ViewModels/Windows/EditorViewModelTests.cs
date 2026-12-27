@@ -770,6 +770,57 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.CopyContentByContextMenuCommand" />: a copy that ends after the window is closed does not
+	/// fail.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task CopyContentByContextMenuCommand_Does_Not_Fail_When_The_Copy_Ends_After_Dispose()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		TaskCompletionSource<bool> copied = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentCopier contentCopier = Substitute.For<IContentCopier>();
+
+			contentCopier
+				.CopyAsync(file, Arg.Any<bool>())
+				.Returns(copied.Task);
+
+			builder.RegisterInstance(contentCopier);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.Hierarchy
+			.Add(file);
+
+		Task copy = sut
+			.CopyContentByContextMenuCommand
+			.ExecuteAsync(file);
+
+		sut.Dispose();
+
+		// Act
+		copied.SetResult(true);
+
+		// Assert
+		Func<Task> act = () => copy;
+
+		await act
+			.Should()
+			.NotThrowAsync();
+	}
+
+	/// <summary>
 	/// <see cref="EditorViewModel.CopyContentByContextMenuCommand" />: a file copied again moves to the top of the copy
 	/// history without a second entry.
 	/// </summary>
