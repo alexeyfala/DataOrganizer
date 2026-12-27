@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
@@ -17,6 +18,9 @@ using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Extensions;
+using DataOrganizer.UI.Messages.Documents;
 using DynamicData;
 using DynamicData.Binding;
 using System;
@@ -209,6 +213,15 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 		// The renamed tab may be the way back of Ctrl+Tab, which the session keeps by the name of its file.
 		_sessionState.PreviousTabFileName = PreviousTab?.FileName;
 	}
+
+	/// <summary>
+	/// Shows the content search of the main window with the text selected in the shown tab.
+	/// </summary>
+	[RelayCommand]
+	private void ShowContentSearch()
+	{
+		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Notepad)));
+	}
 	#endregion
 
 	#region Data
@@ -241,6 +254,9 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 
 	/// <inheritdoc cref="IMainWindowActivator" />
 	private readonly IMainWindowActivator _mainWindowActivator;
+
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
 
 	/// <inheritdoc cref="INotepadSessionState" />
 	private readonly INotepadSessionState _sessionState;
@@ -276,6 +292,7 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 		IDocumentEncodingSwitcher encodingSwitcher,
 		IDocumentTextFactory documentTextFactory,
 		IMainWindowActivator mainWindowActivator,
+		IMessenger messenger,
 		INotepadFileList fileList,
 		INotepadFileNames fileNames,
 		INotepadSessionState sessionState,
@@ -304,6 +321,8 @@ internal sealed partial class NotepadViewModel : ObservableDisposableBase
 		_fileNames = fileNames;
 
 		_mainWindowActivator = mainWindowActivator;
+
+		_messenger = messenger;
 
 		_sessionState = sessionState;
 

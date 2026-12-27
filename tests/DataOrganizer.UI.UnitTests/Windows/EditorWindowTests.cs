@@ -73,12 +73,6 @@ internal sealed class EditorWindowTests
 {
 	#region Data
 	/// <summary>
-	/// Modifiers of the keys that show the content search.
-	/// </summary>
-	private static readonly RawInputModifiers ContentSearchModifiers = RawInputModifiers.Shift
-		| (OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
-
-	/// <summary>
 	/// Time longer than the pause between the selection of a shown object and its highlight.
 	/// </summary>
 	private static readonly TimeSpan PastThePause = TimeSpan.FromSeconds(1.0);
@@ -1443,7 +1437,7 @@ internal sealed class EditorWindowTests
 			.RunJobs();
 
 		// Act
-		sut.KeyPressQwerty(PhysicalKey.F, ContentSearchModifiers);
+		sut.PressContentSearchKeys();
 
 		sut.Close();
 
@@ -1496,7 +1490,7 @@ internal sealed class EditorWindowTests
 		}
 
 		// Act
-		sut.KeyPressQwerty(PhysicalKey.F, ContentSearchModifiers);
+		sut.PressContentSearchKeys();
 
 		Dispatcher
 			.UIThread

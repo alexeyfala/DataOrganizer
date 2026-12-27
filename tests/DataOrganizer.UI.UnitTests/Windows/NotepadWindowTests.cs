@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit.Editing;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.Notepad.Dto;
@@ -27,10 +28,12 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Interfaces.Views;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.Templates;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Views;
@@ -546,6 +549,126 @@ internal sealed class NotepadWindowTests
 		((IViewCache)template)
 			.Received(1)
 			.Remove(sut.ViewModel.Tabs[1]);
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.ShowContentSearchCommand" />: the keys leave the content search alone under a dialog of
+	/// the notepad.
+	/// </summary>
+	[AvaloniaTest]
+	public void Ctrl_Shift_F_Does_Nothing_Under_A_Dialog()
+	{
+		// Arrange
+		StrongReferenceMessenger messenger = new();
+
+		List<ShowContentSearchMessage> requests = [];
+
+		messenger.Register<ShowContentSearchMessage>(this, (_, message) => requests.Add(message));
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
+
+		sut.Show();
+
+		sut
+			.NotepadDialogHost
+			.DialogContent = new TextBox();
+
+		sut
+			.NotepadDialogHost
+			.IsOpen = true;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.PressContentSearchKeys();
+
+		sut.Close();
+
+		// Assert
+		requests
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="NotepadViewModel.ShowContentSearchCommand" />: the keys ask for the content search once, with the text
+	/// selected inside one line of the shown tab.
+	/// </summary>
+	[TestCase(0, null, TestName = "{m}(No selection)")]
+	[TestCase(5, "first", TestName = "{m}(One line)")]
+	[TestCase(10, null, TestName = "{m}(Two lines)")]
+	[AvaloniaTest]
+	public void Ctrl_Shift_F_Shows_The_Content_Search_With_The_Selected_Text(int length, string? expected)
+	{
+		// Arrange
+		List<ShowContentSearchMessage> requests = [];
+
+		// The messenger of the application, through which the shown texts reply.
+		WeakReferenceMessenger
+			.Default
+			.Register<ShowContentSearchMessage>(this, (_, message) => requests.Add(message));
+
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder.RegisterInstance<IMessenger>(WeakReferenceMessenger.Default);
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+		});
+
+		NotepadWindow sut = new(mock.Create<NotepadViewModel>());
+
+		// The application adds the template once its services are built, which the tests do without.
+		sut
+			.DataTemplates
+			.Add(mock.Create<DocumentTabTemplate>());
+
+		sut.ViewModel.Tabs[0].Editor.Document.AsTextDocument().Text = "first\nsecond";
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.GetVisualDescendants()
+			.OfType<NotepadTabView>()
+			.Single()
+			.Editor
+			.Editor
+			.PrimaryEditor
+			.Select(0, length);
+
+		// Act
+		sut.PressContentSearchKeys();
+
+		sut.Close();
+
+		WeakReferenceMessenger
+			.Default
+			.UnregisterAll(this);
+
+		// Assert
+		requests
+			.Should()
+			.Equal(new ShowContentSearchMessage(expected));
 	}
 
 	/// <summary>

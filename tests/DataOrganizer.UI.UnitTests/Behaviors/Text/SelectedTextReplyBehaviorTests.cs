@@ -5,6 +5,7 @@ using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.UI.Behaviors.Text;
+using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
@@ -54,6 +55,42 @@ internal sealed class SelectedTextReplyBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="SelectedTextReplyBehavior.Receive" />: a request for the text of another window gets no reply.
+	/// </summary>
+	[AvaloniaTest]
+	public void Receive_Gives_No_Reply_For_Another_Window()
+	{
+		// Arrange
+		DocumentEditorView editor = new()
+		{
+			Document = new TextDocument("first")
+		};
+
+		Interaction
+			.GetBehaviors(editor)
+			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Notepad });
+
+		Window window = HeadlessWindow.Show(editor);
+
+		editor
+			.Editor
+			.PrimaryEditor
+			.Select(0, 5);
+
+		// Act
+		SelectedTextMessage message = WeakReferenceMessenger
+			.Default
+			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
+
+		window.Close();
+
+		// Assert
+		message.HasReceivedResponse
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="SelectedTextReplyBehavior.Receive" />: no selection and one over several lines get no reply.
 	/// </summary>
 	[TestCase(0, TestName = "{m}(No selection)")]
@@ -69,7 +106,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 
 		Interaction
 			.GetBehaviors(editor)
-			.Add(new SelectedTextReplyBehavior());
+			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Editor });
 
 		Window window = HeadlessWindow.Show(editor);
 
@@ -81,7 +118,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 		// Act
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
-			.Send(new SelectedTextMessage());
+			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
 		window.Close();
 
@@ -106,7 +143,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 
 		Interaction
 			.GetBehaviors(editor)
-			.Add(new SelectedTextReplyBehavior());
+			.Add(new SelectedTextReplyBehavior { Source = SelectedTextSource.Editor });
 
 		Window window = HeadlessWindow.Show(editor);
 
@@ -129,7 +166,7 @@ internal sealed class SelectedTextReplyBehaviorTests
 		// Act
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
-			.Send(new SelectedTextMessage());
+			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
 		window.Close();
 

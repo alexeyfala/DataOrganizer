@@ -4,8 +4,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Helpers.Views;
-using DataOrganizer.UI.Messages.Documents;
 using Serilog;
 using System;
 using System.Reactive;
@@ -52,19 +53,7 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	/// Shows the panel, takes over the text selected in the editor and moves the focus to the search box.
 	/// </summary>
 	[RelayCommand]
-	private void Show()
-	{
-		IsOpen = true;
-
-		SelectedTextMessage request = _messenger.Send(new SelectedTextMessage());
-
-		if (request.HasReceivedResponse)
-		{
-			Text = request.Response;
-		}
-
-		_focusSignal.OnNext(Unit.Default);
-	}
+	private void Show() => ShowWithText(_messenger.RequestSelectedText(SelectedTextSource.Editor));
 
 	/// <summary>
 	/// Shows the hidden panel and hides the shown one.
@@ -126,6 +115,22 @@ internal sealed partial class ContentSearchViewModel : ObservableDisposableBase
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// Shows the panel and moves the focus to the search box with <paramref name="text" /> in it; <c>null</c> keeps the text
+	/// of the box.
+	/// </summary>
+	public void ShowWithText(string? text)
+	{
+		IsOpen = true;
+
+		if (text is not null)
+		{
+			Text = text;
+		}
+
+		_focusSignal.OnNext(Unit.Default);
+	}
+
 	/// <inheritdoc />
 	protected override void AfterDispose()
 	{

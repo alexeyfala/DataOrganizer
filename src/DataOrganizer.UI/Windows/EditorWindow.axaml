@@ -61,8 +61,7 @@
 		<!--  The keys of the window reach it from under an open dialog too, so the trigger is off meanwhile.  -->
 		<KeyGestureTrigger
 			EventRoutingStrategy="Bubble"
-			Gesture="{OnPlatform Default='Ctrl+Shift+F',
-			                     macOS='Cmd+Shift+F'}"
+			Gesture="{x:Static viewHelpers:UiConstants.ContentSearchGesture}"
 			IsEnabled="{Binding !#MainDialogHost.IsOpen, Mode=OneWay}">
 			<InvokeCommandAction Command="{Binding ContentSearch.ShowCommand}" />
 		</KeyGestureTrigger>

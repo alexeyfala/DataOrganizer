@@ -1,3 +1,6 @@
+using Avalonia.Input;
+using System;
+
 namespace DataOrganizer.UI.Helpers.Views;
 
 /// <summary>
@@ -6,6 +9,13 @@ namespace DataOrganizer.UI.Helpers.Views;
 internal static class UiConstants
 {
 	#region Properties
+	/// <summary>
+	/// Keys that show the content search.
+	/// </summary>
+	public static KeyGesture ContentSearchGesture { get; } = new(Key.F, KeyModifiers.Shift | (OperatingSystem.IsMacOS()
+		? KeyModifiers.Meta
+		: KeyModifiers.Control));
+
 	/// <summary>
 	/// Share of the upper half of a split text that divides its height in the middle.
 	/// </summary>

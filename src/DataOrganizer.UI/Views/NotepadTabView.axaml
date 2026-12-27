@@ -3,6 +3,7 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
 	xmlns:views="using:DataOrganizer.UI.Views"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	x:DataType="vm:NotepadTabViewModel">
@@ -24,5 +25,10 @@
 		SyntaxLanguage="{Binding Editor.SyntaxLanguage, Mode=TwoWay}"
 		UnreadableEncodings="{Binding Editor.UnreadableEncodings, Mode=OneWay}"
 		ViewState="{Binding Editor.ViewState, Mode=TwoWay}"
-		WordWrap="{Binding Editor.WordWrap, Mode=TwoWay}" />
+		WordWrap="{Binding Editor.WordWrap, Mode=TwoWay}">
+
+		<Interaction.Behaviors>
+			<text:SelectedTextReplyBehavior Source="Notepad" />
+		</Interaction.Behaviors>
+	</views:DocumentEditorView>
 </UserControl>

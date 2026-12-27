@@ -22,6 +22,7 @@ using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using Serilog;
 using System.Linq;
@@ -36,6 +37,7 @@ internal sealed partial class FavoritesViewModel :
 	ViewModelBase,
 	IRecipient<ConfirmUpdateMessage>,
 	IRecipient<SessionAutoLockedMessage>,
+	IRecipient<ShowContentSearchMessage>,
 	IRecipient<ShowFavoritesMessage>,
 	IRecipient<ShowInEditorMessage>
 {
@@ -212,6 +214,9 @@ internal sealed partial class FavoritesViewModel :
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
 
+	/// <inheritdoc cref="IMainWindowActivator" />
+	private readonly IMainWindowActivator _mainWindowActivator;
+
 	/// <inheritdoc cref="IMainWindowLauncher" />
 	private readonly IMainWindowLauncher _mainWindowLauncher;
 
@@ -236,6 +241,7 @@ internal sealed partial class FavoritesViewModel :
 		IDispatcherAccessor dispatcher,
 		IExecutingFiles executingFiles,
 		ILogger logger,
+		IMainWindowActivator mainWindowActivator,
 		IMainWindowLauncher mainWindowLauncher,
 		IMessenger messenger,
 		IProtectionScenarios protectionScenarios,
@@ -258,6 +264,8 @@ internal sealed partial class FavoritesViewModel :
 		_dialogCloser = dialogCloser;
 
 		_dispatcher = dispatcher;
+
+		_mainWindowActivator = mainWindowActivator;
 
 		_mainWindowLauncher = mainWindowLauncher;
 
@@ -317,6 +325,20 @@ internal sealed partial class FavoritesViewModel :
 
 	/// <inheritdoc />
 	public void Receive(SessionAutoLockedMessage message) => _exceptionHandler.Watch(_protectionScenarios.LockAsync());
+
+	/// <inheritdoc />
+	public void Receive(ShowContentSearchMessage message)
+	{
+		// The switch would close an open dialog without its answer.
+		if (_dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null)
+		{
+			_mainWindowActivator.ActivateMainWindow();
+
+			return;
+		}
+
+		_mainWindowLauncher.SwitchToContentSearch(message.Text);
+	}
 
 	/// <inheritdoc />
 	public void Receive(ShowFavoritesMessage message) => ShowFavorites();

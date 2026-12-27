@@ -27,6 +27,7 @@ using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.AppInstance.Messages;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Messages;
@@ -56,6 +57,7 @@ using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factor
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors;
 using DataOrganizer.UI.Extensions;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
@@ -5413,6 +5415,59 @@ internal sealed class EditorViewModelTests
 		autoLock
 			.DidNotReceive()
 			.Arm();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Receive(ShowContentSearchMessage)" />: the window comes forward and shows the content
+	/// search with the text, but only comes forward while a dialog is open in it.
+	/// </summary>
+	[TestCase(false, "text")]
+	[TestCase(true, null)]
+	public void Receive_ShowContentSearch_Leaves_An_Open_Dialog_Alone(bool isDialogOpen, string? expected)
+	{
+		// Arrange
+		IMainWindowActivator mainWindowActivator = Substitute.For<IMainWindowActivator>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+
+			// A substitute would return a dialog of its own.
+			dialogCloser
+				.FindShownDialog(DialogHostIdentifiers.Main)
+				.Returns(isDialogOpen ? Substitute.For<IShownDialog>() : null);
+
+			builder.RegisterInstance(dialogCloser);
+
+			builder.RegisterInstance(mainWindowActivator);
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut.Receive(new ShowContentSearchMessage("text"));
+
+		// Assert
+		mainWindowActivator
+			.Received(1)
+			.ActivateMainWindow();
+
+		sut.ContentSearch.IsOpen
+			.Should()
+			.Be(!isDialogOpen);
+
+		sut.ContentSearch.Text
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>

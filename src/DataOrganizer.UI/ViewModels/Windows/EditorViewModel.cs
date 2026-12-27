@@ -19,6 +19,7 @@ using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Messages;
 using DataOrganizer.Infrastructure.AppUpdates.Messages;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.Infrastructure.DialogContracts.Constants;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Helpers;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -41,6 +42,7 @@ using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.ViewModels.Hierarchy;
 using DataOrganizer.Workflows.HierarchyExchange.Enums;
@@ -74,6 +76,7 @@ internal sealed partial class EditorViewModel :
 	IRecipient<CloseEditingFileMessage>,
 	IRecipient<ConfirmUpdateMessage>,
 	IRecipient<SessionAutoLockedMessage>,
+	IRecipient<ShowContentSearchMessage>,
 	IRecipient<ShowInEditorMessage>,
 	IRecipient<ShowProgressBarMessage>
 {
@@ -996,6 +999,9 @@ internal sealed partial class EditorViewModel :
 	/// <inheritdoc cref="IDeletionScenario" />
 	private readonly IDeletionScenario _deletion;
 
+	/// <inheritdoc cref="IDialogCloser" />
+	private readonly IDialogCloser _dialogCloser;
+
 	/// <inheritdoc cref="IDialogService" />
 	private readonly IDialogService _dialogService;
 
@@ -1016,6 +1022,9 @@ internal sealed partial class EditorViewModel :
 
 	/// <inheritdoc cref="IImportScenario" />
 	private readonly IImportScenario _import;
+
+	/// <inheritdoc cref="IMainWindowActivator" />
+	private readonly IMainWindowActivator _mainWindowActivator;
 
 	/// <inheritdoc cref="IMainWindowLauncher" />
 	private readonly IMainWindowLauncher _mainWindowLauncher;
@@ -1106,6 +1115,7 @@ internal sealed partial class EditorViewModel :
 		IDataExporter dataExporter,
 		IDbFailureReporter dbFailureReporter,
 		IDeletionScenario deletion,
+		IDialogCloser dialogCloser,
 		IDialogService dialogService,
 		IDispatcherAccessor dispatcher,
 		IEntityPropertyWriter propertyWriter,
@@ -1115,6 +1125,7 @@ internal sealed partial class EditorViewModel :
 		IHotkeysEditingScenario hotkeysEditing,
 		IImportScenario import,
 		ILogger logger,
+		IMainWindowActivator mainWindowActivator,
 		IMainWindowLauncher mainWindowLauncher,
 		IMessenger messenger,
 		INoteEditor noteEditor,
@@ -1169,6 +1180,8 @@ internal sealed partial class EditorViewModel :
 
 		_deletion = deletion;
 
+		_dialogCloser = dialogCloser;
+
 		_dialogService = dialogService;
 
 		_dispatcher = dispatcher;
@@ -1180,6 +1193,8 @@ internal sealed partial class EditorViewModel :
 		_hotkeysEditing = hotkeysEditing;
 
 		_import = import;
+
+		_mainWindowActivator = mainWindowActivator;
 
 		_mainWindowLauncher = mainWindowLauncher;
 
@@ -1313,6 +1328,20 @@ internal sealed partial class EditorViewModel :
 
 	/// <inheritdoc />
 	public void Receive(SessionAutoLockedMessage message) => _exceptionHandler.Watch(LockAsync());
+
+	/// <inheritdoc />
+	public void Receive(ShowContentSearchMessage message)
+	{
+		_mainWindowActivator.ActivateMainWindow();
+
+		// An open dialog waits for its answer, as it does for the keys of the window itself.
+		if (_dialogCloser.FindShownDialog(DialogHostIdentifiers.Main) is not null)
+		{
+			return;
+		}
+
+		ContentSearch.ShowWithText(message.Text);
+	}
 
 	/// <inheritdoc />
 	public void Receive(ShowInEditorMessage message) => ShowObject(message.Id);

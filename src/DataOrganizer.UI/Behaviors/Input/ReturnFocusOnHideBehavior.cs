@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
 using System;
@@ -11,13 +12,13 @@ namespace DataOrganizer.UI.Behaviors.Input;
 
 /// <summary>
 /// Gives the keyboard focus that is lost with the hiding of the associated <see cref="InputElement" /> back to the element
-/// it came from.
+/// of the same window that had it before.
 /// </summary>
 internal sealed class ReturnFocusOnHideBehavior : StyledElementBehavior<InputElement>
 {
 	#region Data
 	/// <summary>
-	/// Subscriptions to the associated element while the behavior is attached.
+	/// Subscriptions to the associated element and its window while the element is in the visual tree.
 	/// </summary>
 	private readonly SerialDisposable _subscriptions = new();
 
@@ -29,48 +30,48 @@ internal sealed class ReturnFocusOnHideBehavior : StyledElementBehavior<InputEle
 
 	#region Event Handlers
 	/// <summary>
-	/// <see cref="InputElement.GotFocus" /> event handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
+	/// <see cref="InputElement.GotFocusEvent" /> handler of the window of
+	/// <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_GotFocus(object? sender, FocusChangedEventArgs e)
+	private void TopLevel_GotFocus(object? sender, FocusChangedEventArgs e)
 	{
-		// The focus comes from nowhere when the window is activated again, and from the inside also out of an own menu.
-		if (e.OldFocusedElement is not { } previous
-			|| (previous is ILogical logical && AssociatedObject?.IsLogicalAncestorOf(logical) == true))
+		if (e.Source is not IInputElement element
+			|| element == AssociatedObject
+			|| (element is ILogical logical && AssociatedObject?.IsLogicalAncestorOf(logical) == true))
 		{
 			return;
 		}
 
-		_previous = new(previous);
+		_previous = new(element);
 	}
 	#endregion
 
 	#region Methods
 	/// <inheritdoc />
-	protected override void OnAttached()
+	protected override void OnAttachedToVisualTree()
 	{
-		base.OnAttached();
+		base.OnAttachedToVisualTree();
 
-		if (AssociatedObject is not { } element)
+		if (AssociatedObject is not { } element || TopLevel.GetTopLevel(element) is not { } topLevel)
 		{
 			return;
 		}
 
-		element.GotFocus += AssociatedObject_GotFocus;
-
+		// The window is followed rather than the element: the focus may come to the element straight from another window.
 		_subscriptions.Disposable = new CompositeDisposable(
+			topLevel.AddDisposableHandler(InputElement.GotFocusEvent, TopLevel_GotFocus, handledEventsToo: true),
 			element
 				.GetObservable(Visual.IsVisibleProperty)
 				.Where(static x => !x)
-				.Subscribe(_ => ReturnFocus()),
-			Disposable.Create(() => element.GotFocus -= AssociatedObject_GotFocus));
+				.Subscribe(_ => ReturnFocus()));
 	}
 
 	/// <inheritdoc />
-	protected override void OnDetaching()
+	protected override void OnDetachedFromVisualTree()
 	{
 		_subscriptions.Disposable = null;
 
-		base.OnDetaching();
+		base.OnDetachedFromVisualTree();
 	}
 	#endregion
 
@@ -80,11 +81,7 @@ internal sealed class ReturnFocusOnHideBehavior : StyledElementBehavior<InputEle
 	/// </summary>
 	private void ReturnFocus()
 	{
-		WeakReference<IInputElement>? reference = _previous;
-
-		_previous = null;
-
-		if (reference is null
+		if (_previous is not { } reference
 			|| !reference.TryGetTarget(out IInputElement? previous)
 			|| TopLevel.GetTopLevel(AssociatedObject)?.FocusManager?.GetFocusedElement() is not null)
 		{

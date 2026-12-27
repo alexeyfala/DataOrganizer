@@ -2,6 +2,7 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Services;
@@ -1164,7 +1165,7 @@ internal sealed class NotepadViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="NotepadViewModel(IAppEnvironment, IConfirmationPrompt, IDirectoryAccessor, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, INotepadFileList, INotepadFileNames, INotepadSessionState, INotepadSettingsStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
+	/// <see cref="NotepadViewModel(IAppEnvironment, IConfirmationPrompt, IDirectoryAccessor, IDispatcherAccessor, IDocumentEncodingSwitcher, IDocumentTextFactory, IMainWindowActivator, IMessenger, INotepadFileList, INotepadFileNames, INotepadSessionState, INotepadSettingsStore, INotepadTexts, ISyntaxRegistry, ITaskExceptionHandler, ITextInputPrompt)" />:
 	/// the notepad opens with one selected tab with the first new name, its file named after it.
 	/// </summary>
 	[Test]

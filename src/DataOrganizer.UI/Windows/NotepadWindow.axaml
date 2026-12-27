@@ -15,6 +15,7 @@
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:notificationConstants="using:DataOrganizer.Infrastructure.Notifications.Constants"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:views="using:DataOrganizer.UI.Views"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows"
@@ -35,6 +36,16 @@
 			<Setter Property="WindowDecorationsTheme" Value="{StaticResource EmptyWindowDecorationsControlTheme}" />
 		</Style>
 	</Window.Styles>
+
+	<Interaction.Behaviors>
+		<!--  The keys of the window reach it from under an open dialog too, so the trigger is off meanwhile.  -->
+		<KeyGestureTrigger
+			EventRoutingStrategy="Bubble"
+			Gesture="{x:Static viewHelpers:UiConstants.ContentSearchGesture}"
+			IsEnabled="{Binding !#NotepadDialogHost.IsOpen, Mode=OneWay}">
+			<InvokeCommandAction Command="{Binding ShowContentSearchCommand}" />
+		</KeyGestureTrigger>
+	</Interaction.Behaviors>
 
 	<DockPanel Margin="{Binding $parent[Window].OffScreenMargin, Mode=OneWay}">
 		<views:TitleBarView DockPanel.Dock="Top">
@@ -73,6 +84,7 @@
 		</views:TitleBarView>
 
 		<dialogHost:DialogHost
+			x:Name="NotepadDialogHost"
 			dialogHost:DialogHostStyle.CornerRadius="6.0"
 			CloseOnClickAway="True"
 			Identifier="{x:Static dialogConstants:DialogHostIdentifiers.Notepad}">

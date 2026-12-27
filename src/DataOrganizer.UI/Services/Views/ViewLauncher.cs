@@ -229,6 +229,21 @@ internal class ViewLauncher :
 	}
 
 	/// <inheritdoc />
+	public void SwitchToContentSearch(string? text)
+	{
+		CloseMainWindowToSwitch();
+
+		EditorWindow window = CreateEditorWindow();
+
+		window
+			.ViewModel
+			.ContentSearch
+			.ShowWithText(text);
+
+		window.Show();
+	}
+
+	/// <inheritdoc />
 	public void SwitchToEditor(Guid showObjectId = default)
 	{
 		CloseMainWindowToSwitch();

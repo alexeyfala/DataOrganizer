@@ -16,6 +16,62 @@ internal sealed class ReturnFocusOnHideBehaviorTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="ReturnFocusOnHideBehavior" />: the focus that came to the element straight from another window goes back to
+	/// the place it had in the window of the element.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsVisible_Off_Keeps_The_Focus_In_Its_Window()
+	{
+		// Arrange
+		TextBox outside = new();
+
+		TextBox inside = new();
+
+		TextBox foreign = new();
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				inside
+			}
+		};
+
+		Interaction
+			.GetBehaviors(panel)
+			.Add(new ReturnFocusOnHideBehavior());
+
+		HeadlessWindow.Show(new StackPanel
+		{
+			Children =
+			{
+				outside,
+				panel
+			}
+		});
+
+		outside.Focus();
+
+		HeadlessWindow.Show(foreign);
+
+		foreign.Focus();
+
+		inside.Focus();
+
+		// Act
+		panel.IsVisible = false;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		outside.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ReturnFocusOnHideBehavior" />: the focus moved out of the element before the hiding stays where it is.
 	/// </summary>
 	[AvaloniaTest]

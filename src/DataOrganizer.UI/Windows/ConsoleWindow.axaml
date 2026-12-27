@@ -8,10 +8,20 @@
 	xmlns:local="using:DataOrganizer.UI.Windows"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
 	xmlns:textControls="using:DataOrganizer.UI.Controls.Text"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows"
 	x:DataType="windows:ConsoleViewModel"
 	Icon="/Assets/Logo.ico">
+
+	<Interaction.Behaviors>
+		<KeyGestureTrigger
+			EventRoutingStrategy="Bubble"
+			Gesture="{x:Static viewHelpers:UiConstants.ContentSearchGesture}">
+			<InvokeCommandAction Command="{Binding ShowContentSearchCommand}" />
+		</KeyGestureTrigger>
+	</Interaction.Behaviors>
 
 	<Grid RowDefinitions="Auto,Auto,Auto,*">
 		<Interaction.Behaviors>
@@ -129,6 +139,10 @@
 			FontSize="{Binding FontSize, Mode=TwoWay}"
 			IsReadOnly="True"
 			WordWrap="{Binding WordWrap, Mode=OneWay}">
+
+			<Interaction.Behaviors>
+				<text:SelectedTextReplyBehavior Source="Console" />
+			</Interaction.Behaviors>
 
 			<textControls:ConsoleLogViewer.ContextFlyout>
 				<controls:LazyMenuFlyout>

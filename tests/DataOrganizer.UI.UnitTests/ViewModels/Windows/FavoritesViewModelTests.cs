@@ -35,6 +35,7 @@ using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Interfaces.Views;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services.Dialogs;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
@@ -93,7 +94,7 @@ internal sealed class FavoritesViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="FavoritesViewModel(IAppSettingsStore, IConfirmationPrompt, ICopyHistory, IDialogCloser, IDispatcherAccessor, IExecutingFiles, ILogger, IMainWindowLauncher, IMessenger, IProtectionScenarios, ISecondaryWindowLauncher, ISessionHierarchy, ITaskExceptionHandler, IViewModelFactory)" />:
+	/// <see cref="FavoritesViewModel(IAppSettingsStore, IConfirmationPrompt, ICopyHistory, IDialogCloser, IDispatcherAccessor, IExecutingFiles, ILogger, IMainWindowActivator, IMainWindowLauncher, IMessenger, IProtectionScenarios, ISecondaryWindowLauncher, ISessionHierarchy, ITaskExceptionHandler, IViewModelFactory)" />:
 	/// the clipboard history is on as the settings track it.
 	/// </summary>
 	[Test]
@@ -1001,6 +1002,54 @@ internal sealed class FavoritesViewModelTests
 		second.IsEditing
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesViewModel.Receive(ShowContentSearchMessage)" />: the window gives way to an editor with the
+	/// content search, but only comes forward while a dialog is open in it.
+	/// </summary>
+	[Test]
+	public void Receive_ShowContentSearch_Leaves_An_Open_Dialog_Alone([Values] bool isDialogOpen)
+	{
+		// Arrange
+		IMainWindowActivator mainWindowActivator = Substitute.For<IMainWindowActivator>();
+
+		IMainWindowLauncher mainWindowLauncher = Substitute.For<IMainWindowLauncher>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDialogCloser dialogCloser = Substitute.For<IDialogCloser>();
+
+			// A substitute would return a dialog of its own.
+			dialogCloser
+				.FindShownDialog(DialogHostIdentifiers.Main)
+				.Returns(isDialogOpen ? Substitute.For<IShownDialog>() : null);
+
+			builder.RegisterInstance(dialogCloser);
+
+			builder.RegisterInstance(mainWindowActivator);
+
+			builder.RegisterInstance(mainWindowLauncher);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
+
+		// Act
+		sut.Receive(new ShowContentSearchMessage("text"));
+
+		// Assert
+		mainWindowActivator
+			.Received(isDialogOpen ? 1 : 0)
+			.ActivateMainWindow();
+
+		mainWindowLauncher
+			.Received(isDialogOpen ? 0 : 1)
+			.SwitchToContentSearch("text");
 	}
 
 	/// <summary>

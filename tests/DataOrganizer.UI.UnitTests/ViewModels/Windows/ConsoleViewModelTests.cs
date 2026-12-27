@@ -2,6 +2,7 @@ using Autofac;
 using Autofac.Extras.Moq;
 using Avalonia.Headless.NUnit;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
@@ -71,7 +72,7 @@ internal sealed class ConsoleViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IMessenger, IWindowSettingsStore)" />:
 	/// a stored font size outside its limits takes the nearest one.
 	/// </summary>
 	[TestCase(0.0, FileEditorState.MinFontSize)]
@@ -109,7 +110,7 @@ internal sealed class ConsoleViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IMessenger, IWindowSettingsStore)" />:
 	/// a console without stored settings starts from the defaults of its settings.
 	/// </summary>
 	[Test]
@@ -148,7 +149,7 @@ internal sealed class ConsoleViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IWindowSettingsStore)" />:
+	/// <see cref="ConsoleViewModel(IAppEnvironment, IConsoleLog, IDirectoryAccessor, IDispatcherAccessor, ILogText, IMessenger, IWindowSettingsStore)" />:
 	/// the console starts from its stored font size and word wrap.
 	/// </summary>
 	[Test]

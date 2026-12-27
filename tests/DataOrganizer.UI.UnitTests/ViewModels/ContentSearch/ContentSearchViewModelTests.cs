@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
+using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.ViewModels.ContentSearch;
@@ -213,7 +214,13 @@ internal sealed class ContentSearchViewModelTests
 		// Arrange
 		StrongReferenceMessenger messenger = new();
 
-		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply("selected"));
+		messenger.Register<SelectedTextMessage>(this, static (_, message) =>
+		{
+			if (message.Source == SelectedTextSource.Editor)
+			{
+				message.Reply("selected");
+			}
+		});
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IMessenger>(messenger));
 
@@ -230,6 +237,34 @@ internal sealed class ContentSearchViewModelTests
 		sut.Text
 			.Should()
 			.Be("selected");
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.ShowWithText" />: the given text goes into the search box, and without one the box
+	/// keeps its text; what is selected in the editor counts in neither case.
+	/// </summary>
+	[TestCase("given", "given")]
+	[TestCase(null, "typed")]
+	public void ShowWithText_Leaves_The_Selection_Of_The_Editor_Out(string? text, string expected)
+	{
+		// Arrange
+		StrongReferenceMessenger messenger = new();
+
+		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply("selected"));
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IMessenger>(messenger));
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "typed";
+
+		// Act
+		sut.ShowWithText(text);
+
+		// Assert
+		sut.Text
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>

@@ -14,6 +14,12 @@ public interface IMainWindowLauncher
 	void ShowMainWindow();
 
 	/// <summary>
+	/// Closes the main window and shows the editor in its place, with the content search open and <paramref name="text" />
+	/// in its search box when one is given.
+	/// </summary>
+	void SwitchToContentSearch(string? text);
+
+	/// <summary>
 	/// Closes the main window and shows the editor in its place, with the object <paramref name="showObjectId" /> shown
 	/// in the tree when one is given.
 	/// </summary>

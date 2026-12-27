@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
@@ -9,6 +10,9 @@ using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Extensions;
+using DataOrganizer.UI.Messages.Documents;
 using System;
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
@@ -78,6 +82,15 @@ internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 	/// <inheritdoc cref="IDirectoryAccessor.OpenAppDirectory" />
 	[RelayCommand]
 	private void OpenAppDirectory() => _directoryAccessor.OpenAppDirectory();
+
+	/// <summary>
+	/// Shows the content search of the main window with the text selected in the log.
+	/// </summary>
+	[RelayCommand]
+	private void ShowContentSearch()
+	{
+		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Console)));
+	}
 	#endregion
 
 	#region Data
@@ -97,6 +110,9 @@ internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 
 	/// <inheritdoc cref="IDispatcherAccessor" />
 	private readonly IDispatcherAccessor _dispatcher;
+
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
 	#endregion
 
 	#region Constructors
@@ -110,6 +126,7 @@ internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 		IDirectoryAccessor directoryAccessor,
 		IDispatcherAccessor dispatcher,
 		ILogText logText,
+		IMessenger messenger,
 		IWindowSettingsStore windowSettings)
 	{
 		_appEnvironment = appEnvironment;
@@ -119,6 +136,8 @@ internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 		_directoryAccessor = directoryAccessor;
 
 		_dispatcher = dispatcher;
+
+		_messenger = messenger;
 
 		Document = logText;
 

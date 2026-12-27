@@ -36,7 +36,7 @@
 				<InvokeCommandAction Command="{Binding EditorLoadedCommand}" />
 			</EventTriggerBehavior>
 
-			<text:SelectedTextReplyBehavior />
+			<text:SelectedTextReplyBehavior Source="Editor" />
 		</Interaction.Behaviors>
 
 		<views:DocumentEditorView.ToolBarContent>

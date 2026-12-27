@@ -22,6 +22,7 @@ using DataOrganizer.Shared.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.Services.Documents;
@@ -990,7 +991,7 @@ internal sealed class EmbeddedFileEditorViewTests
 		// Act
 		SelectedTextMessage message = WeakReferenceMessenger
 			.Default
-			.Send(new SelectedTextMessage());
+			.Send(new SelectedTextMessage(SelectedTextSource.Editor));
 
 		window.Close();
 

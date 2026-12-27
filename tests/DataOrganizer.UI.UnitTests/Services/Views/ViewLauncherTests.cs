@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactions.Core;
 using Avalonia.Xaml.Interactions.Custom;
 using Avalonia.Xaml.Interactivity;
@@ -54,6 +55,7 @@ using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.ViewModels.Windows;
+using DataOrganizer.UI.Views;
 using DataOrganizer.UI.Windows;
 using DataOrganizer.Workflows.AppLifecycle.Services;
 using Material.Styles.Controls;
@@ -5248,6 +5250,104 @@ internal sealed class ViewLauncherTests
 		viewModel.IsTopmost
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ViewLauncher.SwitchToContentSearch" />: the favorites window gives way to an editor whose search box holds
+	/// the text and has the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public void SwitchToContentSearch_Shows_The_Search_In_A_New_Editor()
+	{
+		// Arrange
+		bool isClosed = false;
+
+		EditorWindow? editorWindow = null;
+
+		using AutoMock windowMock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesWindow window = windowMock.Create<FavoritesWindow>(TypedParameter.From(windowMock.Create<FavoritesViewModel>()));
+
+		window.Closed += (_, _) => isClosed = true;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			EditorViewModel editorViewModel = windowMock.Create<EditorViewModel>();
+
+			editorWindow = windowMock.Create<EditorWindow>(TypedParameter.From(editorViewModel));
+
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			IWindowFinder windowFinder = Substitute.For<IWindowFinder>();
+
+			viewFactory
+				.CreateViewModel<EditorViewModel>()
+				.Returns(editorViewModel);
+
+			viewFactory
+				.CreateWindow<EditorWindow>(Arg.Any<object[]>())
+				.Returns(editorWindow);
+
+			windowFinder
+				.FindMainWindow()
+				.Returns(window);
+
+			builder.RegisterInstance(viewFactory);
+
+			builder.RegisterInstance(windowFinder);
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		window.Show();
+
+		// Act
+		sut.SwitchToContentSearch("text");
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		EditorWindow shownWindow = editorWindow!;
+
+		TextBox searchBox = shownWindow
+			.GetVisualDescendants()
+			.OfType<ContentSearchView>()
+			.Single()
+			.ContentSearchInput;
+
+		bool isFocused = searchBox.IsFocused;
+
+		// Closed before the assertions: its dialog host would stay in the list every headless test shares.
+		shownWindow.Close();
+
+		// Assert
+		isClosed
+			.Should()
+			.BeTrue();
+
+		isFocused
+			.Should()
+			.BeTrue();
+
+		searchBox.Text
+			.Should()
+			.Be("text");
 	}
 
 	/// <summary>
