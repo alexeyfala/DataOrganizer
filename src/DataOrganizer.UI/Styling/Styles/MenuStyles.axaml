@@ -97,4 +97,13 @@
 	<Style Selector="Button.MenuItemStyle.DeleteIconStyle:not(:disabled)">
 		<Setter Property="controls:FlyoutButton.IconForeground" Value="{StaticResource WarningBrush}" />
 	</Style>
+
+	<!--  An item that opens encrypted contents warns by the color of its icon, and one that hides them calms by it.  -->
+	<Style Selector="Button.MenuItemStyle.RevealIconStyle:not(:disabled)">
+		<Setter Property="controls:FlyoutButton.IconForeground" Value="{StaticResource WarningBrush}" />
+	</Style>
+
+	<Style Selector="Button.MenuItemStyle.HideIconStyle:not(:disabled)">
+		<Setter Property="controls:FlyoutButton.IconForeground" Value="ForestGreen" />
+	</Style>
 </Styles>

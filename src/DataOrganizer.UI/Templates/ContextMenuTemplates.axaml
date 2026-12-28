@@ -282,16 +282,16 @@
 							<DataTemplate x:DataType="entities:FolderDto">
 								<StackPanel Orientation="Vertical">
 									<controls:FlyoutButton
+										Classes="RevealIconStyle"
 										Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ShowFolderContentsCommand}"
 										CommandParameter="{Binding}"
-										Foreground="{StaticResource WarningBrush}"
 										Header="{x:Static prop:Strings.ShowContents}"
 										Icon="LockOpenVariantOutline" />
 
 									<controls:FlyoutButton
+										Classes="HideIconStyle"
 										Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).HideFolderContentsCommand}"
 										CommandParameter="{Binding}"
-										Foreground="ForestGreen"
 										Header="{x:Static prop:Strings.HideContents}"
 										Icon="LockCheckOutline" />
 
@@ -304,9 +304,9 @@
 										Icon="LockOutline" />
 
 									<controls:FlyoutButton
+										Classes="RevealIconStyle"
 										Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).DecryptFolderCommand}"
 										CommandParameter="{Binding}"
-										Foreground="{StaticResource WarningBrush}"
 										Header="{x:Static prop:Strings.DecryptFiles}"
 										Icon="LockOffOutline" />
 
@@ -413,16 +413,16 @@
 							<DataTemplate x:DataType="entities:FileDto">
 								<StackPanel Orientation="Vertical">
 									<controls:FlyoutButton
+										Classes="RevealIconStyle"
 										Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ShowFileContentsCommand}"
 										CommandParameter="{Binding}"
-										Foreground="{StaticResource WarningBrush}"
 										Header="{x:Static prop:Strings.ShowContents}"
 										Icon="LockOpenVariantOutline" />
 
 									<controls:FlyoutButton
+										Classes="HideIconStyle"
 										Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).HideFileContentsCommand}"
 										CommandParameter="{Binding}"
-										Foreground="ForestGreen"
 										Header="{x:Static prop:Strings.HideContents}"
 										Icon="LockCheckOutline" />
 								</StackPanel>

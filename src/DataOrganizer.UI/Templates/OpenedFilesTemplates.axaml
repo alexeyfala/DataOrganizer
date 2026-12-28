@@ -36,10 +36,8 @@
 								<controls:FlyoutButton
 									Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ShowInListCommand}"
 									CommandParameter="{Binding Id}"
-									Foreground="{StaticResource MaterialBodyBrush}"
 									Header="{x:Static prop:Strings.ShowInList}"
-									Icon="FileTree"
-									Theme="{StaticResource MaterialFlatButton}" />
+									Icon="FileTree" />
 							</StackPanel>
 						</DataTemplate>
 					</controls:LazyMenuFlyout.MenuTemplate>
