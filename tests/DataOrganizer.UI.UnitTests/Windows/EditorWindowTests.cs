@@ -55,6 +55,8 @@ using DataOrganizer.UI.Windows;
 using DataOrganizer.Workflows.AppLifecycle.Services;
 using DataOrganizer.Workflows.HierarchyScenarios.Interfaces;
 using MapsterMapper;
+using Material.Icons;
+using Material.Icons.Avalonia;
 using Material.Styles.Controls;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -3339,6 +3341,62 @@ internal sealed class EditorWindowTests
 		log.Entries
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.RightSideSheetContent" />: the header of the side sheet shows one button that clears the
+	/// content, a bin for the copy history and a cross for the files open in the operating system.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(RightSideSheetContentKind.CopyHistory, MaterialIconKind.DeleteOutline)]
+	[TestCase(RightSideSheetContentKind.ExecutingFiles, MaterialIconKind.Close)]
+	public void RightSideSheetContent_Shows_Its_Own_Button_In_The_Header(RightSideSheetContentKind content, MaterialIconKind expected)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<CopyHistory>()
+				.AsSelf()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		// Act
+		viewModel.RightSideSheetContent = content;
+
+		viewModel.IsRightSideSheetOpened = true;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		MaterialIconKind?[] icons = [.. sut
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.Where(x => ReferenceEquals(x.Command, viewModel.ClearRightSideSheetCommand) && x.IsEffectivelyVisible)
+			.SelectMany(static x => x.GetVisualDescendants().OfType<MaterialIcon>())
+			.Select(static x => x.Kind)];
+
+		icons
+			.Should()
+			.Equal(expected);
 	}
 
 	/// <summary>

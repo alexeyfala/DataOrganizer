@@ -1,6 +1,7 @@
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:enums="using:DataOrganizer.UI.Enums"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows">
@@ -16,14 +17,22 @@
 				Theme="{StaticResource MaterialFlatButton}"
 				ToolTip.Tip="{x:Static prop:Strings.Hide}" />
 
+			<!--  The copy history is deleted, while the files open in the operating system are only closed.  -->
 			<Button
-				Classes="primary"
+				Classes="DeleteButtonStyle"
+				Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ClearRightSideSheetCommand}"
+				Content="{materialIcons:MaterialIconTextExt Kind=DeleteOutline,
+				                                            IconSize={StaticResource ToolBarIconSize}}"
+				IsVisible="{Binding $parent[Window].((windows:EditorViewModel)DataContext).RightSideSheetContent, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:RightSideSheetContentKind.CopyHistory}}"
+				ToolTip.Tip="{x:Static prop:Strings.Clear}" />
+
+			<Button
+				Classes="CloseButtonStyle"
 				Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).ClearRightSideSheetCommand}"
 				Content="{materialIcons:MaterialIconTextExt Kind=Close,
 				                                            IconSize={StaticResource ToolBarIconSize}}"
-				Foreground="{StaticResource WarningBrush}"
-				Theme="{StaticResource MaterialFlatButton}"
-				ToolTip.Tip="{x:Static prop:Strings.Clear}" />
+				IsVisible="{Binding $parent[Window].((windows:EditorViewModel)DataContext).RightSideSheetContent, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:RightSideSheetContentKind.ExecutingFiles}}"
+				ToolTip.Tip="{x:Static prop:Strings.CloseAll}" />
 		</StackPanel>
 	</DataTemplate>
 </ResourceDictionary>

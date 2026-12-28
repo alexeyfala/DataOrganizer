@@ -609,7 +609,7 @@ internal sealed partial class EditorViewModel :
 		else if (RightSideSheetContent == RightSideSheetContentKind.ExecutingFiles)
 		{
 			if (ExecutingFiles.Count == 0 || !await _confirmationPrompt
-				.RequestYesCancelAsync($"{Strings.Clear}?")
+				.RequestYesCancelAsync($"{Strings.CloseAllFiles}?")
 				.ConfigureAwait(true))
 			{
 				return;

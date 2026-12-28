@@ -659,6 +659,59 @@ internal sealed class EditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditorViewModel.ClearRightSideSheetCommand" />: a refused question leaves the files open in the operating
+	/// system, whose programs may hold unsaved work.
+	/// </summary>
+	[Test]
+	public async Task ClearRightSideSheetCommand_Keeps_The_Executing_Files_When_Refused()
+	{
+		// Arrange
+		IConfirmationPrompt confirmationPrompt = Substitute.For<IConfirmationPrompt>();
+
+		IExecutingFiles executingFiles = Substitute.For<IExecutingFiles>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			confirmationPrompt
+				.RequestYesCancelAsync(Arg.Any<string>())
+				.Returns(false);
+
+			executingFiles
+				.Files
+				.Returns(new ReadOnlyObservableCollection<FileDto>([ItemDtoFactory.CreateFileDto()]));
+
+			builder.RegisterInstance(confirmationPrompt);
+
+			builder.RegisterInstance(executingFiles);
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		sut
+			.ShowExecutingFilesCommand
+			.Execute(null);
+
+		// Act
+		await sut
+			.ClearRightSideSheetCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		await confirmationPrompt
+			.Received(1)
+			.RequestYesCancelAsync(Arg.Any<string>());
+
+		executingFiles
+			.DidNotReceive()
+			.Close(Arg.Any<FileDto>());
+	}
+
+	/// <summary>
 	/// <see cref="ViewModelBase.CloseExecutingFile" />: the file is removed from executing files, unmarked, and closed in the engine.
 	/// </summary>
 	[Test]
