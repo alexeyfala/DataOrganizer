@@ -42,7 +42,7 @@
 			<Separator />
 
 			<controls:FlyoutButton
-				Classes="DeleteButtonStyle"
+				Classes="DeleteIconStyle"
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).DeleteKeyValueRecordCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Delete}"
@@ -86,7 +86,7 @@
 			<Separator />
 
 			<controls:FlyoutButton
-				Classes="DeleteButtonStyle"
+				Classes="DeleteIconStyle"
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).DeleteValueRecordCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Delete}"

@@ -89,7 +89,7 @@
 		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
 	</Style>
 
-	<!--  An item that deletes takes the warning color; one that closes and by that deletes takes it for its icon alone.  -->
+	<!--  An item that deletes takes the warning color: as a whole when it is an icon alone, for its icon when it has words.  -->
 	<Style Selector="Button.MenuItemStyle.DeleteButtonStyle:not(:disabled)">
 		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
 	</Style>
