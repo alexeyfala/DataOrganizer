@@ -1008,4 +1008,10 @@
   <data name="ChangedAfterSearch" xml:space="preserve">
     <value>изменён после поиска</value>
   </data>
+  <data name="CloseAll" xml:space="preserve">
+    <value>Закрыть все</value>
+  </data>
+  <data name="CloseAllFiles" xml:space="preserve">
+    <value>Закрыть все файлы</value>
+  </data>
 </root>

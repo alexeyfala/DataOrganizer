@@ -403,6 +403,24 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close All.
+        /// </summary>
+        public static string CloseAll {
+            get {
+                return ResourceManager.GetString("CloseAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close all files.
+        /// </summary>
+        public static string CloseAllFiles {
+            get {
+                return ResourceManager.GetString("CloseAllFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Close All Tabs.
         /// </summary>
         public static string CloseAllTabs {

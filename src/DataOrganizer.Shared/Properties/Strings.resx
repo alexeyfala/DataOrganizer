@@ -988,4 +988,10 @@
   <data name="ChangedAfterSearch" xml:space="preserve">
     <value>changed after the search</value>
   </data>
+  <data name="CloseAll" xml:space="preserve">
+    <value>Close All</value>
+  </data>
+  <data name="CloseAllFiles" xml:space="preserve">
+    <value>Close all files</value>
+  </data>
 </root>
