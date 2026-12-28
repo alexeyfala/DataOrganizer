@@ -71,7 +71,7 @@
 						Margin="4.0,0.0"
 						VerticalAlignment="Center"
 						FontWeight="SemiBold"
-						Foreground="{StaticResource LightForegroundBrush}"
+						Foreground="{StaticResource MaterialPrimaryMidForegroundBrush}"
 						Text="{x:Static common:AppInfo.AppDisplayName}" />
 
 					<Button
@@ -82,7 +82,7 @@
 						Command="{Binding ShowNotepadCommand}"
 						Content="{materialIcons:MaterialIconTextExt Kind=NotebookOutline,
 						                                            IconSize=16.0}"
-						Foreground="{StaticResource LightForegroundBrush}"
+						Foreground="{StaticResource MaterialPrimaryMidForegroundBrush}"
 						Theme="{StaticResource MaterialFlatButton}"
 						ToolTip.Tip="{x:Static prop:Strings.Notepad}">
 						<Interaction.Behaviors>

@@ -31,9 +31,9 @@
 		<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidBrush}" />
 	</Style>
 
-	<!--  Over a fill of the primary color the cross takes the light color of the texts there.  -->
+	<!--  Over a fill of the primary color the cross takes the color that the fill asks for.  -->
 	<Style Selector=":is(Button).CloseButtonStyle.OnPrimaryStyle:not(:disabled)">
-		<Setter Property="Foreground" Value="{StaticResource LightForegroundBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidForegroundBrush}" />
 	</Style>
 
 	<Style Selector=":is(Button).DeleteButtonStyle:not(:disabled)">
@@ -93,7 +93,7 @@
 		<!--  Material paints the track black, which the dark theme swallows.  -->
 		<Setter Property="assists:ToggleSwitchAssist.SwitchTrackOffBackground" Value="{StaticResource MaterialBodyBrush}" />
 
-		<!--  The knob is filled with the brush the icon would inherit, so both icons take the opposite one.  -->
+		<!--  The knob is filled with the brush the icon would inherit, so each icon takes the color its knob asks for.  -->
 		<Setter Property="OffContent">
 			<Template>
 				<materialIcons:MaterialIcon
@@ -109,7 +109,7 @@
 				<materialIcons:MaterialIcon
 					Width="{StaticResource ToggleSwitchIconSize}"
 					Height="{StaticResource ToggleSwitchIconSize}"
-					Foreground="{StaticResource LightForegroundBrush}"
+					Foreground="{StaticResource MaterialSecondaryMidForegroundBrush}"
 					Kind="Pin" />
 			</Template>
 		</Setter>
