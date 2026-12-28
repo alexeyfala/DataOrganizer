@@ -50,9 +50,13 @@ internal sealed class FlyoutButton : Button
 	}
 
 	/// <summary>
-	/// A foreground for icon.
+	/// Color of <see cref="Icon" />; <see langword="null" /> gives it the color of the text.
 	/// </summary>
-	public IBrush? IconForeground { get; init; }
+	public IBrush? IconForeground
+	{
+		get => GetValue(IconForegroundProperty);
+		set => SetValue(IconForegroundProperty, value);
+	}
 
 	/// <inheritdoc />
 	protected override Type StyleKeyOverride { get; } = typeof(Button);
@@ -70,6 +74,12 @@ internal sealed class FlyoutButton : Button
 	/// </summary>
 	public static readonly StyledProperty<string?> HeaderProperty = AvaloniaProperty
 		.Register<FlyoutButton, string?>(name: nameof(Header));
+
+	/// <summary>
+	/// Identifies the <see cref="IconForeground" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<IBrush?> IconForegroundProperty = AvaloniaProperty
+		.Register<FlyoutButton, IBrush?>(name: nameof(IconForeground));
 
 	/// <summary>
 	/// Identifies the <see cref="Icon" /> avalonia property.
@@ -174,9 +184,9 @@ internal sealed class FlyoutButton : Button
 				IconSize = FontSize
 			};
 
-			if (IconForeground is not null)
+			if (IconForeground is { } foreground)
 			{
-				icon.Foreground = IconForeground;
+				icon.Foreground = foreground;
 			}
 
 			stackPanel

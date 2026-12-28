@@ -49,13 +49,12 @@
 					<Button
 						Margin="0.0"
 						Padding="0.0"
-						Classes="primary"
+						Classes.CloseButtonStyle="{Binding !$parent[controls:DocumentTabControl].DeletesOnClose, Mode=OneWay}"
+						Classes.DeleteButtonStyle="{Binding $parent[controls:DocumentTabControl].DeletesOnClose, Mode=OneWay}"
 						Command="{Binding $parent[controls:DocumentTabControl].CloseCommand}"
 						CommandParameter="{Binding}"
 						Content="{materialIcons:MaterialIconTextExt Kind=Close,
 						                                            IconSize={StaticResource SmallButtonIconSize}}"
-						Foreground="{StaticResource WarningBrush}"
-						Theme="{StaticResource MaterialFlatButton}"
 						ToolTip.Tip="{x:Static prop:Strings.Close}" />
 				</StackPanel>
 			</DataTemplate>
@@ -65,18 +64,18 @@
 			<DataTemplate x:DataType="system:Object">
 				<StackPanel Orientation="Vertical">
 					<controls:FlyoutButton
+						Classes.DeleteIconStyle="{Binding $parent[controls:DocumentTabControl].DeletesOnClose, Mode=OneWay}"
 						Command="{Binding $parent[controls:DocumentTabControl].CloseCommand}"
 						CommandParameter="{Binding}"
 						Header="{x:Static prop:Strings.Close}"
-						Icon="Close"
-						IconForeground="{StaticResource WarningBrush}" />
+						Icon="Close" />
 
 					<controls:FlyoutButton
+						Classes.DeleteIconStyle="{Binding $parent[controls:DocumentTabControl].DeletesOnClose, Mode=OneWay}"
 						Command="{Binding $parent[controls:DocumentTabControl].CloseOtherTabsCommand}"
 						CommandParameter="{Binding}"
 						Header="{x:Static prop:Strings.CloseOtherTabs}"
-						Icon="CloseBoxMultipleOutline"
-						IconForeground="{StaticResource WarningBrush}" />
+						Icon="CloseBoxMultipleOutline" />
 
 					<ContentPresenter
 						Content="{Binding Mode=OneWay}"
@@ -98,10 +97,10 @@
 		<Setter Property="TabStripMenuTemplate">
 			<DataTemplate x:DataType="system:Object">
 				<controls:FlyoutButton
+					Classes.DeleteIconStyle="{Binding $parent[controls:DocumentTabControl].DeletesOnClose, Mode=OneWay}"
 					Command="{Binding $parent[controls:DocumentTabControl].CloseAllTabsCommand}"
 					Header="{x:Static prop:Strings.CloseAllTabs}"
-					Icon="CloseBoxMultiple"
-					IconForeground="{StaticResource WarningBrush}" />
+					Icon="CloseBoxMultiple" />
 			</DataTemplate>
 		</Setter>
 

@@ -42,9 +42,9 @@
 			<Separator />
 
 			<controls:FlyoutButton
+				Classes="DeleteButtonStyle"
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).DeleteKeyValueRecordCommand}"
 				CommandParameter="{Binding}"
-				Foreground="{StaticResource WarningBrush}"
 				Header="{x:Static prop:Strings.Delete}"
 				Icon="DeleteOutline" />
 		</StackPanel>
@@ -86,9 +86,9 @@
 			<Separator />
 
 			<controls:FlyoutButton
+				Classes="DeleteButtonStyle"
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).DeleteValueRecordCommand}"
 				CommandParameter="{Binding}"
-				Foreground="{StaticResource WarningBrush}"
 				Header="{x:Static prop:Strings.Delete}"
 				Icon="DeleteOutline" />
 		</StackPanel>
@@ -111,10 +111,10 @@
 					ToolTip.Tip="{x:Static prop:Strings.Rename}" />
 
 				<controls:FlyoutButton
+					Classes="DeleteButtonStyle"
 					Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).DeleteGroupCommand}"
 					CommandParameter="{Binding}"
 					Content="{materialIcons:MaterialIconTextExt Kind=DeleteOutline}"
-					Foreground="{StaticResource WarningBrush}"
 					ToolTip.Tip="{x:Static prop:Strings.Delete}" />
 			</StackPanel>
 
@@ -231,10 +231,10 @@
 					ToolTip.Tip="{x:Static prop:Strings.Rename}" />
 
 				<controls:FlyoutButton
+					Classes="DeleteButtonStyle"
 					Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).DeleteCommand}"
 					CommandParameter="{Binding}"
 					Content="{materialIcons:MaterialIconTextExt Kind=DeleteOutline}"
-					Foreground="{StaticResource WarningBrush}"
 					ToolTip.Tip="{x:Static prop:Strings.Delete}" />
 			</StackPanel>
 		</StackPanel>
@@ -364,8 +364,7 @@
 				Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).CloseOpenedFileCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Close}"
-				Icon="Close"
-				IconForeground="{StaticResource WarningBrush}">
+				Icon="Close">
 				<controls:FlyoutButton.IsVisible>
 					<MultiBinding Converter="{x:Static BoolConverters.Or}">
 						<Binding

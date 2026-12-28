@@ -74,6 +74,15 @@ internal sealed class DocumentTabControl : TabControl
 	}
 
 	/// <summary>
+	/// <c>True</c> when a closed tab takes its document away for good, not only out of sight.
+	/// </summary>
+	public bool DeletesOnClose
+	{
+		get => GetValue(DeletesOnCloseProperty);
+		set => SetValue(DeletesOnCloseProperty, value);
+	}
+
+	/// <summary>
 	/// <c>True</c> when a closed tab hands the keyboard focus on to the tab in its place.
 	/// </summary>
 	public bool HandsFocusOn
@@ -141,6 +150,10 @@ internal sealed class DocumentTabControl : TabControl
 	/// <inheritdoc cref="CloseTabsCommand" />
 	public static readonly StyledProperty<ICommand?> CloseTabsCommandProperty = AvaloniaProperty
 		.Register<DocumentTabControl, ICommand?>(nameof(CloseTabsCommand));
+
+	/// <inheritdoc cref="DeletesOnClose" />
+	public static readonly StyledProperty<bool> DeletesOnCloseProperty = AvaloniaProperty
+		.Register<DocumentTabControl, bool>(nameof(DeletesOnClose));
 
 	/// <inheritdoc cref="HandsFocusOn" />
 	public static readonly StyledProperty<bool> HandsFocusOnProperty = AvaloniaProperty

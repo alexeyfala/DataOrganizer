@@ -1,5 +1,6 @@
 <Styles
 	xmlns="https://github.com/avaloniaui"
+	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:materialControls="using:Material.Styles.Controls">
 
 	<!--  Every text box, one inside a template of a package included, takes the menu of the app; a local value still wins.  -->
@@ -86,5 +87,14 @@
 		<Setter Property="HorizontalContentAlignment" Value="Left" />
 		<Setter Property="Margin" Value="0.0" />
 		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
+	</Style>
+
+	<!--  An item that deletes takes the warning color; one that closes and by that deletes takes it for its icon alone.  -->
+	<Style Selector="Button.MenuItemStyle.DeleteButtonStyle:not(:disabled)">
+		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+	</Style>
+
+	<Style Selector="Button.MenuItemStyle.DeleteIconStyle:not(:disabled)">
+		<Setter Property="controls:FlyoutButton.IconForeground" Value="{StaticResource WarningBrush}" />
 	</Style>
 </Styles>
