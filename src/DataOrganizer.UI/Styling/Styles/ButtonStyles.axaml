@@ -31,6 +31,11 @@
 		<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidBrush}" />
 	</Style>
 
+	<!--  Over a fill of the primary color the cross takes the light color of the texts there.  -->
+	<Style Selector=":is(Button).CloseButtonStyle.OnPrimaryStyle:not(:disabled)">
+		<Setter Property="Foreground" Value="{StaticResource LightForegroundBrush}" />
+	</Style>
+
 	<Style Selector=":is(Button).DeleteButtonStyle:not(:disabled)">
 		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
 	</Style>

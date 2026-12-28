@@ -19,11 +19,6 @@ internal sealed class CloseButtonStyleTests
 {
 	#region Data
 	/// <summary>
-	/// Kind of the icon that shows a cross.
-	/// </summary>
-	private const string CrossKind = "Close";
-
-	/// <summary>
 	/// Property of the color of a button.
 	/// </summary>
 	private const string ForegroundProperty = "Foreground";
@@ -32,6 +27,15 @@ internal sealed class CloseButtonStyleTests
 	/// Property of the kind of an icon.
 	/// </summary>
 	private const string KindProperty = "Kind";
+
+	/// <summary>
+	/// Kinds of the icons that show a cross.
+	/// </summary>
+	private static readonly string[] CrossKinds =
+	[
+		"Close",
+		"CloseThick"
+	];
 
 	/// <summary>
 	/// Markup extensions that give a button an icon.
@@ -128,7 +132,7 @@ internal sealed class CloseButtonStyleTests
 	/// </summary>
 	private static bool IsCross(XElement element)
 	{
-		return element.Name.LocalName == "MaterialIcon" && element.Attribute(KindProperty)?.Value == CrossKind;
+		return element.Name.LocalName == "MaterialIcon" && CrossKinds.Contains(element.Attribute(KindProperty)?.Value);
 	}
 
 	/// <summary>
@@ -148,7 +152,7 @@ internal sealed class CloseButtonStyleTests
 	{
 		return MarkupExtensionReader
 			.EnumerateExtensions(button)
-			.Any(static x => IconExtensions.Contains(x.TypeName) && x.Arguments.Any(static argument => argument is { Name: KindProperty, Literal: CrossKind }))
+			.Any(static x => IconExtensions.Contains(x.TypeName) && x.Arguments.Any(static argument => argument.Name == KindProperty && CrossKinds.Contains(argument.Literal)))
 			|| button
 				.Descendants()
 				.Any(x => IsCross(x) && x.Ancestors().First(IsButton) == button);

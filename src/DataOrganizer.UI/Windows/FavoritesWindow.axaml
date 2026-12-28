@@ -114,15 +114,12 @@
 
 					<Button
 						Grid.Column="5"
-						Width="20.0"
-						Height="20.0"
 						Margin="4.0,0.0"
 						Padding="0.0"
-						Background="{StaticResource MaterialPaperBrush}"
-						Classes="CloseButtonStyle"
+						Classes="CloseButtonStyle OnPrimaryStyle"
 						CommandParameter="{Binding $parent[Window]}"
-						Content="{materialIcons:MaterialIconTextExt Kind=Close}"
-						CornerRadius="{StaticResource CornerRadius}"
+						Content="{materialIcons:MaterialIconTextExt Kind=CloseThick,
+						                                            IconSize=16.0}"
 						ToolTip.Tip="{x:Static prop:Strings.Close}">
 						<Interaction.Behaviors>
 							<EventTriggerBehavior EventName="Click">
