@@ -19,6 +19,22 @@
 		<Setter Property="Margin" Value="6.0,0.0" />
 	</Style>
 
+	<!--
+		A button that closes and a button that deletes; the icon and its size stay in place. Material grays a disabled button
+		by a style of its theme, which a color set here for every state would win over.
+	-->
+	<Style Selector=":is(Button).CloseButtonStyle, :is(Button).DeleteButtonStyle">
+		<Setter Property="Theme" Value="{StaticResource MaterialFlatButton}" />
+	</Style>
+
+	<Style Selector=":is(Button).CloseButtonStyle:not(:disabled)">
+		<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidBrush}" />
+	</Style>
+
+	<Style Selector=":is(Button).DeleteButtonStyle:not(:disabled)">
+		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+	</Style>
+
 	<!--  A small toggle that shows a glyph or a few letters; a radio button is one too.  -->
 	<Style Selector=":is(ToggleButton).ChipToggleStyle">
 		<Setter Property="FontFamily" Value="Segoe UI Emoji" />

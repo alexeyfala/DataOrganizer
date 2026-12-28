@@ -219,7 +219,7 @@
 									ToolTip.Tip="{x:Static prop:Strings.AddToMainList}" />
 
 								<Button
-									Classes="primary"
+									Classes="DeleteButtonStyle"
 									Command="{Binding DeleteCommand}"
 									Content="{materialIcons:MaterialIconTextExt Kind=DeleteOutline,
 									                                            IconSize={StaticResource ToolBarIconSize}}"

@@ -80,7 +80,7 @@
 					<Button
 						Grid.Column="4"
 						Padding="8.0,2.0"
-						Classes="primary"
+						Classes="DeleteButtonStyle"
 						Command="{Binding ClearCommand}"
 						Content="{x:Static prop:Strings.Clear}"
 						Cursor="Arrow" />
@@ -89,6 +89,7 @@
 						Grid.Column="5"
 						Margin="4.0,0.0,0.0,0.0"
 						Padding="6.0,2.0"
+						Classes="CloseButtonStyle"
 						Content="{materialIcons:MaterialIconTextExt Kind=Close}"
 						ToolTip.Tip="{x:Static prop:Strings.Close}">
 						<Interaction.Behaviors>

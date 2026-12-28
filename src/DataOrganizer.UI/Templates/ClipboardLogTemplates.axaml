@@ -172,10 +172,9 @@
 						<Button
 							Padding="3.0"
 							Background="{StaticResource MaterialCardBackgroundBrush}"
-							Classes="primary"
+							Classes="DeleteButtonStyle"
 							Cursor="Hand"
 							IsVisible="{Binding $parent[Button].IsPointerOver, Mode=OneWay}"
-							Theme="{StaticResource MaterialFlatButton}"
 							ToolTip.Tip="{x:Static prop:Strings.Delete}">
 
 							<Interaction.Behaviors>
@@ -191,7 +190,7 @@
 							<materialIcons:MaterialIcon
 								Width="{StaticResource ActionButtonSize}"
 								Height="{StaticResource ActionButtonSize}"
-								Kind="TrashCanOutline" />
+								Kind="DeleteOutline" />
 						</Button>
 
 						<ToggleButton

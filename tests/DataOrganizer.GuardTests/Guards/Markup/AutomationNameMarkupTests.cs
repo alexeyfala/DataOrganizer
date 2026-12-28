@@ -5,10 +5,8 @@ using DataOrganizer.TestSupport.Guards.Attributes;
 using DataOrganizer.TestSupport.Guards.Dto;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Xml;
 using System.Xml.Linq;
 
 namespace DataOrganizer.GuardTests.Guards.Markup;
@@ -127,7 +125,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] unnamed = [.. buttons
 			.Where(x => ShowsText(x.Element) is false && !HasAny(x.Element, AutomationNameProperty, LabeledByProperty) && !HasTextTip(x.Element))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		buttons
@@ -151,7 +149,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] unnamed = [.. comboBoxes
 			.Where(x => !HasAny(x.Element, AutomationNameProperty, LabeledByProperty, "PlaceholderText"))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		comboBoxes
@@ -175,7 +173,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] unnamed = [.. items
 			.Where(x => ShowsText(x.Element) is false && !HasAny(x.Element, AutomationNameProperty, LabeledByProperty))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		items
@@ -205,7 +203,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] unnamed = [.. icons
 			.Where(x => !HasAny(x.Element, AutomationNameProperty, ToolTipProperty) && !GetClasses(x.Element).Overlaps(tippingClasses))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		icons
@@ -233,7 +231,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] unnamed = [.. textBoxes
 			.Where(x => !HasAny(x.Element, [.. TextBoxNamers]) && !GetClasses(x.Element).Overlaps(namingClasses))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		textBoxes
@@ -258,7 +256,7 @@ internal sealed partial class AutomationNameMarkupTests
 		// Act
 		string[] stateless = [.. toggles
 			.Where(x => !HasAny(x.Element, IsCheckedProperty) && !IsReadByName(x.Element))
-			.Select(Describe)];
+			.Select(static x => x.Describe())];
 
 		// Assert
 		toggles
@@ -272,14 +270,6 @@ internal sealed partial class AutomationNameMarkupTests
 	#endregion
 
 	#region Helpers
-	/// <summary>
-	/// Returns the file and the line of an element with its kind.
-	/// </summary>
-	private static string Describe(MarkupElement item)
-	{
-		return $"{Path.GetFileName(item.FilePath)}:{((IXmlLineInfo)item.Element).LineNumber} {item.Element.Name.LocalName}";
-	}
-
 	/// <summary>
 	/// Returns the elements of the given kinds in the markup of the application, each paired with its file.
 	/// </summary>

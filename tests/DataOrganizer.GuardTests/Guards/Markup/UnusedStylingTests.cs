@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.GuardTests.TestHelpers.Code;
+using DataOrganizer.GuardTests.TestHelpers.Markup;
 using DataOrganizer.TestSupport.Guards;
 using DataOrganizer.TestSupport.Guards.Attributes;
 using DataOrganizer.TestSupport.Guards.Dto;
@@ -25,11 +26,6 @@ internal sealed partial class UnusedStylingTests
 {
 	#region Data
 	/// <summary>
-	/// Attribute that sets the classes of an element.
-	/// </summary>
-	private const string ClassesAttributeName = "Classes";
-
-	/// <summary>
 	/// Start of the repository-relative path of every C# file of the application project.
 	/// </summary>
 	private const string ProjectCodePath = $"{RepositoryFiles.SourcePrefix}{RepositoryFiles.ProjectFolder}/";
@@ -38,11 +34,6 @@ internal sealed partial class UnusedStylingTests
 	/// Attribute of a style that holds its selector.
 	/// </summary>
 	private const string SelectorAttributeName = "Selector";
-
-	/// <summary>
-	/// Start of the name of an attribute or a property element that sets one class, the class following it.
-	/// </summary>
-	private const string SingleClassPrefix = $"{ClassesAttributeName}.";
 
 	/// <summary>
 	/// Style classes that only a package sets: Material.Avalonia sets <c>no-transitions</c>.
@@ -111,7 +102,7 @@ internal sealed partial class UnusedStylingTests
 
 		HashSet<string> used =
 		[
-			.. markup.SelectMany(static x => ReadSetClasses(x.Document)),
+			.. markup.SelectMany(static x => x.Document.Descendants().SelectMany(MarkupClassReader.ReadClasses)),
 			.. ReadCodeLiterals(),
 			.. PackageClasses
 		];
@@ -193,29 +184,6 @@ internal sealed partial class UnusedStylingTests
 		return selectors.SelectMany(static selector => SelectorClassRegex()
 			.Matches(selector.Value)
 			.Select(match => new SelectedClass(selector, match.Groups["class"].Value)));
-	}
-
-	/// <summary>
-	/// Reads the classes a markup file sets: the names in a <c>Classes</c> attribute and the class of an attribute or a
-	/// property element that sets one class, the latter for a value an attribute cannot hold, as a multi-binding.
-	/// </summary>
-	private static IEnumerable<string> ReadSetClasses(XDocument document)
-	{
-		XElement[] elements = [.. document.Descendants()];
-
-		XAttribute[] attributes = [.. elements.Attributes()];
-
-		return
-		[
-			.. attributes
-				.Where(static x => x.Name.LocalName == ClassesAttributeName)
-				.SelectMany(static x => x.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)),
-			.. attributes
-				.Select(static x => x.Name.LocalName)
-				.Concat(elements.Select(static x => x.Name.LocalName))
-				.Where(static x => x.StartsWith(SingleClassPrefix, StringComparison.Ordinal))
-				.Select(static x => x[SingleClassPrefix.Length..])
-		];
 	}
 
 	/// <summary>

@@ -34,6 +34,11 @@
 		<Setter Property="input:ClearOnEscapeAssist.IsEnabled" Value="True" />
 	</Style>
 
+	<!--  The buttons that Material puts into a text box are dimmed as secondary text.  -->
+	<Style Selector=":is(TextBox) Button#PART_ClearButton:not(:disabled), :is(TextBox) ToggleButton#PART_PasswordRevealToggle:not(:disabled)">
+		<Setter Property="Foreground" Value="{StaticResource MaterialBodyLightBrush}" />
+	</Style>
+
 	<Style Selector="TextBlock.HeaderTextBlockStyle">
 		<Setter Property="FontSize" Value="16.0" />
 		<Setter Property="FontWeight" Value="Bold" />

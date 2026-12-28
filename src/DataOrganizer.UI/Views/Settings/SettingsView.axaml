@@ -16,6 +16,7 @@
 		RowSpacing="{StaticResource ElementSpacing}">
 		<TextBlock
 			Grid.Row="0"
+			VerticalAlignment="Center"
 			Classes="HeaderTextBlockStyle"
 			Text="{x:Static prop:Strings.Settings}" />
 
@@ -34,18 +35,22 @@
 
 			<Button
 				Classes="primary"
-				Command="{Binding CloseCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind=Close,
-				                                            IconSize={StaticResource ToolBarIconSize}}"
-				ToolTip.Tip="{x:Static prop:Strings.Close}" />
-
-			<Button
-				Classes="primary"
 				Command="{Binding RestoreDefaultSettingsCommand}"
 				Content="{materialIcons:MaterialIconTextExt Kind=BackupRestore,
 				                                            IconSize={StaticResource ToolBarIconSize}}"
 				ToolTip.Tip="{x:Static prop:Strings.RestoreDefaultSettings}" />
 		</StackPanel>
+
+		<!--  After the buttons under the header, so Tab still reaches the save button first.  -->
+		<Button
+			Grid.Row="0"
+			Padding="0.0"
+			HorizontalAlignment="Right"
+			Classes="CloseButtonStyle"
+			Command="{Binding CloseCommand}"
+			Content="{materialIcons:MaterialIconTextExt Kind=Close,
+			                                            IconSize={StaticResource ToolBarIconSize}}"
+			ToolTip.Tip="{x:Static prop:Strings.Close}" />
 
 		<Grid
 			Grid.Row="2"
