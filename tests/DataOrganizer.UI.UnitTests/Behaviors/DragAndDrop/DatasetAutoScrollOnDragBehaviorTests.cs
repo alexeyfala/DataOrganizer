@@ -65,7 +65,7 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 		// The steps of the scroll follow the clock of the test.
 		DatasetAutoScrollOnDragBehavior sut = new()
 		{
-			RunTimer = (tick, interval) => time.CreateTimer(_ => tick(), null, interval, interval)
+			RunTimer = time.Run
 		};
 
 		Interaction
@@ -119,7 +119,7 @@ internal sealed class DatasetAutoScrollOnDragBehaviorTests
 		// The steps of the scroll follow the clock of the test.
 		DatasetAutoScrollOnDragBehavior sut = new()
 		{
-			RunTimer = (tick, interval) => time.CreateTimer(_ => tick(), null, interval, interval)
+			RunTimer = time.Run
 		};
 
 		Interaction

@@ -32,7 +32,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -531,7 +530,7 @@ internal sealed class CopyHistoryViewTests
 		// The markup resolves the reader from the services of the running application, which a test has not.
 		behavior.Reader = reader;
 
-		behavior.RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan);
+		behavior.RunOnce = time.RunOnce;
 
 		// Act
 		window.MouseMove(window.CenterOf(icon));

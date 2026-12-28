@@ -11,10 +11,10 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.UI.Behaviors.Input;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
@@ -91,7 +91,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 			Delay = Delay,
 			ExceptionHandler = exceptionHandler,
 			Reader = reader,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		sut.Attach(target);
@@ -151,7 +151,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		{
 			Delay = Delay,
 			Reader = reader,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		sut.Attach(target);
@@ -214,7 +214,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		{
 			Delay = Delay,
 			Reader = reader,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		sut.Attach(target);
@@ -280,7 +280,7 @@ internal sealed class FilePreviewToolTipBehaviorTests
 		{
 			Delay = Delay,
 			Reader = reader,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		sut.Attach(target);

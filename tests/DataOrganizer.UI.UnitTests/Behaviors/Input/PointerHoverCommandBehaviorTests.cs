@@ -10,7 +10,6 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
-using System.Threading;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
@@ -348,7 +347,7 @@ internal sealed class PointerHoverCommandBehaviorTests
 			Command = command,
 			CommandParameter = parameter,
 			Delay = Delay,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		behavior.Attach(target);

@@ -34,7 +34,6 @@ using Microsoft.Extensions.Time.Testing;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -1465,7 +1464,7 @@ internal sealed class DocumentEditorViewTests
 		DocumentEditorView sut = new()
 		{
 			IsSplit = true,
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		TabControl tabs = new()
@@ -1526,7 +1525,7 @@ internal sealed class DocumentEditorViewTests
 
 		using DocumentEditorView sut = new()
 		{
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		TextBox outside = new();
@@ -1574,7 +1573,7 @@ internal sealed class DocumentEditorViewTests
 
 		using DocumentEditorView sut = new()
 		{
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		ObservableCollection<string> items = [closed, "shown"];
@@ -1625,7 +1624,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentEditorView sut = new()
 		{
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		TextBox outside = new();
@@ -1687,7 +1686,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentEditorView sut = new()
 		{
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		TabItem tab = new()
@@ -1745,7 +1744,7 @@ internal sealed class DocumentEditorViewTests
 
 		DocumentEditorView sut = new()
 		{
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		};
 
 		TabItem tab = new()

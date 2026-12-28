@@ -26,7 +26,6 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace DataOrganizer.UI.UnitTests.Views;
 
@@ -59,7 +58,7 @@ internal sealed class EditingFilesViewTests
 		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
 		{
 			Document = new TextDocument(),
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		});
 
 		using AutoMock mock = AutoMock.GetLoose();
@@ -142,7 +141,7 @@ internal sealed class EditingFilesViewTests
 		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
 		{
 			Document = new TextDocument(),
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		});
 
 		using AutoMock mock = AutoMock.GetLoose();
@@ -401,7 +400,7 @@ internal sealed class EditingFilesViewTests
 		Dictionary<FileDto, DocumentEditorView> editors = files.ToDictionary(static x => x, _ => new DocumentEditorView
 		{
 			Document = new TextDocument(),
-			RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan)
+			RunOnce = time.RunOnce
 		});
 
 		using AutoMock mock = AutoMock.GetLoose();

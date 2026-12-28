@@ -45,7 +45,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Windows;
@@ -84,7 +83,7 @@ internal sealed class NotepadWindowTests
 				{
 					NotepadTabView view = new((NotepadTabViewModel)x.Arg<object[]>()[0]);
 
-					view.Editor.RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan);
+					view.Editor.RunOnce = time.RunOnce;
 
 					return view;
 				});
@@ -783,7 +782,7 @@ internal sealed class NotepadWindowTests
 				{
 					NotepadTabView view = new((NotepadTabViewModel)x.Arg<object[]>()[0]);
 
-					view.Editor.RunOnce = (action, delay) => time.CreateTimer(_ => action(), null, delay, Timeout.InfiniteTimeSpan);
+					view.Editor.RunOnce = time.RunOnce;
 
 					return view;
 				});

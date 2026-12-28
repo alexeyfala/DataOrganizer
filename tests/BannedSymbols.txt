@@ -1,5 +1,6 @@
 // API that no test calls, on top of the list of every project.
 M:Autofac.Extras.Moq.AutoMock.Mock``1(Autofac.Core.Parameter[]);Use NSubstitute: a double is a substitute configured inside the setup of the container
+M:Microsoft.Extensions.Time.Testing.FakeTimeProvider.CreateTimer(System.Threading.TimerCallback,System.Object,System.TimeSpan,System.TimeSpan);A timer that nothing refers to is collected before it fires: use RunOnce or Run, which keep it
 M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan);Use WithHangLimitAsync, which holds the limit of every wait
 M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan);Use WithHangLimitAsync, which holds the limit of every wait
 N:Moq;Use NSubstitute: a double is a substitute configured inside the setup of the container
