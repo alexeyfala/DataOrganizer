@@ -155,13 +155,17 @@
 			</ListBox.Styles>
 		</virtualizationControls:TypeRecyclingListBox>
 
-		<TextBlock
-			x:Name="ContentSearchSummary"
+		<Border
 			Grid.Row="3"
 			Grid.Column="0"
 			Grid.ColumnSpan="4"
-			Margin="6.0,2.0"
-			Text="{Binding Results.Totals, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.TotalsToText}}"
-			TextTrimming="CharacterEllipsis" />
+			BorderBrush="{StaticResource MaterialDividerBrush}"
+			BorderThickness="0.0,0.0,0.0,1.0">
+			<TextBlock
+				x:Name="ContentSearchSummary"
+				Margin="6.0,2.0,6.0,4.0"
+				Text="{Binding Results.Totals, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.TotalsToText}}"
+				TextTrimming="CharacterEllipsis" />
+		</Border>
 	</Grid>
 </UserControl>
