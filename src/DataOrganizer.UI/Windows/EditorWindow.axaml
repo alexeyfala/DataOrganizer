@@ -252,6 +252,7 @@
 									<Button.Styles>
 										<Style Selector="Button:not(:disabled)">
 											<Setter Property="Background" Value="{StaticResource WarningBrush}" />
+											<Setter Property="Foreground" Value="{StaticResource WarningForegroundBrush}" />
 										</Style>
 									</Button.Styles>
 								</Button>

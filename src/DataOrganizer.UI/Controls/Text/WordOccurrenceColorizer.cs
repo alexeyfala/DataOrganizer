@@ -53,7 +53,13 @@ internal sealed class WordOccurrenceColorizer : DocumentColorizingTransformer
 			ChangeLinePart(
 				lineStartOffset + index,
 				lineStartOffset + index + _word.Length,
-				element => element.BackgroundBrush = _brush);
+				element =>
+				{
+					element.BackgroundBrush = _brush;
+
+					// Black reads over the color of every log level, the light text of the dark theme does not.
+					element.TextRunProperties.SetForegroundBrush(Brushes.Black);
+				});
 
 			start = index + 1;
 		}
