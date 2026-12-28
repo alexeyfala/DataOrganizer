@@ -14,7 +14,7 @@
 	<Brush x:Key="WarningBrush">OrangeRed</Brush>
 
 	<!--  Text and icons over a fill of the warning color.  -->
-	<Brush x:Key="WarningForegroundBrush">Black</Brush>
+	<Brush x:Key="WarningForegroundBrush">#FF212121</Brush>
 	<!--#endregion-->
 
 	<!--#region Icon Colors-->
