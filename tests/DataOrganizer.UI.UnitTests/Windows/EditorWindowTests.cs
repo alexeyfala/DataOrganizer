@@ -519,6 +519,72 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.HideCommand" />: a click on the close button of the content search hides it and gives
+	/// the focus back to where it was before.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Close_Button_Of_The_Content_Search_Returns_The_Focus()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		EditorWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.ObjectSearchInput
+			.Focus();
+
+		sut.Click(sut.ContentSearchSwitch);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.Click(FindContentSearchView(sut).ContentSearchClose);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isReturned = sut
+			.ObjectSearchInput
+			.IsFocused;
+
+		// Assert
+		viewModel.ContentSearch.IsOpen
+			.Should()
+			.BeFalse();
+
+		isReturned
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.ToggleCommand" />: a second click on the switch of the toolbar hides the content
 	/// search and gives the focus back to where it was before the first one.
 	/// </summary>
@@ -4273,13 +4339,17 @@ internal sealed class EditorWindowTests
 	/// <summary>
 	/// Returns the search box of the content search in a window.
 	/// </summary>
-	private static TextBox FindContentSearchBox(EditorWindow window)
+	private static TextBox FindContentSearchBox(EditorWindow window) => FindContentSearchView(window).ContentSearchInput;
+
+	/// <summary>
+	/// Returns the content search of a window.
+	/// </summary>
+	private static ContentSearchView FindContentSearchView(EditorWindow window)
 	{
 		return window
 			.GetVisualDescendants()
 			.OfType<ContentSearchView>()
-			.Single()
-			.ContentSearchInput;
+			.Single();
 	}
 
 	/// <summary>

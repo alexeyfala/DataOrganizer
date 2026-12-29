@@ -24,7 +24,7 @@
 
 	<!--  The row of the progress keeps its height, so the list stays in place as a search begins and ends.  -->
 	<Grid
-		ColumnDefinitions="*,Auto,Auto,Auto"
+		ColumnDefinitions="*,Auto,Auto,Auto,Auto"
 		RowDefinitions="Auto,4.0,*,Auto">
 		<TextBox
 			x:Name="ContentSearchInput"
@@ -115,10 +115,23 @@
 				ToolTip.Tip="{x:Static prop:Strings.ExpandAll}" />
 		</StackPanel>
 
+		<Button
+			x:Name="ContentSearchClose"
+			Grid.Row="0"
+			Grid.Column="4"
+			Margin="6.0,0.0"
+			Padding="6.0"
+			VerticalAlignment="Center"
+			Classes="CloseButtonStyle"
+			Command="{Binding HideCommand}"
+			Content="{materialIcons:MaterialIconTextExt Kind=Close,
+			                                            IconSize={StaticResource ToolBarIconSize}}"
+			ToolTip.Tip="{x:Static prop:Strings.Close}" />
+
 		<ProgressBar
 			Grid.Row="1"
 			Grid.Column="0"
-			Grid.ColumnSpan="4"
+			Grid.ColumnSpan="5"
 			Height="4.0"
 			IsVisible="{Binding IsSearching, Mode=OneWay}"
 			Maximum="{Binding Results.RequestedObjects, Mode=OneWay}"
@@ -128,7 +141,7 @@
 			x:Name="ContentSearchResults"
 			Grid.Row="2"
 			Grid.Column="0"
-			Grid.ColumnSpan="4"
+			Grid.ColumnSpan="5"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 			<ListBox.DataTemplates>
@@ -158,7 +171,7 @@
 		<Border
 			Grid.Row="3"
 			Grid.Column="0"
-			Grid.ColumnSpan="4"
+			Grid.ColumnSpan="5"
 			BorderBrush="{StaticResource MaterialDividerBrush}"
 			BorderThickness="0.0,0.0,0.0,1.0">
 			<TextBlock
