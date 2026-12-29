@@ -52,18 +52,33 @@
 			Grid.Row="0"
 			Grid.Column="1"
 			Margin="0.0,0.0,6.0,0.0"
+			Padding="6.0"
+			VerticalAlignment="Center"
+			Classes="primary"
 			Classes.searching="{Binding IsSearching, Mode=OneWay}"
 			Command="{Binding SearchOrStopCommand}"
 			Theme="{StaticResource MaterialFlatButton}">
 			<Button.Styles>
 				<Style Selector="Button">
-					<Setter Property="Content" Value="{x:Static prop:Strings.Find}" />
+					<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Find}" />
 				</Style>
 
 				<Style Selector="Button.searching">
-					<Setter Property="Content" Value="{x:Static prop:Strings.Stop}" />
+					<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Stop}" />
+				</Style>
+
+				<Style Selector="Button materialIcons|MaterialIcon">
+					<Setter Property="Kind" Value="KeyboardReturn" />
+				</Style>
+
+				<Style Selector="Button.searching materialIcons|MaterialIcon">
+					<Setter Property="Kind" Value="Stop" />
 				</Style>
 			</Button.Styles>
+
+			<materialIcons:MaterialIcon
+				Width="{StaticResource ToolBarIconSize}"
+				Height="{StaticResource ToolBarIconSize}" />
 		</Button>
 
 		<!--  The parameters of a running search stay as they are.  -->

@@ -45,7 +45,7 @@ internal sealed class ContentSearchViewTests
 	#region Methods
 	/// <summary>
 	/// <see cref="ContentSearchViewModel.SearchOrStopCommand" />: a click on the button of a running search stops it, and the
-	/// caption of the button tells which of the two it does.
+	/// tip of the button tells which of the two it does.
 	/// </summary>
 	[AvaloniaTest]
 	public void Click_On_The_Button_Starts_And_Stops_The_Search()
@@ -71,9 +71,7 @@ internal sealed class ContentSearchViewTests
 
 		Window window = HeadlessWindow.Show(sut);
 
-		object? findCaption = sut
-			.ContentSearchStart
-			.Content;
+		object? findTip = ToolTip.GetTip(sut.ContentSearchStart);
 
 		// Act
 		window.Click(sut.ContentSearchStart);
@@ -84,9 +82,7 @@ internal sealed class ContentSearchViewTests
 
 		bool isStarted = viewModel.IsSearching;
 
-		object? stopCaption = sut
-			.ContentSearchStart
-			.Content;
+		object? stopTip = ToolTip.GetTip(sut.ContentSearchStart);
 
 		window.Click(sut.ContentSearchStart);
 
@@ -103,9 +99,9 @@ internal sealed class ContentSearchViewTests
 			.Should()
 			.BeFalse();
 
-		stopCaption
+		stopTip
 			.Should()
-			.NotBe(findCaption);
+			.NotBe(findTip);
 	}
 
 	/// <summary>
