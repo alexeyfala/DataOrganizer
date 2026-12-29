@@ -198,6 +198,13 @@
 			PlacementTarget="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
 			VerticalOffset="-2.0">
 
+			<Interaction.Behaviors>
+				<input:ActivateWindowOnPopupPressBehavior />
+
+				<!--  A dialog opened by a hotkey or at the start of the application waits for its answer.  -->
+				<input:ClosePopupOnPointerLeaveBehavior KeepOpen="{Binding #MainDialogHost.IsOpen, Mode=OneWay}" />
+			</Interaction.Behaviors>
+
 			<Grid
 				ColumnDefinitions="Auto,*,Auto"
 				RowDefinitions="Auto,*">

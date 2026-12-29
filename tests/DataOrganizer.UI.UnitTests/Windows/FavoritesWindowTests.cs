@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
@@ -25,6 +26,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
+using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Interfaces;
 using DataOrganizer.UI.Services.Dialogs;
@@ -37,6 +39,7 @@ using DataOrganizer.UI.Views;
 using DataOrganizer.UI.Windows;
 using DataOrganizer.Workflows.AppLifecycle.Services;
 using DialogHostAvalonia;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -518,6 +521,71 @@ internal sealed class FavoritesWindowTests
 	}
 
 	/// <summary>
+	/// <see cref="FavoritesWindow" />: a popup open over the inactive window closes once the pointer has left the window,
+	/// unless a dialog in it waits for an answer.
+	/// </summary>
+	[AvaloniaTest]
+	public void Leaving_The_Inactive_Window_Closes_A_Popup_Without_A_Dialog([Values] bool isDialogOpen)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		FavoritesWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Popup popup = sut
+			.MainDialogHost
+			.FindLogicalAncestorOfType<Popup>()!;
+
+		ClosePopupOnPointerLeaveBehavior behavior = Interaction
+			.GetBehaviors(popup)
+			.OfType<ClosePopupOnPointerLeaveBehavior>()
+			.Single();
+
+		behavior.RunTimer = time.Run;
+
+		HeadlessWindow.Deactivate(sut);
+
+		viewModel.ShowFavorites();
+
+		if (isDialogOpen)
+		{
+			_ = DialogHost.Show(new TextBlock(), sut.MainDialogHost);
+		}
+
+		sut.MouseMove(new(5.0, 5.0));
+
+		// Act
+		sut.MouseMove(new(-5.0, -5.0));
+
+		time.Advance(TimeSpan.FromSeconds(1.0));
+
+		// Assert
+		viewModel.IsPopupOpen
+			.Should()
+			.Be(isDialogOpen);
+	}
+
+	/// <summary>
 	/// <see cref="FavoritesViewModel.PopupContent" />: the rows of the list that leaves the popup bind without an error.
 	/// </summary>
 	[AvaloniaTest]
@@ -803,6 +871,59 @@ internal sealed class FavoritesWindowTests
 		framePresses
 			.Should()
 			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="FavoritesWindow" />: a press inside the popup open over the inactive window activates the window, so the
+	/// keys reach it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Press_Inside_The_Popup_Activates_The_Window()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		FavoritesViewModel viewModel = mock.Create<FavoritesViewModel>();
+
+		// Gives the popup its default size.
+		viewModel.Initialize(windowSettings: null, new());
+
+		FavoritesWindow sut = new(viewModel);
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		HeadlessWindow.Deactivate(sut);
+
+		viewModel.ShowFavorites();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// The corner of the popup: its middle lies beyond the edge of the small window.
+		Point point = sut.MainDialogHost.TranslatePoint(new(2.0, 2.0), sut) ?? default;
+
+		// Act
+		sut.Click(point);
+
+		// Assert
+		sut.IsActive
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

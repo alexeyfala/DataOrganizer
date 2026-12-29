@@ -3,12 +3,11 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Input;
-using System.Reflection;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
@@ -50,11 +49,14 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.GetBehaviors(content)
 			.Add(new PopupDialogKeysBehavior());
 
-		Window window = new();
+		Popup popup = new()
+		{
+			Child = content
+		};
 
-		window.Show();
+		Window window = HeadlessWindow.Show(popup);
 
-		PopupRoot popupRoot = ShowInNativePopup(window, content);
+		HeadlessWindow.OpenNativePopup(popup);
 
 		input.Focus();
 
@@ -68,7 +70,7 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.RunJobs();
 
 		// Closed before the assertion, otherwise the focus stays in the popup for the following tests.
-		popupRoot.Dispose();
+		popup.Close();
 
 		// Assert
 		clicks
@@ -111,11 +113,14 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.GetBehaviors(content)
 			.Add(new PopupDialogKeysBehavior());
 
-		Window window = new();
+		Popup popup = new()
+		{
+			Child = content
+		};
 
-		window.Show();
+		Window window = HeadlessWindow.Show(popup);
 
-		PopupRoot popupRoot = ShowInNativePopup(window, content);
+		HeadlessWindow.OpenNativePopup(popup);
 
 		input.Focus();
 
@@ -129,7 +134,7 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.RunJobs();
 
 		// Closed before the assertion, otherwise the focus stays in the popup for the following tests.
-		popupRoot.Dispose();
+		popup.Close();
 
 		// Assert
 		clicks
@@ -168,11 +173,14 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.GetBehaviors(content)
 			.Add(new PopupDialogKeysBehavior());
 
-		Window window = new();
+		Popup popup = new()
+		{
+			Child = content
+		};
 
-		window.Show();
+		Window window = HeadlessWindow.Show(popup);
 
-		PopupRoot popupRoot = ShowInNativePopup(window, content);
+		HeadlessWindow.OpenNativePopup(popup);
 
 		input.Focus();
 
@@ -186,44 +194,12 @@ internal sealed class PopupDialogKeysBehaviorTests
 			.RunJobs();
 
 		// Closed before the assertion, otherwise the focus stays in the popup for the following tests.
-		popupRoot.Dispose();
+		popup.Close();
 
 		// Assert
 		clicks
 			.Should()
 			.Be(1);
-	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Shows the content in a native popup of the window and lets the layout settle.
-	/// </summary>
-	private static PopupRoot ShowInNativePopup(Window window, Control content)
-	{
-		// The headless platform hands out overlay popups; its native popup has a private constructor.
-		object windowImpl = window.PlatformImpl!;
-
-		IPopupImpl popupImpl = (IPopupImpl)windowImpl
-			.GetType()
-			.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [windowImpl.GetType()])!
-			.Invoke([windowImpl]);
-
-		PopupRoot popupRoot = new(window, popupImpl, null)
-		{
-			Content = content
-		};
-
-		// A popup routes its events on to its logical parent, here the window.
-		((ISetLogicalParent)popupRoot).SetParent(window);
-
-		popupRoot.Show();
-
-		Dispatcher
-			.UIThread
-			.RunJobs();
-
-		return popupRoot;
 	}
 	#endregion
 }

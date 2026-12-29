@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -14,10 +15,13 @@ using AwesomeAssertions;
 using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Behaviors.Security;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using Material.Icons.Avalonia;
+using Microsoft.Extensions.Time.Testing;
+using System;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -335,6 +339,51 @@ internal sealed class NoteViewTests
 	}
 
 	/// <summary>
+	/// <see cref="NoteView" />: a note open over an inactive window closes once the pointer has left the window.
+	/// </summary>
+	[AvaloniaTest]
+	public void Leaving_An_Inactive_Window_Closes_An_Open_Note()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		NoteView sut = new()
+		{
+			Note = "Note"
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		Popup popup = sut
+			.GetLogicalDescendants()
+			.OfType<Popup>()
+			.Single();
+
+		ClosePopupOnPointerLeaveBehavior behavior = Interaction
+			.GetBehaviors(popup)
+			.OfType<ClosePopupOnPointerLeaveBehavior>()
+			.Single();
+
+		behavior.RunTimer = time.Run;
+
+		HeadlessWindow.Deactivate(window);
+
+		sut.OpenNote();
+
+		window.MouseMove(new(5.0, 5.0));
+
+		// Act
+		window.MouseMove(new(-5.0, -5.0));
+
+		time.Advance(TimeSpan.FromSeconds(1.0));
+
+		// Assert
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="NoteView.NoteName" />: a header of a note too long for the popup is cut with an ellipsis.
 	/// </summary>
 	[AvaloniaTest]
@@ -435,6 +484,36 @@ internal sealed class NoteViewTests
 		name.Length
 			.Should()
 			.BeGreaterThan(label.Length);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: a press inside a note open over an inactive window activates the window, so the keys reach
+	/// it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Press_Inside_An_Open_Note_Activates_The_Window()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		HeadlessWindow.Deactivate(window);
+
+		sut.OpenNote();
+
+		// Act
+		window.Click(sut.GetNoteText());
+
+		// Assert
+		window.IsActive
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

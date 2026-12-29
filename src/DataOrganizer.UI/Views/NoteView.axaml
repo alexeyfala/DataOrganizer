@@ -72,7 +72,11 @@
 					<InvokeCommandAction Command="{Binding NoteClosedCommand}" />
 				</EventTriggerBehavior>
 
+				<input:ActivateWindowOnPopupPressBehavior />
+
 				<input:ClosePopupOnEscapeBehavior />
+
+				<input:ClosePopupOnPointerLeaveBehavior />
 
 				<!--
 					Routed events travel the logical tree, so a menu request from anywhere in the popup, its light dismiss
