@@ -4030,7 +4030,7 @@ internal sealed class EditorViewModelTests
 			.ContentSearch
 			.Results;
 
-		results.Begin(1);
+		results.Begin();
 
 		results.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
 

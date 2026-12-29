@@ -22,18 +22,6 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 {
 	#region Properties
 	/// <summary>
-	/// Number of objects the search has passed.
-	/// </summary>
-	[ObservableProperty]
-	public partial int PassedObjects { get; private set; }
-
-	/// <summary>
-	/// Number of objects the search goes through.
-	/// </summary>
-	[ObservableProperty]
-	public partial int RequestedObjects { get; private set; }
-
-	/// <summary>
 	/// Rows of the list: each object found, then its matches unless it is collapsed.
 	/// </summary>
 	public ContentSearchRowCollection Rows { get; } = [];
@@ -209,19 +197,15 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 
 		Rows.AddRange(rows);
 
-		PassedObjects += report.Results.Count;
-
 		UpdateTotals(report.State);
 	}
 
 	/// <summary>
-	/// Empties the list for a new search that goes through <paramref name="requestedObjects" /> objects.
+	/// Empties the list for a new search.
 	/// </summary>
-	public void Begin(int requestedObjects)
+	public void Begin()
 	{
 		Clear();
-
-		RequestedObjects = requestedObjects;
 
 		UpdateTotals(ContentSearchState.Running);
 	}
@@ -249,8 +233,6 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 		_isCollapsed = false;
 
 		_searchedCount = 0;
-
-		PassedObjects = 0;
 
 		Totals = null;
 	}

@@ -164,7 +164,7 @@ internal sealed partial class ContentSearchViewModel :
 			}
 		};
 
-		Results.Begin(request.Objects.Count);
+		Results.Begin();
 
 		IsSearching = true;
 

@@ -187,7 +187,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(200);
+			.Begin();
 
 		viewModel
 			.Results
@@ -254,7 +254,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(2);
+			.Begin();
 
 		viewModel
 			.Results
@@ -380,7 +380,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(1);
+			.Begin();
 
 		viewModel
 			.Results
@@ -480,7 +480,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(3);
+			.Begin();
 
 		viewModel
 			.Results
@@ -531,7 +531,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(1);
+			.Begin();
 
 		// Act
 		viewModel
@@ -591,7 +591,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(1);
+			.Begin();
 
 		viewModel
 			.Results
@@ -661,7 +661,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin(3);
+			.Begin();
 
 		viewModel
 			.Results

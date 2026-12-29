@@ -870,10 +870,6 @@ internal sealed class ContentSearchViewModelTests
 		request!.Objects
 			.Should()
 			.Equal(first, second, last);
-
-		sut.Results.RequestedObjects
-			.Should()
-			.Be(3);
 	}
 
 	/// <summary>
