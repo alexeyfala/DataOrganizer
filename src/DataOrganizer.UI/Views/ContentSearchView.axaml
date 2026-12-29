@@ -22,10 +22,13 @@
 		<input:ReturnFocusOnHideBehavior />
 	</Interaction.Behaviors>
 
-	<!--  The row of the progress keeps its height, so the list stays in place as a search begins and ends.  -->
+	<!--
+		The row of the progress keeps its height, so the list stays in place as a search begins and ends. The bar at its
+		bottom keeps clear of the frame of the search box.
+	-->
 	<Grid
 		ColumnDefinitions="*,Auto,Auto,Auto,Auto"
-		RowDefinitions="Auto,4.0,*,Auto">
+		RowDefinitions="Auto,8.0,*,Auto">
 		<TextBox
 			x:Name="ContentSearchInput"
 			Grid.Row="0"
@@ -133,6 +136,7 @@
 			Grid.Column="0"
 			Grid.ColumnSpan="5"
 			Height="4.0"
+			VerticalAlignment="Bottom"
 			IsVisible="{Binding IsSearching, Mode=OneWay}"
 			Maximum="{Binding Results.RequestedObjects, Mode=OneWay}"
 			Value="{Binding Results.PassedObjects, Mode=OneWay}" />

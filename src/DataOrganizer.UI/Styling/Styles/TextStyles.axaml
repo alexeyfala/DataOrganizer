@@ -27,11 +27,18 @@
 	</Style>
 
 	<Style Selector="TextBox.SearchTextBoxStyle">
+		<Setter Property="BorderBrush" Value="{StaticResource MaterialDividerBrush}" />
+		<Setter Property="BorderThickness" Value="1.0" />
+		<Setter Property="CornerRadius" Value="4.0" />
 		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
-		<Setter Property="Padding" Value="0.0" />
 		<Setter Property="Theme" Value="{StaticResource SoloTextBox}" />
 		<Setter Property="PlaceholderText" Value="{x:Static prop:Strings.Search}" />
 		<Setter Property="input:ClearOnEscapeAssist.IsEnabled" Value="True" />
+
+		<!--  Keeps the text clear of the frame: the template of Material leaves the padding of a text box unread.  -->
+		<Style Selector="^ /template/ Border#PART_RootBorder">
+			<Setter Property="Padding" Value="6.0,0.0" />
+		</Style>
 	</Style>
 
 	<!--  The buttons that Material puts into a text box are dimmed as secondary text.  -->

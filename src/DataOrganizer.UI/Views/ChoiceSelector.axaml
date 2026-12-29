@@ -35,18 +35,12 @@
 						</Style>
 					</DockPanel.Styles>
 
-					<Border
+					<TextBox
+						x:Name="SearchInput"
 						Margin="0.0,0.0,0.0,4.0"
-						Padding="6.0,0.0"
-						BorderBrush="{StaticResource MaterialDividerBrush}"
-						BorderThickness="1.0"
-						CornerRadius="4.0"
+						Classes="clearButton SearchTextBoxStyle"
 						DockPanel.Dock="Top"
-						IsVisible="{Binding #View.IsSearchable, Mode=OneWay}">
-						<TextBox
-							x:Name="SearchInput"
-							Classes="clearButton SearchTextBoxStyle" />
-					</Border>
+						IsVisible="{Binding #View.IsSearchable, Mode=OneWay}" />
 
 					<ListBox x:Name="ChoicesList">
 						<ListBox.Styles>

@@ -142,18 +142,12 @@
 						ToolTip.Tip="{x:Static prop:Strings.Files}" />
 				</StackPanel>
 
-				<Border
+				<TextBox
 					Grid.Row="2"
 					Margin="0.0,8.0,0.0,0.0"
-					Padding="6.0,0.0"
-					BorderBrush="{StaticResource MaterialDividerBrush}"
-					BorderThickness="1.0"
-					CornerRadius="4.0">
-					<TextBox
-						Classes="clearButton SearchTextBoxStyle"
-						IsEnabled="{Binding IsSearchEnabled, Mode=OneWay}"
-						Text="{Binding SearchText, Mode=TwoWay}" />
-				</Border>
+					Classes="clearButton SearchTextBoxStyle"
+					IsEnabled="{Binding IsSearchEnabled, Mode=OneWay}"
+					Text="{Binding SearchText, Mode=TwoWay}" />
 
 				<ScrollViewer
 					Grid.Row="3"
