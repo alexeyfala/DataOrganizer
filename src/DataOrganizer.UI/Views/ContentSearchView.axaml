@@ -147,7 +147,7 @@
 			Grid.Row="1"
 			Grid.Column="0"
 			Grid.ColumnSpan="5"
-			Margin="0.0,4.0,0.0,0.0"
+			Margin="6.0,4.0,6.0,0.0"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 			<ListBox.DataTemplates>
@@ -182,7 +182,7 @@
 			BorderThickness="0.0,0.0,0.0,1.0">
 			<TextBlock
 				x:Name="ContentSearchSummary"
-				Margin="6.0,2.0,6.0,4.0"
+				Margin="6.0,4.0"
 				Text="{Binding Results.Totals, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.TotalsToText}}"
 				TextTrimming="CharacterEllipsis" />
 		</Border>

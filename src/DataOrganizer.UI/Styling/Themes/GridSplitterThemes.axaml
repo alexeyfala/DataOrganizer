@@ -4,15 +4,15 @@
 	xmlns:system="using:System">
 
 	<!--
-		A hairline in a wider hit area, with a grip that shows on hover.
+		A hairline in a wider hit area, with a grip that shows on hover. The odd size puts the hairline in the middle.
 	-->
 	<ControlTheme
 		x:Key="SingleLineGridSplitterTheme"
 		TargetType="GridSplitter">
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="Focusable" Value="True" />
-		<Setter Property="MinHeight" Value="8.0" />
-		<Setter Property="MinWidth" Value="8.0" />
+		<Setter Property="MinHeight" Value="9.0" />
+		<Setter Property="MinWidth" Value="9.0" />
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Panel Background="{TemplateBinding Background}">
@@ -85,13 +85,16 @@
 
 	<!--
 		Two lines, one along the edge of each side, with a filled band between them.
-		The grip and its states come from the single line theme through the part name.
+		The states of the grip come from the single line theme through the part name. The even size puts the grip in the
+		middle.
 	-->
 	<ControlTheme
 		x:Key="DoubleLineGridSplitterTheme"
 		BasedOn="{StaticResource SingleLineGridSplitterTheme}"
 		TargetType="GridSplitter">
 		<Setter Property="Background" Value="{StaticResource MaterialTextFieldBoxBackgroundBrush}" />
+		<Setter Property="MinHeight" Value="8.0" />
+		<Setter Property="MinWidth" Value="8.0" />
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Panel Background="{TemplateBinding Background}">

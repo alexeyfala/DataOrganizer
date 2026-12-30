@@ -71,12 +71,10 @@
 			</ListBox.Styles>
 		</ListBox>
 
-		<!--  An odd width puts the hairline in the middle, as far from one search box as from the other.  -->
 		<GridSplitter
 			Grid.Row="0"
 			Grid.RowSpan="2"
 			Grid.Column="1"
-			MinWidth="9.0"
 			ResizeDirection="Columns"
 			Theme="{StaticResource SingleLineGridSplitterTheme}" />
 
