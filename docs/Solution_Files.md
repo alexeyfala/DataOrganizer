@@ -1,6 +1,10 @@
 ﻿# Reference for the non-code files of the solution
 
-- 📁 **`build/`** — C# programs (file-based apps) in folders by topic, a POSIX shell script and the inputs of the Linux packages; recipes in [Publish.md](Publishing/Publish.md).
+An entry says in a few words what a file is for. It never lists what the file or the folder holds, such as commands,
+settings or topics: a list goes stale. A folder of files of one kind is one entry; the guard test of this document names
+such folders.
+
+- 📁 **`build/`** — C# programs (file-based apps) in folders by topic; recipes in [Publish.md](Publishing/Publish.md).
   - 📁 **`Development/`**
     - 📁 **`Analysis/`**
       - 💻 [`gen-analyzer-report.cs`](../build/Development/Analysis/gen-analyzer-report.cs) — the findings of the latest run of the analyzers as a Markdown table.
@@ -36,18 +40,17 @@
   - 💻 [`post-publish.sh`](../build/post-publish.sh) — opens the published files to every user before PupNet packs them.
 - 📁 **`docs/`**
   - 📁 **`Design/`**
-    - 📄 [`Architecture.md`](Design/Architecture.md) — the projects, their topics and the references between them.
+    - 📄 [`Architecture.md`](Design/Architecture.md) — how the application is split into projects.
     - 📄 [`Encryption_Format.md`](Design/Encryption_Format.md) — the layout of encrypted data.
   - 📁 **`Development/`**
     - 📄 [`App_Icon.md`](Development/App_Icon.md) — changing the application icon.
-    - 📄 [`Code_Analysis.md`](Development/Code_Analysis.md) — the analyzers of the build, the levels of their rules and the report of their findings.
+    - 📄 [`Code_Analysis.md`](Development/Code_Analysis.md) — how the build checks the code.
     - 📄 [`Database_Migrations.md`](Development/Database_Migrations.md) — EF Core migration commands.
     - 📄 [`Development_Setup.md`](Development/Development_Setup.md) — setting up Linux and macOS to build from source.
     - 📄 [`File_Based_App_Package_Updates.md`](Development/File_Based_App_Package_Updates.md) — finding updates of the packages that only the programs of `build` take.
     - 📄 [`MacOS_Intel_Build.md`](Development/MacOS_Intel_Build.md) — building the macOS app on an Intel Mac with an older Xcode.
     - 📄 [`Markup_Formatting.md`](Development/Markup_Formatting.md) — how the markup keeps the format of XAML Styler, with the extension or without it.
-  - 📁 **`Images/`**
-    - 🖼️ `*.png` — screenshots for [`README.md`](../README.md).
+  - 📁 **`Images/`** — screenshots for [`README.md`](../README.md).
   - 📁 **`Publishing/`**
     - 📁 **`PupNet_Instructions/`**
       - 📄 [`1_Setup.md`](Publishing/PupNet_Instructions/1_Setup.md) — stage 1: the WSL environment.
@@ -58,10 +61,10 @@
   - 📁 **`Testing/`**
     - 📄 [`Debugging_Tests.md`](Testing/Debugging_Tests.md) — how to run `Debug All Tests` without stops on expected exceptions.
     - 📄 [`Stryker_Mutation_Testing.md`](Testing/Stryker_Mutation_Testing.md) — running and reading the mutation tests.
-  - 📄 [`Solution_Files.md`](Solution_Files.md) — this file; `SolutionFilesReferenceTests` checks it against the solution.
+  - 📄 [`Solution_Files.md`](Solution_Files.md) — this file.
 - 📁 **`Solution Items/`** — a virtual folder; the files live in the repository root.
   - 📁 **`.config/`**
-    - ⚙️ [`dotnet-ef.json`](../.config/dotnet-ef.json) — default options of `dotnet ef`: the migrations project.
+    - ⚙️ [`dotnet-ef.json`](../.config/dotnet-ef.json) — default options of `dotnet ef`.
     - ⚙️ [`dotnet-tools.json`](../.config/dotnet-tools.json) — local .NET tools.
   - 📁 **`.github/`**
     - 📁 **`ISSUE_TEMPLATE/`**
@@ -69,7 +72,7 @@
       - ⚙️ [`config.yml`](../.github/ISSUE_TEMPLATE/config.yml) — issue form settings.
       - ⚙️ [`feature_request.yml`](../.github/ISSUE_TEMPLATE/feature_request.yml) — feature request form.
     - 📁 **`workflows/`**
-      - ⚙️ [`ci.yml`](../.github/workflows/ci.yml) — build and tests on Windows, Linux and macOS, and a start of the universal macOS app on Apple Silicon.
+      - ⚙️ [`ci.yml`](../.github/workflows/ci.yml) — the checks of pull requests and of `master`.
     - 📄 [`CODE_OF_CONDUCT.md`](../.github/CODE_OF_CONDUCT.md) — code of conduct.
     - 📄 [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md) — how to contribute.
     - 📄 [`PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) — pull request template.
@@ -79,15 +82,15 @@
     - ⚙️ [`launch.json`](../.vscode/launch.json) — launch configurations.
     - ⚙️ [`settings.json`](../.vscode/settings.json) — workspace settings.
     - ⚙️ [`tasks.json`](../.vscode/tasks.json) — build tasks.
-  - ⚙️ [`.editorconfig`](../.editorconfig) — code style and naming rules.
+  - ⚙️ [`.editorconfig`](../.editorconfig) — the rules of the code, for the editors and the build.
   - ⚙️ [`.gitattributes`](../.gitattributes) — line ending normalisation.
   - ⚙️ [`.gitignore`](../.gitignore) — what stays out of the repository, after the [`VisualStudio.gitignore`](https://github.com/github/gitignore/blob/main/VisualStudio.gitignore) template.
   - ⚙️ [`.globalconfig`](../.globalconfig) — levels of the analyzer rules whose findings lie outside the C# files.
   - ⚙️ [`BannedSymbols.txt`](../BannedSymbols.txt) — the API no project calls.
-  - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules, such as the cyclomatic complexity of a method.
+  - ⚙️ [`CodeMetricsConfig.txt`](../CodeMetricsConfig.txt) — the thresholds of the code metrics rules.
   - ⚙️ [`DataOrganizerApp.Tests.slnf`](../DataOrganizerApp.Tests.slnf) — the projects the tests build, without macOS and the installers.
-  - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — version, names and assembly metadata of the application, C# settings shared by the projects.
-  - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — settings that depend on the target framework of a project.
+  - ⚙️ [`Directory.Build.props`](../Directory.Build.props) — the facts of the application and the settings shared by the projects.
+  - ⚙️ [`Directory.Build.targets`](../Directory.Build.targets) — shared settings applied after the project file is read.
   - ⚙️ [`Directory.Packages.props`](../Directory.Packages.props) — the version of every NuGet package but those that only the programs of `build` take.
   - ⚙️ [`global.json`](../global.json) — the .NET SDK the repository builds with.
   - ⚖️ [`LICENSE`](../LICENSE) — Apache 2.0.

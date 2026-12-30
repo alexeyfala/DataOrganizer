@@ -75,8 +75,7 @@ dotnet test DataOrganizerApp.Tests.slnf --filter "TestCategory!=Integration&Test
 - Adding a non-code file — a config, a document, a packaging input — or a program of `build`? Add it
   to the solution [`DataOrganizerApp.slnx`](../DataOrganizerApp.slnx): the guard tests take the files
   of the repository from it. Describe it in [`docs/Solution_Files.md`](../docs/Solution_Files.md);
-  a guard test fails the run when a file from the solution or from `docs/` is missing there. Only the
-  code that the programs share, `build/Shared`, needs no description.
+  a guard test fails the run when a file from the solution or from `docs/` is missing there.
 
 ## Pull Request Process
 

@@ -1,16 +1,5 @@
 ﻿# Architecture
 
-## Repository layout
-
-- `.config/` — local .NET tools.
-- `.github/` — CI workflow, issue and pull request templates, community files.
-- `.vscode/` — VS Code settings.
-- `artifacts/` — build output of the installers and packages; not tracked.
-- `build/` — build scripts and the inputs of the Linux packages.
-- `docs/` — documentation.
-- `src/` — the projects of the application and its installers.
-- `tests/` — the test projects.
-
 ## Projects
 
 The projects of `src/`, in the order of the Solution Explorer:
