@@ -8,6 +8,7 @@
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:sharedConstants="using:DataOrganizer.Shared.Constants"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:virtualizationControls="using:DataOrganizer.UI.Controls.Virtualization"
 	x:DataType="contentSearch:ContentSearchViewModel">
 
@@ -16,6 +17,14 @@
 		<KeyBinding
 			Command="{Binding HideCommand}"
 			Gesture="Escape" />
+
+		<KeyBinding
+			Command="{Binding ToggleMatchCaseCommand}"
+			Gesture="{x:Static viewHelpers:UiConstants.MatchCaseGesture}" />
+
+		<KeyBinding
+			Command="{Binding ToggleWholeWordCommand}"
+			Gesture="{x:Static viewHelpers:UiConstants.WholeWordGesture}" />
 	</UserControl.KeyBindings>
 
 	<Interaction.Behaviors>
@@ -77,30 +86,30 @@
 				Height="{StaticResource ToolBarIconSize}" />
 		</Button>
 
-		<!--  The parameters of a running search stay as they are.  -->
 		<StackPanel
 			Grid.Row="0"
 			Grid.Column="2"
 			Margin="0.0,0.0,6.0,0.0"
 			VerticalAlignment="Center"
-			IsEnabled="{Binding IsSearching, Mode=OneWay, Converter={x:Static BoolConverters.Not}}"
 			Orientation="Horizontal"
 			Spacing="4.0">
 			<ToggleButton
 				x:Name="ContentSearchMatchCase"
 				AutomationProperties.Name="{x:Static prop:Strings.MatchCase}"
 				Classes="ChipToggleStyle LetterChipStyle"
+				Command="{Binding ToggleMatchCaseCommand}"
 				Content="{x:Static sharedConstants:Glyphs.LetterCase}"
-				IsChecked="{Binding MatchCase, Mode=TwoWay}"
-				ToolTip.Tip="{x:Static prop:Strings.MatchCase}" />
+				IsChecked="{Binding MatchCase, Mode=OneWay}"
+				ToolTip.Tip="{Binding Source={x:Static prop:Strings.MatchCase}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.MatchCaseGesture}}" />
 
 			<ToggleButton
 				x:Name="ContentSearchWholeWord"
 				AutomationProperties.Name="{x:Static prop:Strings.WholeWord}"
 				Classes="ChipToggleStyle LetterChipStyle"
+				Command="{Binding ToggleWholeWordCommand}"
 				Content="{x:Static sharedConstants:Glyphs.WholeWord}"
-				IsChecked="{Binding WholeWord, Mode=TwoWay}"
-				ToolTip.Tip="{x:Static prop:Strings.WholeWord}" />
+				IsChecked="{Binding WholeWord, Mode=OneWay}"
+				ToolTip.Tip="{Binding Source={x:Static prop:Strings.WholeWord}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.WholeWordGesture}}" />
 		</StackPanel>
 
 		<StackPanel

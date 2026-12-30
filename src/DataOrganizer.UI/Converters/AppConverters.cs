@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using DataOrganizer.UI.Helpers.Views;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using INamed = DataOrganizer.Hierarchy.Interfaces.INamed;
@@ -53,6 +55,11 @@ internal static class AppConverters
 	public static FuncValueConverter<SizeChangedEventArgs?, double> SizeChangedToWidth { get; } =
 		new(static x => x?.NewSize.Width ?? double.NaN);
 
+	/// <summary>
+	/// Tip with the keys given as the parameter after its text, written the way the platform writes them.
+	/// </summary>
+	public static FuncValueConverter<string?, KeyGesture, string> TipWithKeys { get; } = new(GetTipWithKeys);
+
 	/// <inheritdoc cref="ToolTipAutomationNameConverter" />
 	public static ToolTipAutomationNameConverter ToolTipAutomationName { get; } = new();
 
@@ -99,6 +106,18 @@ internal static class AppConverters
 		}
 
 		return default;
+	}
+
+	/// <summary>
+	/// Returns <paramref name="text" /> with <paramref name="keys" /> in parentheses after it.
+	/// </summary>
+	private static string GetTipWithKeys(string? text, KeyGesture? keys)
+	{
+		return string.Format(
+			CultureInfo.CurrentCulture,
+			UiConstants.TipWithKeysFormat,
+			text,
+			keys?.ToString("p", null));
 	}
 	#endregion
 }

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Headless.NUnit;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using AwesomeAssertions;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
@@ -253,6 +254,27 @@ internal sealed class AppConvertersTests
 		result
 			.Should()
 			.Be(double.NaN);
+	}
+
+	/// <summary>
+	/// <see cref="AppConverters.TipWithKeys" />: the keys stand in parentheses after the text.
+	/// </summary>
+	[Test]
+	public void TipWithKeys_Puts_The_Keys_After_The_Text()
+	{
+		// Act
+		object? result = AppConverters
+			.TipWithKeys
+			.Convert(
+				"Find",
+				typeof(object),
+				new KeyGesture(Key.F, KeyModifiers.Alt),
+				CultureInfo.CurrentCulture);
+
+		// Assert
+		result
+			.Should()
+			.Be("Find (Alt+F)");
 	}
 
 	/// <summary>

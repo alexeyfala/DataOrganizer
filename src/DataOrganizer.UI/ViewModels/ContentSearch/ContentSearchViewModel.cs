@@ -74,6 +74,8 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ToggleMatchCaseCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ToggleWholeWordCommand))]
 	public partial bool IsSearching { get; private set; }
 
 	/// <inheritdoc cref="ContentSearchViewSettings.MatchCase" />
@@ -222,6 +224,18 @@ internal sealed partial class ContentSearchViewModel :
 			Show();
 		}
 	}
+
+	/// <summary>
+	/// Turns <see cref="MatchCase" /> on and off.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
+	private void ToggleMatchCase() => MatchCase = !MatchCase;
+
+	/// <summary>
+	/// Turns <see cref="WholeWord" /> on and off.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
+	private void ToggleWholeWord() => WholeWord = !WholeWord;
 	#endregion
 
 	#region Data
@@ -412,6 +426,12 @@ internal sealed partial class ContentSearchViewModel :
 
 		IsSearching = report.State == ContentSearchState.Running;
 	}
+
+	/// <summary>
+	/// Validates <see cref="ToggleMatchCaseCommand" /> and <see cref="ToggleWholeWordCommand" />: the parameters of a running
+	/// search stay as they are.
+	/// </summary>
+	private bool CanChangeParameters() => !IsSearching;
 
 	/// <summary>
 	/// Validates <see cref="SearchCommand" />.

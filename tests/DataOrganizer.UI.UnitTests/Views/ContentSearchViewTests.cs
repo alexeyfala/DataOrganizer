@@ -405,6 +405,64 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.ToggleMatchCaseCommand" />,
+	/// <see cref="ContentSearchViewModel.ToggleWholeWordCommand" />: the keys in the panel turn their own parameter on and
+	/// off, and its chip follows.
+	/// </summary>
+	[TestCase(PhysicalKey.C, true)]
+	[TestCase(PhysicalKey.W, false)]
+	[AvaloniaTest]
+	public void Keys_In_The_Panel_Turn_Their_Parameter_On_And_Off(PhysicalKey key, bool isMatchCaseKey)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		RawInputModifiers modifiers = OperatingSystem.IsMacOS()
+			? RawInputModifiers.Alt | RawInputModifiers.Meta
+			: RawInputModifiers.Alt;
+
+		sut
+			.ContentSearchInput
+			.Focus();
+
+		// Act
+		window.KeyPressQwerty(key, modifiers);
+
+		bool? isMatchCaseChecked = sut
+			.ContentSearchMatchCase
+			.IsChecked;
+
+		bool? isWholeWordChecked = sut
+			.ContentSearchWholeWord
+			.IsChecked;
+
+		window.KeyPressQwerty(key, modifiers);
+
+		// Assert
+		isMatchCaseChecked
+			.Should()
+			.Be(isMatchCaseKey);
+
+		isWholeWordChecked
+			.Should()
+			.Be(!isMatchCaseKey);
+
+		viewModel.MatchCase
+			.Should()
+			.BeFalse();
+
+		viewModel.WholeWord
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.Receive(ShowProgressBarMessage)" />: an action that reports from a worker thread
 	/// turns the search button off on the UI thread, and on again once it ends.
 	/// </summary>

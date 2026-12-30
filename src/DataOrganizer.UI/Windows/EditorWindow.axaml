@@ -316,15 +316,8 @@
 									                                            IconSize={StaticResource ToolBarIconSize}}"
 									Focusable="False"
 									IsChecked="{Binding ContentSearch.IsOpen, Mode=OneWay}"
-									Theme="{StaticResource MaterialFlatToggleButton}">
-									<ToolTip.Tip>
-										<MultiBinding StringFormat="{x:Static viewHelpers:UiConstants.TipWithKeysFormat}">
-											<Binding Source="{x:Static prop:Strings.ContentSearch}" />
-
-											<Binding Source="{OnPlatform Default='Ctrl+Shift+F', macOS='⌘+Shift+F'}" />
-										</MultiBinding>
-									</ToolTip.Tip>
-								</ToggleButton>
+									Theme="{StaticResource MaterialFlatToggleButton}"
+									ToolTip.Tip="{Binding Source={x:Static prop:Strings.ContentSearch}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.ContentSearchGesture}}" />
 
 								<Panel Classes="VerticalSeparatorPanelStyle" />
 
