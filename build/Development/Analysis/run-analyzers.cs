@@ -17,8 +17,8 @@ RootCommand command =
 [
 	with(
 		"Runs every analyzer over the solution and the programs of build and keeps the output for the reports: " +
-		"rebuilds them and runs dotnet format without changing the code. A failed build ends the program with exit " +
-		"code 1.")
+		"rebuilds them and runs dotnet format without changing the code. A failed build or a crash of dotnet format ends " +
+		"the program with exit code 1.")
 ];
 
 command.SetAction(static (_, cancellationToken) => RunAnalyzersAsync(cancellationToken));
@@ -103,6 +103,14 @@ static async Task<int> RunAnalyzersAsync(CancellationToken cancellationToken)
 		CommandResult format = await DotnetCommand
 			.RunAsync(["format", "style", target, "--verify-no-changes", "--severity", "info", "--no-restore"], invariantCulture: true, cancellationToken)
 			.ConfigureAwait(false);
+
+		// Code 2 tells of findings; any other error leaves the code unchecked.
+		if (format.ExitCode is not (0 or 2))
+		{
+			await Console.Error.WriteLineAsync(string.Join(Environment.NewLine, [$"dotnet format style {RepositoryPaths.GetRelativePath(target)} failed", .. format.Lines]).AsMemory(), cancellationToken).ConfigureAwait(false);
+
+			return 1;
+		}
 
 		lines.AddRange(format.Lines);
 	}
