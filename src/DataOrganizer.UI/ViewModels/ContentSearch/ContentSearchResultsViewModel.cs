@@ -22,6 +22,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 {
 	#region Properties
 	/// <summary>
+	/// <c>True</c> while there is a search, a running one too, whose results can be handled.
+	/// </summary>
+	public bool HasSearch => Totals is not null;
+
+	/// <summary>
 	/// Rows of the list: each object found, then its matches unless it is collapsed.
 	/// </summary>
 	public ContentSearchRowCollection Rows { get; } = [];
@@ -30,6 +35,9 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// Numbers of the last search; <c>null</c> without one.
 	/// </summary>
 	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(CollapseAllCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ExpandAllCommand))]
+	[NotifyPropertyChangedFor(nameof(HasSearch))]
 	public partial ContentSearchTotals? Totals { get; private set; }
 	#endregion
 
@@ -37,7 +45,7 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// <summary>
 	/// Leaves only the rows of the objects in the list, of those still to be found too.
 	/// </summary>
-	[RelayCommand]
+	[RelayCommand(CanExecute = nameof(HasSearch))]
 	private void CollapseAll()
 	{
 		_isCollapsed = true;
@@ -53,7 +61,7 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// <summary>
 	/// Shows the matches of every object, of those still to be found too.
 	/// </summary>
-	[RelayCommand]
+	[RelayCommand(CanExecute = nameof(HasSearch))]
 	private void ExpandAll()
 	{
 		_isCollapsed = false;

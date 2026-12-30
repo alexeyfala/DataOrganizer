@@ -336,7 +336,7 @@ internal sealed partial class ContentSearchViewModel :
 		Results = new ContentSearchResultsViewModel(dispatcher);
 
 		Results
-			.WhenPropertyChanged(static x => x.Totals, notifyOnInitialValue: false)
+			.WhenPropertyChanged(static x => x.HasSearch, notifyOnInitialValue: false)
 			.Subscribe(_ => ClearResultsCommand.NotifyCanExecuteChanged())
 			.DisposeWith(_disposables);
 
@@ -451,7 +451,7 @@ internal sealed partial class ContentSearchViewModel :
 	/// <summary>
 	/// Validates <see cref="ClearResultsCommand" />.
 	/// </summary>
-	private bool CanClearResults() => Results.Totals is not null;
+	private bool CanClearResults() => Results.HasSearch;
 
 	/// <summary>
 	/// Validates <see cref="SearchCommand" />.

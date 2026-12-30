@@ -1,7 +1,6 @@
 <Styles
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text">
 
@@ -33,7 +32,6 @@
 		<Setter Property="Foreground" Value="{StaticResource MaterialBodyBrush}" />
 		<Setter Property="Theme" Value="{StaticResource SoloTextBox}" />
 		<Setter Property="PlaceholderText" Value="{x:Static prop:Strings.Search}" />
-		<Setter Property="input:ClearOnEscapeAssist.IsEnabled" Value="True" />
 
 		<!--  Keeps the text clear of the frame: the template of Material leaves the padding of a text box unread.  -->
 		<Style Selector="^ /template/ Border#PART_RootBorder">

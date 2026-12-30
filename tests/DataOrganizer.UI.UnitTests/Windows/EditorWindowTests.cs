@@ -2103,11 +2103,10 @@ internal sealed class EditorWindowTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel.HideCommand" />: Escape in the search box clears it first and hides the content
-	/// search once the box is empty.
+	/// <see cref="ContentSearchViewModel.HideCommand" />: Escape in the search box hides the content search and keeps the text.
 	/// </summary>
 	[AvaloniaTest]
-	public void Escape_In_The_Content_Search_Box_Clears_It_And_Then_Hides_The_Panel()
+	public void Escape_In_The_Content_Search_Box_Hides_The_Panel_And_Keeps_The_Text()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(static builder =>
@@ -2153,28 +2152,14 @@ internal sealed class EditorWindowTests
 		// Act
 		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 
-		bool isOpenAfterFirst = viewModel
-			.ContentSearch
-			.IsOpen;
-
-		string? textAfterFirst = viewModel
-			.ContentSearch
-			.Text;
-
-		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-
 		// Assert
-		isOpenAfterFirst
-			.Should()
-			.BeTrue();
-
-		textAfterFirst
-			.Should()
-			.BeNullOrEmpty();
-
 		viewModel.ContentSearch.IsOpen
 			.Should()
 			.BeFalse();
+
+		viewModel.ContentSearch.Text
+			.Should()
+			.Be("query");
 	}
 
 	/// <summary>

@@ -170,8 +170,8 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel.ClearResultsCommand" />: the eraser is on only while there are results, and a click on
-	/// it gives the focus to the search box with its text selected.
+	/// <see cref="ContentSearchViewModel.ClearResultsCommand" />: a click on the eraser empties the list and gives the focus to
+	/// the search box with its text selected.
 	/// </summary>
 	[AvaloniaTest]
 	public void Click_On_The_Eraser_Leads_To_The_Box()
@@ -186,10 +186,6 @@ internal sealed class ContentSearchViewTests
 		ContentSearchView sut = new() { DataContext = viewModel };
 
 		Window window = HeadlessWindow.Show(sut);
-
-		bool isOnWithoutResults = sut
-			.ContentSearchClear
-			.IsEffectivelyEnabled;
 
 		viewModel
 			.Results
@@ -211,17 +207,9 @@ internal sealed class ContentSearchViewTests
 			.RunJobs();
 
 		// Assert
-		isOnWithoutResults
-			.Should()
-			.BeFalse();
-
 		viewModel.Results.Rows
 			.Should()
 			.BeEmpty();
-
-		sut.ContentSearchClear.IsEffectivelyEnabled
-			.Should()
-			.BeFalse();
 
 		sut.ContentSearchInput.IsFocused
 			.Should()

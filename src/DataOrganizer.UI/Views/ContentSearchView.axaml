@@ -13,7 +13,6 @@
 	x:DataType="contentSearch:ContentSearchViewModel">
 
 	<UserControl.KeyBindings>
-		<!--  The search box takes Escape itself while it holds text.  -->
 		<KeyBinding
 			Command="{Binding HideCommand}"
 			Gesture="Escape" />
