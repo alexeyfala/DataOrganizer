@@ -3,7 +3,8 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:assists="using:Material.Styles.Assists"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
-	xmlns:materialIcons="using:Material.Icons.Avalonia">
+	xmlns:materialIcons="using:Material.Icons.Avalonia"
+	xmlns:ripple="using:Material.Ripple">
 
 	<!--
 		A row takes the pointer over its whole area, the padding around its texts and buttons included. A style, not a
@@ -41,6 +42,14 @@
 	-->
 	<Style Selector="ListBoxItem:selected /template/ Border#PART_HoverEffect">
 		<Setter Property="Opacity" Value="{StaticResource SelectedItemOpacity}" />
+	</Style>
+
+	<!--
+		No wave over a row of a list, a drop-down list or a tree: each press raises one, so a double click runs two of
+		them and the row flashes.
+	-->
+	<Style Selector=":is(ListBoxItem) /template/ ripple|RippleEffect, TreeViewItem /template/ ripple|RippleEffect">
+		<Setter Property="IsAllowedRaiseRipple" Value="False" />
 	</Style>
 
 	<!--
