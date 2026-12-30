@@ -1,14 +1,18 @@
 using Avalonia;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
+using AvaloniaEdit.Utils;
 using AwesomeAssertions;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using System;
 using System.Linq;
 using System.Reactive.Linq;
 
@@ -21,6 +25,91 @@ namespace DataOrganizer.UI.UnitTests.Controls.Text;
 internal sealed class SelectionOccurrenceRendererTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="SelectionOccurrenceRenderer.Draw" />: an occurrence hidden in a folded block is not painted.
+	/// </summary>
+	[AvaloniaTest]
+	public void Draw_Leaves_Out_An_Occurrence_In_A_Folded_Block()
+	{
+		// Arrange
+		TextEditor editor = new()
+		{
+			Document = new("log {log} log")
+		};
+
+		FoldingManager
+			.Install(editor.TextArea)
+			.CreateFolding(4, 9)
+			.IsFolded = true;
+
+		HeadlessWindow.ShowInFluentTheme(editor);
+
+		editor.Select(0, 3);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		TextView textView = editor
+			.TextArea
+			.TextView;
+
+		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
+
+		DrawingGroup drawing = new();
+
+		// Act
+		using (DrawingContext context = drawing.Open())
+		{
+			sut.Draw(textView, context);
+		}
+
+		// Assert
+		Point center = BackgroundGeometryBuilder
+			.GetRectsForSegment(textView, new SimpleSegment(10, 3))
+			.Single()
+			.Center;
+
+		drawing.Children
+			.Should()
+			.ContainSingle()
+			.Which
+			.GetBounds()
+			.Contains(center)
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="SelectionOccurrenceRenderer.Draw" />: a view that has not laid out its lines yet is left alone.
+	/// </summary>
+	[AvaloniaTest]
+	public void Draw_Needs_Laid_Out_Lines()
+	{
+		// Arrange
+		TextEditor editor = new()
+		{
+			Document = new("log log")
+		};
+
+		editor.Select(0, 3);
+
+		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
+
+		DrawingGroup drawing = new();
+
+		// Act
+		using (DrawingContext context = drawing.Open())
+		{
+			sut.Draw(editor.TextArea.TextView, context);
+		}
+
+		// Assert
+		drawing.Children
+			.Should()
+			.BeEmpty();
+	}
+
 	/// <summary>
 	/// <see cref="SelectionOccurrenceRenderer.Draw" />: paints each occurrence with the text highlight.
 	/// </summary>
@@ -80,6 +169,140 @@ internal sealed class SelectionOccurrenceRendererTests
 				.Brush
 				.Should()
 				.BeSameAs(TextHighlight.Brush));
+	}
+
+	/// <summary>
+	/// <see cref="SelectionOccurrenceRenderer.Draw" />: where text of one direction meets text of the other, every occurrence
+	/// in view is painted.
+	/// </summary>
+	[AvaloniaTest]
+	public void Draw_Paints_Every_Occurrence_In_View_Of_A_Line_Of_Two_Directions()
+	{
+		// Arrange
+		TextEditor editor = new()
+		{
+			Document = new(string.Concat(Enumerable.Repeat("לוג ", 300).Concat(Enumerable.Repeat("log ", 300))))
+		};
+
+		HeadlessWindow.ShowInFluentTheme(editor);
+
+		editor.Select(0, 3);
+
+		TextView textView = editor
+			.TextArea
+			.TextView;
+
+		textView.EnsureVisualLines();
+
+		double meeting = BackgroundGeometryBuilder
+			.GetRectsForSegment(textView, new SimpleSegment(1200, 3))
+			.Single()
+			.X;
+
+		// The text of the first direction starts at the meeting and runs to the left, out of view.
+		((IScrollable)textView).Offset = new Vector(meeting - (textView.Bounds.Width / 2.0), 0.0);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
+
+		DrawingGroup drawing = new();
+
+		// Act
+		using (DrawingContext context = drawing.Open())
+		{
+			sut.Draw(textView, context);
+		}
+
+		// Assert
+		Rect view = new(textView.Bounds.Size);
+
+		Point[] centers = [.. sut
+			.FindOccurrences(textView)
+			.SelectMany(x => BackgroundGeometryBuilder.GetRectsForSegment(textView, x))
+			.Where(view.Contains)
+			.Select(static x => x.Center)];
+
+		centers
+			.Should()
+			.NotBeEmpty();
+
+		centers.Where(x => !drawing.Children.Any(y => y.GetBounds().Contains(x)))
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
+	/// <see cref="SelectionOccurrenceRenderer.Draw" />: of a line longer than the view only the part in view is painted,
+	/// each occurrence where the engine places a piece of text.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase("a log of the day, ", "log", false)]
+	[TestCase("a log of the day, ", "log", true)]
+	[TestCase("a log of the day, ", "log of the", true)]
+	[TestCase("a log  of the day, ", " of", true)]
+	[TestCase("oo", "o", false)]
+	[TestCase("abc לוג abc, ", "לוג", false)]
+	[TestCase("abc לוג abc, ", "לוג", true)]
+	[TestCase("מידע לוג ", "לוג", false)]
+	[TestCase("מידע לוג ", "לוג", true)]
+	public void Draw_Paints_Of_A_Long_Line_The_Part_In_View_Only(
+		string piece,
+		string selected,
+		bool wordWrap)
+	{
+		// Arrange
+		TextEditor editor = new()
+		{
+			Document = new(string.Concat(Enumerable.Repeat(piece, 1000))),
+			WordWrap = wordWrap
+		};
+
+		HeadlessWindow.ShowInFluentTheme(editor);
+
+		editor.Select(piece.IndexOf(selected, StringComparison.Ordinal), selected.Length);
+
+		TextView textView = editor
+			.TextArea
+			.TextView;
+
+		// A wrapped line moves only down, its first row in view cut in half by the edge, any other line only sideways.
+		((IScrollable)textView).Offset = new Vector(10000.0, 10.5 * textView.DefaultLineHeight);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		SelectionOccurrenceRenderer sut = new(editor.TextArea, Observable.Return(editor.TextArea));
+
+		DrawingGroup drawing = new();
+
+		// Act
+		using (DrawingContext context = drawing.Open())
+		{
+			sut.Draw(textView, context);
+		}
+
+		// Assert
+		Rect view = new(textView.Bounds.Size);
+
+		Size pixel = PixelSnapHelpers.GetPixelSize(textView);
+
+		Rect[] expected = [.. sut
+			.FindOccurrences(textView)
+			.SelectMany(x => BackgroundGeometryBuilder.GetRectsForSegment(textView, x))
+			.Where(view.Intersects)
+			.Select(x => new Rect(PixelSnapHelpers.Round(x.TopLeft, pixel), PixelSnapHelpers.Round(x.BottomRight, pixel)))];
+
+		expected
+			.Should()
+			.NotBeEmpty();
+
+		drawing.Children.Select(static x => x.GetBounds())
+			.Should()
+			.BeEquivalentTo(expected);
 	}
 
 	/// <summary>

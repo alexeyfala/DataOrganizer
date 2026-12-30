@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -65,7 +66,15 @@ internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 	/// <inheritdoc />
 	public void Draw(TextView textView, DrawingContext drawingContext)
 	{
-		foreach (SimpleSegment occurrence in FindOccurrences(textView))
+		SimpleSegment[] occurrences = [.. FindOccurrences(textView)];
+
+		// Without occurrences the visible lines may be invalid.
+		if (occurrences.Length == 0)
+		{
+			return;
+		}
+
+		foreach (Rect bounds in SegmentBoundsFinder.Find(textView, occurrences))
 		{
 			// A builder per occurrence keeps the occurrences on adjacent lines from joining into one shape.
 			BackgroundGeometryBuilder builder = new()
@@ -73,7 +82,7 @@ internal sealed class SelectionOccurrenceRenderer : IBackgroundRenderer
 				AlignToWholePixels = true
 			};
 
-			builder.AddSegment(textView, occurrence);
+			builder.AddRectangle(textView, bounds);
 
 			if (builder.CreateGeometry() is not { } geometry)
 			{
