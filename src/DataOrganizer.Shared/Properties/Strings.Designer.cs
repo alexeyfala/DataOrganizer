@@ -367,6 +367,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clear Results.
+        /// </summary>
+        public static string ClearResults {
+            get {
+                return ResourceManager.GetString("ClearResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clipboard.
         /// </summary>
         public static string Clipboard {

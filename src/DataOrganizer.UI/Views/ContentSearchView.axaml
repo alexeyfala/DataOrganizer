@@ -136,6 +136,15 @@
 				Content="{materialIcons:MaterialIconTextExt Kind=ChevronDoubleDown,
 				                                            IconSize={StaticResource ToolBarIconSize}}"
 				ToolTip.Tip="{x:Static prop:Strings.ExpandAll}" />
+
+			<Button
+				x:Name="ContentSearchClear"
+				Padding="6.0"
+				Classes="primary"
+				Command="{Binding ClearResultsCommand}"
+				Content="{materialIcons:MaterialIconTextExt Kind=EraserVariant,
+				                                            IconSize={StaticResource ToolBarIconSize}}"
+				ToolTip.Tip="{x:Static prop:Strings.ClearResults}" />
 		</StackPanel>
 
 		<Button

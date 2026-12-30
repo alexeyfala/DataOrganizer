@@ -994,4 +994,7 @@
   <data name="CloseAllFiles" xml:space="preserve">
     <value>Close all files</value>
   </data>
+  <data name="ClearResults" xml:space="preserve">
+    <value>Clear Results</value>
+  </data>
 </root>

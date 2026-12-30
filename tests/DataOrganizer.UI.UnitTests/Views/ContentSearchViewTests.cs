@@ -170,6 +170,69 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.ClearResultsCommand" />: the eraser is on only while there are results, and a click on
+	/// it gives the focus to the search box with its text selected.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Eraser_Leads_To_The_Box()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		viewModel.Text = "needle";
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		bool isOnWithoutResults = sut
+			.ContentSearchClear
+			.IsEffectivelyEnabled;
+
+		viewModel
+			.Results
+			.Begin();
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.Click(sut.ContentSearchClear);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		isOnWithoutResults
+			.Should()
+			.BeFalse();
+
+		viewModel.Results.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.ContentSearchClear.IsEffectivelyEnabled
+			.Should()
+			.BeFalse();
+
+		sut.ContentSearchInput.IsFocused
+			.Should()
+			.BeTrue();
+
+		sut.ContentSearchInput.SelectedText
+			.Should()
+			.Be("needle");
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchResultsViewModel.CollapseAllCommand" />: the object at the top of the list stays there, and the
 	/// selected object stays selected.
 	/// </summary>

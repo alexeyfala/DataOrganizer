@@ -157,6 +157,71 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.ClearResultsCommand" />: the running search is stopped, its results are forgotten and
+	/// the text of the search box stays.
+	/// </summary>
+	[Test]
+	public async Task ClearResultsCommand_Stops_The_Search_And_Keeps_The_Text()
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Running,
+			SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		// Act
+		sut
+			.ClearResultsCommand
+			.Execute(null);
+
+		// Assert
+		runner
+			.Received(1)
+			.Cancel();
+
+		sut.Results.Rows
+			.Should()
+			.BeEmpty();
+
+		sut.Results.Totals
+			.Should()
+			.BeNull();
+
+		sut.Text
+			.Should()
+			.Be("needle");
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel" />: without stored settings the panel has its default height.
 	/// </summary>
 	[Test]

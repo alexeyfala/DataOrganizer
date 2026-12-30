@@ -29,6 +29,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Threading;
@@ -136,6 +137,17 @@ internal sealed partial class ContentSearchViewModel :
 	#endregion
 
 	#region Auto-Generated Commands
+	/// <summary>
+	/// Forgets the results and moves the focus to the search box, as the button of the command turns off under it.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanClearResults))]
+	private void ClearResults()
+	{
+		ForgetResults();
+
+		_focusSignal.OnNext(Unit.Default);
+	}
+
 	/// <summary>
 	/// Hides the panel.
 	/// </summary>
@@ -323,6 +335,11 @@ internal sealed partial class ContentSearchViewModel :
 
 		Results = new ContentSearchResultsViewModel(dispatcher);
 
+		Results
+			.WhenPropertyChanged(static x => x.Totals, notifyOnInitialValue: false)
+			.Subscribe(_ => ClearResultsCommand.NotifyCanExecuteChanged())
+			.DisposeWith(_disposables);
+
 		_disposables.Add(_focusSignal);
 
 		_disposables.Add(_textFileStatus);
@@ -338,9 +355,7 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	public void Clear()
 	{
-		Stop();
-
-		Results.Clear();
+		ForgetResults();
 
 		ForgetDecryptedText();
 	}
@@ -434,6 +449,11 @@ internal sealed partial class ContentSearchViewModel :
 	private bool CanChangeParameters() => !IsSearching;
 
 	/// <summary>
+	/// Validates <see cref="ClearResultsCommand" />.
+	/// </summary>
+	private bool CanClearResults() => Results.Totals is not null;
+
+	/// <summary>
 	/// Validates <see cref="SearchCommand" />.
 	/// </summary>
 	private bool CanSearch() => !IsActionInProgress && !string.IsNullOrEmpty(Text);
@@ -473,6 +493,16 @@ internal sealed partial class ContentSearchViewModel :
 		}
 
 		Text = null;
+	}
+
+	/// <summary>
+	/// Stops the running search and empties the list.
+	/// </summary>
+	private void ForgetResults()
+	{
+		Stop();
+
+		Results.Clear();
 	}
 
 	/// <summary>
