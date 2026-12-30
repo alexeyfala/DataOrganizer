@@ -9,9 +9,11 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
+using AvaloniaEdit.Utils;
 using AwesomeAssertions;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -783,6 +785,180 @@ internal sealed class TextEditorBaseTests
 		sut.ScrollViewer
 			.Should()
 			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="TextEditor.SearchPanel" />: its own renderer of the matches is gone before the next frame, each time the
+	/// panel opens.
+	/// </summary>
+	[AvaloniaTest]
+	public void SearchPanel_Loses_Its_Own_Renderer_Before_The_Next_Frame()
+	{
+		// Arrange
+		TestTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		IBackgroundRenderer[] before = [.. textView.BackgroundRenderers];
+
+		sut
+			.SearchPanel
+			.Open();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.SearchPanel
+			.Close();
+
+		// Act
+		sut
+			.SearchPanel
+			.Open();
+
+		// Only the work that comes before a frame runs.
+		Dispatcher
+			.UIThread
+			.RunJobs(DispatcherPriority.Send);
+
+		// Assert
+		textView.BackgroundRenderers
+			.Should()
+			.Equal(before);
+	}
+
+	/// <summary>
+	/// <see cref="TextEditor.SearchPanel" />: of a line longer than the view only the matches in view are painted, each
+	/// where the engine places a piece of text.
+	/// </summary>
+	[AvaloniaTest]
+	public void SearchPanel_Paints_The_Matches_In_View_Only([Values] bool wordWrap)
+	{
+		// Arrange
+		const string piece = "a log of the day, ";
+
+		TestTextEditor sut = new()
+		{
+			Document = new(string.Concat(Enumerable.Repeat(piece, 1000))),
+			WordWrap = wordWrap
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		// Act
+		sut
+			.FindCommand
+			.Execute(null);
+
+		sut.SearchPanel.SearchPattern = "log";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// A wrapped line moves only down, any other line only sideways.
+		((IScrollable)textView).Offset = new Vector(10000.0, 10.5 * textView.DefaultLineHeight);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		DrawingGroup drawing = new();
+
+		using (DrawingContext context = drawing.Open())
+		{
+			foreach (IBackgroundRenderer renderer in textView.BackgroundRenderers)
+			{
+				renderer.Draw(textView, context);
+			}
+		}
+
+		// Assert
+		Rect view = new(textView.Bounds.Size);
+
+		Size pixel = PixelSnapHelpers.GetPixelSize(textView);
+
+		Rect[] expected = [.. Enumerable
+			.Range(0, 1000)
+			.Select(static x => new SimpleSegment((x * piece.Length) + 2, 3))
+			.SelectMany(x => BackgroundGeometryBuilder.GetRectsForSegment(textView, x))
+			.Where(view.Intersects)
+			.Select(x => new Rect(PixelSnapHelpers.Round(x.TopLeft, pixel), PixelSnapHelpers.Round(x.BottomRight, pixel)))];
+
+		expected
+			.Should()
+			.NotBeEmpty();
+
+		drawing.Children
+			.OfType<GeometryDrawing>()
+			.Where(x => x.Brush == sut.SearchResultsBrush)
+			.Select(static x => x.GetBounds())
+			.Should()
+			.BeEquivalentTo(expected);
+	}
+
+	/// <summary>
+	/// <see cref="TextEditor.SearchPanel" />: its closing repaints the background of the editor, where the matches are.
+	/// </summary>
+	[AvaloniaTest]
+	public void SearchPanel_Repaints_The_Background_As_It_Closes()
+	{
+		// Arrange
+		IBackgroundRenderer background = Substitute.For<IBackgroundRenderer>();
+
+		background
+			.Layer
+			.Returns(KnownLayer.Background);
+
+		TestTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 10)
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		textView
+			.BackgroundRenderers
+			.Add(background);
+
+		sut
+			.SearchPanel
+			.Open();
+
+		// The background is painted with the panel open before it closes.
+		PaintFrame();
+
+		background.ClearReceivedCalls();
+
+		// Act
+		sut
+			.SearchPanel
+			.Close();
+
+		PaintFrame();
+
+		// Assert
+		// The number of paints depends on the frames.
+		background
+			.Received()
+			.Draw(textView, Arg.Any<DrawingContext>());
 	}
 
 	/// <summary>

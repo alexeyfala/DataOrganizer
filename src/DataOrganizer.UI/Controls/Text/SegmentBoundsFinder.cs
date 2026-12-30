@@ -20,7 +20,7 @@ internal static class SegmentBoundsFinder
 	#region Methods
 	/// <summary>
 	/// Returns the bounds of the pieces in view, in the coordinates of the view, at least one for each row a piece takes;
-	/// a piece hidden in a folded block has none.
+	/// a piece hidden in a folded block has none, one of no length has a thin mark.
 	/// </summary>
 	public static IEnumerable<Rect> Find(TextView textView, IReadOnlyList<SimpleSegment> segments)
 	{
@@ -43,7 +43,8 @@ internal static class SegmentBoundsFinder
 						view,
 						row,
 						line,
-						startColumn))
+						startColumn,
+						textView.EmptyLineSelectionWidth))
 					{
 						yield return new Rect(
 							x: part.X - view.X,
@@ -70,7 +71,8 @@ internal static class SegmentBoundsFinder
 		Rect view,
 		TextLine row,
 		VisualLine line,
-		int startColumn)
+		int startColumn,
+		double markWidth)
 	{
 		SimpleSegment[] text = [.. FindTextInView(
 			view,
@@ -83,12 +85,23 @@ internal static class SegmentBoundsFinder
 
 		foreach (SimpleSegment segment in segments)
 		{
-			if (!text.Any(x => segment.Offset < x.EndOffset && segment.EndOffset > x.Offset))
+			if (!text.Any(x => IsIn(segment, x)))
 			{
 				continue;
 			}
 
-			int from = Math.Max(startColumn, line.GetVisualColumn(segment.Offset - line.StartOffset));
+			int from = Math.Max(startColumn, line.GetVisualColumn(Math.Max(0, segment.Offset - line.StartOffset)));
+
+			if (segment.Length == 0)
+			{
+				yield return new Rect(
+					x: row.GetDistanceFromCharacterHit(new CharacterHit(from)),
+					y: 0.0,
+					width: markWidth,
+					height: row.Height);
+
+				continue;
+			}
 
 			int to = line.GetVisualColumn(segment.EndOffset - line.StartOffset);
 
@@ -121,7 +134,7 @@ internal static class SegmentBoundsFinder
 	{
 		foreach (TextBounds run in row.GetTextBounds(startColumn, row.Length))
 		{
-			if (run.Rectangle.Right <= view.Left || run.Rectangle.Left >= view.Right)
+			if (run.Rectangle.Right < view.Left || run.Rectangle.Left > view.Right)
 			{
 				continue;
 			}
@@ -147,6 +160,16 @@ internal static class SegmentBoundsFinder
 
 			yield return new SimpleSegment(line.StartOffset + startOffset, line.GetRelativeOffset(last + 1) - startOffset);
 		}
+	}
+
+	/// <summary>
+	/// Determines whether a piece has a part in the text, for a piece of no length also at the edges of the text.
+	/// </summary>
+	private static bool IsIn(SimpleSegment segment, SimpleSegment text)
+	{
+		return segment.Length == 0
+			? segment.Offset >= text.Offset && segment.Offset <= text.EndOffset
+			: segment.Offset < text.EndOffset && segment.EndOffset > text.Offset;
 	}
 	#endregion
 }

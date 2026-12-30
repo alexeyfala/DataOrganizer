@@ -6,12 +6,16 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
+using AvaloniaEdit.Search;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 
@@ -168,6 +172,11 @@ internal abstract class TextEditorBase : TextEditor
 			.BackgroundRenderers
 			.Add(new SelectionOccurrenceRenderer(TextArea, occurrenceSource));
 
+		TextArea
+			.TextView
+			.BackgroundRenderers
+			.Add(new SearchMatchRenderer(this));
+
 		WhitespaceRunSelection.Attach(TextArea);
 
 		_scrollMarkMargin = new ScrollMarkMargin(occurrenceSource, this, timeProvider);
@@ -204,6 +213,28 @@ internal abstract class TextEditorBase : TextEditor
 		double gap = value * TextGapRatio;
 
 		TextArea.TextView.Margin = new(gap, 0.0, gap, 0.0);
+	}
+
+	/// <summary>
+	/// Handler of the search panel shown, which leaves the matches to <see cref="SearchMatchRenderer" />.
+	/// </summary>
+	private void SearchPanel_AttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+	{
+		// The panel adds its renderer only after this event; at this priority the job still comes before the next frame.
+		Dispatcher
+			.UIThread
+			.Post(RemovePanelRenderer, DispatcherPriority.Send);
+	}
+
+	/// <summary>
+	/// Handler of the search panel hidden, which paints the text without the matches.
+	/// </summary>
+	private void SearchPanel_DetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+	{
+		// The panel would repaint it by removing its renderer, which is gone already.
+		TextArea
+			.TextView
+			.InvalidateLayer(KnownLayer.Background);
 	}
 
 	/// <summary>
@@ -285,6 +316,11 @@ internal abstract class TextEditorBase : TextEditor
 
 		// A template replaces all the visual children, the scroll marks included.
 		VisualChildren.Add(_scrollMarkMargin);
+
+		// The engine makes a new search panel with each template.
+		SearchPanel.AttachedToVisualTree += SearchPanel_AttachedToVisualTree;
+
+		SearchPanel.DetachedFromVisualTree += SearchPanel_DetachedFromVisualTree;
 	}
 
 	/// <inheritdoc />
@@ -338,6 +374,22 @@ internal abstract class TextEditorBase : TextEditor
 		ApplicationCommands
 			.Find
 			.Execute(null, TextArea);
+	}
+
+	/// <summary>
+	/// Removes the renderer of the matches that the open search panel has added to the text view.
+	/// </summary>
+	private void RemovePanelRenderer()
+	{
+		IList<IBackgroundRenderer> renderers = TextArea
+			.TextView
+			.BackgroundRenderers;
+
+		// The type of the renderer is internal, so its namespace tells it.
+		if (renderers.FirstOrDefault(static x => x.GetType().Namespace == typeof(SearchPanel).Namespace) is { } renderer)
+		{
+			renderers.Remove(renderer);
+		}
 	}
 
 	/// <summary>
