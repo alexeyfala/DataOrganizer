@@ -9,7 +9,7 @@ using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Extensions;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
 using DataOrganizer.Hierarchy.Extensions;
-using DataOrganizer.Infrastructure.AppInstance.Constants;
+using DataOrganizer.Infrastructure.AppInstance.Helpers;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Services;
@@ -200,24 +200,6 @@ public sealed class App : Application
 
 	#region Helpers
 	/// <summary>
-	/// Adds command line arguments for Debug mode.
-	/// </summary>
-	private static string[] AddDebugCommandLineArgs(string[] args)
-	{
-		if (AppInfo.IsDebug)
-		{
-			return
-			[
-				.. args,
-				CommandLineArguments.ConsoleArg,
-				CommandLineArguments.DebugArg
-			];
-		}
-
-		return args;
-	}
-
-	/// <summary>
 	/// Applies the UI culture taken from the application settings.
 	/// A failure leaves the culture of the operating system in place.
 	/// </summary>
@@ -299,7 +281,7 @@ public sealed class App : Application
 
 		try
 		{
-			serviceProvider = ConfigureServices(AddDebugCommandLineArgs(desktop
+			serviceProvider = ConfigureServices(CommandLineHelper.AddDebugArgs(desktop
 				.Args
 				.AsNotNull()));
 		}

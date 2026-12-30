@@ -5,7 +5,7 @@ namespace DataOrganizer.Infrastructure.AppInstance.Constants;
 /// <summary>
 /// Arguments of the command line that the application understands.
 /// </summary>
-public static class CommandLineArguments
+internal static class CommandLineArguments
 {
 	#region Data
 	/// <inheritdoc cref="ICommandLineOptions.ShowConsole" />
@@ -15,6 +15,6 @@ public static class CommandLineArguments
 	public const string DebugArg = "--debug";
 
 	/// <inheritdoc cref="ICommandLineOptions.PrintHelp" />
-	internal const string HelpArg = "--help";
+	public const string HelpArg = "--help";
 	#endregion
 }

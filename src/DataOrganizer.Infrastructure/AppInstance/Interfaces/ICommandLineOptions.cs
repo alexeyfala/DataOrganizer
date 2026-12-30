@@ -4,15 +4,15 @@ using System.ComponentModel;
 namespace DataOrganizer.Infrastructure.AppInstance.Interfaces;
 
 /// <summary>
-/// Application installation parameters passed on the command line.
+/// Options of the launch, read from the command line.
 /// </summary>
 public interface ICommandLineOptions
 {
 	#region Properties
 	/// <summary>
-	/// Logging level entries <see cref="LogEventLevel.Debug" />, default <see cref="LogEventLevel.Information" />.
+	/// Lowest level of the entries written to the log, <see cref="LogEventLevel.Information" /> by default.
 	/// </summary>
-	[Description("Logging level entries Debug, default Information.")]
+	[Description("Write Debug entries to the log too, by default Information and above.")]
 	LogEventLevel MinimumLogEventLevel { get; }
 
 	/// <summary>
