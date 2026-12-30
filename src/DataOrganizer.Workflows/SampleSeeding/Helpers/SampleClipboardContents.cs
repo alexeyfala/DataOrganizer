@@ -2,7 +2,6 @@ using Bogus;
 using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
-using DataOrganizer.SystemIntegration.Clipboard.Services;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -212,7 +211,7 @@ internal static class SampleClipboardContents
 			text,
 			html,
 			rtf,
-			ClipboardHistory.ComputeTextEntryHash(
+			ClipboardPayloadHasher.HashText(
 				text,
 				html,
 				rtf));

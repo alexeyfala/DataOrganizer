@@ -8,7 +8,6 @@ using DataOrganizer.SystemIntegration.Clipboard.Models;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers;
 using DataOrganizer.SystemIntegration.UnitTests.Clipboard.TestHelpers.Factories;
-using DataOrganizer.TestSupport.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,18 +20,6 @@ namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
 [TestFixture]
 internal sealed class ClipboardHistoryTests
 {
-	#region Data
-	/// <summary>
-	/// Path of the first item of a list of files.
-	/// </summary>
-	private static readonly string FirstItemPath = TestPath.Combine("a");
-
-	/// <summary>
-	/// Path of the second item of a list of files.
-	/// </summary>
-	private static readonly string SecondItemPath = TestPath.Combine("b");
-	#endregion
-
 	#region Methods
 	/// <summary>
 	/// <see cref="ClipboardHistory.Clear" />: the payload still on the clipboard stays the last one seen, so it is not
@@ -57,42 +44,6 @@ internal sealed class ClipboardHistoryTests
 		sut.Entries
 			.Should()
 			.BeEmpty();
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardHistory.ComputeTextEntryHash" />: plain and formatted text hash differently.
-	/// </summary>
-	[Test]
-	public void ComputeTextEntryHash_Differs_Between_Plain_And_Formatted()
-	{
-		// Arrange
-		byte[] plain = ClipboardHistory.ComputeTextEntryHash("t", null, null);
-
-		byte[] withHtml = ClipboardHistory.ComputeTextEntryHash("t", "<b>x</b>", null);
-
-		byte[] withRtf = ClipboardHistory.ComputeTextEntryHash("t", null, @"{\rtf1 x}");
-
-		// Act, Assert
-		plain
-			.Should()
-			.NotEqual(withHtml);
-
-		plain
-			.Should()
-			.NotEqual(withRtf);
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardHistory.ComputeTextEntryHash" />: only the presence of companion
-	/// formats matters, not their (delayed-rendered) payloads.
-	/// </summary>
-	[Test]
-	public void ComputeTextEntryHash_Ignores_Companion_Payload_Differences()
-	{
-		// Act, Assert
-		ClipboardHistory.ComputeTextEntryHash("t", "<a>one</a>", null)
-			.Should()
-			.Equal(ClipboardHistory.ComputeTextEntryHash("t", "<b>two</b>", null));
 	}
 
 	/// <summary>
@@ -804,42 +755,6 @@ internal sealed class ClipboardHistoryTests
 		sut.Entries[0]
 			.Should()
 			.Be(pinned);
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardHistory.HashFiles" />: same path as a folder vs a file hashes differently.
-	/// </summary>
-	[Test]
-	public void HashFiles_Distinguishes_Folder_From_File()
-	{
-		// Arrange
-		string path = TestPath.Combine("x");
-
-		byte[] asFolder = ClipboardHistory.HashFiles([new ClipboardFileSystemEntry(path, IsFolder: true)]);
-
-		byte[] asFile = ClipboardHistory.HashFiles([new ClipboardFileSystemEntry(path, IsFolder: false)]);
-
-		// Act, Assert
-		asFolder
-			.Should()
-			.NotEqual(asFile);
-	}
-
-	/// <summary>
-	/// <see cref="ClipboardHistory.HashFiles" />: ordering of the items affects the hash.
-	/// </summary>
-	[Test]
-	public void HashFiles_Is_Order_Sensitive()
-	{
-		// Arrange
-		ClipboardFileSystemEntry a = new(FirstItemPath, IsFolder: false);
-
-		ClipboardFileSystemEntry b = new(SecondItemPath, IsFolder: false);
-
-		// Act, Assert
-		ClipboardHistory.HashFiles([a, b])
-			.Should()
-			.NotEqual(ClipboardHistory.HashFiles([b, a]));
 	}
 
 	/// <summary>

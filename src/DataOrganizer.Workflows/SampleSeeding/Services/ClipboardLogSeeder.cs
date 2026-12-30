@@ -6,12 +6,10 @@ using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
-using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.Workflows.SampleSeeding.Helpers;
 using DataOrganizer.Workflows.SampleSeeding.Interfaces;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Workflows.SampleSeeding.Services;
@@ -71,11 +69,11 @@ internal sealed class ClipboardLogSeeder : IClipboardLogSeeder
 			.. SampleClipboardContents.CreateTexts(faker),
 			.. SampleClipboardContents
 				.CreateImages(_pngPainter)
-				.Select(static x => ClipboardLogEntryFactory.CreateImage(x, SHA256.HashData(x))),
+				.Select(static x => ClipboardLogEntryFactory.CreateImage(x, ClipboardPayloadHasher.HashImage(x))),
 
 			.. SampleClipboardContents
 				.CreateFileLists(faker)
-				.Select(static x => ClipboardLogEntryFactory.CreateFiles(x, ClipboardHistory.HashFiles(x)))
+				.Select(static x => ClipboardLogEntryFactory.CreateFiles(x, ClipboardPayloadHasher.HashFiles(x)))
 		];
 
 		// The entries of the history belong to the UI thread.

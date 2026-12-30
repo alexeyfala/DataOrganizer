@@ -8,6 +8,7 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Enums;
 using DataOrganizer.SystemIntegration.Clipboard.Exceptions;
+using DataOrganizer.SystemIntegration.Clipboard.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Messages;
 using DataOrganizer.SystemIntegration.Clipboard.Models;
@@ -22,7 +23,6 @@ using Serilog.Events;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.SystemIntegration.UnitTests.Clipboard.Services;
@@ -1247,7 +1247,7 @@ internal sealed class ClipboardLogServiceTests
 
 		entry.Hash
 			.Should()
-			.Equal(SHA256.HashData(png));
+			.Equal(ClipboardPayloadHasher.HashImage(png));
 
 		entry.IsActive
 			.Should()
@@ -1356,7 +1356,7 @@ internal sealed class ClipboardLogServiceTests
 
 		entry.Hash
 			.Should()
-			.Equal(ClipboardHistory.HashFiles(entries));
+			.Equal(ClipboardPayloadHasher.HashFiles(entries));
 
 		entry.IsActive
 			.Should()
@@ -1425,7 +1425,7 @@ internal sealed class ClipboardLogServiceTests
 
 		entry.Hash
 			.Should()
-			.Equal(ClipboardHistory.ComputeTextEntryHash("hello", html, rtf));
+			.Equal(ClipboardPayloadHasher.HashText("hello", html, rtf));
 	}
 
 	/// <summary>

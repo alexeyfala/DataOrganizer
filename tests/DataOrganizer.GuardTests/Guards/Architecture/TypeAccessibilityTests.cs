@@ -37,6 +37,41 @@ internal sealed class TypeAccessibilityTests
 
 	#region Methods
 	/// <summary>
+	/// A class that the code registers behind an interface is internal: the other projects take the service through the
+	/// interface, and whatever else they need of the class belongs to a type of its own.
+	/// </summary>
+	[Test]
+	public void Classes_Registered_Behind_Interfaces_Are_Internal()
+	{
+		// Arrange
+		INamedTypeSymbol[] classes =
+		[
+			.. ServiceRegistrationReader
+				.FindRegistrations(SourceCompilation.Get(), RepositoryFiles.SourcePrefix)
+				.Where(static x => x.Service?.TypeKind == TypeKind.Interface)
+				.SelectMany(static x => x.Classes)
+				.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
+		];
+
+		// Act
+		string[] visible =
+		[
+			.. classes
+				.Where(static x => x.DeclaredAccessibility == Accessibility.Public)
+				.Select(static x => SymbolDescription.Describe(x))
+		];
+
+		// Assert
+		classes
+			.Should()
+			.NotBeEmpty();
+
+		visible
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
 	/// A project of the application opens its internals only to the test projects and to the assembly where the mocking
 	/// libraries build their doubles.
 	/// </summary>

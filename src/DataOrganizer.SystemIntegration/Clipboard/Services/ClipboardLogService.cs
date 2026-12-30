@@ -15,7 +15,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -558,7 +557,7 @@ internal sealed class ClipboardLogService :
 	/// </summary>
 	private async Task<bool> IsOnClipboardAsync(byte[] payloadHash)
 	{
-		return await ReadPayloadAsync().ConfigureAwait(false) is { } payload && ClipboardHistory.HashEquals(payload.Hash, payloadHash);
+		return await ReadPayloadAsync().ConfigureAwait(false) is { } payload && ClipboardPayloadHasher.HashEquals(payload.Hash, payloadHash);
 	}
 
 	/// <summary>
@@ -621,7 +620,7 @@ internal sealed class ClipboardLogService :
 			.TryReadFilesAsync()
 			.ConfigureAwait(false) is { Count: > 0 } fileSystemEntries)
 		{
-			byte[] hash = ClipboardHistory.HashFiles(fileSystemEntries);
+			byte[] hash = ClipboardPayloadHasher.HashFiles(fileSystemEntries);
 
 			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateFiles(fileSystemEntries, hash));
 		}
@@ -630,7 +629,7 @@ internal sealed class ClipboardLogService :
 			.TryReadImagePngAsync()
 			.ConfigureAwait(false) is { Length: > 0 } png)
 		{
-			byte[] hash = SHA256.HashData(png);
+			byte[] hash = ClipboardPayloadHasher.HashImage(png);
 
 			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateImage(png, hash));
 		}
@@ -649,7 +648,7 @@ internal sealed class ClipboardLogService :
 				.TryReadRtfAsync()
 				.ConfigureAwait(false);
 
-			byte[] hash = ClipboardHistory.ComputeTextEntryHash(text, html, rtf);
+			byte[] hash = ClipboardPayloadHasher.HashText(text, html, rtf);
 
 			return new ClipboardPayload(hash, () => ClipboardLogEntryFactory.CreateText(text, html, rtf, hash));
 		}
