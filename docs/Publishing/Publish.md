@@ -11,12 +11,8 @@
 >
 > Commit the updated `THIRD-PARTY-NOTICES.txt`.
 
-> **Every recipe builds from scratch.** Its first command, `build/Publishing/bin-obj-clean.cs`, deletes the `bin` and
-> `obj` folders of all projects; the installers take **Rebuild** in Visual Studio. Close Visual Studio before a recipe
-> that runs in a terminal: it holds files in `bin` and creates `obj` again.
-
-> **Run the recipes in a terminal in the root folder of the repository.** No recipe changes the folder. A build leaves
-> its package in `artifacts` and shows it there.
+> **Run the recipes in a terminal in the root folder of the repository.** Close Visual Studio first: it holds files in
+> `bin`. No recipe changes the folder. A build leaves its package in `artifacts` and shows it there.
 
 ---
 
