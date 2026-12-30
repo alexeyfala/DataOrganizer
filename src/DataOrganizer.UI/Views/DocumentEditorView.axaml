@@ -139,7 +139,9 @@
 			WordWrap="{Binding WordWrap, Mode=OneWay}">
 
 			<Interaction.Behaviors>
-				<textBehaviors:DocumentViewStateBehavior ViewState="{Binding ViewState, Mode=TwoWay}" />
+				<textBehaviors:DocumentViewStateBehavior
+					ShowPlaceSignal="{Binding ShowPlaceSignal, Mode=OneWay}"
+					ViewState="{Binding ViewState, Mode=TwoWay}" />
 			</Interaction.Behaviors>
 
 			<textControls:SplitDocumentEditor.Styles>

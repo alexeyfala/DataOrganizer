@@ -43,13 +43,17 @@ internal static class SearchResultFactory
 	/// <summary>
 	/// Creates a <see cref="TextMatch" /> of the word "needle" in a line.
 	/// </summary>
-	public static TextMatch CreateTextMatch(int lineNumber = 1, string lead = "")
+	public static TextMatch CreateTextMatch(
+		int lineNumber = 1,
+		string lead = "",
+		int offset = 0)
 	{
 		return new()
 		{
 			LineNumber = lineNumber,
 			MatchLength = 6,
 			MatchStart = lead.Length,
+			Offset = offset,
 			Piece = $"{lead}needle {lineNumber}"
 		};
 	}

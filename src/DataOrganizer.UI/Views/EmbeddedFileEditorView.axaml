@@ -3,6 +3,7 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
@@ -23,6 +24,7 @@
 		IsReadOnly="{Binding !IsEditingEnabled, Mode=OneWay}"
 		IsSplit="{Binding Editor.IsSplit, Mode=TwoWay}"
 		ShowEndOfLine="{Binding Editor.ShowEndOfLine, Mode=TwoWay}"
+		ShowPlaceSignal="{Binding ShowPlaceSignal, Mode=OneWay}"
 		ShowSpaces="{Binding Editor.ShowSpaces, Mode=TwoWay}"
 		ShowTabs="{Binding Editor.ShowTabs, Mode=TwoWay}"
 		SplitShare="{Binding Editor.SplitShare, Mode=TwoWay}"
@@ -35,6 +37,8 @@
 			<EventTriggerBehavior EventName="Loaded">
 				<InvokeCommandAction Command="{Binding EditorLoadedCommand}" />
 			</EventTriggerBehavior>
+
+			<input:FocusDocumentOnSignalBehavior Signal="{Binding FocusSignal, Mode=OneWay}" />
 
 			<text:SelectedTextReplyBehavior
 				FileId="{Binding FileId, Mode=OneWay}"

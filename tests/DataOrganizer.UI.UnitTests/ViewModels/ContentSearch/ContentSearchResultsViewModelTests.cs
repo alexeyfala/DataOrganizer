@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
@@ -40,7 +41,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		// Act
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
@@ -97,7 +98,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		// Act
 		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2)));
@@ -124,7 +125,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Completed,
@@ -133,7 +134,7 @@ internal sealed class ContentSearchResultsViewModelTests
 			SearchResultFactory.CreateObjectSearchResult(status: ObjectSearchStatus.Unreadable)));
 
 		// Act
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		// Assert
 		sut.Rows
@@ -165,7 +166,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Running,
@@ -184,7 +185,7 @@ internal sealed class ContentSearchResultsViewModelTests
 			.Totals?
 			.Matches;
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
 
@@ -220,7 +221,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Running,
@@ -265,7 +266,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Completed,
@@ -298,7 +299,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(file, matchCount: 1)));
 
@@ -333,7 +334,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		// Act
 		sut.RemoveDeleted(new HashSet<Guid> { found.Id, missing.Id });
@@ -373,7 +374,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Completed,
@@ -434,7 +435,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Completed,
@@ -483,7 +484,7 @@ internal sealed class ContentSearchResultsViewModelTests
 
 		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
 
-		sut.Begin();
+		sut.Begin(TextQueryFactory.CreateTextQuery());
 
 		sut.Add(SearchResultFactory.CreateContentSearchReport(
 			ContentSearchState.Completed,

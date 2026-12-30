@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Editor.Dto;
@@ -17,6 +18,7 @@ using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
@@ -31,6 +33,7 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.UI.Views;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using System;
 using System.Linq;
@@ -1061,6 +1064,70 @@ internal sealed class EmbeddedFileEditorViewTests
 
 		// Assert
 		sut.Editor.ShowEndOfLine
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.ShowPlaceSignal" />, <see cref="EmbeddedFileEditorViewModel.FocusSignal" />: a file
+	/// opened from the results of the search shows the match selected, with the focus in its text.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_And_FocusSignal_Reach_The_Editor()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(fileId, null, null, EntityKind.File)
+				.Returns(Encoding.UTF8.GetBytes("a needle"));
+
+			EditorTargetStore targets = new();
+
+			targets.Set(fileId, new()
+			{
+				Offset = 2,
+				Query = TextQueryFactory.CreateTextQuery()
+			});
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel viewModel = mock.Create<EmbeddedFileEditorViewModel>();
+
+		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
+		using EmbeddedFileEditorView sut = new(viewModel);
+
+		// The focus that every opened text takes comes after a pause of this clock, which does not run out here.
+		sut.Editor.RunOnce = time.RunOnce;
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		DocumentTextEditor editor = sut
+			.Editor
+			.Editor
+			.ActiveEditor;
+
+		editor.SelectedText
+			.Should()
+			.Be("needle");
+
+		editor.TextArea.IsFocused
 			.Should()
 			.BeTrue();
 	}

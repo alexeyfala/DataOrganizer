@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IFileContentsWriter, FileContentsWriter>();
 		services.AddTransient<IFilePreviewReader, FilePreviewReader>();
 		services.AddTransient<IFileTextReader, FileTextReader>();
+		services.AddTransient<IMatchOpener, MatchOpener>();
 		services.AddTransient<INoteCipher, NoteCipher>();
 		services.AddTransient<INoteEditor, NoteEditor>();
 		services.AddTransient<INotepadFileFilter, NotepadFileNames>();
@@ -46,7 +47,11 @@ public static class ServiceCollectionExtensions
 
 		services.AddSingleton<IContentSearchRunner, ContentSearchRunner>();
 		services.AddSingleton<IEditorSplitStore, EditorSplitStore>();
+		services.AddSingleton<IEditorTargetRecorder>(static x => x.GetRequiredService<EditorTargetStore>());
+		services.AddSingleton<IEditorTargets>(static x => x.GetRequiredService<EditorTargetStore>());
 		services.AddSingleton<INotepadSessionState, NotepadSessionState>();
+
+		services.AddSingleton<EditorTargetStore>();
 
 		return services;
 	}

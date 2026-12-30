@@ -1017,4 +1017,10 @@
   <data name="ClearResults" xml:space="preserve">
     <value>Очистить результаты</value>
   </data>
+  <data name="MatchNotFound" xml:space="preserve">
+    <value>Совпадение не найдено, файл изменён после поиска</value>
+  </data>
+  <data name="AnotherOperationInProgress" xml:space="preserve">
+    <value>Идёт другая операция, переход пока недоступен</value>
+  </data>
 </root>

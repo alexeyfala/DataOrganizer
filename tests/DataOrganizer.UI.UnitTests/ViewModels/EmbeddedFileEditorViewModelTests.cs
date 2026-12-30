@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Editor.Dto;
@@ -17,6 +18,9 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
@@ -29,6 +33,7 @@ using DataOrganizer.Shared.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -590,6 +595,186 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		document.Text
 			.Should()
 			.Be("Hello");
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a tab closed while its text is read shows no match and
+	/// leaves none for the next opening of the file.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditorLoadedAsync_Forgets_The_Match_Of_A_Tab_Closed_Meanwhile()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		TaskCompletionSource<byte[]?> read = new();
+
+		EditorTargetStore targets = new();
+
+		targets.Set(fileId, new()
+		{
+			Offset = 0,
+			Query = TextQueryFactory.CreateTextQuery()
+		});
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(fileId, null, null, EntityKind.File)
+				.Returns(read.Task);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
+		Task loading = sut.EditorLoadedAsync();
+
+		// Act
+		sut.Dispose();
+
+		read.SetResult(TextDefaults.Encoding.GetBytes("needle"));
+
+		// The signals end with the view model, so a match shown now would throw here.
+		await loading;
+
+		// Assert
+		targets.Take(fileId)
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: contents that do not open show no match, take no focus and
+	/// leave no match for the next opening of the file.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditorLoadedAsync_Forgets_The_Match_Without_Contents()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		EditorTargetStore targets = new();
+
+		targets.Set(fileId, new()
+		{
+			Offset = 0,
+			Query = TextQueryFactory.CreateTextQuery()
+		});
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			// Without a stub the substitute gives an empty array, which is an empty text.
+			contentsOpener
+				.OpenAsync(fileId, null, null, EntityKind.File)
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
+		int focusCount = 0;
+
+		using IDisposable subscription = sut
+			.FocusSignal
+			.Subscribe(_ => focusCount++);
+
+		// Act
+		await sut.EditorLoadedAsync();
+
+		// Assert
+		focusCount
+			.Should()
+			.Be(0);
+
+		targets.Take(fileId)
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: a text that lost the match since the search stays at its
+	/// place and still takes the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditorLoadedAsync_Gives_The_Focus_To_A_Text_Without_The_Match()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(fileId, null, null, EntityKind.File)
+				.Returns(TextDefaults.Encoding.GetBytes("edited"));
+
+			EditorTargetStore targets = new();
+
+			targets.Set(fileId, new()
+			{
+				Offset = 0,
+				Query = TextQueryFactory.CreateTextQuery()
+			});
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
+		int focusCount = 0;
+
+		List<TextPlace> places = [];
+
+		using IDisposable focusSubscription = sut
+			.FocusSignal
+			.Subscribe(_ => focusCount++);
+
+		using IDisposable placeSubscription = sut
+			.ShowPlaceSignal
+			.Subscribe(places.Add);
+
+		// Act
+		await sut.EditorLoadedAsync();
+
+		// Assert
+		places
+			.Should()
+			.BeEmpty();
+
+		focusCount
+			.Should()
+			.Be(1);
 	}
 
 	/// <summary>
@@ -1935,6 +2120,70 @@ internal sealed class EmbeddedFileEditorViewModelTests
 		saved
 			.Should()
 			.Equal(Encoding.UTF8.GetBytes("Hello, world"));
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.EditorLoadedAsync" />: the match that waits for the file is shown once its text is
+	/// loaded, the nearest one to where it was found, and the text takes the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task EditorLoadedAsync_Shows_The_Match_That_Waits_For_The_File()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(fileId, null, null, EntityKind.File)
+				.Returns(TextDefaults.Encoding.GetBytes("needle needle needle"));
+
+			EditorTargetStore targets = new();
+
+			targets.Set(fileId, new()
+			{
+				Offset = 8,
+				Query = TextQueryFactory.CreateTextQuery()
+			});
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: fileId));
+
+		int focusCount = 0;
+
+		List<TextPlace> places = [];
+
+		using IDisposable focusSubscription = sut
+			.FocusSignal
+			.Subscribe(_ => focusCount++);
+
+		using IDisposable placeSubscription = sut
+			.ShowPlaceSignal
+			.Subscribe(places.Add);
+
+		// Act
+		await sut.EditorLoadedAsync();
+
+		// Assert
+		places
+			.Should()
+			.Equal(new TextPlace(7, 6));
+
+		focusCount
+			.Should()
+			.Be(1);
 	}
 
 	/// <summary>
@@ -4318,6 +4567,133 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			.NotBeEmpty()
 			.And
 			.OnlyContain(x => x == 0);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.Receive(OpenAtTargetMessage)" />: an open file shows the match where an edit made
+	/// since the search has moved it.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Receive_OpenAtTarget_Shows_The_Match_In_The_Edited_Text()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(file.Id, null, null, EntityKind.File)
+				.Returns(TextDefaults.Encoding.GetBytes("a needle"));
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			// An edit starts a pause in typing, which the test does not wait for.
+			builder.RegisterInstance(Substitute.For<ITypingPauseFactory>());
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: file.Id));
+
+		await sut.EditorLoadedAsync();
+
+		sut
+			.Editor
+			.Document
+			.AsTextDocument()
+			.Insert(0, "not ");
+
+		targets.Set(file.Id, new()
+		{
+			Offset = 2,
+			Query = TextQueryFactory.CreateTextQuery()
+		});
+
+		List<TextPlace> places = [];
+
+		using IDisposable subscription = sut
+			.ShowPlaceSignal
+			.Subscribe(places.Add);
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(file));
+
+		// Assert
+		places
+			.Should()
+			.Equal(new TextPlace(6, 6));
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedFileEditorViewModel.Receive(OpenAtTargetMessage)" />: a match asked for while the text is read is
+	/// shown once the text is there.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Receive_OpenAtTarget_While_Loading_Waits_For_The_Text()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		TaskCompletionSource<byte[]?> read = new();
+
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(file.Id, null, null, EntityKind.File)
+				.Returns(read.Task);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<DocumentTextFactory>()
+				.As<IDocumentTextFactory>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+		});
+
+		using EmbeddedFileEditorViewModel sut = mock.Create<EmbeddedFileEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId: file.Id));
+
+		List<TextPlace> places = [];
+
+		using IDisposable subscription = sut
+			.ShowPlaceSignal
+			.Subscribe(places.Add);
+
+		Task loading = sut.EditorLoadedAsync();
+
+		targets.Set(file.Id, new()
+		{
+			Offset = 2,
+			Query = TextQueryFactory.CreateTextQuery()
+		});
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(file));
+
+		read.SetResult(TextDefaults.Encoding.GetBytes("a needle"));
+
+		await loading;
+
+		// Assert
+		places
+			.Should()
+			.Equal(new TextPlace(2, 6));
 	}
 
 	/// <summary>

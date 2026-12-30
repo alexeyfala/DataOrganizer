@@ -196,6 +196,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Another operation is in progress, the match cannot be opened yet.
+        /// </summary>
+        public static string AnotherOperationInProgress {
+            get {
+                return ResourceManager.GetString("AnotherOperationInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Appearance.
         /// </summary>
         public static string Appearance {
@@ -1533,6 +1542,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string MatchingObjects {
             get {
                 return ResourceManager.GetString("MatchingObjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match not found, the file was changed after the search.
+        /// </summary>
+        public static string MatchNotFound {
+            get {
+                return ResourceManager.GetString("MatchNotFound", resourceCulture);
             }
         }
         

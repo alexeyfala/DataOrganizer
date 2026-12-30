@@ -113,7 +113,7 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 	public void CloseTabFromOutside(FileDto dto) => CloseTabCore(dto, handsFocusOn: false);
 
 	/// <summary>
-	/// Opens a file in built-in the editor.
+	/// Opens a file in the built-in editor, or selects its tab when it is open already.
 	/// </summary>
 	public void OpenInEditor(FileDto dto)
 	{
@@ -124,11 +124,7 @@ internal sealed partial class EditingFilesViewModel : ObservableObject
 
 		if (dto.IsEditing)
 		{
-			_logger.LogWarning($"The file is already opened in the built-in editor:{dto.GetPropertyValues(
-				true,
-				nameof(FileDto.Id),
-				nameof(FileDto.Name),
-				nameof(FileDto.Kind))}");
+			SelectedIndex = Items.IndexOf(dto);
 
 			return;
 		}

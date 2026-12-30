@@ -45,6 +45,20 @@ public static class TextQueryFinder
 	}
 
 	/// <summary>
+	/// Returns the start of the match of <paramref name="query" /> nearest to <paramref name="offset" />; <c>null</c> when the
+	/// text has none.
+	/// </summary>
+	public static int? FindNearest(
+		string text,
+		TextQuery query,
+		int offset)
+	{
+		return Find(text, query)
+			.Select(static x => (int?)x)
+			.MinBy(x => Math.Abs(x.GetValueOrDefault() - offset));
+	}
+
+	/// <summary>
 	/// Whether a piece of <paramref name="text" /> is a whole word: the characters of a word, with none next to them.
 	/// </summary>
 	public static bool IsWord(

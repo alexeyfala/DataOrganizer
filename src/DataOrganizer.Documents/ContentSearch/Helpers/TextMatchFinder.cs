@@ -65,6 +65,7 @@ internal static class TextMatchFinder
 				LineNumber = lineNumber,
 				MatchLength = length,
 				MatchStart = startMark.Length + offset - pieceStart,
+				Offset = offset,
 				Piece = startMark + text[pieceStart..pieceEnd] + GetCutMark(text, pieceEnd, lineEnd)
 			};
 		}

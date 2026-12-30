@@ -6,6 +6,7 @@ using AvaloniaEdit.Editing;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Messages.Documents;
 using System;
@@ -18,7 +19,8 @@ namespace DataOrganizer.UI.Behaviors.Text;
 /// <summary>
 /// Keeps the view state of the document in the associated <see cref="SplitDocumentEditor" />: reports the caret, the
 /// selection, the scroll position, the bookmarks and the folded blocks of the active half through <see cref="ViewState" />,
-/// and brings back a state set from outside once the document has been laid out.
+/// and brings back a state set from outside, then shows a place of <see cref="ShowPlaceSignal" />, once the document has been
+/// laid out.
 /// </summary>
 internal sealed class DocumentViewStateBehavior :
 	StyledElementBehavior<SplitDocumentEditor>,
@@ -26,6 +28,15 @@ internal sealed class DocumentViewStateBehavior :
 	IRecipient<FoldingChangedMessage>
 {
 	#region Properties
+	/// <summary>
+	/// Places of the document to show in the active half; a document out of sight shows its last place once it is shown.
+	/// </summary>
+	public IObservable<TextPlace>? ShowPlaceSignal
+	{
+		get => GetValue(ShowPlaceSignalProperty);
+		set => SetValue(ShowPlaceSignalProperty, value);
+	}
+
 	/// <summary>
 	/// Clock of the pause after a move of the caret or a change of the view.
 	/// </summary>
@@ -43,6 +54,12 @@ internal sealed class DocumentViewStateBehavior :
 	#endregion
 
 	#region Styled Properties
+	/// <summary>
+	/// Identifies the <see cref="ShowPlaceSignal" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<IObservable<TextPlace>?> ShowPlaceSignalProperty = AvaloniaProperty
+		.Register<DocumentViewStateBehavior, IObservable<TextPlace>?>(name: nameof(ShowPlaceSignal));
+
 	/// <summary>
 	/// Identifies the <see cref="ViewState" /> avalonia property.
 	/// </summary>
@@ -62,6 +79,11 @@ internal sealed class DocumentViewStateBehavior :
 	private bool _isCapturing;
 
 	/// <summary>
+	/// Place of the last <see cref="ShowPlaceSignal" />, not shown yet.
+	/// </summary>
+	private TextPlace? _pendingPlace;
+
+	/// <summary>
 	/// View state set from outside and not restored yet.
 	/// </summary>
 	private DocumentViewState? _pendingViewState;
@@ -69,10 +91,16 @@ internal sealed class DocumentViewStateBehavior :
 
 	#region Constructors
 	/// <summary>
-	/// Follows <see cref="ViewState" /> to bring back a state set from outside.
+	/// Follows <see cref="ShowPlaceSignal" />, and <see cref="ViewState" /> to bring back a state set from outside.
 	/// </summary>
 	public DocumentViewStateBehavior()
 	{
+		this
+			.GetObservable(ShowPlaceSignalProperty)
+			.Select(static x => x ?? Observable.Never<TextPlace>())
+			.Switch()
+			.Subscribe(ShowPlaceSignal_OnNext);
+
 		this
 			.GetObservable(ViewStateProperty)
 			.Subscribe(ViewStateProperty_Changed);
@@ -91,6 +119,16 @@ internal sealed class DocumentViewStateBehavior :
 	}
 
 	/// <summary>
+	/// <see cref="ShowPlaceSignal" /> <see cref="IObserver{T}.OnNext" /> handler.
+	/// </summary>
+	private void ShowPlaceSignal_OnNext(TextPlace place)
+	{
+		_pendingPlace = place;
+
+		ScheduleRestore();
+	}
+
+	/// <summary>
 	/// <see cref="ViewStateProperty" /> changed handler.
 	/// </summary>
 	private void ViewStateProperty_Changed(DocumentViewState? value)
@@ -101,11 +139,6 @@ internal sealed class DocumentViewStateBehavior :
 		}
 
 		_pendingViewState = state;
-
-		if (AssociatedObject is not { IsLoaded: true })
-		{
-			return;
-		}
 
 		ScheduleRestore();
 	}
@@ -247,11 +280,6 @@ internal sealed class DocumentViewStateBehavior :
 	{
 		base.OnLoaded();
 
-		if (_pendingViewState is null)
-		{
-			return;
-		}
-
 		ScheduleRestore();
 	}
 	#endregion
@@ -348,9 +376,41 @@ internal sealed class DocumentViewStateBehavior :
 	}
 
 	/// <summary>
-	/// Restores the pending view state after the layout pass, so that a document set along with it
-	/// is already in place and does not reset the caret and the scroll position afterwards.
+	/// Restores the pending view state and shows the pending place after the layout pass, so that a document set along with
+	/// them is already in place and does not reset the caret and the scroll position afterwards.
 	/// </summary>
-	private void ScheduleRestore() => Dispatcher.UIThread.Post(RestoreViewState, DispatcherPriority.Loaded);
+	private void ScheduleRestore()
+	{
+		if (AssociatedObject is not { IsLoaded: true } || (_pendingViewState is null && _pendingPlace is null))
+		{
+			return;
+		}
+
+		Dispatcher
+			.UIThread
+			.Post(() =>
+			{
+				RestoreViewState();
+
+				ShowPendingPlace();
+			}, DispatcherPriority.Loaded);
+	}
+
+	/// <summary>
+	/// Shows the pending place in the active half of the laid out document.
+	/// </summary>
+	private void ShowPendingPlace()
+	{
+		if (_pendingPlace is not { } place || AssociatedObject is not { } splitEditor)
+		{
+			return;
+		}
+
+		_pendingPlace = null;
+
+		splitEditor
+			.ActiveEditor
+			.ShowPlace(place);
+	}
 	#endregion
 }

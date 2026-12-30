@@ -34,5 +34,29 @@ internal sealed class ServiceCollectionExtensionsTests
 			.Should()
 			.Be(ServiceLifetime.Singleton);
 	}
+
+	/// <summary>
+	/// <see cref="ServiceCollectionExtensions.AddDocumentsServices" />: a place to show is taken from the store that keeps it.
+	/// </summary>
+	[Test]
+	public void AddDocumentsServices_Shares_One_Store_Of_Editor_Targets()
+	{
+		// Arrange
+		ServiceCollection services = [];
+
+		services.AddDocumentsServices();
+
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		// Act
+		object recorder = provider.GetRequiredService<IEditorTargetRecorder>();
+
+		object targets = provider.GetRequiredService<IEditorTargets>();
+
+		// Assert
+		targets
+			.Should()
+			.BeSameAs(recorder);
+	}
 	#endregion
 }

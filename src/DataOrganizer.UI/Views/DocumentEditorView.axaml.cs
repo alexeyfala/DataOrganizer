@@ -10,6 +10,7 @@ using DataOrganizer.Documents.Editor.Enums;
 using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Services;
@@ -147,6 +148,15 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 	{
 		get => GetValue(ShowEndOfLineProperty);
 		set => SetValue(ShowEndOfLineProperty, value);
+	}
+
+	/// <summary>
+	/// Places of the document to show, each selected in the active half and brought to the middle of its view.
+	/// </summary>
+	public IObservable<TextPlace>? ShowPlaceSignal
+	{
+		get => GetValue(ShowPlaceSignalProperty);
+		set => SetValue(ShowPlaceSignalProperty, value);
 	}
 
 	/// <summary>
@@ -299,6 +309,12 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 		.Register<DocumentEditorView, bool>(name: nameof(ShowEndOfLine));
 
 	/// <summary>
+	/// Identifies the <see cref="ShowPlaceSignal" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<IObservable<TextPlace>?> ShowPlaceSignalProperty = AvaloniaProperty
+		.Register<DocumentEditorView, IObservable<TextPlace>?>(name: nameof(ShowPlaceSignal));
+
+	/// <summary>
 	/// Identifies the <see cref="ShowSpaces" /> avalonia property.
 	/// </summary>
 	public static readonly StyledProperty<bool> ShowSpacesProperty = AvaloniaProperty
@@ -382,6 +398,19 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 	/// </summary>
 	public void Dispose() => Editor.Dispose();
 
+	/// <summary>
+	/// Moves the keyboard focus into the text of the active half.
+	/// </summary>
+	public void FocusText()
+	{
+		// The text area itself: the editor would pass the focus on from its own handler, which leaves the input method
+		// on the editor.
+		Editor
+			.ActiveEditor
+			.TextArea
+			.Focus();
+	}
+
 	/// <inheritdoc />
 	protected override void OnLoaded(RoutedEventArgs e)
 	{
@@ -392,7 +421,7 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 		{
 			Dispatcher
 				.UIThread
-				.Post(() => FocusText(fromElsewhere: false), DispatcherPriority.Loaded);
+				.Post(() => FocusShownText(fromElsewhere: false), DispatcherPriority.Loaded);
 
 			return;
 		}
@@ -400,7 +429,7 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 		_hasBeenLoaded = true;
 
 		_ = RunOnce(
-			() => FocusText(fromElsewhere: true),
+			() => FocusShownText(fromElsewhere: true),
 			TimeSpan.FromMilliseconds(100));
 	}
 	#endregion
@@ -449,19 +478,14 @@ internal sealed partial class DocumentEditorView : UserControl, IDisposable
 	/// <summary>
 	/// Moves the keyboard focus into the text of the active half while the control may take it.
 	/// </summary>
-	private void FocusText(bool fromElsewhere)
+	private void FocusShownText(bool fromElsewhere)
 	{
 		if (!this.CanTakeFocus(fromElsewhere))
 		{
 			return;
 		}
 
-		// The text area itself: the editor would pass the focus on from its own handler, which leaves the input method
-		// on the editor.
-		Editor
-			.ActiveEditor
-			.TextArea
-			.Focus();
+		FocusText();
 	}
 	#endregion
 }

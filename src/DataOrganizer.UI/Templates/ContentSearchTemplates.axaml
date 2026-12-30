@@ -115,7 +115,18 @@
 	<DataTemplate
 		x:Key="TextMatchRowTemplate"
 		x:DataType="contentSearch:TextMatchRowViewModel">
-		<Grid ColumnDefinitions="Auto,*">
+		<Grid
+			Background="Transparent"
+			ColumnDefinitions="Auto,*">
+
+			<Interaction.Behaviors>
+				<EventTriggerBehavior EventName="DoubleTapped">
+					<InvokeCommandAction
+						Command="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).OpenMatchCommand}"
+						CommandParameter="{Binding}" />
+				</EventTriggerBehavior>
+			</Interaction.Behaviors>
+
 			<TextBlock
 				Grid.Column="0"
 				MinWidth="64.0"

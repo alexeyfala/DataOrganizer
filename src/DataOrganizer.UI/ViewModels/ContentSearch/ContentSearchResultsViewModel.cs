@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DynamicData;
@@ -25,6 +26,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// <c>True</c> while there is a search, a running one too, whose results can be handled.
 	/// </summary>
 	public bool HasSearch => Totals is not null;
+
+	/// <summary>
+	/// Query of the last search; <c>null</c> without one.
+	/// </summary>
+	public TextQuery? Query { get; private set; }
 
 	/// <summary>
 	/// Rows of the list: each object found, then its matches unless it is collapsed.
@@ -209,11 +215,13 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	}
 
 	/// <summary>
-	/// Empties the list for a new search.
+	/// Empties the list for a new search of <paramref name="query" />.
 	/// </summary>
-	public void Begin()
+	public void Begin(TextQuery query)
 	{
 		Clear();
+
+		Query = query;
 
 		UpdateTotals(ContentSearchState.Running);
 	}
@@ -241,6 +249,8 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 		_isCollapsed = false;
 
 		_searchedCount = 0;
+
+		Query = null;
 
 		Totals = null;
 	}

@@ -9,6 +9,7 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
@@ -31,6 +32,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.ViewModels.ContentSearch;
@@ -107,6 +109,10 @@ internal sealed class ContentSearchViewModelTests
 			.BeEmpty();
 
 		sut.Results.Totals
+			.Should()
+			.BeNull();
+
+		sut.Results.Query
 			.Should()
 			.BeNull();
 	}
@@ -472,6 +478,116 @@ internal sealed class ContentSearchViewModelTests
 		sut.Results.Totals!.State
 			.Should()
 			.Be(ContentSearchState.Cancelled);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a match opens by the query it was found with, not by the text
+	/// typed since, and the row of its file opens nothing.
+	/// </summary>
+	[Test]
+	public async Task OpenMatchCommand_Opens_A_Match_By_The_Query_Of_The_Search()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		Action<ContentSearchReport>? report = null;
+
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(matchOpener);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2);
+
+		report!(SearchResultFactory.CreateContentSearchReport(results: result));
+
+		sut.Text = "typed since";
+
+		// Act
+		foreach (ContentSearchRowViewModelBase row in sut.Results.Rows.Take(2))
+		{
+			sut
+				.OpenMatchCommand
+				.Execute(row);
+		}
+
+		// Assert
+		matchOpener.ReceivedCalls()
+			.Should()
+			.ContainSingle();
+
+		matchOpener.Received(1).Open(
+			file,
+			result.Matches[0],
+			Arg.Is<TextQuery>(static x => x.Text == "needle"));
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a match does not open while an action such as an import goes on.
+	/// </summary>
+	[Test]
+	public void OpenMatchCommand_Waits_For_The_End_Of_An_Action()
+	{
+		// Arrange
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder.RegisterInstance(matchOpener);
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
+
+		sut.Receive(new ShowProgressBarMessage(true));
+
+		// Act
+		sut
+			.OpenMatchCommand
+			.Execute(sut.Results.Rows[1]);
+
+		// Assert
+		matchOpener
+			.DidNotReceiveWithAnyArgs()
+			.Open(default!, default!, default!);
 	}
 
 	/// <summary>

@@ -184,5 +184,23 @@ internal sealed class TextMatchFinderTests
 			.Should()
 			.Equal(1, 2, 3, 5, 8);
 	}
+
+	/// <summary>
+	/// <see cref="TextMatchFinder.Find" />: the offset counts from the start of the text, whatever the line and its piece are.
+	/// </summary>
+	[Test]
+	public void Find_Tells_The_Offset_In_The_Whole_Text()
+	{
+		// Arrange
+		string lead = new('a', 100);
+
+		// Act
+		TextMatch[] matches = [.. TextMatchFinder.Find($"needle\r\n{lead}needle", TextQueryFactory.CreateTextQuery())];
+
+		// Assert
+		matches.Select(static x => x.Offset)
+			.Should()
+			.Equal(0, 108);
+	}
 	#endregion
 }

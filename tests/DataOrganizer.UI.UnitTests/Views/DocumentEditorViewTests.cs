@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
 using AwesomeAssertions;
@@ -25,6 +26,7 @@ using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -34,6 +36,7 @@ using Microsoft.Extensions.Time.Testing;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Subjects;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -2033,6 +2036,273 @@ internal sealed class DocumentEditorViewTests
 		sut.GetControl<SplitDocumentEditor>(EditorName).ShowEndOfLine
 			.Should()
 			.Be(isShown);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView.ShowPlaceSignal" />: a file opened at a place gets its bookmarks back, and its view shows the
+	/// place rather than the restored offset.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_Comes_After_The_Restored_View_State()
+	{
+		// Arrange
+		using Subject<TextPlace> signal = new();
+
+		DocumentEditorView sut = new()
+		{
+			ShowPlaceSignal = signal
+		};
+
+		HeadlessWindow.Show(sut);
+
+		// Act
+		sut.Document = TextDocumentFactory.CreateDocument(lineCount: 1000);
+
+		sut.ViewState = new DocumentViewState
+		{
+			Bookmarks = [3],
+			CaretPosition = new()
+			{
+				Column = 1,
+				Line = 1,
+				VisualColumn = -1
+			},
+			ScrollOffset = new()
+			{
+				X = 0.0,
+				Y = 500.0
+			},
+			SelectionLength = 2,
+			SelectionStart = 0
+		};
+
+		signal.OnNext(new(5000, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
+
+		editor.SelectionStart
+			.Should()
+			.Be(5000);
+
+		editor.GetScrollViewer().Offset.Y
+			.Should()
+			.BeGreaterThan(5000.0);
+
+		editor.Bookmarks.GetLines()
+			.Should()
+			.Equal(3);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView.ShowPlaceSignal" />: a match opened again comes to the middle of the view over the folded
+	/// blocks that the file gets back with it.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_Finds_The_Middle_Over_The_Restored_Folded_Blocks()
+	{
+		// Arrange
+		using Subject<TextPlace> signal = new();
+
+		using DocumentEditorView sut = new()
+		{
+			ShowPlaceSignal = signal,
+			SyntaxLanguage = PowerShellLanguage
+		};
+
+		HeadlessWindow.Show(sut);
+
+		DocumentTextEditor editor = sut
+			.GetControl<SplitDocumentEditor>(EditorName)
+			.PrimaryEditor;
+
+		Caret caret = editor
+			.TextArea
+			.Caret;
+
+		// The input method of Windows asks for the caret at each move, which builds the line of the caret at once.
+		caret.PositionChanged += (_, _) => _ = caret.CalculateCaretRectangle();
+
+		TextDocument document = TextDocumentFactory.CreateBlockDocument(blockCount: 200);
+
+		DocumentLine line = document.GetLineByNumber(100);
+
+		TextPlace place = new(line.Offset + 4, 3);
+
+		// Act
+		sut.Document = document;
+
+		sut.ViewState = new DocumentViewState
+		{
+			CaretPosition = new()
+			{
+				Column = 1,
+				Line = line.LineNumber,
+				VisualColumn = -1
+			},
+			// The ends of the first lines of two blocks.
+			FoldedBlocks = [10, 47],
+			ScrollOffset = default,
+			// The match was selected when the file closed, so its line is built before the blocks above it fold.
+			SelectionLength = place.Length,
+			SelectionStart = place.Start
+		};
+
+		signal.OnNext(place);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextView textView = editor
+			.TextArea
+			.TextView;
+
+		double middle = textView
+			.GetVisualPosition(new(line.LineNumber, column: 1), VisualYPosition.LineMiddle)
+			.Y;
+
+		(middle - textView.VerticalOffset)
+			.Should()
+			.BeApproximately(editor.ViewportHeight / 2.0, 1.0);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView.ShowPlaceSignal" />: only the active half of a split text shows the place.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_Moves_Only_The_Active_Half()
+	{
+		// Arrange
+		using Subject<TextPlace> signal = new();
+
+		DocumentEditorView sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 1000),
+			IsSplit = true,
+			ShowPlaceSignal = signal
+		};
+
+		HeadlessWindow.Show(sut);
+
+		SplitDocumentEditor editor = sut.GetControl<SplitDocumentEditor>(EditorName);
+
+		editor
+			.FindSecondaryEditor()!
+			.TextArea
+			.Focus();
+
+		// Act
+		signal.OnNext(new(5000, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		editor.FindSecondaryEditor()!.SelectionStart
+			.Should()
+			.Be(5000);
+
+		GetScrollViewer(sut).Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView.ShowPlaceSignal" />: a text out of the window, as in a tab out of sight, shows the place once
+	/// it is back.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_Out_Of_The_Window_Is_Shown_Once_Back()
+	{
+		// Arrange
+		using Subject<TextPlace> signal = new();
+
+		DocumentEditorView sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 1000),
+			ShowPlaceSignal = signal
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		signal.OnNext(new(5000, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.Content = sut;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		GetScrollViewer(sut).Offset.Y
+			.Should()
+			.BeGreaterThan(5000.0);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentEditorView.ShowPlaceSignal" />: the same place comes back after the view has been scrolled away.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlaceSignal_Shows_The_Same_Place_Again()
+	{
+		// Arrange
+		using Subject<TextPlace> signal = new();
+
+		DocumentEditorView sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 1000),
+			ShowPlaceSignal = signal
+		};
+
+		HeadlessWindow.Show(sut);
+
+		signal.OnNext(new(5000, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ScrollViewer scrollViewer = GetScrollViewer(sut);
+
+		Vector shown = scrollViewer.Offset;
+
+		scrollViewer.Offset = default;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		signal.OnNext(new(5000, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		scrollViewer.Offset
+			.Should()
+			.Be(shown);
 	}
 
 	/// <summary>

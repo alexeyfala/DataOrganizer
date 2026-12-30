@@ -22,6 +22,11 @@ public sealed record TextMatch
 	public required int MatchStart { get; init; }
 
 	/// <summary>
+	/// Start of the match in the whole text.
+	/// </summary>
+	public required int Offset { get; init; }
+
+	/// <summary>
 	/// Piece of the line that holds the match, with an ellipsis for the text left out on either side.
 	/// </summary>
 	public required string Piece { get; init; }

@@ -2811,6 +2811,164 @@ internal sealed class DocumentTextEditorTests
 	}
 
 	/// <summary>
+	/// <see cref="DocumentTextEditor.ShowPlace" />: the place is selected and its line comes to the middle of the view, one in
+	/// view already too, also over lines that wrap into several rows and have not been laid out yet.
+	/// </summary>
+	[TestCase(22, false)]
+	[TestCase(500, false)]
+	[TestCase(500, true)]
+	[AvaloniaTest]
+	public void ShowPlace_Brings_The_Place_To_The_Middle(int line, bool isWrapped)
+	{
+		// Arrange
+		DocumentTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateDocument(lineCount: 1000, tail: string.Concat(Enumerable.Repeat(" word", 60))),
+			WordWrap = isWrapped
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		int start = sut
+			.Document
+			.GetLineByNumber(line)
+			.Offset;
+
+		// Act
+		sut.ShowPlace(new(start, 4));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.SelectionStart
+			.Should()
+			.Be(start);
+
+		sut.SelectionLength
+			.Should()
+			.Be(4);
+
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		double middle = textView
+			.GetVisualPosition(new(line, column: 1), VisualYPosition.LineMiddle)
+			.Y;
+
+		(middle - textView.VerticalOffset)
+			.Should()
+			.BeApproximately(sut.ViewportHeight / 2.0, 1.0);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTextEditor.ShowPlace" />: an editor whose view is not built yet keeps its selection.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlace_Leaves_An_Editor_Without_A_View_As_It_Is()
+	{
+		// Arrange
+		using DocumentTextEditor sut = new()
+		{
+			Document = new("First\nSecond")
+		};
+
+		// Act
+		sut.ShowPlace(new(6, 6));
+
+		// Assert
+		sut.SelectionLength
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTextEditor.ShowPlace" />: a place far along a line comes into view whole, and one too long for the view
+	/// from its start.
+	/// </summary>
+	[TestCase(6)]
+	[TestCase(400)]
+	[AvaloniaTest]
+	public void ShowPlace_Scrolls_Along_A_Long_Line(int length)
+	{
+		// Arrange
+		const int start = 1500;
+
+		DocumentTextEditor sut = new()
+		{
+			Document = new($"First\n{new string('x', 3000)}")
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		// Act
+		sut.ShowPlace(new(start, length));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		TextView textView = sut
+			.TextArea
+			.TextView;
+
+		double left = textView
+			.GetVisualPosition(new(sut.Document.GetLocation(start)), VisualYPosition.LineMiddle)
+			.X - textView.HorizontalOffset;
+
+		double right = textView
+			.GetVisualPosition(new(sut.Document.GetLocation(start + length)), VisualYPosition.LineMiddle)
+			.X - textView.HorizontalOffset;
+
+		left
+			.Should()
+			.BeInRange(0.0, sut.ViewportWidth);
+
+		(right <= sut.ViewportWidth)
+			.Should()
+			.Be(length == 6);
+	}
+
+	/// <summary>
+	/// <see cref="DocumentTextEditor.ShowPlace" />: the block that hides the place unfolds, also when the place ends together
+	/// with the block, while the other blocks stay folded.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlace_Unfolds_Only_The_Block_That_Hides_The_Place()
+	{
+		// Arrange
+		const string blockEnd = "Three";
+
+		DocumentTextEditor sut = new()
+		{
+			Document = TextDocumentFactory.CreateBlockDocument(blockCount: 3),
+			SyntaxLanguage = PowerShellLanguage
+		};
+
+		HeadlessWindow.ShowInFluentTheme(sut);
+
+		sut
+			.FoldAllCommand
+			.Execute(null);
+
+		int start = sut
+			.Document
+			.Text
+			.IndexOf(blockEnd, StringComparison.Ordinal);
+
+		// Act
+		sut.ShowPlace(new(start, blockEnd.Length));
+
+		// Assert
+		GetFoldings(sut).Select(static x => x.IsFolded)
+			.Should()
+			.Equal(false, true, true);
+	}
+
+	/// <summary>
 	/// <see cref="DocumentTextEditor.ShowSpaces" />: turns the glyphs of spaces on and off.
 	/// </summary>
 	[AvaloniaTest]

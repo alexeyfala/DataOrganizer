@@ -22,6 +22,6 @@ public static class FileContentsMessages
 	/// <summary>
 	/// Message that the contents of the named file are not text.
 	/// </summary>
-	public static string NotText(string fileName) => $"{Strings.NonTextFileContents}: {QuoteBuilder.Build(fileName)}";
+	public static string NotText(string? fileName) => $"{Strings.NonTextFileContents}: {QuoteBuilder.Build(fileName)}";
 	#endregion
 }

@@ -11,10 +11,12 @@ using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
+using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
@@ -155,6 +157,30 @@ internal sealed partial class ContentSearchViewModel :
 	private void Hide() => IsOpen = false;
 
 	/// <summary>
+	/// Opens the file of a match on the match; the other rows open nothing.
+	/// </summary>
+	[RelayCommand]
+	private void OpenMatch(ContentSearchRowViewModelBase? row)
+	{
+		if (row is not TextMatchRowViewModel { Item: FileDto file, Match: var match } || Results.Query is not { } query)
+		{
+			return;
+		}
+
+		if (IsActionInProgress)
+		{
+			_notification.ShowWarningSnackbar(Strings.AnotherOperationInProgress);
+
+			return;
+		}
+
+		_matchOpener.Open(
+			file,
+			match,
+			query);
+	}
+
+	/// <summary>
 	/// Searches the checked files, or all of them without checks, for <see cref="Text" /> in place of the running search.
 	/// </summary>
 	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearch))]
@@ -178,7 +204,7 @@ internal sealed partial class ContentSearchViewModel :
 			}
 		};
 
-		Results.Begin();
+		Results.Begin(request.Query);
 
 		IsSearching = true;
 
@@ -268,8 +294,14 @@ internal sealed partial class ContentSearchViewModel :
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
 
+	/// <inheritdoc cref="IMatchOpener" />
+	private readonly IMatchOpener _matchOpener;
+
 	/// <inheritdoc cref="IMessenger" />
 	private readonly IMessenger _messenger;
+
+	/// <inheritdoc cref="INotificationService" />
+	private readonly INotificationService _notification;
 
 	/// <inheritdoc cref="IContentSearchRunner" />
 	private readonly IContentSearchRunner _runner;
@@ -305,7 +337,9 @@ internal sealed partial class ContentSearchViewModel :
 		IContentSearchRunner runner,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
+		IMatchOpener matchOpener,
 		IMessenger messenger,
+		INotificationService notification,
 		ISessionHierarchy sessionHierarchy,
 		IWindowSettingsStore windowSettings)
 	{
@@ -315,7 +349,11 @@ internal sealed partial class ContentSearchViewModel :
 
 		_logger = logger;
 
+		_matchOpener = matchOpener;
+
 		_messenger = messenger;
+
+		_notification = notification;
 
 		_runner = runner;
 

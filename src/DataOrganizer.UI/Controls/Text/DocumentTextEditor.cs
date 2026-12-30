@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
 using AvaloniaEdit.TextMate;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.Editor.Dto;
@@ -14,6 +15,7 @@ using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Enums;
 using DataOrganizer.Documents.TextProcessing.Extensions;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Services;
@@ -585,6 +587,52 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 		SetBlocksFolded(blockStarts, isFolded);
 
 		scrollViewer.Offset = scrollOffset;
+	}
+
+	/// <summary>
+	/// Selects a piece of the text, unfolds the blocks that hide it and brings it to the middle of the view; nothing before
+	/// the view is built.
+	/// </summary>
+	public void ShowPlace(TextPlace place)
+	{
+		if (ScrollViewer is not { } scrollViewer)
+		{
+			return;
+		}
+
+		// A block unfolds once the caret gets inside it, and a piece may have either end there alone.
+		CaretOffset = place.Start;
+
+		Select(place.Start, place.Length);
+
+		// A line built before a block above it folds or unfolds keeps its old position until the next layout.
+		UpdateLayout();
+
+		TextViewPosition start = new(Document.GetLocation(place.Start));
+
+		Size viewport = scrollViewer.Viewport;
+
+		ScrollTo(
+			start.Line,
+			start.Column,
+			VisualYPosition.LineMiddle,
+			viewport.Height / 2.0,
+			minimumScrollFraction: 0.0);
+
+		// AvaloniaEdit 12.0.0 scrolls to the start of the line whatever the column is, so a place farther along it needs a
+		// scroll of its own.
+		TextView textView = TextArea.TextView;
+
+		double left = textView.GetVisualPosition(start, VisualYPosition.LineMiddle).X;
+
+		double right = textView.GetVisualPosition(TextArea.Caret.Position, VisualYPosition.LineMiddle).X;
+
+		if (right <= viewport.Width)
+		{
+			return;
+		}
+
+		scrollViewer.Offset = scrollViewer.Offset.WithX(Math.Min(left, (left + right - viewport.Width) / 2.0));
 	}
 
 	/// <summary>

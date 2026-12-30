@@ -167,6 +167,13 @@
 			Margin="6.0,4.0,6.0,0.0"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+			<ListBox.KeyBindings>
+				<KeyBinding
+					Command="{Binding OpenMatchCommand}"
+					CommandParameter="{Binding #ContentSearchResults.SelectedItem}"
+					Gesture="Enter" />
+			</ListBox.KeyBindings>
+
 			<ListBox.DataTemplates>
 				<StaticResource ResourceKey="FoundObjectRowTemplate" />
 

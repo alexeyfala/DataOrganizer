@@ -83,6 +83,32 @@ internal sealed class TextQueryFinderTests
 	}
 
 	/// <summary>
+	/// <see cref="TextQueryFinder.FindNearest" />: the match on either side of the offset is taken by its distance, by the rules
+	/// of the query, and a text without a match gives none.
+	/// </summary>
+	[TestCase("needle needle", 2, 0)]
+	[TestCase("needle needle", 5, 7)]
+	[TestCase("needle needle", 100, 7)]
+	[TestCase("needles needle", 0, 8)]
+	[TestCase("needles", 0, null)]
+	public void FindNearest_Takes_The_Match_By_Its_Distance(
+		string text,
+		int offset,
+		int? expected)
+	{
+		// Act
+		int? start = TextQueryFinder.FindNearest(
+			text,
+			TextQueryFactory.CreateTextQuery(wholeWord: true),
+			offset);
+
+		// Assert
+		start
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="TextQueryFinder.IsWord" />: a piece is a word when it holds only characters of a word and none adjoins it.
 	/// </summary>
 	[TestCase("foo bar", 0, 3, true)]

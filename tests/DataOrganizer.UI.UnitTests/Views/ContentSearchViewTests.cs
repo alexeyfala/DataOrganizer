@@ -14,7 +14,10 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
@@ -29,6 +32,7 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.Views;
 using DataOrganizer.Workflows.AppLifecycle.Services;
+using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -189,7 +193,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -238,7 +242,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -288,6 +292,56 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a double click beside the text of a match opens the match.
+	/// </summary>
+	[AvaloniaTest]
+	public void Double_Click_On_A_Match_Opens_It()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(matchOpener));
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		TextQuery query = TextQueryFactory.CreateTextQuery();
+
+		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2);
+
+		viewModel
+			.Results
+			.Begin(query);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: result));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// The middle of the row lies right of its short text.
+		Control row = sut.ContentSearchResults.ContainerFromIndex(2)!;
+
+		// Act
+		window.Click(row);
+
+		window.Click(row);
+
+		// Assert
+		matchOpener.Received(1).Open(
+			file,
+			result.Matches[1],
+			query);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchResultsViewModel.ToggleExpandedCommand" />: a double click on the row of an object and a single
 	/// click on its arrow collapse it, while a double click on the arrow turns it twice.
 	/// </summary>
@@ -305,7 +359,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -413,6 +467,55 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: Enter opens the match selected in the results.
+	/// </summary>
+	[AvaloniaTest]
+	public void Enter_In_The_Results_Opens_The_Selected_Match()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(matchOpener));
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		TextQuery query = TextQueryFactory.CreateTextQuery();
+
+		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2);
+
+		viewModel
+			.Results
+			.Begin(query);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: result));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Click(sut.ContentSearchResults.ContainerFromIndex(1)!);
+
+		window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+		// Assert
+		matchOpener.Received(1).Open(
+			file,
+			result.Matches[1],
+			query);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.HideCommand" />: Escape hides the panel from the list of the results too.
 	/// </summary>
 	[AvaloniaTest]
@@ -431,7 +534,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -589,7 +692,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -640,7 +743,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		// Act
 		viewModel
@@ -700,7 +803,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results
@@ -770,7 +873,7 @@ internal sealed class ContentSearchViewTests
 
 		viewModel
 			.Results
-			.Begin();
+			.Begin(TextQueryFactory.CreateTextQuery());
 
 		viewModel
 			.Results

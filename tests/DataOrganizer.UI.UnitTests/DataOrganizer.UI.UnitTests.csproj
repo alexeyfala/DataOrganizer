@@ -20,6 +20,7 @@
 	<!-- Test helpers kept in the test projects of their layers and compiled here from the same files. -->
 	<ItemGroup>
 		<Compile Include="..\DataOrganizer.Documents.UnitTests\ContentSearch\TestHelpers\Factories\SearchResultFactory.cs" Link="ContentSearch\TestHelpers\Factories\SearchResultFactory.cs" />
+		<Compile Include="..\DataOrganizer.Documents.UnitTests\TextProcessing\TestHelpers\Factories\TextQueryFactory.cs" Link="TextProcessing\TestHelpers\Factories\TextQueryFactory.cs" />
 		<Compile Include="..\DataOrganizer.Documents.UnitTests\TextProcessing\TestHelpers\Fakes\FixedFoldingStrategy.cs" Link="TextProcessing\TestHelpers\Fakes\FixedFoldingStrategy.cs" />
 		<Compile Include="..\DataOrganizer.Hierarchy.UnitTests\TestHelpers\Factories\ItemDtoFactory.cs" Link="TestHelpers\Factories\ItemDtoFactory.cs" />
 		<Compile Include="..\DataOrganizer.Infrastructure.UnitTests\Settings\TestHelpers\Factories\SettingsFactory.cs" Link="Settings\TestHelpers\Factories\SettingsFactory.cs" />

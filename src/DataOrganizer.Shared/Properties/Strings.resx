@@ -997,4 +997,10 @@
   <data name="ClearResults" xml:space="preserve">
     <value>Clear Results</value>
   </data>
+  <data name="MatchNotFound" xml:space="preserve">
+    <value>Match not found, the file was changed after the search</value>
+  </data>
+  <data name="AnotherOperationInProgress" xml:space="preserve">
+    <value>Another operation is in progress, the match cannot be opened yet</value>
+  </data>
 </root>

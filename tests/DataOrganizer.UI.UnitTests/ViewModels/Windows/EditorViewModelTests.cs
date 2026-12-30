@@ -18,6 +18,7 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -4030,7 +4031,7 @@ internal sealed class EditorViewModelTests
 			.ContentSearch
 			.Results;
 
-		results.Begin();
+		results.Begin(TextQueryFactory.CreateTextQuery());
 
 		results.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matchCount: 1)));
 
@@ -5223,6 +5224,31 @@ internal sealed class EditorViewModelTests
 		answer
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Receive(OpenAtTargetMessage)" />: the file opens in a tab.
+	/// </summary>
+	[Test]
+	public void Receive_OpenAtTarget_Opens_The_File()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel sut = mock.Create<EditorViewModel>();
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(file));
+
+		// Assert
+		sut.EditingFiles.Items
+			.Should()
+			.Equal(file);
 	}
 
 	/// <summary>

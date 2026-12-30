@@ -75,6 +75,7 @@ internal sealed partial class EditorViewModel :
 	IRecipient<CheckMarksChangedMessage>,
 	IRecipient<CloseEditingFileMessage>,
 	IRecipient<ConfirmUpdateMessage>,
+	IRecipient<OpenAtTargetMessage>,
 	IRecipient<SessionAutoLockedMessage>,
 	IRecipient<ShowContentSearchMessage>,
 	IRecipient<ShowInEditorMessage>,
@@ -1327,6 +1328,9 @@ internal sealed partial class EditorViewModel :
 	{
 		message.Reply(_confirmationPrompt.RequestYesNoAsync(message.Text));
 	}
+
+	/// <inheritdoc />
+	public void Receive(OpenAtTargetMessage message) => EditingFiles.OpenInEditor(message.File);
 
 	/// <inheritdoc />
 	public void Receive(SessionAutoLockedMessage message) => _exceptionHandler.Watch(LockAsync());

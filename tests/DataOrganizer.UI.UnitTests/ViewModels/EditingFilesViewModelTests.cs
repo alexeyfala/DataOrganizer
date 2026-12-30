@@ -159,6 +159,34 @@ internal sealed class EditingFilesViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EditingFilesViewModel.OpenInEditor" />: a file open already gets its tab selected.
+	/// </summary>
+	[Test]
+	public void OpenInEditor_Selects_The_Tab_Of_An_Open_File()
+	{
+		// Arrange
+		FileDto[] files = [.. ItemDtoFactory.CreateFileDtos(count: 3)];
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		EditingFilesViewModel sut = mock.Create<EditingFilesViewModel>();
+
+		files.ForEach(sut.OpenInEditor);
+
+		// Act
+		sut.OpenInEditor(files[1]);
+
+		// Assert
+		sut.Items
+			.Should()
+			.Equal(files);
+
+		sut.SelectedIndex
+			.Should()
+			.Be(1);
+	}
+
+	/// <summary>
 	/// <see cref="EditingFilesViewModel.RestoreTabsCommand" />: without tabs in the work session the editor opens none.
 	/// </summary>
 	[Test]

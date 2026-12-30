@@ -3,22 +3,29 @@ using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Helpers;
 using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
+using DataOrganizer.Documents.FileContents.Helpers;
 using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Constants;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Properties;
+using DataOrganizer.UI.Dto;
 using DynamicData.Binding;
 using Serilog;
 using System;
 using System.Globalization;
+using System.Reactive;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,7 +34,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>EmbeddedFileEditorView</c>.
 /// </summary>
-internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewModelBase
+internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewModelBase, IRecipient<OpenAtTargetMessage>
 {
 	#region Properties
 	/// <summary>
@@ -35,11 +42,21 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 	/// gives is its default one.
 	/// </summary>
 	public DocumentEditorViewModel Editor { get; }
+
+	/// <summary>
+	/// Asks the text to take the keyboard focus.
+	/// </summary>
+	public IObservable<Unit> FocusSignal => _focusSignal;
+
+	/// <summary>
+	/// Places of the text for the view to show.
+	/// </summary>
+	public IObservable<TextPlace> ShowPlaceSignal => _showPlaceSignal;
 	#endregion
 
 	#region Auto-Generated Commands
 	/// <summary>
-	/// Reads the contents, the split and the stored editor state once.
+	/// Reads the contents, the split and the stored editor state once, then shows the place that waits for the file.
 	/// </summary>
 	[RelayCommand]
 	internal async Task EditorLoadedAsync()
@@ -58,6 +75,8 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 		}
 
 		await LoadAsync().ConfigureAwait(true);
+
+		ShowTarget();
 	}
 	#endregion
 
@@ -65,11 +84,20 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 	/// <inheritdoc cref="IEditorSplitStore" />
 	private readonly IEditorSplitStore _editorSplits;
 
+	/// <inheritdoc cref="IEditorTargets" />
+	private readonly IEditorTargets _editorTargets;
+
 	/// <inheritdoc cref="IDocumentEncodingSwitcher" />
 	private readonly IDocumentEncodingSwitcher _encodingSwitcher;
 
+	/// <inheritdoc cref="FocusSignal" />
+	private readonly Subject<Unit> _focusSignal = new();
+
 	/// <inheritdoc cref="Lock" />
 	private readonly Lock _mutex = new();
+
+	/// <inheritdoc cref="ShowPlaceSignal" />
+	private readonly Subject<TextPlace> _showPlaceSignal = new();
 
 	/// <inheritdoc cref="ISyntaxRegistry" />
 	private readonly ISyntaxRegistry _syntaxRegistry;
@@ -97,6 +125,7 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 		IDocumentTextFactory documentTextFactory,
 		IEditorSplitStore editorSplits,
 		IEditorStateStore editorStateStore,
+		IEditorTargets editorTargets,
 		IFileContentsOpener fileContentsOpener,
 		IFileContentsWriter fileContentsWriter,
 		IJsonSerializer jsonSerializer,
@@ -123,6 +152,8 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 		Editor = new(documentTextFactory.Create());
 
 		_editorSplits = editorSplits;
+
+		_editorTargets = editorTargets;
 
 		_syntaxRegistry = syntaxRegistry;
 
@@ -155,6 +186,10 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 			.WhenValueChanged(x => x.Encoding, notifyOnInitialValue: false)
 			.Subscribe(x => _exceptionHandler.Watch(ChangeEncodingAsync(x)))
 			.DisposeWith(_disposables);
+
+		_disposables.Add(_focusSignal);
+
+		_disposables.Add(_showPlaceSignal);
 	}
 	#endregion
 
@@ -173,6 +208,18 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 	#endregion
 
 	#region Methods
+	/// <inheritdoc />
+	public void Receive(OpenAtTargetMessage message)
+	{
+		// An editor that still loads its text takes its place after that, and a place in another file waits for its own editor.
+		if (!IsInitialized)
+		{
+			return;
+		}
+
+		ShowTarget();
+	}
+
 	/// <inheritdoc />
 	protected override void AfterDispose()
 	{
@@ -220,7 +267,7 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 			{
 				IsContentUnavailable = true;
 
-				_notification.ShowWarningSnackbar(Strings.NonTextFileContents);
+				_notification.ShowWarningSnackbar(FileContentsMessages.NotText(FileName));
 
 				_logger.LogWarning($@"{Strings.NonTextFileContents} of file ""{FileId}""");
 
@@ -360,6 +407,30 @@ internal sealed partial class EmbeddedFileEditorViewModel : EmbeddedEditorViewMo
 		}
 
 		EnqueueSave();
+	}
+
+	/// <summary>
+	/// Shows the place that waits for the file, by the nearest match of its query, and gives the text the focus; the user is
+	/// told when the text has no such match any more.
+	/// </summary>
+	private void ShowTarget()
+	{
+		// Taken first: contents that did not load, or a tab closed meanwhile, leave no place for the next opening.
+		if (_editorTargets.Take(FileId) is not { } target || IsContentUnavailable || IsDisposed)
+		{
+			return;
+		}
+
+		if (TextQueryFinder.FindNearest(Editor.Document.Text, target.Query, target.Offset) is { } start)
+		{
+			_showPlaceSignal.OnNext(new(start, target.Query.Text.Length));
+		}
+		else
+		{
+			_notification.ShowWarningSnackbar($"{Strings.MatchNotFound}: {QuoteBuilder.Build(FileName)}");
+		}
+
+		_focusSignal.OnNext(Unit.Default);
 	}
 
 	/// <summary>
