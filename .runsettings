@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+	<RunConfiguration>
+		<!-- One test project for each processor at the same time, whatever the switch of Test Explorer says. -->
+		<MaxCpuCount>0</MaxCpuCount>
+	</RunConfiguration>
+</RunSettings>
