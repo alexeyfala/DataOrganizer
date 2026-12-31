@@ -22,5 +22,17 @@ public static class DatasetRecordNames
 			ValueRecord value => SecretMask.Apply(value.Value, value.IsHidden)
 		};
 	}
+
+	/// <summary>
+	/// Returns the key of a record; <c>null</c> for a record of a value alone.
+	/// </summary>
+	internal static string? GetKey(ValueRecordBase record)
+	{
+		return record switch
+		{
+			KeyValueRecord keyValue => keyValue.Key ?? string.Empty,
+			ValueRecord => null
+		};
+	}
 	#endregion
 }

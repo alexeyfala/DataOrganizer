@@ -1,7 +1,11 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
@@ -25,6 +29,78 @@ namespace DataOrganizer.UI.UnitTests.ViewModels.ContentSearch;
 internal sealed class ContentSearchResultsViewModelTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Add" />: the rows of the groups and of the notes do not add to the matches of a
+	/// dataset.
+	/// </summary>
+	[Test]
+	public void Add_Counts_Each_Found_Record_Once()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Act
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+		[
+			SearchResultFactory.CreateRecordMatch(group: SearchResultFactory.CreateFoundGroup(), noteMatch: SearchResultFactory.CreateTextMatch())
+		])));
+
+		// Assert
+		sut.Rows
+			.Should()
+			.HaveCount(4);
+
+		sut.Totals!.Matches
+			.Should()
+			.Be(1);
+
+		sut.Rows.OfType<FoundObjectRowViewModel>().Select(static x => x.MatchCount)
+			.Should()
+			.Equal(1);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.Add" />: a value the search has read as open comes hidden when the open editor
+	/// of its dataset hides it.
+	/// </summary>
+	[Test]
+	public void Add_Hides_A_Value_Hidden_In_The_Editor([Values] bool isHiddenInEditor)
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		// Holds its recipients strongly, so the recipient made here lives through the test.
+		StrongReferenceMessenger messenger = new();
+
+		messenger.Register<DatasetRecordsMessage>(new object(), (_, message) =>
+		{
+			if (message.FileId == dataset.Id)
+			{
+				message.Reply([CreateRecord(isHiddenInEditor)]);
+			}
+		});
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IMessenger>(messenger));
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Act
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+			dataset,
+			matches: [SearchResultFactory.CreateRecordMatch()])));
+
+		// Assert
+		sut.Rows.OfType<RecordRowViewModelBase>().Select(static x => x.IsHidden)
+			.Should()
+			.Equal(isHiddenInEditor);
+	}
+
 	/// <summary>
 	/// <see cref="ContentSearchResultsViewModel.Add" />: each object found heads its matches, and every portion adds to the
 	/// numbers.
@@ -250,6 +326,47 @@ internal sealed class ContentSearchResultsViewModelTests
 		sut.Rows.OfType<FoundObjectRowViewModel>()
 			.Should()
 			.OnlyContain(static x => x.IsExpanded);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.HideValues" />: a value hidden in the editor is hidden in the rows of a
+	/// collapsed dataset too, and those of another dataset stay open.
+	/// </summary>
+	[Test]
+	public void HideValues_Hides_The_Values_Of_One_Dataset()
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		FileDto other = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		// Nobody shows a dataset yet.
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder.RegisterInstance<IMessenger>(new StrongReferenceMessenger()));
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(
+			ContentSearchState.Completed,
+			SearchResultFactory.CreateObjectSearchResult(dataset, matches: [SearchResultFactory.CreateRecordMatch()]),
+			SearchResultFactory.CreateObjectSearchResult(other, matches: [SearchResultFactory.CreateRecordMatch()])));
+
+		sut
+			.CollapseAllCommand
+			.Execute(null);
+
+		// Act
+		sut.HideValues(dataset.Id, [CreateRecord(isHidden: true)]);
+
+		sut
+			.ExpandAllCommand
+			.Execute(null);
+
+		// Assert
+		sut.Rows.OfType<RecordRowViewModelBase>().Select(static x => x.IsHidden)
+			.Should()
+			.Equal(true, false);
 	}
 
 	/// <summary>
@@ -512,6 +629,21 @@ internal sealed class ContentSearchResultsViewModelTests
 		sut.Rows
 			.Should()
 			.Equal(rows);
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Creates the record that a match of the factory stands for.
+	/// </summary>
+	private static KeyValueRecord CreateRecord(bool isHidden)
+	{
+		return new()
+		{
+			IsHidden = isHidden,
+			Key = "key",
+			Value = "needle"
+		};
 	}
 	#endregion
 }

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels.ContentSearch;
@@ -27,7 +28,7 @@ internal sealed class FoundObjectRowViewModelTests
 		FolderDto outer = ItemDtoFactory.CreateFolderDto(children: [inner]);
 
 		// Act
-		FoundObjectRowViewModel sut = new(SearchResultFactory.CreateObjectSearchResult(file));
+		FoundObjectRowViewModel sut = new(SearchResultFactory.CreateObjectSearchResult(file), TextQueryFactory.CreateTextQuery());
 
 		// Assert
 		sut.FolderPath

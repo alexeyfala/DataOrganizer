@@ -17,6 +17,16 @@ public sealed class ContentSearchViewSettings
 	public bool MatchCase { get; init; }
 
 	/// <summary>
+	/// <c>True</c> to search the groups and the records of datasets.
+	/// </summary>
+	public bool SearchDatasets { get; init; }
+
+	/// <summary>
+	/// <c>True</c> to search the texts of files.
+	/// </summary>
+	public bool SearchFiles { get; init; }
+
+	/// <summary>
 	/// <c>True</c> to find whole words only.
 	/// </summary>
 	public bool WholeWord { get; init; }

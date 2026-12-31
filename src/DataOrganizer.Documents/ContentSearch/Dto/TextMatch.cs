@@ -3,7 +3,7 @@ namespace DataOrganizer.Documents.ContentSearch.Dto;
 /// <summary>
 /// Match in a line of a text, with the piece of the line around it.
 /// </summary>
-public sealed record TextMatch
+public sealed record TextMatch : ContentMatchBase
 {
 	#region Properties
 	/// <summary>

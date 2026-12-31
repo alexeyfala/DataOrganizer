@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Extensions;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,10 +33,10 @@ internal sealed partial class FoundObjectRowViewModel : ContentSearchRowViewMode
 	/// <summary>
 	/// Number of matches in the object.
 	/// </summary>
-	public int MatchCount => MatchRows.Count;
+	public int MatchCount { get; }
 
 	/// <summary>
-	/// Rows of the matches in the object.
+	/// Rows of the matches in the object, with those of the groups on the way to them.
 	/// </summary>
 	public IReadOnlyList<ContentSearchRowViewModelBase> MatchRows { get; }
 
@@ -45,9 +46,9 @@ internal sealed partial class FoundObjectRowViewModel : ContentSearchRowViewMode
 
 	#region Constructors
 	/// <summary>
-	/// Takes the object and its matches from <paramref name="result" />.
+	/// Takes the object and its matches of <paramref name="query" /> from <paramref name="result" />.
 	/// </summary>
-	public FoundObjectRowViewModel(ObjectSearchResult result) : base(result.Item)
+	public FoundObjectRowViewModel(ObjectSearchResult result, TextQuery query) : base(result.Item)
 	{
 		FolderPath = result
 			.Item
@@ -56,7 +57,17 @@ internal sealed partial class FoundObjectRowViewModel : ContentSearchRowViewMode
 			.Select(static x => x.Name)
 			.JoinAsString("/");
 
-		MatchRows = [.. result.Matches.Select(x => new TextMatchRowViewModel(result.Item, x))];
+		MatchCount = result
+			.Matches
+			.Count;
+
+		MatchRows =
+		[
+			.. MatchRowBuilder.Build(
+				result.Item,
+				result.Matches,
+				query)
+		];
 	}
 	#endregion
 

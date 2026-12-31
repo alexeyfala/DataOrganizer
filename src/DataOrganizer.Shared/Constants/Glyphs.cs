@@ -18,6 +18,11 @@ public static class Glyphs
 	public const string BButton = "🅱️";
 
 	/// <summary>
+	/// Card file box.
+	/// </summary>
+	public const string CardFileBox = "🗃️";
+
+	/// <summary>
 	/// Card index dividers.
 	/// </summary>
 	public const string CardIndexDividers = "🗂️";

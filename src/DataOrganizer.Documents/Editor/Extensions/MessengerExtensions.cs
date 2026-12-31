@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Messages;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,7 +9,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.Editor.Extensions;
 
 /// <summary>
-/// Sends the requests of the shell to the open editors: the flush of their pending changes.
+/// Sends requests to the open editors.
 /// </summary>
 public static class MessengerExtensions
 {
@@ -26,6 +28,18 @@ public static class MessengerExtensions
 			.ConfigureAwait(true);
 
 		return responses.All(x => x);
+	}
+
+	/// <summary>
+	/// Returns the records of a dataset as its editor shows them; <c>null</c> when it is not open or not loaded yet.
+	/// </summary>
+	public static IReadOnlyList<DatasetRecordBase>? RequestDatasetRecords(this IMessenger messenger, Guid fileId)
+	{
+		DatasetRecordsMessage request = messenger.Send(new DatasetRecordsMessage(fileId));
+
+		return request.HasReceivedResponse
+			? request.Response
+			: null;
 	}
 	#endregion
 }

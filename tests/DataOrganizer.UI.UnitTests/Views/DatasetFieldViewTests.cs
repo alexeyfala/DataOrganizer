@@ -1,5 +1,6 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
 using Avalonia.LogicalTree;
@@ -7,10 +8,13 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Text;
+using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using NSubstitute;
 using System.Linq;
@@ -536,6 +540,67 @@ internal sealed class DatasetFieldViewTests
 		names
 			.Should()
 			.Contain(text);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.IsWithheld" />: a hidden value that stays out of the field shows its mask, named by the
+	/// words of a hidden one, and gives nothing to copy.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsWithheld_Shows_The_Mask_Without_A_Value()
+	{
+		// Arrange
+		DatasetFieldView sut = new() { IsWithheld = true };
+
+		DatasetFieldView hidden = new()
+		{
+			IsHidden = true,
+			Text = RandomString.Create(16)
+		};
+
+		// Act
+		HeadlessWindow.Show(new StackPanel { Children = { sut, hidden } });
+
+		// Assert
+		sut.DisplayText
+			.Should()
+			.Be(SecretMask.Text);
+
+		ControlAutomationPeer.CreatePeerForElement(sut).GetName()
+			.Should()
+			.Be(ControlAutomationPeer.CreatePeerForElement(hidden).GetName());
+
+		sut.CopyToClipboardCommand.CanExecute(null)
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="MatchHighlightBehavior.QueryProperty" />: the matches of a query set on the field are highlighted in its
+	/// text, a plain one or a link.
+	/// </summary>
+	[AvaloniaTest]
+	public void MatchHighlight_Reaches_The_Text_Of_The_Field([Values] bool isHyperlink)
+	{
+		// Arrange
+		DatasetFieldView sut = new() { Text = isHyperlink ? "https://example.com/needle" : "a needle" };
+
+		MatchHighlightBehavior.SetQuery(sut, TextQueryFactory.CreateTextQuery());
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		sut
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Where(static x => x.IsEffectivelyVisible)
+			.SelectMany(static x => x.Inlines ?? [])
+			.OfType<Run>()
+			.Where(static x => x.Background == TextHighlight.Brush)
+			.Select(static x => x.Text)
+			.Should()
+			.Equal("needle");
 	}
 
 	/// <summary>

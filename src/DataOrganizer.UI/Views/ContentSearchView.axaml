@@ -31,7 +31,7 @@
 	</Interaction.Behaviors>
 
 	<Grid
-		ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+		ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
 		RowDefinitions="Auto,*,Auto">
 		<TextBox
 			x:Name="ContentSearchInput"
@@ -114,6 +114,30 @@
 		<StackPanel
 			Grid.Row="0"
 			Grid.Column="3"
+			Margin="6.0,0.0,6.0,0.0"
+			VerticalAlignment="Center"
+			Orientation="Horizontal"
+			Spacing="4.0">
+			<ToggleButton
+				x:Name="ContentSearchFiles"
+				Classes="ChipToggleStyle"
+				Command="{Binding ToggleFilesCommand}"
+				Content="{x:Static sharedConstants:Glyphs.PageFacingUp}"
+				IsChecked="{Binding SearchFiles, Mode=OneWay}"
+				ToolTip.Tip="{x:Static prop:Strings.File}" />
+
+			<ToggleButton
+				x:Name="ContentSearchDatasets"
+				Classes="ChipToggleStyle"
+				Command="{Binding ToggleDatasetsCommand}"
+				Content="{x:Static sharedConstants:Glyphs.CardFileBox}"
+				IsChecked="{Binding SearchDatasets, Mode=OneWay}"
+				ToolTip.Tip="{x:Static prop:Strings.Dataset}" />
+		</StackPanel>
+
+		<StackPanel
+			Grid.Row="0"
+			Grid.Column="4"
 			Margin="0.0,0.0,6.0,0.0"
 			VerticalAlignment="Center"
 			Classes="FlatButtonsStyle"
@@ -149,7 +173,7 @@
 		<Button
 			x:Name="ContentSearchClose"
 			Grid.Row="0"
-			Grid.Column="4"
+			Grid.Column="5"
 			Margin="6.0,0.0"
 			Padding="6.0"
 			VerticalAlignment="Center"
@@ -163,7 +187,7 @@
 			x:Name="ContentSearchResults"
 			Grid.Row="1"
 			Grid.Column="0"
-			Grid.ColumnSpan="5"
+			Grid.ColumnSpan="6"
 			Margin="6.0,4.0,6.0,0.0"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -177,7 +201,15 @@
 			<ListBox.DataTemplates>
 				<StaticResource ResourceKey="FoundObjectRowTemplate" />
 
+				<StaticResource ResourceKey="GroupRowTemplate" />
+
+				<StaticResource ResourceKey="KeyValueRowTemplate" />
+
+				<StaticResource ResourceKey="NoteMatchRowTemplate" />
+
 				<StaticResource ResourceKey="TextMatchRowTemplate" />
+
+				<StaticResource ResourceKey="ValueRowTemplate" />
 			</ListBox.DataTemplates>
 
 			<ListBox.ItemsPanel>
@@ -201,7 +233,7 @@
 		<Border
 			Grid.Row="2"
 			Grid.Column="0"
-			Grid.ColumnSpan="5"
+			Grid.ColumnSpan="6"
 			BorderBrush="{StaticResource MaterialDividerBrush}"
 			BorderThickness="0.0,0.0,0.0,1.0">
 			<TextBlock

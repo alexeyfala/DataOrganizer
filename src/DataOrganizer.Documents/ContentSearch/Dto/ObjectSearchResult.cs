@@ -18,7 +18,7 @@ public sealed record ObjectSearchResult
 	/// <summary>
 	/// Matches in the order of the contents.
 	/// </summary>
-	public IReadOnlyList<TextMatch> Matches { get; init; } = [];
+	public IReadOnlyList<ContentMatchBase> Matches { get; init; } = [];
 
 	/// <inheritdoc cref="ObjectSearchStatus" />
 	public required ObjectSearchStatus Status { get; init; }

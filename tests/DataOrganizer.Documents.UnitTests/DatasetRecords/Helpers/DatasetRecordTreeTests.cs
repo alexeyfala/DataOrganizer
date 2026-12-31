@@ -508,6 +508,40 @@ internal sealed class DatasetRecordTreeTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetRecordTree.FlattenInOrder" />: lists the records as they stand, each group before its records.
+	/// </summary>
+	[Test]
+	public void FlattenInOrder_Lists_The_Records_As_They_Stand()
+	{
+		// Arrange
+		ValueRecord first = new();
+
+		ValueRecord inner = new();
+
+		ValueRecord afterInner = new();
+
+		ValueRecord last = new();
+
+		RecordsGroup innerGroup = new()
+		{
+			Children = [inner]
+		};
+
+		RecordsGroup group = new()
+		{
+			Children = [innerGroup, afterInner]
+		};
+
+		// Act
+		DatasetRecordBase[] result = [.. DatasetRecordTree.FlattenInOrder([first, group, last])];
+
+		// Assert
+		result
+			.Should()
+			.Equal(first, group, innerGroup, inner, afterInner, last);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetRecordTree.HoldsSameRecords" />: the same records in another order are accepted.
 	/// </summary>
 	[Test]

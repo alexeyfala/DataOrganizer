@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels.ContentSearch;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -172,7 +173,7 @@ internal sealed class ContentSearchRowCollectionTests
 		[
 			.. Enumerable
 				.Range(0, count)
-				.Select(static _ => new FoundObjectRowViewModel(SearchResultFactory.CreateObjectSearchResult()))
+				.Select(static _ => new FoundObjectRowViewModel(SearchResultFactory.CreateObjectSearchResult(), TextQueryFactory.CreateTextQuery()))
 		];
 	}
 	#endregion

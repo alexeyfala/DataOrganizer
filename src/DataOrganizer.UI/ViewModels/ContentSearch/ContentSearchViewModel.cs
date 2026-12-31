@@ -5,6 +5,7 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
@@ -40,10 +41,11 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
 
 /// <summary>
-/// View model of the panel that searches the contents of the files.
+/// View model of the panel that searches the contents of the files and the datasets.
 /// </summary>
 internal sealed partial class ContentSearchViewModel :
 	ObservableDisposableBase,
+	IRecipient<DatasetValuesHiddenMessage>,
 	IRecipient<FileContentsEditedMessage>,
 	IRecipient<ObjectDeletedMessage>,
 	IRecipient<ShowProgressBarMessage>
@@ -77,6 +79,8 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(SearchOrStopCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ToggleDatasetsCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ToggleFilesCommand))]
 	[NotifyCanExecuteChangedFor(nameof(ToggleMatchCaseCommand))]
 	[NotifyCanExecuteChangedFor(nameof(ToggleWholeWordCommand))]
 	public partial bool IsSearching { get; private set; }
@@ -87,6 +91,14 @@ internal sealed partial class ContentSearchViewModel :
 
 	/// <inheritdoc cref="ContentSearchResultsViewModel" />
 	public ContentSearchResultsViewModel Results { get; }
+
+	/// <inheritdoc cref="ContentSearchViewSettings.SearchDatasets" />
+	[ObservableProperty]
+	public partial bool SearchDatasets { get; set; }
+
+	/// <inheritdoc cref="ContentSearchViewSettings.SearchFiles" />
+	[ObservableProperty]
+	public partial bool SearchFiles { get; set; }
 
 	/// <summary>
 	/// Text typed into the search box.
@@ -181,7 +193,8 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
-	/// Searches the checked files, or all of them without checks, for <see cref="Text" /> in place of the running search.
+	/// Searches the checked objects of the chosen kinds, or all of them without checks, for <see cref="Text" /> in place of
+	/// the running search.
 	/// </summary>
 	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearch))]
 	private async Task SearchAsync()
@@ -264,6 +277,34 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
+	/// Turns <see cref="SearchDatasets" /> on and off.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
+	private void ToggleDatasets()
+	{
+		if (KeepsLastKind(SearchDatasets, nameof(SearchDatasets)))
+		{
+			return;
+		}
+
+		SearchDatasets = !SearchDatasets;
+	}
+
+	/// <summary>
+	/// Turns <see cref="SearchFiles" /> on and off.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
+	private void ToggleFiles()
+	{
+		if (KeepsLastKind(SearchFiles, nameof(SearchFiles)))
+		{
+			return;
+		}
+
+		SearchFiles = !SearchFiles;
+	}
+
+	/// <summary>
 	/// Turns <see cref="MatchCase" /> on and off.
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
@@ -330,7 +371,8 @@ internal sealed partial class ContentSearchViewModel :
 
 	#region Constructors
 	/// <summary>
-	/// Reads the settings kept from the last start; a height that is missing or cannot size a view is the default one.
+	/// Reads the settings kept from the last start; a height that is missing or cannot size a view is the default one, and
+	/// without a kind of objects the files are searched.
 	/// </summary>
 	public ContentSearchViewModel(
 		ICheckMarks checkMarks,
@@ -369,9 +411,13 @@ internal sealed partial class ContentSearchViewModel :
 
 		MatchCase = settings.MatchCase;
 
+		SearchDatasets = settings.SearchDatasets;
+
+		SearchFiles = settings.SearchFiles || !settings.SearchDatasets;
+
 		WholeWord = settings.WholeWord;
 
-		Results = new ContentSearchResultsViewModel(dispatcher);
+		Results = new ContentSearchResultsViewModel(dispatcher, messenger);
 
 		Results
 			.WhenPropertyChanged(static x => x.HasSearch, notifyOnInitialValue: false)
@@ -397,6 +443,9 @@ internal sealed partial class ContentSearchViewModel :
 
 		ForgetDecryptedText();
 	}
+
+	/// <inheritdoc />
+	public void Receive(DatasetValuesHiddenMessage message) => Results.HideValues(message.FileId, message.Records);
 
 	/// <inheritdoc />
 	public void Receive(FileContentsEditedMessage message) => _dispatcher.Post(() => Results.MarkChanged(message.FileId));
@@ -481,8 +530,7 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
-	/// Validates <see cref="ToggleMatchCaseCommand" /> and <see cref="ToggleWholeWordCommand" />: the parameters of a running
-	/// search stay as they are.
+	/// Validates the commands of the parameters and of the kinds of objects: those of a running search stay as they are.
 	/// </summary>
 	private bool CanChangeParameters() => !IsSearching;
 
@@ -544,7 +592,7 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
-	/// Returns the files to search in the order of the tree.
+	/// Returns the objects to search in the order of the tree.
 	/// </summary>
 	private ExplorerItemDtoBase[] GetObjectsToSearch()
 	{
@@ -556,8 +604,34 @@ internal sealed partial class ContentSearchViewModel :
 		[
 			.. (checkedObjects.Count > 0 ? checkedObjects : hierarchy)
 				.FlattenInOrder()
-				.Where(static x => x.Kind == EntityKind.File)
+				.Where(x => IsSearched(x.Kind))
 		];
+	}
+
+	/// <summary>
+	/// Whether the objects of a kind are chosen for the search.
+	/// </summary>
+	private bool IsSearched(EntityKind kind) => kind switch
+	{
+		EntityKind.Dataset => SearchDatasets,
+		EntityKind.File => SearchFiles,
+		_ => false
+	};
+
+	/// <summary>
+	/// Whether a kind of objects that <paramref name="isOn" /> has to stay on as the last one.
+	/// </summary>
+	private bool KeepsLastKind(bool isOn, string propertyName)
+	{
+		if (!isOn || (SearchDatasets && SearchFiles))
+		{
+			return false;
+		}
+
+		// The click has turned the chip off by itself, and only a new event turns it on again.
+		OnPropertyChanged(propertyName);
+
+		return true;
 	}
 
 	/// <summary>
@@ -571,6 +645,8 @@ internal sealed partial class ContentSearchViewModel :
 			{
 				Height = Height,
 				MatchCase = MatchCase,
+				SearchDatasets = SearchDatasets,
+				SearchFiles = SearchFiles,
 				WholeWord = WholeWord
 			});
 		}

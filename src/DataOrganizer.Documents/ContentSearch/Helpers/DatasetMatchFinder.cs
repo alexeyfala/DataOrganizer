@@ -1,0 +1,144 @@
+using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.DatasetRecords.Helpers;
+using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Helpers;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DataOrganizer.Documents.ContentSearch.Helpers;
+
+/// <summary>
+/// Finds the groups and the records of a dataset that match a query.
+/// </summary>
+internal static class DatasetMatchFinder
+{
+	#region Data
+	/// <summary>
+	/// Text between the names of nested groups.
+	/// </summary>
+	private const string PathSeparator = " / ";
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Finds the matches of <paramref name="query" /> in the order of the records, one for each group or record however
+	/// many of its texts match.
+	/// </summary>
+	public static IEnumerable<ContentMatchBase> Find(IReadOnlyList<DatasetRecordBase> records, TextQuery query)
+	{
+		Dictionary<DatasetRecordBase, FoundGroup> owners = [];
+
+		int position = 0;
+
+		foreach (DatasetRecordBase record in DatasetRecordTree.FlattenInOrder(records))
+		{
+			FoundGroup? owner = owners.GetValueOrDefault(record);
+
+			ContentMatchBase? match = record switch
+			{
+				RecordsGroup group => MatchGroup(EnterGroup(group, owner, position, owners), query),
+				ValueRecordBase value => MatchRecord(value, owner, position, query)
+			};
+
+			if (match is not null)
+			{
+				yield return match;
+			}
+
+			position++;
+		}
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Describes a group for the matches in it and notes it in <paramref name="owners" /> for each of its own records.
+	/// </summary>
+	private static FoundGroup EnterGroup(
+		RecordsGroup group,
+		FoundGroup? owner,
+		int position,
+		Dictionary<DatasetRecordBase, FoundGroup> owners)
+	{
+		FoundGroup entered = new()
+		{
+			Name = group.Name,
+			Note = group.Note,
+			OuterPath = owner is null ? string.Empty : owner.Path + PathSeparator,
+			Position = position
+		};
+
+		foreach (DatasetRecordBase child in group.Children)
+		{
+			owners[child] = entered;
+		}
+
+		return entered;
+	}
+
+	/// <summary>
+	/// Returns the first match in a note; <c>null</c> without one.
+	/// </summary>
+	private static TextMatch? FindInNote(string? note, TextQuery query)
+	{
+		return TextMatchFinder
+			.Find(note ?? string.Empty, query)
+			.FirstOrDefault();
+	}
+
+	/// <summary>
+	/// Whether <paramref name="text" /> holds a match.
+	/// </summary>
+	private static bool HasMatch(string? text, TextQuery query)
+	{
+		return TextQueryFinder
+			.Find(text ?? string.Empty, query)
+			.Any();
+	}
+
+	/// <summary>
+	/// Returns the match in the name or the note of a group; <c>null</c> without one.
+	/// </summary>
+	private static GroupMatch? MatchGroup(FoundGroup group, TextQuery query)
+	{
+		GroupMatch match = new()
+		{
+			Group = group,
+			IsNameMatch = HasMatch(group.Name, query),
+			NoteMatch = FindInNote(group.Note, query)
+		};
+
+		return match.IsNameMatch || match.NoteMatch is not null ? match : null;
+	}
+
+	/// <summary>
+	/// Returns the match in the key, the value or the note of a record; <c>null</c> without one.
+	/// </summary>
+	private static RecordMatch? MatchRecord(
+		ValueRecordBase record,
+		FoundGroup? owner,
+		int position,
+		TextQuery query)
+	{
+		string? key = DatasetRecordNames.GetKey(record);
+
+		// An empty value has nothing to hide, as in the editor, which masks none.
+		bool isHidden = record.IsHidden && !string.IsNullOrEmpty(record.Value);
+
+		RecordMatch match = new()
+		{
+			Group = owner,
+			IsHidden = isHidden,
+			IsValueMatch = HasMatch(record.Value, query),
+			Key = key,
+			Note = record.Note,
+			NoteMatch = FindInNote(record.Note, query),
+			Position = position,
+			Value = isHidden ? null : record.Value
+		};
+
+		return match.IsValueMatch || match.NoteMatch is not null || HasMatch(key, query) ? match : null;
+	}
+	#endregion
+}

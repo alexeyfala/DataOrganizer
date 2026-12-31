@@ -3,12 +3,14 @@ using Autofac.Extras.Moq;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Enums;
 using DataOrganizer.Database.Repository.Exceptions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.Editor.Services;
@@ -3995,6 +3997,50 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.IsHiddenChangedAsync" />: the other parts of the application learn of a hidden value
+	/// in the read-only mode too, where nothing is saved.
+	/// </summary>
+	[Test]
+	public async Task IsHiddenChangedAsync_Tells_Of_Hidden_Values([Values] bool isReadOnly)
+	{
+		// Arrange
+		List<DatasetValuesHiddenMessage> messages = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<List<DatasetValuesHiddenMessage>, DatasetValuesHiddenMessage>(
+				messages,
+				static (recipient, message) => recipient.Add(message));
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder
+				.RegisterType<FileContentsWriter>()
+				.As<IFileContentsWriter>();
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(Guid.NewGuid()));
+
+		sut.IsReadOnly = isReadOnly;
+
+		// Act
+		await sut.IsHiddenChangedAsync();
+
+		// Assert
+		messages
+			.Should()
+			.Equal(new DatasetValuesHiddenMessage(sut.FileId, sut.Records));
+	}
+
+	/// <summary>
 	/// <see cref="EmbeddedEditorViewModelBase.IsInitialized" />: the commands that change the records wait until the
 	/// contents are loaded.
 	/// </summary>
@@ -4341,6 +4387,56 @@ internal sealed class DatasetEditorViewModelTests
 		reported
 			.Should()
 			.Be(new DateTime(2026, 12, 10, 12, 0, 0));
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.Receive(DatasetRecordsMessage)" />: the editor answers for its own dataset once its
+	/// records are loaded, and not when they could not be read.
+	/// </summary>
+	[TestCase(true, true, true, true)]
+	[TestCase(true, false, true, false)]
+	[TestCase(true, true, false, false)]
+	[TestCase(false, true, true, false)]
+	public async Task Receive_DatasetRecords_Answers_For_The_Loaded_Dataset(
+		bool isOwnDataset,
+		bool isLoaded,
+		bool isReadable,
+		bool isAnswered)
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		StrongReferenceMessenger messenger = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(isReadable ? [] : null);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId));
+
+		if (isLoaded)
+		{
+			await sut.ContainerLoadedAsync();
+		}
+
+		// Act
+		IReadOnlyList<DatasetRecordBase>? records = messenger.RequestDatasetRecords(isOwnDataset ? fileId : Guid.NewGuid());
+
+		// Assert
+		records
+			.Should()
+			.BeSameAs(isAnswered ? sut.Records : null);
 	}
 
 	/// <summary>
@@ -4994,6 +5090,45 @@ internal sealed class DatasetEditorViewModelTests
 			Arg.Any<Guid>(),
 			Arg.Any<byte[]>(),
 			Arg.Any<DateTime?>());
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.ShowHideCoreAsync" />: the other parts of the application learn of values hidden all at
+	/// once, not of values shown.
+	/// </summary>
+	[Test]
+	public async Task ShowHideCoreAsync_Tells_Of_Hidden_Values([Values] bool hide)
+	{
+		// Arrange
+		List<DatasetValuesHiddenMessage> messages = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			StrongReferenceMessenger messenger = new();
+
+			messenger.Register<List<DatasetValuesHiddenMessage>, DatasetValuesHiddenMessage>(
+				messages,
+				static (recipient, message) => recipient.Add(message));
+
+			builder.RegisterInstance<IMessenger>(messenger);
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		sut
+			.Records
+			.Add(new ValueRecord { IsHidden = !hide });
+
+		// Nothing is saved in this mode, so the test needs no database.
+		sut.IsReadOnly = true;
+
+		// Act
+		await sut.ShowHideCoreAsync(null, hide);
+
+		// Assert
+		messages
+			.Should()
+			.HaveCount(hide ? 1 : 0);
 	}
 
 	/// <summary>

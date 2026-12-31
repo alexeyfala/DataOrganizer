@@ -123,6 +123,9 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	/// <inheritdoc cref="ILogger" />
 	protected readonly ILogger _logger;
 
+	/// <inheritdoc cref="IMessenger" />
+	protected readonly IMessenger _messenger;
+
 	/// <inheritdoc cref="INotificationService" />
 	protected readonly INotificationService _notification;
 
@@ -137,9 +140,6 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 
 	/// <inheritdoc cref="IFileContentsWriter" />
 	private readonly IFileContentsWriter _fileContentsWriter;
-
-	/// <inheritdoc cref="IMessenger" />
-	private readonly IMessenger _messenger;
 
 	/// <inheritdoc cref="ISessionReadOnlyMode" />
 	private readonly ISessionReadOnlyMode _sessionReadOnlyMode;

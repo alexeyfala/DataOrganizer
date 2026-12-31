@@ -1,7 +1,10 @@
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.Editor.Messages;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.UnitTests.Editor.Extensions;
@@ -57,6 +60,24 @@ internal sealed class MessengerExtensionsTests
 		result
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="MessengerExtensions.RequestDatasetRecords" />: a dataset that no editor shows gives no records.
+	/// </summary>
+	[Test]
+	public void RequestDatasetRecords_Returns_Null_Without_An_Open_Editor()
+	{
+		// Arrange
+		IMessenger messenger = new StrongReferenceMessenger();
+
+		// Act
+		IReadOnlyList<DatasetRecordBase>? records = messenger.RequestDatasetRecords(Guid.NewGuid());
+
+		// Assert
+		records
+			.Should()
+			.BeNull();
 	}
 	#endregion
 }

@@ -51,6 +51,8 @@
 					Text="{Binding DisplayText, Mode=OneWay}">
 
 					<Interaction.Behaviors>
+						<text:MatchHighlightBehavior />
+
 						<text:TextBlockAutoToolTipBehavior IsEnabled="{Binding !IsHidden, Mode=OneWay}" />
 					</Interaction.Behaviors>
 				</controls:NamedTextBlock>
@@ -64,6 +66,8 @@
 						AutomationProperties.Name="{Binding #View.(AutomationProperties.Name), Mode=OneWay}"
 						Text="{Binding DisplayText, Mode=OneWay}">
 						<Interaction.Behaviors>
+							<text:MatchHighlightBehavior />
+
 							<text:TextBlockAutoToolTipBehavior IsEnabled="{Binding !IsHidden, Mode=OneWay}" />
 						</Interaction.Behaviors>
 					</controls:NamedTextBlock>

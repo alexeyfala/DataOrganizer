@@ -65,7 +65,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 
 	/// <summary>
 	/// Text to display: equals <see cref="Text" /> normally, or the mask of <see cref="SecretMask" /> while
-	/// <see cref="IsHidden" /> is <c>True</c>.
+	/// <see cref="IsHidden" /> or <see cref="IsWithheld" /> is <c>True</c>.
 	/// </summary>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public string? DisplayText
@@ -139,6 +139,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		get => GetValue(IsSensitiveProperty);
 		set => SetValue(IsSensitiveProperty, value);
+	}
+
+	/// <summary>
+	/// <c>True</c> when the value is hidden and stays out of the field: the mask shows while <see cref="Text" /> is empty.
+	/// </summary>
+	public bool IsWithheld
+	{
+		get => GetValue(IsWithheldProperty);
+		set => SetValue(IsWithheldProperty, value);
 	}
 
 	/// <summary>
@@ -248,6 +257,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// </summary>
 	public static readonly StyledProperty<bool> IsSensitiveProperty = AvaloniaProperty
 		.Register<DatasetFieldView, bool>(name: nameof(IsSensitive));
+
+	/// <summary>
+	/// Identifies the <see cref="IsWithheld" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<bool> IsWithheldProperty = AvaloniaProperty
+		.Register<DatasetFieldView, bool>(name: nameof(IsWithheld));
 
 	/// <summary>
 	/// Identifies the <see cref="NoteName" /> avalonia property.
@@ -367,6 +382,11 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 			.DisposeWith(_disposables);
 
 		this
+			.GetObservable(IsWithheldProperty)
+			.Subscribe(_ => UpdateDisplayText())
+			.DisposeWith(_disposables);
+
+		this
 			.GetObservable(HighlightSignalProperty)
 			.Select(static x => x ?? Observable.Never<object>())
 			.Switch()
@@ -412,8 +432,8 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
-	/// Recomputes <see cref="DisplayText" /> from <see cref="Text" /> and <see cref="IsHidden" />.
+	/// Recomputes <see cref="DisplayText" /> from <see cref="Text" /> and the hidden state of the value.
 	/// </summary>
-	private void UpdateDisplayText() => DisplayText = SecretMask.Apply(Text, IsHidden);
+	private void UpdateDisplayText() => DisplayText = IsWithheld ? SecretMask.Text : SecretMask.Apply(Text, IsHidden);
 	#endregion
 }

@@ -5,6 +5,7 @@ using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
@@ -35,7 +36,7 @@ namespace DataOrganizer.UI.ViewModels;
 /// <summary>
 /// View model for <c>DatasetEditorView</c>.
 /// </summary>
-internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase
+internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBase, IRecipient<DatasetRecordsMessage>
 {
 	#region Properties
 	/// <summary>
@@ -109,6 +110,9 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	[RelayCommand]
 	internal Task IsHiddenChangedAsync()
 	{
+		// The command does not know the record nor its new state, and who listens compares the values.
+		NotifyValuesHidden();
+
 		// Do not check "IsReadOnly" in "CanExecute", otherwise "ToggleButton" will not be enabled.
 		if (IsReadOnly)
 		{
@@ -571,6 +575,18 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	#endregion
 
 	#region Methods
+	/// <inheritdoc />
+	public void Receive(DatasetRecordsMessage message)
+	{
+		// The records of a dataset not loaded yet are not there, and an empty answer would hide every value found.
+		if (message.FileId != FileId || !IsInitialized || IsContentUnavailable)
+		{
+			return;
+		}
+
+		message.Reply(Records);
+	}
+
 	/// <inheritdoc cref="AddGroupAsync" />
 	internal Task AddGroupCoreAsync(
 		string name,
@@ -769,6 +785,11 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 
 		records.ForEach(x => x.IsHidden = hide);
 
+		if (hide)
+		{
+			NotifyValuesHidden();
+		}
+
 		return SaveContentsAsync(FileContentsChange.View);
 	}
 
@@ -804,18 +825,13 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	/// <inheritdoc />
 	protected override async Task LoadContentsAsync(byte[] contents)
 	{
-		if (!contents.IsEmpty())
+		try
 		{
-			try
-			{
-				Records.AddRange(_jsonSerializer
-					.Deserialize<DatasetRecordBase[]>(contents)
-					.AsNotNull());
-			}
-			finally
-			{
-				contents.ZeroMemory();
-			}
+			Records.AddRange(DatasetContents.Read(_jsonSerializer, contents));
+		}
+		finally
+		{
+			contents.ZeroMemory();
 		}
 
 		// A dataset that starts without records has no position to restore.
@@ -933,6 +949,11 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	/// <c>True</c> when <see cref="Records" /> has elements.
 	/// </summary>
 	private bool HasRecords() => Records.Count != 0;
+
+	/// <summary>
+	/// Tells the other parts of the application that values may have been hidden.
+	/// </summary>
+	private void NotifyValuesHidden() => _messenger.Send(new DatasetValuesHiddenMessage(FileId, Records));
 
 	/// <summary>
 	/// Saves the records, which also hold an earlier change whose save failed; <c>false</c> when they are not saved.

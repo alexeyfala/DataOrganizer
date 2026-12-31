@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
@@ -24,11 +25,13 @@ using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
 using DataOrganizer.Hierarchy.MultipleSelection.Services;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Notifications.Messages;
+using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
 using DataOrganizer.UI.ViewModels.ContentSearch;
 using DataOrganizer.UI.Views;
 using DataOrganizer.Workflows.AppLifecycle.Services;
@@ -109,6 +112,77 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchDatasets" />, <see cref="ContentSearchViewModel.SearchFiles" />: a click turns each
+	/// kind on and off, the chip of the last one stays on, and none of them changes while a search runs.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Chips_Chooses_The_Kinds_Between_Searches()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		viewModel.Text = "needle";
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		// Act
+		window.Click(sut.ContentSearchFiles);
+
+		bool? isLastFilesChipOn = sut
+			.ContentSearchFiles
+			.IsChecked;
+
+		window.Click(sut.ContentSearchDatasets);
+
+		window.Click(sut.ContentSearchFiles);
+
+		window.Click(sut.ContentSearchDatasets);
+
+		window.Click(sut.ContentSearchStart);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Click(sut.ContentSearchFiles);
+
+		// Assert
+		isLastFilesChipOn
+			.Should()
+			.BeTrue();
+
+		sut.ContentSearchFiles.IsChecked
+			.Should()
+			.BeFalse();
+
+		sut.ContentSearchDatasets.IsChecked
+			.Should()
+			.BeTrue();
+
+		viewModel.SearchFiles
+			.Should()
+			.BeFalse();
+
+		viewModel.SearchDatasets
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.MatchCase" />, <see cref="ContentSearchViewModel.WholeWord" />: a click turns each
 	/// parameter on, and none of them changes while a search runs.
 	/// </summary>
@@ -171,6 +245,60 @@ internal sealed class ContentSearchViewTests
 		viewModel.WholeWord
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: a click on a button inside the row of a group or a record selects the row, as Enter
+	/// opens the selected one.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Copy_Button_Selects_Its_Row([Values(1, 2, 3)] int index)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateGroupMatch(),
+				SearchResultFactory.CreateRecordMatch(group: SearchResultFactory.CreateFoundGroup()),
+				SearchResultFactory.CreateRecordMatch(key: null, group: SearchResultFactory.CreateFoundGroup())
+			])));
+
+		sut.ContentSearchResults.SelectedIndex = 0;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Button copyButton = sut
+			.ContentSearchResults
+			.ContainerFromIndex(index)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.Last()
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.Single(static x => x.IsEffectivelyVisible);
+
+		// Act
+		window.Click(copyButton);
+
+		// Assert
+		sut.ContentSearchResults.SelectedIndex
+			.Should()
+			.Be(index);
 	}
 
 	/// <summary>
@@ -337,7 +465,7 @@ internal sealed class ContentSearchViewTests
 		// Assert
 		matchOpener.Received(1).Open(
 			file,
-			result.Matches[1],
+			(TextMatch)result.Matches[1],
 			query);
 	}
 
@@ -511,7 +639,7 @@ internal sealed class ContentSearchViewTests
 		// Assert
 		matchOpener.Received(1).Open(
 			file,
-			result.Matches[1],
+			(TextMatch)result.Matches[1],
 			query);
 	}
 
@@ -617,6 +745,68 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchView" />: an input inside the open note of a found record leaves its row unselected, while the
+	/// menu of the note text opens where it belongs.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
+	[NoteHost(typeof(ContentSearchView))]
+	public void NoteInput_Leaves_A_Found_Record_Alone(NoteInput input, int textMenuOpenings)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateRecordMatch(note: "Note")
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		NoteView note = window
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		note.OpenNote();
+
+		// Act
+		int openings = note.Give(input);
+
+		bool isTextMenuOpen = note
+			.GetNoteText()
+			.ContextFlyout!
+			.IsOpen;
+
+		// Assert
+		isTextMenuOpen
+			.Should()
+			.Be(textMenuOpenings > 0);
+
+		openings
+			.Should()
+			.Be(textMenuOpenings);
+
+		sut.ContentSearchResults.SelectedItem
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.Receive(ShowProgressBarMessage)" />: an action that reports from a worker thread
 	/// turns the search button off on the UI thread, and on again once it ends.
 	/// </summary>
@@ -670,6 +860,116 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchStart.IsEffectivelyEnabled
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.HideValues" />: a value hidden in the editor leaves the elements of its row, what
+	/// they show, their tips and their names for UI Automation.
+	/// </summary>
+	[AvaloniaTest]
+	public void Rows_Give_Out_No_Value_Hidden_Later([Values] bool hasKey)
+	{
+		// Arrange
+		const string secret = "https://example.com/needle";
+
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder
+			.RegisterType<StrongReferenceMessenger>()
+			.As<IMessenger>());
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		// Narrow, so that the value is cut and has a tip.
+		HeadlessWindow.Show(sut, width: 260.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				dataset,
+				matches: [SearchResultFactory.CreateRecordMatch(hasKey ? "key" : null, secret)])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string[] shownBefore = [.. ReadTexts(sut.ContentSearchResults)];
+
+		// Act
+		viewModel
+			.Results
+			.HideValues(dataset.Id, []);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string[] shownAfter = [.. ReadTexts(sut.ContentSearchResults)];
+
+		// Assert
+		shownBefore
+			.Should()
+			.Contain(static x => x.Contains(secret));
+
+		shownAfter
+			.Should()
+			.NotContain(static x => x.Contains(secret));
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: the texts of a dataset that match are highlighted, a hidden value by its whole mask and
+	/// only when it matches, and the path of a group that heads its records is not.
+	/// </summary>
+	[AvaloniaTest]
+	public void Rows_Highlight_The_Matches_Of_A_Dataset()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Act
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateGroupMatch(SearchResultFactory.CreateFoundGroup("NEEDLE", position: 0)),
+				SearchResultFactory.CreateRecordMatch("Needle", "other", SearchResultFactory.CreateFoundGroup("needle", position: 1)),
+				SearchResultFactory.CreateRecordMatch("key", value: null, isValueMatch: true),
+				SearchResultFactory.CreateRecordMatch("needle", value: null, isValueMatch: false),
+				SearchResultFactory.CreateRecordMatch(key: null, "https://example.com/needle")
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut
+			.ContentSearchResults
+			.GetVisualDescendants()
+			.OfType<TextBlock>()
+			.Where(static x => x.IsEffectivelyVisible)
+			.SelectMany(static x => x.Inlines ?? [])
+			.OfType<Run>()
+			.Where(static x => x.Background == TextHighlight.Brush)
+			.Select(static x => x.Text)
+			.Should()
+			.Equal("NEEDLE", "Needle", SecretMask.Text, "needle", "needle");
 	}
 
 	/// <summary>
@@ -935,6 +1235,31 @@ internal sealed class ContentSearchViewTests
 			.MinBy(x => x.TranslatePoint(default, list)!.Value.Y)!;
 
 		return ((ContentSearchRowViewModelBase)list.ItemFromContainer(top)!).Item;
+	}
+
+	/// <summary>
+	/// Reads every text the elements of a list hold: the shown one, its runs, the tip and the name for UI Automation.
+	/// </summary>
+	private static IEnumerable<string> ReadTexts(ListBox list)
+	{
+		foreach (Control control in list.GetVisualDescendants().OfType<Control>())
+		{
+			yield return ControlAutomationPeer.CreatePeerForElement(control).GetName() ?? string.Empty;
+
+			yield return ToolTip.GetTip(control) as string ?? string.Empty;
+
+			if (control is TextBlock textBlock)
+			{
+				yield return textBlock.Text ?? string.Empty;
+
+				yield return textBlock.Inlines?.Text ?? string.Empty;
+			}
+
+			if (control is HyperlinkButton hyperlink)
+			{
+				yield return hyperlink.NavigateUri?.ToString() ?? string.Empty;
+			}
+		}
 	}
 	#endregion
 }

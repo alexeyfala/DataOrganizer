@@ -248,6 +248,15 @@ public static class DatasetRecordTree
 	}
 
 	/// <summary>
+	/// Lists <paramref name="records" /> together with the records of every nested group as they stand, a group before its own
+	/// records.
+	/// </summary>
+	internal static IEnumerable<DatasetRecordBase> FlattenInOrder(IEnumerable<DatasetRecordBase> records)
+	{
+		return records.FlattenInOrder(GetChildren);
+	}
+
+	/// <summary>
 	/// <c>True</c> when <paramref name="order" /> is <paramref name="records" /> rearranged: as many records, none lost and
 	/// none added.
 	/// </summary>

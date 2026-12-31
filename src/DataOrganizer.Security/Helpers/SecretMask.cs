@@ -9,11 +9,11 @@ namespace DataOrganizer.Security.Helpers;
 /// </summary>
 public static class SecretMask
 {
-	#region Data
+	#region Properties
 	/// <summary>
 	/// Text shown in place of every hidden value, whatever its length.
 	/// </summary>
-	private static readonly string Mask = string.Concat(Enumerable.Repeat(Glyphs.DarkShade, 8));
+	public static string Text { get; } = string.Concat(Enumerable.Repeat(Glyphs.DarkShade, 8));
 	#endregion
 
 	#region Methods
@@ -27,7 +27,7 @@ public static class SecretMask
 			return value;
 		}
 
-		return Mask;
+		return Text;
 	}
 
 	/// <summary>
@@ -36,7 +36,7 @@ public static class SecretMask
 	public static string? Replace(string? text, string replacement)
 	{
 		return text?.Replace(
-			Mask,
+			Text,
 			replacement,
 			StringComparison.Ordinal);
 	}

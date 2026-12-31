@@ -4,9 +4,13 @@
 	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:encryption="using:DataOrganizer.Hierarchy.Enums"
+	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
-	xmlns:text="using:DataOrganizer.UI.Behaviors.Text">
+	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
+	xmlns:views="using:DataOrganizer.UI.Views">
+
+	<Thickness x:Key="FoundRecordPadding">2.0</Thickness>
 
 	<!--  FoundObjectRowTemplate  -->
 	<DataTemplate
@@ -111,6 +115,96 @@
 		</Grid>
 	</DataTemplate>
 
+	<!--  GroupRowTemplate  -->
+	<DataTemplate
+		x:Key="GroupRowTemplate"
+		x:DataType="contentSearch:GroupRowViewModel">
+		<Grid
+			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
+			Background="Transparent"
+			ColumnDefinitions="Auto,*">
+
+			<Interaction.Behaviors>
+				<input:SelectRowOnPressBehavior />
+			</Interaction.Behaviors>
+
+			<TextBlock
+				Grid.Column="0"
+				MaxWidth="400.0"
+				VerticalAlignment="Center"
+				Foreground="{StaticResource MaterialBodyLightBrush}"
+				Text="{Binding Group.OuterPath, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<text:TextBlockAutoToolTipBehavior />
+				</Interaction.Behaviors>
+			</TextBlock>
+
+			<views:DatasetFieldView
+				Grid.Column="1"
+				Padding="{StaticResource FoundRecordPadding}"
+				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
+				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
+				Note="{Binding Group.Note, Mode=OneWay}"
+				NoteName="{Binding Group.Name, Mode=OneWay}"
+				Text="{Binding Group.Name, Mode=OneWay}" />
+		</Grid>
+	</DataTemplate>
+
+	<!--  KeyValueRowTemplate  -->
+	<DataTemplate
+		x:Key="KeyValueRowTemplate"
+		x:DataType="contentSearch:KeyValueRowViewModel">
+		<Grid
+			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
+			Background="Transparent"
+			ColumnDefinitions="Auto,*">
+
+			<Interaction.Behaviors>
+				<input:SelectRowOnPressBehavior />
+			</Interaction.Behaviors>
+
+			<views:DatasetFieldView
+				Grid.Column="0"
+				Padding="{StaticResource FoundRecordPadding}"
+				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
+				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
+				Text="{Binding Key, Mode=OneWay}" />
+
+			<views:DatasetFieldView
+				Grid.Column="1"
+				Padding="{StaticResource FoundRecordPadding}"
+				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
+				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
+				IsWithheld="{Binding IsHidden, Mode=OneWay}"
+				Note="{Binding Note, Mode=OneWay}"
+				NoteName="{Binding Key, Mode=OneWay}"
+				Text="{Binding Value, Mode=OneWay}" />
+		</Grid>
+	</DataTemplate>
+
+	<!--  NoteMatchRowTemplate  -->
+	<DataTemplate
+		x:Key="NoteMatchRowTemplate"
+		x:DataType="contentSearch:NoteMatchRowViewModel">
+		<Grid
+			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
+			Background="Transparent"
+			ColumnDefinitions="Auto,*">
+
+			<TextBlock
+				Grid.Column="0"
+				Margin="4.0,0.0"
+				Foreground="{StaticResource MaterialBodyLightBrush}"
+				Text="{Binding Source={x:Static prop:Strings.Note}, StringFormat='{}{0}:'}" />
+
+			<TextBlock
+				Grid.Column="1"
+				Margin="0.0,0.0,10.0,0.0"
+				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
+				TextTrimming="CharacterEllipsis" />
+		</Grid>
+	</DataTemplate>
+
 	<!--  TextMatchRowTemplate  -->
 	<DataTemplate
 		x:Key="TextMatchRowTemplate"
@@ -139,6 +233,29 @@
 				Margin="12.0,0.0,10.0,0.0"
 				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
 				TextTrimming="CharacterEllipsis" />
+		</Grid>
+	</DataTemplate>
+
+	<!--  ValueRowTemplate  -->
+	<DataTemplate
+		x:Key="ValueRowTemplate"
+		x:DataType="contentSearch:ValueRowViewModel">
+		<Grid
+			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
+			Background="Transparent">
+
+			<Interaction.Behaviors>
+				<input:SelectRowOnPressBehavior />
+			</Interaction.Behaviors>
+
+			<views:DatasetFieldView
+				Padding="{StaticResource FoundRecordPadding}"
+				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
+				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
+				IsWithheld="{Binding IsHidden, Mode=OneWay}"
+				Note="{Binding Note, Mode=OneWay}"
+				NoteName="{Binding $self.DisplayText, Mode=OneWay}"
+				Text="{Binding Value, Mode=OneWay}" />
 		</Grid>
 	</DataTemplate>
 </ResourceDictionary>

@@ -1,7 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
+using DataOrganizer.Documents.ContentSearch.Helpers;
+using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Documents.Editor.Extensions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
@@ -120,6 +125,9 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// </summary>
 	private readonly HashSet<Guid> _leavingIds = [];
 
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
+
 	/// <summary>
 	/// Identifiers of the objects whose contents could not be read.
 	/// </summary>
@@ -145,9 +153,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// <summary>
 	/// Follows the encryption status and the name of the objects found.
 	/// </summary>
-	public ContentSearchResultsViewModel(IDispatcherAccessor dispatcher)
+	public ContentSearchResultsViewModel(IDispatcherAccessor dispatcher, IMessenger messenger)
 	{
 		_dispatcher = dispatcher;
+
+		_messenger = messenger;
 
 		// Contents get hidden in several ways, and each of them ends in this status.
 		_foundObjects
@@ -175,6 +185,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	/// </summary>
 	public void Add(ContentSearchReport report)
 	{
+		if (Query is not { } query)
+		{
+			return;
+		}
+
 		List<FoundObjectRowViewModel> foundObjects = [];
 
 		List<ContentSearchRowViewModelBase> rows = [];
@@ -192,10 +207,16 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 				continue;
 			}
 
-			FoundObjectRowViewModel foundObject = new(result)
+			FoundObjectRowViewModel foundObject = new(result, query)
 			{
 				IsExpanded = !_isCollapsed
 			};
+
+			// The editor may show as hidden what the search has read as open: in the read-only mode nothing is saved.
+			if (foundObject.Item.Kind == EntityKind.Dataset && _messenger.RequestDatasetRecords(foundObject.Item.Id) is { } records)
+			{
+				HideValues(foundObject, records);
+			}
 
 			foundObjects.Add(foundObject);
 
@@ -256,6 +277,19 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	}
 
 	/// <summary>
+	/// Hides the found values of a dataset that its editor, which shows <paramref name="records" />, shows no longer.
+	/// </summary>
+	public void HideValues(Guid id, IReadOnlyList<DatasetRecordBase> records)
+	{
+		if (_foundObjects.Lookup(id) is not { HasValue: true } foundObject)
+		{
+			return;
+		}
+
+		HideValues(foundObject.Value, records);
+	}
+
+	/// <summary>
 	/// Marks an object in the list as edited after the search.
 	/// </summary>
 	public void MarkChanged(Guid id)
@@ -293,6 +327,20 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	#endregion
 
 	#region Helpers
+	/// <inheritdoc cref="HideValues(Guid, IReadOnlyList{DatasetRecordBase})" />
+	private static void HideValues(FoundObjectRowViewModel foundObject, IReadOnlyList<DatasetRecordBase> records)
+	{
+		OpenDatasetValues shownValues = new(records);
+
+		foreach (RecordRowViewModelBase row in foundObject.MatchRows.OfType<RecordRowViewModelBase>())
+		{
+			if (row.Value is { Length: > 0 } value && !shownValues.Shows(row.Position, row.Key, value))
+			{
+				row.HideValue();
+			}
+		}
+	}
+
 	/// <summary>
 	/// Counts the result of an object by its status.
 	/// </summary>

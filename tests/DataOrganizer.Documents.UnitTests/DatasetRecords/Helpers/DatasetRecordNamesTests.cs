@@ -14,6 +14,27 @@ internal sealed class DatasetRecordNamesTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="DatasetRecordNames.GetKey" />: a missing key differs from a record that has none by its kind.
+	/// </summary>
+	[Test]
+	public void GetKey_Tells_The_Kinds_Of_Records_Apart()
+	{
+		// Act
+		string? missingKey = DatasetRecordNames.GetKey(new KeyValueRecord());
+
+		string? noKey = DatasetRecordNames.GetKey(new ValueRecord());
+
+		// Assert
+		missingKey
+			.Should()
+			.BeEmpty();
+
+		noKey
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetRecordNames.GetShownName" />: a key-value record is named by its key, whether its value is hidden or
 	/// not.
 	/// </summary>
