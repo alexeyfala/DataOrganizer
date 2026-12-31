@@ -1,6 +1,8 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels.Hierarchy;
 using DataOrganizer.Workflows.AppLifecycle.Services;
@@ -139,7 +141,7 @@ internal sealed class HierarchySearchViewModelTests
 
 		sut.Text = "needle";
 
-		string? queryBeforeThePause = sut.Query;
+		TextQuery? queryBeforeThePause = sut.Query;
 
 		// Act
 		time.Advance(PastThePause);
@@ -151,7 +153,7 @@ internal sealed class HierarchySearchViewModelTests
 
 		sut.Query
 			.Should()
-			.Be("needle");
+			.Be(TextQueryFactory.CreateTextQuery("needle"));
 	}
 	#endregion
 }

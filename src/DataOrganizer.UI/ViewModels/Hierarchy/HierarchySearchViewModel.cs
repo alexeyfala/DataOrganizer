@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.FilteredLists.Dto;
 using DataOrganizer.Hierarchy.FilteredLists.Helpers;
 using DataOrganizer.Hierarchy.Interfaces;
@@ -31,7 +32,7 @@ internal sealed partial class HierarchySearchViewModel : ObservableDisposableBas
 	/// Applied search; <c>null</c> while the tree shows every object.
 	/// </summary>
 	[ObservableProperty]
-	public partial string? Query { get; private set; }
+	public partial TextQuery? Query { get; private set; }
 
 	/// <summary>
 	/// Text typed into the search box.
@@ -86,7 +87,12 @@ internal sealed partial class HierarchySearchViewModel : ObservableDisposableBas
 	{
 		IsNothingFound = filter.IsNothingFound;
 
-		Query = filter.Query;
+		Query = filter.Query is { } text
+			? new()
+			{
+				Text = text
+			}
+			: null;
 	}
 	#endregion
 }

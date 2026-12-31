@@ -43,7 +43,7 @@ internal static class TextHighlight
 	/// <summary>
 	/// Builds the runs of <paramref name="text" />, each match of <paramref name="query" /> on the highlight brush.
 	/// </summary>
-	public static InlineCollection CreateInlines(string text, string? query)
+	public static InlineCollection CreateInlines(string text, TextQuery? query)
 	{
 		return CreateInlines(SearchHighlight.SplitSegments(text, query));
 	}

@@ -4,6 +4,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls.Text;
 using System.Linq;
@@ -33,7 +34,7 @@ internal sealed class MatchHighlightBehaviorTests
 			.GetBehaviors(textBlock)
 			.Add(new MatchHighlightBehavior());
 
-		MatchHighlightBehavior.SetQuery(textBlock, "log");
+		MatchHighlightBehavior.SetQuery(textBlock, TextQueryFactory.CreateTextQuery("log"));
 
 		// Act
 		textBlock.Text = "Blog";
@@ -63,7 +64,7 @@ internal sealed class MatchHighlightBehaviorTests
 			.Add(new MatchHighlightBehavior());
 
 		// Act
-		MatchHighlightBehavior.SetQuery(textBlock, "log");
+		MatchHighlightBehavior.SetQuery(textBlock, TextQueryFactory.CreateTextQuery("log"));
 
 		// Assert
 		textBlock.Text
@@ -88,7 +89,7 @@ internal sealed class MatchHighlightBehaviorTests
 			.Add(new MatchHighlightBehavior());
 
 		// Act
-		MatchHighlightBehavior.SetQuery(textBlock, "log");
+		MatchHighlightBehavior.SetQuery(textBlock, TextQueryFactory.CreateTextQuery("log"));
 
 		// Assert
 		textBlock.Inlines!
@@ -119,7 +120,7 @@ internal sealed class MatchHighlightBehaviorTests
 		};
 
 		// Act
-		MatchHighlightBehavior.SetQuery(ancestor, "log");
+		MatchHighlightBehavior.SetQuery(ancestor, TextQueryFactory.CreateTextQuery("log"));
 
 		// Assert
 		textBlock.Inlines!
@@ -144,7 +145,7 @@ internal sealed class MatchHighlightBehaviorTests
 			.GetBehaviors(textBlock)
 			.Add(new MatchHighlightBehavior());
 
-		MatchHighlightBehavior.SetQuery(textBlock, "log");
+		MatchHighlightBehavior.SetQuery(textBlock, TextQueryFactory.CreateTextQuery("log"));
 
 		// Act
 		MatchHighlightBehavior.SetQuery(textBlock, null);

@@ -1,10 +1,12 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Text;
@@ -69,6 +71,58 @@ internal sealed class SearchHighlightBehaviorTests
 			.Select(static x => x.Background)
 			.Should()
 			.Equal(TextHighlight.Brush, null, TextHighlight.Brush);
+	}
+
+	/// <summary>
+	/// <see cref="SearchHighlightBehavior.Query" />: the first match is scrolled into view, and a query without a match goes
+	/// back to the start of the text.
+	/// </summary>
+	[AvaloniaTest]
+	public void Query_Scrolls_To_The_First_Match()
+	{
+		// Arrange
+		TextBlock textBlock = new();
+
+		SearchHighlightBehavior sut = new()
+		{
+			SourceText = string.Concat(Enumerable.Repeat("line\n", 50)) + "needle" + string.Concat(Enumerable.Repeat("\nline", 50))
+		};
+
+		Interaction
+			.GetBehaviors(textBlock)
+			.Add(sut);
+
+		ScrollViewer scroll = new()
+		{
+			Content = textBlock,
+			Height = 40.0
+		};
+
+		_ = HeadlessWindow.Show(scroll);
+
+		// Act
+		sut.Query = "needle";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		double matchOffset = scroll.Offset.Y;
+
+		sut.Query = "absent";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		matchOffset
+			.Should()
+			.BeGreaterThan(0.0);
+
+		scroll.Offset.Y
+			.Should()
+			.Be(0.0);
 	}
 	#endregion
 }

@@ -189,7 +189,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		sut.Search.Query
 			.Should()
-			.Be(isAdded ? null : "needle");
+			.Be(isAdded ? null : TextQueryFactory.CreateTextQuery("needle"));
 	}
 
 	/// <summary>
@@ -4140,7 +4140,7 @@ internal sealed class EditorViewModelTests
 		// Assert
 		sut.Search.Query
 			.Should()
-			.Be(isImported ? null : "needle");
+			.Be(isImported ? null : TextQueryFactory.CreateTextQuery("needle"));
 	}
 
 	/// <summary>

@@ -6,8 +6,11 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.UI.Controls.Text;
 using System;
+using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 
@@ -169,9 +172,14 @@ internal sealed class SearchHighlightBehavior : Behavior<TextBlock>
 		// Search: full text, every match highlighted, the first one scrolled into view.
 		SetSearchLayout(target, scroll);
 
-		target.Inlines = TextHighlight.CreateInlines(text, Query);
+		TextQuery query = new()
+		{
+			Text = Query
+		};
 
-		ScrollToFirstMatch(target, scroll, text, Query!);
+		target.Inlines = TextHighlight.CreateInlines(text, query);
+
+		ScrollToFirstMatch(target, scroll, text, query);
 	}
 
 	/// <summary>
@@ -182,14 +190,16 @@ internal sealed class SearchHighlightBehavior : Behavior<TextBlock>
 		TextBlock target,
 		ScrollViewer? scroll,
 		string text,
-		string query)
+		TextQuery query)
 	{
 		if (scroll is null)
 		{
 			return;
 		}
 
-		int matchStart = text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+		int matchStart = TextQueryFinder
+			.Find(text, query)
+			.FirstOrDefault(-1);
 
 		if (matchStart < 0)
 		{

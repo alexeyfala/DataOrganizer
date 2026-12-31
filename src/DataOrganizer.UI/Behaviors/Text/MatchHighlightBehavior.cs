@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.UI.Controls.Text;
 using System;
 using System.Reactive.Disposables;
@@ -18,8 +19,8 @@ internal sealed class MatchHighlightBehavior : Behavior<TextBlock>
 	/// <summary>
 	/// Identifies the query attached property, which an ancestor sets for every text block inside it.
 	/// </summary>
-	public static readonly AttachedProperty<string?> QueryProperty = AvaloniaProperty
-		.RegisterAttached<MatchHighlightBehavior, Control, string?>(name: "Query", inherits: true);
+	public static readonly AttachedProperty<TextQuery?> QueryProperty = AvaloniaProperty
+		.RegisterAttached<MatchHighlightBehavior, Control, TextQuery?>(name: "Query", inherits: true);
 	#endregion
 
 	#region Data
@@ -31,12 +32,12 @@ internal sealed class MatchHighlightBehavior : Behavior<TextBlock>
 	/// <summary>
 	/// Returns the query whose matches the text blocks inside <paramref name="element" /> highlight.
 	/// </summary>
-	public static string? GetQuery(Control element) => element.GetValue(QueryProperty);
+	public static TextQuery? GetQuery(Control element) => element.GetValue(QueryProperty);
 
 	/// <summary>
 	/// Sets the query whose matches the text blocks inside <paramref name="element" /> highlight.
 	/// </summary>
-	public static void SetQuery(Control element, string? value) => element.SetValue(QueryProperty, value);
+	public static void SetQuery(Control element, TextQuery? value) => element.SetValue(QueryProperty, value);
 
 	/// <inheritdoc />
 	protected override void OnAttached()
@@ -80,9 +81,9 @@ internal sealed class MatchHighlightBehavior : Behavior<TextBlock>
 			return;
 		}
 
-		string? query = GetQuery(target);
+		TextQuery? query = GetQuery(target);
 
-		target.Inlines = string.IsNullOrEmpty(query)
+		target.Inlines = query is null
 			? null
 			: TextHighlight.CreateInlines(target.Text ?? string.Empty, query);
 	}

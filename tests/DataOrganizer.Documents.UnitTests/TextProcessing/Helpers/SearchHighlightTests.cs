@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using System.Collections.Generic;
 
 namespace DataOrganizer.Documents.UnitTests.TextProcessing.Helpers;
@@ -13,31 +14,14 @@ internal sealed class SearchHighlightTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="SearchHighlight.SplitSegments" />: a blank query yields a single plain segment.
-	/// </summary>
-	[TestCase(null)]
-	[TestCase("")]
-	public void SplitSegments_Blank_Query_Yields_Single_Plain_Segment(string? query)
-	{
-		// Act
-		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("hello world", query);
-
-		// Assert
-		result
-			.Should()
-			.ContainSingle()
-			.Which
-			.Should()
-			.Be(new SearchHighlightSegment("hello world", IsMatch: false));
-	}
-
-	/// <summary>
 	/// <see cref="SearchHighlight.SplitSegments" />: empty text yields no segments, with or without a query.
 	/// </summary>
-	[TestCase("x")]
-	[TestCase("")]
-	public void SplitSegments_Empty_Text_Yields_Nothing(string query)
+	[Test]
+	public void SplitSegments_Empty_Text_Yields_Nothing([Values] bool hasQuery)
 	{
+		// Arrange
+		TextQuery? query = hasQuery ? TextQueryFactory.CreateTextQuery() : null;
+
 		// Act
 		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments(string.Empty, query);
 
@@ -54,7 +38,7 @@ internal sealed class SearchHighlightTests
 	public void SplitSegments_Flags_Every_Occurrence()
 	{
 		// Act
-		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("a b a b a", "a");
+		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("a b a b a", TextQueryFactory.CreateTextQuery("a"));
 
 		// Assert
 		result
@@ -68,13 +52,37 @@ internal sealed class SearchHighlightTests
 	}
 
 	/// <summary>
+	/// <see cref="SearchHighlight.SplitSegments" />: a place that breaks the case or the whole word of the query is not
+	/// flagged.
+	/// </summary>
+	[Test]
+	public void SplitSegments_Follows_The_Rules_Of_The_Query()
+	{
+		// Arrange
+		TextQuery query = TextQueryFactory.CreateTextQuery(
+			"log",
+			matchCase: true,
+			wholeWord: true);
+
+		// Act
+		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("Log blog log", query);
+
+		// Assert
+		result
+			.Should()
+			.Equal(
+				new SearchHighlightSegment("Log blog ", IsMatch: false),
+				new SearchHighlightSegment("log", IsMatch: true));
+	}
+
+	/// <summary>
 	/// <see cref="SearchHighlight.SplitSegments" />: matching is case-insensitive.
 	/// </summary>
 	[Test]
 	public void SplitSegments_Matches_Case_Insensitively()
 	{
 		// Act
-		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("The Apple", "apple");
+		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("The Apple", TextQueryFactory.CreateTextQuery("apple"));
 
 		// Assert
 		result
@@ -91,7 +99,22 @@ internal sealed class SearchHighlightTests
 	public void SplitSegments_No_Match_Yields_Single_Plain_Segment()
 	{
 		// Act
-		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("hello world", "zzz");
+		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("hello world", TextQueryFactory.CreateTextQuery("zzz"));
+
+		// Assert
+		result
+			.Should()
+			.Equal(new SearchHighlightSegment("hello world", IsMatch: false));
+	}
+
+	/// <summary>
+	/// <see cref="SearchHighlight.SplitSegments" />: without a query the text is a single plain segment.
+	/// </summary>
+	[Test]
+	public void SplitSegments_Without_A_Query_Yields_Single_Plain_Segment()
+	{
+		// Act
+		IReadOnlyList<SearchHighlightSegment> result = SearchHighlight.SplitSegments("hello world", query: null);
 
 		// Assert
 		result

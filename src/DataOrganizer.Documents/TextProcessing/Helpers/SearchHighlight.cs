@@ -1,5 +1,4 @@
 using DataOrganizer.Documents.TextProcessing.Dto;
-using System;
 using System.Collections.Generic;
 
 namespace DataOrganizer.Documents.TextProcessing.Helpers;
@@ -11,44 +10,44 @@ public static class SearchHighlight
 {
 	#region Methods
 	/// <summary>
-	/// Splits <paramref name="text" /> into ordered segments, flagging each case-insensitive
-	/// occurrence of <paramref name="query" />. A blank query yields a single plain segment.
+	/// Splits <paramref name="text" /> into ordered segments, flagging each match of <paramref name="query" />. No query
+	/// yields a single plain segment.
 	/// </summary>
-	public static IReadOnlyList<SearchHighlightSegment> SplitSegments(string? text, string? query)
+	public static IReadOnlyList<SearchHighlightSegment> SplitSegments(string? text, TextQuery? query)
 	{
 		if (string.IsNullOrEmpty(text))
 		{
 			return [];
 		}
 
-		if (string.IsNullOrEmpty(query))
+		if (query is null)
 		{
 			return [new SearchHighlightSegment(text, IsMatch: false)];
 		}
 
 		List<SearchHighlightSegment> segments = [];
 
+		int length = query
+			.Text
+			.Length;
+
 		int index = 0;
 
-		while (index < text.Length)
+		foreach (int matchStart in TextQueryFinder.Find(text, query))
 		{
-			int matchStart = text.IndexOf(query, index, StringComparison.OrdinalIgnoreCase);
-
-			if (matchStart < 0)
-			{
-				segments.Add(new SearchHighlightSegment(text[index..], IsMatch: false));
-
-				break;
-			}
-
 			if (matchStart > index)
 			{
 				segments.Add(new SearchHighlightSegment(text[index..matchStart], IsMatch: false));
 			}
 
-			segments.Add(new SearchHighlightSegment(text.Substring(matchStart, query.Length), IsMatch: true));
+			segments.Add(new SearchHighlightSegment(text.Substring(matchStart, length), IsMatch: true));
 
-			index = matchStart + query.Length;
+			index = matchStart + length;
+		}
+
+		if (index < text.Length)
+		{
+			segments.Add(new SearchHighlightSegment(text[index..], IsMatch: false));
 		}
 
 		return segments;
