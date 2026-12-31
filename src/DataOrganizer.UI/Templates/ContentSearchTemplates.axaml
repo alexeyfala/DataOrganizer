@@ -209,6 +209,7 @@
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
 						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						HiddenValueSource="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands, Mode=OneWay}"
 						Text="{Binding Value, Mode=OneWay}" />
 				</Interaction.Behaviors>
 			</views:DatasetFieldView>
@@ -298,6 +299,7 @@
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
 						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						HiddenValueSource="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands, Mode=OneWay}"
 						Text="{Binding Value, Mode=OneWay}" />
 				</Interaction.Behaviors>
 			</views:DatasetFieldView>

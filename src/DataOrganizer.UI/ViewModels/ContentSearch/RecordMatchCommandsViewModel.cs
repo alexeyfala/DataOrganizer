@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Hierarchy.Dto;
@@ -8,6 +9,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.UI.Interfaces;
 using Serilog;
 using System;
 using System.Reactive.Subjects;
@@ -18,7 +20,7 @@ namespace DataOrganizer.UI.ViewModels.ContentSearch;
 /// <summary>
 /// View model of the commands of the records found in datasets; a hidden value is read when a command needs it.
 /// </summary>
-internal sealed partial class RecordMatchCommandsViewModel : ObservableDisposableBase
+internal sealed partial class RecordMatchCommandsViewModel : ObservableDisposableBase, IHiddenValueSource
 {
 	#region Properties
 	/// <summary>
@@ -189,6 +191,16 @@ internal sealed partial class RecordMatchCommandsViewModel : ObservableDisposabl
 	}
 	#endregion
 
+	#region Methods
+	/// <inheritdoc />
+	public async Task<IStoredHiddenValue?> PrepareAsync(object? row)
+	{
+		return row is RecordRowViewModelBase { IsHidden: true } hiddenRow && CreateRequest(hiddenRow) is { } request
+			? await _hiddenValueReader.PrepareAsync(request).ConfigureAwait(true)
+			: null;
+	}
+	#endregion
+
 	#region Helpers
 	/// <summary>
 	/// Copies the text that <paramref name="compose" /> makes of the value of a record; <c>true</c> when the clipboard took
@@ -217,9 +229,9 @@ internal sealed partial class RecordMatchCommandsViewModel : ObservableDisposabl
 	}
 
 	/// <summary>
-	/// Reads the hidden value of a record; <c>null</c> when it is refused, which the user is told.
+	/// Describes the hidden value of a record to its reader; <c>null</c> when it cannot be read now, which the user is told.
 	/// </summary>
-	private async Task<string?> ReadHiddenValueAsync(RecordRowViewModelBase row)
+	private HiddenValueRequest? CreateRequest(RecordRowViewModelBase row)
 	{
 		if (row.Item is not FileDto file)
 		{
@@ -234,15 +246,23 @@ internal sealed partial class RecordMatchCommandsViewModel : ObservableDisposabl
 			return null;
 		}
 
-		return await _hiddenValueReader
-			.ReadAsync(new()
-			{
-				File = file,
-				IsChanged = _results.IsChanged(file.Id),
-				Key = row.Key,
-				Position = row.Position
-			})
-			.ConfigureAwait(true);
+		return new()
+		{
+			File = file,
+			IsChanged = _results.IsChanged(file.Id),
+			Key = row.Key,
+			Position = row.Position
+		};
+	}
+
+	/// <summary>
+	/// Reads the hidden value of a record; <c>null</c> when it is refused, which the user is told.
+	/// </summary>
+	private async Task<string?> ReadHiddenValueAsync(RecordRowViewModelBase row)
+	{
+		return CreateRequest(row) is { } request
+			? await _hiddenValueReader.ReadAsync(request).ConfigureAwait(true)
+			: null;
 	}
 	#endregion
 }

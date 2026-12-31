@@ -45,6 +45,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IObjectSearcher, DatasetSearcher>();
 		services.AddTransient<IObjectSearcher, TextFileSearcher>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
+		services.AddTransient<IUnlockedContentsOpener, FileContentsReader>();
 		services.AddTransient<IUnlockedFileTextReader, FileTextReader>();
 
 		services.AddSingleton<IContentSearchRunner, ContentSearchRunner>();

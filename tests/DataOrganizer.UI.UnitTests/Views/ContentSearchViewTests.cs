@@ -779,25 +779,41 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchView" />: each field of a group and of a record is dragged with its own text and pulses once the
-	/// text is taken, while a hidden value starts no drag.
+	/// <see cref="ContentSearchView" />: each field of a group and of a record is dragged with its own text, a hidden value with
+	/// the one read for the drag, and pulses once the text is taken.
 	/// </summary>
 	[TestCase(1, 0, "group")]
 	[TestCase(2, 0, "key")]
 	[TestCase(2, 1, "needle")]
 	[TestCase(3, 0, "value")]
 	[TestCase(4, 0, "secret")]
-	[TestCase(4, 1, null)]
+	[TestCase(4, 1, "hidden")]
+	[TestCase(5, 0, "hidden")]
 	[AvaloniaTest]
 	public void Drag_Of_A_Field_Carries_Its_Text(
 		int rowIndex,
 		int fieldIndex,
-		string? expected)
+		string expected)
 	{
 		// Arrange
 		string? droppedText = null;
 
-		using AutoMock mock = AutoMock.GetLoose();
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+			hiddenValue
+				.Open()
+				.Returns("hidden");
+
+			hiddenValueReader
+				.PrepareAsync(Arg.Any<HiddenValueRequest>())
+				.Returns(hiddenValue);
+
+			builder.RegisterInstance(hiddenValueReader);
+		});
 
 		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
 
@@ -837,7 +853,8 @@ internal sealed class ContentSearchViewTests
 				SearchResultFactory.CreateGroupMatch(),
 				SearchResultFactory.CreateRecordMatch(group: SearchResultFactory.CreateFoundGroup()),
 				SearchResultFactory.CreateRecordMatch(key: null, "value", SearchResultFactory.CreateFoundGroup()),
-				SearchResultFactory.CreateRecordMatch("secret", value: null, SearchResultFactory.CreateFoundGroup())
+				SearchResultFactory.CreateRecordMatch("secret", value: null, SearchResultFactory.CreateFoundGroup()),
+				SearchResultFactory.CreateRecordMatch(key: null, value: null, SearchResultFactory.CreateFoundGroup())
 			])));
 
 		Dispatcher
@@ -869,7 +886,7 @@ internal sealed class ContentSearchViewTests
 
 		isPulsed
 			.Should()
-			.Be(expected is not null);
+			.BeTrue();
 	}
 
 	/// <summary>

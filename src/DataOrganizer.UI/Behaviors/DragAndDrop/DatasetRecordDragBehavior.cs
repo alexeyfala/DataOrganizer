@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
@@ -39,6 +40,15 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	}
 
 	/// <summary>
+	/// Source of the value that the element hides; it is opened only when another application asks for the text.
+	/// </summary>
+	public IHiddenValueSource? HiddenValueSource
+	{
+		get => GetValue(HiddenValueSourceProperty);
+		set => SetValue(HiddenValueSourceProperty, value);
+	}
+
+	/// <summary>
 	/// Record carried by the drag operation for in-editor reordering; without one the text can only be copied.
 	/// </summary>
 	public DatasetRecordBase? Record
@@ -69,6 +79,12 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// </summary>
 	public static readonly StyledProperty<ITaskExceptionHandler?> ExceptionHandlerProperty = AvaloniaProperty
 		.Register<DatasetRecordDragBehavior, ITaskExceptionHandler?>(name: nameof(ExceptionHandler));
+
+	/// <summary>
+	/// Identifies the <see cref="HiddenValueSource" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<IHiddenValueSource?> HiddenValueSourceProperty = AvaloniaProperty
+		.Register<DatasetRecordDragBehavior, IHiddenValueSource?>(name: nameof(HiddenValueSource));
 
 	/// <summary>
 	/// Identifies the <see cref="Record" /> avalonia property.
@@ -125,7 +141,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			|| !_pressed
 			|| _dragStarted
 			|| AssociatedObject is null
-			|| (Record is null && string.IsNullOrWhiteSpace(Text))
+			|| (Record is null && HiddenValueSource is null && string.IsNullOrWhiteSpace(Text))
 			|| !e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
 		{
 			return;
@@ -235,13 +251,18 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 
 	#region Helpers
 	/// <summary>
-	/// Builds the drag payload: plain text for other applications and <paramref name="drag" /> for in-editor reordering.
+	/// Builds the drag payload: <paramref name="drag" /> for in-editor reordering and a plain text for other applications, which
+	/// <paramref name="giveHiddenText" />, if there is one, gives out when it is asked for.
 	/// </summary>
-	private DataTransfer? CreateDataTransfer(DatasetRecordDrag? drag)
+	private DataTransfer? CreateDataTransfer(DatasetRecordDrag? drag, Func<string>? giveHiddenText)
 	{
 		DataTransferItem? item = null;
 
-		if (!string.IsNullOrWhiteSpace(Text))
+		if (giveHiddenText is not null)
+		{
+			item = DataTransferItem.Create(DataFormat.Text, giveHiddenText);
+		}
+		else if (!string.IsNullOrWhiteSpace(Text))
 		{
 			item = DataTransferItem.CreateText(Text);
 		}
@@ -301,7 +322,29 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			}
 			: null;
 
-		using DataTransfer? data = CreateDataTransfer(drag);
+		using IStoredHiddenValue? hiddenValue = HiddenValueSource is { } source
+			? await source.PrepareAsync(shown).ConfigureAwait(true)
+			: null;
+
+		// A button released while the value was read has ended the gesture, and a new press starts a drag of its own.
+		if (!ReferenceEquals(_triggerEvent, triggerEvent))
+		{
+			return;
+		}
+
+		// A hidden value refused once it is asked for gives an empty text, and such a drag must not pulse.
+		bool isTextGiven = hiddenValue is null;
+
+		string GiveHiddenText()
+		{
+			string text = hiddenValue?.Open() ?? string.Empty;
+
+			isTextGiven = text.Length > 0;
+
+			return text;
+		}
+
+		using DataTransfer? data = CreateDataTransfer(drag, hiddenValue is null ? null : GiveHiddenText);
 
 		if (data is null)
 		{
@@ -321,6 +364,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			// Other programs answer a taken text with a copy or a move, so only the mark tells a move inside the editor.
 			// A list scrolled during the drag may have reused the element for another record, which must not pulse.
 			if (result != DragDropEffects.None
+				&& isTextGiven
 				&& drag is not { IsAccepted: true }
 				&& ReferenceEquals(AssociatedObject?.DataContext, shown))
 			{

@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
@@ -22,6 +23,7 @@ using DataOrganizer.UI.UnitTests.TestHelpers;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -147,6 +149,373 @@ internal sealed class DatasetRecordDragBehaviorTests
 		drags
 			.Should()
 			.ContainSingle();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior.HiddenValueSource" />: a value refused only once its text is asked for gives an empty
+	/// text, and the element does not pulse, though the drop is taken.
+	/// </summary>
+	[AvaloniaTest]
+	public void HiddenValueSource_Gives_An_Empty_Text_Without_A_Pulse_For_A_Value_Refused_Later()
+	{
+		// Arrange
+		string? droppedText = null;
+
+		IHiddenValueSource source = Substitute.For<IHiddenValueSource>();
+
+		IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+		// NSubstitute would answer with an empty text.
+		hiddenValue
+			.Open()
+			.Returns((string?)null);
+
+		source
+			.PrepareAsync(Arg.Any<object?>())
+			.Returns(hiddenValue);
+
+		HighlightableBorder element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		DragDrop.SetAllowDrop(target, true);
+
+		target.AddHandler(DragDrop.DropEvent, (_, e) =>
+		{
+			droppedText = e
+				.DataTransfer
+				.TryGetText();
+
+			e.DragEffects = DragDropEffects.Copy;
+		});
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				element,
+				target
+			},
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Orientation = Orientation.Vertical,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			HiddenValueSource = source
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(panel);
+
+		// Act
+		window.DragAndDrop(Start, OverTarget);
+
+		// Assert
+		droppedText
+			.Should()
+			.BeEmpty();
+
+		element.Pulses
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior.HiddenValueSource" />: a drag dropped nowhere does not open the value and forgets it.
+	/// </summary>
+	[AvaloniaTest]
+	public void HiddenValueSource_Keeps_The_Value_Closed_Through_A_Cancelled_Drag()
+	{
+		// Arrange
+		IHiddenValueSource source = Substitute.For<IHiddenValueSource>();
+
+		IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+		source
+			.PrepareAsync(Arg.Any<object?>())
+			.Returns(hiddenValue);
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			HiddenValueSource = source
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(element);
+
+		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
+
+		// Act
+		window.DragAndDrop(Start, Start + Far);
+
+		// Assert
+		drags
+			.Should()
+			.ContainSingle();
+
+		hiddenValue
+			.DidNotReceive()
+			.Open();
+
+		hiddenValue
+			.Received(1)
+			.Dispose();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior.HiddenValueSource" />: the value of the row is opened only when the drop place asks
+	/// for the text, can only be copied, pulses the element and is forgotten with the end of the drag.
+	/// </summary>
+	[AvaloniaTest]
+	public void HiddenValueSource_Opens_The_Value_When_Its_Text_Is_Asked_For()
+	{
+		// Arrange
+		string text = RandomString.Create(10);
+
+		object row = new();
+
+		int openedBefore = -1;
+
+		DragDropEffects offered = DragDropEffects.None;
+
+		string? droppedText = null;
+
+		IHiddenValueSource source = Substitute.For<IHiddenValueSource>();
+
+		IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+		hiddenValue
+			.Open()
+			.Returns(text);
+
+		source
+			.PrepareAsync(row)
+			.Returns(hiddenValue);
+
+		HighlightableBorder element = new()
+		{
+			Background = Brushes.Transparent,
+			DataContext = row,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			Width = ElementWidth
+		};
+
+		DragDrop.SetAllowDrop(target, true);
+
+		target.AddHandler(DragDrop.DropEvent, (_, e) =>
+		{
+			openedBefore = hiddenValue
+				.ReceivedCalls()
+				.Count();
+
+			offered = e.DragEffects;
+
+			droppedText = e
+				.DataTransfer
+				.TryGetText();
+		});
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				element,
+				target
+			},
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Orientation = Orientation.Vertical,
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			HiddenValueSource = source
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(panel);
+
+		// Act
+		window.DragAndDrop(Start, OverTarget);
+
+		// Assert
+		openedBefore
+			.Should()
+			.Be(0);
+
+		offered
+			.Should()
+			.Be(DragDropEffects.Copy);
+
+		droppedText
+			.Should()
+			.Be(text);
+
+		element.Pulses
+			.Should()
+			.Be(1);
+
+		hiddenValue
+			.Received(1)
+			.Dispose();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior.HiddenValueSource" />: a value read only after the button was released starts no drag,
+	/// even when the button is pressed anew.
+	/// </summary>
+	[AvaloniaTest]
+	public void HiddenValueSource_Starts_No_Drag_After_The_Release([Values] bool isPressedAgain)
+	{
+		// Arrange
+		TaskCompletionSource<IStoredHiddenValue?> read = new();
+
+		IHiddenValueSource source = Substitute.For<IHiddenValueSource>();
+
+		IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+		source
+			.PrepareAsync(Arg.Any<object?>())
+			.Returns(read.Task);
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			HiddenValueSource = source
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(element);
+
+		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
+
+		window.Drag(Start, Start + Far);
+
+		if (isPressedAgain)
+		{
+			window.MouseDown(Start, MouseButton.Left);
+		}
+
+		// Act
+		read.SetResult(hiddenValue);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Ends a drag that has started.
+		window.MouseUp(Start, MouseButton.Left);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		drags
+			.Should()
+			.BeEmpty();
+
+		hiddenValue
+			.Received(1)
+			.Dispose();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior.HiddenValueSource" />: a refused value starts no drag and is not asked for again while
+	/// the button is held.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task HiddenValueSource_Starts_No_Drag_For_A_Refused_Value()
+	{
+		// Arrange
+		IHiddenValueSource source = Substitute.For<IHiddenValueSource>();
+
+		// NSubstitute would answer with a value.
+		source
+			.PrepareAsync(Arg.Any<object?>())
+			.Returns((IStoredHiddenValue?)null);
+
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		DatasetRecordDragBehavior sut = new()
+		{
+			HiddenValueSource = source
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(element);
+
+		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
+
+		// Act
+		window.DragAndDrop(Start, Start + Far);
+
+		// Assert
+		drags
+			.Should()
+			.BeEmpty();
+
+		await source
+			.Received(1)
+			.PrepareAsync(Arg.Any<object?>());
 	}
 
 	/// <summary>

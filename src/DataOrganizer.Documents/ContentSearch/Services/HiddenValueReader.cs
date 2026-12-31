@@ -1,19 +1,13 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Helpers;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
-using DataOrganizer.Documents.DatasetRecords.Helpers;
-using DataOrganizer.Documents.DatasetRecords.Models;
-using DataOrganizer.Documents.FileContents.Helpers;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Extensions;
-using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
-using DataOrganizer.Shared.Properties;
 using Serilog;
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.Documents.ContentSearch.Services;
@@ -33,6 +27,9 @@ internal sealed class HiddenValueReader : IHiddenValueReader
 
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
+
+	/// <inheritdoc cref="IUnlockedContentsOpener" />
+	private readonly IUnlockedContentsOpener _unlockedContentsOpener;
 	#endregion
 
 	#region Constructors
@@ -43,7 +40,8 @@ internal sealed class HiddenValueReader : IHiddenValueReader
 		IFileContentsOpener fileContentsOpener,
 		IJsonSerializer jsonSerializer,
 		ILogger logger,
-		INotificationService notification)
+		INotificationService notification,
+		IUnlockedContentsOpener unlockedContentsOpener)
 	{
 		_fileContentsOpener = fileContentsOpener;
 
@@ -52,12 +50,14 @@ internal sealed class HiddenValueReader : IHiddenValueReader
 		_logger = logger;
 
 		_notification = notification;
+
+		_unlockedContentsOpener = unlockedContentsOpener;
 	}
 	#endregion
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<string?> ReadAsync(HiddenValueRequest request)
+	public async Task<IStoredHiddenValue?> PrepareAsync(HiddenValueRequest request)
 	{
 		FileDto file = request.File;
 
@@ -71,67 +71,34 @@ internal sealed class HiddenValueReader : IHiddenValueReader
 
 		if (request.IsChanged)
 		{
-			TellChanged(file);
+			_notification.ShowWarningSnackbar(ContentSearchMessages.DatasetChanged(file.Name));
 
 			return null;
 		}
 
+		// No keeper is given, so the contents come as they are stored.
 		if (await _fileContentsOpener
-			.OpenAsync(file.Id, file.FindUnlockedKeeper()?.Id, file.Name, file.Kind)
+			.OpenAsync(file.Id, keeperId: null, file.Name, file.Kind)
 			.ConfigureAwait(true) is not { } contents)
 		{
 			return null;
 		}
 
-		try
-		{
-			if (FindValue(contents, request) is { Length: > 0 } value)
-			{
-				return value;
-			}
-
-			TellChanged(file);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogException(ex, breakInDebugger: false);
-
-			_notification.ShowErrorSnackbar(FileContentsMessages.FailedToLoad(file.Name));
-		}
-
-		return null;
-	}
-	#endregion
-
-	#region Helpers
-	/// <summary>
-	/// Takes the value out of the contents of the dataset and wipes them; <c>null</c> when its place holds a record of another
-	/// kind or with another key.
-	/// </summary>
-	private string? FindValue(byte[] contents, HiddenValueRequest request)
-	{
-		try
-		{
-			DatasetRecordBase? record = DatasetRecordTree
-				.FlattenInOrder(DatasetContents.Read(_jsonSerializer, contents))
-				.ElementAtOrDefault(request.Position);
-
-			return record is ValueRecordBase found && string.Equals(DatasetRecordNames.GetKey(found), request.Key, StringComparison.Ordinal)
-				? found.Value
-				: null;
-		}
-		finally
-		{
-			contents.ZeroMemory();
-		}
+		return new StoredHiddenValue(
+			contents,
+			request,
+			_jsonSerializer,
+			_logger,
+			_notification,
+			_unlockedContentsOpener);
 	}
 
-	/// <summary>
-	/// Tells the user that the place of the value may hold another one.
-	/// </summary>
-	private void TellChanged(FileDto file)
+	/// <inheritdoc />
+	public async Task<string?> ReadAsync(HiddenValueRequest request)
 	{
-		_notification.ShowWarningSnackbar($"{Strings.DatasetChangedAfterSearch}: {QuoteBuilder.Build(file.Name)}");
+		using IStoredHiddenValue? value = await PrepareAsync(request).ConfigureAwait(true);
+
+		return value?.Open();
 	}
 	#endregion
 }

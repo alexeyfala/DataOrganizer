@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.FileContents.Services;
 
 /// <inheritdoc cref="IFileContentsReader" />
-internal sealed class FileContentsReader : IFileContentsReader
+internal sealed class FileContentsReader : IFileContentsReader, IUnlockedContentsOpener
 {
 	#region Data
 	/// <inheritdoc cref="IContentCipher" />
@@ -64,6 +64,33 @@ internal sealed class FileContentsReader : IFileContentsReader
 	#endregion
 
 	#region Methods
+	/// <inheritdoc />
+	public byte[]? OpenUnlocked(FileDto file, byte[] contents)
+	{
+		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
+		{
+			return null;
+		}
+
+		if (file.EncryptionStatus != EncryptionStatus.Decrypted)
+		{
+			return contents;
+		}
+
+		try
+		{
+			return _contentCipher.Decrypt(file, contents);
+		}
+		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
+		catch (Exception ex) when (EncryptionFailures.IsSessionCipher(ex))
+		{
+			// The contents are read without a prompt, so the failure only reaches the log.
+			_logger.LogException(ex);
+
+			return null;
+		}
+	}
+
 	/// <inheritdoc />
 	public Task<FileContentsReading> ReadAsync(FileDto file, string header)
 	{
@@ -166,35 +193,6 @@ internal sealed class FileContentsReader : IFileContentsReader
 		}
 
 		return contents;
-	}
-
-	/// <summary>
-	/// Opens the contents of a file without asking for a password; <c>null</c> when they stay closed.
-	/// </summary>
-	private byte[]? OpenUnlocked(FileDto file, byte[] contents)
-	{
-		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
-		{
-			return null;
-		}
-
-		if (file.EncryptionStatus != EncryptionStatus.Decrypted)
-		{
-			return contents;
-		}
-
-		try
-		{
-			return _contentCipher.Decrypt(file, contents);
-		}
-		// Stryker disable once Block : without the block the method returns null as well, and only the log goes
-		catch (Exception ex) when (EncryptionFailures.IsSessionCipher(ex))
-		{
-			// The contents are read without a prompt, so the failure only reaches the log.
-			_logger.LogException(ex);
-
-			return null;
-		}
 	}
 
 	/// <summary>

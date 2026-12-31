@@ -408,6 +408,90 @@ internal sealed class RecordMatchCommandsViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="RecordMatchCommandsViewModel.PrepareAsync" />: a hidden value is asked for by its place, with the mark of a
+	/// dataset edited after the search.
+	/// </summary>
+	[Test]
+	public async Task PrepareAsync_Asks_For_The_Value_By_Its_Place([Values] bool isChanged)
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		using IStoredHiddenValue hiddenValue = Substitute.For<IStoredHiddenValue>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			hiddenValueReader
+				.PrepareAsync(new()
+				{
+					File = dataset,
+					IsChanged = isChanged,
+					Key = "key",
+					Position = 7
+				})
+				.Returns(hiddenValue);
+
+			builder.RegisterInstance(hiddenValueReader);
+
+			// Nobody shows the dataset.
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>();
+		});
+
+		ContentSearchResultsViewModel results = mock.Create<ContentSearchResultsViewModel>();
+
+		RecordMatchCommandsViewModel sut = mock.Create<RecordMatchCommandsViewModel>();
+
+		RecordRowViewModelBase row = AddRow(results, dataset);
+
+		if (isChanged)
+		{
+			results.MarkChanged(dataset.Id);
+		}
+
+		// Act
+		IStoredHiddenValue? prepared = await sut.PrepareAsync(row);
+
+		// Assert
+		prepared
+			.Should()
+			.BeSameAs(hiddenValue);
+	}
+
+	/// <summary>
+	/// <see cref="RecordMatchCommandsViewModel.PrepareAsync" />: nothing is read while an action goes on, nor for a value that
+	/// the row shows.
+	/// </summary>
+	[TestCase(true, true)]
+	[TestCase(false, false)]
+	public async Task PrepareAsync_Reads_Nothing_During_An_Action_And_For_A_Shown_Value(bool isActionInProgress, bool isHidden)
+	{
+		// Arrange
+		IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(hiddenValueReader));
+
+		RecordMatchCommandsViewModel sut = mock.Create<RecordMatchCommandsViewModel>();
+
+		sut.IsActionInProgress = isActionInProgress;
+
+		// Act
+		IStoredHiddenValue? prepared = await sut.PrepareAsync(CreateRow(isHidden: isHidden));
+
+		// Assert
+		prepared
+			.Should()
+			.BeNull();
+
+		await hiddenValueReader
+			.DidNotReceive()
+			.PrepareAsync(Arg.Any<HiddenValueRequest>());
+	}
+
+	/// <summary>
 	/// <see cref="RecordMatchCommandsViewModel.ToggleValueCommand" />: the value read by its place shows in the row, and the
 	/// next press takes it out again.
 	/// </summary>
