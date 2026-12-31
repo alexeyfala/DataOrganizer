@@ -108,6 +108,11 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 
 	#region Data
 	/// <summary>
+	/// Identifiers of the objects edited since the search began.
+	/// </summary>
+	private readonly HashSet<Guid> _changedIds = [];
+
+	/// <summary>
 	/// Identifiers of the objects deleted since the search began, whose results may still come.
 	/// </summary>
 	private readonly HashSet<Guid> _deletedIds = [];
@@ -209,6 +214,8 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 
 			FoundObjectRowViewModel foundObject = new(result, query)
 			{
+				// Not for a text: its last edits are saved as the search begins, before it reads them.
+				IsChangedAfterSearch = result.Item.Kind == EntityKind.Dataset && IsChanged(result.Item.Id),
 				IsExpanded = !_isCollapsed
 			};
 
@@ -261,6 +268,8 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 
 		_foundObjects.Clear();
 
+		_changedIds.Clear();
+
 		_deletedIds.Clear();
 
 		_unreadableIds.Clear();
@@ -277,6 +286,31 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	}
 
 	/// <summary>
+	/// Whether a row is among the results, shown or collapsed.
+	/// </summary>
+	public bool Contains(ContentSearchRowViewModelBase row)
+	{
+		return !_leavingIds.Contains(row.Item.Id)
+			&& _foundObjects.Lookup(row.Item.Id) is { HasValue: true } foundObject
+			&& foundObject.Value.MatchRows.Contains(row);
+	}
+
+	/// <summary>
+	/// Hides the values that the user has opened in the results.
+	/// </summary>
+	public void HideOpenedValues()
+	{
+		foreach (RecordRowViewModelBase row in _foundObjects
+			.Items
+			.SelectMany(static x => x.MatchRows)
+			.OfType<RecordRowViewModelBase>()
+			.Where(static x => x.IsSecret))
+		{
+			row.HideValue();
+		}
+	}
+
+	/// <summary>
 	/// Hides the found values of a dataset that its editor, which shows <paramref name="records" />, shows no longer.
 	/// </summary>
 	public void HideValues(Guid id, IReadOnlyList<DatasetRecordBase> records)
@@ -290,10 +324,17 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	}
 
 	/// <summary>
-	/// Marks an object in the list as edited after the search.
+	/// Whether an object was edited since the search began.
+	/// </summary>
+	public bool IsChanged(Guid id) => _changedIds.Contains(id);
+
+	/// <summary>
+	/// Marks an object as edited after the search, in the list or still to come to it.
 	/// </summary>
 	public void MarkChanged(Guid id)
 	{
+		_ = _changedIds.Add(id);
+
 		if (_foundObjects.Lookup(id) is not { HasValue: true } foundObject)
 		{
 			return;

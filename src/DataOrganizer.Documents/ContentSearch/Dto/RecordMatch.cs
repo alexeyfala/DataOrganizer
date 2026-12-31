@@ -17,6 +17,11 @@ public sealed record RecordMatch : ContentMatchBase
 	public required bool IsHidden { get; init; }
 
 	/// <summary>
+	/// <c>True</c> when the value is a link, a hidden one too.
+	/// </summary>
+	public required bool IsLink { get; init; }
+
+	/// <summary>
 	/// <c>True</c> when the value matches, a hidden one too.
 	/// </summary>
 	public required bool IsValueMatch { get; init; }

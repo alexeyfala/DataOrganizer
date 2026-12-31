@@ -518,6 +518,66 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.HideCommand" />: a value opened in the results is hidden with the panel, and opens
+	/// again only in an open one.
+	/// </summary>
+	[Test]
+	public async Task HideCommand_Hides_The_Opened_Values()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			hiddenValueReader
+				.ReadAsync(Arg.Any<HiddenValueRequest>())
+				.Returns("needle");
+
+			builder.RegisterInstance(hiddenValueReader);
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.ShowWithText(null);
+
+		sut
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				matches: [SearchResultFactory.CreateRecordMatch(value: null)])));
+
+		RecordRowViewModelBase row = sut
+			.Results
+			.Rows
+			.OfType<RecordRowViewModelBase>()
+			.Single();
+
+		await sut
+			.RecordCommands
+			.ToggleValueCommand
+			.ExecuteAsync(row);
+
+		string? opened = row.Value;
+
+		// Act
+		sut
+			.HideCommand
+			.Execute(null);
+
+		// Assert
+		opened
+			.Should()
+			.Be("needle");
+
+		row.Value
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.HideCommand" />: the closed panel stops the search and keeps what it has found.
 	/// </summary>
 	[Test]
@@ -910,6 +970,48 @@ internal sealed class ContentSearchViewModelTests
 		sut.Results.Rows
 			.Should()
 			.BeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(ShowProgressBarMessage)" />: no hidden value is read while an action goes on.
+	/// </summary>
+	[Test]
+	public async Task Receive_ShowProgressBar_Keeps_The_Hidden_Values_Unread([Values] bool isEnded)
+	{
+		// Arrange
+		IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(hiddenValueReader);
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		// Act
+		sut.Receive(new ShowProgressBarMessage(true));
+
+		if (isEnded)
+		{
+			sut.Receive(new ShowProgressBarMessage(false));
+		}
+
+		await sut
+			.RecordCommands
+			.CopyValueCommand
+			.ExecuteAsync(new ValueRowViewModel(
+				ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset),
+				SearchResultFactory.CreateRecordMatch(key: null, value: null),
+				TextQueryFactory.CreateTextQuery()));
+
+		// Assert
+		await hiddenValueReader
+			.Received(isEnded ? 1 : 0)
+			.ReadAsync(Arg.Any<HiddenValueRequest>());
 	}
 
 	/// <summary>

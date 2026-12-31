@@ -329,6 +329,80 @@ internal sealed class ContentSearchResultsViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.HideOpenedValues" />: only the values that the user has opened are hidden, in a
+	/// collapsed dataset too.
+	/// </summary>
+	[Test]
+	public void HideOpenedValues_Leaves_The_Shown_Values_Open()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+		[
+			SearchResultFactory.CreateRecordMatch(value: null),
+			SearchResultFactory.CreateRecordMatch()
+		])));
+
+		RecordRowViewModelBase[] rows = [.. sut.Rows.OfType<RecordRowViewModelBase>()];
+
+		rows[0].ShowValue("secret");
+
+		sut
+			.CollapseAllCommand
+			.Execute(null);
+
+		// Act
+		sut.HideOpenedValues();
+
+		// Assert
+		rows.Select(static x => x.Value)
+			.Should()
+			.Equal(null, "needle");
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.HideValues" />: a value opened in the results is hidden as the editor hides
+	/// values and shows this one hidden.
+	/// </summary>
+	[Test]
+	public void HideValues_Hides_A_Value_Opened_In_The_Results()
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		// Nobody shows the dataset yet.
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder.RegisterInstance<IMessenger>(new StrongReferenceMessenger()));
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+			dataset,
+			matches: [SearchResultFactory.CreateRecordMatch(value: null)])));
+
+		RecordRowViewModelBase row = sut
+			.Rows
+			.OfType<RecordRowViewModelBase>()
+			.Single();
+
+		row.ShowValue("needle");
+
+		// Act
+		sut.HideValues(dataset.Id, [CreateRecord(isHidden: true)]);
+
+		// Assert
+		row.Value
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchResultsViewModel.HideValues" />: a value hidden in the editor is hidden in the rows of a
 	/// collapsed dataset too, and those of another dataset stay open.
 	/// </summary>
@@ -367,6 +441,43 @@ internal sealed class ContentSearchResultsViewModelTests
 		sut.Rows.OfType<RecordRowViewModelBase>().Select(static x => x.IsHidden)
 			.Should()
 			.Equal(true, false);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.MarkChanged" />: a dataset edited during the search comes to the list marked,
+	/// until the next search. A text does not: its last edits are saved as the search begins.
+	/// </summary>
+	[TestCase(EntityKind.Dataset, true)]
+	[TestCase(EntityKind.File, false)]
+	public void MarkChanged_Marks_A_Dataset_Still_To_Come(EntityKind kind, bool expected)
+	{
+		// Arrange
+		FileDto edited = ItemDtoFactory.CreateFileDto(kind: kind);
+
+		// Nobody shows the dataset.
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder.RegisterInstance<IMessenger>(new StrongReferenceMessenger()));
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Act
+		sut.MarkChanged(edited.Id);
+
+		sut.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(edited, matchCount: 1)));
+
+		bool[] marks = [.. sut.Rows.OfType<FoundObjectRowViewModel>().Select(static x => x.IsChangedAfterSearch)];
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Assert
+		marks
+			.Should()
+			.Equal(expected);
+
+		sut.IsChanged(edited.Id)
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>

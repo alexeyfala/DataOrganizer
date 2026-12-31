@@ -1,4 +1,5 @@
 using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -8,15 +9,18 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Text;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using NSubstitute;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -29,6 +33,39 @@ namespace DataOrganizer.UI.UnitTests.Views;
 internal sealed class DatasetFieldViewTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="DatasetFieldView.CopyToClipboardCommand" />: a value kept out of the field is copied by its own command, which
+	/// gets the record of the field.
+	/// </summary>
+	[AvaloniaTest]
+	public void CopyToClipboardCommand_Hands_A_Withheld_Value_Over()
+	{
+		// Arrange
+		object record = new();
+
+		List<object?> copied = [];
+
+		DatasetFieldView sut = new()
+		{
+			CopyWithheldCommand = new RelayCommand<object?>(copied.Add),
+			DataContext = record,
+			IsWithheld = true
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		// Act
+		window.Click(sut
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.Single(static x => x.IsEffectivelyVisible));
+
+		// Assert
+		copied
+			.Should()
+			.Equal(record);
+	}
+
 	/// <summary>
 	/// <see cref="DatasetFieldView.CopyToClipboardCommand" />: the copy button stays available while the field pulses after
 	/// a copy.
@@ -321,7 +358,7 @@ internal sealed class DatasetFieldViewTests
 		ToggleButton toggle = sut
 			.GetVisualDescendants()
 			.OfType<ToggleButton>()
-			.Single();
+			.Single(static x => x is not BoundToggleButton);
 
 		// Act
 		window.Content = null;
@@ -576,6 +613,54 @@ internal sealed class DatasetFieldViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetFieldView.IsWithheldLink" />: the mask of a link is a link too, whose click hands the record of the
+	/// field over.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsWithheldLink_Shows_The_Mask_As_A_Link([Values] bool isLink)
+	{
+		// Arrange
+		object record = new();
+
+		List<object?> opened = [];
+
+		DatasetFieldView sut = new()
+		{
+			DataContext = record,
+			IsWithheld = true,
+			IsWithheldLink = isLink,
+			OpenWithheldLinkCommand = new RelayCommand<object?>(opened.Add)
+		};
+
+		HeadlessWindow.Show(sut);
+
+		NamedTextBlock mask = sut
+			.GetVisualDescendants()
+			.OfType<NamedTextBlock>()
+			.Single(static x => x.IsEffectivelyVisible);
+
+		HyperlinkButton link = sut
+			.GetVisualDescendants()
+			.OfType<HyperlinkButton>()
+			.Single();
+
+		// Act
+		if (link.IsEffectivelyVisible)
+		{
+			((IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(link)).Invoke();
+		}
+
+		// Assert
+		mask.Text
+			.Should()
+			.Be(SecretMask.Text);
+
+		opened
+			.Should()
+			.Equal(isLink ? [record] : []);
+	}
+
+	/// <summary>
 	/// <see cref="MatchHighlightBehavior.QueryProperty" />: the matches of a query set on the field are highlighted in its
 	/// text, a plain one or a link.
 	/// </summary>
@@ -673,6 +758,44 @@ internal sealed class DatasetFieldViewTests
 			.Note
 			.Should()
 			.Be(note);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.ToggleWithheldCommand" />: the eye shows what came of the command and not of the click, so
+	/// that a refused value stays hidden with its eye closed.
+	/// </summary>
+	[AvaloniaTest]
+	public void ToggleWithheldCommand_Decides_The_State_Of_The_Eye([Values] bool isRefused)
+	{
+		// Arrange
+		DatasetFieldView sut = new()
+		{
+			IsSecret = true,
+			IsWithheld = true
+		};
+
+		sut.ToggleWithheldCommand = new RelayCommand(() => sut.IsWithheld = isRefused);
+
+		Window window = HeadlessWindow.Show(sut);
+
+		ToggleButton eye = sut
+			.GetVisualDescendants()
+			.OfType<ToggleButton>()
+			.Single(static x => x.IsEffectivelyVisible);
+
+		bool? wasChecked = eye.IsChecked;
+
+		// Act
+		window.Click(eye);
+
+		// Assert
+		wasChecked
+			.Should()
+			.BeTrue();
+
+		eye.IsChecked
+			.Should()
+			.Be(isRefused);
 	}
 	#endregion
 }

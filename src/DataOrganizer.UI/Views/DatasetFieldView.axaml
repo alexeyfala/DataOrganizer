@@ -60,6 +60,8 @@
 				<!--  Hyperlink  -->
 				<HyperlinkButton
 					AutomationProperties.Name="{Binding #View.(AutomationProperties.Name), Mode=OneWay}"
+					Command="{Binding OpenWithheldLinkCommand}"
+					CommandParameter="{Binding DataContext}"
 					IsVisible="{Binding IsHyperlink, Mode=OneWay}"
 					NavigateUri="{Binding Text, Mode=OneWay}">
 					<controls:NamedTextBlock
@@ -156,6 +158,20 @@
 			Content="{materialIcons:MaterialIconTextExt Kind=EyeOffOutline}"
 			IsChecked="{Binding IsHidden, Mode=TwoWay}"
 			IsVisible="{Binding CanHide, Mode=OneWay}"
+			Theme="{StaticResource MaterialFlatToggleButton}"
+			ToolTip.Tip="{x:Static prop:Strings.Hide}" />
+
+		<!--  The eye of a value kept out of the field, which may refuse to open.  -->
+		<controls:BoundToggleButton
+			Grid.Column="4"
+			Margin="{StaticResource ElementMargin}"
+			Padding="{StaticResource ButtonPadding}"
+			Classes="primary"
+			Command="{Binding ToggleWithheldCommand}"
+			CommandParameter="{Binding DataContext}"
+			Content="{materialIcons:MaterialIconTextExt Kind=EyeOffOutline}"
+			IsChecked="{Binding IsWithheld, Mode=OneWay}"
+			IsVisible="{Binding IsSecret, Mode=OneWay}"
 			Theme="{StaticResource MaterialFlatToggleButton}"
 			ToolTip.Tip="{x:Static prop:Strings.Hide}" />
 	</Grid>

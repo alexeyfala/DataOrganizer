@@ -181,7 +181,7 @@
 				Grid.Column="0"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
-				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.HighlightSignal, Mode=OneWay}"
+				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.KeyHighlightSignal, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				Text="{Binding Key, Mode=OneWay}">
 				<Interaction.Behaviors>
@@ -195,12 +195,17 @@
 				Grid.Column="1"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
-				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.HighlightSignal, Mode=OneWay}"
+				CopyWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.CopyValueCommand}"
+				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ValueHighlightSignal, Mode=OneWay}"
+				IsSecret="{Binding IsSecret, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				IsWithheld="{Binding IsHidden, Mode=OneWay}"
+				IsWithheldLink="{Binding IsLink, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding Key, Mode=OneWay}"
-				Text="{Binding Value, Mode=OneWay}">
+				OpenWithheldLinkCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.OpenLinkCommand}"
+				Text="{Binding Value, Mode=OneWay}"
+				ToggleWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ToggleValueCommand}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
 						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
@@ -279,11 +284,17 @@
 			<views:DatasetFieldView
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
+				CopyWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.CopyValueCommand}"
+				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ValueHighlightSignal, Mode=OneWay}"
+				IsSecret="{Binding IsSecret, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				IsWithheld="{Binding IsHidden, Mode=OneWay}"
+				IsWithheldLink="{Binding IsLink, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding $self.DisplayText, Mode=OneWay}"
-				Text="{Binding Value, Mode=OneWay}">
+				OpenWithheldLinkCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.OpenLinkCommand}"
+				Text="{Binding Value, Mode=OneWay}"
+				ToggleWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ToggleValueCommand}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
 						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"

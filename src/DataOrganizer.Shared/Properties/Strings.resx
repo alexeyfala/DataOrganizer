@@ -1001,6 +1001,9 @@
     <value>Match not found, the file was changed after the search</value>
   </data>
   <data name="AnotherOperationInProgress" xml:space="preserve">
-    <value>Another operation is in progress, the match cannot be opened yet</value>
+    <value>Another operation is in progress, this action is not available yet</value>
+  </data>
+  <data name="DatasetChangedAfterSearch" xml:space="preserve">
+    <value>The dataset was changed after the search, the hidden value is unavailable</value>
   </data>
 </root>

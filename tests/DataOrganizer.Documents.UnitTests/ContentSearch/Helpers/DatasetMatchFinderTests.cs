@@ -153,6 +153,29 @@ internal sealed class DatasetMatchFinderTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetMatchFinder.Find" />: the match tells whether the value is a link, a hidden one too, as its mask does
+	/// not.
+	/// </summary>
+	[Test]
+	public void Find_Tells_A_Link([Values] bool isHidden, [Values] bool isLink)
+	{
+		// Arrange
+		ValueRecord record = new()
+		{
+			IsHidden = isHidden,
+			Value = isLink ? "https://example.com/needle" : "needle"
+		};
+
+		// Act
+		ContentMatchBase[] matches = [.. DatasetMatchFinder.Find([record], TextQueryFactory.CreateTextQuery())];
+
+		// Assert
+		matches.OfType<RecordMatch>().Select(static x => x.IsLink)
+			.Should()
+			.Equal(isLink);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetMatchFinder.Find" />: each match has the place of its group or record among all of them and the
 	/// names of the groups on the way.
 	/// </summary>

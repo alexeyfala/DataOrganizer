@@ -17,6 +17,7 @@ using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -123,6 +124,8 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	partial void OnIsActionInProgressChanged(bool value)
 	{
+		RecordCommands.IsActionInProgress = value;
+
 		if (!value)
 		{
 			return;
@@ -136,12 +139,16 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	partial void OnIsOpenChanged(bool value)
 	{
+		RecordCommands.IsPanelOpen = value;
+
 		if (value)
 		{
 			return;
 		}
 
 		Stop();
+
+		Results.HideOpenedValues();
 	}
 
 	/// <summary>
@@ -383,10 +390,12 @@ internal sealed partial class ContentSearchViewModel :
 		IClipboardTextWriter clipboardWriter,
 		IContentSearchRunner runner,
 		IDispatcherAccessor dispatcher,
+		IHiddenValueReader hiddenValueReader,
 		ILogger logger,
 		IMatchOpener matchOpener,
 		IMessenger messenger,
 		INotificationService notification,
+		IProcessLauncher processLauncher,
 		ISessionHierarchy sessionHierarchy,
 		IWindowSettingsStore windowSettings)
 	{
@@ -422,9 +431,15 @@ internal sealed partial class ContentSearchViewModel :
 
 		WholeWord = settings.WholeWord;
 
-		RecordCommands = new RecordMatchCommandsViewModel(clipboardWriter);
-
 		Results = new ContentSearchResultsViewModel(dispatcher, messenger);
+
+		RecordCommands = new RecordMatchCommandsViewModel(
+			Results,
+			clipboardWriter,
+			hiddenValueReader,
+			logger,
+			notification,
+			processLauncher);
 
 		Results
 			.WhenPropertyChanged(static x => x.HasSearch, notifyOnInitialValue: false)

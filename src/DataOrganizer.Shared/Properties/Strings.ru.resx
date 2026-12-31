@@ -1021,6 +1021,9 @@
     <value>Совпадение не найдено, файл изменён после поиска</value>
   </data>
   <data name="AnotherOperationInProgress" xml:space="preserve">
-    <value>Идёт другая операция, переход пока недоступен</value>
+    <value>Идёт другая операция, действие пока недоступно</value>
+  </data>
+  <data name="DatasetChangedAfterSearch" xml:space="preserve">
+    <value>Набор изменён после поиска, скрытое значение недоступно</value>
   </data>
 </root>

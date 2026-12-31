@@ -85,12 +85,14 @@ internal static class SearchResultFactory
 		bool isValueMatch = true,
 		string? note = null,
 		TextMatch? noteMatch = null,
-		int position = 0)
+		int position = 0,
+		bool isLink = false)
 	{
 		return new()
 		{
 			Group = group,
 			IsHidden = value is null,
+			IsLink = isLink,
 			IsValueMatch = isValueMatch,
 			Key = key,
 			Note = note,

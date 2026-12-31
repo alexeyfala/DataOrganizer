@@ -64,6 +64,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
+	/// Command that copies a value which <see cref="IsWithheld" /> keeps out of the field; its parameter is the data context.
+	/// </summary>
+	public ICommand? CopyWithheldCommand
+	{
+		get => GetValue(CopyWithheldCommandProperty);
+		set => SetValue(CopyWithheldCommandProperty, value);
+	}
+
+	/// <summary>
 	/// Text to display: equals <see cref="Text" /> normally, or the mask of <see cref="SecretMask" /> while
 	/// <see cref="IsHidden" /> or <see cref="IsWithheld" /> is <c>True</c>.
 	/// </summary>
@@ -113,7 +122,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
-	/// <c>True</c> when the value in <see cref="Text" /> is a hyperlink.
+	/// <c>True</c> when the value in <see cref="Text" />, or the one kept out of the field, is a hyperlink.
 	/// </summary>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public bool IsHyperlink
@@ -130,6 +139,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		get => GetValue(IsNoteVisibleProperty);
 		set => SetValue(IsNoteVisibleProperty, value);
+	}
+
+	/// <summary>
+	/// <c>True</c> when <see cref="ToggleWithheldCommand" /> can show and hide the value.
+	/// </summary>
+	public bool IsSecret
+	{
+		get => GetValue(IsSecretProperty);
+		set => SetValue(IsSecretProperty, value);
 	}
 
 	/// <summary>
@@ -151,6 +169,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
+	/// <c>True</c> when a value kept out of the field by <see cref="IsWithheld" /> is a hyperlink.
+	/// </summary>
+	public bool IsWithheldLink
+	{
+		get => GetValue(IsWithheldLinkProperty);
+		set => SetValue(IsWithheldLinkProperty, value);
+	}
+
+	/// <summary>
 	/// The note attached to the record.
 	/// </summary>
 	public string? Note
@@ -164,6 +191,15 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		get => GetValue(NoteNameProperty);
 		set => SetValue(NoteNameProperty, value);
+	}
+
+	/// <summary>
+	/// Command that follows the link of <see cref="IsWithheldLink" />; its parameter is the data context.
+	/// </summary>
+	public ICommand? OpenWithheldLinkCommand
+	{
+		get => GetValue(OpenWithheldLinkCommandProperty);
+		set => SetValue(OpenWithheldLinkCommandProperty, value);
 	}
 
 	/// <summary>
@@ -182,6 +218,16 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		get => GetValue(TextBlockDoubleTappedCommandProperty);
 		set => SetValue(TextBlockDoubleTappedCommandProperty, value);
+	}
+
+	/// <summary>
+	/// Command that shows and hides a value which <see cref="IsWithheld" /> keeps out of the field; its parameter is the data
+	/// context.
+	/// </summary>
+	public ICommand? ToggleWithheldCommand
+	{
+		get => GetValue(ToggleWithheldCommandProperty);
+		set => SetValue(ToggleWithheldCommandProperty, value);
 	}
 	#endregion
 
@@ -209,6 +255,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// </summary>
 	public static readonly StyledProperty<Brush?> ColorSampleBrushProperty = AvaloniaProperty
 		.Register<DatasetFieldView, Brush?>(name: nameof(ColorSampleBrush));
+
+	/// <summary>
+	/// Identifies the <see cref="CopyWithheldCommand" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<ICommand?> CopyWithheldCommandProperty = AvaloniaProperty
+		.Register<DatasetFieldView, ICommand?>(name: nameof(CopyWithheldCommand));
 
 	/// <summary>
 	/// Identifies the <see cref="DisplayText" /> avalonia property.
@@ -253,10 +305,22 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 		.Register<DatasetFieldView, bool>(name: nameof(IsNoteVisible));
 
 	/// <summary>
+	/// Identifies the <see cref="IsSecret" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<bool> IsSecretProperty = AvaloniaProperty
+		.Register<DatasetFieldView, bool>(name: nameof(IsSecret));
+
+	/// <summary>
 	/// Identifies the <see cref="IsSensitive" /> avalonia property.
 	/// </summary>
 	public static readonly StyledProperty<bool> IsSensitiveProperty = AvaloniaProperty
 		.Register<DatasetFieldView, bool>(name: nameof(IsSensitive));
+
+	/// <summary>
+	/// Identifies the <see cref="IsWithheldLink" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<bool> IsWithheldLinkProperty = AvaloniaProperty
+		.Register<DatasetFieldView, bool>(name: nameof(IsWithheldLink));
 
 	/// <summary>
 	/// Identifies the <see cref="IsWithheld" /> avalonia property.
@@ -277,6 +341,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 		.Register<DatasetFieldView, string?>(name: nameof(Note));
 
 	/// <summary>
+	/// Identifies the <see cref="OpenWithheldLinkCommand" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<ICommand?> OpenWithheldLinkCommandProperty = AvaloniaProperty
+		.Register<DatasetFieldView, ICommand?>(name: nameof(OpenWithheldLinkCommand));
+
+	/// <summary>
 	/// Identifies the <see cref="TextBlockDoubleTappedCommand" /> avalonia property.
 	/// </summary>
 	public static readonly StyledProperty<ICommand?> TextBlockDoubleTappedCommandProperty = AvaloniaProperty
@@ -287,15 +357,28 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// </summary>
 	public static readonly StyledProperty<string?> TextProperty = AvaloniaProperty
 		.Register<DatasetFieldView, string?>(name: nameof(Text));
+
+	/// <summary>
+	/// Identifies the <see cref="ToggleWithheldCommand" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<ICommand?> ToggleWithheldCommandProperty = AvaloniaProperty
+		.Register<DatasetFieldView, ICommand?>(name: nameof(ToggleWithheldCommand));
 	#endregion
 
 	#region Auto-Generated Commands
 	/// <summary>
-	/// Copies <see cref="Text" /> value to system clipboard.
+	/// Copies <see cref="Text" /> value to system clipboard, or a value kept out of the field by its own command.
 	/// </summary>
-	[RelayCommand(CanExecute = nameof(HasText))]
+	[RelayCommand(CanExecute = nameof(CanCopy))]
 	private async Task CopyToClipboardAsync()
 	{
+		if (IsWithheld)
+		{
+			CopyWithheldCommand?.Execute(DataContext);
+
+			return;
+		}
+
 		if (string.IsNullOrWhiteSpace(Text) || ClipboardWriter is not { } writer)
 		{
 			return;
@@ -342,6 +425,18 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
+	/// <see cref="IsWithheldProperty" /> changed handler.
+	/// </summary>
+	private void IsWithheldProperty_Changed(bool value)
+	{
+		CopyToClipboardCommand.NotifyCanExecuteChanged();
+
+		UpdateIsHyperlink();
+
+		UpdateDisplayText();
+	}
+
+	/// <summary>
 	/// <see cref="NoteProperty" /> changed handler.
 	/// </summary>
 	private void NoteProperty_Changed(string? value) => IsNoteVisible = !string.IsNullOrWhiteSpace(value);
@@ -353,7 +448,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		CopyToClipboardCommand.NotifyCanExecuteChanged();
 
-		IsHyperlink = value.IsUriFormat();
+		UpdateIsHyperlink();
 
 		IsColor = value.IsHtmlColorFormat();
 
@@ -383,7 +478,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 
 		this
 			.GetObservable(IsWithheldProperty)
-			.Subscribe(_ => UpdateDisplayText())
+			.Subscribe(IsWithheldProperty_Changed)
+			.DisposeWith(_disposables);
+
+		this
+			.GetObservable(IsWithheldLinkProperty)
+			.Subscribe(_ => UpdateIsHyperlink())
 			.DisposeWith(_disposables);
 
 		this
@@ -417,9 +517,9 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 
 	#region Helpers
 	/// <summary>
-	/// Returns <c>True</c> if <see cref="Text" /> is not null.
+	/// Validates <see cref="CopyToClipboardCommand" />.
 	/// </summary>
-	private bool HasText() => !string.IsNullOrWhiteSpace(Text);
+	private bool CanCopy() => IsWithheld ? CopyWithheldCommand is not null : !string.IsNullOrWhiteSpace(Text);
 
 	/// <summary>
 	/// Sets <see cref="ColorSampleBrush" /> from string value.
@@ -435,5 +535,10 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// Recomputes <see cref="DisplayText" /> from <see cref="Text" /> and the hidden state of the value.
 	/// </summary>
 	private void UpdateDisplayText() => DisplayText = IsWithheld ? SecretMask.Text : SecretMask.Apply(Text, IsHidden);
+
+	/// <summary>
+	/// Recomputes <see cref="IsHyperlink" /> from <see cref="Text" /> or from what is known of a value kept out of the field.
+	/// </summary>
+	private void UpdateIsHyperlink() => IsHyperlink = IsWithheld ? IsWithheldLink : Text.IsUriFormat();
 	#endregion
 }

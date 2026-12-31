@@ -28,6 +28,7 @@ using DataOrganizer.Hierarchy.MultipleSelection.Services;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Security.Helpers;
+using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
@@ -306,6 +307,80 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="RecordMatchCommandsViewModel.CopyValueCommand" />: the copy button of a hidden value copies and pulses the
+	/// value alone, in a record with a key and without one.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Click_On_The_Copy_Button_Takes_A_Hidden_Value([Values] bool hasKey)
+	{
+		// Arrange
+		IClipboardTextWriter clipboardWriter = Substitute.For<IClipboardTextWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			clipboardWriter
+				.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>())
+				.Returns(true);
+
+			hiddenValueReader
+				.ReadAsync(Arg.Any<HiddenValueRequest>())
+				.Returns("needle");
+
+			builder.RegisterInstance(clipboardWriter);
+
+			builder.RegisterInstance(hiddenValueReader);
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				matches: [SearchResultFactory.CreateRecordMatch(hasKey ? "key" : null, value: null)])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		DatasetFieldView[] fields = [.. sut
+			.ContentSearchResults
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()];
+
+		// Act
+		window.Click(fields[^1]
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.First(static x => x.IsEffectivelyVisible));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// The pulse puts a brush of its own under the field before it plays.
+		bool[] pulses = [.. fields.Select(static x => x.AreaBrush is not null)];
+
+		// Assert
+		await clipboardWriter
+			.Received(1)
+			.WriteTextAsync("needle", isSensitive: false);
+
+		pulses
+			.Should()
+			.Equal(hasKey ? [false, true] : [true]);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.ClearResultsCommand" />: a click on the eraser empties the list and gives the focus to
 	/// the search box with its text selected.
 	/// </summary>
@@ -354,6 +429,151 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchInput.SelectedText
 			.Should()
 			.Be("needle");
+	}
+
+	/// <summary>
+	/// <see cref="RecordMatchCommandsViewModel.ToggleValueCommand" />: the eye of a hidden value shows it in its row and hides
+	/// it again, in a record with a key and without one; a value found open has no eye.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Eye_Shows_And_Hides_The_Value([Values] bool hasKey)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			hiddenValueReader
+				.ReadAsync(Arg.Any<HiddenValueRequest>())
+				.Returns("a needle");
+
+			builder.RegisterInstance(hiddenValueReader);
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel.ShowWithText(null);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateRecordMatch(hasKey ? "key" : null, value: null),
+				SearchResultFactory.CreateRecordMatch(hasKey ? "key" : null)
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ToggleButton eye = sut
+			.ContentSearchResults
+			.GetVisualDescendants()
+			.OfType<BoundToggleButton>()
+			.Single(static x => x.IsEffectivelyVisible);
+
+		string[] before = [.. ReadTexts(sut.ContentSearchResults)];
+
+		// Act
+		window.Click(eye);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string[] opened = [.. ReadTexts(sut.ContentSearchResults)];
+
+		bool? isClosedWhileShown = eye.IsChecked;
+
+		window.Click(eye);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		string[] after = [.. ReadTexts(sut.ContentSearchResults)];
+
+		// Assert
+		before
+			.Should()
+			.NotContain(static x => x.Contains("a needle"));
+
+		opened
+			.Should()
+			.Contain(static x => x.Contains("a needle"));
+
+		isClosedWhileShown
+			.Should()
+			.BeFalse();
+
+		after
+			.Should()
+			.Equal(before);
+	}
+
+	/// <summary>
+	/// <see cref="RecordMatchCommandsViewModel.OpenLinkCommand" />: a click on the mask of a hidden link opens the link, in
+	/// a record with a key and without one.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Mask_Of_A_Link_Opens_It([Values] bool hasKey)
+	{
+		// Arrange
+		IProcessLauncher processLauncher = Substitute.For<IProcessLauncher>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
+			hiddenValueReader
+				.ReadAsync(Arg.Any<HiddenValueRequest>())
+				.Returns("https://example.com/needle");
+
+			builder.RegisterInstance(hiddenValueReader);
+
+			builder.RegisterInstance(processLauncher);
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				matches: [SearchResultFactory.CreateRecordMatch(hasKey ? "key" : null, value: null, isLink: true)])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		HyperlinkButton link = sut
+			.ContentSearchResults
+			.GetVisualDescendants()
+			.OfType<HyperlinkButton>()
+			.Single(static x => x.IsEffectivelyVisible);
+
+		// Act (the mask is short, and the empty place after it takes no click).
+		window.Click(link.TranslatePoint(new Point(4.0, link.Bounds.Height / 2.0), window)!.Value);
+
+		// Assert
+		processLauncher
+			.Received(1)
+			.OpenWithShell("https://example.com/needle");
 	}
 
 	/// <summary>
@@ -912,8 +1132,8 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <c>KeyValueRowContextMenuTemplate</c>: a click on the item of the menu copies the record and pulses its key and its
-	/// value, and the item is off for a hidden value.
+	/// <c>KeyValueRowContextMenuTemplate</c>: a click on the item of the menu copies the record, with a hidden value too, and
+	/// pulses its key and its value.
 	/// </summary>
 	[AvaloniaTest]
 	public async Task Menu_Of_A_Record_Copies_Its_Key_And_Value([Values] bool isHidden)
@@ -923,11 +1143,19 @@ internal sealed class ContentSearchViewTests
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
+			IHiddenValueReader hiddenValueReader = Substitute.For<IHiddenValueReader>();
+
 			clipboardWriter
 				.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>())
 				.Returns(true);
 
+			hiddenValueReader
+				.ReadAsync(Arg.Any<HiddenValueRequest>())
+				.Returns("needle");
+
 			builder.RegisterInstance(clipboardWriter);
+
+			builder.RegisterInstance(hiddenValueReader);
 		});
 
 		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
@@ -963,8 +1191,6 @@ internal sealed class ContentSearchViewTests
 			.OfType<FlyoutButton>()
 			.Single();
 
-		bool isItemOn = item.IsEffectivelyEnabled;
-
 		// Act
 		window.Click(item);
 
@@ -980,17 +1206,13 @@ internal sealed class ContentSearchViewTests
 			.Select(static x => x.AreaBrush is not null)];
 
 		// Assert
-		isItemOn
-			.Should()
-			.Be(!isHidden);
-
 		await clipboardWriter
-			.Received(isHidden ? 0 : 1)
-			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
+			.Received(1)
+			.WriteTextAsync("key    needle", isSensitive: false);
 
 		pulses
 			.Should()
-			.Equal(!isHidden, !isHidden, false, false);
+			.Equal(true, true, false, false);
 	}
 
 	/// <summary>

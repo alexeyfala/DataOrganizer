@@ -196,7 +196,7 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Another operation is in progress, the match cannot be opened yet.
+        ///   Looks up a localized string similar to Another operation is in progress, this action is not available yet.
         /// </summary>
         public static string AnotherOperationInProgress {
             get {
@@ -705,6 +705,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string Dataset {
             get {
                 return ResourceManager.GetString("Dataset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The dataset was changed after the search, the hidden value is unavailable.
+        /// </summary>
+        public static string DatasetChangedAfterSearch {
+            get {
+                return ResourceManager.GetString("DatasetChangedAfterSearch", resourceCulture);
             }
         }
         

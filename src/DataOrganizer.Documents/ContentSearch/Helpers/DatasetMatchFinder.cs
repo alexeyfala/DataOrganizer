@@ -3,6 +3,7 @@ using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
+using DataOrganizer.Shared.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -130,6 +131,7 @@ internal static class DatasetMatchFinder
 		{
 			Group = owner,
 			IsHidden = isHidden,
+			IsLink = record.Value.IsUriFormat(),
 			IsValueMatch = HasMatch(record.Value, query),
 			Key = key,
 			Note = record.Note,

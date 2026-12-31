@@ -51,6 +51,33 @@ internal sealed class RecordRowViewModelBaseTests
 	}
 
 	/// <summary>
+	/// <see cref="RecordRowViewModelBase.IsSecret" />: a value found hidden or hidden later can be opened in the row, also after
+	/// it was opened.
+	/// </summary>
+	[Test]
+	public void IsSecret_Stays_Once_The_Value_Was_Hidden([Values] bool isFoundHidden)
+	{
+		// Arrange
+		RecordRowViewModelBase sut = CreateRow(hasKey: true, isFoundHidden ? null : "needle");
+
+		bool wasSecret = sut.IsSecret;
+
+		// Act
+		sut.HideValue();
+
+		sut.ShowValue("needle");
+
+		// Assert
+		wasSecret
+			.Should()
+			.Be(isFoundHidden);
+
+		sut.IsSecret
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchRowViewModelBase.Name" />: the row is named by what it shows, a hidden value by words and not by
 	/// its mask.
 	/// </summary>
@@ -74,6 +101,37 @@ internal sealed class RecordRowViewModelBaseTests
 		value.Name
 			.Should()
 			.NotContain(SecretMask.Text);
+	}
+
+	/// <summary>
+	/// <see cref="RecordRowViewModelBase.ShowValue" />: the opened value is in the row and in its name, and the query of the
+	/// search is highlighted in it.
+	/// </summary>
+	[Test]
+	public void ShowValue_Puts_The_Value_Into_The_Row([Values] bool hasKey)
+	{
+		// Arrange
+		RecordRowViewModelBase sut = CreateRow(hasKey, value: null);
+
+		// Act
+		sut.ShowValue("needle");
+
+		// Assert
+		sut.Value
+			.Should()
+			.Be("needle");
+
+		sut.IsHidden
+			.Should()
+			.BeFalse();
+
+		sut.Name
+			.Should()
+			.EndWith("needle");
+
+		sut.ValueQuery
+			.Should()
+			.Be(sut.Query);
 	}
 
 	/// <summary>

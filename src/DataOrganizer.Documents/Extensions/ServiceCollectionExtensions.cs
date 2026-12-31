@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<IFileContentsWriter, FileContentsWriter>();
 		services.AddTransient<IFilePreviewReader, FilePreviewReader>();
 		services.AddTransient<IFileTextReader, FileTextReader>();
+		services.AddTransient<IHiddenValueReader, HiddenValueReader>();
 		services.AddTransient<IMatchOpener, MatchOpener>();
 		services.AddTransient<INoteCipher, NoteCipher>();
 		services.AddTransient<INoteEditor, NoteEditor>();

@@ -8,8 +8,8 @@ using DataOrganizer.Shared.Properties;
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
 
 /// <summary>
-/// Base of the view models of the rows of the records found in a dataset. A hidden value never gets into the row, and one
-/// hidden later leaves it.
+/// Base of the view models of the rows of the records found in a dataset. A hidden value is in the row only while the user
+/// has opened it, and one hidden later leaves it.
 /// </summary>
 internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 {
@@ -21,6 +21,15 @@ internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 	[NotifyPropertyChangedFor(nameof(Name))]
 	[NotifyPropertyChangedFor(nameof(ValueQuery))]
 	public partial bool IsHidden { get; private set; }
+
+	/// <inheritdoc cref="RecordMatch.IsLink" />
+	public bool IsLink { get; }
+
+	/// <summary>
+	/// <c>True</c> once the value was hidden, when found or later: the user can open it in the row and hide it again.
+	/// </summary>
+	[ObservableProperty]
+	public partial bool IsSecret { get; private set; }
 
 	/// <inheritdoc cref="RecordMatch.Key" />
 	public string? Key { get; }
@@ -90,6 +99,10 @@ internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 
 		IsHidden = match.IsHidden;
 
+		IsLink = match.IsLink;
+
+		IsSecret = match.IsHidden;
+
 		Key = match.Key;
 
 		Note = match.Note;
@@ -111,6 +124,18 @@ internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 		Value = null;
 
 		IsHidden = true;
+
+		IsSecret = true;
+	}
+
+	/// <summary>
+	/// Takes the value the user has opened and shows it.
+	/// </summary>
+	public void ShowValue(string value)
+	{
+		Value = value;
+
+		IsHidden = false;
 	}
 	#endregion
 }
