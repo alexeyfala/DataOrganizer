@@ -113,6 +113,12 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	private readonly HashSet<Guid> _changedIds = [];
 
 	/// <summary>
+	/// Identifiers of the objects whose notes were edited since the search began; the records of a dataset keep their
+	/// places, so its hidden values still open.
+	/// </summary>
+	private readonly HashSet<Guid> _changedNoteIds = [];
+
+	/// <summary>
 	/// Identifiers of the objects deleted since the search began, whose results may still come.
 	/// </summary>
 	private readonly HashSet<Guid> _deletedIds = [];
@@ -215,7 +221,8 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 			FoundObjectRowViewModel foundObject = new(result, query)
 			{
 				// Not for a text: its last edits are saved as the search begins, before it reads them.
-				IsChangedAfterSearch = result.Item.Kind == EntityKind.Dataset && IsChanged(result.Item.Id),
+				IsChangedAfterSearch = (result.Item.Kind == EntityKind.Dataset && IsChanged(result.Item.Id))
+					|| _changedNoteIds.Contains(result.Item.Id),
 				IsExpanded = !_isCollapsed
 			};
 
@@ -269,6 +276,8 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 		_foundObjects.Clear();
 
 		_changedIds.Clear();
+
+		_changedNoteIds.Clear();
 
 		_deletedIds.Clear();
 
@@ -335,12 +344,17 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 	{
 		_ = _changedIds.Add(id);
 
-		if (_foundObjects.Lookup(id) is not { HasValue: true } foundObject)
-		{
-			return;
-		}
+		MarkRow(id);
+	}
 
-		foundObject.Value.IsChangedAfterSearch = true;
+	/// <summary>
+	/// Marks an object whose note was edited after the search, in the list or still to come to it.
+	/// </summary>
+	public void MarkNoteChanged(Guid id)
+	{
+		_ = _changedNoteIds.Add(id);
+
+		MarkRow(id);
 	}
 
 	/// <summary>
@@ -409,6 +423,19 @@ internal sealed partial class ContentSearchResultsViewModel : ObservableDisposab
 		foundObject.IsExpanded = true;
 
 		Rows.InsertRange(index + 1, foundObject.MatchRows);
+	}
+
+	/// <summary>
+	/// Marks the row of an object as changed after the search when the object is in the list.
+	/// </summary>
+	private void MarkRow(Guid id)
+	{
+		if (_foundObjects.Lookup(id) is not { HasValue: true } foundObject)
+		{
+			return;
+		}
+
+		foundObject.Value.IsChangedAfterSearch = true;
 	}
 
 	/// <summary>

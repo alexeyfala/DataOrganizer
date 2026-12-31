@@ -133,6 +133,14 @@
 				Content="{x:Static sharedConstants:Glyphs.CardFileBox}"
 				IsChecked="{Binding SearchDatasets, Mode=OneWay}"
 				ToolTip.Tip="{x:Static prop:Strings.Dataset}" />
+
+			<ToggleButton
+				x:Name="ContentSearchNotes"
+				Classes="ChipToggleStyle"
+				Command="{Binding ToggleNotesCommand}"
+				Content="{x:Static sharedConstants:Glyphs.Memo}"
+				IsChecked="{Binding SearchNotes, Mode=OneWay}"
+				ToolTip.Tip="{x:Static prop:Strings.Note}" />
 		</StackPanel>
 
 		<StackPanel
@@ -189,6 +197,7 @@
 			Grid.Column="0"
 			Grid.ColumnSpan="6"
 			Margin="6.0,4.0,6.0,0.0"
+			AutoScrollToSelectedItem="False"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
 			ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 			<ListBox.KeyBindings>
@@ -209,7 +218,7 @@
 
 				<StaticResource ResourceKey="KeyValueRowTemplate" />
 
-				<StaticResource ResourceKey="NoteMatchRowTemplate" />
+				<StaticResource ResourceKey="NoteRowTemplate" />
 
 				<StaticResource ResourceKey="TextMatchRowTemplate" />
 

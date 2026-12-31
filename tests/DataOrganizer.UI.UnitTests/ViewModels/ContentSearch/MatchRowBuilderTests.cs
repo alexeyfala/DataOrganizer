@@ -93,6 +93,38 @@ internal sealed class MatchRowBuilderTests
 	}
 
 	/// <summary>
+	/// <see cref="MatchRowBuilder.Build" />: the match in the note of the object is not shifted, unlike one in the note of a
+	/// record.
+	/// </summary>
+	[Test]
+	public void Build_Leaves_The_Note_Of_The_Object_Unshifted()
+	{
+		// Arrange
+		TextMatch note = SearchResultFactory.CreateTextMatch();
+
+		// Act
+		ContentSearchRowViewModelBase[] rows =
+		[
+			.. MatchRowBuilder.Build(
+				ItemDtoFactory.CreateFileDto(),
+				[
+					new ObjectNoteMatch(note),
+					SearchResultFactory.CreateRecordMatch(noteMatch: note)
+				],
+				TextQueryFactory.CreateTextQuery())
+		];
+
+		// Assert
+		rows.Select(static x => x.GetType())
+			.Should()
+			.Equal(typeof(ObjectNoteRowViewModel), typeof(KeyValueRowViewModel), typeof(NoteMatchRowViewModel));
+
+		rows.OfType<NoteRowViewModelBase>().Select(static x => x.Level)
+			.Should()
+			.Equal(0, 1);
+	}
+
+	/// <summary>
 	/// <see cref="MatchRowBuilder.Build" />: a match in a note stands below its group or record, one step further.
 	/// </summary>
 	[Test]

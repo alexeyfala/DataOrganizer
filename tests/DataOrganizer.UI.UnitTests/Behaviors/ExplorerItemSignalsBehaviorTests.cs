@@ -5,6 +5,7 @@ using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.UI.Behaviors;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -111,7 +112,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 
 		ICommand selectCommand = Substitute.For<ICommand>();
 
-		Subject<IReadOnlyList<object>> showSignal = new();
+		Subject<ShownObject> showSignal = new();
 
 		selectCommand
 			.When(x => x.Execute(Item))
@@ -148,7 +149,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			.RunJobs();
 
 		// Act
-		showSignal.OnNext([Item]);
+		showSignal.OnNext(new([Item], NotePlace: null));
 
 		// Assert
 		exceptionHandler
@@ -168,7 +169,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 
 		ICommand selectCommand = Substitute.For<ICommand>();
 
-		Subject<IReadOnlyList<object>> showSignal = new();
+		Subject<ShownObject> showSignal = new();
 
 		ListBox list = new()
 		{
@@ -193,7 +194,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			Width = 300.0
 		};
 
-		showSignal.OnNext([Item]);
+		showSignal.OnNext(new([Item], NotePlace: null));
 
 		// Act
 		time.Advance(TimeSpan.FromSeconds(2));
@@ -221,7 +222,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		// Arrange
 		ICommand selectCommand = Substitute.For<ICommand>();
 
-		Subject<IReadOnlyList<object>> showSignal = new();
+		Subject<ShownObject> showSignal = new();
 
 		ListBox list = new()
 		{
@@ -246,7 +247,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			Width = 300.0
 		};
 
-		showSignal.OnNext([Item]);
+		showSignal.OnNext(new([Item], NotePlace: null));
 
 		// Act
 		window.Show();
@@ -270,7 +271,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		// Arrange
 		ICommand selectCommand = Substitute.For<ICommand>();
 
-		Subject<IReadOnlyList<object>> showSignal = new();
+		Subject<ShownObject> showSignal = new();
 
 		ListBox list = new()
 		{
@@ -302,7 +303,7 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 			.RunJobs();
 
 		// Act
-		showSignal.OnNext([Item]);
+		showSignal.OnNext(new([Item], NotePlace: null));
 
 		// Assert
 		selectCommand

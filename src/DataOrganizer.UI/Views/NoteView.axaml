@@ -127,6 +127,7 @@
 						Grid.Row="1"
 						Grid.Column="0"
 						Grid.ColumnSpan="2"
+						Classes="GutterScrollViewerStyle"
 						HorizontalScrollBarVisibility="Disabled"
 						VerticalScrollBarVisibility="Auto">
 						<!--  A background lets the whole text take the pointer, past the end of a line too, so its menu opens there.  -->

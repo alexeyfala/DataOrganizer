@@ -3,6 +3,10 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
+using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.Notes.Messages;
+using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -28,6 +32,9 @@ internal sealed class MatchOpener : IMatchOpener
 	/// <inheritdoc cref="IMessenger" />
 	private readonly IMessenger _messenger;
 
+	/// <inheritdoc cref="INoteCipher" />
+	private readonly INoteCipher _noteCipher;
+
 	/// <inheritdoc cref="INotificationService" />
 	private readonly INotificationService _notification;
 
@@ -43,6 +50,7 @@ internal sealed class MatchOpener : IMatchOpener
 		IEditorTargetRecorder editorTargets,
 		ILogger logger,
 		IMessenger messenger,
+		INoteCipher noteCipher,
 		INotificationService notification,
 		ISessionHierarchy sessionHierarchy)
 	{
@@ -51,6 +59,8 @@ internal sealed class MatchOpener : IMatchOpener
 		_logger = logger;
 
 		_messenger = messenger;
+
+		_noteCipher = noteCipher;
 
 		_notification = notification;
 
@@ -62,12 +72,8 @@ internal sealed class MatchOpener : IMatchOpener
 	/// <inheritdoc />
 	public void Open(FileDto file, EditorTargetBase target)
 	{
-		// The matches of such a file leave the results before the user can choose one, so this is told to the log alone.
-		if (file.EncryptionStatus == EncryptionStatus.Encrypted
-			|| _sessionHierarchy.Hierarchy.FindById(file.Id) is null)
+		if (!CanOpen(file))
 		{
-			_logger.LogWarning($@"The match in file ""{file.Id}"" is not opened: the file is encrypted or deleted.");
-
 			return;
 		}
 
@@ -81,6 +87,54 @@ internal sealed class MatchOpener : IMatchOpener
 		_editorTargets.Set(file.Id, target);
 
 		_messenger.Send(new OpenAtTargetMessage(file));
+	}
+
+	/// <inheritdoc />
+	public void OpenNote(
+		ExplorerItemDtoBase item,
+		TextQuery query,
+		int offset)
+	{
+		if (!CanOpen(item))
+		{
+			return;
+		}
+
+		string note = _noteCipher.Decode(item) ?? string.Empty;
+
+		if (TextQueryFinder.FindNearest(note, query, offset) is not { } start)
+		{
+			_messenger.Send(new ShowInEditorMessage(item.Id));
+
+			_notification.ShowWarningSnackbar($"{Strings.NoteMatchNotFound}: {QuoteBuilder.Build(item.Name)}");
+
+			return;
+		}
+
+		_messenger.Send(new ShowNoteMessage
+		{
+			ItemId = item.Id,
+			Length = query.Text.Length,
+			Start = start
+		});
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Whether an object is in the tree and its contents are not encrypted.
+	/// </summary>
+	private bool CanOpen(ExplorerItemDtoBase item)
+	{
+		if (item.EncryptionStatus != EncryptionStatus.Encrypted && _sessionHierarchy.Hierarchy.FindById(item.Id) is not null)
+		{
+			return true;
+		}
+
+		// The matches of such an object leave the results before the user can choose one, so this is told to the log alone.
+		_logger.LogWarning($@"The match in object ""{item.Id}"" is not opened: the object is encrypted or deleted.");
+
+		return false;
 	}
 	#endregion
 }

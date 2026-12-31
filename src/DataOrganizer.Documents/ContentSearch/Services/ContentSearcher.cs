@@ -23,7 +23,7 @@ internal sealed class ContentSearcher : IContentSearcher
 	private readonly ILogger _logger;
 
 	/// <summary>
-	/// Searchers of the kinds of objects.
+	/// Searchers in the order of their matches in an object.
 	/// </summary>
 	private readonly IObjectSearcher[] _searchers;
 	#endregion
@@ -36,7 +36,8 @@ internal sealed class ContentSearcher : IContentSearcher
 	{
 		_logger = logger;
 
-		_searchers = [.. searchers];
+		// The note of an object comes before its contents: after them it would look like the note of the last record of a dataset.
+		_searchers = [.. searchers.OrderByDescending(static x => x.Scope == ContentSearchScopes.Notes)];
 	}
 	#endregion
 
@@ -48,38 +49,79 @@ internal sealed class ContentSearcher : IContentSearcher
 
 		foreach (ExplorerItemDtoBase item in request.Objects)
 		{
-			foreach (IObjectSearcher searcher in _searchers.Where(x => x.CanSearch(item)))
+			if (token.IsCancellationRequested || matchesLeft == 0)
 			{
-				if (token.IsCancellationRequested || matchesLeft == 0)
-				{
-					yield break;
-				}
-
-				ObjectSearchResult result = await SearchObjectAsync(
-					searcher,
-					item,
-					request.Query,
-					matchesLeft,
-					token).ConfigureAwait(false);
-
-				if (result.Status == ObjectSearchStatus.Unreadable)
-				{
-					_logger.LogWarning($@"The content search could not read object ""{item.Id}""");
-				}
-
-				matchesLeft -= result.Matches.Count;
-
-				yield return result;
+				yield break;
 			}
+
+			if (await SearchObjectAsync(item, request, matchesLeft, token).ConfigureAwait(false) is not { } result)
+			{
+				continue;
+			}
+
+			if (result.Status == ObjectSearchStatus.Unreadable)
+			{
+				_logger.LogWarning($@"The content search could not read object ""{item.Id}""");
+			}
+
+			matchesLeft -= result.Matches.Count;
+
+			yield return result;
 		}
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Searches one object; a failure goes to the log and does not end the search.
+	/// Joins the results of two scopes of one object; one scope closed or unreadable makes the object so.
 	/// </summary>
-	private async Task<ObjectSearchResult> SearchObjectAsync(
+	private static ObjectSearchResult Merge(ObjectSearchResult first, ObjectSearchResult second)
+	{
+		return first with
+		{
+			Matches = [.. first.Matches, .. second.Matches],
+			Status = first.Status == ObjectSearchStatus.Searched ? second.Status : first.Status
+		};
+	}
+
+	/// <summary>
+	/// Searches the scopes of <paramref name="request" /> in one object, up to <paramref name="limit" /> matches; <c>null</c>
+	/// when the object has none of them.
+	/// </summary>
+	private async Task<ObjectSearchResult?> SearchObjectAsync(
+		ExplorerItemDtoBase item,
+		ContentSearchRequest request,
+		int limit,
+		CancellationToken token)
+	{
+		ObjectSearchResult? found = null;
+
+		foreach (IObjectSearcher searcher in _searchers.Where(x => request.Scopes.HasFlag(x.Scope) && x.CanSearch(item)))
+		{
+			int left = limit - (found?.Matches.Count ?? 0);
+
+			if (token.IsCancellationRequested || left == 0)
+			{
+				break;
+			}
+
+			ObjectSearchResult result = await SearchScopeAsync(
+				searcher,
+				item,
+				request.Query,
+				left,
+				token).ConfigureAwait(false);
+
+			found = found is null ? result : Merge(found, result);
+		}
+
+		return found;
+	}
+
+	/// <summary>
+	/// Searches one scope of an object; a failure goes to the log and does not end the search.
+	/// </summary>
+	private async Task<ObjectSearchResult> SearchScopeAsync(
 		IObjectSearcher searcher,
 		ExplorerItemDtoBase item,
 		TextQuery query,

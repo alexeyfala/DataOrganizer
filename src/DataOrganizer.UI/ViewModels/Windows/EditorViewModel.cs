@@ -7,6 +7,7 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -38,6 +39,7 @@ using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Interfaces;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Helpers.Views;
@@ -79,6 +81,7 @@ internal sealed partial class EditorViewModel :
 	IRecipient<SessionAutoLockedMessage>,
 	IRecipient<ShowContentSearchMessage>,
 	IRecipient<ShowInEditorMessage>,
+	IRecipient<ShowNoteMessage>,
 	IRecipient<ShowProgressBarMessage>
 {
 	#region Properties
@@ -219,9 +222,9 @@ internal sealed partial class EditorViewModel :
 	public ReadOnlyObservableCollection<ExplorerNodeViewModelBase> ShownNodes => _shownNodes;
 
 	/// <summary>
-	/// Paths of the rows for the tree to bring into view, select and highlight, from the top of the tree to the row.
+	/// Objects for the tree to bring into view, select and highlight, some with their notes.
 	/// </summary>
-	public IObservable<IReadOnlyList<ExplorerNodeViewModelBase>> ShowSignal => _showSignal;
+	public IObservable<ShownObject> ShowSignal => _showSignal;
 
 	/// <summary>
 	/// The current width of the window.
@@ -1083,7 +1086,7 @@ internal sealed partial class EditorViewModel :
 	private readonly ReadOnlyObservableCollection<ExplorerNodeViewModelBase> _shownNodes;
 
 	/// <inheritdoc cref="ShowSignal" />
-	private readonly Subject<IReadOnlyList<ExplorerNodeViewModelBase>> _showSignal = new();
+	private readonly Subject<ShownObject> _showSignal = new();
 
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
@@ -1353,6 +1356,9 @@ internal sealed partial class EditorViewModel :
 	public void Receive(ShowInEditorMessage message) => ShowObject(message.Id);
 
 	/// <inheritdoc />
+	public void Receive(ShowNoteMessage message) => ShowObject(message.ItemId, new TextPlace(message.Start, message.Length));
+
+	/// <inheritdoc />
 	public void Receive(ShowProgressBarMessage message)
 	{
 		// Operations can nest, so the bar stays until the last of them ends.
@@ -1491,9 +1497,10 @@ internal sealed partial class EditorViewModel :
 	}
 
 	/// <summary>
-	/// Expands the folders of an object and asks the tree to bring the object into view, select and highlight it.
+	/// Expands the folders of an object and asks the tree to bring the object into view, select and highlight it, and to open
+	/// its note at <paramref name="notePlace" /> if given.
 	/// </summary>
-	internal void ShowObject(Guid id)
+	internal void ShowObject(Guid id, TextPlace? notePlace = null)
 	{
 		if (Hierarchy.FindById(id) is not { } found
 			|| _nodes.FindPath(found) is not [.. ExplorerNodeViewModelBase[] folders, _] path)
@@ -1509,7 +1516,7 @@ internal sealed partial class EditorViewModel :
 			folder.IsExpanded = true;
 		}
 
-		_showSignal.OnNext(path);
+		_showSignal.OnNext(new(path, notePlace));
 	}
 
 	/// <inheritdoc />

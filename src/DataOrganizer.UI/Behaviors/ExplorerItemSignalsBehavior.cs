@@ -4,9 +4,12 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Helpers.Views;
+using DataOrganizer.UI.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -61,10 +64,9 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	}
 
 	/// <summary>
-	/// Paths from the top of the hierarchy to the objects to bring into view, select and highlight once the window has
-	/// loaded; the last item of a path is the object.
+	/// Objects to bring into view, select and highlight once the window has loaded, some with their notes.
 	/// </summary>
-	public IObservable<IReadOnlyList<object>>? ShowSignal
+	public IObservable<ShownObject>? ShowSignal
 	{
 		get => GetValue(ShowSignalProperty);
 		set => SetValue(ShowSignalProperty, value);
@@ -94,8 +96,8 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 		.Register<ExplorerItemSignalsBehavior, ICommand?>(nameof(SelectCommand));
 
 	/// <inheritdoc cref="ShowSignal" />
-	public static readonly StyledProperty<IObservable<IReadOnlyList<object>>?> ShowSignalProperty = AvaloniaProperty
-		.Register<ExplorerItemSignalsBehavior, IObservable<IReadOnlyList<object>>?>(nameof(ShowSignal));
+	public static readonly StyledProperty<IObservable<ShownObject>?> ShowSignalProperty = AvaloniaProperty
+		.Register<ExplorerItemSignalsBehavior, IObservable<ShownObject>?>(nameof(ShowSignal));
 	#endregion
 
 	#region Data
@@ -142,7 +144,7 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 
 		this
 			.GetObservable(ShowSignalProperty)
-			.Select(static x => x ?? Observable.Never<IReadOnlyList<object>>())
+			.Select(static x => x ?? Observable.Never<ShownObject>())
 			.Switch()
 			.Subscribe(Show)
 			.DisposeWith(_subscriptions);
@@ -198,6 +200,19 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	}
 
 	/// <summary>
+	/// Opens the note of the object that a row shows at a piece of it.
+	/// </summary>
+	private static void ShowNote(TemplatedControl row, TextPlace place)
+	{
+		// The first one: the row of an open folder holds the rows inside it too, after its own content.
+		row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.FirstOrDefault()?
+			.ShowPlace(place);
+	}
+
+	/// <summary>
 	/// Returns the container that shows an item, at any depth of a tree; <c>null</c> while it shows none.
 	/// </summary>
 	private TemplatedControl? FindContainer(object item)
@@ -237,21 +252,23 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	}
 
 	/// <summary>
-	/// Starts <see cref="ShowAsync" /> for a path and hands its task to <see cref="ExceptionHandler" />.
+	/// Starts <see cref="ShowAsync" /> for an object and hands its task to <see cref="ExceptionHandler" />.
 	/// </summary>
-	private void Show(IReadOnlyList<object> path)
+	private void Show(ShownObject shown)
 	{
-		Task show = ShowAsync(path, _cancellation.Token);
+		Task show = ShowAsync(shown, _cancellation.Token);
 
 		// Without a handler the show still runs, only its failure goes unobserved.
 		ExceptionHandler?.Watch(show);
 	}
 
 	/// <summary>
-	/// Brings the object at the end of a path into view, selects it and highlights it once the window has loaded.
+	/// Brings an object into view, selects it, opens its note if asked to and highlights the object, once the window has loaded.
 	/// </summary>
-	private async Task ShowAsync(IReadOnlyList<object> path, CancellationToken token)
+	private async Task ShowAsync(ShownObject shown, CancellationToken token)
 	{
+		IReadOnlyList<object> path = shown.Path;
+
 		// The window is found by the logical tree, as the list joins the visual tree only once the window is shown.
 		if (AssociatedObject is not { } items
 			|| path is []
@@ -278,6 +295,11 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 		if (container is null)
 		{
 			return;
+		}
+
+		if (shown.NotePlace is { } notePlace)
+		{
+			ShowNote(container, notePlace);
 		}
 
 		await Task

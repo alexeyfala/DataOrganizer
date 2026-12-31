@@ -13,6 +13,7 @@ using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -27,6 +28,84 @@ namespace DataOrganizer.Documents.UnitTests.ContentSearch.Services;
 internal sealed class ContentSearcherTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="ContentSearcher.SearchAsync" />: only the searchers of the chosen scopes are asked, and an object of none of
+	/// them gives no result.
+	/// </summary>
+	[TestCase(ContentSearchScopes.Files, 2)]
+	[TestCase(ContentSearchScopes.Notes, 1)]
+	[TestCase(ContentSearchScopes.Files | ContentSearchScopes.Notes, 3)]
+	[TestCase(ContentSearchScopes.Datasets, null)]
+	public async Task SearchAsync_Asks_Only_The_Chosen_Scopes(ContentSearchScopes scopes, int? matchCount)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IObjectSearcher files = Substitute.For<IObjectSearcher>();
+
+			IObjectSearcher notes = Substitute.For<IObjectSearcher>();
+
+			files
+				.Scope
+				.Returns(ContentSearchScopes.Files);
+
+			files
+				.CanSearch(file)
+				.Returns(true);
+
+			files
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Any<int>(),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2));
+
+			notes
+				.Scope
+				.Returns(ContentSearchScopes.Notes);
+
+			notes
+				.CanSearch(file)
+				.Returns(true);
+
+			notes
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Any<int>(),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file, matchCount: 1));
+
+			builder.RegisterInstance(files);
+
+			builder.RegisterInstance(notes);
+		});
+
+		ContentSearcher sut = mock.Create<ContentSearcher>();
+
+		ContentSearchRequest request = new()
+		{
+			Objects = [file],
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = scopes
+		};
+
+		int[] expected = matchCount is { } count ? [count] : [];
+
+		// Act
+		ObjectSearchResult[] results = await sut
+			.SearchAsync(request, CancellationToken.None)
+			.ToArrayAsync();
+
+		// Assert
+		results.Select(static x => x.Matches.Count)
+			.Should()
+			.Equal(expected);
+	}
+
 	/// <summary>
 	/// <see cref="ContentSearcher.SearchAsync" />: each object goes to the searcher of its kind, in the order of the request;
 	/// an object of no searcher is left out.
@@ -77,7 +156,8 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = TextQueryFactory.CreateTextQuery()
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files
 		};
 
 		// Act
@@ -132,7 +212,8 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = TextQueryFactory.CreateTextQuery()
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files
 		};
 
 		// Act
@@ -186,7 +267,8 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = TextQueryFactory.CreateTextQuery()
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files
 		};
 
 		// Act
@@ -241,7 +323,8 @@ internal sealed class ContentSearcherTests
 		ContentSearchRequest request = new()
 		{
 			Objects = objects,
-			Query = TextQueryFactory.CreateTextQuery()
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files
 		};
 
 		// Act
@@ -257,6 +340,175 @@ internal sealed class ContentSearcherTests
 		results.Select(static x => x.Status)
 			.Should()
 			.Equal(ObjectSearchStatus.Unreadable, ObjectSearchStatus.Searched);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearcher.SearchAsync" />: the scopes of an object give one result, the match in its note first, whatever
+	/// the order of the searchers; one scope closed or unreadable makes the object so.
+	/// </summary>
+	[TestCase(ObjectSearchStatus.Searched, ObjectSearchStatus.Searched, ObjectSearchStatus.Searched)]
+	[TestCase(ObjectSearchStatus.Closed, ObjectSearchStatus.Searched, ObjectSearchStatus.Closed)]
+	[TestCase(ObjectSearchStatus.Searched, ObjectSearchStatus.Closed, ObjectSearchStatus.Closed)]
+	[TestCase(ObjectSearchStatus.Searched, ObjectSearchStatus.Unreadable, ObjectSearchStatus.Unreadable)]
+	public async Task SearchAsync_Joins_The_Scopes_Of_An_Object(
+		ObjectSearchStatus noteStatus,
+		ObjectSearchStatus contentsStatus,
+		ObjectSearchStatus expected)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		ObjectNoteMatch noteMatch = new(SearchResultFactory.CreateTextMatch());
+
+		TextMatch textMatch = SearchResultFactory.CreateTextMatch(lineNumber: 2);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IObjectSearcher files = Substitute.For<IObjectSearcher>();
+
+			IObjectSearcher notes = Substitute.For<IObjectSearcher>();
+
+			files
+				.Scope
+				.Returns(ContentSearchScopes.Files);
+
+			files
+				.CanSearch(file)
+				.Returns(true);
+
+			files
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Any<int>(),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file, status: contentsStatus, matches: [textMatch]));
+
+			notes
+				.Scope
+				.Returns(ContentSearchScopes.Notes);
+
+			notes
+				.CanSearch(file)
+				.Returns(true);
+
+			notes
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Any<int>(),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file, status: noteStatus, matches: [noteMatch]));
+
+			builder.RegisterInstance(files);
+
+			builder.RegisterInstance(notes);
+		});
+
+		ContentSearcher sut = mock.Create<ContentSearcher>();
+
+		ContentSearchRequest request = new()
+		{
+			Objects = [file],
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files | ContentSearchScopes.Notes
+		};
+
+		// Act
+		ObjectSearchResult[] results = await sut
+			.SearchAsync(request, CancellationToken.None)
+			.ToArrayAsync();
+
+		// Assert
+		results.SelectMany(static x => x.Matches)
+			.Should()
+			.Equal(noteMatch, textMatch);
+
+		results.Select(static x => x.Status)
+			.Should()
+			.Equal(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearcher.SearchAsync" />: a match in the note of an object counts towards the limit of its contents, and
+	/// contents left no match are not read.
+	/// </summary>
+	[TestCase(1, ContentSearchLimits.MaxMatches - 1)]
+	[TestCase(ContentSearchLimits.MaxMatches, null)]
+	public async Task SearchAsync_Leaves_The_Contents_What_The_Note_Left_Of_The_Limit(int noteMatchCount, int? expectedLimit)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		List<int> limits = [];
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IObjectSearcher files = Substitute.For<IObjectSearcher>();
+
+			IObjectSearcher notes = Substitute.For<IObjectSearcher>();
+
+			files
+				.Scope
+				.Returns(ContentSearchScopes.Files);
+
+			files
+				.CanSearch(file)
+				.Returns(true);
+
+			files
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Do<int>(limits.Add),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file));
+
+			notes
+				.Scope
+				.Returns(ContentSearchScopes.Notes);
+
+			notes
+				.CanSearch(file)
+				.Returns(true);
+
+			notes
+				.SearchAsync(
+					file,
+					Arg.Any<TextQuery>(),
+					Arg.Any<int>(),
+					Arg.Any<CancellationToken>())
+				.Returns(SearchResultFactory.CreateObjectSearchResult(file, matchCount: noteMatchCount));
+
+			builder.RegisterInstance(files);
+
+			builder.RegisterInstance(notes);
+		});
+
+		ContentSearcher sut = mock.Create<ContentSearcher>();
+
+		ContentSearchRequest request = new()
+		{
+			Objects = [file],
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files | ContentSearchScopes.Notes
+		};
+
+		int[] expected = expectedLimit is { } limit ? [limit] : [];
+
+		// Act
+		ObjectSearchResult[] results = await sut
+			.SearchAsync(request, CancellationToken.None)
+			.ToArrayAsync();
+
+		// Assert
+		limits
+			.Should()
+			.Equal(expected);
+
+		results.Select(static x => x.Matches.Count)
+			.Should()
+			.Equal(noteMatchCount);
 	}
 	#endregion
 }

@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
@@ -21,6 +22,7 @@ using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.MultipleSelection.Interfaces;
 using DataOrganizer.Hierarchy.MultipleSelection.Services;
@@ -3127,6 +3129,104 @@ internal sealed class EditorWindowTests
 		viewModel.SelectedNode!.Model
 			.Should()
 			.BeSameAs(file);
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Receive(ShowNoteMessage)" />: an object inside collapsed folders far down the tree, a file or
+	/// an open folder whose file has a note too, is selected and opens its own note with the piece selected and focused.
+	/// </summary>
+	[AvaloniaTest]
+	public void Receive_ShowNote_Opens_The_Note_Of_The_Object([Values] bool isFolder)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(note: [1]);
+
+		FolderDto inner = ItemDtoFactory.CreateFolderDto(children: [file], note: [1]);
+
+		FolderDto outer = ItemDtoFactory.CreateFolderDto(children: [inner], note: [1]);
+
+		ExplorerItemDtoBase shown = isFolder ? inner : file;
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		// The launcher gives every editor window the width of its navigation column.
+		viewModel.SetDefaultNavigationColumnWidth(1000.0);
+
+		// The tree builds no rows of the top level far from its view, nor the rows inside them.
+		viewModel
+			.Hierarchy
+			.AddRange(ItemDtoFactory.CreateFileDtos(100));
+
+		viewModel
+			.Hierarchy
+			.Add(outer);
+
+		EditorWindow sut = new(viewModel);
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not, so every
+		// note takes the same text.
+		sut.Styles.Add(new Style(static x => x.OfType<NoteView>())
+		{
+			Setters =
+			{
+				new Setter(NoteView.NoteProperty, "a needle")
+			}
+		});
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		if (isFolder)
+		{
+			// The folder is open by then, with the row of its file built.
+			viewModel.ShowObject(file.Id);
+
+			Dispatcher
+				.UIThread
+				.RunJobs();
+		}
+
+		// Act
+		viewModel.Receive(new ShowNoteMessage
+		{
+			ItemId = shown.Id,
+			Length = 6,
+			Start = 2
+		});
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		NoteView note = sut
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single(static x => x.IsNoteOpen);
+
+		note.NoteItem
+			.Should()
+			.BeSameAs(shown);
+
+		note.GetNoteText().SelectedText
+			.Should()
+			.Be("needle");
+
+		note.GetNoteText().IsFocused
+			.Should()
+			.BeTrue();
+
+		viewModel.SelectedNode!.Model
+			.Should()
+			.BeSameAs(shown);
 	}
 
 	/// <summary>

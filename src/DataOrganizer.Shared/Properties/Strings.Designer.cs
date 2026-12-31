@@ -1798,6 +1798,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Match not found, the note was changed after the search.
+        /// </summary>
+        public static string NoteMatchNotFound {
+            get {
+                return ResourceManager.GetString("NoteMatchNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Notepad.
         /// </summary>
         public static string Notepad {

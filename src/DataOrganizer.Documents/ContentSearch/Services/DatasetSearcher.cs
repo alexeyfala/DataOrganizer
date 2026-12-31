@@ -22,6 +22,11 @@ namespace DataOrganizer.Documents.ContentSearch.Services;
 /// </summary>
 internal sealed class DatasetSearcher : IObjectSearcher
 {
+	#region Properties
+	/// <inheritdoc />
+	public ContentSearchScopes Scope => ContentSearchScopes.Datasets;
+	#endregion
+
 	#region Data
 	/// <inheritdoc cref="IFileContentsReader" />
 	private readonly IFileContentsReader _fileContentsReader;

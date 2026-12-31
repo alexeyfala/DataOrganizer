@@ -15,7 +15,7 @@ internal static class MatchRowBuilder
 	/// Returns the rows of <paramref name="matches" /> in their order. The records of a group follow a row that names it,
 	/// again after the records of another group, and a match in a note follows its owner.
 	/// </summary>
-	public static IEnumerable<ContentSearchRowViewModelBase> Build(
+	public static IEnumerable<MatchRowViewModelBase> Build(
 		ExplorerItemDtoBase item,
 		IEnumerable<ContentMatchBase> matches,
 		TextQuery query)
@@ -26,6 +26,10 @@ internal static class MatchRowBuilder
 		{
 			switch (match)
 			{
+				case ObjectNoteMatch note:
+					yield return new ObjectNoteRowViewModel(item, note.Match);
+					break;
+
 				case TextMatch text:
 					yield return new TextMatchRowViewModel(item, text);
 					break;

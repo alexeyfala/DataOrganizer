@@ -493,7 +493,8 @@ internal sealed class ContentSearchRunnerTests
 		return new()
 		{
 			Objects = [],
-			Query = TextQueryFactory.CreateTextQuery()
+			Query = TextQueryFactory.CreateTextQuery(),
+			Scopes = ContentSearchScopes.Files
 		};
 	}
 

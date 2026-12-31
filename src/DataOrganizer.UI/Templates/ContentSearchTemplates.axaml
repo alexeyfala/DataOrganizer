@@ -7,6 +7,7 @@
 	xmlns:diagnostics="using:DataOrganizer.Infrastructure.Diagnostics.Interfaces"
 	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
 	xmlns:encryption="using:DataOrganizer.Hierarchy.Enums"
+	xmlns:enums="using:DataOrganizer.Database.Entities.Enums"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
 	xmlns:markup="using:DataOrganizer.UI.Markup"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
@@ -70,8 +71,18 @@
 				Grid.Column="1"
 				Width="{StaticResource SmallButtonIconSize}"
 				Height="{StaticResource SmallButtonIconSize}"
-				Foreground="{StaticResource FileBrush}"
-				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}" />
+				Classes.folder="{Binding Item.Kind, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:EntityKind.Folder}}"
+				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}">
+				<materialIcons:MaterialIcon.Styles>
+					<Style Selector="materialIcons|MaterialIcon">
+						<Setter Property="Foreground" Value="{StaticResource FileBrush}" />
+					</Style>
+
+					<Style Selector="materialIcons|MaterialIcon.folder">
+						<Setter Property="Foreground" Value="{StaticResource FolderBrush}" />
+					</Style>
+				</materialIcons:MaterialIcon.Styles>
+			</materialIcons:MaterialIcon>
 
 			<TextBlock
 				Grid.Column="2"
@@ -216,10 +227,10 @@
 		</Grid>
 	</DataTemplate>
 
-	<!--  NoteMatchRowTemplate  -->
+	<!--  NoteRowTemplate  -->
 	<DataTemplate
-		x:Key="NoteMatchRowTemplate"
-		x:DataType="contentSearch:NoteMatchRowViewModel">
+		x:Key="NoteRowTemplate"
+		x:DataType="contentSearch:NoteRowViewModelBase">
 		<Grid
 			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
 			Background="Transparent"

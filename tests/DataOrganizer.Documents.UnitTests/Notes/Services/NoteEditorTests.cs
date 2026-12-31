@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Enums;
@@ -9,6 +10,7 @@ using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Database.Repository.Services;
 using DataOrganizer.Database.Repository.Services.Database;
 using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Documents.Notes.Services;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
@@ -534,6 +536,76 @@ internal sealed class NoteEditorTests
 				Note = encoded,
 				UpdatedAt = new DateTime(2026, 12, 10, 12, 0, 0)
 			});
+	}
+
+	/// <summary>
+	/// <see cref="NoteEditor.EditAsync" />: an edit is told of once the object has its new note, and one that is not stored is
+	/// not.
+	/// </summary>
+	[Test]
+	public async Task EditAsync_Tells_Of_A_Stored_Edit([Values] bool isStored)
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto();
+
+		byte[] encoded = RandomValues.CreateBytes(10);
+
+		StrongReferenceMessenger messenger = new();
+
+		List<Guid> editedIds = [];
+
+		List<byte[]?> notes = [];
+
+		messenger.Register<NoteEditedMessage>(this, (_, message) =>
+		{
+			editedIds.Add(message.ItemId);
+
+			notes.Add(file.Note);
+		});
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			INoteCipher noteCipher = Substitute.For<INoteCipher>();
+
+			noteCipher
+				.Encode(file, Arg.Any<string>())
+				.Returns(encoded);
+
+			dbAccess
+				.UpdateNoteAsync(file.Kind, file.Id, encoded, Arg.Any<DateTime>())
+				.Returns(isStored);
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IMessenger>(messenger);
+
+			builder.RegisterInstance(noteCipher);
+
+			// The date of the change comes from the clock.
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+		});
+
+		NoteEditor sut = mock.Create<NoteEditor>();
+
+		Guid[] expectedIds = isStored ? [file.Id] : [];
+
+		byte[][] expectedNotes = isStored ? [encoded] : [];
+
+		// Act
+		await sut.EditAsync(file, RandomString.Create(20));
+
+		// Assert
+		editedIds
+			.Should()
+			.Equal(expectedIds);
+
+		notes
+			.Should()
+			.Equal(expectedNotes);
 	}
 
 	/// <summary>

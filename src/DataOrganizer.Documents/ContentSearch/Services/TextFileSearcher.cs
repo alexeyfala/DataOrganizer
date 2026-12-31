@@ -19,6 +19,11 @@ namespace DataOrganizer.Documents.ContentSearch.Services;
 /// </summary>
 internal sealed class TextFileSearcher : IObjectSearcher
 {
+	#region Properties
+	/// <inheritdoc />
+	public ContentSearchScopes Scope => ContentSearchScopes.Files;
+	#endregion
+
 	#region Data
 	/// <inheritdoc cref="IUnlockedFileTextReader" />
 	private readonly IUnlockedFileTextReader _fileTextReader;

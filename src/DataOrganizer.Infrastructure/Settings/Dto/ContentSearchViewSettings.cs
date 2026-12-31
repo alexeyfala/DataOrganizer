@@ -27,6 +27,11 @@ public sealed class ContentSearchViewSettings
 	public bool SearchFiles { get; init; }
 
 	/// <summary>
+	/// <c>True</c> to search the notes of folders, files and datasets.
+	/// </summary>
+	public bool SearchNotes { get; init; }
+
+	/// <summary>
 	/// <c>True</c> to find whole words only.
 	/// </summary>
 	public bool WholeWord { get; init; }

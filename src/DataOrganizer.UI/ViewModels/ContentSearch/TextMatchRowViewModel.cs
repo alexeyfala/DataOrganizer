@@ -1,4 +1,5 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
@@ -8,7 +9,7 @@ namespace DataOrganizer.UI.ViewModels.ContentSearch;
 /// <summary>
 /// View model of the row of a match in the text of a file.
 /// </summary>
-internal sealed class TextMatchRowViewModel : ContentSearchRowViewModelBase
+internal sealed class TextMatchRowViewModel : MatchRowViewModelBase
 {
 	#region Properties
 	/// <inheritdoc cref="TextMatch" />
@@ -27,13 +28,15 @@ internal sealed class TextMatchRowViewModel : ContentSearchRowViewModelBase
 
 	#region Methods
 	/// <inheritdoc />
-	public override TextTarget CreateTarget(TextQuery query)
+	public override void Open(IMatchOpener opener, TextQuery query)
 	{
-		return new()
+		TextTarget target = new()
 		{
 			Offset = Match.Offset,
 			Query = query
 		};
+
+		opener.Open((FileDto)Item, target);
 	}
 	#endregion
 }

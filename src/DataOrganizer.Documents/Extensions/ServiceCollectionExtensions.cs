@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
 		services.AddTransient<INotepadTexts, NotepadTexts>();
 		services.AddTransient<INoteReader, NoteReader>();
 		services.AddTransient<IObjectSearcher, DatasetSearcher>();
+		services.AddTransient<IObjectSearcher, NoteSearcher>();
 		services.AddTransient<IObjectSearcher, TextFileSearcher>();
 		services.AddTransient<ITypingPauseFactory, TypingPauseFactory>();
 		services.AddTransient<IUnlockedContentsOpener, FileContentsReader>();

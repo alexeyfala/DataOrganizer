@@ -1,4 +1,5 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System.Threading;
@@ -7,10 +8,17 @@ using System.Threading.Tasks;
 namespace DataOrganizer.Documents.ContentSearch.Interfaces;
 
 /// <summary>
-/// Searches the contents of the objects of one kind.
+/// Searches one scope of the contents of objects.
 /// </summary>
 internal interface IObjectSearcher
 {
+	#region Properties
+	/// <summary>
+	/// What the searcher looks into, a single flag.
+	/// </summary>
+	ContentSearchScopes Scope { get; }
+	#endregion
+
 	#region Methods
 	/// <summary>
 	/// <c>True</c> for an object of the kind this searcher reads.

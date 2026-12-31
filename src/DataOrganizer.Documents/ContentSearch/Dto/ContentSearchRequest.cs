@@ -1,3 +1,4 @@
+using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using System.Collections.Generic;
@@ -19,5 +20,10 @@ public sealed record ContentSearchRequest
 	/// Text to find and the rules it is compared by.
 	/// </summary>
 	public required TextQuery Query { get; init; }
+
+	/// <summary>
+	/// What to look into in each object.
+	/// </summary>
+	public required ContentSearchScopes Scopes { get; init; }
 	#endregion
 }

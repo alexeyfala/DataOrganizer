@@ -1006,4 +1006,7 @@
   <data name="DatasetChangedAfterSearch" xml:space="preserve">
     <value>The dataset was changed after the search, the hidden value is unavailable</value>
   </data>
+  <data name="NoteMatchNotFound" xml:space="preserve">
+    <value>Match not found, the note was changed after the search</value>
+  </data>
 </root>

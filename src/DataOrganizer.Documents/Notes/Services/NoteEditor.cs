@@ -1,6 +1,8 @@
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Extensions;
 using DataOrganizer.Database.Repository.Interfaces.Database;
 using DataOrganizer.Documents.Notes.Interfaces;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
@@ -25,6 +27,9 @@ internal sealed class NoteEditor : INoteEditor
 	/// <inheritdoc cref="ILogger" />
 	private readonly ILogger _logger;
 
+	/// <inheritdoc cref="IMessenger" />
+	private readonly IMessenger _messenger;
+
 	/// <inheritdoc cref="INoteCipher" />
 	private readonly INoteCipher _noteCipher;
 
@@ -43,6 +48,7 @@ internal sealed class NoteEditor : INoteEditor
 		IDbAccess dbAccess,
 		IDbFailureReporter dbFailureReporter,
 		ILogger logger,
+		IMessenger messenger,
 		INoteCipher noteCipher,
 		INotificationService notification,
 		TimeProvider timeProvider)
@@ -52,6 +58,8 @@ internal sealed class NoteEditor : INoteEditor
 		_dbFailureReporter = dbFailureReporter;
 
 		_logger = logger;
+
+		_messenger = messenger;
 
 		_noteCipher = noteCipher;
 
@@ -120,6 +128,8 @@ internal sealed class NoteEditor : INoteEditor
 
 		// The replaced buffer holds the note itself as long as the object is not encrypted.
 		replaced?.ZeroMemory();
+
+		_messenger.Send(new NoteEditedMessage(item.Id));
 
 		// Stryker disable once Conditional : the text only goes to a notification and the log, which the run ignores
 		string successText = isRemoved

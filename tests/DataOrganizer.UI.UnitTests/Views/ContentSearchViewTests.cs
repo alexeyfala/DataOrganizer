@@ -18,6 +18,7 @@ using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Messages;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
@@ -118,11 +119,12 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel.SearchDatasets" />, <see cref="ContentSearchViewModel.SearchFiles" />: a click turns each
-	/// kind on and off, the chip of the last one stays on, and none of them changes while a search runs.
+	/// <see cref="ContentSearchViewModel.SearchDatasets" />, <see cref="ContentSearchViewModel.SearchFiles" />,
+	/// <see cref="ContentSearchViewModel.SearchNotes" />: a click turns each scope on and off, the chip of the last one stays on,
+	/// and none of them changes while a search runs.
 	/// </summary>
 	[AvaloniaTest]
-	public void Click_On_The_Chips_Chooses_The_Kinds_Between_Searches()
+	public void Click_On_The_Chips_Chooses_The_Scopes_Between_Searches()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose(static builder =>
@@ -158,6 +160,8 @@ internal sealed class ContentSearchViewTests
 
 		window.Click(sut.ContentSearchDatasets);
 
+		window.Click(sut.ContentSearchNotes);
+
 		window.Click(sut.ContentSearchStart);
 
 		Dispatcher
@@ -165,6 +169,8 @@ internal sealed class ContentSearchViewTests
 			.RunJobs();
 
 		window.Click(sut.ContentSearchFiles);
+
+		window.Click(sut.ContentSearchNotes);
 
 		// Assert
 		isLastFilesChipOn
@@ -179,11 +185,19 @@ internal sealed class ContentSearchViewTests
 			.Should()
 			.BeTrue();
 
+		sut.ContentSearchNotes.IsChecked
+			.Should()
+			.BeTrue();
+
 		viewModel.SearchFiles
 			.Should()
 			.BeFalse();
 
 		viewModel.SearchDatasets
+			.Should()
+			.BeTrue();
+
+		viewModel.SearchNotes
 			.Should()
 			.BeTrue();
 	}
@@ -798,6 +812,14 @@ internal sealed class ContentSearchViewTests
 
 		Control row = sut.ContentSearchResults.ContainerFromIndex(index)!;
 
+		RecordTarget[] targets =
+		[
+			EditorTargetFactory.CreateRecordTarget("group", position: 1, query, isGroup: true),
+			EditorTargetFactory.CreateRecordTarget("key", position: 2, query),
+			EditorTargetFactory.CreateRecordTarget(name: null, position: 3, query),
+			EditorTargetFactory.CreateRecordTarget(name: null, position: 3, query, noteOffset: 0)
+		];
+
 		// Act
 		window.Click(row);
 
@@ -810,7 +832,7 @@ internal sealed class ContentSearchViewTests
 
 		matchOpener
 			.Received(1)
-			.Open(dataset, viewModel.Results.Rows[index].CreateTarget(query)!);
+			.Open(dataset, targets[index - 1]);
 	}
 
 	/// <summary>
@@ -896,6 +918,71 @@ internal sealed class ContentSearchViewTests
 			.NotBeNullOrEmpty()
 			.And
 			.NotBe(collapseName);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: the row of a match in the note of a folder shows it highlighted
+	/// after the word for a note, right below the folder, and a double click opens the note.
+	/// </summary>
+	[AvaloniaTest]
+	public void Double_Click_On_The_Note_Of_A_Folder_Opens_It()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(matchOpener));
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		TextQuery query = TextQueryFactory.CreateTextQuery();
+
+		viewModel
+			.Results
+			.Begin(query);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				folder,
+				matches: [new ObjectNoteMatch(SearchResultFactory.CreateTextMatch(offset: 10))])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control row = sut.ContentSearchResults.ContainerFromIndex(1)!;
+
+		string?[] highlighted =
+		[
+			.. row
+				.GetVisualDescendants()
+				.OfType<TextBlock>()
+				.SelectMany(static x => x.Inlines ?? [])
+				.OfType<Run>()
+				.Where(static x => x.Background == TextHighlight.Brush)
+				.Select(static x => x.Text)
+		];
+
+		// Act
+		window.Click(row);
+
+		window.Click(row);
+
+		// Assert
+		highlighted
+			.Should()
+			.Equal("needle");
+
+		matchOpener.Received(1).OpenNote(
+			folder,
+			query,
+			10);
 	}
 
 	/// <summary>
@@ -1836,6 +1923,82 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchResults.SelectedItem
 			.Should()
 			.BeSameAs(selected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.ToggleExpandedCommand" />: the object at the top of the list stays there as it is
+	/// collapsed and expanded again, though the selected row lies far below it.
+	/// </summary>
+	[AvaloniaTest]
+	public void ToggleExpandedCommand_Leaves_The_List_Away_From_The_Selected_Row()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut, height: 200.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		ListBox list = sut.ContentSearchResults;
+
+		list.SelectedIndex = 80;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		list.Scroll!.Offset = default;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		object first = viewModel.Results.Rows[0];
+
+		// Act
+		viewModel
+			.Results
+			.ToggleExpandedCommand
+			.Execute(first);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		double offsetCollapsed = list.Scroll.Offset.Y;
+
+		viewModel
+			.Results
+			.ToggleExpandedCommand
+			.Execute(first);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		double offsetExpanded = list.Scroll.Offset.Y;
+
+		// Assert
+		offsetCollapsed
+			.Should()
+			.Be(0.0);
+
+		offsetExpanded
+			.Should()
+			.Be(0.0);
 	}
 	#endregion
 

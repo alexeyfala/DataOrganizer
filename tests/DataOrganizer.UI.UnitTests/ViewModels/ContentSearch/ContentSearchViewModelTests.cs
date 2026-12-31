@@ -9,6 +9,7 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Messages;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
@@ -289,47 +290,6 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel" />: the stored kinds of objects come back, and without any the files are searched, as
-	/// at the first start.
-	/// </summary>
-	[TestCase(true, true, true)]
-	[TestCase(false, true, false)]
-	[TestCase(false, false, true)]
-	public void Constructor_Takes_The_Stored_Kinds(
-		bool storedFiles,
-		bool storedDatasets,
-		bool expectedFiles)
-	{
-		// Arrange
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
-
-			windowSettings
-				.Read<ContentSearchViewSettings>()
-				.Returns(new ContentSearchViewSettings
-				{
-					SearchDatasets = storedDatasets,
-					SearchFiles = storedFiles
-				});
-
-			builder.RegisterInstance(windowSettings);
-		});
-
-		// Act
-		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
-
-		// Assert
-		sut.SearchDatasets
-			.Should()
-			.Be(storedDatasets);
-
-		sut.SearchFiles
-			.Should()
-			.Be(expectedFiles);
-	}
-
-	/// <summary>
 	/// <see cref="ContentSearchViewModel" />: the stored parameters of the search come back.
 	/// </summary>
 	[TestCase(true, false)]
@@ -363,6 +323,54 @@ internal sealed class ContentSearchViewModelTests
 		sut.WholeWord
 			.Should()
 			.Be(wholeWord);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel" />: the stored scopes come back, and without any the files are searched, as at the
+	/// first start.
+	/// </summary>
+	[TestCase(true, true, false, true)]
+	[TestCase(false, true, false, false)]
+	[TestCase(false, false, true, false)]
+	[TestCase(false, false, false, true)]
+	public void Constructor_Takes_The_Stored_Scopes(
+		bool storedFiles,
+		bool storedDatasets,
+		bool storedNotes,
+		bool expectedFiles)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
+
+			windowSettings
+				.Read<ContentSearchViewSettings>()
+				.Returns(new ContentSearchViewSettings
+				{
+					SearchDatasets = storedDatasets,
+					SearchFiles = storedFiles,
+					SearchNotes = storedNotes
+				});
+
+			builder.RegisterInstance(windowSettings);
+		});
+
+		// Act
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		// Assert
+		sut.SearchDatasets
+			.Should()
+			.Be(storedDatasets);
+
+		sut.SearchFiles
+			.Should()
+			.Be(expectedFiles);
+
+		sut.SearchNotes
+			.Should()
+			.Be(storedNotes);
 	}
 
 	/// <summary>
@@ -426,11 +434,12 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window keeps the kinds of objects chosen by the chips.
+	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window keeps the scopes chosen by the chips.
 	/// </summary>
-	[TestCase(true)]
-	[TestCase(false)]
-	public void Dispose_Saves_The_Kinds(bool searchFiles)
+	[TestCase(true, false)]
+	[TestCase(false, false)]
+	[TestCase(false, true)]
+	public void Dispose_Saves_The_Scopes(bool searchFiles, bool searchNotes)
 	{
 		// Arrange
 		IWindowSettingsStore windowSettings = Substitute.For<IWindowSettingsStore>();
@@ -450,13 +459,20 @@ internal sealed class ContentSearchViewModelTests
 				.Execute(null);
 		}
 
+		if (searchNotes)
+		{
+			sut
+				.ToggleNotesCommand
+				.Execute(null);
+		}
+
 		// Act
 		sut.Dispose();
 
 		// Assert
 		windowSettings
 			.Received(1)
-			.Write(Arg.Is<ContentSearchViewSettings>(x => x.SearchDatasets && x.SearchFiles == searchFiles));
+			.Write(Arg.Is<ContentSearchViewSettings>(x => x.SearchDatasets && x.SearchFiles == searchFiles && x.SearchNotes == searchNotes));
 	}
 
 	/// <summary>
@@ -865,6 +881,61 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.Receive(NoteEditedMessage)" />: an object whose note was edited after the search is
+	/// marked when the search looked into the notes, whatever the chips choose since.
+	/// </summary>
+	[Test]
+	public async Task Receive_NoteEdited_Marks_The_Object_Of_A_Search_In_Notes([Values] bool searchNotes)
+	{
+		// Arrange
+		Action<ContentSearchReport>? report = null;
+
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Any<ContentSearchRequest>(), Arg.Do<Action<ContentSearchReport>>(x => report = x))
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		sut.SearchNotes = searchNotes;
+
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		report!(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(folder, matchCount: 1)));
+
+		sut.SearchNotes = !searchNotes;
+
+		// Act
+		sut.Receive(new NoteEditedMessage(folder.Id));
+
+		// Assert
+		sut.Results.Rows.OfType<FoundObjectRowViewModel>().Select(static x => x.IsChangedAfterSearch)
+			.Should()
+			.Equal(searchNotes);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.Receive(ObjectDeletedMessage)" />: the text selected in a deleted decrypted file
 	/// leaves the search box; the text of a plain file and of a file that stays do not.
 	/// </summary>
@@ -1177,10 +1248,10 @@ internal sealed class ContentSearchViewModelTests
 
 	/// <summary>
 	/// <see cref="ContentSearchViewModel.SearchCommand" />: with checks only the checked objects are searched, a folder with
-	/// everything inside it; the white space of the query stays.
+	/// everything inside it, and a folder checked in part is not; the white space of the query stays.
 	/// </summary>
 	[Test]
-	public async Task SearchCommand_Searches_Only_The_Checked_Files()
+	public async Task SearchCommand_Searches_Only_The_Checked_Objects()
 	{
 		// Arrange
 		ContentSearchRequest? request = null;
@@ -1203,7 +1274,7 @@ internal sealed class ContentSearchViewModelTests
 
 			session
 				.Hierarchy
-				.AddRange([ItemDtoFactory.CreateFileDto(), folder]);
+				.Add(ItemDtoFactory.CreateFolderDto(children: [ItemDtoFactory.CreateFileDto(), folder]));
 
 			builder.RegisterInstance(runner);
 
@@ -1232,7 +1303,7 @@ internal sealed class ContentSearchViewModelTests
 		// Assert
 		request!.Objects
 			.Should()
-			.Equal(first, second);
+			.Equal(folder, first, second);
 
 		request.Query.Text
 			.Should()
@@ -1240,68 +1311,11 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel.SearchCommand" />: the chips choose the kinds of the objects to search.
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: without checks every object is searched in the order of the tree, a
+	/// folder before what is inside it.
 	/// </summary>
 	[Test]
-	public async Task SearchCommand_Searches_The_Chosen_Kinds([Values] bool searchFiles)
-	{
-		// Arrange
-		ContentSearchRequest? request = null;
-
-		FileDto file = ItemDtoFactory.CreateFileDto();
-
-		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
-
-		using AutoMock mock = AutoMock.GetLoose(builder =>
-		{
-			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
-
-			runner
-				.RunAsync(Arg.Do<ContentSearchRequest>(x => request = x), Arg.Any<Action<ContentSearchReport>>())
-				.Returns(Task.CompletedTask);
-
-			WorkSession session = new();
-
-			session
-				.Hierarchy
-				.Add(ItemDtoFactory.CreateFolderDto(children: [file, dataset]));
-
-			builder.RegisterInstance(runner);
-
-			builder
-				.RegisterInstance(session)
-				.AsImplementedInterfaces();
-
-			builder
-				.RegisterType<CheckMarks>()
-				.As<ICheckMarks>();
-		});
-
-		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
-
-		sut.Text = "needle";
-
-		sut.SearchDatasets = true;
-
-		sut.SearchFiles = searchFiles;
-
-		// Act
-		await sut
-			.SearchCommand
-			.ExecuteAsync(null);
-
-		// Assert
-		request!.Objects
-			.Should()
-			.Equal(searchFiles ? [file, dataset] : [dataset]);
-	}
-
-	/// <summary>
-	/// <see cref="ContentSearchViewModel.SearchCommand" />: without checks every text file is searched in the order of the
-	/// tree.
-	/// </summary>
-	[Test]
-	public async Task SearchCommand_Searches_The_Text_Files_Of_The_Tree_In_Its_Order()
+	public async Task SearchCommand_Searches_The_Objects_Of_The_Tree_In_Its_Order()
 	{
 		// Arrange
 		ContentSearchRequest? request = null;
@@ -1314,6 +1328,8 @@ internal sealed class ContentSearchViewModelTests
 
 		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
 
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(children: [first, dataset, second]);
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
@@ -1326,7 +1342,7 @@ internal sealed class ContentSearchViewModelTests
 
 			session
 				.Hierarchy
-				.AddRange([ItemDtoFactory.CreateFolderDto(children: [first, dataset, second]), last]);
+				.AddRange([folder, last]);
 
 			builder.RegisterInstance(runner);
 
@@ -1351,7 +1367,64 @@ internal sealed class ContentSearchViewModelTests
 		// Assert
 		request!.Objects
 			.Should()
-			.Equal(first, second, last);
+			.Equal(folder, first, dataset, second, last);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.SearchCommand" />: the chips choose what the search looks into.
+	/// </summary>
+	[TestCase(true, false, false, ContentSearchScopes.Files)]
+	[TestCase(false, true, false, ContentSearchScopes.Datasets)]
+	[TestCase(false, false, true, ContentSearchScopes.Notes)]
+	[TestCase(true, true, true, ContentSearchScopes.Datasets | ContentSearchScopes.Files | ContentSearchScopes.Notes)]
+	public async Task SearchCommand_Takes_The_Chosen_Scopes(
+		bool searchFiles,
+		bool searchDatasets,
+		bool searchNotes,
+		ContentSearchScopes expected)
+	{
+		// Arrange
+		ContentSearchRequest? request = null;
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IContentSearchRunner runner = Substitute.For<IContentSearchRunner>();
+
+			runner
+				.RunAsync(Arg.Do<ContentSearchRequest>(x => request = x), Arg.Any<Action<ContentSearchReport>>())
+				.Returns(Task.CompletedTask);
+
+			builder.RegisterInstance(runner);
+
+			builder
+				.RegisterType<CheckMarks>()
+				.As<ICheckMarks>();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.Text = "needle";
+
+		sut.SearchDatasets = searchDatasets;
+
+		sut.SearchFiles = searchFiles;
+
+		sut.SearchNotes = searchNotes;
+
+		// Act
+		await sut
+			.SearchCommand
+			.ExecuteAsync(null);
+
+		// Assert
+		request!.Scopes
+			.Should()
+			.Be(expected);
 	}
 
 	/// <summary>
@@ -1693,11 +1766,12 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel.ToggleDatasetsCommand" />, <see cref="ContentSearchViewModel.ToggleFilesCommand" />: each
-	/// kind turns on and off on its own, but the last one stays on.
+	/// <see cref="ContentSearchViewModel.ToggleDatasetsCommand" />, <see cref="ContentSearchViewModel.ToggleFilesCommand" />,
+	/// <see cref="ContentSearchViewModel.ToggleNotesCommand" />: each scope turns on and off on its own, but the last one stays
+	/// on.
 	/// </summary>
 	[Test]
-	public void ToggleDatasetsCommand_And_ToggleFilesCommand_Keep_One_Kind_On()
+	public void ToggleDatasetsCommand_ToggleFilesCommand_And_ToggleNotesCommand_Keep_One_Scope_On()
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
@@ -1725,6 +1799,20 @@ internal sealed class ContentSearchViewModelTests
 			.ToggleDatasetsCommand
 			.Execute(null);
 
+		bool areDatasetsKept = sut.SearchDatasets;
+
+		sut
+			.ToggleNotesCommand
+			.Execute(null);
+
+		sut
+			.ToggleDatasetsCommand
+			.Execute(null);
+
+		sut
+			.ToggleNotesCommand
+			.Execute(null);
+
 		// Assert
 		areFilesKept
 			.Should()
@@ -1734,11 +1822,19 @@ internal sealed class ContentSearchViewModelTests
 			.Should()
 			.BeTrue();
 
+		areDatasetsKept
+			.Should()
+			.BeTrue();
+
 		sut.SearchFiles
 			.Should()
 			.BeFalse();
 
 		sut.SearchDatasets
+			.Should()
+			.BeFalse();
+
+		sut.SearchNotes
 			.Should()
 			.BeTrue();
 	}

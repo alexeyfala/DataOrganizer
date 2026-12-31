@@ -3,6 +3,7 @@ using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Database.Entities.Enums;
+using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Messages;
@@ -510,6 +511,60 @@ internal sealed class ContentSearchResultsViewModelTests
 		sut.Rows.OfType<FoundObjectRowViewModel>().Select(static x => x.IsChangedAfterSearch)
 			.Should()
 			.Equal(true, false);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.MarkNoteChanged" />: an object whose note was edited is marked, in the list or
+	/// still to come to it, until the next search; its contents are not taken for changed, so its hidden values still open.
+	/// </summary>
+	[Test]
+	public void MarkNoteChanged_Marks_The_Object_But_Not_Its_Contents([Values] bool isFoundBefore)
+	{
+		// Arrange
+		FileDto edited = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		ContentSearchReport report = SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(edited, matchCount: 1));
+
+		// Nobody shows the dataset.
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder.RegisterInstance<IMessenger>(new StrongReferenceMessenger()));
+
+		using ContentSearchResultsViewModel sut = mock.Create<ContentSearchResultsViewModel>();
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		if (isFoundBefore)
+		{
+			sut.Add(report);
+		}
+
+		// Act
+		sut.MarkNoteChanged(edited.Id);
+
+		if (!isFoundBefore)
+		{
+			sut.Add(report);
+		}
+
+		bool isMarked = sut.Rows.OfType<FoundObjectRowViewModel>().Single().IsChangedAfterSearch;
+
+		bool areContentsChanged = sut.IsChanged(edited.Id);
+
+		sut.Begin(TextQueryFactory.CreateTextQuery());
+
+		sut.Add(report);
+
+		// Assert
+		isMarked
+			.Should()
+			.BeTrue();
+
+		areContentsChanged
+			.Should()
+			.BeFalse();
+
+		sut.Rows.OfType<FoundObjectRowViewModel>().Single().IsChangedAfterSearch
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>

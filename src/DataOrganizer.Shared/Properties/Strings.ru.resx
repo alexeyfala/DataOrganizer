@@ -1026,4 +1026,7 @@
   <data name="DatasetChangedAfterSearch" xml:space="preserve">
     <value>Набор изменён после поиска, скрытое значение недоступно</value>
   </data>
+  <data name="NoteMatchNotFound" xml:space="preserve">
+    <value>Совпадение не найдено, примечание изменено после поиска</value>
+  </data>
 </root>

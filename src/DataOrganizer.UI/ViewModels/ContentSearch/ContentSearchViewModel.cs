@@ -1,12 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Messages;
+using DataOrganizer.Documents.Notes.Messages;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -43,12 +43,13 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
 
 /// <summary>
-/// View model of the panel that searches the contents of the files and the datasets.
+/// View model of the panel that searches the contents of the files and the datasets and the notes.
 /// </summary>
 internal sealed partial class ContentSearchViewModel :
 	ObservableDisposableBase,
 	IRecipient<DatasetValuesHiddenMessage>,
 	IRecipient<FileContentsEditedMessage>,
+	IRecipient<NoteEditedMessage>,
 	IRecipient<ObjectDeletedMessage>,
 	IRecipient<ShowProgressBarMessage>
 {
@@ -84,6 +85,7 @@ internal sealed partial class ContentSearchViewModel :
 	[NotifyCanExecuteChangedFor(nameof(ToggleDatasetsCommand))]
 	[NotifyCanExecuteChangedFor(nameof(ToggleFilesCommand))]
 	[NotifyCanExecuteChangedFor(nameof(ToggleMatchCaseCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ToggleNotesCommand))]
 	[NotifyCanExecuteChangedFor(nameof(ToggleWholeWordCommand))]
 	public partial bool IsSearching { get; private set; }
 
@@ -104,6 +106,10 @@ internal sealed partial class ContentSearchViewModel :
 	/// <inheritdoc cref="ContentSearchViewSettings.SearchFiles" />
 	[ObservableProperty]
 	public partial bool SearchFiles { get; set; }
+
+	/// <inheritdoc cref="ContentSearchViewSettings.SearchNotes" />
+	[ObservableProperty]
+	public partial bool SearchNotes { get; set; }
 
 	/// <summary>
 	/// Text typed into the search box.
@@ -180,14 +186,12 @@ internal sealed partial class ContentSearchViewModel :
 	private void Hide() => IsOpen = false;
 
 	/// <summary>
-	/// Opens the file of a match on the match; the row of an object opens nothing.
+	/// Opens a match in its file or its note; the row of an object opens nothing.
 	/// </summary>
 	[RelayCommand]
 	private void OpenMatch(ContentSearchRowViewModelBase? row)
 	{
-		if (row is not { Item: FileDto file }
-			|| Results.Query is not { } query
-			|| row.CreateTarget(query) is not { } target)
+		if (row is not MatchRowViewModelBase match || Results.Query is not { } query)
 		{
 			return;
 		}
@@ -199,11 +203,11 @@ internal sealed partial class ContentSearchViewModel :
 			return;
 		}
 
-		_matchOpener.Open(file, target);
+		match.Open(_matchOpener, query);
 	}
 
 	/// <summary>
-	/// Searches the checked objects of the chosen kinds, or all of them without checks, for <see cref="Text" /> in place of
+	/// Searches the chosen scopes of the checked objects, or of all of them without checks, for <see cref="Text" /> in place of
 	/// the running search.
 	/// </summary>
 	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSearch))]
@@ -224,8 +228,11 @@ internal sealed partial class ContentSearchViewModel :
 				MatchCase = MatchCase,
 				Text = text,
 				WholeWord = WholeWord
-			}
+			},
+			Scopes = GetScopes()
 		};
+
+		_searchedScopes = request.Scopes;
 
 		Results.Begin(request.Query);
 
@@ -292,7 +299,7 @@ internal sealed partial class ContentSearchViewModel :
 	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
 	private void ToggleDatasets()
 	{
-		if (KeepsLastKind(SearchDatasets, nameof(SearchDatasets)))
+		if (KeepsLastScope(ContentSearchScopes.Datasets, nameof(SearchDatasets)))
 		{
 			return;
 		}
@@ -306,7 +313,7 @@ internal sealed partial class ContentSearchViewModel :
 	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
 	private void ToggleFiles()
 	{
-		if (KeepsLastKind(SearchFiles, nameof(SearchFiles)))
+		if (KeepsLastScope(ContentSearchScopes.Files, nameof(SearchFiles)))
 		{
 			return;
 		}
@@ -319,6 +326,20 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
 	private void ToggleMatchCase() => MatchCase = !MatchCase;
+
+	/// <summary>
+	/// Turns <see cref="SearchNotes" /> on and off.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanChangeParameters))]
+	private void ToggleNotes()
+	{
+		if (KeepsLastScope(ContentSearchScopes.Notes, nameof(SearchNotes)))
+		{
+			return;
+		}
+
+		SearchNotes = !SearchNotes;
+	}
 
 	/// <summary>
 	/// Turns <see cref="WholeWord" /> on and off.
@@ -374,6 +395,11 @@ internal sealed partial class ContentSearchViewModel :
 	private int _actionsInProgress;
 
 	/// <summary>
+	/// What the last search looks into.
+	/// </summary>
+	private ContentSearchScopes _searchedScopes;
+
+	/// <summary>
 	/// File that <see cref="Text" /> was selected in; <c>null</c> once the text is another one.
 	/// </summary>
 	private FileDto? _textFile;
@@ -382,7 +408,7 @@ internal sealed partial class ContentSearchViewModel :
 	#region Constructors
 	/// <summary>
 	/// Reads the settings kept from the last start; a height that is missing or cannot size a view is the default one, and
-	/// without a kind of objects the files are searched.
+	/// without a chosen scope the files are searched.
 	/// </summary>
 	public ContentSearchViewModel(
 		ICheckMarks checkMarks,
@@ -426,7 +452,9 @@ internal sealed partial class ContentSearchViewModel :
 
 		SearchDatasets = settings.SearchDatasets;
 
-		SearchFiles = settings.SearchFiles || !settings.SearchDatasets;
+		SearchNotes = settings.SearchNotes;
+
+		SearchFiles = settings.SearchFiles || !(SearchDatasets || SearchNotes);
 
 		WholeWord = settings.WholeWord;
 
@@ -472,6 +500,17 @@ internal sealed partial class ContentSearchViewModel :
 
 	/// <inheritdoc />
 	public void Receive(FileContentsEditedMessage message) => _dispatcher.Post(() => Results.MarkChanged(message.FileId));
+
+	/// <inheritdoc />
+	public void Receive(NoteEditedMessage message)
+	{
+		if (!_searchedScopes.HasFlag(ContentSearchScopes.Notes))
+		{
+			return;
+		}
+
+		Results.MarkNoteChanged(message.ItemId);
+	}
 
 	/// <inheritdoc />
 	public void Receive(ObjectDeletedMessage message)
@@ -553,7 +592,7 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
-	/// Validates the commands of the parameters and of the kinds of objects: those of a running search stay as they are.
+	/// Validates the commands of the parameters and of the scopes: those of a running search stay as they are.
 	/// </summary>
 	private bool CanChangeParameters() => !IsSearching;
 
@@ -627,26 +666,25 @@ internal sealed partial class ContentSearchViewModel :
 		[
 			.. (checkedObjects.Count > 0 ? checkedObjects : hierarchy)
 				.FlattenInOrder()
-				.Where(x => IsSearched(x.Kind))
 		];
 	}
 
 	/// <summary>
-	/// Whether the objects of a kind are chosen for the search.
+	/// Returns what the chips choose to look into.
 	/// </summary>
-	private bool IsSearched(EntityKind kind) => kind switch
+	private ContentSearchScopes GetScopes()
 	{
-		EntityKind.Dataset => SearchDatasets,
-		EntityKind.File => SearchFiles,
-		_ => false
-	};
+		return (SearchDatasets ? ContentSearchScopes.Datasets : ContentSearchScopes.None)
+			| (SearchFiles ? ContentSearchScopes.Files : ContentSearchScopes.None)
+			| (SearchNotes ? ContentSearchScopes.Notes : ContentSearchScopes.None);
+	}
 
 	/// <summary>
-	/// Whether a kind of objects that <paramref name="isOn" /> has to stay on as the last one.
+	/// Whether <paramref name="scope" /> is the last chosen one, which has to stay on.
 	/// </summary>
-	private bool KeepsLastKind(bool isOn, string propertyName)
+	private bool KeepsLastScope(ContentSearchScopes scope, string propertyName)
 	{
-		if (!isOn || (SearchDatasets && SearchFiles))
+		if (GetScopes() != scope)
 		{
 			return false;
 		}
@@ -670,6 +708,7 @@ internal sealed partial class ContentSearchViewModel :
 				MatchCase = MatchCase,
 				SearchDatasets = SearchDatasets,
 				SearchFiles = SearchFiles,
+				SearchNotes = SearchNotes,
 				WholeWord = WholeWord
 			});
 		}
