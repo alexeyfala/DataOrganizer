@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.ContentSearch.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
@@ -59,6 +61,11 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	/// </summary>
 	[ObservableProperty]
 	public partial DatasetRecordBase? SelectedRecord { get; set; }
+
+	/// <summary>
+	/// Records for the view to show in the middle of the list.
+	/// </summary>
+	public IObservable<DatasetRecordBase> ShowRecordSignal => _showRecordSignal;
 
 	/// <summary>
 	/// The record at the top of the list and how far the list is scrolled into it.
@@ -519,6 +526,9 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	/// </summary>
 	private readonly Subject<DatasetRecordBase> _scrollToRecordSignal = new();
 
+	/// <inheritdoc cref="ShowRecordSignal" />
+	private readonly Subject<DatasetRecordBase> _showRecordSignal = new();
+
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
 
@@ -538,6 +548,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 		IDbFailureReporter dbFailureReporter,
 		IDispatcherAccessor dispatcher,
 		IEditorStateStore editorStateStore,
+		IEditorTargets editorTargets,
 		IFileContentsOpener fileContentsOpener,
 		IFileContentsWriter fileContentsWriter,
 		IJsonSerializer jsonSerializer,
@@ -549,6 +560,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 		ITextInputPrompt textInputPrompt) : base(
 			dbFailureReporter,
 			editorStateStore,
+			editorTargets,
 			fileContentsOpener,
 			fileContentsWriter,
 			jsonSerializer,
@@ -569,6 +581,8 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 		_disposables.Add(_highlightSignal);
 
 		_disposables.Add(_scrollToRecordSignal);
+
+		_disposables.Add(_showRecordSignal);
 	}
 	#endregion
 
@@ -842,6 +856,28 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 				WithinRecordOffset = 0.0
 			}).ConfigureAwait(true);
 		}
+	}
+
+	/// <inheritdoc />
+	protected override bool TryShow(EditorTargetBase target)
+	{
+		if (target is not RecordTarget recordTarget || RecordTargetFinder.Find(Records, recordTarget) is not { } record)
+		{
+			return false;
+		}
+
+		bool isExpanded = DatasetRecordTree.ExpandGroupsAround(Records, record);
+
+		SelectedRecord = record;
+
+		_showRecordSignal.OnNext(record);
+
+		if (isExpanded)
+		{
+			_exceptionHandler.Watch(SaveContentsAsync(FileContentsChange.View));
+		}
+
+		return true;
 	}
 	#endregion
 

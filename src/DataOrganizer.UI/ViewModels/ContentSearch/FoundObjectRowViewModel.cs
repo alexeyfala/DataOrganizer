@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Extensions;
 using System.Collections.Generic;
@@ -72,6 +73,9 @@ internal sealed partial class FoundObjectRowViewModel : ContentSearchRowViewMode
 	#endregion
 
 	#region Methods
+	/// <inheritdoc />
+	public override EditorTargetBase? CreateTarget(TextQuery query) => null;
+
 	/// <summary>
 	/// Raises the change of <see cref="Name" /> after the object was renamed.
 	/// </summary>

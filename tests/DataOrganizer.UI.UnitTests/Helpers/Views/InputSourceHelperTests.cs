@@ -96,5 +96,54 @@ internal sealed class InputSourceHelperTests
 			.Should()
 			.BeTrue();
 	}
+
+	/// <summary>
+	/// <see cref="InputSourceHelper.IsOnButton" />: only the content of a button or of a link inside the element lies on one, not
+	/// the element itself nor a button around it.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsOnButton_Finds_The_Buttons_Inside_The_Element()
+	{
+		// Arrange
+		Border inButton = new();
+
+		Border inLink = new();
+
+		Border beside = new();
+
+		StackPanel element = new()
+		{
+			Children =
+			{
+				new Button
+				{
+					Content = inButton
+				},
+				new HyperlinkButton
+				{
+					Content = inLink
+				},
+				beside
+			}
+		};
+
+		HeadlessWindow.Show(new Button
+		{
+			Content = element
+		});
+
+		// Act
+		bool[] results =
+		[
+			InputSourceHelper.IsOnButton(element, inButton),
+			InputSourceHelper.IsOnButton(element, inLink),
+			InputSourceHelper.IsOnButton(element, beside)
+		];
+
+		// Assert
+		results
+			.Should()
+			.Equal(true, true, false);
+	}
 	#endregion
 }

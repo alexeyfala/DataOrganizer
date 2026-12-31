@@ -7,9 +7,7 @@ using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.Editor.Services;
-using DataOrganizer.Documents.TextProcessing.Dto;
-using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
-using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Interfaces;
@@ -70,10 +68,7 @@ internal sealed class MatchOpenerTests
 		MatchOpener sut = mock.Create<MatchOpener>();
 
 		// Act
-		sut.Open(
-			file,
-			SearchResultFactory.CreateTextMatch(),
-			TextQueryFactory.CreateTextQuery());
+		sut.Open(file, EditorTargetFactory.CreateRecordTarget());
 
 		// Assert
 		opened
@@ -95,9 +90,9 @@ internal sealed class MatchOpenerTests
 		// Arrange
 		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: status);
 
-		TextQuery query = TextQueryFactory.CreateTextQuery();
+		RecordTarget target = EditorTargetFactory.CreateRecordTarget();
 
-		List<TextTarget?> taken = [];
+		List<EditorTargetBase?> taken = [];
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -123,19 +118,12 @@ internal sealed class MatchOpenerTests
 		MatchOpener sut = mock.Create<MatchOpener>();
 
 		// Act
-		sut.Open(
-			file,
-			SearchResultFactory.CreateTextMatch(offset: 12),
-			query);
+		sut.Open(file, target);
 
 		// Assert
 		taken
 			.Should()
-			.Equal(new TextTarget
-			{
-				Offset = 12,
-				Query = query
-			});
+			.Equal(target);
 	}
 	#endregion
 }

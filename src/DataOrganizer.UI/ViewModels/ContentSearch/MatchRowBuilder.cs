@@ -33,14 +33,16 @@ internal static class MatchRowBuilder
 				case GroupMatch group:
 					current = group.Group;
 
-					yield return new GroupRowViewModel(
+					GroupRowViewModel groupRow = new(
 						item,
 						group.Group,
 						group.IsNameMatch ? query : null);
 
+					yield return groupRow;
+
 					if (group.NoteMatch is { } groupNote)
 					{
-						yield return new NoteMatchRowViewModel(item, level: 1, groupNote);
+						yield return new NoteMatchRowViewModel(groupRow, groupNote);
 					}
 
 					break;
@@ -61,7 +63,7 @@ internal static class MatchRowBuilder
 
 					if (record.NoteMatch is { } recordNote)
 					{
-						yield return new NoteMatchRowViewModel(item, row.Level + 1, recordNote);
+						yield return new NoteMatchRowViewModel(row, recordNote);
 					}
 
 					break;

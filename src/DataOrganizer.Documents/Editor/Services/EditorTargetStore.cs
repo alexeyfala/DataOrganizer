@@ -12,14 +12,14 @@ internal sealed class EditorTargetStore : IEditorTargetRecorder, IEditorTargets
 	/// <summary>
 	/// Places to show by the identifier of the file.
 	/// </summary>
-	private readonly Dictionary<Guid, TextTarget> _targets = [];
+	private readonly Dictionary<Guid, EditorTargetBase> _targets = [];
 	#endregion
 
 	#region Methods
 	/// <inheritdoc />
-	public void Set(Guid fileId, TextTarget target) => _targets[fileId] = target;
+	public void Set(Guid fileId, EditorTargetBase target) => _targets[fileId] = target;
 
 	/// <inheritdoc />
-	public TextTarget? Take(Guid fileId) => _targets.Remove(fileId, out TextTarget? target) ? target : null;
+	public EditorTargetBase? Take(Guid fileId) => _targets.Remove(fileId, out EditorTargetBase? target) ? target : null;
 	#endregion
 }

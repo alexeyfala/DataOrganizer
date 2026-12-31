@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless.NUnit;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
@@ -93,6 +94,8 @@ internal sealed class DatasetScrollBehaviorTests
 		Border border = new();
 
 		border.Bind(Layoutable.HeightProperty, new ReflectionBinding(nameof(ValueRecord.Value)));
+
+		DatasetSelectionBehavior.SetIsRow(border, true);
 
 		return border;
 	});
@@ -1516,6 +1519,223 @@ internal sealed class DatasetScrollBehaviorTests
 		FindNestedRecordTop(scrollViewer, group.Children[^1])
 			.Should()
 			.BeApproximately(scrollViewer.Viewport.Height - 40.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ShowRecordSignal" />: a record above the list, in view or below it comes to the middle.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowRecordSignal_Brings_A_Record_To_The_Middle([Values(0, TopRecordIndex, RecordCount - 1)] int topIndex)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ShowRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		ScrollToRecord(scrollViewer, topIndex);
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		// The record is 65 high.
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately((scrollViewer.Viewport.Height - 65.0) / 2.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ShowRecordSignal" />: a record higher than the list comes with its start to the top.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowRecordSignal_Shows_A_Record_Higher_Than_The_List_From_Its_Start()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		string[] heights = [.. Heights];
+
+		heights[TopRecordIndex] = "300";
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ShowRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		// Act
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Assert
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately(0.0, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ShowRecordSignal" />: a record that comes before the behavior is enabled is shown in
+	/// place of <see cref="DatasetScrollBehavior.ViewState" />, and its place is reported at once, without a scroll by the user.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowRecordSignal_Takes_The_Place_Of_The_View_State()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ShowRecordSignal = signal,
+			TimeProvider = time,
+			ViewState = new DatasetEditorState
+			{
+				TopRecordIndex = 10,
+				WithinRecordOffset = WithinRecordOffset
+			}
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Show(scrollViewer);
+
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Act
+		sut.IsEnabled = true;
+
+		// Assert
+		// The record is 65 high.
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately((scrollViewer.Viewport.Height - 65.0) / 2.0, 0.5);
+
+		// Two records, 50 and 35 high, are above it, and the list starts inside the upper one.
+		sut.ViewState!.Value.TopRecordIndex
+			.Should()
+			.Be(TopRecordIndex - 2);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetScrollBehavior.ShowRecordSignal" />: a record that comes while the list is out of sight, as in a tab
+	/// the user has left, is shown once the list is.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowRecordSignal_Waits_For_A_List_Out_Of_Sight()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using Subject<DatasetRecordBase> signal = new();
+
+		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = new ItemsControl
+			{
+				ItemsPanel = RecordsPanel,
+				ItemsSource = records,
+				ItemTemplate = RecordTemplate
+			}
+		};
+
+		DatasetScrollBehavior sut = new()
+		{
+			ShowRecordSignal = signal,
+			TimeProvider = time
+		};
+
+		Interaction
+			.GetBehaviors(scrollViewer)
+			.Add(sut);
+
+		Window window = Show(scrollViewer);
+
+		sut.IsEnabled = true;
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		signal.OnNext(records[TopRecordIndex]);
+
+		// Act
+		window.Content = scrollViewer;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		// The record is 65 high.
+		FindRecordTop(scrollViewer, TopRecordIndex)
+			.Should()
+			.BeApproximately((scrollViewer.Viewport.Height - 65.0) / 2.0, 0.5);
 	}
 	#endregion
 

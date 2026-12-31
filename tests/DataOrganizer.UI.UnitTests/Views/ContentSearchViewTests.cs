@@ -20,6 +20,7 @@ using DataOrganizer.Documents.ContentSearch.Interfaces;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
@@ -644,6 +645,55 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a double click on a button inside a row, of the copy or of the
+	/// eye, works the button alone.
+	/// </summary>
+	[AvaloniaTest]
+	public void Double_Click_On_A_Button_Of_A_Row_Opens_Nothing([Values] bool onEye)
+	{
+		// Arrange
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(matchOpener));
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				matches: [SearchResultFactory.CreateRecordMatch(key: null, value: null)])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Button button = sut
+			.ContentSearchResults
+			.ContainerFromIndex(1)!
+			.GetVisualDescendants()
+			.OfType<Button>()
+			.Single(x => x.IsEffectivelyVisible && (x is ToggleButton) == onEye);
+
+		// Act
+		window.Click(button);
+
+		window.Click(button);
+
+		// Assert
+		matchOpener
+			.DidNotReceiveWithAnyArgs()
+			.Open(default!, default!);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a double click beside the text of a match opens the match.
 	/// </summary>
 	[AvaloniaTest]
@@ -664,7 +714,9 @@ internal sealed class ContentSearchViewTests
 
 		TextQuery query = TextQueryFactory.CreateTextQuery();
 
-		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2);
+		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(
+			file,
+			matches: [SearchResultFactory.CreateTextMatch(), SearchResultFactory.CreateTextMatch(offset: 10)]);
 
 		viewModel
 			.Results
@@ -687,10 +739,78 @@ internal sealed class ContentSearchViewTests
 		window.Click(row);
 
 		// Assert
-		matchOpener.Received(1).Open(
-			file,
-			(TextMatch)result.Matches[1],
-			query);
+		matchOpener
+			.Received(1)
+			.Open(file, EditorTargetFactory.CreateTextTarget(query, offset: 10));
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.OpenMatchCommand" />: a double click on the row of a group, of a record with a key or
+	/// without one, or of a match in a note opens the dataset at its place.
+	/// </summary>
+	[AvaloniaTest]
+	public void Double_Click_On_A_Row_Of_A_Dataset_Opens_It([Values(1, 2, 3, 4)] int index)
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		IMatchOpener matchOpener = Substitute.For<IMatchOpener>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			builder.RegisterInstance(matchOpener);
+
+			// The rows of a dataset ask its editor what it shows.
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>();
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		TextQuery query = TextQueryFactory.CreateTextQuery();
+
+		viewModel
+			.Results
+			.Begin(query);
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				dataset,
+				matches:
+				[
+					SearchResultFactory.CreateGroupMatch(SearchResultFactory.CreateFoundGroup(position: 1)),
+					SearchResultFactory.CreateRecordMatch(position: 2),
+					SearchResultFactory.CreateRecordMatch(
+						key: null,
+						noteMatch: SearchResultFactory.CreateTextMatch(),
+						position: 3)
+				])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control row = sut.ContentSearchResults.ContainerFromIndex(index)!;
+
+		// Act
+		window.Click(row);
+
+		window.Click(row);
+
+		// Assert
+		matchOpener.ReceivedCalls()
+			.Should()
+			.ContainSingle();
+
+		matchOpener
+			.Received(1)
+			.Open(dataset, viewModel.Results.Rows[index].CreateTarget(query)!);
 	}
 
 	/// <summary>
@@ -950,7 +1070,9 @@ internal sealed class ContentSearchViewTests
 
 		TextQuery query = TextQueryFactory.CreateTextQuery();
 
-		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(file, matchCount: 2);
+		ObjectSearchResult result = SearchResultFactory.CreateObjectSearchResult(
+			file,
+			matches: [SearchResultFactory.CreateTextMatch(), SearchResultFactory.CreateTextMatch(offset: 10)]);
 
 		viewModel
 			.Results
@@ -972,10 +1094,9 @@ internal sealed class ContentSearchViewTests
 		window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
 
 		// Assert
-		matchOpener.Received(1).Open(
-			file,
-			(TextMatch)result.Matches[1],
-			query);
+		matchOpener
+			.Received(1)
+			.Open(file, EditorTargetFactory.CreateTextTarget(query, offset: 10));
 	}
 
 	/// <summary>

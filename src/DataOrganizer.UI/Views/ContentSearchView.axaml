@@ -198,6 +198,10 @@
 					Gesture="Enter" />
 			</ListBox.KeyBindings>
 
+			<Interaction.Behaviors>
+				<input:OpenItemOnDoubleTapBehavior Command="{Binding OpenMatchCommand}" />
+			</Interaction.Behaviors>
+
 			<ListBox.DataTemplates>
 				<StaticResource ResourceKey="FoundObjectRowTemplate" />
 

@@ -1,5 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using System.Linq;
 
 namespace DataOrganizer.UI.Helpers.Views;
 
@@ -20,6 +23,18 @@ internal static class InputSourceHelper
 	{
 		return source is Visual visual
 			&& (ReferenceEquals(visual, element) || element.IsVisualAncestorOf(visual));
+	}
+
+	/// <summary>
+	/// Returns <c>true</c> when <paramref name="source" /> lies on a button or a link inside <paramref name="element" />.
+	/// </summary>
+	public static bool IsOnButton(Visual element, Visual source)
+	{
+		return source
+			.GetSelfAndLogicalAncestors()
+			.TakeWhile(x => x != element)
+			.OfType<Button>()
+			.Any();
 	}
 	#endregion
 }

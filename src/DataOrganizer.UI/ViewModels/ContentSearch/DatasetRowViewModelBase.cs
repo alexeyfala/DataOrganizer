@@ -1,3 +1,5 @@
+using DataOrganizer.Documents.Editor.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
@@ -20,5 +22,10 @@ internal abstract class DatasetRowViewModelBase : ContentSearchRowViewModelBase
 	/// Initializes a new instance of the <see cref="DatasetRowViewModelBase" /> class.
 	/// </summary>
 	protected DatasetRowViewModelBase(ExplorerItemDtoBase item, int level) : base(item) => Level = level;
+	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	public abstract override RecordTarget CreateTarget(TextQuery query);
 	#endregion
 }

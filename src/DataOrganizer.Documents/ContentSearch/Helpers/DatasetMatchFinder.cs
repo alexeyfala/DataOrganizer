@@ -38,7 +38,7 @@ internal static class DatasetMatchFinder
 
 			ContentMatchBase? match = record switch
 			{
-				RecordsGroup group => MatchGroup(EnterGroup(group, owner, position, owners), query),
+				RecordsGroup group => MatchGroup(group, EnterGroup(group, owner, position, owners), query),
 				ValueRecordBase value => MatchRecord(value, owner, position, query)
 			};
 
@@ -49,6 +49,18 @@ internal static class DatasetMatchFinder
 
 			position++;
 		}
+	}
+
+	/// <summary>
+	/// Whether the name or the note of a group matches, or the key, the value or the note of a record, a hidden value too.
+	/// </summary>
+	public static bool IsMatch(DatasetRecordBase record, TextQuery query)
+	{
+		return HasMatch(record.Note, query) || record switch
+		{
+			RecordsGroup group => HasMatch(group.Name, query),
+			ValueRecordBase value => HasMatch(value.Value, query) || HasMatch(DatasetRecordNames.GetKey(value), query)
+		};
 	}
 	#endregion
 
@@ -101,16 +113,22 @@ internal static class DatasetMatchFinder
 	/// <summary>
 	/// Returns the match in the name or the note of a group; <c>null</c> without one.
 	/// </summary>
-	private static GroupMatch? MatchGroup(FoundGroup group, TextQuery query)
+	private static GroupMatch? MatchGroup(
+		RecordsGroup group,
+		FoundGroup found,
+		TextQuery query)
 	{
-		GroupMatch match = new()
+		if (!IsMatch(group, query))
 		{
-			Group = group,
+			return null;
+		}
+
+		return new()
+		{
+			Group = found,
 			IsNameMatch = HasMatch(group.Name, query),
 			NoteMatch = FindInNote(group.Note, query)
 		};
-
-		return match.IsNameMatch || match.NoteMatch is not null ? match : null;
 	}
 
 	/// <summary>
@@ -122,25 +140,26 @@ internal static class DatasetMatchFinder
 		int position,
 		TextQuery query)
 	{
-		string? key = DatasetRecordNames.GetKey(record);
+		if (!IsMatch(record, query))
+		{
+			return null;
+		}
 
 		// An empty value has nothing to hide, as in the editor, which masks none.
 		bool isHidden = record.IsHidden && !string.IsNullOrEmpty(record.Value);
 
-		RecordMatch match = new()
+		return new()
 		{
 			Group = owner,
 			IsHidden = isHidden,
 			IsLink = record.Value.IsUriFormat(),
 			IsValueMatch = HasMatch(record.Value, query),
-			Key = key,
+			Key = DatasetRecordNames.GetKey(record),
 			Note = record.Note,
 			NoteMatch = FindInNote(record.Note, query),
 			Position = position,
 			Value = isHidden ? null : record.Value
 		};
-
-		return match.IsValueMatch || match.NoteMatch is not null || HasMatch(key, query) ? match : null;
 	}
 	#endregion
 }

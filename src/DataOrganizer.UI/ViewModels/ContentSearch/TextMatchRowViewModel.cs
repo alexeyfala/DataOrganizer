@@ -1,4 +1,6 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.Editor.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
@@ -21,5 +23,17 @@ internal sealed class TextMatchRowViewModel : ContentSearchRowViewModelBase
 	/// Initializes a new instance of the <see cref="TextMatchRowViewModel" /> class.
 	/// </summary>
 	public TextMatchRowViewModel(ExplorerItemDtoBase item, TextMatch match) : base(item) => Match = match;
+	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	public override TextTarget CreateTarget(TextQuery query)
+	{
+		return new()
+		{
+			Offset = Match.Offset,
+			Query = query
+		};
+	}
 	#endregion
 }

@@ -18,6 +18,7 @@ using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
@@ -611,11 +612,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		EditorTargetStore targets = new();
 
-		targets.Set(fileId, new()
-		{
-			Offset = 0,
-			Query = TextQueryFactory.CreateTextQuery()
-		});
+		targets.Set(fileId, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery()));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -666,11 +663,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		EditorTargetStore targets = new();
 
-		targets.Set(fileId, new()
-		{
-			Offset = 0,
-			Query = TextQueryFactory.CreateTextQuery()
-		});
+		targets.Set(fileId, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery()));
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
@@ -733,11 +726,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 			EditorTargetStore targets = new();
 
-			targets.Set(fileId, new()
-			{
-				Offset = 0,
-				Query = TextQueryFactory.CreateTextQuery()
-			});
+			targets.Set(fileId, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery()));
 
 			builder.RegisterInstance(contentsOpener);
 
@@ -2142,11 +2131,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 			EditorTargetStore targets = new();
 
-			targets.Set(fileId, new()
-			{
-				Offset = 8,
-				Query = TextQueryFactory.CreateTextQuery()
-			});
+			targets.Set(fileId, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery(), offset: 8));
 
 			builder.RegisterInstance(contentsOpener);
 
@@ -4570,7 +4555,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.Receive(OpenAtTargetMessage)" />: an open file shows the match where an edit made
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: an open file shows the match where an edit made
 	/// since the search has moved it.
 	/// </summary>
 	[AvaloniaTest]
@@ -4613,11 +4598,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 			.AsTextDocument()
 			.Insert(0, "not ");
 
-		targets.Set(file.Id, new()
-		{
-			Offset = 2,
-			Query = TextQueryFactory.CreateTextQuery()
-		});
+		targets.Set(file.Id, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery(), offset: 2));
 
 		List<TextPlace> places = [];
 
@@ -4635,7 +4616,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.Receive(OpenAtTargetMessage)" />: a match asked for while the text is read is
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a match asked for while the text is read is
 	/// shown once the text is there.
 	/// </summary>
 	[AvaloniaTest]
@@ -4677,11 +4658,7 @@ internal sealed class EmbeddedFileEditorViewModelTests
 
 		Task loading = sut.EditorLoadedAsync();
 
-		targets.Set(file.Id, new()
-		{
-			Offset = 2,
-			Query = TextQueryFactory.CreateTextQuery()
-		});
+		targets.Set(file.Id, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery(), offset: 2));
 
 		// Act
 		sut.Receive(new OpenAtTargetMessage(file));

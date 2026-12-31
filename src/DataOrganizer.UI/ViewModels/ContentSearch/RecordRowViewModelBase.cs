@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Security.Helpers;
@@ -116,6 +117,18 @@ internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 	#endregion
 
 	#region Methods
+	/// <inheritdoc />
+	public override RecordTarget CreateTarget(TextQuery query)
+	{
+		return new()
+		{
+			IsGroup = false,
+			Name = Key,
+			Position = Position,
+			Query = query
+		};
+	}
+
 	/// <summary>
 	/// Forgets the value and shows its mask.
 	/// </summary>

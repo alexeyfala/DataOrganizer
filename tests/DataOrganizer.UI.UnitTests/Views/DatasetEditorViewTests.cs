@@ -20,11 +20,15 @@ using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.Editor.Interfaces;
+using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.Editor.Services;
 using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Security.Interfaces;
 using DataOrganizer.Shared.Extensions;
@@ -2249,6 +2253,97 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: a dataset opened from the results of the search shows a group found, higher than the
+	/// list, by its header in the middle instead of the stored place, keeps the new place and takes the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Loaded_Shows_The_Group_That_Waits_For_The_Dataset()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		IEditorStateStore editorStateStore = Substitute.For<IEditorStateStore>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			EditorTargetStore targets = new();
+
+			SystemTextJsonSerializer serializer = new();
+
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount),
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords(RecordCount)],
+					Name = "needle"
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(serializer.SerializeToUtf8Bytes(records));
+
+			editorStateStore
+				.ReadAsync(Arg.Any<Guid>())
+				.Returns(serializer.Serialize(new DatasetEditorState
+				{
+					TopRecordIndex = ScrolledRecordIndex,
+					WithinRecordOffset = WithinRecordOffset
+				}));
+
+			// The view model stands for a file without an identifier.
+			targets.Set(Guid.Empty, EditorTargetFactory.CreateRecordTarget(
+				"needle",
+				query: TextQueryFactory.CreateTextQuery(),
+				isGroup: true));
+
+			builder.RegisterInstance(editorStateStore);
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		// Act
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// Assert
+		FindRowMiddle(recordsScroller, viewModel.Records[^1])
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height / 2.0, 1.0);
+
+		recordsScroller.IsFocused
+			.Should()
+			.BeTrue();
+
+		await editorStateStore
+			.Received(1)
+			.WriteAsync(Arg.Any<Guid>(), Arg.Any<string>());
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: an input inside the open note of a record opens no menu of the record, leaves it
 	/// unselected and its group expanded and starts no drag, while the menu of the note text opens where it belongs.
 	/// </summary>
@@ -3722,6 +3817,170 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a record found in a collapsed group inside
+	/// another one comes to the middle of the open list at once and stays there, while the groups open without their animation;
+	/// the list takes the focus from elsewhere in the window.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Receive_OpenAtTarget_Shows_A_Record_Of_Collapsed_Groups_In_The_Middle()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+			// The outer group is the last one in the list, so until it has grown the list cannot scroll as far as the record.
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount),
+				new RecordsGroup
+				{
+					Children =
+					[
+						.. DatasetRecordFactory.CreateValueRecords(10),
+						new RecordsGroup
+						{
+							Children =
+							[
+								.. DatasetRecordFactory.CreateValueRecords(10),
+								new ValueRecord
+								{
+									Value = "needle"
+								},
+								.. DatasetRecordFactory.CreateValueRecords(10)
+							],
+							IsExpanded = false
+						}
+					],
+					IsExpanded = false
+				}
+			];
+
+			ValidatedContents contents = new()
+			{
+				Contents = new SystemTextJsonSerializer().SerializeToUtf8Bytes(records),
+				IsValid = true
+			};
+
+			dbAccess
+				.GetFileContentsAsync(Arg.Any<Guid>())
+				.Returns(contents);
+
+			// The dataset has no stored place yet.
+			dbAccess
+				.GetFileEditorStateAsync(Arg.Any<Guid>())
+				.Returns((string?)null);
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance(dbAccess);
+
+			builder.RegisterInstance<IDispatcher>(Dispatcher.UIThread);
+
+			builder
+				.RegisterType<DispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<EditorStateStore>()
+				.As<IEditorStateStore>();
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder
+				.RegisterType<FileContentsReader>()
+				.As<IFileContentsReader>();
+
+			builder
+				.RegisterType<FileContentsOpener>()
+				.As<IFileContentsOpener>();
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// The scroll of the records follows the clock of the test.
+		Interaction
+			.GetBehaviors(sut.GetControl<ScrollViewer>(RecordsScrollerName))
+			.OfType<DatasetScrollBehavior>()
+			.Single()
+			.TimeProvider = time;
+
+		ScrollViewer recordsScroller = sut.GetControl<ScrollViewer>(RecordsScrollerName);
+
+		TextBox outside = new();
+
+		DockPanel.SetDock(outside, Dock.Bottom);
+
+		HeadlessWindow.Show(
+			new DockPanel
+			{
+				Children =
+				{
+					outside,
+					sut
+				}
+			},
+			width: 400.0,
+			height: 300.0);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// The outer group shows collapsed, as only a group in view opens by an animation, once its view has settled.
+		recordsScroller.ScrollToEnd();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		outside.Focus();
+
+		targets.Set(viewModel.FileId, EditorTargetFactory.CreateRecordTarget(
+			name: null,
+			query: TextQueryFactory.CreateTextQuery()));
+
+		// Act
+		viewModel.Receive(new OpenAtTargetMessage(ItemDtoFactory.CreateFileDto()));
+
+		double? middle = FindRowMiddle(recordsScroller, viewModel.SelectedRecord!);
+
+		await WaitForGroupsAsync(viewModel, isExpanded: true);
+
+		double? middleAfterAnimation = FindRowMiddle(recordsScroller, viewModel.SelectedRecord!);
+
+		// Assert
+		middle
+			.Should()
+			.BeApproximately(recordsScroller.Viewport.Height / 2.0, 1.0);
+
+		middleAfterAnimation
+			.Should()
+			.Be(middle);
+
+		recordsScroller.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a change of the size of the list that keeps its place does not save the place.
 	/// </summary>
 	[AvaloniaTest]
@@ -4661,6 +4920,20 @@ internal sealed class DatasetEditorViewTests
 			.GetVisualDescendants()
 			.OfType<Grid>()
 			.First(static x => x.Classes.Contains(RecordRowClass));
+	}
+
+	/// <summary>
+	/// Distance from the top of <paramref name="recordsScroller" /> to the middle of the row of <paramref name="record" />, at the
+	/// root or in a group; <c>null</c> while the list does not show the record.
+	/// </summary>
+	private static double? FindRowMiddle(ScrollViewer recordsScroller, DatasetRecordBase record)
+	{
+		Grid? row = recordsScroller
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.FirstOrDefault(x => x.Classes.Contains(RecordRowClass) && x.DataContext == record);
+
+		return row?.TranslatePoint(default, recordsScroller)?.Y + (row?.Bounds.Height / 2.0);
 	}
 
 	/// <summary>

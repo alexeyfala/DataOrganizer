@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DataOrganizer.Documents.Editor.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
@@ -25,5 +27,13 @@ internal abstract class ContentSearchRowViewModelBase : ObservableObject
 	/// Initializes a new instance of the <see cref="ContentSearchRowViewModelBase" /> class.
 	/// </summary>
 	protected ContentSearchRowViewModelBase(ExplorerItemDtoBase item) => Item = item;
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Describes the place that the row stands for among the results of <paramref name="query" />; <c>null</c> when a row opens
+	/// nothing.
+	/// </summary>
+	public abstract EditorTargetBase? CreateTarget(TextQuery query);
 	#endregion
 }

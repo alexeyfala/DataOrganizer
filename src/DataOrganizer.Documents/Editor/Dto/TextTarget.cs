@@ -3,9 +3,9 @@ using DataOrganizer.Documents.TextProcessing.Dto;
 namespace DataOrganizer.Documents.Editor.Dto;
 
 /// <summary>
-/// Match to show in the text of a file, which may have changed since the match was found.
+/// Match to show in the text of a file.
 /// </summary>
-public sealed record TextTarget
+public sealed record TextTarget : EditorTargetBase
 {
 	#region Properties
 	/// <summary>

@@ -168,12 +168,15 @@
 					x:Name="RecordsScrolling"
 					IsEnabled="{Binding IsInitialized, Mode=OneWay}"
 					ScrollToRecordSignal="{Binding ScrollToRecordSignal, Mode=OneWay}"
+					ShowRecordSignal="{Binding ShowRecordSignal, Mode=OneWay}"
 					ViewState="{Binding ViewState, Mode=TwoWay}" />
 
 				<behaviors:DatasetSelectionBehavior SelectedRecord="{Binding SelectedRecord, Mode=TwoWay}" />
 
 				<!--  The list takes the keys as the editor opens or its tab is chosen, and a click on a record gives it them too.  -->
 				<input:FocusOnShowBehavior />
+
+				<input:FocusOnSignalBehavior Signal="{Binding FocusSignal, Mode=OneWay}" />
 			</Interaction.Behaviors>
 
 			<virtualizationControls:TypeRecyclingItemsControl

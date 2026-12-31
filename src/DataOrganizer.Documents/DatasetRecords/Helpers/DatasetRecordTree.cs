@@ -61,6 +61,27 @@ public static class DatasetRecordTree
 	}
 
 	/// <summary>
+	/// Expands every group around <paramref name="record" />, which itself stays as it is; <c>false</c> when none of them was
+	/// collapsed.
+	/// </summary>
+	public static bool ExpandGroupsAround(IEnumerable<DatasetRecordBase> records, DatasetRecordBase record)
+	{
+		RecordsGroup[] collapsed =
+		[
+			.. Flatten(records)
+				.OfType<RecordsGroup>()
+				.Where(x => !x.IsExpanded && Flatten(x.Children).Contains(record))
+		];
+
+		foreach (RecordsGroup group in collapsed)
+		{
+			group.IsExpanded = true;
+		}
+
+		return collapsed.Length > 0;
+	}
+
+	/// <summary>
 	/// Finds the collection that directly holds <paramref name="record" />, searching <paramref name="records" /> and every
 	/// nested group; <c>null</c> when the record is not there.
 	/// </summary>

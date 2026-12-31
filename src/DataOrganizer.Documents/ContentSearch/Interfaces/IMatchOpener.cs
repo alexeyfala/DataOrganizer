@@ -1,5 +1,4 @@
-using DataOrganizer.Documents.ContentSearch.Dto;
-using DataOrganizer.Documents.TextProcessing.Dto;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Hierarchy.Dto;
 
 namespace DataOrganizer.Documents.ContentSearch.Interfaces;
@@ -11,12 +10,8 @@ public interface IMatchOpener
 {
 	#region Methods
 	/// <summary>
-	/// Shows a match of <paramref name="query" /> in the text of a file; the user is told when the file is open in the
-	/// operating system, and then nothing opens.
+	/// Shows a place in a file; the user is told when the file is open in the operating system, and then nothing opens.
 	/// </summary>
-	void Open(
-		FileDto file,
-		TextMatch match,
-		TextQuery query);
+	void Open(FileDto file, EditorTargetBase target);
 	#endregion
 }

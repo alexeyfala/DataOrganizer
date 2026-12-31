@@ -1,5 +1,6 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
-using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Documents.Editor.Dto;
+using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Shared.Properties;
 
 namespace DataOrganizer.UI.ViewModels.ContentSearch;
@@ -17,16 +18,34 @@ internal sealed class NoteMatchRowViewModel : DatasetRowViewModelBase
 	public override string Name => $"{Strings.Note}: {Match.Piece}";
 	#endregion
 
+	#region Data
+	/// <summary>
+	/// Row of the group or the record that has the note.
+	/// </summary>
+	private readonly DatasetRowViewModelBase _owner;
+	#endregion
+
 	#region Constructors
 	/// <summary>
-	/// Initializes a new instance of the <see cref="NoteMatchRowViewModel" /> class.
+	/// Shifts the row one step further than <paramref name="owner" />.
 	/// </summary>
-	public NoteMatchRowViewModel(
-		ExplorerItemDtoBase item,
-		int level,
-		TextMatch match) : base(item, level)
+	public NoteMatchRowViewModel(DatasetRowViewModelBase owner, TextMatch match) : base(owner.Item, owner.Level + 1)
 	{
+		_owner = owner;
+
 		Match = match;
+	}
+	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	public override RecordTarget CreateTarget(TextQuery query)
+	{
+		// The owner alone may stand for no match, and the match in its note may be gone.
+		return _owner.CreateTarget(query) with
+		{
+			Query = query
+		};
 	}
 	#endregion
 }

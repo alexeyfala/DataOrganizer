@@ -12,6 +12,6 @@ public interface IEditorTargets
 	/// <summary>
 	/// Returns the place to show in a file and forgets it; <c>null</c> when there is none.
 	/// </summary>
-	TextTarget? Take(Guid fileId);
+	EditorTargetBase? Take(Guid fileId);
 	#endregion
 }

@@ -273,6 +273,55 @@ internal sealed class DatasetRecordTreeTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetRecordTree.ExpandGroupsAround" />: the groups around a group open at every depth, while the group itself
+	/// and the groups beside it stay collapsed; asked again, nothing is left to open.
+	/// </summary>
+	[Test]
+	public void ExpandGroupsAround_Opens_Only_The_Groups_Around_The_Record()
+	{
+		// Arrange
+		RecordsGroup found = CreateCollapsedGroup(new ValueRecord());
+
+		RecordsGroup inner = CreateCollapsedGroup(found);
+
+		RecordsGroup beside = CreateCollapsedGroup(new ValueRecord());
+
+		RecordsGroup outer = CreateCollapsedGroup(beside, inner);
+
+		DatasetRecordBase[] records = [outer];
+
+		// Act
+		bool isExpanded = DatasetRecordTree.ExpandGroupsAround(records, found);
+
+		bool isExpandedAgain = DatasetRecordTree.ExpandGroupsAround(records, found);
+
+		// Assert
+		isExpanded
+			.Should()
+			.BeTrue();
+
+		isExpandedAgain
+			.Should()
+			.BeFalse();
+
+		outer.IsExpanded
+			.Should()
+			.BeTrue();
+
+		inner.IsExpanded
+			.Should()
+			.BeTrue();
+
+		found.IsExpanded
+			.Should()
+			.BeFalse();
+
+		beside.IsExpanded
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetRecordTree.FindOwner" />: returns the owning children collection for a deeply nested record.
 	/// </summary>
 	[Test]
@@ -1450,6 +1499,20 @@ internal sealed class DatasetRecordTreeTests
 		index
 			.Should()
 			.Be(1);
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Creates a collapsed group of <paramref name="children" />.
+	/// </summary>
+	private static RecordsGroup CreateCollapsedGroup(params DatasetRecordBase[] children)
+	{
+		return new()
+		{
+			Children = [.. children],
+			IsExpanded = false
+		};
 	}
 	#endregion
 }

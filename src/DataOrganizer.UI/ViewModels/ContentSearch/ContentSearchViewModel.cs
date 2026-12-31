@@ -180,12 +180,14 @@ internal sealed partial class ContentSearchViewModel :
 	private void Hide() => IsOpen = false;
 
 	/// <summary>
-	/// Opens the file of a match on the match; the other rows open nothing.
+	/// Opens the file of a match on the match; the row of an object opens nothing.
 	/// </summary>
 	[RelayCommand]
 	private void OpenMatch(ContentSearchRowViewModelBase? row)
 	{
-		if (row is not TextMatchRowViewModel { Item: FileDto file, Match: var match } || Results.Query is not { } query)
+		if (row is not { Item: FileDto file }
+			|| Results.Query is not { } query
+			|| row.CreateTarget(query) is not { } target)
 		{
 			return;
 		}
@@ -197,10 +199,7 @@ internal sealed partial class ContentSearchViewModel :
 			return;
 		}
 
-		_matchOpener.Open(
-			file,
-			match,
-			query);
+		_matchOpener.Open(file, target);
 	}
 
 	/// <summary>

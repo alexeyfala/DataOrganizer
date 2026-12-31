@@ -1,4 +1,5 @@
 using DataOrganizer.Documents.ContentSearch.Dto;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 
@@ -35,6 +36,20 @@ internal sealed class GroupRowViewModel : DatasetRowViewModelBase
 		Group = group;
 
 		Query = query;
+	}
+	#endregion
+
+	#region Methods
+	/// <inheritdoc />
+	public override RecordTarget CreateTarget(TextQuery query)
+	{
+		return new()
+		{
+			IsGroup = true,
+			Name = Group.Name,
+			Position = Group.Position,
+			Query = Query
+		};
 	}
 	#endregion
 }

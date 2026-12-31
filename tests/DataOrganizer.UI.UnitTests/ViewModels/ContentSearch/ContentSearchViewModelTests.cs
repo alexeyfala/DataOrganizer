@@ -11,6 +11,7 @@ using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Messages;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
@@ -700,10 +701,9 @@ internal sealed class ContentSearchViewModelTests
 			.Should()
 			.ContainSingle();
 
-		matchOpener.Received(1).Open(
-			file,
-			(TextMatch)result.Matches[0],
-			Arg.Is<TextQuery>(static x => x.Text == "needle"));
+		matchOpener
+			.Received(1)
+			.Open(file, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery()));
 	}
 
 	/// <summary>
@@ -744,7 +744,7 @@ internal sealed class ContentSearchViewModelTests
 		// Assert
 		matchOpener
 			.DidNotReceiveWithAnyArgs()
-			.Open(default!, default!, default!);
+			.Open(default!, default!);
 	}
 
 	/// <summary>

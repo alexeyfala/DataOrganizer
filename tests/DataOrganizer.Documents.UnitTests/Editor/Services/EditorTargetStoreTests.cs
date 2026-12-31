@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Services;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using System;
 
@@ -22,11 +23,7 @@ internal sealed class EditorTargetStoreTests
 		// Arrange
 		Guid fileId = Guid.NewGuid();
 
-		TextTarget last = new()
-		{
-			Offset = 2,
-			Query = TextQueryFactory.CreateTextQuery()
-		};
+		TextTarget last = EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery(), offset: 2);
 
 		EditorTargetStore sut = new();
 
@@ -37,9 +34,9 @@ internal sealed class EditorTargetStoreTests
 		sut.Set(Guid.NewGuid(), last with { Offset = 3 });
 
 		// Act
-		TextTarget? first = sut.Take(fileId);
+		EditorTargetBase? first = sut.Take(fileId);
 
-		TextTarget? second = sut.Take(fileId);
+		EditorTargetBase? second = sut.Take(fileId);
 
 		// Assert
 		first

@@ -12,6 +12,6 @@ internal interface IEditorTargetRecorder
 	/// <summary>
 	/// Keeps the place to show in a file instead of the one kept before.
 	/// </summary>
-	void Set(Guid fileId, TextTarget target);
+	void Set(Guid fileId, EditorTargetBase target);
 	#endregion
 }

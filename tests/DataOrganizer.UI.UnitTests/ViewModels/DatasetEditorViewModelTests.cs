@@ -18,6 +18,9 @@ using DataOrganizer.Documents.FileContents.Dto;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
 using DataOrganizer.Documents.FileContents.Services;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
+using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
 using DataOrganizer.Infrastructure.DialogContracts.Interfaces;
@@ -45,6 +48,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -2155,6 +2159,55 @@ internal sealed class DatasetEditorViewModelTests
 		isUiThread
 			.Should()
 			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="DatasetEditorViewModel.ContainerLoadedAsync" />: the record that waits for the dataset is shown before the
+	/// loading ends, when the list would take its stored place.
+	/// </summary>
+	[Test]
+	public async Task ContainerLoadedAsync_Shows_The_Record_Before_The_Loading_Ends()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords("needle")));
+
+			EditorTargetStore targets = new();
+
+			// The view model stands for a file without an identifier.
+			targets.Set(Guid.Empty, EditorTargetFactory.CreateRecordTarget(
+				name: null,
+				query: TextQueryFactory.CreateTextQuery()));
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		List<bool> loadedAtSignal = [];
+
+		using IDisposable subscription = sut
+			.ShowRecordSignal
+			.Subscribe(_ => loadedAtSignal.Add(sut.IsInitialized));
+
+		// Act
+		await sut.ContainerLoadedAsync();
+
+		// Assert
+		loadedAtSignal
+			.Should()
+			.Equal(false);
 	}
 
 	/// <summary>
@@ -4816,6 +4869,169 @@ internal sealed class DatasetEditorViewModelTests
 		await dbAccess
 			.ReceivedWithAnyArgs(2)
 			.UpdateFileContentsAsync(default, default!, default, default);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a dataset without the match keeps the selection
+	/// and shows no record, but still takes the focus.
+	/// </summary>
+	[Test]
+	public async Task Receive_OpenAtTarget_Keeps_The_Selection_Without_The_Match()
+	{
+		// Arrange
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(DatasetRecordFactory.CreateValueRecords("edited")));
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		await sut.ContainerLoadedAsync();
+
+		DatasetRecordBase selected = sut.Records[0];
+
+		sut.SelectedRecord = selected;
+
+		int focusCount = 0;
+
+		List<DatasetRecordBase> shown = [];
+
+		using IDisposable focusSubscription = sut
+			.FocusSignal
+			.Subscribe(_ => focusCount++);
+
+		using IDisposable recordSubscription = sut
+			.ShowRecordSignal
+			.Subscribe(shown.Add);
+
+		targets.Set(sut.FileId, EditorTargetFactory.CreateRecordTarget(
+			name: null,
+			query: TextQueryFactory.CreateTextQuery()));
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(ItemDtoFactory.CreateFileDto()));
+
+		// Assert
+		shown
+			.Should()
+			.BeEmpty();
+
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(selected);
+
+		focusCount
+			.Should()
+			.Be(1);
+	}
+
+	/// <summary>
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: the record found is selected and shown in its
+	/// group, and the group opened for it is saved as a change of the view, while a group open already or the read-only mode
+	/// leaves nothing to save.
+	/// </summary>
+	[TestCase(false, false, 1)]
+	[TestCase(true, false, 0)]
+	[TestCase(false, true, 0)]
+	public async Task Receive_OpenAtTarget_Shows_The_Record_In_Its_Open_Group(
+		bool isExpanded,
+		bool isReadOnly,
+		int saveCount)
+	{
+		// Arrange
+		EditorTargetStore targets = new();
+
+		IFileContentsWriter fileContentsWriter = Substitute.For<IFileContentsWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			DatasetRecordBase[] records =
+			[
+				new RecordsGroup
+				{
+					Children = [.. DatasetRecordFactory.CreateValueRecords("needle")],
+					IsExpanded = isExpanded
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(records));
+
+			fileContentsWriter
+				.WriteAsync(default, default, default!, default, default)
+				.ReturnsForAnyArgs(new FileContentsWriting
+				{
+					Status = FileContentsWriteStatus.Written
+				});
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder.RegisterInstance(fileContentsWriter);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		await sut.ContainerLoadedAsync();
+
+		sut.IsReadOnly = isReadOnly;
+
+		RecordsGroup group = (RecordsGroup)sut.Records[0];
+
+		List<DatasetRecordBase> shown = [];
+
+		using IDisposable subscription = sut
+			.ShowRecordSignal
+			.Subscribe(shown.Add);
+
+		targets.Set(sut.FileId, EditorTargetFactory.CreateRecordTarget(
+			name: null,
+			query: TextQueryFactory.CreateTextQuery()));
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(ItemDtoFactory.CreateFileDto()));
+
+		// Assert
+		shown
+			.Should()
+			.Equal(group.Children[0]);
+
+		sut.SelectedRecord
+			.Should()
+			.BeSameAs(group.Children[0]);
+
+		group.IsExpanded
+			.Should()
+			.BeTrue();
+
+		await fileContentsWriter.Received(saveCount).WriteAsync(
+			Arg.Any<Guid>(),
+			Arg.Any<Guid?>(),
+			Arg.Any<byte[]>(),
+			FileContentsChange.View,
+			Arg.Any<CancellationToken>());
 	}
 
 	/// <summary>

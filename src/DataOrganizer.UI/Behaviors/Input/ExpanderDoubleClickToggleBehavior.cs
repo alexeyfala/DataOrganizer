@@ -2,10 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.UI.Helpers.Views;
-using System.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -27,7 +25,7 @@ internal sealed class ExpanderDoubleClickToggleBehavior : Behavior<Interactive>
 			|| AssociatedObject is null
 			|| e.Source is not Visual visual
 			|| !InputSourceHelper.IsFromVisualSubtree(AssociatedObject, visual)
-			|| visual.GetSelfAndLogicalAncestors().TakeWhile(x => x != AssociatedObject).OfType<Button>().Any())
+			|| InputSourceHelper.IsOnButton(AssociatedObject, visual))
 		{
 			return;
 		}

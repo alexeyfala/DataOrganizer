@@ -18,6 +18,7 @@ using DataOrganizer.Documents.FileContents.Services;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
+using DataOrganizer.Documents.UnitTests.Editor.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Services;
@@ -1069,7 +1070,7 @@ internal sealed class EmbeddedFileEditorViewTests
 	}
 
 	/// <summary>
-	/// <see cref="EmbeddedFileEditorViewModel.ShowPlaceSignal" />, <see cref="EmbeddedFileEditorViewModel.FocusSignal" />: a file
+	/// <see cref="EmbeddedFileEditorViewModel.ShowPlaceSignal" />, <see cref="EmbeddedEditorViewModelBase.FocusSignal" />: a file
 	/// opened from the results of the search shows the match selected, with the focus in its text.
 	/// </summary>
 	[AvaloniaTest]
@@ -1090,11 +1091,7 @@ internal sealed class EmbeddedFileEditorViewTests
 
 			EditorTargetStore targets = new();
 
-			targets.Set(fileId, new()
-			{
-				Offset = 2,
-				Query = TextQueryFactory.CreateTextQuery()
-			});
+			targets.Set(fileId, EditorTargetFactory.CreateTextTarget(TextQueryFactory.CreateTextQuery(), offset: 2));
 
 			builder.RegisterInstance(contentsOpener);
 

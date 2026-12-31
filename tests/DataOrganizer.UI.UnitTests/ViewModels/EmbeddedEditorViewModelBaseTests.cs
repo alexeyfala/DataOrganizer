@@ -2,6 +2,7 @@ using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Dto;
@@ -299,6 +300,7 @@ internal sealed class TestEditor : EmbeddedEditorViewModelBase
 	public TestEditor(
 		IDbFailureReporter dbFailureReporter,
 		IEditorStateStore editorStateStore,
+		IEditorTargets editorTargets,
 		IFileContentsOpener fileContentsOpener,
 		IFileContentsWriter fileContentsWriter,
 		IJsonSerializer jsonSerializer,
@@ -309,6 +311,7 @@ internal sealed class TestEditor : EmbeddedEditorViewModelBase
 		ITaskExceptionHandler exceptionHandler) : base(
 			dbFailureReporter,
 			editorStateStore,
+			editorTargets,
 			fileContentsOpener,
 			fileContentsWriter,
 			jsonSerializer,
@@ -343,4 +346,7 @@ internal sealed class TestEditor : EmbeddedEditorViewModelBase
 
 	/// <inheritdoc />
 	protected override void QueuePendingChanges() => QueuedWhileReadOnly.Add(IsReadOnly);
+
+	/// <inheritdoc />
+	protected override bool TryShow(EditorTargetBase target) => true;
 }

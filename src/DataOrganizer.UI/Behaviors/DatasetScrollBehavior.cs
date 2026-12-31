@@ -18,7 +18,7 @@ namespace DataOrganizer.UI.Behaviors;
 /// <summary>
 /// Keeps the place of the records in the associated <see cref="ScrollViewer" />: once enabled, brings back
 /// <see cref="ViewState" /> and then reports the record at the top after each scroll; also scrolls to either edge by its
-/// commands, and to each record of <see cref="ScrollToRecordSignal" />.
+/// commands, and to each record of <see cref="ScrollToRecordSignal" /> and <see cref="ShowRecordSignal" />.
 /// </summary>
 internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer>
 {
@@ -30,6 +30,16 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	{
 		get => GetValue(ScrollToRecordSignalProperty);
 		set => SetValue(ScrollToRecordSignalProperty, value);
+	}
+
+	/// <summary>
+	/// Records to show in the middle of the list with the groups around them open; a list out of sight or not enabled yet
+	/// shows the last one once it can, in place of <see cref="ViewState" />.
+	/// </summary>
+	public IObservable<DatasetRecordBase>? ShowRecordSignal
+	{
+		get => GetValue(ShowRecordSignalProperty);
+		set => SetValue(ShowRecordSignalProperty, value);
 	}
 
 	/// <summary>
@@ -53,6 +63,12 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// </summary>
 	public static readonly StyledProperty<IObservable<DatasetRecordBase>?> ScrollToRecordSignalProperty = AvaloniaProperty
 		.Register<DatasetScrollBehavior, IObservable<DatasetRecordBase>?>(name: nameof(ScrollToRecordSignal));
+
+	/// <summary>
+	/// Identifies the <see cref="ShowRecordSignal" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<IObservable<DatasetRecordBase>?> ShowRecordSignalProperty = AvaloniaProperty
+		.Register<DatasetScrollBehavior, IObservable<DatasetRecordBase>?>(name: nameof(ShowRecordSignal));
 
 	/// <summary>
 	/// Identifies the <see cref="ViewState" /> avalonia property.
@@ -94,6 +110,11 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// <c>True</c> once the behavior has brought back <see cref="ViewState" />.
 	/// </summary>
 	private bool _isStarted;
+
+	/// <summary>
+	/// Record of the last <see cref="ShowRecordSignal" />, not shown yet.
+	/// </summary>
+	private DatasetRecordBase? _pendingRecord;
 	#endregion
 
 	#region Constructors
@@ -107,8 +128,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	}
 
 	/// <summary>
-	/// Creates the scroll commands and follows <see cref="StyledElementBehavior.IsEnabledProperty" /> and
-	/// <see cref="ScrollToRecordSignal" />.
+	/// Creates the scroll commands and follows <see cref="StyledElementBehavior.IsEnabledProperty" />,
+	/// <see cref="ScrollToRecordSignal" /> and <see cref="ShowRecordSignal" />.
 	/// </summary>
 	public DatasetScrollBehavior()
 	{
@@ -125,6 +146,12 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 			.Select(static x => x ?? Observable.Never<DatasetRecordBase>())
 			.Switch()
 			.Subscribe(ScrollToRecordSignal_OnNext);
+
+		this
+			.GetObservable(ShowRecordSignalProperty)
+			.Select(static x => x ?? Observable.Never<DatasetRecordBase>())
+			.Switch()
+			.Subscribe(ShowRecordSignal_OnNext);
 	}
 	#endregion
 
@@ -151,20 +178,13 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	{
 		_revealSubscription.Disposable = null;
 
-		if (!IsEnabled
-			|| AssociatedObject is not { Content: ItemsControl list } scrollViewer
-			|| DatasetRecordTree.FindTopRecord(list.Items.OfType<DatasetRecordBase>(), record) is not { } top)
+		if (!IsEnabled || AssociatedObject is not { Content: ItemsControl list } scrollViewer)
 		{
 			return;
 		}
 
 		// The list lays out the record added just now.
-		scrollViewer.UpdateLayout();
-
-		if (list.ContainerFromItem(top) is null)
-		{
-			list.ScrollIntoView(top);
-		}
+		BuildRecord(scrollViewer, list, record);
 
 		if (Settle(scrollViewer, () => FindRevealError(scrollViewer, list, record)))
 		{
@@ -178,6 +198,16 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 				x => scrollViewer.ScrollChanged += x,
 				x => scrollViewer.ScrollChanged -= x)
 			.Subscribe(_ => FollowRecord(scrollViewer, list, record));
+	}
+
+	/// <summary>
+	/// <see cref="ShowRecordSignal" /> <see cref="IObserver{T}.OnNext" /> handler.
+	/// </summary>
+	private void ShowRecordSignal_OnNext(DatasetRecordBase record)
+	{
+		_pendingRecord = record;
+
+		ShowPendingRecord();
 	}
 	#endregion
 
@@ -221,6 +251,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		base.OnLoaded();
 
 		TryStart();
+
+		ShowPendingRecord();
 	}
 	#endregion
 
@@ -261,6 +293,51 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		}
 
 		_ = Settle(scrollViewer, FindError);
+	}
+
+	/// <summary>
+	/// Lays out the list and scrolls it to <paramref name="record" />, or to the group at the root that holds it, when the list
+	/// has not built that one yet.
+	/// </summary>
+	private static void BuildRecord(
+		ScrollViewer scrollViewer,
+		ItemsControl list,
+		DatasetRecordBase record)
+	{
+		scrollViewer.UpdateLayout();
+
+		if (DatasetRecordTree.FindTopRecord(list.Items.OfType<DatasetRecordBase>(), record) is not { } top
+			|| list.ContainerFromItem(top) is not null)
+		{
+			return;
+		}
+
+		list.ScrollIntoView(top);
+	}
+
+	/// <summary>
+	/// Returns how far <paramref name="scrollViewer" /> has to scroll to bring the row of <paramref name="record" />, the header
+	/// of a group, to its middle, or to its top when the row is higher; <c>null</c> while the list has not built the record.
+	/// </summary>
+	private static double? FindMiddleError(
+		ScrollViewer scrollViewer,
+		ItemsControl list,
+		DatasetRecordBase record)
+	{
+		Control? row = FindRecordView(list, record)?
+			.GetVisualDescendants()
+			.OfType<Control>()
+			.FirstOrDefault(x => DatasetSelectionBehavior.GetIsRow(x) && x.DataContext == record);
+
+		if (row?.TranslatePoint(default, scrollViewer) is not { } point)
+		{
+			return null;
+		}
+
+		// At either edge of the list a move falls short, and the passes run out.
+		double top = Math.Max((scrollViewer.Viewport.Height - row.Bounds.Height) / 2.0, 0.0);
+
+		return point.Y - top;
 	}
 
 	/// <summary>
@@ -423,6 +500,39 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	}
 
 	/// <summary>
+	/// Shows the record of the last <see cref="ShowRecordSignal" /> once the list is started and shown, and reports the place.
+	/// </summary>
+	private void ShowPendingRecord()
+	{
+		if (!_isStarted
+			|| _pendingRecord is not { } record
+			|| AssociatedObject is not { Content: ItemsControl list } scrollViewer)
+		{
+			return;
+		}
+
+		_pendingRecord = null;
+
+		BuildRecord(scrollViewer, list, record);
+
+		if (FindRecordView(list, record) is not { } view)
+		{
+			return;
+		}
+
+		// A group opened for the record would grow by an animation, and until its end the list could not scroll far enough.
+		foreach (Expander group in view.GetVisualAncestors().TakeWhile(x => x != scrollViewer).OfType<Expander>())
+		{
+			group.SkipTransitions();
+		}
+
+		_ = Settle(scrollViewer, () => FindMiddleError(scrollViewer, list, record));
+
+		// The subscription may start only after this scroll, and a list in its place already does not scroll at all.
+		ReportTopRecord();
+	}
+
+	/// <summary>
 	/// Follows <see cref="ScrollViewer.ScrollChanged" /> of <see cref="StyledElementBehavior{T}.AssociatedObject" />,
 	/// posted after the layout of the list, so the scroll that the layout itself makes is not reported.
 	/// </summary>
@@ -450,7 +560,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	}
 
 	/// <summary>
-	/// Brings back <see cref="ViewState" /> once the behavior is enabled and the list is shown, then follows the scroll.
+	/// Brings back <see cref="ViewState" /> once the behavior is enabled and the list is shown, shows the record that waits for
+	/// the list, if any, then follows the scroll.
 	/// </summary>
 	private void TryStart()
 	{
@@ -467,6 +578,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		{
 			BringBack(scrollViewer, list, state);
 		}
+
+		ShowPendingRecord();
 
 		SubscribeToScrollChanged();
 	}

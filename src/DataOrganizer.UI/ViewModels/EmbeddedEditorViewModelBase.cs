@@ -14,12 +14,15 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Notifications.Interfaces;
 using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Shared.Helpers;
 using DataOrganizer.Shared.Interfaces;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.UI.Helpers;
 using Serilog;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive;
+using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -31,7 +34,8 @@ namespace DataOrganizer.UI.ViewModels;
 internal abstract partial class EmbeddedEditorViewModelBase :
 	ObservableDisposableBase,
 	IRecipient<EditorReadOnlyModeChangedMessage>,
-	IRecipient<FlushEditorsMessage>
+	IRecipient<FlushEditorsMessage>,
+	IRecipient<OpenAtTargetMessage>
 {
 	#region Properties
 	/// <summary>
@@ -43,6 +47,11 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	/// Name of the file.
 	/// </summary>
 	public string? FileName { get; private set; }
+
+	/// <summary>
+	/// Asks the contents to take the keyboard focus.
+	/// </summary>
+	public IObservable<Unit> FocusSignal => _focusSignal;
 
 	/// <summary>
 	/// <c>True</c> when the contents could not be read, which closes the editor for changes
@@ -135,11 +144,17 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	/// <inheritdoc cref="IEditorStateStore" />
 	private readonly IEditorStateStore _editorStateStore;
 
+	/// <inheritdoc cref="IEditorTargets" />
+	private readonly IEditorTargets _editorTargets;
+
 	/// <inheritdoc cref="IFileContentsOpener" />
 	private readonly IFileContentsOpener _fileContentsOpener;
 
 	/// <inheritdoc cref="IFileContentsWriter" />
 	private readonly IFileContentsWriter _fileContentsWriter;
+
+	/// <inheritdoc cref="FocusSignal" />
+	private readonly Subject<Unit> _focusSignal = new();
 
 	/// <inheritdoc cref="ISessionReadOnlyMode" />
 	private readonly ISessionReadOnlyMode _sessionReadOnlyMode;
@@ -178,6 +193,7 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	protected EmbeddedEditorViewModelBase(
 		IDbFailureReporter dbFailureReporter,
 		IEditorStateStore editorStateStore,
+		IEditorTargets editorTargets,
 		IFileContentsOpener fileContentsOpener,
 		IFileContentsWriter fileContentsWriter,
 		IJsonSerializer jsonSerializer,
@@ -190,6 +206,8 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 		_dbFailureReporter = dbFailureReporter;
 
 		_editorStateStore = editorStateStore;
+
+		_editorTargets = editorTargets;
 
 		_exceptionHandler = exceptionHandler;
 
@@ -206,6 +224,8 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 		_notification = notification;
 
 		_sessionReadOnlyMode = sessionReadOnlyMode;
+
+		_disposables.Add(_focusSignal);
 
 		messenger.RegisterAll(this);
 	}
@@ -244,6 +264,19 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	public void Receive(FlushEditorsMessage message) => message.Reply(FlushAsync(message.CancellationToken));
 
 	/// <inheritdoc />
+	public void Receive(OpenAtTargetMessage message)
+	{
+		// An editor that still loads its contents takes its place after that, and a place in another file waits for its own
+		// editor.
+		if (!IsInitialized)
+		{
+			return;
+		}
+
+		ShowTarget();
+	}
+
+	/// <inheritdoc />
 	protected override void AfterDispose()
 	{
 		base.AfterDispose();
@@ -262,8 +295,9 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	protected virtual Task<bool> FlushAsync(CancellationToken token = default) => Task.FromResult(true);
 
 	/// <summary>
-	/// Reads the contents and hands the opened ones to <see cref="LoadContentsAsync" />; contents that cannot be read,
-	/// opened or loaded close the editor for changes and give <c>false</c>. The loading ends either way.
+	/// Reads the contents, hands the opened ones to <see cref="LoadContentsAsync" /> and shows the place that waits for the
+	/// file; contents that cannot be read, opened or loaded close the editor for changes and give <c>false</c>. The loading
+	/// ends either way.
 	/// </summary>
 	protected async Task<bool> LoadAsync()
 	{
@@ -297,6 +331,9 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 		}
 		finally
 		{
+			// Before the loading ends, as the view of a dataset takes its stored place at that moment.
+			ShowTarget();
+
 			IsInitialized = true;
 		}
 	}
@@ -415,6 +452,11 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 
 		_exceptionHandler.Watch(SaveEditorStateAsync(json));
 	}
+
+	/// <summary>
+	/// Shows a place in the loaded contents; <c>false</c> when they no longer hold what was found there.
+	/// </summary>
+	protected abstract bool TryShow(EditorTargetBase target);
 	#endregion
 
 	#region Helpers
@@ -435,6 +477,26 @@ internal abstract partial class EmbeddedEditorViewModelBase :
 	private Task SaveEditorStateAsync([StringSyntax(StringSyntaxAttribute.Json)] string json)
 	{
 		return _editorStateStore.WriteAsync(FileId, json);
+	}
+
+	/// <summary>
+	/// Shows the place that waits for the file and gives the contents the focus; the user is told when what was found there is
+	/// gone.
+	/// </summary>
+	private void ShowTarget()
+	{
+		// Taken first: contents that did not load, or a tab closed meanwhile, leave no place for the next opening.
+		if (_editorTargets.Take(FileId) is not { } target || IsContentUnavailable || IsDisposed)
+		{
+			return;
+		}
+
+		if (!TryShow(target))
+		{
+			_notification.ShowWarningSnackbar($"{Strings.MatchNotFound}: {QuoteBuilder.Build(FileName)}");
+		}
+
+		_focusSignal.OnNext(Unit.Default);
 	}
 	#endregion
 }

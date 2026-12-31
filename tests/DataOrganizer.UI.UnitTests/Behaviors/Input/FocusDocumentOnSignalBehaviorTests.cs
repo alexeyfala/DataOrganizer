@@ -24,7 +24,7 @@ internal sealed class FocusDocumentOnSignalBehaviorTests
 {
 	#region Methods
 	/// <summary>
-	/// <see cref="FocusDocumentOnSignalBehavior.Signal" />: the focus comes from elsewhere in the window to the active half of the
+	/// <see cref="FocusOnSignalBehaviorBase.Signal" />: the focus comes from elsewhere in the window to the active half of the
 	/// text.
 	/// </summary>
 	[AvaloniaTest]
@@ -83,7 +83,7 @@ internal sealed class FocusDocumentOnSignalBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="FocusDocumentOnSignalBehavior.Signal" />: a text in place of a closed tab, which gets no focus by itself, takes
+	/// <see cref="FocusOnSignalBehaviorBase.Signal" />: a text in place of a closed tab, which gets no focus by itself, takes
 	/// it.
 	/// </summary>
 	[AvaloniaTest]
@@ -137,7 +137,7 @@ internal sealed class FocusDocumentOnSignalBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="FocusDocumentOnSignalBehavior.Signal" />: a text in a tab the user has left takes the focus only once its tab
+	/// <see cref="FocusOnSignalBehaviorBase.Signal" />: a text in a tab the user has left takes the focus only once its tab
 	/// is shown again.
 	/// </summary>
 	[AvaloniaTest]

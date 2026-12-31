@@ -1,9 +1,8 @@
 using CommunityToolkit.Mvvm.Messaging;
-using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.Editor.Dto;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
-using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Extensions;
@@ -61,10 +60,7 @@ internal sealed class MatchOpener : IMatchOpener
 
 	#region Methods
 	/// <inheritdoc />
-	public void Open(
-		FileDto file,
-		TextMatch match,
-		TextQuery query)
+	public void Open(FileDto file, EditorTargetBase target)
 	{
 		// The matches of such a file leave the results before the user can choose one, so this is told to the log alone.
 		if (file.EncryptionStatus == EncryptionStatus.Encrypted
@@ -82,11 +78,7 @@ internal sealed class MatchOpener : IMatchOpener
 			return;
 		}
 
-		_editorTargets.Set(file.Id, new()
-		{
-			Offset = match.Offset,
-			Query = query
-		});
+		_editorTargets.Set(file.Id, target);
 
 		_messenger.Send(new OpenAtTargetMessage(file));
 	}
