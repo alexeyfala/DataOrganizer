@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
@@ -16,6 +17,7 @@ using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Interfaces;
+using DataOrganizer.Documents.DatasetRecords.Messages;
 using DataOrganizer.Documents.TextProcessing.Dto;
 using DataOrganizer.Documents.UnitTests.ContentSearch.TestHelpers.Factories;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
@@ -28,6 +30,8 @@ using DataOrganizer.Infrastructure.Notifications.Messages;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -555,6 +559,100 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchView" />: each field of a group and of a record is dragged with its own text and pulses once the
+	/// text is taken, while a hidden value starts no drag.
+	/// </summary>
+	[TestCase(1, 0, "group")]
+	[TestCase(2, 0, "key")]
+	[TestCase(2, 1, "needle")]
+	[TestCase(3, 0, "value")]
+	[TestCase(4, 0, "secret")]
+	[TestCase(4, 1, null)]
+	[AvaloniaTest]
+	public void Drag_Of_A_Field_Carries_Its_Text(
+		int rowIndex,
+		int fieldIndex,
+		string? expected)
+	{
+		// Arrange
+		string? droppedText = null;
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Border target = new()
+		{
+			Background = Brushes.Transparent
+		};
+
+		DragDrop.SetAllowDrop(target, true);
+
+		target.AddHandler(DragDrop.DropEvent, (_, e) => droppedText = e
+			.DataTransfer
+			.TryGetText());
+
+		Grid.SetRow(target, 1);
+
+		Window window = HeadlessWindow.Show(new Grid
+		{
+			Children =
+			{
+				sut,
+				target
+			},
+			RowDefinitions = RowDefinitions.Parse("*,40")
+		});
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateGroupMatch(),
+				SearchResultFactory.CreateRecordMatch(group: SearchResultFactory.CreateFoundGroup()),
+				SearchResultFactory.CreateRecordMatch(key: null, "value", SearchResultFactory.CreateFoundGroup()),
+				SearchResultFactory.CreateRecordMatch("secret", value: null, SearchResultFactory.CreateFoundGroup())
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		DatasetFieldView field = sut
+			.ContentSearchResults
+			.ContainerFromIndex(rowIndex)!
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.ElementAt(fieldIndex);
+
+		NamedTextBlock text = field
+			.GetVisualDescendants()
+			.OfType<NamedTextBlock>()
+			.First(static x => x.IsEffectivelyVisible);
+
+		// Act
+		window.DragAndDrop(window.CenterOf(text), window.CenterOf(target));
+
+		// The pulse puts a brush of its own under the field before it plays.
+		bool isPulsed = field.AreaBrush is not null;
+
+		// Assert
+		droppedText
+			.Should()
+			.Be(expected);
+
+		isPulsed
+			.Should()
+			.Be(expected is not null);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchViewModel.SearchCommand" />: Enter in the search box starts the search.
 	/// </summary>
 	[AvaloniaTest]
@@ -745,8 +843,159 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchView" />: an input inside the open note of a found record leaves its row unselected, while the
-	/// menu of the note text opens where it belongs.
+	/// <c>KeyValueRowContextMenuTemplate</c>: the open menu of a record closes as the contents of its dataset are hidden.
+	/// </summary>
+	[AvaloniaTest]
+	public void Menu_Of_A_Record_Closes_As_Its_Row_Leaves()
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted, kind: EntityKind.Dataset);
+
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>();
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				dataset,
+				matches: [SearchResultFactory.CreateRecordMatch()])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control row = sut.ContentSearchResults.ContainerFromIndex(1)!;
+
+		FlyoutBase menu = FindRowGrid(row).ContextFlyout!;
+
+		window.Click(window.CenterOf(row), MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool wasOpen = menu.IsOpen;
+
+		// Act
+		dataset.EncryptionStatus = EncryptionStatus.Encrypted;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		menu.IsOpen
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <c>KeyValueRowContextMenuTemplate</c>: a click on the item of the menu copies the record and pulses its key and its
+	/// value, and the item is off for a hidden value.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Menu_Of_A_Record_Copies_Its_Key_And_Value([Values] bool isHidden)
+	{
+		// Arrange
+		IClipboardTextWriter clipboardWriter = Substitute.For<IClipboardTextWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			clipboardWriter
+				.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>())
+				.Returns(true);
+
+			builder.RegisterInstance(clipboardWriter);
+		});
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				SearchResultFactory.CreateRecordMatch(value: isHidden ? null : "needle"),
+				SearchResultFactory.CreateRecordMatch("other")
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Click(window.CenterOf(sut.ContentSearchResults.ContainerFromIndex(1)!), MouseButton.Right);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		FlyoutButton item = window
+			.GetVisualDescendants()
+			.OfType<FlyoutButton>()
+			.Single();
+
+		bool isItemOn = item.IsEffectivelyEnabled;
+
+		// Act
+		window.Click(item);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// The pulse puts a brush of its own under the field before it plays.
+		bool[] pulses = [.. sut
+			.ContentSearchResults
+			.GetVisualDescendants()
+			.OfType<DatasetFieldView>()
+			.Select(static x => x.AreaBrush is not null)];
+
+		// Assert
+		isItemOn
+			.Should()
+			.Be(!isHidden);
+
+		await clipboardWriter
+			.Received(isHidden ? 0 : 1)
+			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
+
+		pulses
+			.Should()
+			.Equal(!isHidden, !isHidden, false, false);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: an input inside the open note of a found record opens no menu of the record, leaves its
+	/// row unselected and starts no drag, while the menu of the note text opens where it belongs.
 	/// </summary>
 	[AvaloniaTest]
 	[TestCaseSource(typeof(NoteInputCases), nameof(NoteInputCases.All))]
@@ -754,6 +1003,8 @@ internal sealed class ContentSearchViewTests
 	public void NoteInput_Leaves_A_Found_Record_Alone(NoteInput input, int textMenuOpenings)
 	{
 		// Arrange
+		List<DatasetRecordDragEndedMessage> drags = [];
+
 		using AutoMock mock = AutoMock.GetLoose();
 
 		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
@@ -784,8 +1035,18 @@ internal sealed class ContentSearchViewTests
 
 		note.OpenNote();
 
+		WeakReferenceMessenger
+			.Default
+			.Register<List<DatasetRecordDragEndedMessage>, DatasetRecordDragEndedMessage>(
+				drags,
+				static (recipient, message) => recipient.Add(message));
+
 		// Act
 		int openings = note.Give(input);
+
+		bool isRecordMenuOpen = FindRowGrid(sut.ContentSearchResults.ContainerFromIndex(1)!)
+			.ContextFlyout!
+			.IsOpen;
 
 		bool isTextMenuOpen = note
 			.GetNoteText()
@@ -793,6 +1054,10 @@ internal sealed class ContentSearchViewTests
 			.IsOpen;
 
 		// Assert
+		isRecordMenuOpen
+			.Should()
+			.BeFalse();
+
 		isTextMenuOpen
 			.Should()
 			.Be(textMenuOpenings > 0);
@@ -804,6 +1069,10 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchResults.SelectedItem
 			.Should()
 			.BeNull();
+
+		drags
+			.Should()
+			.BeEmpty();
 	}
 
 	/// <summary>
@@ -1222,6 +1491,17 @@ internal sealed class ContentSearchViewTests
 			.Where(static x => x.IsEffectivelyVisible)
 			.Select(static x => ControlAutomationPeer.CreatePeerForElement(x))
 			.Count(static x => x.IsControlElement() && !string.IsNullOrEmpty(x.GetName()));
+	}
+
+	/// <summary>
+	/// Returns the grid that the template of a row builds.
+	/// </summary>
+	private static Grid FindRowGrid(Control row)
+	{
+		return row
+			.GetVisualDescendants()
+			.OfType<Grid>()
+			.First();
 	}
 
 	/// <summary>

@@ -694,7 +694,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		target.AddHandler(DragDrop.DropEvent, (_, e) =>
 		{
 			// A list scrolled during the drag reuses the view of the dragged record for another one.
-			sut.Record = new ValueRecord();
+			element.DataContext = new ValueRecord();
 
 			e.DragEffects = DragDropEffects.Copy;
 		});
@@ -1062,7 +1062,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 	}
 
 	/// <summary>
-	/// <see cref="DatasetRecordDragBehavior.Text" />: a text without a record is dragged alone.
+	/// <see cref="DatasetRecordDragBehavior.Text" />: a text without a record is dragged alone and can only be copied.
 	/// </summary>
 	[AvaloniaTest]
 	public void Text_Alone_Is_Dragged_Without_A_Record()
@@ -1070,7 +1070,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 		// Arrange
 		string text = RandomString.Create(10);
 
-		bool isDropped = false;
+		DragDropEffects offered = DragDropEffects.None;
 
 		DatasetRecordDrag? drag = null;
 
@@ -1094,7 +1094,7 @@ internal sealed class DatasetRecordDragBehaviorTests
 
 		target.AddHandler(DragDrop.DropEvent, (_, e) =>
 		{
-			isDropped = true;
+			offered = e.DragEffects;
 
 			drag = e
 				.DataTransfer
@@ -1133,9 +1133,9 @@ internal sealed class DatasetRecordDragBehaviorTests
 		window.DragAndDrop(Start, OverTarget);
 
 		// Assert
-		isDropped
+		offered
 			.Should()
-			.BeTrue();
+			.Be(DragDropEffects.Copy);
 
 		drag
 			.Should()

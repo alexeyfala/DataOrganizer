@@ -16,8 +16,8 @@ using System.Threading.Tasks;
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
 
 /// <summary>
-/// Drags the associated record with the mouse alone, carrying both an in-process payload for reordering
-/// inside the editor and plain text for other applications; the drop location decides which is consumed.
+/// Drags the text of the associated element into other applications with the mouse alone, and the record it shows, if one
+/// is given, inside the editor for reordering; the drop location decides which is consumed.
 /// </summary>
 internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 {
@@ -39,7 +39,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	}
 
 	/// <summary>
-	/// Record carried by the drag operation for in-editor reordering.
+	/// Record carried by the drag operation for in-editor reordering; without one the text can only be copied.
 	/// </summary>
 	public DatasetRecordBase? Record
 	{
@@ -283,7 +283,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	}
 
 	/// <summary>
-	/// Runs the drag-and-drop operation, offering both copy (text) and move (reorder) effects.
+	/// Runs the drag-and-drop operation, offering a copy (text) and, with a record, a move (reorder).
 	/// </summary>
 	private async Task StartDragAsync()
 	{
@@ -291,6 +291,8 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 		{
 			return;
 		}
+
+		object? shown = AssociatedObject?.DataContext;
 
 		DatasetRecordDrag? drag = Record is { } record
 			? new DatasetRecordDrag
@@ -306,17 +308,21 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			return;
 		}
 
+		DragDropEffects allowed = drag is null
+			? DragDropEffects.Copy
+			: DragDropEffects.Copy | DragDropEffects.Move;
+
 		try
 		{
 			DragDropEffects result = await DragDrop
-				.DoDragDropAsync(triggerEvent, data, DragDropEffects.Copy | DragDropEffects.Move)
+				.DoDragDropAsync(triggerEvent, data, allowed)
 				.ConfigureAwait(true);
 
 			// Other programs answer a taken text with a copy or a move, so only the mark tells a move inside the editor.
 			// A list scrolled during the drag may have reused the element for another record, which must not pulse.
 			if (result != DragDropEffects.None
 				&& drag is not { IsAccepted: true }
-				&& ReferenceEquals(Record, drag?.Record))
+				&& ReferenceEquals(AssociatedObject?.DataContext, shown))
 			{
 				(AssociatedObject as IHighlightable)?.PulseHighlight();
 			}

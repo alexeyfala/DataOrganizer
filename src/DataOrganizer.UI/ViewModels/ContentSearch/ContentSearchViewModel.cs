@@ -19,6 +19,7 @@ using DataOrganizer.Infrastructure.Settings.Interfaces;
 using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Interfaces;
+using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Extensions;
@@ -88,6 +89,9 @@ internal sealed partial class ContentSearchViewModel :
 	/// <inheritdoc cref="ContentSearchViewSettings.MatchCase" />
 	[ObservableProperty]
 	public partial bool MatchCase { get; set; }
+
+	/// <inheritdoc cref="RecordMatchCommandsViewModel" />
+	public RecordMatchCommandsViewModel RecordCommands { get; }
 
 	/// <inheritdoc cref="ContentSearchResultsViewModel" />
 	public ContentSearchResultsViewModel Results { get; }
@@ -376,6 +380,7 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	public ContentSearchViewModel(
 		ICheckMarks checkMarks,
+		IClipboardTextWriter clipboardWriter,
 		IContentSearchRunner runner,
 		IDispatcherAccessor dispatcher,
 		ILogger logger,
@@ -417,6 +422,8 @@ internal sealed partial class ContentSearchViewModel :
 
 		WholeWord = settings.WholeWord;
 
+		RecordCommands = new RecordMatchCommandsViewModel(clipboardWriter);
+
 		Results = new ContentSearchResultsViewModel(dispatcher, messenger);
 
 		Results
@@ -425,6 +432,8 @@ internal sealed partial class ContentSearchViewModel :
 			.DisposeWith(_disposables);
 
 		_disposables.Add(_focusSignal);
+
+		_disposables.Add(RecordCommands);
 
 		_disposables.Add(_textFileStatus);
 

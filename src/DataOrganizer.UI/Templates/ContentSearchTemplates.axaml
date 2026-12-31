@@ -2,9 +2,13 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
+	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
+	xmlns:diagnostics="using:DataOrganizer.Infrastructure.Diagnostics.Interfaces"
+	xmlns:dragAndDrop="using:DataOrganizer.UI.Behaviors.DragAndDrop"
 	xmlns:encryption="using:DataOrganizer.Hierarchy.Enums"
 	xmlns:input="using:DataOrganizer.UI.Behaviors.Input"
+	xmlns:markup="using:DataOrganizer.UI.Markup"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
@@ -146,7 +150,13 @@
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				Note="{Binding Group.Note, Mode=OneWay}"
 				NoteName="{Binding Group.Name, Mode=OneWay}"
-				Text="{Binding Group.Name, Mode=OneWay}" />
+				Text="{Binding Group.Name, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						Text="{Binding Group.Name, Mode=OneWay}" />
+				</Interaction.Behaviors>
+			</views:DatasetFieldView>
 		</Grid>
 	</DataTemplate>
 
@@ -159,6 +169,10 @@
 			Background="Transparent"
 			ColumnDefinitions="Auto,*">
 
+			<Grid.ContextFlyout>
+				<controls:LazyMenuFlyout MenuTemplate="{StaticResource KeyValueRowContextMenuTemplate}" />
+			</Grid.ContextFlyout>
+
 			<Interaction.Behaviors>
 				<input:SelectRowOnPressBehavior />
 			</Interaction.Behaviors>
@@ -167,18 +181,32 @@
 				Grid.Column="0"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
+				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.HighlightSignal, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
-				Text="{Binding Key, Mode=OneWay}" />
+				Text="{Binding Key, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						Text="{Binding Key, Mode=OneWay}" />
+				</Interaction.Behaviors>
+			</views:DatasetFieldView>
 
 			<views:DatasetFieldView
 				Grid.Column="1"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
+				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.HighlightSignal, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				IsWithheld="{Binding IsHidden, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding Key, Mode=OneWay}"
-				Text="{Binding Value, Mode=OneWay}" />
+				Text="{Binding Value, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						Text="{Binding Value, Mode=OneWay}" />
+				</Interaction.Behaviors>
+			</views:DatasetFieldView>
 		</Grid>
 	</DataTemplate>
 
@@ -255,7 +283,13 @@
 				IsWithheld="{Binding IsHidden, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding $self.DisplayText, Mode=OneWay}"
-				Text="{Binding Value, Mode=OneWay}" />
+				Text="{Binding Value, Mode=OneWay}">
+				<Interaction.Behaviors>
+					<dragAndDrop:DatasetRecordDragBehavior
+						ExceptionHandler="{markup:Resolve {x:Type diagnostics:ITaskExceptionHandler}}"
+						Text="{Binding Value, Mode=OneWay}" />
+				</Interaction.Behaviors>
+			</views:DatasetFieldView>
 		</Grid>
 	</DataTemplate>
 </ResourceDictionary>

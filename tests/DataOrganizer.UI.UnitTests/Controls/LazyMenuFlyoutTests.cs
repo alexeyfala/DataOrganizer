@@ -158,6 +158,47 @@ internal sealed class LazyMenuFlyoutTests
 	}
 
 	/// <summary>
+	/// <see cref="LazyMenuFlyout" />: Esc closes a menu whose items are all disabled, though none of them can take the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public void Escape_Closes_A_Menu_Without_An_Enabled_Item()
+	{
+		// Arrange
+		LazyMenuFlyout sut = new()
+		{
+			MenuTemplate = new FuncDataTemplate<object>((_, _) => new FlyoutButton { IsEnabled = false })
+		};
+
+		Button target = new();
+
+		Window window = HeadlessWindow.Show(target);
+
+		target.Focus();
+
+		sut.ShowAt(target);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.IsOpen
+			.Should()
+			.BeFalse();
+
+		target.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="FlyoutBase.Hide" />: the menu built from <see cref="LazyMenuFlyout.MenuTemplate" /> goes away with the
 	/// flyout.
 	/// </summary>
@@ -362,6 +403,49 @@ internal sealed class LazyMenuFlyoutTests
 		((TextBlock)sut.Content!).Text
 			.Should()
 			.Be("second");
+	}
+
+	/// <summary>
+	/// <see cref="LazyMenuFlyout.MenuTemplate" />: the first enabled item of the menu takes the focus, also after an opening
+	/// with no enabled item.
+	/// </summary>
+	[AvaloniaTest]
+	public void MenuTemplate_Gives_The_Focus_To_Its_First_Enabled_Item()
+	{
+		// Arrange
+		LazyMenuFlyout sut = new()
+		{
+			MenuTemplate = new FuncDataTemplate<bool>((x, _) => new FlyoutButton { IsEnabled = x })
+		};
+
+		Border target = new()
+		{
+			DataContext = false
+		};
+
+		HeadlessWindow.Show(target);
+
+		sut.ShowAt(target);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut.Hide();
+
+		target.DataContext = true;
+
+		// Act
+		sut.ShowAt(target);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		((FlyoutButton)sut.Content!).IsFocused
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

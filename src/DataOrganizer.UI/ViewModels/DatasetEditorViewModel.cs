@@ -264,10 +264,8 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 			return;
 		}
 
-		string text = $"{record.Key}    {record.Value}";
-
 		if (!await _clipboardWriter
-			.WriteTextAsync(text, isSensitive: IsEncrypted)
+			.WriteTextAsync(KeyValueText.Compose(record.Key, record.Value), isSensitive: IsEncrypted)
 			.ConfigureAwait(true))
 		{
 			return;

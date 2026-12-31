@@ -405,6 +405,26 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window ends the commands of the found records.
+	/// </summary>
+	[Test]
+	public void Dispose_Ends_The_Commands_Of_The_Records()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		// Act
+		sut.Dispose();
+
+		// Assert
+		sut.RecordCommands.IsDisposed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ObservableDisposableBase.Dispose" />: the end of the window keeps the kinds of objects chosen by the chips.
 	/// </summary>
 	[TestCase(true)]

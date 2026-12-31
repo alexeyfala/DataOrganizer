@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using System.ComponentModel;
 
@@ -102,6 +103,22 @@ internal sealed class LazyMenuFlyout : Flyout
 		}
 
 		target.Focus();
+	}
+
+	/// <inheritdoc />
+	protected override void OnOpened()
+	{
+		base.OnOpened();
+
+		if (Popup.Child is not { } presenter)
+		{
+			return;
+		}
+
+		presenter.Focusable = false;
+
+		// The first enabled item takes the focus next. Without one the menu takes it itself, or Esc would miss the menu.
+		presenter.Focusable = FocusManager.FindFirstFocusableElement(presenter) is null;
 	}
 
 	/// <inheritdoc />

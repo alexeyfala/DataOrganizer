@@ -1,6 +1,7 @@
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:contentSearch="using:DataOrganizer.UI.ViewModels.ContentSearch"
 	xmlns:controls="using:DataOrganizer.UI.Controls"
 	xmlns:converters="using:DataOrganizer.UI.Converters"
 	xmlns:dataset="using:DataOrganizer.Documents.DatasetRecords.Models"
@@ -47,6 +48,23 @@
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Delete}"
 				Icon="DeleteOutline" />
+		</StackPanel>
+	</DataTemplate>
+
+	<!--  KeyValueRowContextMenuTemplate  -->
+	<DataTemplate
+		x:Key="KeyValueRowContextMenuTemplate"
+		x:DataType="contentSearch:KeyValueRowViewModel">
+		<StackPanel Orientation="Vertical">
+			<TextBlock
+				Classes="NameInFlyoutTextBlockStyle"
+				Text="{Binding Key, Mode=OneTime}" />
+
+			<controls:FlyoutButton
+				Command="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.CopyKeyValueCommand}"
+				CommandParameter="{Binding}"
+				Header="{x:Static prop:Strings.CopyKeyAndValue}"
+				Icon="ContentCopy" />
 		</StackPanel>
 	</DataTemplate>
 

@@ -2296,6 +2296,38 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorViewModel.CopyKeyValueToClipboardCommand" />: the key goes to the clipboard before the value, a
+	/// hidden one too.
+	/// </summary>
+	[Test]
+	public async Task CopyKeyValueToClipboardCommand_Copies_The_Key_And_The_Value([Values] bool isHidden)
+	{
+		// Arrange
+		IClipboardTextWriter clipboardWriter = Substitute.For<IClipboardTextWriter>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(clipboardWriter));
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		KeyValueRecord record = new()
+		{
+			IsHidden = isHidden,
+			Key = "key",
+			Value = "value"
+		};
+
+		// Act
+		await sut
+			.CopyKeyValueToClipboardCommand
+			.ExecuteAsync(record);
+
+		// Assert
+		await clipboardWriter
+			.Received(1)
+			.WriteTextAsync("key    value", isSensitive: false);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorViewModel.CopyKeyValueToClipboardCommand" />: a copy that ends after the dataset is closed does
 	/// not fail.
 	/// </summary>
