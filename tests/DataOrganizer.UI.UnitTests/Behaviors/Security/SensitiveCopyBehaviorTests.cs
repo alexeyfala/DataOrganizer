@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Headless.NUnit;
 using Avalonia.Interactivity;
 using AwesomeAssertions;
@@ -99,6 +100,57 @@ internal sealed class SensitiveCopyBehaviorTests
 		await writer
 			.DidNotReceive()
 			.WriteTextAsync(Arg.Any<string>(), Arg.Any<bool>());
+	}
+
+	/// <summary>
+	/// <see cref="SensitiveCopyBehavior" />: the copy of a text block holds the address of a link, and the markers only for a
+	/// sensitive text, whichever way it was selected.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task Copy_Writes_A_Link_As_Its_Address([Values] bool isSensitive, [Values] bool isBackward)
+	{
+		// Arrange
+		// The text and the link take five positions.
+		SelectableTextBlock textBlock = new()
+		{
+			Inlines =
+			[
+				new Run("see "),
+				new InlineUIContainer
+				{
+					Child = new HyperlinkButton
+					{
+						Content = "https://a.b"
+					}
+				}
+			],
+			SelectionStart = isBackward ? 5 : 2,
+			SelectionEnd = isBackward ? 2 : 5
+		};
+
+		IClipboardTextWriter writer = Substitute.For<IClipboardTextWriter>();
+
+		SensitiveCopyBehavior sut = new()
+		{
+			IsSensitive = isSensitive,
+			Writer = writer
+		};
+
+		sut.Attach(textBlock);
+
+		RoutedEventArgs args = new(SelectableTextBlock.CopyingToClipboardEvent);
+
+		// Act
+		textBlock.RaiseEvent(args);
+
+		// Assert
+		args.Handled
+			.Should()
+			.BeTrue();
+
+		await writer
+			.Received(1)
+			.WriteTextAsync("e https://a.b", isSensitive);
 	}
 
 	/// <summary>

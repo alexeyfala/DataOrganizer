@@ -10,6 +10,7 @@ using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Documents.Editor.Messages;
 using DataOrganizer.Documents.FileContents.Enums;
 using DataOrganizer.Documents.FileContents.Interfaces;
+using DataOrganizer.Documents.TextProcessing.Helpers;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.DialogContracts.Dto;
@@ -23,6 +24,7 @@ using DataOrganizer.Shared.Properties;
 using DataOrganizer.Shared.Threading.Enums;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.UI.Dto;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -63,9 +65,9 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	public partial DatasetRecordBase? SelectedRecord { get; set; }
 
 	/// <summary>
-	/// Records for the view to show in the middle of the list.
+	/// Records for the view to show in the middle of the list, some with their notes.
 	/// </summary>
-	public IObservable<DatasetRecordBase> ShowRecordSignal => _showRecordSignal;
+	public IObservable<ShownRecord> ShowRecordSignal => _showRecordSignal;
 
 	/// <summary>
 	/// The record at the top of the list and how far the list is scrolled into it.
@@ -527,7 +529,7 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	private readonly Subject<DatasetRecordBase> _scrollToRecordSignal = new();
 
 	/// <inheritdoc cref="ShowRecordSignal" />
-	private readonly Subject<DatasetRecordBase> _showRecordSignal = new();
+	private readonly Subject<ShownRecord> _showRecordSignal = new();
 
 	/// <inheritdoc cref="ITextInputPrompt" />
 	private readonly ITextInputPrompt _textInputPrompt;
@@ -870,14 +872,17 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 
 		SelectedRecord = record;
 
-		_showRecordSignal.OnNext(record);
+		TextPlace? notePlace = FindNotePlace(record, recordTarget);
+
+		_showRecordSignal.OnNext(new(record, notePlace));
 
 		if (isExpanded)
 		{
 			_exceptionHandler.Watch(SaveContentsAsync(FileContentsChange.View));
 		}
 
-		return true;
+		// The record may still match by another of its texts.
+		return recordTarget.NoteOffset is null || notePlace is not null;
 	}
 	#endregion
 
@@ -889,6 +894,21 @@ internal sealed partial class DatasetEditorViewModel : EmbeddedEditorViewModelBa
 	private static string BuildRecordHeader(string action, DatasetRecordBase record)
 	{
 		return ObjectHeaderBuilder.Build(action, DatasetRecordNames.GetShownName(record) ?? string.Empty);
+	}
+
+	/// <summary>
+	/// Returns the match in the note of <paramref name="record" /> that <paramref name="target" /> asks for, the nearest to the
+	/// place it was found at; <c>null</c> when the note is not asked for or holds no match any more.
+	/// </summary>
+	private static TextPlace? FindNotePlace(DatasetRecordBase record, RecordTarget target)
+	{
+		if (target is not { NoteOffset: { } offset, Query: { } query }
+			|| TextQueryFinder.FindNearest(record.Note ?? string.Empty, query, offset) is not { } start)
+		{
+			return null;
+		}
+
+		return new(start, query.Text.Length);
 	}
 
 	/// <summary>

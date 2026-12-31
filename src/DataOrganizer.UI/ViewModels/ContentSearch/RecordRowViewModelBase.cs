@@ -124,6 +124,7 @@ internal abstract partial class RecordRowViewModelBase : DatasetRowViewModelBase
 		{
 			IsGroup = false,
 			Name = Key,
+			NoteOffset = null,
 			Position = Position,
 			Query = query
 		};

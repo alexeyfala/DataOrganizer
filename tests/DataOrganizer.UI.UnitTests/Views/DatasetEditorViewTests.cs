@@ -2167,6 +2167,73 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: a dataset opened from the results of the search at a match in a note opens the note of
+	/// the record with the match selected, and the text of the note has the focus in place of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void Loaded_Opens_The_Note_That_Waits_For_The_Dataset()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			EditorTargetStore targets = new();
+
+			// The list has not built the last record before it is shown.
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount),
+				new ValueRecord
+				{
+					Note = "a needle",
+					Value = "value"
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(records));
+
+			// The view model stands for a file without an identifier.
+			targets.Set(Guid.Empty, EditorTargetFactory.CreateRecordTarget(
+				name: null,
+				query: TextQueryFactory.CreateTextQuery(),
+				noteOffset: 2));
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		// Act
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// Assert
+		SelectableTextBlock text = FindOpenNote(sut).GetNoteText();
+
+		text.SelectedText
+			.Should()
+			.Be("needle");
+
+		text.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a stored record beyond the end of the list leaves the list at its very top.
 	/// </summary>
 	[AvaloniaTest]
@@ -3817,6 +3884,101 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a match in the note of a record or a group of the
+	/// open dataset opens that note with the match selected; Escape closes the note and gives the focus to the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void Receive_OpenAtTarget_Opens_The_Note_At_The_Match([Values] bool isGroup)
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			// The record inside the group has a note of its own, which is not the one to open.
+			DatasetRecordBase[] records =
+			[
+				.. DatasetRecordFactory.CreateValueRecords(RecordCount),
+				new RecordsGroup
+				{
+					Children =
+					[
+						new ValueRecord
+						{
+							Note = isGroup ? "another" : "a needle",
+							Value = "value"
+						}
+					],
+					Name = "group",
+					Note = isGroup ? "a needle" : "another"
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(records));
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		DatasetEditorView sut = new(viewModel);
+
+		Window window = Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		targets.Set(viewModel.FileId, EditorTargetFactory.CreateRecordTarget(
+			isGroup ? "group" : null,
+			query: TextQueryFactory.CreateTextQuery(),
+			isGroup: isGroup,
+			noteOffset: 2));
+
+		// Act
+		viewModel.Receive(new OpenAtTargetMessage(ItemDtoFactory.CreateFileDto()));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		NoteView note = FindOpenNote(sut);
+
+		string selectedText = note
+			.GetNoteText()
+			.SelectedText;
+
+		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		selectedText
+			.Should()
+			.Be("needle");
+
+		note.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		sut.GetControl<ScrollViewer>(RecordsScrollerName).IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a record found in a collapsed group inside
 	/// another one comes to the middle of the open list at once and stays there, while the groups open without their animation;
 	/// the list takes the focus from elsewhere in the window.
@@ -4879,6 +5041,17 @@ internal sealed class DatasetEditorViewTests
 			.GetVisualDescendants()
 			.OfType<Expander>()
 			.FirstOrDefault(x => x.DataContext is RecordsGroup group && group.Name == name);
+	}
+
+	/// <summary>
+	/// Returns the only note open in the view.
+	/// </summary>
+	private static NoteView FindOpenNote(DatasetEditorView view)
+	{
+		return view
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single(static x => x.IsNoteOpen);
 	}
 
 	/// <summary>

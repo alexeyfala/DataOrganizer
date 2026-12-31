@@ -632,6 +632,128 @@ internal sealed class NoteViewTests
 			.Should()
 			.BeFalse();
 	}
+
+	/// <summary>
+	/// <see cref="NoteView.ShowPlace" />: a locked note stays closed, and its text is not read.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlace_Leaves_A_Locked_Note_Closed()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			IsLocked = true,
+			Note = "needle"
+		};
+
+		HeadlessWindow.Show(sut);
+
+		// Act
+		sut.ShowPlace(new(0, 6));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		sut.DisplayedNote
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.ShowPlace" />: the place is forgotten with the popup, so the next opening shows the note from its
+	/// start.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlace_Leaves_No_Place_For_The_Next_Opening()
+	{
+		// Arrange
+		string start = string.Concat(Enumerable.Repeat("line\n", 100));
+
+		NoteView sut = new()
+		{
+			Note = $"{start}needle"
+		};
+
+		HeadlessWindow.Show(sut);
+
+		sut.ShowPlace(new(start.Length, 6));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut.IsNoteOpen = false;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.OpenNote();
+
+		// Assert
+		sut.GetNoteText().FindAncestorOfType<ScrollViewer>()!.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.ShowPlace" />: the note opens with the piece selected, a link before it counted as it is shown, and
+	/// scrolled into view, and its text takes the focus.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowPlace_Selects_The_Piece_And_Brings_It_Into_View()
+	{
+		// Arrange
+		string lines = string.Concat(Enumerable.Repeat("line\n", 100));
+
+		string start = $"https://example.org/path\n{lines}";
+
+		NoteView sut = new()
+		{
+			Note = $"{start}needle\n{lines}"
+		};
+
+		HeadlessWindow.Show(sut);
+
+		// Act
+		sut.ShowPlace(new(start.Length, 6));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		SelectableTextBlock text = sut.GetNoteText();
+
+		ScrollViewer scroller = text.FindAncestorOfType<ScrollViewer>()!;
+
+		Rect place = text
+			.TextLayout
+			.HitTestTextPosition(text.SelectionStart);
+
+		sut.IsNoteOpen
+			.Should()
+			.BeTrue();
+
+		text.SelectedText
+			.Should()
+			.Be("needle");
+
+		text.IsFocused
+			.Should()
+			.BeTrue();
+
+		text.TranslatePoint(place.Center, scroller)!.Value.Y
+			.Should()
+			.BeApproximately(scroller.Viewport.Height / 2.0, 1.0);
+	}
 	#endregion
 
 	#region Helpers

@@ -1,15 +1,19 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.UI.Extensions.Views;
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.Security;
 
 /// <summary>
-/// Writes the copy taken from the attached <see cref="TextBox" /> or <see cref="SelectableTextBlock" />
-/// with the clipboard sensitivity markers instead of plain text.
+/// Writes the copy taken from the attached <see cref="TextBox" /> or <see cref="SelectableTextBlock" /> where the built-in
+/// one falls short: a sensitive text gets the clipboard sensitivity markers, and a link in a text block its address.
 /// </summary>
 internal sealed class SensitiveCopyBehavior : Behavior<Control>
 {
@@ -52,6 +56,11 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_CopyingToClipboard(object? sender, RoutedEventArgs e)
 	{
+		if (!IsSensitive && !HasLinks(sender))
+		{
+			return;
+		}
+
 		TakeOver(GetSelectedText(sender), cutFrom: null, e);
 	}
 
@@ -60,7 +69,7 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// </summary>
 	private void AssociatedObject_CuttingToClipboard(object? sender, RoutedEventArgs e)
 	{
-		if (sender is not TextBox textBox)
+		if (!IsSensitive || sender is not TextBox textBox)
 		{
 			return;
 		}
@@ -111,29 +120,43 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 
 	#region Helpers
 	/// <summary>
-	/// Selection of the control the event came from.
+	/// Selection of the control the event came from, its links as their addresses.
 	/// </summary>
 	private static string? GetSelectedText(object? sender)
 	{
 		return sender switch
 		{
 			TextBox textBox => textBox.SelectedText,
+			SelectableTextBlock { Inlines: { Count: > 0 } inlines } textBlock => inlines.GetText(
+				Math.Min(textBlock.SelectionStart, textBlock.SelectionEnd),
+				Math.Max(textBlock.SelectionStart, textBlock.SelectionEnd)),
 			SelectableTextBlock textBlock => textBlock.SelectedText,
 			_ => null
 		};
 	}
 
 	/// <summary>
-	/// Writes <paramref name="text" /> with the markers, then removes it from <paramref name="cutFrom" /> once the
-	/// clipboard took it, as the built-in cut does.
+	/// Whether the control is a text block with links, which its own copy replaces by a sign.
+	/// </summary>
+	private static bool HasLinks(object? sender)
+	{
+		return sender is SelectableTextBlock { Inlines: { } inlines } && inlines
+			.OfType<InlineUIContainer>()
+			.Any();
+	}
+
+	/// <summary>
+	/// Writes <paramref name="text" />, with the markers when it is sensitive, then removes it from
+	/// <paramref name="cutFrom" /> once the clipboard took it, as the built-in cut does.
 	/// </summary>
 	private static async Task WriteAsync(
 		IClipboardTextWriter writer,
 		string text,
+		bool isSensitive,
 		TextBox? cutFrom)
 	{
 		bool isWritten = await writer
-			.WriteTextAsync(text, isSensitive: true)
+			.WriteTextAsync(text, isSensitive)
 			.ConfigureAwait(true);
 
 		if (!isWritten || cutFrom is null)
@@ -146,26 +169,23 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	}
 
 	/// <summary>
-	/// Takes the copy or the cut of <paramref name="text" /> over from the built-in one, which carries no markers, while
-	/// the text is sensitive.
+	/// Takes the copy or the cut of <paramref name="text" /> over from the built-in one.
 	/// </summary>
 	private void TakeOver(
 		string? text,
 		TextBox? cutFrom,
 		RoutedEventArgs e)
 	{
-		if (!IsSensitive
-			|| Writer is not { } writer
-			|| string.IsNullOrEmpty(text))
+		if (Writer is not { } writer || string.IsNullOrEmpty(text))
 		{
 			return;
 		}
 
-		// Handling the event cancels the built-in write, which carries no markers.
+		// Handling the event cancels the built-in write.
 		e.Handled = true;
 
 		// The write turns a refusal of the clipboard into false, so nothing is lost with the task.
-		_ = WriteAsync(writer, text, cutFrom);
+		_ = WriteAsync(writer, text, IsSensitive, cutFrom);
 	}
 	#endregion
 }

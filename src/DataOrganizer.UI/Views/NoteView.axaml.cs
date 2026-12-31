@@ -2,9 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.UI.Dto;
+using DataOrganizer.UI.Extensions.Views;
 using System.ComponentModel;
 
 namespace DataOrganizer.UI.Views;
@@ -143,10 +146,15 @@ internal sealed partial class NoteView : UserControl
 	/// <see cref="Popup.Closed" /> event handler of the note popup.
 	/// </summary>
 	/// <remarks>
-	/// The plain text is kept only while the popup is open.
+	/// The plain text and the place in it are kept only while the popup is open.
 	/// </remarks>
 	[RelayCommand]
-	private void NoteClosed() => DisplayedNote = null;
+	private void NoteClosed()
+	{
+		DisplayedNote = null;
+
+		NoteScroller.Offset = default;
+	}
 
 	/// <summary>
 	/// <see cref="InputElement.PointerEntered" /> event handler of control for "Note".
@@ -155,7 +163,50 @@ internal sealed partial class NoteView : UserControl
 	/// The hover delay and the pointer check are handled by <c>PointerHoverCommandBehavior</c>.
 	/// </remarks>
 	[RelayCommand]
-	private void NotePointerEntered()
+	private void NotePointerEntered() => Open();
+	#endregion
+
+	#region Constructors
+	/// <summary>
+	/// Initializes a new instance of the <see cref="NoteView" /> class.
+	/// </summary>
+	public NoteView() => InitializeComponent();
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Opens the note with a piece of it selected and in view; a locked note stays closed.
+	/// </summary>
+	public void ShowPlace(TextPlace place)
+	{
+		Open();
+
+		// The popup scrolls only once its first layout has ended.
+		Dispatcher
+			.UIThread
+			.Post(() => Select(place), DispatcherPriority.Loaded);
+	}
+
+	/// <inheritdoc />
+	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+	{
+		base.OnPropertyChanged(change);
+
+		// The popup outlives the icon it hangs on: only a removed target closes it, not a hidden one.
+		if (change.Property != IsLockedProperty || !IsLocked)
+		{
+			return;
+		}
+
+		IsNoteOpen = false;
+	}
+	#endregion
+
+	#region Helpers
+	/// <summary>
+	/// Reads the note and shows it in the popup, unless it is locked or empty.
+	/// </summary>
+	private void Open()
 	{
 		if (IsLocked)
 		{
@@ -173,28 +224,30 @@ internal sealed partial class NoteView : UserControl
 
 		IsNoteOpen = true;
 	}
-	#endregion
 
-	#region Constructors
 	/// <summary>
-	/// Initializes a new instance of the <see cref="NoteView" /> class.
+	/// Selects a piece of the open note, scrolls the popup to its start and gives the text the keyboard focus.
 	/// </summary>
-	public NoteView() => InitializeComponent();
-	#endregion
-
-	#region Methods
-	/// <inheritdoc />
-	protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+	private void Select(TextPlace place)
 	{
-		base.OnPropertyChanged(change);
+		TextPlace shown = NoteText
+			.Inlines!
+			.FindShownPlace(place);
 
-		// The popup outlives the icon it hangs on: only a removed target closes it, not a hidden one.
-		if (change.Property != IsLockedProperty || !IsLocked)
-		{
-			return;
-		}
+		// The text keeps a selection only while it has the focus.
+		NoteText.Focus();
 
-		IsNoteOpen = false;
+		NoteText.SelectionStart = shown.Start;
+
+		NoteText.SelectionEnd = shown.Start + shown.Length;
+
+		Rect start = NoteText
+			.TextLayout
+			.HitTestTextPosition(shown.Start);
+
+		double middle = NoteScroller.Viewport.Height / 2.0;
+
+		NoteScroller.Offset = new Vector(0.0, start.Center.Y - middle);
 	}
 	#endregion
 }

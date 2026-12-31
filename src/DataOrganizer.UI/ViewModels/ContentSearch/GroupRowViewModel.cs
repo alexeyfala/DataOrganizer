@@ -47,6 +47,7 @@ internal sealed class GroupRowViewModel : DatasetRowViewModelBase
 		{
 			IsGroup = true,
 			Name = Group.Name,
+			NoteOffset = null,
 			Position = Group.Position,
 			Query = Query
 		};

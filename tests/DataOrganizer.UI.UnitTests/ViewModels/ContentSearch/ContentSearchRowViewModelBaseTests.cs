@@ -26,7 +26,7 @@ internal sealed class ContentSearchRowViewModelBaseTests
 		// Arrange
 		TextQuery query = TextQueryFactory.CreateTextQuery();
 
-		TextMatch note = SearchResultFactory.CreateTextMatch();
+		TextMatch note = SearchResultFactory.CreateTextMatch(offset: 7);
 
 		FoundObjectRowViewModel foundObject = new(
 			SearchResultFactory.CreateObjectSearchResult(matches:
@@ -52,9 +52,9 @@ internal sealed class ContentSearchRowViewModelBaseTests
 				null,
 				EditorTargetFactory.CreateRecordTarget("needle", position: 1, query, isGroup: true),
 				EditorTargetFactory.CreateRecordTarget("noted", position: 2, isGroup: true),
-				EditorTargetFactory.CreateRecordTarget("noted", position: 2, query, isGroup: true),
+				EditorTargetFactory.CreateRecordTarget("noted", position: 2, query, isGroup: true, noteOffset: 7),
 				EditorTargetFactory.CreateRecordTarget("key", position: 3, query),
-				EditorTargetFactory.CreateRecordTarget("key", position: 3, query),
+				EditorTargetFactory.CreateRecordTarget("key", position: 3, query, noteOffset: 7),
 				EditorTargetFactory.CreateRecordTarget(name: null, position: 4, query),
 				EditorTargetFactory.CreateTextTarget(query, offset: 12));
 	}

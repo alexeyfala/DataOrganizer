@@ -7,7 +7,9 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
+using DataOrganizer.UI.Views;
 using System;
 using System.Linq;
 using System.Reactive.Disposables;
@@ -18,7 +20,8 @@ namespace DataOrganizer.UI.Behaviors;
 /// <summary>
 /// Keeps the place of the records in the associated <see cref="ScrollViewer" />: once enabled, brings back
 /// <see cref="ViewState" /> and then reports the record at the top after each scroll; also scrolls to either edge by its
-/// commands, and to each record of <see cref="ScrollToRecordSignal" /> and <see cref="ShowRecordSignal" />.
+/// commands, and to each record of <see cref="ScrollToRecordSignal" /> and <see cref="ShowRecordSignal" />, whose note it
+/// opens when asked to.
 /// </summary>
 internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer>
 {
@@ -36,7 +39,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// Records to show in the middle of the list with the groups around them open; a list out of sight or not enabled yet
 	/// shows the last one once it can, in place of <see cref="ViewState" />.
 	/// </summary>
-	public IObservable<DatasetRecordBase>? ShowRecordSignal
+	public IObservable<ShownRecord>? ShowRecordSignal
 	{
 		get => GetValue(ShowRecordSignalProperty);
 		set => SetValue(ShowRecordSignalProperty, value);
@@ -67,8 +70,8 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// <summary>
 	/// Identifies the <see cref="ShowRecordSignal" /> avalonia property.
 	/// </summary>
-	public static readonly StyledProperty<IObservable<DatasetRecordBase>?> ShowRecordSignalProperty = AvaloniaProperty
-		.Register<DatasetScrollBehavior, IObservable<DatasetRecordBase>?>(name: nameof(ShowRecordSignal));
+	public static readonly StyledProperty<IObservable<ShownRecord>?> ShowRecordSignalProperty = AvaloniaProperty
+		.Register<DatasetScrollBehavior, IObservable<ShownRecord>?>(name: nameof(ShowRecordSignal));
 
 	/// <summary>
 	/// Identifies the <see cref="ViewState" /> avalonia property.
@@ -114,7 +117,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// <summary>
 	/// Record of the last <see cref="ShowRecordSignal" />, not shown yet.
 	/// </summary>
-	private DatasetRecordBase? _pendingRecord;
+	private ShownRecord? _pendingRecord;
 	#endregion
 
 	#region Constructors
@@ -149,7 +152,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 
 		this
 			.GetObservable(ShowRecordSignalProperty)
-			.Select(static x => x ?? Observable.Never<DatasetRecordBase>())
+			.Select(static x => x ?? Observable.Never<ShownRecord>())
 			.Switch()
 			.Subscribe(ShowRecordSignal_OnNext);
 	}
@@ -203,7 +206,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	/// <summary>
 	/// <see cref="ShowRecordSignal" /> <see cref="IObserver{T}.OnNext" /> handler.
 	/// </summary>
-	private void ShowRecordSignal_OnNext(DatasetRecordBase record)
+	private void ShowRecordSignal_OnNext(ShownRecord record)
 	{
 		_pendingRecord = record;
 
@@ -324,12 +327,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		ItemsControl list,
 		DatasetRecordBase record)
 	{
-		Control? row = FindRecordView(list, record)?
-			.GetVisualDescendants()
-			.OfType<Control>()
-			.FirstOrDefault(x => DatasetSelectionBehavior.GetIsRow(x) && x.DataContext == record);
-
-		if (row?.TranslatePoint(default, scrollViewer) is not { } point)
+		if (FindRow(list, record) is not { } row || row.TranslatePoint(default, scrollViewer) is not { } point)
 		{
 			return null;
 		}
@@ -394,6 +392,18 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	}
 
 	/// <summary>
+	/// Finds the row of <paramref name="record" />, the header of a group; <c>null</c> while <paramref name="list" /> has not
+	/// built the record.
+	/// </summary>
+	private static Control? FindRow(ItemsControl list, DatasetRecordBase record)
+	{
+		return FindRecordView(list, record)?
+			.GetVisualDescendants()
+			.OfType<Control>()
+			.FirstOrDefault(x => DatasetSelectionBehavior.GetIsRow(x) && x.DataContext == record);
+	}
+
+	/// <summary>
 	/// Scrolls <paramref name="scrollViewer" /> by what <paramref name="findError" /> returns until that is under half a
 	/// pixel, at most <see cref="MaxPlacePasses" /> times; <c>false</c> when the error is left, <c>true</c> also when
 	/// <paramref name="findError" /> finds nothing to place.
@@ -413,6 +423,21 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 		}
 
 		return false;
+	}
+
+	/// <summary>
+	/// Opens the note of a shown record at a piece of it.
+	/// </summary>
+	private static void ShowNote(
+		ItemsControl list,
+		DatasetRecordBase record,
+		TextPlace place)
+	{
+		FindRow(list, record)?
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.FirstOrDefault()?
+			.ShowPlace(place);
 	}
 
 	/// <summary>
@@ -505,7 +530,7 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 	private void ShowPendingRecord()
 	{
 		if (!_isStarted
-			|| _pendingRecord is not { } record
+			|| _pendingRecord is not { Record: { } record } shown
 			|| AssociatedObject is not { Content: ItemsControl list } scrollViewer)
 		{
 			return;
@@ -530,6 +555,17 @@ internal sealed class DatasetScrollBehavior : StyledElementBehavior<ScrollViewer
 
 		// The subscription may start only after this scroll, and a list in its place already does not scroll at all.
 		ReportTopRecord();
+
+		if (shown.NotePlace is not { } notePlace)
+		{
+			return;
+		}
+
+		// A record built just now shows its note only once it has loaded, and the list takes the focus by then, which would end
+		// the selection in the note.
+		Dispatcher
+			.UIThread
+			.Post(() => ShowNote(list, record, notePlace), DispatcherPriority.Background);
 	}
 
 	/// <summary>

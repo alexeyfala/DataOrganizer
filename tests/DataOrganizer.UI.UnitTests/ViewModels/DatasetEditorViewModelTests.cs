@@ -36,6 +36,7 @@ using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using DataOrganizer.UI.ViewModels;
 using DataOrganizer.Workflows.SampleSeeding.Helpers;
@@ -4872,6 +4873,78 @@ internal sealed class DatasetEditorViewModelTests
 	}
 
 	/// <summary>
+	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a note that is asked for opens at its match
+	/// nearest to the place it was found at, and one that holds no match any more stays closed, though the record is shown.
+	/// </summary>
+	[TestCase("needle and needle", 11, 11)]
+	[TestCase("needle and needle", 3, 0)]
+	[TestCase("edited", 0, null)]
+	[TestCase(null, 0, null)]
+	[TestCase("needle", null, null)]
+	public async Task Receive_OpenAtTarget_Finds_The_Match_In_The_Note(
+		string? note,
+		int? noteOffset,
+		int? expectedStart)
+	{
+		// Arrange
+		EditorTargetStore targets = new();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			// The value matches too, so the record is found without its note.
+			DatasetRecordBase[] records =
+			[
+				new ValueRecord
+				{
+					Note = note,
+					Value = "needle"
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(records));
+
+			builder.RegisterInstance<IEditorTargets>(targets);
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel sut = mock.Create<DatasetEditorViewModel>();
+
+		await sut.ContainerLoadedAsync();
+
+		List<ShownRecord> shown = [];
+
+		using IDisposable subscription = sut
+			.ShowRecordSignal
+			.Subscribe(shown.Add);
+
+		targets.Set(sut.FileId, EditorTargetFactory.CreateRecordTarget(
+			name: null,
+			query: TextQueryFactory.CreateTextQuery(),
+			noteOffset: noteOffset));
+
+		TextPlace? expected = expectedStart is { } start
+			? new(start, "needle".Length)
+			: null;
+
+		// Act
+		sut.Receive(new OpenAtTargetMessage(ItemDtoFactory.CreateFileDto()));
+
+		// Assert
+		shown
+			.Should()
+			.Equal(new ShownRecord(sut.Records[0], expected));
+	}
+
+	/// <summary>
 	/// <see cref="EmbeddedEditorViewModelBase.Receive(OpenAtTargetMessage)" />: a dataset without the match keeps the selection
 	/// and shows no record, but still takes the focus.
 	/// </summary>
@@ -4908,7 +4981,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		int focusCount = 0;
 
-		List<DatasetRecordBase> shown = [];
+		List<ShownRecord> shown = [];
 
 		using IDisposable focusSubscription = sut
 			.FocusSignal
@@ -5000,7 +5073,7 @@ internal sealed class DatasetEditorViewModelTests
 
 		RecordsGroup group = (RecordsGroup)sut.Records[0];
 
-		List<DatasetRecordBase> shown = [];
+		List<ShownRecord> shown = [];
 
 		using IDisposable subscription = sut
 			.ShowRecordSignal
@@ -5016,7 +5089,7 @@ internal sealed class DatasetEditorViewModelTests
 		// Assert
 		shown
 			.Should()
-			.Equal(group.Children[0]);
+			.Equal(new ShownRecord(group.Children[0], NotePlace: null));
 
 		sut.SelectedRecord
 			.Should()

@@ -16,12 +16,14 @@ internal static class EditorTargetFactory
 		string? name = "key",
 		int position = 0,
 		TextQuery? query = null,
-		bool isGroup = false)
+		bool isGroup = false,
+		int? noteOffset = null)
 	{
 		return new()
 		{
 			IsGroup = isGroup,
 			Name = name,
+			NoteOffset = noteOffset,
 			Position = position,
 			Query = query
 		};

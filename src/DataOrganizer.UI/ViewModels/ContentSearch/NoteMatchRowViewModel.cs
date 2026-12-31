@@ -44,6 +44,7 @@ internal sealed class NoteMatchRowViewModel : DatasetRowViewModelBase
 		// The owner alone may stand for no match, and the match in its note may be gone.
 		return _owner.CreateTarget(query) with
 		{
+			NoteOffset = Match.Offset,
 			Query = query
 		};
 	}

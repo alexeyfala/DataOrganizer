@@ -12,6 +12,7 @@ using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.UI.Behaviors;
 using DataOrganizer.UI.Controls.Virtualization;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Factories;
 using Microsoft.Extensions.Time.Testing;
@@ -1530,7 +1531,7 @@ internal sealed class DatasetScrollBehaviorTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using Subject<DatasetRecordBase> signal = new();
+		using Subject<ShownRecord> signal = new();
 
 		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
 
@@ -1561,7 +1562,7 @@ internal sealed class DatasetScrollBehaviorTests
 		ScrollToRecord(scrollViewer, topIndex);
 
 		// Act
-		signal.OnNext(records[TopRecordIndex]);
+		signal.OnNext(new(records[TopRecordIndex], NotePlace: null));
 
 		// Assert
 		// The record is 65 high.
@@ -1579,7 +1580,7 @@ internal sealed class DatasetScrollBehaviorTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using Subject<DatasetRecordBase> signal = new();
+		using Subject<ShownRecord> signal = new();
 
 		string[] heights = [.. Heights];
 
@@ -1612,7 +1613,7 @@ internal sealed class DatasetScrollBehaviorTests
 		sut.IsEnabled = true;
 
 		// Act
-		signal.OnNext(records[TopRecordIndex]);
+		signal.OnNext(new(records[TopRecordIndex], NotePlace: null));
 
 		// Assert
 		FindRecordTop(scrollViewer, TopRecordIndex)
@@ -1630,7 +1631,7 @@ internal sealed class DatasetScrollBehaviorTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using Subject<DatasetRecordBase> signal = new();
+		using Subject<ShownRecord> signal = new();
 
 		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
 
@@ -1661,7 +1662,7 @@ internal sealed class DatasetScrollBehaviorTests
 
 		Show(scrollViewer);
 
-		signal.OnNext(records[TopRecordIndex]);
+		signal.OnNext(new(records[TopRecordIndex], NotePlace: null));
 
 		// Act
 		sut.IsEnabled = true;
@@ -1688,7 +1689,7 @@ internal sealed class DatasetScrollBehaviorTests
 		// Arrange
 		FakeTimeProvider time = new();
 
-		using Subject<DatasetRecordBase> signal = new();
+		using Subject<ShownRecord> signal = new();
 
 		DatasetRecordBase[] records = DatasetRecordFactory.CreateValueRecords(Heights);
 
@@ -1722,7 +1723,7 @@ internal sealed class DatasetScrollBehaviorTests
 			.UIThread
 			.RunJobs();
 
-		signal.OnNext(records[TopRecordIndex]);
+		signal.OnNext(new(records[TopRecordIndex], NotePlace: null));
 
 		// Act
 		window.Content = scrollViewer;
