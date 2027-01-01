@@ -49,10 +49,12 @@ internal sealed class NoteSearcher : IObjectSearcher
 		int limit,
 		CancellationToken token)
 	{
+		// Stryker disable once String : any text without a match stands for no text
 		string? note = item.Note is null or []
 			? string.Empty
 			: _noteCipher.Decode(item);
 
+		// Stryker disable once String : any text without a match stands for no text
 		return Task.FromResult(new ObjectSearchResult
 		{
 			Item = item,

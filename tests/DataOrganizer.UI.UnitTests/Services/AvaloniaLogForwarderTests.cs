@@ -148,6 +148,37 @@ internal sealed class AvaloniaLogForwarderTests
 	}
 
 	/// <summary>
+	/// <see cref="AvaloniaLogForwarder.Log(LogEventLevel, string, object, string, object[])" />: the address of a link that did
+	/// not open, which the exception holds, does not reach the log of the application; the type of the exception does.
+	/// </summary>
+	[Test]
+	public void Log_Hides_The_Address_Of_A_Link_That_Did_Not_Open()
+	{
+		// Arrange
+		const string address = "http://localhost:8765/secret";
+
+		ILogger logger = Substitute.For<ILogger>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance(logger));
+
+		AvaloniaLogForwarder sut = mock.Create<AvaloniaLogForwarder>();
+
+		// Act
+		sut.Log(
+			LogEventLevel.Error,
+			AvaloniaLogForwarder.LauncherArea,
+			null,
+			"Exception during BclLauncher.Exec: {Error}",
+			new InvalidOperationException($"An error occurred trying to start process '{address}'"));
+
+		// Assert
+		logger.Received(1).Error(
+			Arg.Any<string>(),
+			Arg.Is($"[{AvaloniaLogForwarder.LauncherArea}] Exception during BclLauncher.Exec: InvalidOperationException"),
+			Arg.Any<string>());
+	}
+
+	/// <summary>
 	/// <see cref="AvaloniaLogForwarder.Log(LogEventLevel, string, object, string, object[])" />: the value that
 	/// a binding failed to convert does not reach the log of the application.
 	/// </summary>

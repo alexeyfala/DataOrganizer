@@ -109,6 +109,38 @@ internal sealed class HiddenValueReaderTests
 	}
 
 	/// <summary>
+	/// <see cref="HiddenValueReader.PrepareAsync" />: a dataset that cannot be read gives no value.
+	/// </summary>
+	[Test]
+	public async Task PrepareAsync_Returns_Null_For_An_Unread_Dataset()
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			// The double would answer with empty contents.
+			contentsOpener
+				.OpenAsync(dataset.Id, null, dataset.Name, EntityKind.Dataset)
+				.Returns((byte[]?)null);
+
+			builder.RegisterInstance(contentsOpener);
+		});
+
+		HiddenValueReader sut = mock.Create<HiddenValueReader>();
+
+		// Act
+		using IStoredHiddenValue? value = await sut.PrepareAsync(HiddenValueFactory.CreateHiddenValueRequest(dataset));
+
+		// Assert
+		value
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="HiddenValueReader.ReadAsync" />: the value is opened at once, and the stored contents are wiped.
 	/// </summary>
 	[Test]

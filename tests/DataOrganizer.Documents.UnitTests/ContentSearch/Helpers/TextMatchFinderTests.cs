@@ -109,15 +109,16 @@ internal sealed class TextMatchFinderTests
 		// Arrange
 		string lead = string.Concat(Enumerable.Repeat(Emoji, 16));
 
-		string tail = string.Concat(Enumerable.Repeat(Emoji, 150));
+		// The only such character after the match lies across the end of the piece: among others, a wrong place looks right.
+		string tail = new('b', 199);
 
 		// Act
-		TextMatch[] matches = [.. TextMatchFinder.Find($"{lead}a#b{tail}", TextQueryFactory.CreateTextQuery("#"))];
+		TextMatch[] matches = [.. TextMatchFinder.Find($"{lead}a#{tail}{Emoji}{tail}", TextQueryFactory.CreateTextQuery("#"))];
 
 		// Assert
 		matches.Select(static x => x.Piece)
 			.Should()
-			.Equal($"…{string.Concat(Enumerable.Repeat(Emoji, 14))}a#b{string.Concat(Enumerable.Repeat(Emoji, 99))}…");
+			.Equal($"…{string.Concat(Enumerable.Repeat(Emoji, 14))}a#{tail}…");
 
 		matches.Select(static x => x.MatchStart)
 			.Should()

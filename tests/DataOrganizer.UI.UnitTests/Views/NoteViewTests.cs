@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Notes.Helpers;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Input;
@@ -384,6 +385,47 @@ internal sealed class NoteViewTests
 	}
 
 	/// <summary>
+	/// <see cref="NoteView.NoteItem" />: a note open when the view is given another object closes and its plain text is
+	/// dropped.
+	/// </summary>
+	[AvaloniaTest]
+	public void NoteItem_Closes_An_Open_Note()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			Note = "Note",
+			NoteItem = ItemDtoFactory.CreateFolderDto()
+		};
+
+		HeadlessWindow.Show(sut);
+
+		sut.OpenNote();
+
+		bool wasOpen = sut.IsNoteOpen;
+
+		// Act
+		sut.NoteItem = ItemDtoFactory.CreateFolderDto();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		sut.DisplayedNote
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="NoteView.NoteName" />: a header of a note too long for the popup is cut with an ellipsis.
 	/// </summary>
 	[AvaloniaTest]
@@ -484,6 +526,47 @@ internal sealed class NoteViewTests
 		name.Length
 			.Should()
 			.BeGreaterThan(label.Length);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.NoteOwner" />: a note open when the view is given another owner with the same note closes and its
+	/// plain text is dropped.
+	/// </summary>
+	[AvaloniaTest]
+	public void NoteOwner_Closes_An_Open_Note()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			Note = "Note",
+			NoteOwner = new object()
+		};
+
+		HeadlessWindow.Show(sut);
+
+		sut.OpenNote();
+
+		bool wasOpen = sut.IsNoteOpen;
+
+		// Act
+		sut.NoteOwner = new object();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		sut.DisplayedNote
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>

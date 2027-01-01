@@ -83,6 +83,15 @@ internal sealed partial class NoteView : UserControl
 		set => SetValue(NoteNameProperty, value);
 	}
 
+	/// <summary>
+	/// What the note belongs to, such as a record of a dataset, when it is no object of the tree.
+	/// </summary>
+	public object? NoteOwner
+	{
+		get => GetValue(NoteOwnerProperty);
+		set => SetValue(NoteOwnerProperty, value);
+	}
+
 	/// <inheritdoc cref="INoteReader" />
 	public INoteReader? NoteReader
 	{
@@ -127,6 +136,12 @@ internal sealed partial class NoteView : UserControl
 	/// </summary>
 	public static readonly StyledProperty<string?> NoteNameProperty = AvaloniaProperty
 		.Register<NoteView, string?>(name: nameof(NoteName));
+
+	/// <summary>
+	/// Identifies the <see cref="NoteOwner" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<object?> NoteOwnerProperty = AvaloniaProperty
+		.Register<NoteView, object?>(name: nameof(NoteOwner));
 
 	/// <summary>
 	/// Identifies the <see cref="Note" /> avalonia property.
@@ -192,13 +207,14 @@ internal sealed partial class NoteView : UserControl
 	{
 		base.OnPropertyChanged(change);
 
-		// The popup outlives the icon it hangs on: only a removed target closes it, not a hidden one.
-		if (change.Property != IsLockedProperty || !IsLocked)
+		// The popup outlives the icon it hangs on: only a removed target closes it, not a hidden one, nor one that a list has
+		// reused for another object.
+		if ((change.Property == IsLockedProperty && IsLocked)
+			|| change.Property == NoteItemProperty
+			|| change.Property == NoteOwnerProperty)
 		{
-			return;
+			IsNoteOpen = false;
 		}
-
-		IsNoteOpen = false;
 	}
 	#endregion
 

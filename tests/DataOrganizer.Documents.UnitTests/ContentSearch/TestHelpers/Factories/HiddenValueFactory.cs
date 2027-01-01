@@ -16,7 +16,7 @@ internal static class HiddenValueFactory
 	/// <summary>
 	/// Creates the contents of a dataset: a record with a key, a group of a value alone and one more record with the same key.
 	/// </summary>
-	public static byte[] CreateContents()
+	public static byte[] CreateContents(string firstValue = "first")
 	{
 		DatasetRecordBase[] records =
 		[
@@ -24,7 +24,7 @@ internal static class HiddenValueFactory
 			{
 				IsHidden = true,
 				Key = "key",
-				Value = "first"
+				Value = firstValue
 			},
 			new RecordsGroup
 			{

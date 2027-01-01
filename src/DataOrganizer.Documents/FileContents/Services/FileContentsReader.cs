@@ -102,6 +102,15 @@ internal sealed class FileContentsReader : IFileContentsReader, IUnlockedContent
 	/// <inheritdoc />
 	public Task<FileContentsReading> ReadUnlockedAsync(FileDto file)
 	{
+		// The contents would stay closed whatever they are, so the database is left alone.
+		if (file.EncryptionStatus == EncryptionStatus.Encrypted)
+		{
+			return Task.FromResult(new FileContentsReading
+			{
+				Status = FileContentsStatus.Closed
+			});
+		}
+
 		return ReadAndOpenAsync(
 			file.Id,
 			contents => Task.FromResult(OpenUnlocked(file, contents)));

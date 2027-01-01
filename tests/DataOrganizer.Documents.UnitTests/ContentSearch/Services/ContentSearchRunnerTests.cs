@@ -213,6 +213,65 @@ internal sealed class ContentSearchRunnerTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchRunner.RunAsync" />: a new search runs after one that has failed.
+	/// </summary>
+	[Test]
+	public async Task RunAsync_Goes_On_After_A_Failed_Search()
+	{
+		// Arrange
+		List<ContentSearchReport> reports = [];
+
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			IContentSearcher searcher = Substitute.For<IContentSearcher>();
+
+			searcher
+				.SearchAsync(Arg.Any<ContentSearchRequest>(), Arg.Any<CancellationToken>())
+				.Returns(
+					static _ => throw new InvalidOperationException(),
+					static _ => AsyncEnumerable.Empty<ObjectSearchResult>());
+
+			builder.RegisterInstance(searcher);
+
+			builder
+				.RegisterType<FakeTimeProvider>()
+				.As<TimeProvider>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>();
+
+			builder
+				.RegisterType<ContentSearchRunner>()
+				.ExternallyOwned();
+		});
+
+		ContentSearchRunner sut = mock.Create<ContentSearchRunner>();
+
+		Func<Task> failed = () => sut
+			.RunAsync(CreateRequest(), reports.Add)
+			.WithHangLimitAsync();
+
+		await failed
+			.Should()
+			.ThrowExactlyAsync<InvalidOperationException>();
+
+		// Act
+		await sut
+			.RunAsync(CreateRequest(), reports.Add)
+			.WithHangLimitAsync();
+
+		// Assert
+		reports.Select(static x => x.State)
+			.Should()
+			.Equal(ContentSearchState.Completed);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchRunner.RunAsync" />: the results come in portions, one for each pause, and the last one tells
 	/// the end.
 	/// </summary>

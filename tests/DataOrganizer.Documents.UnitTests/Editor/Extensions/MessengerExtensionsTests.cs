@@ -79,5 +79,36 @@ internal sealed class MessengerExtensionsTests
 			.Should()
 			.BeNull();
 	}
+
+	/// <summary>
+	/// <see cref="MessengerExtensions.RequestDatasetRecords" />: the open editor of the dataset gives its records.
+	/// </summary>
+	[Test]
+	public void RequestDatasetRecords_Returns_The_Records_Of_The_Open_Editor()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		DatasetRecordBase[] shown = [new ValueRecord()];
+
+		// Holds its recipients strongly, so the recipient made here lives through the test.
+		IMessenger messenger = new StrongReferenceMessenger();
+
+		messenger.Register<DatasetRecordsMessage>(new object(), (_, message) =>
+		{
+			if (message.FileId == fileId)
+			{
+				message.Reply(shown);
+			}
+		});
+
+		// Act
+		IReadOnlyList<DatasetRecordBase>? records = messenger.RequestDatasetRecords(fileId);
+
+		// Assert
+		records
+			.Should()
+			.BeSameAs(shown);
+	}
 	#endregion
 }

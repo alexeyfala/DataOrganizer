@@ -1,6 +1,7 @@
 using Autofac;
 using Autofac.Extras.Moq;
 using AwesomeAssertions;
+using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Documents.ContentSearch.Dto;
 using DataOrganizer.Documents.ContentSearch.Enums;
 using DataOrganizer.Documents.ContentSearch.Services;
@@ -23,6 +24,33 @@ namespace DataOrganizer.Documents.UnitTests.ContentSearch.Services;
 internal sealed class NoteSearcherTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="NoteSearcher.CanSearch" />: the note of a folder, a file and a dataset is searched.
+	/// </summary>
+	[Test]
+	public void CanSearch_Takes_Objects_Of_Every_Kind()
+	{
+		// Arrange
+		ExplorerItemDtoBase[] objects =
+		[
+			ItemDtoFactory.CreateFolderDto(),
+			ItemDtoFactory.CreateFileDto(),
+			ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset)
+		];
+
+		using AutoMock mock = AutoMock.GetLoose();
+
+		NoteSearcher sut = mock.Create<NoteSearcher>();
+
+		// Act
+		ExplorerItemDtoBase[] taken = [.. objects.Where(sut.CanSearch)];
+
+		// Assert
+		taken
+			.Should()
+			.Equal(objects);
+	}
+
 	/// <summary>
 	/// <see cref="NoteSearcher.SearchAsync" />: an object without a note is searched and holds no match, an encrypted one too.
 	/// </summary>

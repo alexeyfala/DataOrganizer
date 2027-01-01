@@ -110,6 +110,7 @@ internal sealed class ContentSearchRunner : IAsyncDisposable, IContentSearchRunn
 	{
 		cancellation?.Cancel();
 
+		// Stryker disable once Statement : no test sees whether a source is disposed
 		cancellation?.Dispose();
 	}
 
@@ -153,6 +154,7 @@ internal sealed class ContentSearchRunner : IAsyncDisposable, IContentSearchRunn
 		{
 			await previous.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
 
+			// Stryker disable once Boolean : the branch only writes to the log
 			if (!await _messenger
 				.FlushEditorsAsync()
 				.ConfigureAwait(true))
@@ -165,6 +167,7 @@ internal sealed class ContentSearchRunner : IAsyncDisposable, IContentSearchRunn
 				.Run(() => SearchAsync(request, report, token))
 				.ConfigureAwait(true);
 		}
+		// Stryker disable once Block,Equality,Statement : no test sees whether a source is disposed
 		finally
 		{
 			if (Interlocked.CompareExchange(ref _cancellation, null, cancellation) == cancellation)

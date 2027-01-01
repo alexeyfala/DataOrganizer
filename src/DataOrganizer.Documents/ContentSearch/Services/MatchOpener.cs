@@ -100,6 +100,7 @@ internal sealed class MatchOpener : IMatchOpener
 			return;
 		}
 
+		// Stryker disable once String : any text without a match stands for no text
 		string note = _noteCipher.Decode(item) ?? string.Empty;
 
 		if (TextQueryFinder.FindNearest(note, query, offset) is not { } start)

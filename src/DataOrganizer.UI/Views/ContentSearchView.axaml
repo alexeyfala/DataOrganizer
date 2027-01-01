@@ -33,12 +33,14 @@
 	<Grid
 		ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
 		RowDefinitions="Auto,*,Auto">
+		<!--  Without undo: a text taken from a decrypted file must not come back once its contents are hidden.  -->
 		<TextBox
 			x:Name="ContentSearchInput"
 			Grid.Row="0"
 			Grid.Column="0"
 			Margin="6.0,0.0"
 			Classes="clearButton SearchTextBoxStyle"
+			IsUndoEnabled="False"
 			Text="{Binding Text, Mode=TwoWay}">
 			<TextBox.KeyBindings>
 				<KeyBinding

@@ -737,8 +737,49 @@ internal sealed class FileContentsReaderTests
 	}
 
 	/// <summary>
+	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: the contents of a file that is locked while they are read
+	/// stay closed.
+	/// </summary>
+	[Test]
+	public async Task ReadUnlockedAsync_Keeps_A_File_Locked_During_The_Read_Closed()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
+			dbAccess
+				.GetFileContentsAsync(file.Id, Arg.Any<CancellationToken>())
+				.Returns(_ =>
+				{
+					file.EncryptionStatus = EncryptionStatus.Encrypted;
+
+					return new ValidatedContents
+					{
+						Contents = RandomValues.CreateBytes(16),
+						IsValid = true
+					};
+				});
+
+			builder.RegisterInstance(dbAccess);
+		});
+
+		FileContentsReader sut = mock.Create<FileContentsReader>();
+
+		// Act
+		FileContentsReading result = await sut.ReadUnlockedAsync(file);
+
+		// Assert
+		result.Status
+			.Should()
+			.Be(FileContentsStatus.Closed);
+	}
+
+	/// <summary>
 	/// <see cref="FileContentsReader.ReadUnlockedAsync(FileDto)" />: the contents under a locked keeper
-	/// stay closed, and no password is asked for.
+	/// stay closed and unread, and no password is asked for.
 	/// </summary>
 	[Test]
 	public async Task ReadUnlockedAsync_Keeps_A_Locked_File_Closed()
@@ -756,20 +797,12 @@ internal sealed class FileContentsReaderTests
 
 		file.Parent = folder;
 
+		IDbAccess dbAccess = Substitute.For<IDbAccess>();
+
 		IKeeperUnlocker unlocker = Substitute.For<IKeeperUnlocker>();
 
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
-			IDbAccess dbAccess = Substitute.For<IDbAccess>();
-
-			dbAccess
-				.GetFileContentsAsync(file.Id, Arg.Any<CancellationToken>())
-				.Returns(new ValidatedContents
-				{
-					Contents = RandomValues.CreateBytes(16),
-					IsValid = true
-				});
-
 			builder.RegisterInstance(dbAccess);
 
 			builder.RegisterInstance(unlocker);
@@ -784,6 +817,10 @@ internal sealed class FileContentsReaderTests
 		result.Status
 			.Should()
 			.Be(FileContentsStatus.Closed);
+
+		await dbAccess
+			.DidNotReceive()
+			.GetFileContentsAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
 
 		await unlocker
 			.DidNotReceiveWithAnyArgs()

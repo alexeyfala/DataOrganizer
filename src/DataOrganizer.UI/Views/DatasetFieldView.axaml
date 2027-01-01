@@ -134,7 +134,8 @@
 					<views:NoteView
 						IsSensitive="{Binding IsSensitive, Mode=OneWay}"
 						Note="{Binding Note, Mode=OneWay}"
-						NoteName="{Binding NoteName, Mode=OneWay}" />
+						NoteName="{Binding NoteName, Mode=OneWay}"
+						NoteOwner="{Binding DataContext, Mode=OneWay}" />
 				</ControlTemplate>
 			</TemplatedControl.Template>
 		</TemplatedControl>

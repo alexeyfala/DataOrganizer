@@ -18,6 +18,11 @@ internal sealed partial class AvaloniaLogForwarder :
 {
 	#region Data
 	/// <summary>
+	/// Area of the entries about a link or a file that the system did not open: the name of an internal class of Avalonia.
+	/// </summary>
+	internal const string LauncherArea = "BclLauncher";
+
+	/// <summary>
 	/// Lowest level of the entries written to <see cref="ILogger" />: the levels below it carry the values of
 	/// properties.
 	/// </summary>
@@ -166,10 +171,19 @@ internal sealed partial class AvaloniaLogForwarder :
 	}
 
 	/// <summary>
-	/// Returns the value of a hole as it is, or only the length of its text when it may come from the data.
+	/// Returns the value of a hole as it is, or only its length or its type when its text may come from the data.
 	/// </summary>
-	private static string DescribeValue(string hole, object? value)
+	private static string DescribeValue(
+		string area,
+		string hole,
+		object? value)
 	{
+		// The message of the exception holds the link that did not open.
+		if (area == LauncherArea && value is Exception exception)
+		{
+			return exception.GetType().Name;
+		}
+
 		if (value?.ToString() is not { } text)
 		{
 			return "null";
@@ -185,7 +199,7 @@ internal sealed partial class AvaloniaLogForwarder :
 	private static partial Regex HoleRegex();
 
 	/// <summary>
-	/// Returns the text of an entry, with the values that may come from the data reduced to their length.
+	/// Returns the text of an entry, with the texts that may come from the data left out.
 	/// </summary>
 	private static string Render(
 		string area,
@@ -199,7 +213,7 @@ internal sealed partial class AvaloniaLogForwarder :
 		{
 			"{{" => "{",
 			"}}" => "}",
-			_ => DescribeValue(x.Groups["name"].Value, propertyValues.ElementAtOrDefault(index++))
+			_ => DescribeValue(area, x.Groups["name"].Value, propertyValues.ElementAtOrDefault(index++))
 		});
 
 		return $"[{area}] {message}{DescribeSource(source)}";

@@ -1802,6 +1802,84 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="NoteView.NoteOwner" />: the open note of a found record closes once the scrolled list takes the view of its
+	/// row for another record.
+	/// </summary>
+	[AvaloniaTest]
+	public void Scroll_Of_The_Results_Closes_An_Open_Note()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(matches:
+			[
+				.. Enumerable.Range(0, 500).Select(static x => SearchResultFactory.CreateRecordMatch(note: "Note", position: x))
+			])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		NoteView note = sut
+			.ContentSearchResults
+			.ContainerFromIndex(1)!
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		object? owner = note.NoteOwner;
+
+		note.OpenNote();
+
+		bool wasOpen = note.IsNoteOpen;
+
+		// Act
+		// The first jump builds the rows it comes to before it frees the old ones, the second takes the freed ones.
+		sut
+			.ContentSearchResults
+			.ScrollIntoView(250);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.ContentSearchResults
+			.ScrollIntoView(500);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		note.NoteOwner
+			.Should()
+			.NotBeNull()
+			.And
+			.NotBeSameAs(owner);
+
+		note.IsNoteOpen
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchView" />: a scrolled list shows the rows it comes to in the views built for the rows it has
 	/// left, each with the text of its new row.
 	/// </summary>
@@ -1999,6 +2077,54 @@ internal sealed class ContentSearchViewTests
 		offsetExpanded
 			.Should()
 			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: the undo keys bring no text back into the search box, as it may come from a file whose
+	/// contents are hidden by then.
+	/// </summary>
+	[AvaloniaTest]
+	public void Undo_In_The_Box_Brings_No_Text_Back()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		viewModel.Text = "needle";
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut
+			.ContentSearchInput
+			.Focus();
+
+		sut
+			.ContentSearchInput
+			.SelectAll();
+
+		window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
+
+		string? deleted = viewModel.Text;
+
+		// Ctrl+Z, or ⌘+Z on macOS
+		RawInputModifiers modifiers = OperatingSystem.IsMacOS()
+			? RawInputModifiers.Meta
+			: RawInputModifiers.Control;
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Z, modifiers);
+
+		// Assert
+		deleted
+			.Should()
+			.BeEmpty();
+
+		viewModel.Text
+			.Should()
+			.BeEmpty();
 	}
 	#endregion
 

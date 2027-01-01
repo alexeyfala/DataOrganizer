@@ -95,6 +95,7 @@ internal static class DatasetMatchFinder
 	/// </summary>
 	private static TextMatch? FindInNote(string? note, TextQuery query)
 	{
+		// Stryker disable once String : any text without a match stands for no text
 		return TextMatchFinder
 			.Find(note ?? string.Empty, query)
 			.FirstOrDefault();
@@ -105,6 +106,7 @@ internal static class DatasetMatchFinder
 	/// </summary>
 	private static bool HasMatch(string? text, TextQuery query)
 	{
+		// Stryker disable once String : any text without a match stands for no text
 		return TextQueryFinder
 			.Find(text ?? string.Empty, query)
 			.Any();

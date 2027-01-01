@@ -72,7 +72,7 @@ internal sealed class StoredHiddenValueTests
 
 	/// <summary>
 	/// <see cref="StoredHiddenValue.Open" />: once the contents of the dataset are hidden, the value is given out no more, an
-	/// opened one too.
+	/// opened one too, even after they are shown again, and the stored contents are wiped.
 	/// </summary>
 	[Test]
 	public void Open_Gives_Nothing_Once_The_Contents_Are_Hidden([Values] bool isOpened)
@@ -80,19 +80,21 @@ internal sealed class StoredHiddenValueTests
 		// Arrange
 		FileDto dataset = ItemDtoFactory.CreateFileDto(encryptionStatus: EncryptionStatus.Decrypted, kind: EntityKind.Dataset);
 
+		byte[] stored = HiddenValueFactory.CreateContents();
+
 		using AutoMock mock = AutoMock.GetLoose(builder =>
 		{
 			IUnlockedContentsOpener contentsOpener = Substitute.For<IUnlockedContentsOpener>();
 
 			contentsOpener
-				.OpenUnlocked(dataset, Arg.Any<byte[]>())
-				.Returns(HiddenValueFactory.CreateContents());
+				.OpenUnlocked(dataset, stored)
+				.Returns(_ => HiddenValueFactory.CreateContents());
 
 			builder.RegisterInstance(contentsOpener);
 
 			builder.RegisterInstance(HiddenValueFactory.CreateHiddenValueRequest(dataset));
 
-			builder.RegisterInstance(new byte[10]);
+			builder.RegisterInstance(stored);
 
 			builder
 				.RegisterType<SystemTextJsonSerializer>()
@@ -108,6 +110,10 @@ internal sealed class StoredHiddenValueTests
 		// Act
 		string? value = sut.Open();
 
+		dataset.EncryptionStatus = EncryptionStatus.Decrypted;
+
+		string? valueShownAgain = sut.Open();
+
 		// Assert
 		before
 			.Should()
@@ -116,6 +122,14 @@ internal sealed class StoredHiddenValueTests
 		value
 			.Should()
 			.BeNull();
+
+		valueShownAgain
+			.Should()
+			.BeNull();
+
+		stored
+			.Should()
+			.OnlyContain(static x => x == 0);
 	}
 
 	/// <summary>
@@ -159,6 +173,43 @@ internal sealed class StoredHiddenValueTests
 		contentsOpener
 			.Received(1)
 			.OpenUnlocked(Arg.Any<FileDto>(), Arg.Any<byte[]>());
+	}
+
+	/// <summary>
+	/// <see cref="StoredHiddenValue.Open" />: an empty value, which has nothing to hide, is refused.
+	/// </summary>
+	[Test]
+	public void Open_Returns_Null_For_An_Empty_Value()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IUnlockedContentsOpener contentsOpener = Substitute.For<IUnlockedContentsOpener>();
+
+			contentsOpener
+				.OpenUnlocked(Arg.Any<FileDto>(), Arg.Any<byte[]>())
+				.Returns(HiddenValueFactory.CreateContents(firstValue: string.Empty));
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder.RegisterInstance(HiddenValueFactory.CreateHiddenValueRequest());
+
+			builder.RegisterInstance(new byte[10]);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		StoredHiddenValue sut = mock.Create<StoredHiddenValue>();
+
+		// Act
+		string? value = sut.Open();
+
+		// Assert
+		value
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>

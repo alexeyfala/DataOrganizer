@@ -108,7 +108,7 @@ internal sealed class ContentSearcherTests
 
 	/// <summary>
 	/// <see cref="ContentSearcher.SearchAsync" />: each object goes to the searcher of its kind, in the order of the request;
-	/// an object of no searcher is left out.
+	/// an object of no searcher is left out, and the search goes on after it.
 	/// </summary>
 	[Test]
 	public async Task SearchAsync_Asks_The_Searcher_Of_Each_Object_In_Turn()
@@ -123,7 +123,7 @@ internal sealed class ContentSearcherTests
 			IObjectSearcher odd = Substitute.For<IObjectSearcher>();
 
 			even
-				.CanSearch(Arg.Is<ExplorerItemDtoBase>(x => x == objects[0] || x == objects[2]))
+				.CanSearch(Arg.Is<ExplorerItemDtoBase>(x => x == objects[1] || x == objects[3]))
 				.Returns(true);
 
 			even
@@ -135,7 +135,7 @@ internal sealed class ContentSearcherTests
 				.Returns(static x => SearchResultFactory.CreateObjectSearchResult(x.Arg<ExplorerItemDtoBase>(), matchCount: 1));
 
 			odd
-				.CanSearch(objects[1])
+				.CanSearch(objects[2])
 				.Returns(true);
 
 			odd
@@ -168,7 +168,7 @@ internal sealed class ContentSearcherTests
 		// Assert
 		results.Select(static x => x.Item)
 			.Should()
-			.Equal(objects[0], objects[1], objects[2]);
+			.Equal(objects[1], objects[2], objects[3]);
 
 		results.Select(static x => x.Matches.Count)
 			.Should()
