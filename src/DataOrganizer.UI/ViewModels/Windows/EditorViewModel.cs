@@ -1356,7 +1356,7 @@ internal sealed partial class EditorViewModel :
 			return;
 		}
 
-		ContentSearch.ShowWithText(message.Text);
+		ContentSearch.ShowWithText(message.Selected);
 	}
 
 	/// <inheritdoc />

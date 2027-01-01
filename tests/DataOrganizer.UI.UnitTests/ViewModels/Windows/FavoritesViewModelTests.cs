@@ -33,6 +33,7 @@ using DataOrganizer.SystemIntegration.FileExecution.Dto;
 using DataOrganizer.SystemIntegration.FileExecution.Interfaces;
 using DataOrganizer.SystemIntegration.FileExecution.Services;
 using DataOrganizer.TestSupport.Common;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Messages.Documents;
@@ -1103,6 +1104,8 @@ internal sealed class FavoritesViewModelTests
 	public void Receive_ShowContentSearch_Leaves_An_Open_Dialog_Alone([Values] bool isDialogOpen)
 	{
 		// Arrange
+		Guid objectId = Guid.NewGuid();
+
 		IMainWindowActivator mainWindowActivator = Substitute.For<IMainWindowActivator>();
 
 		IMainWindowLauncher mainWindowLauncher = Substitute.For<IMainWindowLauncher>();
@@ -1131,7 +1134,7 @@ internal sealed class FavoritesViewModelTests
 		FavoritesViewModel sut = mock.Create<FavoritesViewModel>();
 
 		// Act
-		sut.Receive(new ShowContentSearchMessage("text"));
+		sut.Receive(new ShowContentSearchMessage(new SelectedText("text", objectId)));
 
 		// Assert
 		mainWindowActivator
@@ -1140,7 +1143,7 @@ internal sealed class FavoritesViewModelTests
 
 		mainWindowLauncher
 			.Received(isDialogOpen ? 0 : 1)
-			.SwitchToContentSearch("text");
+			.SwitchToContentSearch("text", objectId);
 	}
 
 	/// <summary>

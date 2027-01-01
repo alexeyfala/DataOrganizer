@@ -36,6 +36,7 @@ using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
@@ -1195,7 +1196,7 @@ internal sealed class ContentSearchViewTests
 
 		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
 
-		viewModel.ShowWithText("needle");
+		viewModel.ShowWithText(new SelectedText("needle", ObjectId: null));
 
 		ContentSearchView sut = new() { DataContext = viewModel };
 
@@ -1634,6 +1635,51 @@ internal sealed class ContentSearchViewTests
 		shownAfter
 			.Should()
 			.NotContain(static x => x.Contains(secret));
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: the notes of the records and the groups found get the identifier of their dataset.
+	/// </summary>
+	[AvaloniaTest]
+	public void Rows_Give_The_Identifier_Of_The_Dataset_To_Its_Notes()
+	{
+		// Arrange
+		FileDto dataset = ItemDtoFactory.CreateFileDto(kind: EntityKind.Dataset);
+
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder
+			.RegisterType<StrongReferenceMessenger>()
+			.As<IMessenger>());
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		// Act
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(results: SearchResultFactory.CreateObjectSearchResult(
+				dataset,
+				matches:
+				[
+					SearchResultFactory.CreateRecordMatch(note: "note"),
+					SearchResultFactory.CreateRecordMatch(key: null, note: "note", position: 1),
+					SearchResultFactory.CreateGroupMatch(SearchResultFactory.CreateFoundGroup(position: 2, note: "note"))
+				])));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		sut.GetVisualDescendants().OfType<NoteView>().Select(static x => x.ObjectId)
+			.Should()
+			.Equal(dataset.Id, dataset.Id, dataset.Id);
 	}
 
 	/// <summary>

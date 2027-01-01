@@ -10,6 +10,7 @@ using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Services;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.Shared.UnitTests.Threading.TestHelpers.Fakes;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -89,7 +90,7 @@ internal sealed class ConsoleWindowTests
 		// Assert
 		requests
 			.Should()
-			.Equal(new ShowContentSearchMessage(expected));
+			.Equal(new ShowContentSearchMessage(expected is null ? null : new SelectedText(expected, ObjectId: null)));
 	}
 
 	/// <summary>

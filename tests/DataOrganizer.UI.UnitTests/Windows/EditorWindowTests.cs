@@ -43,7 +43,9 @@ using DataOrganizer.SystemIntegration.Clipboard.Services;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors;
 using DataOrganizer.UI.Controls;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Enums;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.UnitTests.TestHelpers.Attributes;
@@ -1481,6 +1483,115 @@ internal sealed class EditorWindowTests
 		viewModel.ContentSearch.IsOpen
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="EditorViewModel.Receive(ShowContentSearchMessage)" />: the keys pressed in the note of an object show the
+	/// content search with the text selected there and not the one selected in the editor; the note closes, and Escape gives
+	/// the focus back to where it was before the note.
+	/// </summary>
+	[AvaloniaTest]
+	public void Ctrl_Shift_F_In_A_Note_Searches_For_Its_Selection()
+	{
+		// Arrange
+		// The messenger of the application, through which the note asks for the search.
+		WeakReferenceMessenger
+			.Default
+			.Register<SelectedTextMessage>(this, static (_, message) => message.Reply(new SelectedText("other", ObjectId: null)));
+
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			builder.RegisterInstance<IMessenger>(WeakReferenceMessenger.Default);
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<WorkSession>()
+				.AsImplementedInterfaces()
+				.SingleInstance();
+		});
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		viewModel
+			.Hierarchy
+			.Add(ItemDtoFactory.CreateFileDto(note: [1]));
+
+		EditorWindow sut = new(viewModel);
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		sut.Styles.Add(new Style(static x => x.OfType<NoteView>())
+		{
+			Setters =
+			{
+				new Setter(NoteView.NoteProperty, "needle")
+			}
+		});
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		sut
+			.ObjectSearchInput
+			.Focus();
+
+		NoteView note = sut
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		note.OpenNote();
+
+		SelectableTextBlock text = note.GetNoteText();
+
+		text.Focus();
+
+		text.SelectAll();
+
+		// Act
+		sut.PressContentSearchKeys();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		bool isBoxFocused = FindContentSearchBox(sut).IsFocused;
+
+		sut.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		WeakReferenceMessenger
+			.Default
+			.UnregisterAll(this);
+
+		// Assert
+		viewModel.ContentSearch.Text
+			.Should()
+			.Be("needle");
+
+		isBoxFocused
+			.Should()
+			.BeTrue();
+
+		note.IsNoteOpen
+			.Should()
+			.BeFalse();
+
+		viewModel.ContentSearch.IsOpen
+			.Should()
+			.BeFalse();
+
+		sut.ObjectSearchInput.IsFocused
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

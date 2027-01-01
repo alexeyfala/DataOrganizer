@@ -81,6 +81,10 @@
 					layer included, would open the menu of the row the icon belongs to.
 				-->
 				<input:SuppressContextRequestBubblingBehavior />
+
+				<text:SearchNoteTextBehavior
+					ObjectId="{Binding ObjectId, Mode=OneWay}"
+					TextBlock="{Binding #NoteText}" />
 			</Interaction.Behaviors>
 
 			<materialControls:Card

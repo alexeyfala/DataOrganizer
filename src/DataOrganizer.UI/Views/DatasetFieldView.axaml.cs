@@ -203,6 +203,13 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 		set => SetValue(NoteNameProperty, value);
 	}
 
+	/// <inheritdoc cref="NoteView.ObjectId" />
+	public Guid? ObjectId
+	{
+		get => GetValue(ObjectIdProperty);
+		set => SetValue(ObjectIdProperty, value);
+	}
+
 	/// <summary>
 	/// Command that follows the link of <see cref="IsWithheldLink" />; its parameter is the data context.
 	/// </summary>
@@ -355,6 +362,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	/// </summary>
 	public static readonly StyledProperty<string?> NoteProperty = AvaloniaProperty
 		.Register<DatasetFieldView, string?>(name: nameof(Note));
+
+	/// <summary>
+	/// Identifies the <see cref="ObjectId" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<Guid?> ObjectIdProperty = AvaloniaProperty
+		.Register<DatasetFieldView, Guid?>(name: nameof(ObjectId));
 
 	/// <summary>
 	/// Identifies the <see cref="OpenWithheldLinkCommand" /> avalonia property.

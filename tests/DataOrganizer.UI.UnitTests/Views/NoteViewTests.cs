@@ -12,17 +12,21 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
 using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.Dto;
+using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using Material.Icons.Avalonia;
 using Microsoft.Extensions.Time.Testing;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Views;
@@ -98,6 +102,58 @@ internal sealed class NoteViewTests
 		clicks
 			.Should()
 			.Be(1);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView.ObjectId" />: the keys of the content search close an open note and ask for the search with the
+	/// selected text, a link in it as its address, and the object of the note, whichever way the text was selected.
+	/// </summary>
+	[AvaloniaTest]
+	public void ContentSearchKeys_In_An_Open_Note_Search_For_The_Selected_Text([Values] bool isBackward)
+	{
+		// Arrange
+		Guid objectId = Guid.NewGuid();
+
+		List<ShowContentSearchMessage> requests = [];
+
+		WeakReferenceMessenger
+			.Default
+			.Register<ShowContentSearchMessage>(this, (_, message) => requests.Add(message));
+
+		NoteView sut = new()
+		{
+			Note = "see https://a.b now",
+			ObjectId = objectId
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut.OpenNote();
+
+		SelectableTextBlock text = sut.GetNoteText();
+
+		text.Focus();
+
+		// The text before the link and the link take five positions.
+		text.SelectionStart = isBackward ? 5 : 2;
+
+		text.SelectionEnd = isBackward ? 2 : 5;
+
+		// Act
+		window.PressContentSearchKeys();
+
+		WeakReferenceMessenger
+			.Default
+			.UnregisterAll(this);
+
+		// Assert
+		requests
+			.Should()
+			.Equal(new ShowContentSearchMessage(new SelectedText("e https://a.b", objectId)));
+
+		sut.IsNoteOpen
+			.Should()
+			.BeFalse();
 	}
 
 	/// <summary>

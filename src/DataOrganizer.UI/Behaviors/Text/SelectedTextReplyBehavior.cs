@@ -18,7 +18,9 @@ namespace DataOrganizer.UI.Behaviors.Text;
 internal sealed class SelectedTextReplyBehavior : StyledElementBehavior<Control>, IRecipient<SelectedTextMessage>
 {
 	#region Properties
-	/// <inheritdoc cref="SelectedText.FileId" />
+	/// <summary>
+	/// Identifier of the file that the associated control shows; <c>null</c> for a text of no file.
+	/// </summary>
 	public Guid? FileId
 	{
 		get => GetValue(FileIdProperty);

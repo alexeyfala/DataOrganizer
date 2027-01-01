@@ -71,6 +71,7 @@
 				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding Key, Mode=OneWay}"
+				ObjectId="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).FileId, Mode=OneWay}"
 				Text="{Binding Value, Mode=OneWay}"
 				TextBlockDoubleTappedCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditKeyValueCommand}">
 				<Interaction.Behaviors>
@@ -119,6 +120,7 @@
 				IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding $self.DisplayText, Mode=OneWay}"
+				ObjectId="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).FileId, Mode=OneWay}"
 				Text="{Binding Value, Mode=OneWay}"
 				TextBlockDoubleTappedCommand="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditValueCommand}">
 				<Interaction.Behaviors>
@@ -209,6 +211,7 @@
 								IsSensitive="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).IsEncrypted, Mode=OneWay}"
 								Note="{Binding Note, Mode=OneWay}"
 								NoteName="{Binding Name, Mode=OneWay}"
+								ObjectId="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).FileId, Mode=OneWay}"
 								Text="{Binding Name, Mode=OneWay}">
 								<Interaction.Behaviors>
 									<dragAndDrop:DatasetRecordDragBehavior

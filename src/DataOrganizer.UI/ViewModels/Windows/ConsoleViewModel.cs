@@ -89,7 +89,7 @@ internal sealed partial class ConsoleViewModel : ObservableDisposableBase
 	[RelayCommand]
 	private void ShowContentSearch()
 	{
-		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Console)?.Text));
+		_messenger.Send(new ShowContentSearchMessage(_messenger.RequestSelectedText(SelectedTextSource.Console)));
 	}
 	#endregion
 

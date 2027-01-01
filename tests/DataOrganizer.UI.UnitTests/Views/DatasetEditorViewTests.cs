@@ -1962,6 +1962,69 @@ internal sealed class DatasetEditorViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetEditorView" />: the notes of the records and the groups get the identifier of the dataset.
+	/// </summary>
+	[AvaloniaTest]
+	public void Loaded_Gives_The_Identifier_Of_The_Dataset_To_Its_Notes()
+	{
+		// Arrange
+		Guid fileId = Guid.NewGuid();
+
+		FakeTimeProvider time = new();
+
+		using AutoMock mock = AutoMock.GetLoose(static builder =>
+		{
+			IFileContentsOpener contentsOpener = Substitute.For<IFileContentsOpener>();
+
+			DatasetRecordBase[] records =
+			[
+				new KeyValueRecord
+				{
+					Key = "key",
+					Note = "note",
+					Value = "value"
+				},
+				new ValueRecord
+				{
+					Note = "note",
+					Value = "value"
+				},
+				new RecordsGroup
+				{
+					Name = "group",
+					Note = "note"
+				}
+			];
+
+			contentsOpener
+				.OpenAsync(default, default, default, default)
+				.ReturnsForAnyArgs(new SystemTextJsonSerializer().SerializeToUtf8Bytes(records));
+
+			builder.RegisterInstance(contentsOpener);
+
+			builder
+				.RegisterType<SystemTextJsonSerializer>()
+				.As<IJsonSerializer>();
+		});
+
+		using DatasetEditorViewModel viewModel = mock.Create<DatasetEditorViewModel>();
+
+		viewModel.Initialize(EmbeddedEditorSetupFactory.CreateSetup(fileId));
+
+		DatasetEditorView sut = new(viewModel);
+
+		// Act
+		Show(sut);
+
+		WaitUntilFollowed(time, viewModel);
+
+		// Assert
+		sut.GetVisualDescendants().OfType<NoteView>().Select(static x => x.ObjectId)
+			.Should()
+			.Equal(fileId, fileId, fileId);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetEditorView" />: a stored state that cannot be read leaves the editor open.
 	/// </summary>
 	[AvaloniaTest]

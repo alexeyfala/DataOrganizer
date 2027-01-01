@@ -620,7 +620,7 @@ internal sealed class ContentSearchViewModelTests
 
 		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
 
-		sut.ShowWithText("needle");
+		sut.ShowWithText(new SelectedText("needle", ObjectId: null));
 
 		await sut
 			.SearchCommand
@@ -1621,7 +1621,7 @@ internal sealed class ContentSearchViewModelTests
 		{
 			if (message.Source == SelectedTextSource.Editor)
 			{
-				message.Reply(new SelectedText("selected", FileId: null));
+				message.Reply(new SelectedText("selected", ObjectId: null));
 			}
 		});
 
@@ -1653,7 +1653,7 @@ internal sealed class ContentSearchViewModelTests
 		// Arrange
 		StrongReferenceMessenger messenger = new();
 
-		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply(new SelectedText("selected", FileId: null)));
+		messenger.Register<SelectedTextMessage>(this, static (_, message) => message.Reply(new SelectedText("selected", ObjectId: null)));
 
 		using AutoMock mock = AutoMock.GetLoose(builder => builder.RegisterInstance<IMessenger>(messenger));
 
@@ -1662,7 +1662,7 @@ internal sealed class ContentSearchViewModelTests
 		sut.Text = "typed";
 
 		// Act
-		sut.ShowWithText(text);
+		sut.ShowWithText(text is null ? null : new SelectedText(text, ObjectId: null));
 
 		// Assert
 		sut.Text
@@ -1717,7 +1717,7 @@ internal sealed class ContentSearchViewModelTests
 
 		if (isFromAnotherWindow)
 		{
-			sut.ShowWithText("selected");
+			sut.ShowWithText(new SelectedText("selected", ObjectId: null));
 		}
 
 		// Act
@@ -1727,6 +1727,48 @@ internal sealed class ContentSearchViewModelTests
 		sut.Text
 			.Should()
 			.Be(expected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchViewModel.Text" />: the text selected in the note of a folder leaves the search box once the
+	/// contents of the folder are hidden.
+	/// </summary>
+	[Test]
+	public void Text_Of_A_Note_Goes_Once_The_Contents_Of_Its_Folder_Are_Hidden()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(encryptionStatus: EncryptionStatus.Decrypted);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.Add(folder);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+		});
+
+		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
+
+		sut.ShowWithText(new SelectedText("selected", folder.Id));
+
+		string? shown = sut.Text;
+
+		// Act
+		folder.EncryptionStatus = EncryptionStatus.Encrypted;
+
+		// Assert
+		shown
+			.Should()
+			.Be("selected");
+
+		sut.Text
+			.Should()
+			.BeNull();
 	}
 
 	/// <summary>

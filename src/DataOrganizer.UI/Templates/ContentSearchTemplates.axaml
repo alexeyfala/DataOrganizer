@@ -173,6 +173,7 @@
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
 				Note="{Binding Group.Note, Mode=OneWay}"
 				NoteName="{Binding Group.Name, Mode=OneWay}"
+				ObjectId="{Binding Item.Id, Mode=OneWay}"
 				Text="{Binding Group.Name, Mode=OneWay}">
 				<Interaction.Behaviors>
 					<dragAndDrop:DatasetRecordDragBehavior
@@ -232,6 +233,7 @@
 				IsWithheldLink="{Binding IsLink, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding Key, Mode=OneWay}"
+				ObjectId="{Binding Item.Id, Mode=OneWay}"
 				OpenWithheldLinkCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.OpenLinkCommand}"
 				Text="{Binding Value, Mode=OneWay}"
 				ToggleWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ToggleValueCommand}">
@@ -334,6 +336,7 @@
 				IsWithheldLink="{Binding IsLink, Mode=OneWay}"
 				Note="{Binding Note, Mode=OneWay}"
 				NoteName="{Binding $self.DisplayText, Mode=OneWay}"
+				ObjectId="{Binding Item.Id, Mode=OneWay}"
 				OpenWithheldLinkCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.OpenLinkCommand}"
 				Text="{Binding Value, Mode=OneWay}"
 				ToggleWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.ToggleValueCommand}">

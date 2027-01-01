@@ -58,6 +58,7 @@ using DataOrganizer.SystemIntegration.GlobalHotkeys.Services;
 using DataOrganizer.SystemIntegration.UnitTests.GlobalHotkeys.TestHelpers.Factories;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -5659,7 +5660,7 @@ internal sealed class EditorViewModelTests
 		EditorViewModel sut = mock.Create<EditorViewModel>();
 
 		// Act
-		sut.Receive(new ShowContentSearchMessage("text"));
+		sut.Receive(new ShowContentSearchMessage(new SelectedText("text", ObjectId: null)));
 
 		// Assert
 		mainWindowActivator

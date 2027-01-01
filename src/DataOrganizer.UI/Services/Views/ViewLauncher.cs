@@ -13,6 +13,7 @@ using DataOrganizer.Shared.Extensions;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.Clipboard.Dto;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces.Views;
@@ -229,7 +230,7 @@ internal class ViewLauncher :
 	}
 
 	/// <inheritdoc />
-	public void SwitchToContentSearch(string? text)
+	public void SwitchToContentSearch(string? text, Guid? objectId)
 	{
 		CloseMainWindowToSwitch();
 
@@ -238,7 +239,7 @@ internal class ViewLauncher :
 		window
 			.ViewModel
 			.ContentSearch
-			.ShowWithText(text);
+			.ShowWithText(text is null ? null : new SelectedText(text, objectId));
 
 		window.Show();
 	}

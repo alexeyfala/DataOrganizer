@@ -349,7 +349,7 @@ internal sealed partial class FavoritesViewModel :
 			return;
 		}
 
-		_mainWindowLauncher.SwitchToContentSearch(message.Text);
+		_mainWindowLauncher.SwitchToContentSearch(message.Selected?.Text, message.Selected?.ObjectId);
 	}
 
 	/// <inheritdoc />

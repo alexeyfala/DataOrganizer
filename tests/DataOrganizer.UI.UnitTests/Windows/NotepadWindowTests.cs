@@ -27,6 +27,7 @@ using DataOrganizer.Infrastructure.WindowContracts.Interfaces;
 using DataOrganizer.Shared.Threading.Interfaces;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Controls;
+using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Interfaces.Views;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.Services.Documents;
@@ -663,7 +664,7 @@ internal sealed class NotepadWindowTests
 		// Assert
 		requests
 			.Should()
-			.Equal(new ShowContentSearchMessage(expected));
+			.Equal(new ShowContentSearchMessage(expected is null ? null : new SelectedText(expected, ObjectId: null)));
 	}
 
 	/// <summary>

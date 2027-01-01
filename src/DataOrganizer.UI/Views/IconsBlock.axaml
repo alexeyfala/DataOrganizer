@@ -31,7 +31,8 @@
 						IsSensitive="{Binding EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static encryption:EncryptionStatus.None}}"
 						NoteItem="{Binding NoteItem, Mode=OneWay}"
 						NoteName="{Binding NoteName, Mode=OneWay}"
-						NoteReader="{Binding NoteReader, Mode=OneWay}" />
+						NoteReader="{Binding NoteReader, Mode=OneWay}"
+						ObjectId="{Binding NoteItem?.Id, Mode=OneWay}" />
 				</ControlTemplate>
 			</TemplatedControl.Template>
 		</TemplatedControl>

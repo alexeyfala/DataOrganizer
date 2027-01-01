@@ -8,6 +8,7 @@ using DataOrganizer.Documents.Notes.Interfaces;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Extensions.Views;
+using System;
 using System.ComponentModel;
 
 namespace DataOrganizer.UI.Views;
@@ -98,6 +99,15 @@ internal sealed partial class NoteView : UserControl
 		get => GetValue(NoteReaderProperty);
 		set => SetValue(NoteReaderProperty, value);
 	}
+
+	/// <summary>
+	/// Identifier of the object whose note it is, or of the dataset that holds the record with the note.
+	/// </summary>
+	public Guid? ObjectId
+	{
+		get => GetValue(ObjectIdProperty);
+		set => SetValue(ObjectIdProperty, value);
+	}
 	#endregion
 
 	#region Styled Properties
@@ -154,6 +164,12 @@ internal sealed partial class NoteView : UserControl
 	/// </summary>
 	public static readonly StyledProperty<INoteReader?> NoteReaderProperty = AvaloniaProperty
 		.Register<NoteView, INoteReader?>(name: nameof(NoteReader));
+
+	/// <summary>
+	/// Identifies the <see cref="ObjectId" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<Guid?> ObjectIdProperty = AvaloniaProperty
+		.Register<NoteView, Guid?>(name: nameof(ObjectId));
 	#endregion
 
 	#region Auto-Generated Commands

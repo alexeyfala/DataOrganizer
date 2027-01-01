@@ -4,7 +4,10 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
+using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Hierarchy.Enums;
+using DataOrganizer.Hierarchy.UnitTests.TestHelpers.Factories;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using DataOrganizer.UI.Views;
 using Material.Icons;
 using Material.Icons.Avalonia;
@@ -168,6 +171,34 @@ internal sealed class IconsBlockTests
 		ToolTip.GetTip(keyboard)
 			.Should()
 			.Be(toolTip);
+	}
+
+	/// <summary>
+	/// <see cref="IconsBlock.NoteItem" />: the note view gets the identifier of the object.
+	/// </summary>
+	[AvaloniaTest]
+	public void NoteItem_Gives_Its_Identifier_To_The_Note_View()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto();
+
+		IconsBlock sut = new()
+		{
+			HasNote = true,
+			NoteItem = folder
+		};
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		sut.GetVisualDescendants().OfType<NoteView>()
+			.Should()
+			.ContainSingle()
+			.Which
+			.ObjectId
+			.Should()
+			.Be(folder.Id);
 	}
 	#endregion
 }

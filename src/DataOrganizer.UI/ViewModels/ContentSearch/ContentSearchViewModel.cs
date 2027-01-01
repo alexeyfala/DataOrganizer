@@ -162,8 +162,8 @@ internal sealed partial class ContentSearchViewModel :
 	/// </summary>
 	partial void OnTextChanged(string? value)
 	{
-		// The text is no longer the one taken from the file.
-		FollowTextFile(null);
+		// The text is no longer the one taken from the object.
+		FollowTextObject(null);
 	}
 	#endregion
 
@@ -263,19 +263,7 @@ internal sealed partial class ContentSearchViewModel :
 	/// Shows the panel, takes over the text selected in the editor and moves the focus to the search box.
 	/// </summary>
 	[RelayCommand]
-	private void Show()
-	{
-		SelectedText? selected = _messenger.RequestSelectedText(SelectedTextSource.Editor);
-
-		ShowWithText(selected?.Text);
-
-		if (selected is null)
-		{
-			return;
-		}
-
-		FollowTextFile(selected.FileId);
-	}
+	private void Show() => ShowWithText(_messenger.RequestSelectedText(SelectedTextSource.Editor));
 
 	/// <summary>
 	/// Shows the hidden panel and hides the shown one.
@@ -382,9 +370,9 @@ internal sealed partial class ContentSearchViewModel :
 	private readonly ISessionHierarchy _sessionHierarchy;
 
 	/// <summary>
-	/// Subscription to the encryption status of <see cref="_textFile" />.
+	/// Subscription to the encryption status of <see cref="_textObject" />.
 	/// </summary>
-	private readonly SerialDisposable _textFileStatus = new();
+	private readonly SerialDisposable _textObjectStatus = new();
 
 	/// <inheritdoc cref="IWindowSettingsStore" />
 	private readonly IWindowSettingsStore _windowSettings;
@@ -400,9 +388,9 @@ internal sealed partial class ContentSearchViewModel :
 	private ContentSearchScopes _searchedScopes;
 
 	/// <summary>
-	/// File that <see cref="Text" /> was selected in; <c>null</c> once the text is another one.
+	/// Object in whose contents or note <see cref="Text" /> was selected; <c>null</c> once the text is another one.
 	/// </summary>
-	private FileDto? _textFile;
+	private ExplorerItemDtoBase? _textObject;
 	#endregion
 
 	#region Constructors
@@ -477,7 +465,7 @@ internal sealed partial class ContentSearchViewModel :
 
 		_disposables.Add(RecordCommands);
 
-		_disposables.Add(_textFileStatus);
+		_disposables.Add(_textObjectStatus);
 
 		messenger.RegisterAll(this);
 	}
@@ -485,7 +473,7 @@ internal sealed partial class ContentSearchViewModel :
 
 	#region Methods
 	/// <summary>
-	/// Forgets the results, and the text of the search box if it was selected in a decrypted file, before the tree shows
+	/// Forgets the results, and the text of the search box if it was selected in a decrypted object, before the tree shows
 	/// other objects.
 	/// </summary>
 	public void Clear()
@@ -524,7 +512,7 @@ internal sealed partial class ContentSearchViewModel :
 
 		Results.RemoveDeleted(deletedIds);
 
-		if (_textFile is null || !deletedIds.Contains(_textFile.Id))
+		if (_textObject is null || !deletedIds.Contains(_textObject.Id))
 		{
 			return;
 		}
@@ -542,19 +530,19 @@ internal sealed partial class ContentSearchViewModel :
 	}
 
 	/// <summary>
-	/// Shows the panel and moves the focus to the search box with <paramref name="text" /> in it; <c>null</c> keeps the text
-	/// of the box.
+	/// Shows the panel and moves the focus to the search box with the <paramref name="selected" /> text in it; <c>null</c>
+	/// keeps the text of the box.
 	/// </summary>
-	public void ShowWithText(string? text)
+	public void ShowWithText(SelectedText? selected)
 	{
 		IsOpen = true;
 
-		if (text is not null)
+		if (selected is not null)
 		{
-			Text = text;
+			Text = selected.Text;
 
-			// The box may hold the same text already, taken from a file.
-			FollowTextFile(null);
+			// The box may hold the same text already, taken from another object.
+			FollowTextObject(selected.ObjectId);
 		}
 
 		_focusSignal.OnNext(Unit.Default);
@@ -612,30 +600,30 @@ internal sealed partial class ContentSearchViewModel :
 	private bool CanSearchOrStop() => IsSearching || CanSearch();
 
 	/// <summary>
-	/// Follows the file that <see cref="Text" /> was selected in: once its contents are hidden, the text leaves the search
+	/// Follows the object that <see cref="Text" /> was selected in: once its contents are hidden, the text leaves the search
 	/// box.
 	/// </summary>
-	private void FollowTextFile(Guid? fileId)
+	private void FollowTextObject(Guid? objectId)
 	{
-		_textFile = fileId is { } id
+		_textObject = objectId is { } id
 			? _sessionHierarchy
 				.Hierarchy
-				.FindFileBy(x => x.Id == id)
+				.FindById(id)
 			: null;
 
-		_textFileStatus.Disposable = _textFile?
+		_textObjectStatus.Disposable = _textObject?
 			.WhenPropertyChanged(static x => x.EncryptionStatus, notifyOnInitialValue: false)
 			.Where(static x => x.Value == EncryptionStatus.Encrypted)
 			.Subscribe(_ => Text = null);
 	}
 
 	/// <summary>
-	/// Empties the search box when its text was selected in a decrypted file: the status of a file that leaves the tree
+	/// Empties the search box when its text was selected in a decrypted object: the status of an object that leaves the tree
 	/// changes no more.
 	/// </summary>
 	private void ForgetDecryptedText()
 	{
-		if (_textFile?.EncryptionStatus != EncryptionStatus.Decrypted)
+		if (_textObject?.EncryptionStatus != EncryptionStatus.Decrypted)
 		{
 			return;
 		}

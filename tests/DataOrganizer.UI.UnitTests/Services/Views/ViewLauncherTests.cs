@@ -21,6 +21,7 @@ using DataOrganizer.Documents.Notepad.Dto;
 using DataOrganizer.Documents.Notepad.Interfaces;
 using DataOrganizer.Documents.Notepad.Services;
 using DataOrganizer.Hierarchy.Dto;
+using DataOrganizer.Hierarchy.Enums;
 using DataOrganizer.Hierarchy.Favorites.Dto;
 using DataOrganizer.Hierarchy.Interfaces;
 using DataOrganizer.Hierarchy.Storage.Interfaces;
@@ -5202,6 +5203,76 @@ internal sealed class ViewLauncherTests
 	}
 
 	/// <summary>
+	/// <see cref="ViewLauncher.SwitchToContentSearch" />: the text selected in a decrypted object leaves the search box of the
+	/// new editor once the contents of the object are hidden.
+	/// </summary>
+	[AvaloniaTest]
+	public void SwitchToContentSearch_Follows_The_Object_Of_The_Text()
+	{
+		// Arrange
+		FolderDto folder = ItemDtoFactory.CreateFolderDto(encryptionStatus: EncryptionStatus.Decrypted);
+
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			WorkSession session = new();
+
+			session
+				.Hierarchy
+				.Add(folder);
+
+			builder
+				.RegisterInstance(session)
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<ScopeViewFactory>()
+				.AsImplementedInterfaces();
+
+			builder
+				.RegisterType<StrongReferenceMessenger>()
+				.As<IMessenger>()
+				.SingleInstance();
+		});
+
+		EditorViewModel editorViewModel = viewModelMock.Create<EditorViewModel>();
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<EditorViewModel>()
+				.Returns(editorViewModel);
+
+			viewFactory
+				.CreateWindow<EditorWindow>(Arg.Any<object[]>())
+				.Returns(new EditorWindow(editorViewModel));
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		ViewLauncher sut = mock.Create<ViewLauncher>();
+
+		sut.SwitchToContentSearch("text", folder.Id);
+
+		string? shown = editorViewModel
+			.ContentSearch
+			.Text;
+
+		// Act
+		folder.EncryptionStatus = EncryptionStatus.Encrypted;
+
+		// Assert
+		shown
+			.Should()
+			.Be("text");
+
+		editorViewModel.ContentSearch.Text
+			.Should()
+			.BeNull();
+	}
+
+	/// <summary>
 	/// <see cref="ViewLauncher.SwitchToContentSearch" />: the favorites window gives way to an editor whose search box holds
 	/// the text and has the focus.
 	/// </summary>
@@ -5266,7 +5337,7 @@ internal sealed class ViewLauncherTests
 		window.Show();
 
 		// Act
-		sut.SwitchToContentSearch("text");
+		sut.SwitchToContentSearch("text", objectId: null);
 
 		Dispatcher
 			.UIThread

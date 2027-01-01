@@ -101,6 +101,6 @@ These are known and accepted; there is no need to report them.
   cleared 15 seconds later. The markers are a request: an application that ignores them reads the text like
   any other, and a reader quicker than the timeout keeps what it took. Three places copy without the markers:
   the built-in file editor, whose control offers no point to intercept a copy; the box of the content search,
-  which takes over the text selected in that editor; and the console, whose output is not tied to protected
-  data. What they copy can reach clipboard histories, this application's included, and stays on the clipboard
-  until something replaces it.
+  which takes over the text selected in that editor or in a note; and the console, whose output is not tied to
+  protected data. What they copy can reach clipboard histories, this application's included, and stays on the
+  clipboard until something replaces it.

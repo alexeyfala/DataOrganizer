@@ -1007,7 +1007,7 @@ internal sealed class EmbeddedFileEditorViewTests
 			.Should()
 			.Be("first");
 
-		message.Response.FileId
+		message.Response.ObjectId
 			.Should()
 			.Be(fileId);
 	}

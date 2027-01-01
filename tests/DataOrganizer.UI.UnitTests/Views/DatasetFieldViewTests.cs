@@ -793,6 +793,34 @@ internal sealed class DatasetFieldViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetFieldView.ObjectId" />: the identifier of the dataset reaches the note view.
+	/// </summary>
+	[AvaloniaTest]
+	public void ObjectId_Reaches_The_Note_View()
+	{
+		// Arrange
+		Guid objectId = Guid.NewGuid();
+
+		DatasetFieldView sut = new()
+		{
+			Note = RandomString.Create(16),
+			ObjectId = objectId
+		};
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		sut.GetVisualDescendants().OfType<NoteView>()
+			.Should()
+			.ContainSingle()
+			.Which
+			.ObjectId
+			.Should()
+			.Be(objectId);
+	}
+
+	/// <summary>
 	/// <see cref="DatasetFieldView.Text" />: a value that is no address, a hidden one too, stays out of the log of Avalonia,
 	/// which tells of a failed binding with the value it could not convert.
 	/// </summary>

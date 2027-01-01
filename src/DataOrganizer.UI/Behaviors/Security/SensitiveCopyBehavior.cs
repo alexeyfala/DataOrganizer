@@ -5,7 +5,6 @@ using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Extensions.Views;
-using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -127,10 +126,7 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 		return sender switch
 		{
 			TextBox textBox => textBox.SelectedText,
-			SelectableTextBlock { Inlines: { Count: > 0 } inlines } textBlock => inlines.GetText(
-				Math.Min(textBlock.SelectionStart, textBlock.SelectionEnd),
-				Math.Max(textBlock.SelectionStart, textBlock.SelectionEnd)),
-			SelectableTextBlock textBlock => textBlock.SelectedText,
+			SelectableTextBlock textBlock => textBlock.GetSelectedText(),
 			_ => null
 		};
 	}
