@@ -23,7 +23,7 @@ internal sealed class TextMatchRowViewModel : MatchRowViewModelBase
 	/// <summary>
 	/// Initializes a new instance of the <see cref="TextMatchRowViewModel" /> class.
 	/// </summary>
-	public TextMatchRowViewModel(ExplorerItemDtoBase item, TextMatch match) : base(item) => Match = match;
+	public TextMatchRowViewModel(ExplorerItemDtoBase item, TextMatch match) : base(item, level: 0) => Match = match;
 	#endregion
 
 	#region Methods

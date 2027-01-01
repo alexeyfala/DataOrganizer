@@ -245,6 +245,18 @@
 					<Setter Property="MinHeight" Value="0.0" />
 					<Setter Property="Padding" Value="6.0,2.0" />
 				</Style>
+
+				<!--  Takes one step of the shift of the rows with its margin: an icon stands under the text of the row that owns it.  -->
+				<Style Selector="materialIcons|MaterialIcon.RowIconStyle">
+					<Setter Property="Background" Value="Transparent" />
+					<Setter Property="Height" Value="16.0" />
+					<Setter Property="Margin" Value="4.0,0.0,0.0,0.0" />
+					<Setter Property="Width" Value="16.0" />
+
+					<Style Selector="^:not(.NoteIconStyle)">
+						<Setter Property="Foreground" Value="{StaticResource MaterialBodyLightBrush}" />
+					</Style>
+				</Style>
 			</ListBox.Styles>
 		</virtualizationControls:TypeRecyclingListBox>
 

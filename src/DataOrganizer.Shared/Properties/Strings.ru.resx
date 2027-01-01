@@ -1029,4 +1029,16 @@
   <data name="NoteMatchNotFound" xml:space="preserve">
     <value>Совпадение не найдено, примечание изменено после поиска</value>
   </data>
+  <data name="Group" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="KeyAndValue" xml:space="preserve">
+    <value>Ключ и значение</value>
+  </data>
+  <data name="LineNumber" xml:space="preserve">
+    <value>Номер строки</value>
+  </data>
+  <data name="MatchCount" xml:space="preserve">
+    <value>Количество совпадений</value>
+  </data>
 </root>

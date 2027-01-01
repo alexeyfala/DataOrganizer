@@ -1249,6 +1249,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Group.
+        /// </summary>
+        public static string Group {
+            get {
+                return ResourceManager.GetString("Group", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to has been added.
         /// </summary>
         public static string HasBeenAdded {
@@ -1447,6 +1456,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Key &amp; Value.
+        /// </summary>
+        public static string KeyAndValue {
+            get {
+                return ResourceManager.GetString("KeyAndValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Language.
         /// </summary>
         public static string Language {
@@ -1492,6 +1510,15 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Line Number.
+        /// </summary>
+        public static string LineNumber {
+            get {
+                return ResourceManager.GetString("LineNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Lines: {0}.
         /// </summary>
         public static string LinesFormat {
@@ -1533,6 +1560,15 @@ namespace DataOrganizer.Shared.Properties {
         public static string MatchCase {
             get {
                 return ResourceManager.GetString("MatchCase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match Count.
+        /// </summary>
+        public static string MatchCount {
+            get {
+                return ResourceManager.GetString("MatchCount", resourceCulture);
             }
         }
         

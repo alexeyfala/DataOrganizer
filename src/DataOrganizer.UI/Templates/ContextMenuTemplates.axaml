@@ -151,19 +151,19 @@
 										Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).AddKeyValueCommand}"
 										CommandParameter="{Binding}"
 										Header="{x:Static prop:Strings.AddKeyAndValue}"
-										Icon="Plus" />
+										Icon="{x:Static viewHelpers:IconKinds.KeyValue}" />
 
 									<controls:FlyoutButton
 										Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).AddValueCommand}"
 										CommandParameter="{Binding}"
 										Header="{x:Static prop:Strings.AddValue}"
-										Icon="Plus" />
+										Icon="{x:Static viewHelpers:IconKinds.Value}" />
 
 									<controls:FlyoutButton
 										Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).AddGroupCommand}"
 										CommandParameter="{Binding}"
 										Header="{x:Static prop:Strings.AddGroup}"
-										Icon="ShapeRectanglePlus" />
+										Icon="{x:Static viewHelpers:IconKinds.Group}" />
 								</StackPanel>
 							</DataTemplate>
 						</controls:LazyMenuFlyout.MenuTemplate>

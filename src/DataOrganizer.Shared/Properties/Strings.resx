@@ -1009,4 +1009,16 @@
   <data name="NoteMatchNotFound" xml:space="preserve">
     <value>Match not found, the note was changed after the search</value>
   </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="KeyAndValue" xml:space="preserve">
+    <value>Key &amp; Value</value>
+  </data>
+  <data name="LineNumber" xml:space="preserve">
+    <value>Line Number</value>
+  </data>
+  <data name="MatchCount" xml:space="preserve">
+    <value>Match Count</value>
+  </data>
 </root>

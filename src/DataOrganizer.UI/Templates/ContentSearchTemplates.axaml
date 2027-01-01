@@ -13,6 +13,7 @@
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:views="using:DataOrganizer.UI.Views">
 
 	<Thickness x:Key="FoundRecordPadding">2.0</Thickness>
@@ -71,8 +72,10 @@
 				Grid.Column="1"
 				Width="{StaticResource SmallButtonIconSize}"
 				Height="{StaticResource SmallButtonIconSize}"
+				Background="Transparent"
 				Classes.folder="{Binding Item.Kind, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:EntityKind.Folder}}"
-				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}">
+				Kind="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToIconKind}}"
+				ToolTip.Tip="{Binding Item.Kind, Mode=OneTime, Converter={x:Static converters:ExplorerConverters.EntityKindToName}}">
 				<materialIcons:MaterialIcon.Styles>
 					<Style Selector="materialIcons|MaterialIcon">
 						<Setter Property="Foreground" Value="{StaticResource FileBrush}" />
@@ -126,7 +129,8 @@
 				Grid.Column="6"
 				Margin="0.0,0.0,10.0,0.0"
 				VerticalAlignment="Center"
-				Text="{Binding MatchCount, Mode=OneWay}" />
+				Text="{Binding MatchCount, Mode=OneWay}"
+				ToolTip.Tip="{x:Static prop:Strings.MatchCount}" />
 		</Grid>
 	</DataTemplate>
 
@@ -137,14 +141,20 @@
 		<Grid
 			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
 			Background="Transparent"
-			ColumnDefinitions="Auto,*">
+			ColumnDefinitions="Auto,Auto,*">
 
 			<Interaction.Behaviors>
 				<input:SelectRowOnPressBehavior />
 			</Interaction.Behaviors>
 
-			<TextBlock
+			<materialIcons:MaterialIcon
 				Grid.Column="0"
+				Classes="RowIconStyle"
+				Kind="{x:Static viewHelpers:IconKinds.Group}"
+				ToolTip.Tip="{x:Static prop:Strings.Group}" />
+
+			<TextBlock
+				Grid.Column="1"
 				MaxWidth="400.0"
 				Margin="4.0,0.0,0.0,0.0"
 				VerticalAlignment="Center"
@@ -157,7 +167,7 @@
 			</TextBlock>
 
 			<views:DatasetFieldView
-				Grid.Column="1"
+				Grid.Column="2"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
 				IsSensitive="{Binding Item.EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static encryption:EncryptionStatus.Decrypted}}"
@@ -180,7 +190,7 @@
 		<Grid
 			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
 			Background="Transparent"
-			ColumnDefinitions="Auto,*">
+			ColumnDefinitions="Auto,Auto,*">
 
 			<Grid.ContextFlyout>
 				<controls:LazyMenuFlyout MenuTemplate="{StaticResource KeyValueRowContextMenuTemplate}" />
@@ -190,8 +200,14 @@
 				<input:SelectRowOnPressBehavior />
 			</Interaction.Behaviors>
 
-			<views:DatasetFieldView
+			<materialIcons:MaterialIcon
 				Grid.Column="0"
+				Classes="RowIconStyle"
+				Kind="{x:Static viewHelpers:IconKinds.KeyValue}"
+				ToolTip.Tip="{x:Static prop:Strings.KeyAndValue}" />
+
+			<views:DatasetFieldView
+				Grid.Column="1"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding Query, Mode=OneWay}"
 				HighlightSignal="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.KeyHighlightSignal, Mode=OneWay}"
@@ -205,7 +221,7 @@
 			</views:DatasetFieldView>
 
 			<views:DatasetFieldView
-				Grid.Column="1"
+				Grid.Column="2"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
 				CopyWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.CopyValueCommand}"
@@ -240,14 +256,12 @@
 
 			<materialIcons:MaterialIcon
 				Grid.Column="0"
-				Width="16.0"
-				Height="16.0"
-				Margin="4.0,0.0"
-				Classes="NoteIconStyle" />
+				Classes="NoteIconStyle RowIconStyle"
+				ToolTip.Tip="{x:Static prop:Strings.Note}" />
 
 			<TextBlock
 				Grid.Column="1"
-				Margin="0.0,0.0,10.0,0.0"
+				Margin="4.0,0.0,10.0,0.0"
 				VerticalAlignment="Center"
 				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
 				TextTrimming="CharacterEllipsis" />
@@ -259,19 +273,31 @@
 		x:Key="TextMatchRowTemplate"
 		x:DataType="contentSearch:TextMatchRowViewModel">
 		<Grid
+			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
 			Background="Transparent"
-			ColumnDefinitions="Auto,*">
+			ColumnDefinitions="Auto,Auto,*">
 
-			<TextBlock
+			<materialIcons:MaterialIcon
 				Grid.Column="0"
-				MinWidth="64.0"
-				Foreground="{StaticResource MaterialBodyLightBrush}"
-				Text="{Binding Match.LineNumber, Mode=OneWay}"
-				TextAlignment="Right" />
+				Classes="RowIconStyle"
+				Kind="{x:Static viewHelpers:IconKinds.TextLine}"
+				ToolTip.Tip="{x:Static prop:Strings.Text}" />
 
+			<!--  Wide enough for five digits, so that the texts of one file begin in one line.  -->
 			<TextBlock
 				Grid.Column="1"
+				MinWidth="40.0"
+				Margin="4.0,0.0,0.0,0.0"
+				VerticalAlignment="Center"
+				Foreground="{StaticResource MaterialBodyLightBrush}"
+				Text="{Binding Match.LineNumber, Mode=OneWay}"
+				TextAlignment="Right"
+				ToolTip.Tip="{x:Static prop:Strings.LineNumber}" />
+
+			<TextBlock
+				Grid.Column="2"
 				Margin="12.0,0.0,10.0,0.0"
+				VerticalAlignment="Center"
 				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
 				TextTrimming="CharacterEllipsis" />
 		</Grid>
@@ -283,13 +309,21 @@
 		x:DataType="contentSearch:ValueRowViewModel">
 		<Grid
 			Margin="{Binding Level, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.LevelToMargin}}"
-			Background="Transparent">
+			Background="Transparent"
+			ColumnDefinitions="Auto,*">
 
 			<Interaction.Behaviors>
 				<input:SelectRowOnPressBehavior />
 			</Interaction.Behaviors>
 
+			<materialIcons:MaterialIcon
+				Grid.Column="0"
+				Classes="RowIconStyle"
+				Kind="{x:Static viewHelpers:IconKinds.Value}"
+				ToolTip.Tip="{x:Static prop:Strings.Value}" />
+
 			<views:DatasetFieldView
+				Grid.Column="1"
 				Padding="{StaticResource FoundRecordPadding}"
 				text:MatchHighlightBehavior.Query="{Binding ValueQuery, Mode=OneWay}"
 				CopyWithheldCommand="{Binding $parent[UserControl].((contentSearch:ContentSearchViewModel)DataContext).RecordCommands.CopyValueCommand}"

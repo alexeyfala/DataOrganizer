@@ -10,19 +10,13 @@ namespace DataOrganizer.UI.ViewModels.ContentSearch;
 /// </summary>
 internal abstract class DatasetRowViewModelBase : MatchRowViewModelBase
 {
-	#region Properties
-	/// <summary>
-	/// Number of steps the row is shifted by: none for a group, for a record outside groups and for the note of an object, one
-	/// for a record of a group, one more than its owner for a match in the note of a group or a record.
-	/// </summary>
-	public int Level { get; }
-	#endregion
-
 	#region Constructors
 	/// <summary>
 	/// Initializes a new instance of the <see cref="DatasetRowViewModelBase" /> class.
 	/// </summary>
-	protected DatasetRowViewModelBase(ExplorerItemDtoBase item, int level) : base(item) => Level = level;
+	protected DatasetRowViewModelBase(ExplorerItemDtoBase item, int level) : base(item, level)
+	{
+	}
 	#endregion
 
 	#region Methods

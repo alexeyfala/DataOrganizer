@@ -58,7 +58,6 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
@@ -1559,15 +1558,7 @@ internal sealed partial class EditorViewModel :
 	/// </summary>
 	private static IEnumerable<PropertyDescription> GetPropertyDescriptions(ExplorerItemDtoBase dto, TimeZoneInfo timeZone)
 	{
-		yield return new(
-			Strings.Type,
-			dto.Kind switch
-			{
-				EntityKind.Folder => Strings.Folder,
-				EntityKind.File => Strings.File,
-				EntityKind.Dataset => Strings.Dataset,
-				_ => throw new UnreachableException()
-			});
+		yield return new(Strings.Type, dto.Kind.GetDisplayName());
 
 		yield return new(Strings.Name, dto.Name);
 

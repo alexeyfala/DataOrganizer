@@ -10,9 +10,6 @@ namespace DataOrganizer.UI.ViewModels.ContentSearch;
 internal abstract class NoteRowViewModelBase : MatchRowViewModelBase
 {
 	#region Properties
-	/// <inheritdoc cref="DatasetRowViewModelBase.Level" />
-	public int Level { get; }
-
 	/// <inheritdoc cref="TextMatch" />
 	public TextMatch Match { get; }
 
@@ -27,11 +24,6 @@ internal abstract class NoteRowViewModelBase : MatchRowViewModelBase
 	protected NoteRowViewModelBase(
 		ExplorerItemDtoBase item,
 		int level,
-		TextMatch match) : base(item)
-	{
-		Level = level;
-
-		Match = match;
-	}
+		TextMatch match) : base(item, level) => Match = match;
 	#endregion
 }

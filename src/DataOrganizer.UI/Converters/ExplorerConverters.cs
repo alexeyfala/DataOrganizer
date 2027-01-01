@@ -5,6 +5,7 @@ using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
+using DataOrganizer.UI.Extensions;
 using DataOrganizer.UI.Helpers.Views;
 using Material.Icons;
 using System.Collections.Generic;
@@ -29,6 +30,9 @@ internal static class ExplorerConverters
 			EntityKind.Dataset => IconKinds.Dataset,
 			_ => default
 		});
+
+	/// <inheritdoc cref="EntityKindExtensions.GetDisplayName" />
+	public static FuncValueConverter<EntityKind, string> EntityKindToName { get; } = new(static x => x.GetDisplayName());
 
 	/// <summary>
 	/// Tooltip of the hotkeys of a file; <c>null</c> for a file without them.
