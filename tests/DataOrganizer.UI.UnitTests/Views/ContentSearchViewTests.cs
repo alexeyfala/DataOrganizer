@@ -120,8 +120,8 @@ internal sealed class ContentSearchViewTests
 
 	/// <summary>
 	/// <see cref="ContentSearchViewModel.SearchDatasets" />, <see cref="ContentSearchViewModel.SearchFiles" />,
-	/// <see cref="ContentSearchViewModel.SearchNotes" />: a click turns each scope on and off, the chip of the last one stays on,
-	/// and none of them changes while a search runs.
+	/// <see cref="ContentSearchViewModel.SearchNotes" />: all scopes are on at first, a click turns each on and off, the chip of
+	/// the last one stays on, and none of them changes while a search runs.
 	/// </summary>
 	[AvaloniaTest]
 	public void Click_On_The_Chips_Chooses_The_Scopes_Between_Searches()
@@ -150,17 +150,15 @@ internal sealed class ContentSearchViewTests
 		// Act
 		window.Click(sut.ContentSearchFiles);
 
-		bool? isLastFilesChipOn = sut
-			.ContentSearchFiles
-			.IsChecked;
-
-		window.Click(sut.ContentSearchDatasets);
-
-		window.Click(sut.ContentSearchFiles);
-
 		window.Click(sut.ContentSearchDatasets);
 
 		window.Click(sut.ContentSearchNotes);
+
+		bool? isLastNotesChipOn = sut
+			.ContentSearchNotes
+			.IsChecked;
+
+		window.Click(sut.ContentSearchDatasets);
 
 		window.Click(sut.ContentSearchStart);
 
@@ -173,7 +171,7 @@ internal sealed class ContentSearchViewTests
 		window.Click(sut.ContentSearchNotes);
 
 		// Assert
-		isLastFilesChipOn
+		isLastNotesChipOn
 			.Should()
 			.BeTrue();
 

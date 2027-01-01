@@ -19,17 +19,17 @@ public sealed class ContentSearchViewSettings
 	/// <summary>
 	/// <c>True</c> to search the groups and the records of datasets.
 	/// </summary>
-	public bool SearchDatasets { get; init; }
+	public bool SearchDatasets { get; init; } = true;
 
 	/// <summary>
 	/// <c>True</c> to search the texts of files.
 	/// </summary>
-	public bool SearchFiles { get; init; }
+	public bool SearchFiles { get; init; } = true;
 
 	/// <summary>
 	/// <c>True</c> to search the notes of folders, files and datasets.
 	/// </summary>
-	public bool SearchNotes { get; init; }
+	public bool SearchNotes { get; init; } = true;
 
 	/// <summary>
 	/// <c>True</c> to find whole words only.

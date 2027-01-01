@@ -326,8 +326,7 @@ internal sealed class ContentSearchViewModelTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchViewModel" />: the stored scopes come back, and without any the files are searched, as at the
-	/// first start.
+	/// <see cref="ContentSearchViewModel" />: the stored scopes come back, and settings without any of them search the files.
 	/// </summary>
 	[TestCase(true, true, false, true)]
 	[TestCase(false, true, false, false)]
@@ -448,10 +447,6 @@ internal sealed class ContentSearchViewModelTests
 
 		ContentSearchViewModel sut = mock.Create<ContentSearchViewModel>();
 
-		sut
-			.ToggleDatasetsCommand
-			.Execute(null);
-
 		if (!searchFiles)
 		{
 			sut
@@ -459,7 +454,7 @@ internal sealed class ContentSearchViewModelTests
 				.Execute(null);
 		}
 
-		if (searchNotes)
+		if (!searchNotes)
 		{
 			sut
 				.ToggleNotesCommand
@@ -1767,8 +1762,8 @@ internal sealed class ContentSearchViewModelTests
 
 	/// <summary>
 	/// <see cref="ContentSearchViewModel.ToggleDatasetsCommand" />, <see cref="ContentSearchViewModel.ToggleFilesCommand" />,
-	/// <see cref="ContentSearchViewModel.ToggleNotesCommand" />: each scope turns on and off on its own, but the last one stays
-	/// on.
+	/// <see cref="ContentSearchViewModel.ToggleNotesCommand" />: all scopes are on at first, each one turns on and off on its
+	/// own, and the last one stays on.
 	/// </summary>
 	[Test]
 	public void ToggleDatasetsCommand_ToggleFilesCommand_And_ToggleNotesCommand_Keep_One_Scope_On()
@@ -1783,16 +1778,22 @@ internal sealed class ContentSearchViewModelTests
 			.ToggleFilesCommand
 			.Execute(null);
 
-		bool areFilesKept = sut.SearchFiles;
+		sut
+			.ToggleDatasetsCommand
+			.Execute(null);
+
+		sut
+			.ToggleNotesCommand
+			.Execute(null);
+
+		bool areNotesKept = sut.SearchNotes;
 
 		sut
 			.ToggleDatasetsCommand
 			.Execute(null);
 
-		bool areDatasetsOn = sut.SearchDatasets;
-
 		sut
-			.ToggleFilesCommand
+			.ToggleNotesCommand
 			.Execute(null);
 
 		sut
@@ -1802,7 +1803,7 @@ internal sealed class ContentSearchViewModelTests
 		bool areDatasetsKept = sut.SearchDatasets;
 
 		sut
-			.ToggleNotesCommand
+			.ToggleFilesCommand
 			.Execute(null);
 
 		sut
@@ -1810,15 +1811,11 @@ internal sealed class ContentSearchViewModelTests
 			.Execute(null);
 
 		sut
-			.ToggleNotesCommand
+			.ToggleFilesCommand
 			.Execute(null);
 
 		// Assert
-		areFilesKept
-			.Should()
-			.BeTrue();
-
-		areDatasetsOn
+		areNotesKept
 			.Should()
 			.BeTrue();
 
@@ -1828,7 +1825,7 @@ internal sealed class ContentSearchViewModelTests
 
 		sut.SearchFiles
 			.Should()
-			.BeFalse();
+			.BeTrue();
 
 		sut.SearchDatasets
 			.Should()
@@ -1836,7 +1833,7 @@ internal sealed class ContentSearchViewModelTests
 
 		sut.SearchNotes
 			.Should()
-			.BeTrue();
+			.BeFalse();
 	}
 	#endregion
 }
