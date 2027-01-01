@@ -97,7 +97,7 @@
 			<ToggleButton
 				x:Name="ContentSearchMatchCase"
 				AutomationProperties.Name="{x:Static prop:Strings.MatchCase}"
-				Classes="ChipToggleStyle LetterChipStyle"
+				Classes="ChipToggleStyle ContrastChipStyle"
 				Command="{Binding ToggleMatchCaseCommand}"
 				Content="{x:Static sharedConstants:Glyphs.LetterCase}"
 				IsChecked="{Binding MatchCase, Mode=OneWay}"
@@ -106,7 +106,7 @@
 			<ToggleButton
 				x:Name="ContentSearchWholeWord"
 				AutomationProperties.Name="{x:Static prop:Strings.WholeWord}"
-				Classes="ChipToggleStyle LetterChipStyle"
+				Classes="ChipToggleStyle ContrastChipStyle"
 				Command="{Binding ToggleWholeWordCommand}"
 				Content="{x:Static sharedConstants:Glyphs.WholeWord}"
 				IsChecked="{Binding WholeWord, Mode=OneWay}"
@@ -122,25 +122,28 @@
 			Spacing="4.0">
 			<ToggleButton
 				x:Name="ContentSearchFiles"
-				Classes="ChipToggleStyle"
+				Classes="ChipToggleStyle ContrastChipStyle"
 				Command="{Binding ToggleFilesCommand}"
-				Content="{x:Static sharedConstants:Glyphs.PageFacingUp}"
+				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.File},
+				                                            IconSize={StaticResource ChipIconSize}}"
 				IsChecked="{Binding SearchFiles, Mode=OneWay}"
 				ToolTip.Tip="{x:Static prop:Strings.File}" />
 
 			<ToggleButton
 				x:Name="ContentSearchDatasets"
-				Classes="ChipToggleStyle"
+				Classes="ChipToggleStyle ContrastChipStyle"
 				Command="{Binding ToggleDatasetsCommand}"
-				Content="{x:Static sharedConstants:Glyphs.CardFileBox}"
+				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Dataset},
+				                                            IconSize={StaticResource ChipIconSize}}"
 				IsChecked="{Binding SearchDatasets, Mode=OneWay}"
 				ToolTip.Tip="{x:Static prop:Strings.Dataset}" />
 
 			<ToggleButton
 				x:Name="ContentSearchNotes"
-				Classes="ChipToggleStyle"
+				Classes="ChipToggleStyle ContrastChipStyle"
 				Command="{Binding ToggleNotesCommand}"
-				Content="{x:Static sharedConstants:Glyphs.Memo}"
+				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Note},
+				                                            IconSize={StaticResource ChipIconSize}}"
 				IsChecked="{Binding SearchNotes, Mode=OneWay}"
 				ToolTip.Tip="{x:Static prop:Strings.Note}" />
 		</StackPanel>

@@ -2,12 +2,13 @@
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
-	xmlns:prop="using:DataOrganizer.Shared.Properties">
+	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views">
 
 	<Style Selector="materialIcons|MaterialIcon.FolderIconStyle">
 		<Setter Property="Foreground" Value="{StaticResource FolderBrush}" />
 		<Setter Property="Height" Value="{StaticResource EntityKindIconSize}" />
-		<Setter Property="Kind" Value="{StaticResource FolderIconKind}" />
+		<Setter Property="Kind" Value="{x:Static viewHelpers:IconKinds.Folder}" />
 		<Setter Property="Width" Value="{StaticResource EntityKindIconSize}" />
 	</Style>
 

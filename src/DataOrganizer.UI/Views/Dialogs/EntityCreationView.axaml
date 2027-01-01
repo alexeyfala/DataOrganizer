@@ -7,6 +7,7 @@
 	xmlns:dialogs="using:DataOrganizer.UI.ViewModels.Dialogs"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	x:DataType="dialogs:EntityCreationViewModel"
 	Theme="{StaticResource DialogTheme}">
 
@@ -49,7 +50,7 @@
 				<StackPanel>
 					<materialIcons:MaterialIcon
 						Foreground="{StaticResource FolderBrush}"
-						Kind="{StaticResource FolderIconKind}" />
+						Kind="{x:Static viewHelpers:IconKinds.Folder}" />
 
 					<TextBlock Text="{x:Static prop:Strings.Folder}" />
 				</StackPanel>
@@ -62,7 +63,7 @@
 				<StackPanel>
 					<materialIcons:MaterialIcon
 						Foreground="{StaticResource FileBrush}"
-						Kind="{StaticResource FileIconKind}" />
+						Kind="{x:Static viewHelpers:IconKinds.File}" />
 
 					<TextBlock Text="{x:Static prop:Strings.File}" />
 				</StackPanel>
@@ -75,7 +76,7 @@
 				<StackPanel>
 					<materialIcons:MaterialIcon
 						Foreground="{StaticResource FileBrush}"
-						Kind="{StaticResource DatasetIconKind}" />
+						Kind="{x:Static viewHelpers:IconKinds.Dataset}" />
 
 					<TextBlock Text="{x:Static prop:Strings.Dataset}" />
 				</StackPanel>

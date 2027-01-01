@@ -40,7 +40,7 @@
 		<Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
 	</Style>
 
-	<!--  A small toggle that shows a glyph or a few letters; a radio button is one too.  -->
+	<!--  A small toggle that shows a glyph, an icon or a few letters; a radio button is one too.  -->
 	<Style Selector=":is(ToggleButton).ChipToggleStyle">
 		<Setter Property="FontFamily" Value="Segoe UI Emoji" />
 		<Setter Property="FontSize" Value="14.0" />
@@ -72,8 +72,8 @@
 			<Setter Property="BorderBrush" Value="{StaticResource MaterialPrimaryMidBrush}" />
 		</Style>
 
-		<!--  The letters of a selected chip take the color that its fill asks for; an emoji keeps its own colors.  -->
-		<Style Selector="^.LetterChipStyle:checked">
+		<!--  The letters or icon of a selected chip take the color that its fill asks for; an emoji keeps its own colors.  -->
+		<Style Selector="^.ContrastChipStyle:checked">
 			<Setter Property="Foreground" Value="{StaticResource MaterialPrimaryMidForegroundBrush}" />
 		</Style>
 

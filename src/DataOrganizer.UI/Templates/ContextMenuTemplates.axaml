@@ -10,6 +10,7 @@
 	xmlns:entityEnums="using:DataOrganizer.Database.Entities.Enums"
 	xmlns:materialIcons="using:Material.Icons.Avalonia"
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
+	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	xmlns:vm="using:DataOrganizer.UI.ViewModels"
 	xmlns:windows="using:DataOrganizer.UI.ViewModels.Windows">
 
@@ -32,7 +33,7 @@
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditNoteCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Note}"
-				Icon="NoteTextOutline" />
+				Icon="{x:Static viewHelpers:IconKinds.Note}" />
 
 			<controls:FlyoutButton
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).CopyKeyValueToClipboardCommand}"
@@ -99,7 +100,7 @@
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditNoteCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Note}"
-				Icon="NoteTextOutline" />
+				Icon="{x:Static viewHelpers:IconKinds.Note}" />
 
 			<Separator />
 
@@ -174,7 +175,7 @@
 				Command="{Binding $parent[UserControl].((vm:DatasetEditorViewModel)DataContext).EditNoteCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Note}"
-				Icon="NoteTextOutline" />
+				Icon="{x:Static viewHelpers:IconKinds.Note}" />
 
 			<controls:FlyoutButton
 				Header="{x:Static prop:Strings.Options}"
@@ -287,7 +288,7 @@
 				Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).EditNoteCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Note}"
-				Icon="NoteTextOutline" />
+				Icon="{x:Static viewHelpers:IconKinds.Note}" />
 
 			<Separator />
 
@@ -417,7 +418,7 @@
 				Command="{Binding $parent[Window].((windows:EditorViewModel)DataContext).EditNoteCommand}"
 				CommandParameter="{Binding}"
 				Header="{x:Static prop:Strings.Note}"
-				Icon="NoteTextOutline" />
+				Icon="{x:Static viewHelpers:IconKinds.Note}" />
 
 			<Separator IsVisible="{Binding EncryptionStatus, Mode=OneWay, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static encryption:EncryptionStatus.None}}" />
 

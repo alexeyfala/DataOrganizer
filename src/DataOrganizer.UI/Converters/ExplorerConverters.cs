@@ -5,6 +5,7 @@ using DataOrganizer.Documents.Notes.Helpers;
 using DataOrganizer.Hierarchy.Dto;
 using DataOrganizer.Shared.Properties;
 using DataOrganizer.SystemIntegration.GlobalHotkeys.Extensions;
+using DataOrganizer.UI.Helpers.Views;
 using Material.Icons;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,9 +24,9 @@ internal static class ExplorerConverters
 	public static FuncValueConverter<EntityKind, MaterialIconKind> EntityKindToIconKind { get; } =
 		new(kind => kind switch
 		{
-			EntityKind.Folder => MaterialIconKind.Folder,
-			EntityKind.File => MaterialIconKind.FileOutline,
-			EntityKind.Dataset => MaterialIconKind.ViewSplitHorizontal,
+			EntityKind.Folder => IconKinds.Folder,
+			EntityKind.File => IconKinds.File,
+			EntityKind.Dataset => IconKinds.Dataset,
 			_ => default
 		});
 

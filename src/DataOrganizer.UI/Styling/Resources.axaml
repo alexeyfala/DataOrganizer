@@ -1,7 +1,6 @@
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:icons="using:Material.Icons"
 	xmlns:system="using:System">
 
 	<!--#region Brushes-->
@@ -36,14 +35,6 @@
 	<Brush x:Key="NoteBrush">#FFA1887F</Brush>
 	<!--#endregion-->
 
-	<!--#region Icon Kinds-->
-	<icons:MaterialIconKind x:Key="DatasetIconKind">ViewSplitHorizontal</icons:MaterialIconKind>
-
-	<icons:MaterialIconKind x:Key="FileIconKind">FileOutline</icons:MaterialIconKind>
-
-	<icons:MaterialIconKind x:Key="FolderIconKind">Folder</icons:MaterialIconKind>
-	<!--#endregion-->
-
 	<!--#region Opacities-->
 	<!--  Material's own key, read by its toggle buttons for the fill of the checked state.  -->
 	<system:Double x:Key="ButtonToggledOpacity">0.24</system:Double>
@@ -53,6 +44,9 @@
 	<!--#endregion-->
 
 	<!--#region Sizes-->
+	<!--  Keeps a chip with an icon as high as one with letters.  -->
+	<system:Double x:Key="ChipIconSize">15.0</system:Double>
+
 	<!--  The widest a dialog grows: a longer text in it wraps or is cut.  -->
 	<system:Double x:Key="DialogMaxWidth">460.0</system:Double>
 
