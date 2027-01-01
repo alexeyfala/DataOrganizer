@@ -55,30 +55,32 @@ public sealed record ContentSearchTotals
 		{
 			builder.Append(Strings.SearchCancelled);
 
-			builder.Append(": ");
+			builder.Append("  ");
 		}
 		else if (State == ContentSearchState.LimitReached)
 		{
-			string limit = ContentSearchLimits.MaxMatches.ToString("N0", CultureInfo.CurrentCulture);
+			string limit = ContentSearchLimits
+				.MaxMatches
+				.ToString("N0", CultureInfo.CurrentCulture);
 
 			builder.Append(string.Format(
 				CultureInfo.CurrentCulture,
 				Strings.FirstMatchesShownFormat,
 				limit));
 
-			builder.Append(". ");
+			builder.Append("  ");
 		}
 
-		builder.Append($"{Strings.Matches}: {Matches}; {Strings.MatchingObjects}: {MatchingObjects}; {Strings.TotalObjectsSearched}: {Searched}");
+		builder.Append($"{Strings.Matches}: {Matches}  {Strings.MatchingObjects}: {MatchingObjects}  {Strings.TotalObjectsSearched}: {Searched}");
 
 		if (Closed > 0)
 		{
-			builder.Append($"; {Strings.EncryptedNotSearched}: {Closed}");
+			builder.Append($"  {Strings.EncryptedNotSearched}: {Closed}");
 		}
 
 		if (Unreadable > 0)
 		{
-			builder.Append($"; {Strings.NotRead}: {Unreadable}");
+			builder.Append($"  {Strings.NotRead}: {Unreadable}");
 		}
 
 		return builder.ToString();

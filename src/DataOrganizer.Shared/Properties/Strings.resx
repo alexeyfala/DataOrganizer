@@ -968,16 +968,16 @@
     <value>Matches</value>
   </data>
   <data name="MatchingObjects" xml:space="preserve">
-    <value>matching objects</value>
+    <value>Matching objects</value>
   </data>
   <data name="TotalObjectsSearched" xml:space="preserve">
-    <value>total objects searched</value>
+    <value>Total objects searched</value>
   </data>
   <data name="EncryptedNotSearched" xml:space="preserve">
-    <value>encrypted, not searched</value>
+    <value>Encrypted, not searched</value>
   </data>
   <data name="NotRead" xml:space="preserve">
-    <value>could not be read</value>
+    <value>Could not be read</value>
   </data>
   <data name="MatchCase" xml:space="preserve">
     <value>Match Case</value>

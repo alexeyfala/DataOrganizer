@@ -988,16 +988,16 @@
     <value>Совпадений</value>
   </data>
   <data name="MatchingObjects" xml:space="preserve">
-    <value>совпадающих объектов</value>
+    <value>Совпадающих объектов</value>
   </data>
   <data name="TotalObjectsSearched" xml:space="preserve">
-    <value>всего просмотрено объектов</value>
+    <value>Всего просмотрено объектов</value>
   </data>
   <data name="EncryptedNotSearched" xml:space="preserve">
-    <value>зашифровано, не просмотрено</value>
+    <value>Зашифровано, не просмотрено</value>
   </data>
   <data name="NotRead" xml:space="preserve">
-    <value>не удалось прочитать</value>
+    <value>Не удалось прочитать</value>
   </data>
   <data name="MatchCase" xml:space="preserve">
     <value>С учётом регистра</value>

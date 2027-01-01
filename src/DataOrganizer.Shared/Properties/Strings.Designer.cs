@@ -835,7 +835,7 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to encrypted, not searched.
+        ///   Looks up a localized string similar to Encrypted, not searched.
         /// </summary>
         public static string EncryptedNotSearched {
             get {
@@ -1546,7 +1546,7 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to matching objects.
+        ///   Looks up a localized string similar to Matching objects.
         /// </summary>
         public static string MatchingObjects {
             get {
@@ -1834,7 +1834,7 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to could not be read.
+        ///   Looks up a localized string similar to Could not be read.
         /// </summary>
         public static string NotRead {
             get {
@@ -2644,7 +2644,7 @@ namespace DataOrganizer.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to total objects searched.
+        ///   Looks up a localized string similar to Total objects searched.
         /// </summary>
         public static string TotalObjectsSearched {
             get {
