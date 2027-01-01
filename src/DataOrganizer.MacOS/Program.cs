@@ -1,5 +1,6 @@
 using Avalonia;
 using DataOrganizer.UI;
+using DataOrganizer.UI.Extensions;
 using System;
 
 namespace DataOrganizer.MacOS;
@@ -30,7 +31,7 @@ internal static class Program
 			.Configure<App>()
 			.UsePlatformDetect()
 			.WithInterFont()
-			.LogToTrace();
+			.LogToTraceInDebug();
 	}
 	#endregion
 }

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.NUnit;
+using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -18,8 +19,10 @@ using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Controls.Text;
 using DataOrganizer.UI.UnitTests.TestHelpers;
+using DataOrganizer.UI.UnitTests.TestHelpers.Fakes;
 using DataOrganizer.UI.Views;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -661,6 +664,35 @@ internal sealed class DatasetFieldViewTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetFieldView.LinkAddress" />: the link of the field leads to its text, under the mask too, and a text
+	/// that is no link gives no address.
+	/// </summary>
+	[AvaloniaTest]
+	public void LinkAddress_Leads_Only_To_A_Link([Values] bool isHidden, [Values] bool isLink)
+	{
+		// Arrange
+		Uri address = new(isLink ? "https://example.com/page" : "ftp://example.com/page");
+
+		DatasetFieldView sut = new()
+		{
+			IsHidden = isHidden,
+			Text = address.OriginalString
+		};
+
+		// Act
+		HeadlessWindow.Show(sut);
+
+		// Assert
+		sut
+			.GetVisualDescendants()
+			.OfType<HyperlinkButton>()
+			.Single()
+			.NavigateUri
+			.Should()
+			.Be(isLink ? address : null);
+	}
+
+	/// <summary>
 	/// <see cref="MatchHighlightBehavior.QueryProperty" />: the matches of a query set on the field are highlighted in its
 	/// text, a plain one or a link.
 	/// </summary>
@@ -758,6 +790,42 @@ internal sealed class DatasetFieldViewTests
 			.Note
 			.Should()
 			.Be(note);
+	}
+
+	/// <summary>
+	/// <see cref="DatasetFieldView.Text" />: a value that is no address, a hidden one too, stays out of the log of Avalonia,
+	/// which tells of a failed binding with the value it could not convert.
+	/// </summary>
+	[AvaloniaTest]
+	public void Text_Stays_Out_Of_The_Log_Of_Avalonia([Values] bool isHidden)
+	{
+		// Arrange (the slash in the password cuts the host off, so the text cannot be read as an address).
+		const string value = "postgres://admin:pa/ss@host:5432/db";
+
+		RecordingBindingLogSink log = new();
+
+		ILogSink? previous = Logger.Sink;
+
+		Logger.Sink = log;
+
+		try
+		{
+			// Act
+			HeadlessWindow.Show(new DatasetFieldView
+			{
+				IsHidden = isHidden,
+				Text = value
+			});
+		}
+		finally
+		{
+			Logger.Sink = previous;
+		}
+
+		// Assert
+		log.Entries.Where(static x => x.Contains(value, StringComparison.Ordinal))
+			.Should()
+			.HaveCount(0);
 	}
 
 	/// <summary>

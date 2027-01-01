@@ -63,7 +63,7 @@
 					Command="{Binding OpenWithheldLinkCommand}"
 					CommandParameter="{Binding DataContext}"
 					IsVisible="{Binding IsHyperlink, Mode=OneWay}"
-					NavigateUri="{Binding Text, Mode=OneWay}">
+					NavigateUri="{Binding LinkAddress, Mode=OneWay}">
 					<controls:NamedTextBlock
 						AutomationProperties.Name="{Binding #View.(AutomationProperties.Name), Mode=OneWay}"
 						Text="{Binding DisplayText, Mode=OneWay}">

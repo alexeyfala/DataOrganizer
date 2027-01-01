@@ -178,6 +178,16 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	}
 
 	/// <summary>
+	/// Address that the link leads to; <c>null</c> while <see cref="Text" /> is no link.
+	/// </summary>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	public Uri? LinkAddress
+	{
+		get => GetValue(LinkAddressProperty);
+		set => SetValue(LinkAddressProperty, value);
+	}
+
+	/// <summary>
 	/// The note attached to the record.
 	/// </summary>
 	public string? Note
@@ -329,6 +339,12 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 		.Register<DatasetFieldView, bool>(name: nameof(IsWithheld));
 
 	/// <summary>
+	/// Identifies the <see cref="LinkAddress" /> avalonia property.
+	/// </summary>
+	public static readonly StyledProperty<Uri?> LinkAddressProperty = AvaloniaProperty
+		.Register<DatasetFieldView, Uri?>(name: nameof(LinkAddress));
+
+	/// <summary>
 	/// Identifies the <see cref="NoteName" /> avalonia property.
 	/// </summary>
 	public static readonly StyledProperty<string?> NoteNameProperty = AvaloniaProperty
@@ -431,7 +447,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		CopyToClipboardCommand.NotifyCanExecuteChanged();
 
-		UpdateIsHyperlink();
+		UpdateLink();
 
 		UpdateDisplayText();
 	}
@@ -448,7 +464,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	{
 		CopyToClipboardCommand.NotifyCanExecuteChanged();
 
-		UpdateIsHyperlink();
+		UpdateLink();
 
 		IsColor = value.IsHtmlColorFormat();
 
@@ -483,7 +499,7 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 
 		this
 			.GetObservable(IsWithheldLinkProperty)
-			.Subscribe(_ => UpdateIsHyperlink())
+			.Subscribe(_ => UpdateLink())
 			.DisposeWith(_disposables);
 
 		this
@@ -537,8 +553,14 @@ internal sealed partial class DatasetFieldView : UserControl, IHighlightable
 	private void UpdateDisplayText() => DisplayText = IsWithheld ? SecretMask.Text : SecretMask.Apply(Text, IsHidden);
 
 	/// <summary>
-	/// Recomputes <see cref="IsHyperlink" /> from <see cref="Text" /> or from what is known of a value kept out of the field.
+	/// Recomputes <see cref="LinkAddress" /> from <see cref="Text" />, and <see cref="IsHyperlink" /> from it or from what is
+	/// known of a value kept out of the field.
 	/// </summary>
-	private void UpdateIsHyperlink() => IsHyperlink = IsWithheld ? IsWithheldLink : Text.IsUriFormat();
+	private void UpdateLink()
+	{
+		LinkAddress = Text is { } text && text.IsUriFormat() ? new Uri(text) : null;
+
+		IsHyperlink = IsWithheld ? IsWithheldLink : LinkAddress is not null;
+	}
 	#endregion
 }

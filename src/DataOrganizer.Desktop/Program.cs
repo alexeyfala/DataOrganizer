@@ -1,5 +1,6 @@
 using Avalonia;
 using DataOrganizer.UI;
+using DataOrganizer.UI.Extensions;
 using System;
 
 namespace DataOrganizer.Desktop;
@@ -36,7 +37,7 @@ internal static class Program
 				UseDBusMenu = false
 			})
 			.WithInterFont()
-			.LogToTrace();
+			.LogToTraceInDebug();
 	}
 	#endregion
 }
