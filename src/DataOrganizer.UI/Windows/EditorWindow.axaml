@@ -172,6 +172,13 @@
 								IsVisible="{x:Static common:AppInfo.IsDebug}" />
 
 							<controls:FlyoutButton
+								x:Name="BrokenSampleSeeding"
+								Command="{Binding SeedBrokenSamplesCommand}"
+								Header="Broken Sample Seeding"
+								Icon="SeedOffOutline"
+								IsVisible="{x:Static common:AppInfo.IsDebug}" />
+
+							<controls:FlyoutButton
 								x:Name="ClipboardHistorySeeding"
 								Command="{Binding SeedClipboardHistoryCommand}"
 								Header="Clipboard History Seeding"

@@ -4,19 +4,15 @@ using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Database.Repository.Dto;
 using DataOrganizer.Documents.DatasetRecords.Models;
 using DataOrganizer.Documents.TextProcessing.Interfaces;
-using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.SystemIntegration.FileExecution.Helpers;
 using DataOrganizer.Workflows.SampleSeeding.Dto;
 using SharpHook.Data;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
 using System.Text;
-using System.Text.Json;
 
 namespace DataOrganizer.Workflows.SampleSeeding.Helpers;
 
@@ -32,16 +28,6 @@ internal sealed class SampleHierarchy
 	/// Password of the encrypted folders.
 	/// </summary>
 	public const string KeeperPassword = "123456789";
-
-	/// <summary>
-	/// Format of the time of a run in the name of its folder.
-	/// </summary>
-	public const string RunFolderDateFormat = "dd.MM.yyyy HH:mm:ss";
-
-	/// <summary>
-	/// Length of the binary contents of a file, in bytes.
-	/// </summary>
-	private const int BinaryLength = 512;
 
 	/// <summary>
 	/// Number of records in a dataset of one type of records.
@@ -64,11 +50,6 @@ internal sealed class SampleHierarchy
 	private const int ExtensionLength = 3;
 
 	/// <summary>
-	/// Name of a file with every character that Windows refuses in a file name.
-	/// </summary>
-	private const string ForbiddenName = "Forbidden \" * / : < > ? \\ |.txt";
-
-	/// <summary>
 	/// Number of records of each type on each level of the dataset of groups.
 	/// </summary>
 	private const int GroupedRecordCount = 2;
@@ -77,11 +58,6 @@ internal sealed class SampleHierarchy
 	/// Number of records of each type in the large dataset.
 	/// </summary>
 	private const int LargeRecordCount = 350;
-
-	/// <summary>
-	/// Number of times the words of a file name too long for a file system repeat.
-	/// </summary>
-	private const int LongNameRepeats = 12;
 
 	/// <summary>
 	/// Share of the objects of the random branch with a made-up note.
@@ -151,18 +127,6 @@ internal sealed class SampleHierarchy
 	];
 
 	/// <summary>
-	/// Name of a file longer than a file system allows.
-	/// </summary>
-	private static readonly string LongName = $"{string.Join(", ", Enumerable.Repeat("a name that goes on and on", LongNameRepeats))}.txt";
-
-	/// <summary>
-	/// Order of the names in a folder: regardless of case, with numbers compared by their value.
-	/// </summary>
-	private static readonly StringComparer NameComparer = StringComparer.Create(
-		CultureInfo.InvariantCulture,
-		CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
-
-	/// <summary>
 	/// UTF-16 in little-endian order that writes no byte order mark.
 	/// </summary>
 	private static readonly Encoding UnmarkedUtf16 = new UnicodeEncoding(bigEndian: false, byteOrderMark: false);
@@ -175,11 +139,6 @@ internal sealed class SampleHierarchy
 		.GetEncoding("windows-1251")!;
 
 	/// <summary>
-	/// Identifiers of the files made so far whose contents are to be damaged once they are encrypted.
-	/// </summary>
-	private readonly List<Guid> _damagedFileIds = [];
-
-	/// <summary>
 	/// Contents of every dataset of the random branch.
 	/// </summary>
 	private readonly byte[] _datasetContents;
@@ -190,19 +149,9 @@ internal sealed class SampleHierarchy
 	private readonly Faker _faker = SampleFaker.Create();
 
 	/// <summary>
-	/// Objects made so far, each after its folder.
-	/// </summary>
-	private readonly List<ExplorerItemBase> _items = [];
-
-	/// <summary>
 	/// Identifiers of the folders made so far that are to be encrypted.
 	/// </summary>
 	private readonly List<Guid> _keeperIds = [];
-
-	/// <summary>
-	/// Time of the run in UTC, when every object is created and updated.
-	/// </summary>
-	private readonly DateTime _now;
 
 	/// <summary>
 	/// Contents of every file of the random branch.
@@ -222,6 +171,9 @@ internal sealed class SampleHierarchy
 	/// </summary>
 	private readonly List<KeyStroke[]> _takenHotkeys;
 
+	/// <inheritdoc cref="SampleTree" />
+	private readonly SampleTree _tree;
+
 	/// <summary>
 	/// Number of made-up notes given out so far.
 	/// </summary>
@@ -233,15 +185,15 @@ internal sealed class SampleHierarchy
 	/// Makes the contents shared by the files and by the datasets of the random branch.
 	/// </summary>
 	private SampleHierarchy(
-		DateTime now,
 		ISyntaxRegistry syntaxRegistry,
-		KeyStroke[][] takenHotkeys)
+		KeyStroke[][] takenHotkeys,
+		SampleTree tree)
 	{
-		_now = now;
-
 		_syntaxRegistry = syntaxRegistry;
 
 		_takenHotkeys = [.. takenHotkeys];
+
+		_tree = tree;
 
 		_plainContents = TextDefaults
 			.Encoding
@@ -254,24 +206,20 @@ internal sealed class SampleHierarchy
 
 		_datasetContents = TextDefaults
 			.Encoding
-			.GetBytes(SerializeRecords(records));
+			.GetBytes(SampleTree.SerializeRecords(records));
 	}
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// Creates the objects of a run under a folder of its own at a position of the root; each object comes after its folder,
-	/// and the hotkeys of the snippets keep clear of the given ones. The folder is named after <paramref name="localNow" />,
-	/// the local time of <paramref name="now" />.
+	/// Creates the objects of a run in <paramref name="tree" />; the hotkeys of the snippets keep clear of the given ones.
 	/// </summary>
 	public static SampleObjects Create(
-		int rootIndex,
-		DateTime now,
-		DateTime localNow,
+		SampleTree tree,
 		KeyStroke[][] takenHotkeys,
 		ISyntaxRegistry syntaxRegistry)
 	{
-		return new SampleHierarchy(now, syntaxRegistry, takenHotkeys).Build(rootIndex, localNow);
+		return new SampleHierarchy(syntaxRegistry, takenHotkeys, tree).Build();
 	}
 	#endregion
 
@@ -306,93 +254,9 @@ internal sealed class SampleHierarchy
 	}
 
 	/// <summary>
-	/// Returns the stored keys of the hotkey of a file, in the order they are pressed.
-	/// </summary>
-	private static Collection<HotkeyEntity> CreateHotkeyEntities(KeyStroke[] hotkey, Guid ownerId) => [.. hotkey.Select((x, index) => new HotkeyEntity
-	{
-		Code = x.Code,
-		Id = Guid.NewGuid(),
-		Index = index,
-		Mask = x.Mask,
-		OwnerId = ownerId
-	})];
-
-	/// <summary>
-	/// Returns the first half of a text, so that a structured text breaks off unfinished.
-	/// </summary>
-	private static string CutInHalf(string text) => text[..(text.Length / 2)];
-
-	/// <summary>
 	/// Returns a text in an encoding, after the byte order mark of the encoding when it has one.
 	/// </summary>
 	private static byte[] Encode(string text, Encoding encoding) => [.. encoding.GetPreamble(), .. encoding.GetBytes(text)];
-
-	/// <summary>
-	/// Returns a note of an object that is not encrypted in its stored binary form.
-	/// </summary>
-	private static byte[]? EncodeNote(string? note) => note is null ? null : TextDefaults.Encoding.GetBytes(note);
-
-	/// <summary>
-	/// Returns the text of a dataset that holds records.
-	/// </summary>
-	private static string SerializeRecords(IEnumerable<DatasetRecordBase> records) => JsonSerializer.Serialize(records, JsonDefaults.Options);
-
-	/// <summary>
-	/// Adds a file or a dataset to a folder.
-	/// </summary>
-	private FileEntity AddFile(
-		FolderEntity parent,
-		string name,
-		EntityKind kind,
-		byte[] contents,
-		string? note = null,
-		bool isFavorite = false,
-		KeyStroke[]? hotkey = null)
-	{
-		Guid id = Guid.NewGuid();
-
-		FileEntity file = new()
-		{
-			Contents = contents,
-			CreatedAt = _now,
-			Hotkeys = hotkey is null ? [] : CreateHotkeyEntities(hotkey, id),
-			Id = id,
-			IsFavorite = isFavorite,
-			Kind = kind,
-			Name = name,
-			Note = EncodeNote(note),
-			ParentId = parent.Id,
-			UpdatedAt = _now
-		};
-
-		_items.Add(file);
-
-		return file;
-	}
-
-	/// <summary>
-	/// Adds a folder to another one, or to the root when there is no parent.
-	/// </summary>
-	private FolderEntity AddFolder(
-		FolderEntity? parent,
-		string name,
-		string? note = null)
-	{
-		FolderEntity folder = new()
-		{
-			CreatedAt = _now,
-			Id = Guid.NewGuid(),
-			Kind = EntityKind.Folder,
-			Name = name,
-			Note = EncodeNote(note),
-			ParentId = parent?.Id,
-			UpdatedAt = _now
-		};
-
-		_items.Add(folder);
-
-		return folder;
-	}
 
 	/// <summary>
 	/// Adds the files of known types and the datasets, each into the folder of its row; a row names the folder by its path,
@@ -716,28 +580,28 @@ internal sealed class SampleHierarchy
 				Folder = "Datasets",
 				Kind = EntityKind.Dataset,
 				Name = "Values",
-				Text = SerializeRecords(_records.CreateValueRecords(DatasetRecordCount))
+				Text = SampleTree.SerializeRecords(_records.CreateValueRecords(DatasetRecordCount))
 			},
 			new()
 			{
 				Folder = "Datasets",
 				Kind = EntityKind.Dataset,
 				Name = "Key values",
-				Text = SerializeRecords(_records.CreateKeyValueRecords(DatasetRecordCount))
+				Text = SampleTree.SerializeRecords(_records.CreateKeyValueRecords(DatasetRecordCount))
 			},
 			new()
 			{
 				Folder = "Datasets",
 				Kind = EntityKind.Dataset,
 				Name = "Groups",
-				Text = SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
+				Text = SampleTree.SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
 			},
 			new()
 			{
 				Folder = "Datasets",
 				Kind = EntityKind.Dataset,
 				Name = "Large",
-				Text = SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
+				Text = SampleTree.SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
 			},
 			new()
 			{
@@ -758,7 +622,7 @@ internal sealed class SampleHierarchy
 				Folder = "Encrypted/Passwords",
 				Kind = EntityKind.Dataset,
 				Name = "Accounts",
-				Text = SerializeRecords(_records.CreateAccounts(DatasetRecordCount))
+				Text = SampleTree.SerializeRecords(_records.CreateAccounts(DatasetRecordCount))
 			},
 			new()
 			{
@@ -786,14 +650,14 @@ internal sealed class SampleHierarchy
 				Folder = "Encrypted/Private",
 				Kind = EntityKind.Dataset,
 				Name = "Records",
-				Text = SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
+				Text = SampleTree.SerializeRecords(_records.CreateRandomRecords(GroupedRecordCount, RecordLevels))
 			},
 			new()
 			{
 				Folder = "Encrypted/Private",
 				Kind = EntityKind.Dataset,
 				Name = "Large",
-				Text = SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
+				Text = SampleTree.SerializeRecords(_records.CreateRandomRecords(LargeRecordCount))
 			},
 			new()
 			{
@@ -860,34 +724,6 @@ internal sealed class SampleHierarchy
 			},
 			new()
 			{
-				Folder = "Edge cases/Broken",
-				Kind = EntityKind.Dataset,
-				Name = "Records",
-				Text = CutInHalf(SerializeRecords(_records.CreateValueRecords(DatasetRecordCount)))
-			},
-			new()
-			{
-				Folder = "Edge cases/Broken/Protected",
-				Kind = EntityKind.File,
-				Name = "letter.txt",
-				Text = SampleDocuments.CreateText(_faker)
-			},
-			new()
-			{
-				Folder = "Edge cases/Names",
-				Kind = EntityKind.File,
-				Name = LongName,
-				Text = SampleDocuments.CreateText(_faker)
-			},
-			new()
-			{
-				Folder = "Edge cases/Names",
-				Kind = EntityKind.File,
-				Name = "CON.txt",
-				Text = SampleDocuments.CreateText(_faker)
-			},
-			new()
-			{
 				Folder = "Edge cases/Names",
 				Kind = EntityKind.File,
 				Name = "copy.txt",
@@ -898,20 +734,6 @@ internal sealed class SampleHierarchy
 				Folder = "Edge cases/Names",
 				Kind = EntityKind.File,
 				Name = "copy.txt",
-				Text = SampleDocuments.CreateText(_faker)
-			},
-			new()
-			{
-				Folder = "Edge cases/Names",
-				Kind = EntityKind.File,
-				Name = ForbiddenName,
-				Text = SampleDocuments.CreateText(_faker)
-			},
-			new()
-			{
-				Folder = "Edge cases/Names",
-				Kind = EntityKind.File,
-				Name = "notes.txt.",
 				Text = SampleDocuments.CreateText(_faker)
 			},
 			new()
@@ -943,20 +765,12 @@ internal sealed class SampleHierarchy
 		// Only a few objects have a note, found by their path.
 		Dictionary<string, string> notes = new()
 		{
-			["Edge cases/Broken"] = SampleNotes.CreateEncryptedFolder(KeeperPassword),
-			["Edge cases/Broken/Protected/letter.txt"] = SampleNotes.DamagedContents,
-			["Edge cases/Broken/Records"] = SampleNotes.TruncatedRecords,
-			["Edge cases/Broken/report.txt"] = SampleNotes.BinaryContents,
 			["Edge cases/Encodings/cp866.bat"] = SampleNotes.Cp866Script,
 			["Edge cases/Encodings/utf-16-no-bom.txt"] = SampleNotes.Utf16NoBomText,
 			["Edge cases/Encodings/utf-16.txt"] = SampleNotes.Utf16Text,
 			["Edge cases/Encodings/utf-8-bom.txt"] = SampleNotes.Utf8BomText,
 			["Edge cases/Encodings/windows-1251.txt"] = SampleNotes.Windows1251Text,
-			[$"Edge cases/Names/{LongName}"] = SampleNotes.LongName,
-			["Edge cases/Names/CON.txt"] = SampleNotes.DeviceName,
 			["Edge cases/Names/copy.txt"] = SampleNotes.DuplicateName,
-			[$"Edge cases/Names/{ForbiddenName}"] = SampleNotes.ForbiddenCharacters,
-			["Edge cases/Names/notes.txt."] = SampleNotes.TrailingDot,
 			[$"Edge cases/Names/{EmojiName}"] = SampleNotes.EmojiName,
 			["Encrypted"] = SampleNotes.CreateEncryptedFolder(KeeperPassword),
 			["Encrypted/Passwords"] = SampleNotes.Keeper,
@@ -971,10 +785,7 @@ internal sealed class SampleHierarchy
 		};
 
 		// The folders that are encrypted once the objects are saved.
-		HashSet<string> keepers = ["Edge cases/Broken/Protected", "Encrypted/Passwords", "Encrypted/Private", "Snippets/Secret"];
-
-		// The files whose ciphertext is damaged once their folder is encrypted.
-		HashSet<string> damaged = ["Edge cases/Broken/Protected/letter.txt"];
+		HashSet<string> keepers = ["Encrypted/Passwords", "Encrypted/Private", "Snippets/Secret"];
 
 		Dictionary<string, FolderEntity> folders = [];
 
@@ -989,12 +800,6 @@ internal sealed class SampleHierarchy
 
 		// These contents are written byte for byte rather than as UTF-8 text.
 		string russianText = SampleDocuments.CreateRussianText(_faker);
-
-		AddFileAt(
-			"Edge cases/Broken",
-			"report.txt",
-			EntityKind.File,
-			_faker.Random.Bytes(BinaryLength));
 
 		// A script of the console, which takes its lines with Windows line breaks.
 		AddFileAt(
@@ -1028,7 +833,7 @@ internal sealed class SampleHierarchy
 			EntityKind.File,
 			Encode(russianText, Windows1251));
 
-		// Adds an object to the folder of a path, with the note, the hotkey and the damage listed for its path.
+		// Adds an object to the folder of a path, with the note and the hotkey listed for its path.
 		void AddFileAt(
 			string folderPath,
 			string name,
@@ -1037,7 +842,7 @@ internal sealed class SampleHierarchy
 		{
 			string path = $"{folderPath}/{name}";
 
-			FileEntity file = AddFile(
+			_tree.AddFile(
 				GetOrAddFolder(folderPath),
 				name,
 				kind,
@@ -1045,13 +850,6 @@ internal sealed class SampleHierarchy
 				notes.GetValueOrDefault(path),
 				snippets.ContainsKey(path),
 				hotkeys.GetValueOrDefault(path));
-
-			if (!damaged.Contains(path))
-			{
-				return;
-			}
-
-			_damagedFileIds.Add(file.Id);
 		}
 
 		// Returns the folder of a path, made on first use after the folders above it.
@@ -1064,7 +862,7 @@ internal sealed class SampleHierarchy
 
 			int separator = path.LastIndexOf('/', StringComparison.Ordinal);
 
-			folder = AddFolder(
+			folder = _tree.AddFolder(
 				separator < 0 ? root : GetOrAddFolder(path[..separator]),
 				path[(separator + 1)..],
 				notes.GetValueOrDefault(path));
@@ -1095,7 +893,7 @@ internal sealed class SampleHierarchy
 				// The name holds the path of the folder in the branch, such as 1.2.1.
 				string childPath = path.Length == 0 ? $"{number}" : $"{path}.{number}";
 
-				FolderEntity subfolder = AddFolder(
+				FolderEntity subfolder = _tree.AddFolder(
 					folder,
 					$"Folder {childPath}",
 					CreateRandomNote());
@@ -1109,7 +907,7 @@ internal sealed class SampleHierarchy
 
 		for (int number = 1; number <= RandomFileCount; number++)
 		{
-			AddFile(
+			_tree.AddFile(
 				folder,
 				CreateRandomFileName(number),
 				EntityKind.File,
@@ -1119,7 +917,7 @@ internal sealed class SampleHierarchy
 
 		for (int number = 1; number <= RandomDatasetCount; number++)
 		{
-			AddFile(
+			_tree.AddFile(
 				folder,
 				$"Dataset {number}",
 				EntityKind.Dataset,
@@ -1131,18 +929,13 @@ internal sealed class SampleHierarchy
 	/// <summary>
 	/// Makes the objects of the run, the folder of the run first.
 	/// </summary>
-	private SampleObjects Build(int rootIndex, DateTime localNow)
+	private SampleObjects Build()
 	{
-		FolderEntity root = AddFolder(
-			parent: null,
-			name: $"{RunFolderPrefix} {localNow.ToString(RunFolderDateFormat, CultureInfo.InvariantCulture)}",
-			note: SampleNotes.RunFolder);
-
-		root.Index = rootIndex;
+		FolderEntity root = _tree.AddRunFolder(RunFolderPrefix, SampleNotes.RunFolder);
 
 		AddKnownFiles(root);
 
-		FolderEntity randomFolder = AddFolder(
+		FolderEntity randomFolder = _tree.AddFolder(
 			root,
 			RandomFolderName,
 			SampleNotes.RandomFolder);
@@ -1152,12 +945,9 @@ internal sealed class SampleHierarchy
 			path: string.Empty,
 			level: 0);
 
-		SortChildren();
-
 		return new()
 		{
-			DamagedFileIds = [.. _damagedFileIds],
-			Items = [.. _items],
+			Items = _tree.Build(),
 			KeeperIds = [.. _keeperIds]
 		};
 	}
@@ -1189,28 +979,6 @@ internal sealed class SampleHierarchy
 	private string? CreateRandomNote() => _faker.Random.Bool(NoteShare)
 		? SampleNotes.Create(_faker, _noteCount++)
 		: null;
-
-	/// <summary>
-	/// Numbers the children of every folder: subfolders first, then files and datasets, each group by name.
-	/// </summary>
-	private void SortChildren()
-	{
-		// The folder of the run keeps the position it was given among the objects of the root.
-		IEnumerable<IGrouping<Guid?, ExplorerItemBase>> families = _items
-			.Where(x => x.ParentId is not null)
-			.GroupBy(x => x.ParentId);
-
-		foreach (IGrouping<Guid?, ExplorerItemBase> children in families)
-		{
-			foreach ((int index, ExplorerItemBase child) in children
-				.OrderBy(x => x.Kind != EntityKind.Folder)
-				.ThenBy(x => x.Name, NameComparer)
-				.Index())
-			{
-				child.Index = index;
-			}
-		}
-	}
 
 	/// <summary>
 	/// Gives out the hotkey of a snippet: the first key that leaves it clear of the hotkeys in use, then the keys of the

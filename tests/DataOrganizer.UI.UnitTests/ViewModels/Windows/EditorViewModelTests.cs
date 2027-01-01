@@ -4841,6 +4841,7 @@ internal sealed class EditorViewModelTests
 				nameof(sut.ExportCommand),
 				nameof(sut.ImportCommand),
 				nameof(sut.RenameCommand),
+				nameof(sut.SeedBrokenSamplesCommand),
 				nameof(sut.SeedLargeSamplesCommand),
 				nameof(sut.SeedSamplesCommand),
 				nameof(sut.SetCheckAllCommand),

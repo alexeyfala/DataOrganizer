@@ -66,71 +66,18 @@ internal sealed class SampleSeeder : ISampleSeeder
 
 	#region Methods
 	/// <inheritdoc />
-	public async Task<FolderDto> SeedAsync(CancellationToken token = default)
+	public Task<FolderDto> SeedAsync(CancellationToken token = default) => SeedRunAsync(CreateSamplesAsync, token);
+
+	/// <inheritdoc />
+	public Task<FolderDto> SeedBrokenAsync(CancellationToken token = default)
 	{
-		// The database answers synchronously and the encryption is costly, so the work leaves the caller's thread.
-		await Task
-			.CompletedTask
-			.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
-
-		int rootIndex = await _dbAccess
-			.CountOfAsync(x => x.ParentId == null, token)
-			.ConfigureAwait(false);
-
-		KeyStroke[][] takenHotkeys = await ReadHotkeysAsync(token).ConfigureAwait(false);
-
-		SampleObjects samples = SampleHierarchy.Create(
-			rootIndex,
-			_timeProvider.GetEntityTimestamp(),
-			_timeProvider.GetLocalNow().DateTime,
-			takenHotkeys,
-			_syntaxRegistry);
-
-		FolderDto run = await WriteAsync(samples.Items, token).ConfigureAwait(false);
-
-		// The folders are encrypted the way the menu does it, over a tree made of the saved objects.
-		foreach (FolderDto keeper in run
-			.Children
-			.GetFoldersBy(x => samples.KeeperIds.Contains(x.Id))
-			.ToArray())
-		{
-			using PinnedSecret password = CreatePassword();
-
-			await _folderProtection
-				.EncryptFolderAsync(
-					keeper,
-					[.. keeper.Children.GetFiles()],
-					password,
-					token)
-				.ConfigureAwait(false);
-		}
-
-		foreach (Guid id in samples.DamagedFileIds)
-		{
-			await DamageContentsAsync(id, token).ConfigureAwait(false);
-		}
-
-		return run;
+		return SeedRunAsync(static (tree, _) => Task.FromResult(BrokenSampleHierarchy.Create(tree)), token);
 	}
 
 	/// <inheritdoc />
-	public async Task<FolderDto> SeedLargeAsync(CancellationToken token = default)
+	public Task<FolderDto> SeedLargeAsync(CancellationToken token = default)
 	{
-		// The database answers synchronously and the run is large, so the work leaves the caller's thread.
-		await Task
-			.CompletedTask
-			.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
-
-		int rootIndex = await _dbAccess
-			.CountOfAsync(x => x.ParentId == null, token)
-			.ConfigureAwait(false);
-
-		ExplorerItemBase[] items = LargeSampleHierarchy.Create(
-			rootIndex,
-			_timeProvider.GetEntityTimestamp(),
-			_timeProvider.GetLocalNow().DateTime);
-
-		return await WriteAsync(items, token).ConfigureAwait(false);
+		return SeedRunAsync(static (tree, _) => Task.FromResult(LargeSampleHierarchy.Create(tree)), token);
 	}
 	#endregion
 
@@ -160,6 +107,16 @@ internal sealed class SampleSeeder : ISampleSeeder
 			Code = x.Code,
 			Mask = x.Mask
 		})];
+
+	/// <summary>
+	/// Creates the objects of an ordinary run, whose hotkeys keep clear of those saved.
+	/// </summary>
+	private async Task<SampleObjects> CreateSamplesAsync(SampleTree tree, CancellationToken token)
+	{
+		KeyStroke[][] takenHotkeys = await ReadHotkeysAsync(token).ConfigureAwait(false);
+
+		return SampleHierarchy.Create(tree, takenHotkeys, _syntaxRegistry);
+	}
 
 	/// <summary>
 	/// Changes the last byte of the stored contents of a file, which belongs to the tag of its ciphertext.
@@ -192,6 +149,55 @@ internal sealed class SampleSeeder : ISampleSeeder
 		return [.. saved
 			.Where(x => x.Hotkeys.Count > 0)
 			.Select(ToHotkey)];
+	}
+
+	/// <summary>
+	/// Saves the objects that <paramref name="create" /> makes in a tree after the objects of the root, encrypts and damages
+	/// those meant for it and returns the folder of the run.
+	/// </summary>
+	private async Task<FolderDto> SeedRunAsync(Func<SampleTree, CancellationToken, Task<SampleObjects>> create, CancellationToken token)
+	{
+		// The database answers synchronously and the work is costly, so it leaves the caller's thread.
+		await Task
+			.CompletedTask
+			.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+
+		int rootIndex = await _dbAccess
+			.CountOfAsync(x => x.ParentId == null, token)
+			.ConfigureAwait(false);
+
+		SampleTree tree = new(
+			_timeProvider.GetLocalNow().DateTime,
+			_timeProvider.GetEntityTimestamp(),
+			rootIndex);
+
+		SampleObjects samples = await create(tree, token).ConfigureAwait(false);
+
+		FolderDto run = await WriteAsync(samples.Items, token).ConfigureAwait(false);
+
+		// The folders are encrypted the way the menu does it, over a tree made of the saved objects.
+		foreach (FolderDto keeper in run
+			.Children
+			.GetFoldersBy(x => samples.KeeperIds.Contains(x.Id))
+			.ToArray())
+		{
+			using PinnedSecret password = CreatePassword();
+
+			await _folderProtection
+				.EncryptFolderAsync(
+					keeper,
+					[.. keeper.Children.GetFiles()],
+					password,
+					token)
+				.ConfigureAwait(false);
+		}
+
+		foreach (Guid id in samples.DamagedFileIds)
+		{
+			await DamageContentsAsync(id, token).ConfigureAwait(false);
+		}
+
+		return run;
 	}
 
 	/// <summary>

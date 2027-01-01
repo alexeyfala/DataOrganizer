@@ -247,6 +247,8 @@ internal sealed partial class EditorViewModel :
 	/// </summary>
 	partial void OnIsLeftDrawerOpenedChanged(bool value)
 	{
+		SeedBrokenSamplesCommand.NotifyCanExecuteChanged();
+
 		SeedClipboardHistoryCommand.NotifyCanExecuteChanged();
 
 		SeedLargeSamplesCommand.NotifyCanExecuteChanged();
@@ -809,6 +811,12 @@ internal sealed partial class EditorViewModel :
 	/// </summary>
 	[RelayCommand]
 	private void RestartAutoLock() => _autoLockControl.RestartAutoLock();
+
+	/// <summary>
+	/// Adds a run of broken sample objects to the database and the tree.
+	/// </summary>
+	[RelayCommand(CanExecute = nameof(CanSeedSamples))]
+	private Task SeedBrokenSamplesAsync() => SeedAsync(_seeding.SeedBrokenSamplesAsync);
 
 	/// <summary>
 	/// Adds entries made up for trying the clipboard history to it.
@@ -1756,7 +1764,8 @@ internal sealed partial class EditorViewModel :
 	private bool CanSeedClipboardHistory() => IsClipboardHistoryEnabled;
 
 	/// <summary>
-	/// Validates <see cref="SeedLargeSamplesCommand" /> and <see cref="SeedSamplesCommand" />.
+	/// Validates <see cref="SeedBrokenSamplesCommand" />, <see cref="SeedLargeSamplesCommand" /> and
+	/// <see cref="SeedSamplesCommand" />.
 	/// </summary>
 	private bool CanSeedSamples() => !IsReadOnly && !IsActionInProgress;
 
@@ -1903,6 +1912,8 @@ internal sealed partial class EditorViewModel :
 		ImportCommand.NotifyCanExecuteChanged();
 
 		RenameCommand.NotifyCanExecuteChanged();
+
+		SeedBrokenSamplesCommand.NotifyCanExecuteChanged();
 
 		SeedLargeSamplesCommand.NotifyCanExecuteChanged();
 

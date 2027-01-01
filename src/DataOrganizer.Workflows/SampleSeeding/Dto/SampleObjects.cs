@@ -13,7 +13,7 @@ internal sealed record SampleObjects
 	/// <summary>
 	/// Identifiers of the encrypted files whose contents are to be damaged.
 	/// </summary>
-	public required Guid[] DamagedFileIds { get; init; }
+	public Guid[] DamagedFileIds { get; init; } = [];
 
 	/// <summary>
 	/// Objects of the run, each after its folder.
@@ -23,6 +23,6 @@ internal sealed record SampleObjects
 	/// <summary>
 	/// Identifiers of the folders to encrypt.
 	/// </summary>
-	public required Guid[] KeeperIds { get; init; }
+	public Guid[] KeeperIds { get; init; } = [];
 	#endregion
 }

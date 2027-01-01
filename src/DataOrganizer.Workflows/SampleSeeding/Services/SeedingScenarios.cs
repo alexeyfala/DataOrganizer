@@ -53,6 +53,12 @@ internal sealed class SeedingScenarios : ISeedingScenarios
 
 	#region Methods
 	/// <inheritdoc />
+	public Task SeedBrokenSamplesAsync(Collection<ExplorerItemDtoBase> hierarchy)
+	{
+		return SeedAsync("Seed broken samples", _sampleSeeder.SeedBrokenAsync, hierarchy);
+	}
+
+	/// <inheritdoc />
 	public async Task SeedClipboardHistoryAsync()
 	{
 		_logger.LogInformation("Seed clipboard history");

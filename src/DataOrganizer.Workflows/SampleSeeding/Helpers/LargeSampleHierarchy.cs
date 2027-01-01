@@ -1,15 +1,12 @@
 using DataOrganizer.Database.Entities.Enums;
 using DataOrganizer.Database.Entities.Models;
 using DataOrganizer.Documents.DatasetRecords.Models;
-using DataOrganizer.Shared.Common;
 using DataOrganizer.Shared.Constants;
 using DataOrganizer.Shared.Extensions;
+using DataOrganizer.Workflows.SampleSeeding.Dto;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace DataOrganizer.Workflows.SampleSeeding.Helpers;
@@ -73,57 +70,38 @@ internal sealed class LargeSampleHierarchy
 	private const int WideFileCount = 2000;
 
 	/// <summary>
-	/// Number of objects put into each folder so far, by the identifier of the folder.
-	/// </summary>
-	private readonly Dictionary<Guid, int> _childCounts = [];
-
-	/// <summary>
 	/// Contents of every file of the deep, tree and wide branches.
 	/// </summary>
 	private readonly byte[] _fileContents;
 
 	/// <summary>
-	/// Objects made so far, each after its folder.
-	/// </summary>
-	private readonly List<ExplorerItemBase> _items = [];
-
-	/// <summary>
-	/// Time of the run in UTC, when every object is created and updated.
-	/// </summary>
-	private readonly DateTime _now;
-
-	/// <summary>
 	/// Source of the records of the datasets.
 	/// </summary>
 	private readonly SampleRecords _records = new();
+
+	/// <inheritdoc cref="SampleTree" />
+	private readonly SampleTree _tree;
 	#endregion
 
 	#region Constructors
 	/// <summary>
 	/// Makes the contents shared by the files of the deep, tree and wide branches.
 	/// </summary>
-	private LargeSampleHierarchy(DateTime now)
+	private LargeSampleHierarchy(SampleTree tree)
 	{
-		_now = now;
-
 		_fileContents = TextDefaults
 			.Encoding
 			.GetBytes(SampleFaker.Create().Lorem.Sentence());
+
+		_tree = tree;
 	}
 	#endregion
 
 	#region Methods
 	/// <summary>
-	/// Creates the objects of a large run under a folder of its own at a position of the root; each object comes after its
-	/// folder. The folder is named after <paramref name="localNow" />, the local time of <paramref name="now" />.
+	/// Creates the objects of a large run in <paramref name="tree" />.
 	/// </summary>
-	public static ExplorerItemBase[] Create(
-		int rootIndex,
-		DateTime now,
-		DateTime localNow)
-	{
-		return new LargeSampleHierarchy(now).Build(rootIndex, localNow);
-	}
+	public static SampleObjects Create(SampleTree tree) => new LargeSampleHierarchy(tree).Build();
 	#endregion
 
 	#region Helpers
@@ -140,11 +118,6 @@ internal sealed class LargeSampleHierarchy
 	}
 
 	/// <summary>
-	/// Returns the text of a dataset that holds records.
-	/// </summary>
-	private static string SerializeRecords(IEnumerable<DatasetRecordBase> records) => JsonSerializer.Serialize(records, JsonDefaults.Options);
-
-	/// <summary>
 	/// Nests folders in one another under the folder of the deep branch and puts a file into the last of them.
 	/// </summary>
 	private void AddDeepContents(FolderEntity folder)
@@ -153,61 +126,14 @@ internal sealed class LargeSampleHierarchy
 
 		for (int level = 1; level <= DeepLevelCount; level++)
 		{
-			last = AddFolder(last, $"Level {level}");
+			last = _tree.AddFolder(last, $"Level {level}");
 		}
 
-		AddFile(
+		_tree.AddFile(
 			last,
 			"bottom.txt",
 			EntityKind.File,
 			_fileContents);
-	}
-
-	/// <summary>
-	/// Adds a file or a dataset at the next position of a folder.
-	/// </summary>
-	private void AddFile(
-		FolderEntity parent,
-		string name,
-		EntityKind kind,
-		byte[] contents)
-	{
-		_items.Add(new FileEntity
-		{
-			Contents = contents,
-			CreatedAt = _now,
-			Id = Guid.NewGuid(),
-			Index = TakeIndex(parent),
-			Kind = kind,
-			Name = name,
-			ParentId = parent.Id,
-			UpdatedAt = _now
-		});
-	}
-
-	/// <summary>
-	/// Adds a folder at the next position of another one, or to the root when there is no parent.
-	/// </summary>
-	private FolderEntity AddFolder(
-		FolderEntity? parent,
-		string name,
-		string? note = null)
-	{
-		FolderEntity folder = new()
-		{
-			CreatedAt = _now,
-			Id = Guid.NewGuid(),
-			Index = parent is null ? 0 : TakeIndex(parent),
-			Kind = EntityKind.Folder,
-			Name = name,
-			Note = note is null ? null : TextDefaults.Encoding.GetBytes(note),
-			ParentId = parent?.Id,
-			UpdatedAt = _now
-		};
-
-		_items.Add(folder);
-
-		return folder;
 	}
 
 	/// <summary>
@@ -226,29 +152,29 @@ internal sealed class LargeSampleHierarchy
 			.Children
 			.AddRange(_records.CreateRandomRecords(GroupRecordCount));
 
-		AddFile(
+		_tree.AddFile(
 			folder,
 			"Group",
 			EntityKind.Dataset,
-			TextDefaults.Encoding.GetBytes(SerializeRecords([group])));
+			TextDefaults.Encoding.GetBytes(SampleTree.SerializeRecords([group])));
 
-		AddFile(
+		_tree.AddFile(
 			folder,
 			"large.cs",
 			EntityKind.File,
 			TextDefaults.Encoding.GetBytes(CreateLongText()));
 
-		AddFile(
+		_tree.AddFile(
 			folder,
 			"minified.json",
 			EntityKind.File,
 			TextDefaults.Encoding.GetBytes(JsonSerializer.Serialize(_records.CreateValueRecords(MinifiedRecordCount))));
 
-		AddFile(
+		_tree.AddFile(
 			folder,
 			"Records",
 			EntityKind.Dataset,
-			TextDefaults.Encoding.GetBytes(SerializeRecords(_records.CreateRandomRecords(RecordCount))));
+			TextDefaults.Encoding.GetBytes(SampleTree.SerializeRecords(_records.CreateRandomRecords(RecordCount))));
 	}
 
 	/// <summary>
@@ -263,7 +189,7 @@ internal sealed class LargeSampleHierarchy
 		{
 			for (int number = 1; number <= TreeFileCount; number++)
 			{
-				AddFile(
+				_tree.AddFile(
 					folder,
 					$"File {number}.txt",
 					EntityKind.File,
@@ -279,7 +205,7 @@ internal sealed class LargeSampleHierarchy
 			string childPath = path.Length == 0 ? $"{number}" : $"{path}.{number}";
 
 			AddTreeContents(
-				AddFolder(folder, $"Folder {childPath}"),
+				_tree.AddFolder(folder, $"Folder {childPath}"),
 				childPath,
 				level + 1);
 		}
@@ -292,7 +218,7 @@ internal sealed class LargeSampleHierarchy
 	{
 		for (int number = 1; number <= WideFileCount; number++)
 		{
-			AddFile(
+			_tree.AddFile(
 				folder,
 				$"File {number}.txt",
 				EntityKind.File,
@@ -303,38 +229,25 @@ internal sealed class LargeSampleHierarchy
 	/// <summary>
 	/// Makes the objects of the run, the folder of the run first.
 	/// </summary>
-	private ExplorerItemBase[] Build(int rootIndex, DateTime localNow)
+	private SampleObjects Build()
 	{
-		FolderEntity root = AddFolder(
-			parent: null,
-			name: $"{RunFolderPrefix} {localNow.ToString(SampleHierarchy.RunFolderDateFormat, CultureInfo.InvariantCulture)}",
-			note: SampleNotes.LargeRunFolder);
+		FolderEntity root = _tree.AddRunFolder(RunFolderPrefix, SampleNotes.LargeRunFolder);
 
-		root.Index = rootIndex;
+		AddDeepContents(_tree.AddFolder(root, "Deep"));
 
-		// Each object takes the next position of its folder, so the objects are made in the order a folder sorts them.
-		AddDeepContents(AddFolder(root, "Deep"));
-
-		AddLargeContents(AddFolder(root, "Large"));
+		AddLargeContents(_tree.AddFolder(root, "Large"));
 
 		AddTreeContents(
-			AddFolder(root, "Tree"),
+			_tree.AddFolder(root, "Tree"),
 			path: string.Empty,
 			level: 0);
 
-		AddWideContents(AddFolder(root, "Wide"));
+		AddWideContents(_tree.AddFolder(root, "Wide"));
 
-		return [.. _items];
-	}
-
-	/// <summary>
-	/// Returns the next position of a folder.
-	/// </summary>
-	private int TakeIndex(FolderEntity folder)
-	{
-		ref int count = ref CollectionsMarshal.GetValueRefOrAddDefault(_childCounts, folder.Id, out _);
-
-		return count++;
+		return new()
+		{
+			Items = _tree.Build()
+		};
 	}
 	#endregion
 }

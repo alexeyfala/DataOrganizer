@@ -12,6 +12,11 @@ public interface ISeedingScenarios
 {
 	#region Methods
 	/// <summary>
+	/// Adds a run of damaged and incorrect sample objects to the database and the hierarchy, with the progress bar on.
+	/// </summary>
+	Task SeedBrokenSamplesAsync(Collection<ExplorerItemDtoBase> hierarchy);
+
+	/// <summary>
 	/// Adds entries made up for trying the clipboard history to it.
 	/// </summary>
 	Task SeedClipboardHistoryAsync();

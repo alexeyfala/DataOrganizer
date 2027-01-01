@@ -1137,6 +1137,7 @@ internal sealed class EditorWindowTests
 			sut.SeedingSeparator,
 			sut.SampleSeeding,
 			sut.LargeSampleSeeding,
+			sut.BrokenSampleSeeding,
 			sut.ClipboardHistorySeeding
 		];
 

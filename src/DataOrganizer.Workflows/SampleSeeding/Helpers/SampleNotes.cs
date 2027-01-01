@@ -131,7 +131,7 @@ internal static class SampleNotes
 		Data, Documents: data and text formats.
 		Datasets: records of every type.
 		Encrypted: folders under a password.
-		Edge cases: damaged contents, unusual names, other encodings.
+		Edge cases: unusual names, other encodings.
 		Random: files of unknown types.
 		""".ReplaceLineEndings();
 
@@ -236,6 +236,18 @@ internal static class SampleNotes
 	/// Returns a made-up note whose shape follows from its number, so that the shapes take turns.
 	/// </summary>
 	public static string Create(Faker faker, int number) => Shapes[number % Shapes.Length](faker);
+
+	/// <summary>
+	/// Returns the note that tells what a run of broken samples holds and gives the password of its encrypted folder.
+	/// </summary>
+	public static string CreateBrokenRunFolder(string password) => $"""
+		Samples made by "Broken Sample Seeding" in the menu.
+		Names: file names that Windows does not allow.
+		Protected: an encrypted file with damaged contents.
+		Records: a dataset cut in half.
+		report.txt: binary data under the name of a text.
+		Password of the encrypted folder: {password}
+		""".ReplaceLineEndings();
 
 	/// <summary>
 	/// Returns the note that gives the password of the encrypted folders inside a folder.
