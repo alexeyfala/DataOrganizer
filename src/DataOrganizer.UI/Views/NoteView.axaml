@@ -12,7 +12,6 @@
 	xmlns:prop="using:DataOrganizer.Shared.Properties"
 	xmlns:security="using:DataOrganizer.UI.Behaviors.Security"
 	xmlns:text="using:DataOrganizer.UI.Behaviors.Text"
-	xmlns:viewHelpers="using:DataOrganizer.UI.Helpers.Views"
 	x:Name="View">
 
 	<UserControl.Styles>
@@ -23,8 +22,6 @@
 		<Style Selector="materialIcons|MaterialIcon.NoteIconStyle">
 			<Setter Property="Background" Value="Transparent" />
 			<Setter Property="Cursor" Value="Help" />
-			<Setter Property="Foreground" Value="{StaticResource NoteBrush}" />
-			<Setter Property="Kind" Value="{x:Static viewHelpers:IconKinds.Note}" />
 		</Style>
 	</UserControl.Styles>
 

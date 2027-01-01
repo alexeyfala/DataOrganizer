@@ -12,6 +12,11 @@
 		<Setter Property="Width" Value="{StaticResource EntityKindIconSize}" />
 	</Style>
 
+	<Style Selector="materialIcons|MaterialIcon.NoteIconStyle">
+		<Setter Property="Foreground" Value="{StaticResource NoteBrush}" />
+		<Setter Property="Kind" Value="{x:Static viewHelpers:IconKinds.Note}" />
+	</Style>
+
 	<!--  Marks an object whose contents are decrypted.  -->
 	<Style Selector="materialIcons|MaterialIcon.DecryptedIconStyle">
 		<Setter Property="Background" Value="Transparent" />

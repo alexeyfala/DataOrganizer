@@ -146,8 +146,10 @@
 			<TextBlock
 				Grid.Column="0"
 				MaxWidth="400.0"
+				Margin="4.0,0.0,0.0,0.0"
 				VerticalAlignment="Center"
 				Foreground="{StaticResource MaterialBodyLightBrush}"
+				IsVisible="{Binding Group.OuterPath, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 				Text="{Binding Group.OuterPath, Mode=OneWay}">
 				<Interaction.Behaviors>
 					<text:TextBlockAutoToolTipBehavior />
@@ -236,15 +238,17 @@
 			Background="Transparent"
 			ColumnDefinitions="Auto,*">
 
-			<TextBlock
+			<materialIcons:MaterialIcon
 				Grid.Column="0"
+				Width="16.0"
+				Height="16.0"
 				Margin="4.0,0.0"
-				Foreground="{StaticResource MaterialBodyLightBrush}"
-				Text="{Binding Source={x:Static prop:Strings.Note}, StringFormat='{}{0}:'}" />
+				Classes="NoteIconStyle" />
 
 			<TextBlock
 				Grid.Column="1"
 				Margin="0.0,0.0,10.0,0.0"
+				VerticalAlignment="Center"
 				Inlines="{Binding Match, Mode=OneWay, Converter={x:Static converters:ContentSearchConverters.MatchToInlines}}"
 				TextTrimming="CharacterEllipsis" />
 		</Grid>
