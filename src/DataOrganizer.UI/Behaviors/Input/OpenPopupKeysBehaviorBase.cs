@@ -2,21 +2,22 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
 using System;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
 /// <summary>
-/// Base of the behaviors that take keys pressed around the associated <see cref="Popup" /> while it is open.
+/// Base of the behaviors that take keys pressed in the window of the associated <see cref="Popup" /> while it is open.
 /// </summary>
 internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 {
 	#region Data
 	/// <summary>
-	/// Top level whose keys are listened to while the popup is open.
+	/// Window whose keys are listened to while the popup is open.
 	/// </summary>
-	private TopLevel? _topLevel;
+	private Window? _window;
 	#endregion
 
 	#region Event Handlers
@@ -31,9 +32,9 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 	private void AssociatedObject_Opened(object? sender, EventArgs e) => StartListening();
 
 	/// <summary>
-	/// <see cref="InputElement.KeyDownEvent" /> handler of the top level.
+	/// <see cref="InputElement.KeyDownEvent" /> handler of the window the popup belongs to.
 	/// </summary>
-	private void TopLevel_KeyDown(object? sender, KeyEventArgs e)
+	private void Window_KeyDown(object? sender, KeyEventArgs e)
 	{
 		if (AssociatedObject is not { IsOpen: true } popup)
 		{
@@ -45,11 +46,6 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 	#endregion
 
 	#region Methods
-	/// <summary>
-	/// Returns the top level whose keys are listened to, the one the popup lies in by default.
-	/// </summary>
-	protected virtual TopLevel? FindKeySource(Popup popup) => TopLevel.GetTopLevel(popup);
-
 	/// <inheritdoc />
 	protected override void OnAttached()
 	{
@@ -80,30 +76,29 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 
 	#region Helpers
 	/// <summary>
-	/// Listens to the keys of the top level: a popup opened on hover leaves the focus where it was.
+	/// Listens to the keys of the whole window: a popup opened on hover leaves the focus where it was.
 	/// </summary>
 	private void StartListening()
 	{
 		StopListening();
 
-		_topLevel = AssociatedObject is { } popup
-			? FindKeySource(popup)
-			: null;
+		// The top level of a popup inside another popup is that popup, which the keys pass by while the focus is in the window.
+		_window = AssociatedObject?.FindLogicalAncestorOfType<Window>();
 
-		_topLevel?.AddHandler(
+		_window?.AddHandler(
 			InputElement.KeyDownEvent,
-			TopLevel_KeyDown,
+			Window_KeyDown,
 			RoutingStrategies.Tunnel);
 	}
 
 	/// <summary>
-	/// Stops listening to the keys of the top level.
+	/// Stops listening to the keys of the window.
 	/// </summary>
 	private void StopListening()
 	{
-		_topLevel?.RemoveHandler(InputElement.KeyDownEvent, TopLevel_KeyDown);
+		_window?.RemoveHandler(InputElement.KeyDownEvent, Window_KeyDown);
 
-		_topLevel = null;
+		_window = null;
 	}
 	#endregion
 }

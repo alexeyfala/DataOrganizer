@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.LogicalTree;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Dto;
@@ -52,13 +51,6 @@ internal sealed class SearchNoteTextBehavior : OpenPopupKeysBehaviorBase
 	#endregion
 
 	#region Methods
-	/// <inheritdoc />
-	protected override TopLevel? FindKeySource(Popup popup)
-	{
-		// The top level of a note inside another popup is that popup, which the keys pass by while the focus is in the window.
-		return popup.FindLogicalAncestorOfType<Window>();
-	}
-
 	/// <inheritdoc />
 	protected override void TakeKey(Popup popup, KeyEventArgs e)
 	{

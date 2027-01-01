@@ -1,10 +1,12 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Input;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Input;
 
@@ -91,6 +93,58 @@ internal sealed class ClosePopupOnEscapeBehaviorTests
 		setup.Popup.IsOpen
 			.Should()
 			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="ClosePopupOnEscapeBehavior" />: a popup inside another one, as a note in the favorites, closes on Escape that
+	/// the window takes past the outer popup, which stays open.
+	/// </summary>
+	[AvaloniaTest]
+	public void Escape_In_The_Window_Closes_A_Popup_Inside_Another_One()
+	{
+		// Arrange
+		TextBox focused = new();
+
+		Popup inner = new() { Child = new TextBlock() };
+
+		Popup outer = new()
+		{
+			Child = new StackPanel
+			{
+				Children = { inner }
+			}
+		};
+
+		Window window = HeadlessWindow.Show(new StackPanel
+		{
+			Children = { focused, outer }
+		});
+
+		new ClosePopupOnEscapeBehavior().Attach(inner);
+
+		HeadlessWindow.OpenNativePopup(outer);
+
+		HeadlessWindow.OpenNativePopup(inner);
+
+		focused.Focus();
+
+		bool wasOpen = inner.IsOpen;
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+		// Assert
+		wasOpen
+			.Should()
+			.BeTrue();
+
+		inner.IsOpen
+			.Should()
+			.BeFalse();
+
+		outer.IsOpen
+			.Should()
+			.BeTrue();
 	}
 
 	/// <summary>

@@ -82,6 +82,35 @@ internal sealed class BottomPanelRowBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="BottomPanelRowBehavior.IsOpen" />: a panel opened before its window shows keeps its height.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsOpen_Set_Before_The_Window_Shows_Keeps_The_Height()
+	{
+		// Arrange
+		Grid grid = CreateGrid();
+
+		BottomPanelRowBehavior sut = new()
+		{
+			IsOpen = true,
+			PanelHeight = 500.0,
+			Row = 1
+		};
+
+		Interaction
+			.GetBehaviors(grid)
+			.Add(sut);
+
+		// Act
+		HeadlessWindow.Show(grid, height: TallWindow);
+
+		// Assert
+		sut.PanelHeight
+			.Should()
+			.Be(500.0);
+	}
+
+	/// <summary>
 	/// <see cref="BottomPanelRowBehavior.PanelHeight" />: a height out of the limits opens at the closest one: two thirds of
 	/// the window, 120 px left above the panel in a low window, and the least height of the panel.
 	/// </summary>

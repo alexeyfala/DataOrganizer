@@ -4,6 +4,7 @@ using Avalonia.Xaml.Interactivity;
 using System;
 using System.Linq;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors;
 
@@ -131,10 +132,12 @@ internal sealed class BottomPanelRowBehavior : StyledElementBehavior<Grid>
 
 		grid.SizeChanged += AssociatedObject_SizeChanged;
 
+		// Without the height the row has at the moment: it is the one of a closed panel, and an open panel would take it over.
 		_subscriptions.Disposable = new CompositeDisposable(
 			grid
 				.RowDefinitions[Row]
 				.GetObservable(RowDefinition.HeightProperty)
+				.Skip(1)
 				.Subscribe(HeightProperty_Changed),
 			Disposable.Create(() => grid.SizeChanged -= AssociatedObject_SizeChanged));
 
