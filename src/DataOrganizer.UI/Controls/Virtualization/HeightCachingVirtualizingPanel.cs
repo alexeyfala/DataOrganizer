@@ -18,6 +18,17 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 {
 	#region Data
 	/// <summary>
+	/// Height of the shown part of an item that is enough for the scroll presenter to follow it: the rounding to device pixels
+	/// takes less than that away.
+	/// </summary>
+	private const double MinShownHeight = 1.0;
+
+	/// <summary>
+	/// Distance under which two places are the same: at a fractional display scale the sums of heights have an error.
+	/// </summary>
+	private const double PlaceTolerance = 0.01;
+
+	/// <summary>
 	/// Offset under which the scroll presenter takes the list as at its top and keeps no anchor.
 	/// </summary>
 	private const double TopTolerance = 0.1;
@@ -316,7 +327,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// Returns the item at the top of the viewport by the heights and the estimate, and where it starts against the
 	/// viewport; at the end of the list, the last item, which is then placed at the bottom of the viewport.
 	/// </summary>
-	private AnchorEstimate EstimateAnchor(
+	private LayoutAnchor EstimateAnchor(
 		IReadOnlyList<object?> items,
 		double viewportTop,
 		double viewportHeight)
@@ -332,6 +343,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			{
 				Index = last,
 				IsEnd = true,
+				IsSeeded = true,
 				Y = _heights.GetStart(items, last) - viewportTop
 			};
 		}
@@ -341,9 +353,62 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		return new()
 		{
 			Index = index,
-			IsEnd = false,
+
+			// A jump has no anchor of the presenter: the panel seeds one where the estimate put it, so that the presenter
+			// follows it when the measured heights move it.
+			IsSeeded = viewportTop >= TopTolerance,
 			Y = _heights.GetStart(items, index) - viewportTop
 		};
+	}
+
+	/// <summary>
+	/// Returns the item that the others are laid out from: the one to bring into view, the one that comes to the place of
+	/// a removed anchor, the one shown at the top or, after a jump, the one the estimate gives.
+	/// </summary>
+	private LayoutAnchor FindAnchor(
+		IReadOnlyList<object?> items,
+		double viewportTop,
+		double viewportHeight)
+	{
+		if (_scrollToIndex >= 0 && _scrollToIndex < items.Count)
+		{
+			return new()
+			{
+				Index = _scrollToIndex,
+				Y = Math.Clamp(_heights.GetStart(items, _scrollToIndex) - viewportTop, 0.0, Math.Max(0.0, viewportHeight))
+			};
+		}
+
+		if (viewportTop >= TopTolerance
+			&& _successor is { } successor
+			&& Realized.GetIndex(successor.Container) is >= 0 and int successorIndex)
+		{
+			return new()
+			{
+				Index = successorIndex,
+
+				// Seeded where the removed anchor was, so that the presenter holds the successor there.
+				IsSeeded = true,
+				Y = successor.Top - viewportTop
+			};
+		}
+
+		if (FindTopItemToHold(items, viewportTop, viewportHeight) is { } top)
+		{
+			// The item at the top, not the one nearest to it that the presenter would pick: a group that collapses while
+			// the list is scrolled into it stays the item held.
+			return new()
+			{
+				Index = Realized.GetIndex(top),
+				IsHeld = true,
+				Y = top.Bounds.Top - viewportTop
+			};
+		}
+
+		return EstimateAnchor(
+			items,
+			viewportTop,
+			viewportHeight);
 	}
 
 	/// <summary>
@@ -386,7 +451,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	{
 		// A container built since the last arrange still has the bounds of the item it held before.
 		return _arranged
-			.Where(x => x.Bounds.Bottom > _viewport.Top && x.Bounds.Top < _viewport.Bottom)
+			.Where(x => x.Bounds.Bottom > _viewport.Top + PlaceTolerance && x.Bounds.Top < _viewport.Bottom - PlaceTolerance)
 			.MinBy(static x => x.Bounds.Top);
 	}
 
@@ -452,68 +517,18 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 		double viewportHeight = _viewport.Height;
 
-		int anchorIndex;
-
-		double anchorY;
-
-		bool isPresenterAnchor = false;
-
-		bool isSeededAnchor = false;
-
-		bool isEndAnchor = false;
-
-		Control? topItem = null;
-
-		HeldContainer? successor = _successor;
+		LayoutAnchor anchor = FindAnchor(
+			items,
+			viewportTop,
+			viewportHeight);
 
 		_successor = null;
 
-		if (_scrollToIndex >= 0 && _scrollToIndex < items.Count)
-		{
-			anchorIndex = _scrollToIndex;
+		int anchorIndex = anchor.Index;
 
-			anchorY = Math.Clamp(_heights.GetStart(items, anchorIndex) - viewportTop, 0.0, Math.Max(0.0, viewportHeight));
-		}
-		else if (viewportTop >= TopTolerance
-			&& successor is { } taken
-			&& Realized.GetIndex(taken.Container) is >= 0 and int successorIndex)
-		{
-			anchorIndex = successorIndex;
+		double anchorY = anchor.Y;
 
-			anchorY = taken.Top - viewportTop;
-
-			// Seeded where the removed anchor was, so that the presenter holds the successor there.
-			isSeededAnchor = true;
-		}
-		else if (FindTopItemToHold(items, viewportTop, viewportHeight) is { } top)
-		{
-			// The item at the top, not the one nearest to it that the presenter would pick: a group that collapses while
-			// the list is scrolled into it stays the item held.
-			anchorIndex = Realized.GetIndex(top);
-
-			anchorY = top.Bounds.Top - viewportTop;
-
-			isPresenterAnchor = true;
-
-			topItem = top;
-		}
-		else
-		{
-			AnchorEstimate estimate = EstimateAnchor(
-				items,
-				viewportTop,
-				viewportHeight);
-
-			anchorIndex = estimate.Index;
-
-			anchorY = estimate.Y;
-
-			isEndAnchor = estimate.IsEnd;
-
-			// A jump has no anchor of the presenter: the panel seeds one where the estimate put it, so that the presenter
-			// follows it when the measured heights move it.
-			isSeededAnchor = viewportTop >= TopTolerance;
-		}
+		bool isSeededAnchor = anchor.IsSeeded;
 
 		double Realize(int index)
 		{
@@ -533,13 +548,32 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			return container.DesiredSize.Height;
 		}
 
+		// Where an item ends against the top of the viewport; its margins are no part of it on the screen.
+		double GetBottom(int index, double itemY)
+		{
+			double height = Realize(index);
+
+			Thickness margin = Realized.GetContainer(index)!.Margin;
+
+			return itemY + height - margin.Top - margin.Bottom;
+		}
+
 		// The item at the top that shrinks out of view, as a group collapsed while the list is scrolled into it, shows from
-		// its start at the top instead; its margins are no part of it on the screen.
-		if (topItem is not null && anchorY + Realize(anchorIndex) <= topItem.Margin.Top + topItem.Margin.Bottom)
+		// its start at the top instead.
+		if (anchor.IsHeld && GetBottom(anchorIndex, anchorY) <= PlaceTolerance)
 		{
 			anchorY = 0.0;
 
 			isSeededAnchor = true;
+		}
+
+		// The presenter follows only an item in view: one that ends above the viewport, as an item shorter than its estimate,
+		// leaves the role to the next one.
+		while (isSeededAnchor && anchorIndex < items.Count - 1 && GetBottom(anchorIndex, anchorY) < MinShownHeight)
+		{
+			anchorY += Realize(anchorIndex);
+
+			anchorIndex++;
 		}
 
 		double y = anchorY;
@@ -554,7 +588,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			}
 		}
 
-		if (isEndAnchor)
+		if (anchor.IsEnd)
 		{
 			anchorY = viewportHeight - Realized.GetContainer(anchorIndex)!.DesiredSize.Height;
 		}
@@ -575,8 +609,6 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 				oldAnchorTop,
 				availableSize.Width,
 				seeded.DesiredSize.Height));
-
-			isPresenterAnchor = true;
 		}
 
 		if (FindFocusedContainer() is { } focused)
@@ -589,11 +621,13 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			Recycle(container);
 		}
 
+		bool isPresenterAnchor = anchor.IsHeld || isSeededAnchor;
+
 		SetAnchor(isPresenterAnchor ? Realized.GetContainer(anchorIndex) : null);
 
 		// The presenter keeps its anchor in place only while it arranges the panel itself, which a layout that keeps the
 		// size of the panel does not make it do.
-		if (isPresenterAnchor && Math.Abs(_heights.GetStart(items, anchorIndex) - oldAnchorTop) > 0.01)
+		if (isPresenterAnchor && Math.Abs(_heights.GetStart(items, anchorIndex) - oldAnchorTop) > PlaceTolerance)
 		{
 			InvalidateArrangeUpToPresenter();
 		}

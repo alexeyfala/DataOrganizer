@@ -3,10 +3,12 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using AwesomeAssertions;
 using DataOrganizer.UI.Controls.Virtualization;
@@ -171,6 +173,176 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the items fill the whole viewport after a jump from
+	/// items taller than the rest to a place past the end of the item that the estimate puts there, its margin aside.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Fills_The_Viewport_After_A_Jump_From_Taller_Items([Values(0.0, 4.0)] double margin)
+	{
+		// Arrange
+		// The window shows only items of 26 px, so the others take this height as the estimate.
+		double[] heights = [.. Enumerable.Repeat(26.0, 20), .. Enumerable.Repeat(21.0, 1000)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemContainerTheme = new ControlTheme(typeof(ItemViewDecorator))
+			{
+				Setters =
+				{
+					new Setter(Layoutable.MarginProperty, new Thickness(0.0, 0.0, 0.0, margin))
+				}
+			},
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// Act
+		// The item 500 by the estimate, 23 px into it: 2 px past its real end.
+		scrollViewer.Offset = new Vector(0.0, (500 * (26.0 + margin)) + 23.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		double[] tops = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(default, scrollViewer)!.Value.Y)];
+
+		double[] bottoms = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(new Point(0.0, x.Bounds.Height + margin), scrollViewer)!.Value.Y)];
+
+		tops.Min()
+			.Should()
+			.BeLessThanOrEqualTo(0.0);
+
+		bottoms.Max()
+			.Should()
+			.BeGreaterThanOrEqualTo(scrollViewer.Viewport.Height);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the items fill the whole viewport after a jump on
+	/// a display of another scale, where the heights measured before are no whole device pixels.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Fills_The_Viewport_After_A_Jump_On_A_Display_Of_Another_Scale()
+	{
+		// Arrange
+		// The window shows only items of 26 px, so the others take this height as the estimate.
+		double[] heights = [.. Enumerable.Repeat(26.0, 40), .. Enumerable.Repeat(21.0, 1000)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		// Five items leave the view and keep the heights measured here, 162.5 device pixels of the other display.
+		scrollViewer.Offset = new Vector(0.0, 130.0);
+
+		scrollViewer.UpdateLayout();
+
+		window.SetRenderScaling(1.25);
+
+		window.UpdateLayout();
+
+		// Act
+		// There the items take 33 and 27 device pixels: the item 304 by the estimate ends half a pixel below the top edge.
+		scrollViewer.Offset = new Vector(0.0, (162.0 + (299 * 33.0) + 27.0) / 1.25);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		double[] tops = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(default, scrollViewer)!.Value.Y)];
+
+		double[] bottoms = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(new Point(0.0, x.Bounds.Height), scrollViewer)!.Value.Y)];
+
+		tops.Min()
+			.Should()
+			.BeLessThanOrEqualTo(0.0);
+
+		bottoms.Max()
+			.Should()
+			.BeGreaterThanOrEqualTo(scrollViewer.Viewport.Height);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the items fill the whole viewport after a jump, at a
+	/// fractional display scale, to the very end of the item that the estimate puts there.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(1.25, 800)]
+	[TestCase(1.5, 300)]
+	[TestCase(1.75, 300)]
+	public void MeasureOverride_Fills_The_Viewport_After_A_Jump_To_The_End_Of_An_Item(double scale, int index)
+	{
+		// Arrange
+		// The window shows only items of 26 px, so the others take this height as the estimate.
+		double[] heights = [.. Enumerable.Repeat(26.0, 20), .. Enumerable.Repeat(21.0, 1000)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		window.SetRenderScaling(scale);
+
+		window.UpdateLayout();
+
+		// The layout gives an item whole device pixels.
+		double estimate = Math.Ceiling(26.0 * scale) / scale;
+
+		double height = Math.Ceiling(21.0 * scale) / scale;
+
+		// Act
+		// The offset is a part of a device pixel past the end of the item, which the sum of the heights, with its error, puts just
+		// below the edge.
+		scrollViewer.Offset = new Vector(0.0, (index * estimate) + height + (0.3 / scale));
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		double[] tops = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(default, scrollViewer)!.Value.Y)];
+
+		double[] bottoms = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(new Point(0.0, x.Bounds.Height), scrollViewer)!.Value.Y)];
+
+		tops.Min()
+			.Should()
+			.BeLessThanOrEqualTo(0.0);
+
+		bottoms.Max()
+			.Should()
+			.BeGreaterThanOrEqualTo(scrollViewer.Viewport.Height);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: after a jump to the middle of the list the items fill
 	/// the whole viewport.
 	/// </summary>
@@ -196,6 +368,66 @@ internal sealed class HeightCachingVirtualizingPanelTests
 
 		// Act
 		scrollViewer.Offset = new Vector(0.0, scrollViewer.Extent.Height / 2.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		double[] tops = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(default, scrollViewer)!.Value.Y)];
+
+		double[] bottoms = [.. list.GetRealizedContainers().Select(x => x.TranslatePoint(new Point(0.0, x.Bounds.Height), scrollViewer)!.Value.Y)];
+
+		tops.Min()
+			.Should()
+			.BeLessThanOrEqualTo(0.0);
+
+		bottoms.Max()
+			.Should()
+			.BeGreaterThanOrEqualTo(scrollViewer.Viewport.Height);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the items fill the whole viewport after a page up, at a
+	/// fractional display scale, from the start of an item, which then starts at the bottom edge up to a rounding error.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(1.5, 350)]
+	[TestCase(1.5, 703)]
+	[TestCase(1.75, 699)]
+	public void MeasureOverride_Fills_The_Viewport_After_A_Page_Up_From_The_Start_Of_An_Item(double scale, int index)
+	{
+		// Arrange
+		// The window shows only items of 26 px, so the others take this height as the estimate.
+		double[] heights = [.. Enumerable.Repeat(26.0, 20), .. Enumerable.Repeat(21.0, 1000)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		window.SetRenderScaling(scale);
+
+		window.UpdateLayout();
+
+		// The layout gives an item whole device pixels.
+		double estimate = Math.Ceiling(26.0 * scale) / scale;
+
+		scrollViewer.Offset = new Vector(0.0, index * estimate);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		scrollViewer.PageUp();
 
 		scrollViewer.UpdateLayout();
 
@@ -834,6 +1066,60 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: a scroll by the height of an item, which at a fractional
+	/// display scale ends an item at the top up to a rounding error, shows the next one from its start.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Shows_The_Next_Item_At_The_Top_After_A_Scroll_By_A_Whole_One([Values(1.25, 1.5, 1.75)] double scale)
+	{
+		// Arrange
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(Enumerable.Repeat(21.0, ItemCount)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		window.SetRenderScaling(scale);
+
+		window.UpdateLayout();
+
+		// The layout gives an item whole device pixels.
+		double height = Math.Ceiling(21.0 * scale) / scale;
+
+		List<string> misses = [];
+
+		// Act
+		for (int index = 1; index <= 50; index++)
+		{
+			scrollViewer.Offset = new Vector(0.0, index * height);
+
+			scrollViewer.UpdateLayout();
+
+			double? top = FindTop(list, scrollViewer, index);
+
+			if (top is null || Math.Abs(top.Value) > 0.5)
+			{
+				misses.Add($"item {index}: {top}");
+			}
+		}
+
+		// Assert
+		misses
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the item at the top that shrinks stays where it is
 	/// while its end is in view, and shows from its start at the top once its end would leave the viewport, as a group
 	/// collapsed while the list is scrolled into it.
@@ -874,6 +1160,59 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		FindTop(list, scrollViewer, TopIndex)
 			.Should()
 			.BeApproximately(expectedTop, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: the item at the top that shrinks, at a fractional
+	/// display scale, to end at the top edge up to a rounding error shows from its start at the top.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(1.25, 20)]
+	[TestCase(1.5, 22)]
+	[TestCase(1.75, 20)]
+	public void MeasureOverride_Top_Item_That_Shrinks_To_The_Top_Edge_Stays_In_View(double scale, int index)
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(Heights);
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		window.SetRenderScaling(scale);
+
+		window.UpdateLayout();
+
+		// Eight device pixels of the item are scrolled out of view.
+		double hiddenHeight = 8.0 / scale;
+
+		list.ScrollIntoView(index);
+
+		scrollViewer.Offset += new Vector(0.0, FindTop(list, scrollViewer, index)!.Value + hiddenHeight);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		items[index].Height = hiddenHeight;
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, index)
+			.Should()
+			.BeApproximately(0.0, 0.5);
 	}
 
 	/// <summary>
@@ -1119,6 +1458,50 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		FindTop(list, scrollViewer, TopIndex - 1)
 			.Should()
 			.BeApproximately(-WithinOffset, 0.5);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: the items below the one at the top move up into its place
+	/// when it is removed while the list is scrolled into it by more than the height of the next one.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnItemsChanged_Removal_Of_A_Tall_Top_Item_Moves_The_Items_Below_Into_Its_Place()
+	{
+		// Arrange
+		ObservableCollection<SizedItem> items = [.. SizedItemFactory.CreateSizedItems(Heights)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// 30 px into an item of 80 px; the next one is 20 px high and ends 10 px above the top edge in its place.
+		ScrollToItem(list, scrollViewer, TopIndex + 1);
+
+		scrollViewer.Offset += new Vector(0.0, 20.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		items.RemoveAt(TopIndex + 1);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, TopIndex + 2)
+			.Should()
+			.BeApproximately(-10.0, 0.5);
 	}
 
 	/// <summary>
