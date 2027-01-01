@@ -99,7 +99,8 @@ These are known and accepted; there is no need to report them.
   dataset records and fields, notes, and the dialogs that edit them — carries the markers that ask the system
   and clipboard managers to keep it out of their history, stays out of this application's history, and is
   cleared 15 seconds later. The markers are a request: an application that ignores them reads the text like
-  any other, and a reader quicker than the timeout keeps what it took. Two places copy without the markers:
-  the built-in file editor, whose control offers no point to intercept a copy, and the console, whose output
-  is not tied to protected data. What they copy can reach clipboard histories, this application's included,
-  and stays on the clipboard until something replaces it.
+  any other, and a reader quicker than the timeout keeps what it took. Three places copy without the markers:
+  the built-in file editor, whose control offers no point to intercept a copy; the box of the content search,
+  which takes over the text selected in that editor; and the console, whose output is not tied to protected
+  data. What they copy can reach clipboard histories, this application's included, and stays on the clipboard
+  until something replaces it.

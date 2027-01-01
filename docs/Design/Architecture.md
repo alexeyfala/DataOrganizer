@@ -12,7 +12,7 @@ The projects of `src/`, in the order of the Solution Explorer:
 - `DataOrganizer.Database.Migrations` — the migrations of the database.
 - `DataOrganizer.Desktop` — the host of the application on Windows and Linux.
 - `DataOrganizer.Documents` — the texts of files, notes and the notepad.
-  - `ContentSearch` — the search of the contents of files.
+  - `ContentSearch` — the search in files, datasets and notes.
   - `DatasetRecords` — the records of datasets.
   - `Editor` — the documents of the editor and their state.
   - `FileContents` — reading and writing the contents of files.
@@ -46,7 +46,7 @@ The projects of `src/`, in the order of the Solution Explorer:
   - `AppLifecycle` — start, background services and exit of the application.
   - `HierarchyExchange` — export and import of the tree.
   - `HierarchyScenarios` — deletion and protection of objects of the tree.
-  - `SampleSeeding` — sample data for an empty database.
+  - `SampleSeeding` — sample data for trying the application in Debug builds.
 - `Setup` — the `.msi` installer.
 - `Setup.CustomActions` — the custom actions of the `.msi`.
 
