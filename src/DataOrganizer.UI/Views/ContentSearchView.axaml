@@ -31,7 +31,7 @@
 	</Interaction.Behaviors>
 
 	<Grid
-		ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
+		ColumnDefinitions="*,Auto,Auto"
 		RowDefinitions="Auto,*,Auto">
 		<!--  Without undo: a text taken from a decrypted file must not come back once its contents are hidden.  -->
 		<TextBox
@@ -53,129 +53,132 @@
 			</Interaction.Behaviors>
 		</TextBox>
 
-		<Button
-			x:Name="ContentSearchStart"
+		<StackPanel
 			Grid.Row="0"
 			Grid.Column="1"
 			Margin="0.0,0.0,6.0,0.0"
-			Padding="6.0"
-			VerticalAlignment="Center"
-			Classes="primary"
-			Classes.searching="{Binding IsSearching, Mode=OneWay}"
-			Command="{Binding SearchOrStopCommand}"
-			Theme="{StaticResource MaterialFlatButton}">
-			<Button.Styles>
-				<Style Selector="Button">
-					<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Find}" />
-				</Style>
-
-				<Style Selector="Button.searching">
-					<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Stop}" />
-				</Style>
-
-				<Style Selector="Button materialIcons|MaterialIcon">
-					<Setter Property="Kind" Value="KeyboardReturn" />
-				</Style>
-
-				<Style Selector="Button.searching materialIcons|MaterialIcon">
-					<Setter Property="Kind" Value="Stop" />
-				</Style>
-			</Button.Styles>
-
-			<materialIcons:MaterialIcon
-				Width="{StaticResource ToolBarIconSize}"
-				Height="{StaticResource ToolBarIconSize}" />
-		</Button>
-
-		<StackPanel
-			Grid.Row="0"
-			Grid.Column="2"
-			Margin="0.0,0.0,6.0,0.0"
-			VerticalAlignment="Center"
-			Orientation="Horizontal"
-			Spacing="4.0">
-			<ToggleButton
-				x:Name="ContentSearchMatchCase"
-				AutomationProperties.Name="{x:Static prop:Strings.MatchCase}"
-				Classes="ChipToggleStyle ContrastChipStyle"
-				Command="{Binding ToggleMatchCaseCommand}"
-				Content="{x:Static sharedConstants:Glyphs.LetterCase}"
-				IsChecked="{Binding MatchCase, Mode=OneWay}"
-				ToolTip.Tip="{Binding Source={x:Static prop:Strings.MatchCase}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.MatchCaseGesture}}" />
-
-			<ToggleButton
-				x:Name="ContentSearchWholeWord"
-				AutomationProperties.Name="{x:Static prop:Strings.WholeWord}"
-				Classes="ChipToggleStyle ContrastChipStyle"
-				Command="{Binding ToggleWholeWordCommand}"
-				Content="{x:Static sharedConstants:Glyphs.WholeWord}"
-				IsChecked="{Binding WholeWord, Mode=OneWay}"
-				ToolTip.Tip="{Binding Source={x:Static prop:Strings.WholeWord}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.WholeWordGesture}}" />
-		</StackPanel>
-
-		<StackPanel
-			Grid.Row="0"
-			Grid.Column="3"
-			Margin="6.0,0.0,6.0,0.0"
-			VerticalAlignment="Center"
-			Orientation="Horizontal"
-			Spacing="4.0">
-			<ToggleButton
-				x:Name="ContentSearchFiles"
-				Classes="ChipToggleStyle ContrastChipStyle"
-				Command="{Binding ToggleFilesCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.File},
-				                                            IconSize={StaticResource ChipIconSize}}"
-				IsChecked="{Binding SearchFiles, Mode=OneWay}"
-				ToolTip.Tip="{x:Static prop:Strings.File}" />
-
-			<ToggleButton
-				x:Name="ContentSearchDatasets"
-				Classes="ChipToggleStyle ContrastChipStyle"
-				Command="{Binding ToggleDatasetsCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Dataset},
-				                                            IconSize={StaticResource ChipIconSize}}"
-				IsChecked="{Binding SearchDatasets, Mode=OneWay}"
-				ToolTip.Tip="{x:Static prop:Strings.Dataset}" />
-
-			<ToggleButton
-				x:Name="ContentSearchNotes"
-				Classes="ChipToggleStyle ContrastChipStyle"
-				Command="{Binding ToggleNotesCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Note},
-				                                            IconSize={StaticResource ChipIconSize}}"
-				IsChecked="{Binding SearchNotes, Mode=OneWay}"
-				ToolTip.Tip="{x:Static prop:Strings.Note}" />
-		</StackPanel>
-
-		<StackPanel
-			Grid.Row="0"
-			Grid.Column="4"
-			Margin="0.0,0.0,6.0,0.0"
-			VerticalAlignment="Center"
 			Classes="FlatButtonsStyle"
-			Orientation="Horizontal">
+			Orientation="Horizontal"
+			Spacing="6.0">
 			<Button
-				x:Name="ContentSearchCollapseAll"
+				x:Name="ContentSearchStart"
 				Padding="6.0"
+				VerticalAlignment="Center"
 				Classes="primary"
-				Command="{Binding Results.CollapseAllCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind=ChevronDoubleUp,
-				                                            IconSize={StaticResource ToolBarIconSize}}"
-				ToolTip.Tip="{x:Static prop:Strings.CollapseAll}" />
+				Classes.searching="{Binding IsSearching, Mode=OneWay}"
+				Command="{Binding SearchOrStopCommand}">
+				<Button.Styles>
+					<Style Selector="Button">
+						<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Find}" />
+					</Style>
 
-			<Button
-				x:Name="ContentSearchExpandAll"
-				Padding="6.0"
-				Classes="primary"
-				Command="{Binding Results.ExpandAllCommand}"
-				Content="{materialIcons:MaterialIconTextExt Kind=ChevronDoubleDown,
-				                                            IconSize={StaticResource ToolBarIconSize}}"
-				ToolTip.Tip="{x:Static prop:Strings.ExpandAll}" />
+					<Style Selector="Button.searching">
+						<Setter Property="ToolTip.Tip" Value="{x:Static prop:Strings.Stop}" />
+					</Style>
+
+					<Style Selector="Button materialIcons|MaterialIcon">
+						<Setter Property="Kind" Value="KeyboardReturn" />
+					</Style>
+
+					<Style Selector="Button.searching materialIcons|MaterialIcon">
+						<Setter Property="Kind" Value="Stop" />
+					</Style>
+				</Button.Styles>
+
+				<materialIcons:MaterialIcon
+					Width="{StaticResource ToolBarIconSize}"
+					Height="{StaticResource ToolBarIconSize}" />
+			</Button>
+
+			<Panel Classes="VerticalSeparatorPanelStyle" />
+
+			<StackPanel
+				VerticalAlignment="Center"
+				Orientation="Horizontal"
+				Spacing="4.0">
+				<ToggleButton
+					x:Name="ContentSearchMatchCase"
+					AutomationProperties.Name="{x:Static prop:Strings.MatchCase}"
+					Classes="ChipToggleStyle ContrastChipStyle"
+					Command="{Binding ToggleMatchCaseCommand}"
+					Content="{x:Static sharedConstants:Glyphs.LetterCase}"
+					IsChecked="{Binding MatchCase, Mode=OneWay}"
+					ToolTip.Tip="{Binding Source={x:Static prop:Strings.MatchCase}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.MatchCaseGesture}}" />
+
+				<ToggleButton
+					x:Name="ContentSearchWholeWord"
+					AutomationProperties.Name="{x:Static prop:Strings.WholeWord}"
+					Classes="ChipToggleStyle ContrastChipStyle"
+					Command="{Binding ToggleWholeWordCommand}"
+					Content="{x:Static sharedConstants:Glyphs.WholeWord}"
+					IsChecked="{Binding WholeWord, Mode=OneWay}"
+					ToolTip.Tip="{Binding Source={x:Static prop:Strings.WholeWord}, Converter={x:Static converters:AppConverters.TipWithKeys}, ConverterParameter={x:Static viewHelpers:UiConstants.WholeWordGesture}}" />
+			</StackPanel>
+
+			<Panel Classes="VerticalSeparatorPanelStyle" />
+
+			<StackPanel
+				VerticalAlignment="Center"
+				Orientation="Horizontal"
+				Spacing="4.0">
+				<ToggleButton
+					x:Name="ContentSearchFiles"
+					Classes="ChipToggleStyle ContrastChipStyle"
+					Command="{Binding ToggleFilesCommand}"
+					Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.File},
+					                                            IconSize={StaticResource ChipIconSize}}"
+					IsChecked="{Binding SearchFiles, Mode=OneWay}"
+					ToolTip.Tip="{x:Static prop:Strings.File}" />
+
+				<ToggleButton
+					x:Name="ContentSearchDatasets"
+					Classes="ChipToggleStyle ContrastChipStyle"
+					Command="{Binding ToggleDatasetsCommand}"
+					Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Dataset},
+					                                            IconSize={StaticResource ChipIconSize}}"
+					IsChecked="{Binding SearchDatasets, Mode=OneWay}"
+					ToolTip.Tip="{x:Static prop:Strings.Dataset}" />
+
+				<ToggleButton
+					x:Name="ContentSearchNotes"
+					Classes="ChipToggleStyle ContrastChipStyle"
+					Command="{Binding ToggleNotesCommand}"
+					Content="{materialIcons:MaterialIconTextExt Kind={x:Static viewHelpers:IconKinds.Note},
+					                                            IconSize={StaticResource ChipIconSize}}"
+					IsChecked="{Binding SearchNotes, Mode=OneWay}"
+					ToolTip.Tip="{x:Static prop:Strings.Note}" />
+			</StackPanel>
+
+			<Panel Classes="VerticalSeparatorPanelStyle" />
+
+			<StackPanel
+				VerticalAlignment="Center"
+				Orientation="Horizontal">
+				<Button
+					x:Name="ContentSearchCollapseAll"
+					Padding="6.0"
+					Classes="primary"
+					Command="{Binding Results.CollapseAllCommand}"
+					Content="{materialIcons:MaterialIconTextExt Kind=ChevronDoubleUp,
+					                                            IconSize={StaticResource ToolBarIconSize}}"
+					ToolTip.Tip="{x:Static prop:Strings.CollapseAll}" />
+
+				<Button
+					x:Name="ContentSearchExpandAll"
+					Padding="6.0"
+					Classes="primary"
+					Command="{Binding Results.ExpandAllCommand}"
+					Content="{materialIcons:MaterialIconTextExt Kind=ChevronDoubleDown,
+					                                            IconSize={StaticResource ToolBarIconSize}}"
+					ToolTip.Tip="{x:Static prop:Strings.ExpandAll}" />
+			</StackPanel>
+
+			<Panel Classes="VerticalSeparatorPanelStyle" />
 
 			<Button
 				x:Name="ContentSearchClear"
 				Padding="6.0"
+				VerticalAlignment="Center"
 				Classes="primary"
 				Command="{Binding ClearResultsCommand}"
 				Content="{materialIcons:MaterialIconTextExt Kind=EraserVariant,
@@ -186,7 +189,7 @@
 		<Button
 			x:Name="ContentSearchClose"
 			Grid.Row="0"
-			Grid.Column="5"
+			Grid.Column="2"
 			Margin="6.0,0.0"
 			Padding="6.0"
 			VerticalAlignment="Center"
@@ -200,7 +203,7 @@
 			x:Name="ContentSearchResults"
 			Grid.Row="1"
 			Grid.Column="0"
-			Grid.ColumnSpan="6"
+			Grid.ColumnSpan="3"
 			Margin="6.0,4.0,6.0,0.0"
 			AutoScrollToSelectedItem="False"
 			ItemsSource="{Binding Results.Rows, Mode=OneTime}"
@@ -277,7 +280,7 @@
 		<Border
 			Grid.Row="2"
 			Grid.Column="0"
-			Grid.ColumnSpan="6"
+			Grid.ColumnSpan="3"
 			BorderBrush="{StaticResource MaterialDividerBrush}"
 			BorderThickness="0.0,0.0,0.0,1.0">
 			<TextBlock
