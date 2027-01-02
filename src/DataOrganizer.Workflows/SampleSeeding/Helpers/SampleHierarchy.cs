@@ -742,6 +742,16 @@ internal sealed class SampleHierarchy
 				Kind = EntityKind.File,
 				Name = EmojiName,
 				Text = SampleDocuments.CreateText(_faker)
+			},
+			new()
+			{
+				Folder = "Edge cases",
+				Kind = EntityKind.File,
+				Name = "long-note.txt",
+				Text = $"""
+					The note of this file has {SampleNotes.LongNoteLineCount} lines, more than its popup shows at once.
+					The popup scrolls them, and the tree under it stays in place.
+					""".ReplaceLineEndings()
 			}
 		];
 
@@ -770,6 +780,7 @@ internal sealed class SampleHierarchy
 			["Edge cases/Encodings/utf-16.txt"] = SampleNotes.Utf16Text,
 			["Edge cases/Encodings/utf-8-bom.txt"] = SampleNotes.Utf8BomText,
 			["Edge cases/Encodings/windows-1251.txt"] = SampleNotes.Windows1251Text,
+			["Edge cases/long-note.txt"] = SampleNotes.LongNote,
 			["Edge cases/Names/copy.txt"] = SampleNotes.DuplicateName,
 			[$"Edge cases/Names/{EmojiName}"] = SampleNotes.EmojiName,
 			["Encrypted"] = SampleNotes.CreateEncryptedFolder(KeeperPassword),

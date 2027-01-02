@@ -109,6 +109,15 @@ internal static class SampleNotes
 		""".ReplaceLineEndings();
 
 	/// <summary>
+	/// Note higher than its popup, with the number of each line in it.
+	/// </summary>
+	public static string LongNote { get; } = string.Join(
+		Environment.NewLine,
+		Enumerable
+			.Range(1, LongNoteLineCount)
+			.Select(static x => $"Line {x} of a long note"));
+
+	/// <summary>
 	/// Note that explains why the files with made-up extensions open as plain text.
 	/// </summary>
 	public static string RandomFolder { get; } = """
@@ -131,7 +140,7 @@ internal static class SampleNotes
 		Data, Documents: data and text formats.
 		Datasets: records of every type.
 		Encrypted: folders under a password.
-		Edge cases: unusual names, other encodings.
+		Edge cases: unusual names, other encodings, a long note.
 		Random: files of unknown types.
 		""".ReplaceLineEndings();
 
@@ -196,6 +205,11 @@ internal static class SampleNotes
 	#endregion
 
 	#region Data
+	/// <summary>
+	/// Number of lines in <see cref="LongNote" />.
+	/// </summary>
+	public const int LongNoteLineCount = 100;
+
 	/// <summary>
 	/// Number of items in a checklist.
 	/// </summary>
