@@ -4513,6 +4513,78 @@ internal sealed class EditorWindowTests
 			.Should()
 			.OnlyContain(static x => x);
 	}
+
+	/// <summary>
+	/// <see cref="EditorWindow" />: the wheel at the end of a long note leaves the tree under the note in its place.
+	/// </summary>
+	[AvaloniaTest]
+	public void Wheel_At_The_End_Of_A_Note_Leaves_The_Tree_In_Place()
+	{
+		// Arrange
+		FileDto file = ItemDtoFactory.CreateFileDto(note: [1]);
+
+		using AutoMock mock = AutoMock.GetLoose(builder => builder
+			.RegisterType<WorkSession>()
+			.AsImplementedInterfaces()
+			.SingleInstance());
+
+		EditorViewModel viewModel = mock.Create<EditorViewModel>();
+
+		// The launcher gives every editor window the width of its navigation column.
+		viewModel.SetDefaultNavigationColumnWidth(600.0);
+
+		viewModel
+			.Hierarchy
+			.AddRange([file, .. ItemDtoFactory.CreateFileDtos(50)]);
+
+		EditorWindow sut = new(viewModel)
+		{
+			Height = 700.0,
+			Width = 1000.0
+		};
+
+		sut.Show();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Grid row = sut.FindTreeRow(file)!;
+
+		NoteView note = row
+			.GetVisualDescendants()
+			.OfType<NoteView>()
+			.Single();
+
+		// The markup resolves the reader of notes from the services of the running application, which a test has not.
+		note.Note = string.Concat(Enumerable.Repeat("line\n", 100));
+
+		note.OpenNote();
+
+		ScrollViewer noteScroller = note
+			.GetNoteText()
+			.FindAncestorOfType<ScrollViewer>()!;
+
+		noteScroller.ScrollToEnd();
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ScrollViewer treeScroller = row.FindAncestorOfType<ScrollViewer>()!;
+
+		// Act
+		sut.MouseWheel(sut.CenterOf(noteScroller), new(0.0, -1.0));
+
+		// Assert
+		treeScroller.Extent.Height
+			.Should()
+			.BeGreaterThan(treeScroller.Viewport.Height);
+
+		treeScroller.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
 	#endregion
 
 	#region Helpers

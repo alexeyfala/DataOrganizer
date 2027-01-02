@@ -11,6 +11,11 @@ internal enum NoteInput
 	DoubleClickOnText,
 
 	/// <summary>
+	/// The Down key with the focus on the text of the note.
+	/// </summary>
+	DownKeyOnText,
+
+	/// <summary>
 	/// A press of the left button on a letter of the note, moved far away before the release.
 	/// </summary>
 	LeftDragFromText,

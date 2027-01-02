@@ -82,6 +82,17 @@
 				-->
 				<input:SuppressContextRequestBubblingBehavior />
 
+				<!--  The list or the tree around the icon would take the keys of its rows, as a click leaves the focus in the text.  -->
+				<input:SuppressNavigationKeysBubblingBehavior />
+
+				<!--
+					The wheel that does not move the text of the note would scroll the list or the tree around the icon. Without the
+					strategy the trigger takes the wheel on its way down too, and the note itself does not scroll.
+				-->
+				<PointerWheelChangedTrigger
+					EventRoutingStrategy="Bubble"
+					MarkAsHandled="True" />
+
 				<text:SearchNoteTextBehavior
 					ObjectId="{Binding ObjectId, Mode=OneWay}"
 					TextBlock="{Binding #NoteText}" />

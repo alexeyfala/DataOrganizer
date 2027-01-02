@@ -18,6 +18,8 @@ internal static class NoteInputCases
 		{
 			yield return new TestCaseData(NoteInput.DoubleClickOnText, 0);
 
+			yield return new TestCaseData(NoteInput.DownKeyOnText, 0);
+
 			yield return new TestCaseData(NoteInput.LeftDragFromText, 0);
 
 			yield return new TestCaseData(NoteInput.MenuKeyOnClose, 0);

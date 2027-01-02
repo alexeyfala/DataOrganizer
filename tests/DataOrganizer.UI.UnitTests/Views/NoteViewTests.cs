@@ -19,6 +19,7 @@ using DataOrganizer.Security.Helpers;
 using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors.Input;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.Controls;
 using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Messages.Documents;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -892,6 +893,81 @@ internal sealed class NoteViewTests
 		text.TranslatePoint(place.Center, scroller)!.Value.Y
 			.Should()
 			.BeApproximately(scroller.Viewport.Height / 2.0, 1.0);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: the wheel over the text of a long note scrolls the text.
+	/// </summary>
+	[AvaloniaTest]
+	public void Wheel_In_A_Long_Note_Scrolls_Its_Text()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = string.Concat(Enumerable.Repeat("line\n", 100)),
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		Window window = HeadlessWindow.Show(sut);
+
+		sut.OpenNote();
+
+		ScrollViewer scroller = sut
+			.GetNoteText()
+			.FindAncestorOfType<ScrollViewer>()!;
+
+		// Act
+		window.MouseWheel(window.CenterOf(scroller), new(0.0, -1.0));
+
+		// Assert
+		scroller.Offset.Y
+			.Should()
+			.BeGreaterThan(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="NoteView" />: the wheel over the header of an open note scrolls nothing around the element the note
+	/// belongs to.
+	/// </summary>
+	[AvaloniaTest]
+	public void Wheel_On_The_Header_Of_A_Note_Scrolls_Nothing_Around_The_Owner()
+	{
+		// Arrange
+		NoteView sut = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Left,
+			Note = "Note",
+			NoteName = "Name",
+			VerticalAlignment = VerticalAlignment.Top
+		};
+
+		// The note belongs to an element of a list that scrolls, as a row of the tree or of a dataset.
+		ScrollViewer owner = new()
+		{
+			Content = new Border
+			{
+				Child = sut,
+				Height = 2000.0
+			}
+		};
+
+		Window window = HeadlessWindow.Show(owner);
+
+		sut.OpenNote();
+
+		NamedTextBlock header = sut
+			.GetLogicalDescendants()
+			.OfType<NamedTextBlock>()
+			.Single();
+
+		// Act
+		window.MouseWheel(window.CenterOf(header), new(0.0, -1.0));
+
+		// Assert
+		owner.Offset.Y
+			.Should()
+			.Be(0.0);
 	}
 	#endregion
 

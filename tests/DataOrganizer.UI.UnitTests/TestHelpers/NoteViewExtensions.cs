@@ -108,6 +108,14 @@ internal static class NoteViewExtensions
 				root.Click(onText);
 				break;
 
+			case NoteInput.DownKeyOnText:
+				text.Focus();
+
+				root.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+
+				root.KeyReleaseQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+				break;
+
 			case NoteInput.LeftDragFromText:
 				root.Drag(onText, onText + DragDistance);
 				break;
