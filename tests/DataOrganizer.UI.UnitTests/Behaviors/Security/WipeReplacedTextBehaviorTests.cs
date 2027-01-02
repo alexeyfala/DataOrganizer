@@ -1,7 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
+using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Security;
 
@@ -87,6 +90,42 @@ internal sealed class WipeReplacedTextBehaviorTests
 			.Should()
 			.Be("secret");
 	}
+
+	/// <summary>
+	/// <see cref="WipeReplacedTextBehavior" />: a value replaced after the input has left the tree and come back is wiped.
+	/// </summary>
+	[AvaloniaTest]
+	public void The_Replaced_Value_Is_Wiped_After_The_Input_Comes_Back()
+	{
+		// Arrange
+		string typed = new(['s', 'e', 'c', 'r', 'e', 't']);
+
+		Setup setup = CreateSetup();
+
+		Window window = HeadlessWindow.Show(setup.Input);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = setup.Input;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		setup.Input.Text = typed;
+
+		// Act
+		setup.Input.Text = null;
+
+		// Assert
+		typed
+			.Should()
+			.Be(new string('\0', typed.Length));
+	}
 	#endregion
 
 	#region Helpers
@@ -99,7 +138,9 @@ internal sealed class WipeReplacedTextBehaviorTests
 
 		WipeReplacedTextBehavior sut = new();
 
-		sut.Attach(input);
+		Interaction
+			.GetBehaviors(input)
+			.Add(sut);
 
 		return new(sut, input);
 	}

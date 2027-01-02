@@ -1,8 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
+using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Security.Enums;
 using DataOrganizer.UI.Behaviors.Security;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Security;
 
@@ -173,6 +176,132 @@ internal sealed class PasswordValidityBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="PasswordValidityBehavior.IsConfirmationMismatched" />: a confirmation typed after the inputs have left the
+	/// tree and come back is compared with the password.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsConfirmationMismatched_Follows_The_Confirmation_After_The_Inputs_Come_Back()
+	{
+		// Arrange
+		Setup setup = CreateSetup(isConfirmationRequired: true);
+
+		setup.Password.Text = new('a', MinimumLength);
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				setup.Password,
+				setup.Confirmation
+			}
+		};
+
+		Window window = HeadlessWindow.Show(panel);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = panel;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		setup.Confirmation.Text = new('b', MinimumLength);
+
+		// Assert
+		setup.Sut.IsConfirmationMismatched
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="PasswordValidityBehavior.IsPasswordAccepted" />: a password typed after the inputs have left the tree and
+	/// come back is checked.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsPasswordAccepted_Follows_The_Password_After_The_Inputs_Come_Back()
+	{
+		// Arrange
+		Setup setup = CreateSetup(isConfirmationRequired: true);
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				setup.Password,
+				setup.Confirmation
+			}
+		};
+
+		Window window = HeadlessWindow.Show(panel);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = panel;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		setup.Password.Text = new('a', MinimumLength);
+
+		// Assert
+		setup.Sut.IsPasswordAccepted
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="PasswordValidityBehavior.IsValid" />: a confirmation that changes while the inputs are out of the tree
+	/// leaves the outcome alone.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsValid_Stays_While_The_Inputs_Are_Out_Of_The_Tree()
+	{
+		// Arrange
+		Setup setup = CreateSetup(isConfirmationRequired: true);
+
+		setup.Password.Text = new('a', MinimumLength);
+
+		setup.Confirmation.Text = setup.Password.Text;
+
+		StackPanel panel = new()
+		{
+			Children =
+			{
+				setup.Password,
+				setup.Confirmation
+			}
+		};
+
+		Window window = HeadlessWindow.Show(panel);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		setup.Confirmation.Text = null;
+
+		// Assert
+		setup.Sut.IsValid
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="PasswordValidityBehavior.Strength" />: an existing password is not rated, as its
 	/// rating changes nothing.
 	/// </summary>
@@ -232,7 +361,9 @@ internal sealed class PasswordValidityBehaviorTests
 			MinimumLength = MinimumLength
 		};
 
-		sut.Attach(password);
+		Interaction
+			.GetBehaviors(password)
+			.Add(sut);
 
 		return new()
 		{

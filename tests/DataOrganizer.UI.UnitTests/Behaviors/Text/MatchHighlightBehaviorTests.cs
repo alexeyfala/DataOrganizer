@@ -2,11 +2,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless.NUnit;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Documents.UnitTests.TextProcessing.TestHelpers.Factories;
 using DataOrganizer.UI.Behaviors.Text;
 using DataOrganizer.UI.Controls.Text;
+using DataOrganizer.UI.UnitTests.TestHelpers;
 using System.Linq;
 
 namespace DataOrganizer.UI.UnitTests.Behaviors.Text;
@@ -18,6 +20,48 @@ namespace DataOrganizer.UI.UnitTests.Behaviors.Text;
 internal sealed class MatchHighlightBehaviorTests
 {
 	#region Methods
+	/// <summary>
+	/// <see cref="MatchHighlightBehavior.QueryProperty" />: the matches of a query set after the block has left the tree and
+	/// come back are highlighted.
+	/// </summary>
+	[AvaloniaTest]
+	public void Query_Highlights_The_Matches_After_The_Block_Comes_Back()
+	{
+		// Arrange
+		TextBlock textBlock = new()
+		{
+			Text = "Log and log"
+		};
+
+		Interaction
+			.GetBehaviors(textBlock)
+			.Add(new MatchHighlightBehavior());
+
+		Window window = HeadlessWindow.Show(textBlock);
+
+		MatchHighlightBehavior.SetQuery(window, TextQueryFactory.CreateTextQuery("log"));
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = textBlock;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		MatchHighlightBehavior.SetQuery(window, TextQueryFactory.CreateTextQuery("and"));
+
+		// Assert
+		textBlock.Inlines!.Select(static x => x.Background)
+			.Should()
+			.Equal(null, TextHighlight.Brush, null);
+	}
+
 	/// <summary>
 	/// <see cref="MatchHighlightBehavior.QueryProperty" />: the matches of a new text are highlighted.
 	/// </summary>

@@ -66,7 +66,8 @@ internal sealed class MatchHighlightBehavior : Behavior<TextBlock>
 	{
 		base.OnDetaching();
 
-		_disposables.Dispose();
+		// Clear, not Dispose: the next OnAttached subscribes into the same _disposables.
+		_disposables.Clear();
 	}
 	#endregion
 

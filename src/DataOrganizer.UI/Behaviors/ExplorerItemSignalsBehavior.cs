@@ -112,14 +112,14 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	private static readonly TimeSpan ShowDelay = TimeSpan.FromMilliseconds(200);
 
 	/// <summary>
-	/// Stops the waits of the shows once the behavior is detached.
-	/// </summary>
-	private readonly CancellationTokenSource _cancellation = new();
-
-	/// <summary>
 	/// Subscriptions to the signals.
 	/// </summary>
 	private readonly CompositeDisposable _subscriptions = [];
+
+	/// <summary>
+	/// Stops the waits of the shows once the behavior is detached; a new one at each attach.
+	/// </summary>
+	private CancellationTokenSource? _cancellation;
 	#endregion
 
 	#region Methods
@@ -127,6 +127,8 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	protected override void OnAttached()
 	{
 		base.OnAttached();
+
+		_cancellation = new();
 
 		this
 			.GetObservable(HighlightSignalProperty)
@@ -153,11 +155,12 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	/// <inheritdoc />
 	protected override void OnDetaching()
 	{
-		_subscriptions.Dispose();
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 
-		_cancellation.Cancel();
+		_cancellation?.Cancel();
 
-		_cancellation.Dispose();
+		_cancellation?.Dispose();
 
 		base.OnDetaching();
 	}
@@ -256,7 +259,7 @@ internal sealed class ExplorerItemSignalsBehavior : StyledElementBehavior<ItemsC
 	/// </summary>
 	private void Show(ShownObject shown)
 	{
-		Task show = ShowAsync(shown, _cancellation.Token);
+		Task show = ShowAsync(shown, _cancellation!.Token);
 
 		// Without a handler the show still runs, only its failure goes unobserved.
 		ExceptionHandler?.Watch(show);

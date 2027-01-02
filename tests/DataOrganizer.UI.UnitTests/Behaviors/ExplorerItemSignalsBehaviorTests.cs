@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
+using DataOrganizer.TestSupport.Common;
 using DataOrganizer.UI.Behaviors;
 using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.UnitTests.TestHelpers;
@@ -213,6 +214,57 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="ExplorerItemSignalsBehavior.ShowSignal" />: an object asked for after the list has left the tree and come
+	/// back is selected.
+	/// </summary>
+	[AvaloniaTest]
+	public void ShowSignal_Selects_The_Object_After_The_List_Comes_Back()
+	{
+		// Arrange
+		ICommand selectCommand = Substitute.For<ICommand>();
+
+		Subject<ShownObject> showSignal = new();
+
+		ListBox list = new()
+		{
+			ItemsSource = Items
+		};
+
+		ExplorerItemSignalsBehavior sut = new()
+		{
+			SelectCommand = selectCommand,
+			ShowSignal = showSignal,
+			TimeProvider = new FakeTimeProvider()
+		};
+
+		Interaction
+			.GetBehaviors(list)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(list);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = list;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		showSignal.OnNext(new([Item], NotePlace: null));
+
+		// Assert
+		selectCommand
+			.Received(1)
+			.Execute(Item);
+	}
+
+	/// <summary>
 	/// <see cref="ExplorerItemSignalsBehavior.ShowSignal" />: an object asked for before its window has loaded is selected
 	/// as the window loads, with no pause after it.
 	/// </summary>
@@ -309,6 +361,69 @@ internal sealed class ExplorerItemSignalsBehaviorTests
 		selectCommand
 			.Received(1)
 			.Execute(Item);
+	}
+
+	/// <summary>
+	/// <see cref="ExplorerItemSignalsBehavior.ShowSignal" />: the list leaves the tree a second time without a failure and
+	/// cancels the show started since it came back.
+	/// </summary>
+	[AvaloniaTest]
+	public async Task ShowSignal_Stops_The_Show_When_The_List_Leaves_The_Tree_Again()
+	{
+		// Arrange
+		ITaskExceptionHandler exceptionHandler = Substitute.For<ITaskExceptionHandler>();
+
+		List<Task> shows = [];
+
+		Subject<ShownObject> showSignal = new();
+
+		exceptionHandler.Watch(Arg.Do<Task>(shows.Add));
+
+		ListBox list = new()
+		{
+			ItemsSource = Items
+		};
+
+		ExplorerItemSignalsBehavior sut = new()
+		{
+			ExceptionHandler = exceptionHandler,
+			ShowSignal = showSignal,
+			TimeProvider = new FakeTimeProvider()
+		};
+
+		Interaction
+			.GetBehaviors(list)
+			.Add(sut);
+
+		Window window = HeadlessWindow.Show(list);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = list;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		showSignal.OnNext(new([Item], NotePlace: null));
+
+		// Act
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		Func<Task> wait = () => shows.Single().WithHangLimitAsync();
+
+		await wait
+			.Should()
+			.ThrowAsync<OperationCanceledException>();
 	}
 	#endregion
 }

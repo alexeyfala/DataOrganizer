@@ -124,5 +124,57 @@ internal sealed class SearchHighlightBehaviorTests
 			.Should()
 			.Be(0.0);
 	}
+
+	/// <summary>
+	/// <see cref="SearchHighlightBehavior.Query" />: the first match of a query set after the block has left the tree and
+	/// come back is scrolled into view.
+	/// </summary>
+	[AvaloniaTest]
+	public void Query_Scrolls_To_The_First_Match_After_The_Block_Comes_Back()
+	{
+		// Arrange
+		TextBlock textBlock = new();
+
+		SearchHighlightBehavior sut = new()
+		{
+			SourceText = string.Concat(Enumerable.Repeat("line\n", 50)) + "needle" + string.Concat(Enumerable.Repeat("\nline", 50))
+		};
+
+		Interaction
+			.GetBehaviors(textBlock)
+			.Add(sut);
+
+		ScrollViewer scroll = new()
+		{
+			Content = textBlock,
+			Height = 40.0
+		};
+
+		Window window = HeadlessWindow.Show(scroll);
+
+		window.Content = null;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		window.Content = scroll;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		sut.Query = "needle";
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		scroll.Offset.Y
+			.Should()
+			.BeGreaterThan(0.0);
+	}
 	#endregion
 }

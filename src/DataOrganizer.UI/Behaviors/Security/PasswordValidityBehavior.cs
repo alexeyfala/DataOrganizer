@@ -231,8 +231,6 @@ internal sealed class PasswordValidityBehavior : Behavior<TextBox>
 		this.GetObservable(IsConfirmationRequiredProperty)
 			.Subscribe(IsConfirmationRequired_Changed)
 			.DisposeWith(_disposables);
-
-		_confirmationSubscription.DisposeWith(_disposables);
 	}
 
 	/// <inheritdoc />
@@ -240,7 +238,10 @@ internal sealed class PasswordValidityBehavior : Behavior<TextBox>
 	{
 		base.OnDetaching();
 
-		_disposables.Dispose();
+		// Clear, not Dispose: the next OnAttached subscribes into the same _disposables.
+		_disposables.Clear();
+
+		_confirmationSubscription.Disposable = null;
 	}
 	#endregion
 
