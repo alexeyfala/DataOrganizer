@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using AwesomeAssertions;
@@ -30,6 +31,39 @@ internal sealed class AutoScrollOnDragBehaviorTests
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="AutoScrollOnDragBehavior" />: a press whose capture is lost, as to another window or a popup, ends the
+	/// drag, so a later move to the edge scrolls nothing.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Capture_Lost_Ends_The_Drag()
+	{
+		// Arrange
+		Window window = HeadlessWindow.Show(
+			CreateList(out ScrollViewer scrollViewer),
+			width: 100.0,
+			height: 100.0);
+
+		IPointer? pointer = null;
+
+		window.AddHandler(
+			InputElement.PointerPressedEvent,
+			(_, e) => pointer = e.Pointer,
+			RoutingStrategies.Tunnel);
+
+		window.MouseDown(InTheMiddle, MouseButton.Left);
+
+		pointer!.Capture(null);
+
+		// Act
+		window.MouseMove(AtTheBottom, RawInputModifiers.LeftMouseButton);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
+	}
+
 	/// <summary>
 	/// <see cref="AutoScrollOnDragBehavior" />: once the left button is released, a move to the edge scrolls nothing.
 	/// </summary>

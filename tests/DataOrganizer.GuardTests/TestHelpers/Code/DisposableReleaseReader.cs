@@ -13,11 +13,11 @@ namespace DataOrganizer.GuardTests.TestHelpers.Code;
 /// </summary>
 internal static class DisposableReleaseReader
 {
-	#region Data
+	#region Properties
 	/// <summary>
 	/// Methods that dispose the object they are called on, or hand it to a disposable that disposes it later.
 	/// </summary>
-	private static readonly string[] ReleaseMethods = ["Dispose", "DisposeAsync", "DisposeWith"];
+	public static IReadOnlyCollection<string> ReleaseMethods { get; } = ["Dispose", "DisposeAsync", "DisposeWith"];
 	#endregion
 
 	#region Methods

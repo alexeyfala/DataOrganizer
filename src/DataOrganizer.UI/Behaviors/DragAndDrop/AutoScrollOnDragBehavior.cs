@@ -164,8 +164,9 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 			return;
 		}
 
+		// The loss is raised directly on the element that held the capture and on each of its ancestors, never tunnelled.
 		scrollViewer
-			.GetObservable(InputElement.PointerCaptureLostEvent, RoutingStrategies.Tunnel)
+			.GetObservable(InputElement.PointerCaptureLostEvent)
 			.Subscribe(ScrollViewer_PointerCaptureLost)
 			.DisposeWith(_subscriptions);
 

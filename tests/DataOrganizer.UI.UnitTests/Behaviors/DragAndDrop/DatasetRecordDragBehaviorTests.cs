@@ -617,6 +617,63 @@ internal sealed class DatasetRecordDragBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="DatasetRecordDragBehavior" />: a press whose capture is lost, as to another window or a popup, ends the
+	/// gesture, so a later move with the button held starts no drag.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Capture_Lost_Ends_The_Gesture()
+	{
+		// Arrange
+		Border element = new()
+		{
+			Background = Brushes.Transparent,
+			Height = ElementHeight,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+			Width = ElementWidth
+		};
+
+		Interaction
+			.GetBehaviors(element)
+			.Add(new DatasetRecordDragBehavior
+			{
+				Record = new ValueRecord()
+			});
+
+		Window window = HeadlessWindow.Show(element);
+
+		IPointer? pointer = null;
+
+		window.AddHandler(
+			InputElement.PointerPressedEvent,
+			(_, e) => pointer = e.Pointer,
+			RoutingStrategies.Tunnel);
+
+		List<DatasetRecordDragEndedMessage> drags = CaptureDrags();
+
+		window.MouseDown(Start, MouseButton.Left);
+
+		pointer!.Capture(null);
+
+		// Act
+		window.MouseMove(Start + Far, RawInputModifiers.LeftMouseButton);
+
+		// A drag that has started ends with the release.
+		window.MouseMove(Start + Far, RawInputModifiers.LeftMouseButton);
+
+		window.MouseUp(Start + Far, MouseButton.Left);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		drags
+			.Should()
+			.BeEmpty();
+	}
+
+	/// <summary>
 	/// <see cref="DatasetRecordDragBehavior" />: the drag carries the record and its text in one item and offers a copy
 	/// and a move.
 	/// </summary>

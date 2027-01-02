@@ -204,8 +204,9 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			return;
 		}
 
+		// The loss is raised directly on the element that held the capture and on each of its ancestors, never tunnelled.
 		AssociatedObject
-			.GetObservable(InputElement.PointerCaptureLostEvent, RoutingStrategies.Tunnel)
+			.GetObservable(InputElement.PointerCaptureLostEvent)
 			.Subscribe(AssociatedObject_PointerCaptureLost)
 			.DisposeWith(_subscriptions);
 
