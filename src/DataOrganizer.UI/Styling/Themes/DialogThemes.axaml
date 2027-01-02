@@ -40,6 +40,13 @@
 							Content="{TemplateBinding Text}"
 							IsVisible="False"
 							Theme="{StaticResource MaterialOutlineSplitButton}">
+							<SplitButton.Styles>
+								<!--  The line takes two thirds of the height; a split button has no API for it, so only its name in the Material theme picks it.  -->
+								<Style Selector="SplitButton /template/ Border#SeparatorBorder">
+									<Setter Property="RenderTransform" Value="scaleY(0.65)" />
+								</Style>
+							</SplitButton.Styles>
+
 							<SplitButton.Flyout>
 								<controls:LazyMenuFlyout Placement="BottomEdgeAlignedLeft">
 									<controls:LazyMenuFlyout.MenuTemplate>
