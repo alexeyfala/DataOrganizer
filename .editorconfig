@@ -215,8 +215,7 @@ csharp_preserve_single_line_statements = true
 
 #### Naming styles ####
 
-# Rules are matched top to bottom: the first rule whose symbol specification
-# fits a symbol wins, so the specific ones come before the general ones.
+# The more specific rule wins, whatever the order of the lines.
 
 # Naming rules
 
@@ -246,6 +245,12 @@ dotnet_naming_rule.static_readonly_fields_should_be_pascal_case.style = pascal_c
 dotnet_naming_rule.private_fields_should_begin_with_underscore.severity = warning
 dotnet_naming_rule.private_fields_should_begin_with_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_should_begin_with_underscore.style = begins_with_underscore
+
+# The code declares no events of its own: its parts notify each other through IMessenger. No name meets the prefix,
+# which is there for the text of the warning; the events of an implemented interface are left alone.
+dotnet_naming_rule.events_should_not_be_declared.severity = warning
+dotnet_naming_rule.events_should_not_be_declared.symbols = events
+dotnet_naming_rule.events_should_not_be_declared.style = messenger_instead_of_event
 
 dotnet_naming_rule.non_field_members_should_be_pascal_case.severity = warning
 dotnet_naming_rule.non_field_members_should_be_pascal_case.symbols = non_field_members
@@ -287,7 +292,10 @@ dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readon
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private, protected, private_protected
 
-dotnet_naming_symbols.non_field_members.applicable_kinds = property, event, method
+dotnet_naming_symbols.events.applicable_kinds = event
+dotnet_naming_symbols.events.applicable_accessibilities = *
+
+dotnet_naming_symbols.non_field_members.applicable_kinds = property, method
 dotnet_naming_symbols.non_field_members.applicable_accessibilities = *
 
 dotnet_naming_symbols.local_functions.applicable_kinds = local_function
@@ -313,6 +321,9 @@ dotnet_naming_style.begins_with_t.capitalization = pascal_case
 
 dotnet_naming_style.begins_with_underscore.required_prefix = _
 dotnet_naming_style.begins_with_underscore.capitalization = camel_case
+
+dotnet_naming_style.messenger_instead_of_event.required_prefix = <use IMessenger instead>
+dotnet_naming_style.messenger_instead_of_event.capitalization = pascal_case
 
 #### Rule severities ####
 
