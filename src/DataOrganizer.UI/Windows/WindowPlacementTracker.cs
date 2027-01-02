@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using DataOrganizer.Infrastructure.Settings.Enums;
 using DataOrganizer.UI.Helpers.Views;
+using System;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Windows;
 
@@ -49,9 +51,14 @@ internal sealed class WindowPlacementTracker
 	private readonly Window _window;
 
 	/// <summary>
-	/// <c>True</c> while a reported size waits for the state of the window.
+	/// <c>True</c> while a reported position or size waits for the state of the window.
 	/// </summary>
-	private bool _isSizePending;
+	private bool _isPlacementPending;
+
+	/// <summary>
+	/// Position on a screen reported by the last move, <c>null</c> until the first one.
+	/// </summary>
+	private PixelPoint? _movedPosition;
 
 	/// <summary>
 	/// Tracked position, <c>null</c> until the first one is tracked.
@@ -59,9 +66,9 @@ internal sealed class WindowPlacementTracker
 	private PixelPoint? _position;
 
 	/// <summary>
-	/// Size reported by the last resize.
+	/// Size reported by the last resize, <c>null</c> until the first one.
 	/// </summary>
-	private Size _resizedSize;
+	private Size? _resizedSize;
 
 	/// <summary>
 	/// Tracked size, <c>null</c> until the first one is tracked.
@@ -85,6 +92,18 @@ internal sealed class WindowPlacementTracker
 		}
 
 		window.Resized += Window_Resized;
+
+		// A window opened maximized has left the normal state by the time its first placement is read, so the placement is
+		// taken as it leaves that state. A shown window may have the one of a maximized window by then.
+		window
+			.GetObservable(Window.WindowStateProperty)
+			.Where(x => x != WindowState.Normal && !window.IsVisible)
+			.Subscribe(_ =>
+			{
+				_position = window.Position;
+
+				_size = new(window.Width, window.Height);
+			});
 	}
 	#endregion
 
@@ -94,12 +113,14 @@ internal sealed class WindowPlacementTracker
 	/// </summary>
 	private void Window_PositionChanged(object? sender, PixelPointEventArgs e)
 	{
-		if (_window.WindowState != WindowState.Normal || !WindowPlacementHelper.IsOnScreen(_window, e.Point))
+		if (!WindowPlacementHelper.IsOnScreen(_window, e.Point))
 		{
 			return;
 		}
 
-		_position = e.Point;
+		_movedPosition = e.Point;
+
+		TrackPlacementLater();
 	}
 
 	/// <summary>
@@ -114,17 +135,7 @@ internal sealed class WindowPlacementTracker
 
 		_resizedSize = e.ClientSize;
 
-		if (_isSizePending)
-		{
-			return;
-		}
-
-		_isSizePending = true;
-
-		// A window reports its new size before its new state, so the state is read one dispatcher turn later.
-		Dispatcher
-			.UIThread
-			.Post(TrackResizedSize, DispatcherPriority.Background);
+		TrackPlacementLater();
 	}
 	#endregion
 
@@ -139,18 +150,37 @@ internal sealed class WindowPlacementTracker
 
 	#region Helpers
 	/// <summary>
-	/// Tracks the size of the last resize once the state of the window has settled.
+	/// Tracks the last reported position and size once the state of the window has settled; the window may be closed by then.
 	/// </summary>
-	private void TrackResizedSize()
+	private void TrackPlacement()
 	{
-		_isSizePending = false;
+		_isPlacementPending = false;
 
 		if (_window.WindowState != WindowState.Normal)
 		{
 			return;
 		}
 
+		_position = _movedPosition;
+
 		_size = _resizedSize;
+	}
+
+	/// <summary>
+	/// Puts the tracking off by one dispatcher turn, as a window may report its new position and size before its new state.
+	/// </summary>
+	private void TrackPlacementLater()
+	{
+		if (_isPlacementPending)
+		{
+			return;
+		}
+
+		_isPlacementPending = true;
+
+		Dispatcher
+			.UIThread
+			.Post(TrackPlacement, DispatcherPriority.Background);
 	}
 	#endregion
 }
