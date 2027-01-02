@@ -195,6 +195,11 @@ internal sealed class WindowPlacementTrackerTests
 
 		window.Height = 1032;
 
+		// The headless platform resizes on the dispatcher: the new size is reported here, while its tracking still waits.
+		Dispatcher
+			.UIThread
+			.RunJobs(DispatcherPriority.Default);
+
 		window.WindowState = WindowState.Maximized;
 
 		Dispatcher
