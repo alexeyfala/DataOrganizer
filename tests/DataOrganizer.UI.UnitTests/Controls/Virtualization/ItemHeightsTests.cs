@@ -184,6 +184,32 @@ internal sealed class ItemHeightsTests
 	}
 
 	/// <summary>
+	/// <see cref="ItemHeights.GetHeight" />: a measured item has its own height, another one the average of the measured ones.
+	/// </summary>
+	[Test]
+	[TestCase(1, 20.0)]
+	[TestCase(2, 15.0)]
+	public void GetHeight_Gives_The_Measured_Height_Or_The_Average(int index, double expected)
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(10.0, 20.0, 30.0);
+
+		ItemHeights sut = new();
+
+		sut.SetHeight(items[0], items[0].Height);
+
+		sut.SetHeight(items[1], items[1].Height);
+
+		// Act
+		double height = sut.GetHeight(items, index);
+
+		// Assert
+		height
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="ItemHeights.GetStart" />: before any item is measured, every item takes the same height.
 	/// </summary>
 	[Test]

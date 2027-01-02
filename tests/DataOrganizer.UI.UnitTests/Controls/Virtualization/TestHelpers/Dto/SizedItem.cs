@@ -5,7 +5,7 @@ namespace DataOrganizer.UI.UnitTests.Controls.Virtualization.TestHelpers.Dto;
 /// <summary>
 /// Item of a list with the height of its view; each instance is an item of its own.
 /// </summary>
-internal sealed partial class SizedItem : ObservableObject
+internal partial class SizedItem : ObservableObject
 {
 	#region Properties
 	/// <summary>

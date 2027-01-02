@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using DataOrganizer.UI.Dto;
@@ -12,10 +13,23 @@ using System.Linq;
 namespace DataOrganizer.UI.Controls.Virtualization;
 
 /// <summary>
-/// Vertical virtualizing panel that keeps the item at the top in place while heights and items change.
+/// Vertical virtualizing panel that keeps the item at the top in place while heights and items change, and can hold the
+/// header of the items there over them.
 /// </summary>
 internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 {
+	#region Properties
+	/// <summary>
+	/// Type of the items that head those below them: the header of the items at the top stays at the top edge until the next
+	/// one pushes it out. <c>null</c> for a list without headers.
+	/// </summary>
+	public Type? StickyHeaderType
+	{
+		get => _stickyHeader.ItemType;
+		init => _stickyHeader.ItemType = value;
+	}
+	#endregion
+
 	#region Data
 	/// <summary>
 	/// Height of the shown part of an item that is enough for the scroll presenter to follow it: the rounding to device pixels
@@ -34,7 +48,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	private const double TopTolerance = 0.1;
 
 	/// <summary>
-	/// Built containers arranged since they took their items, so that their bounds show where the items are.
+	/// Built containers arranged at the places of their items since they took them, so that their bounds show where the items
+	/// are.
 	/// </summary>
 	private readonly HashSet<Control> _arranged = [];
 
@@ -44,9 +59,19 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	private readonly ItemHeights _heights = new();
 
 	/// <summary>
+	/// Header of the items at the top.
+	/// </summary>
+	private readonly StickyHeader _stickyHeader;
+
+	/// <summary>
 	/// Container that the scroll presenter keeps in place, its only anchor candidate; <c>null</c> while there is none.
 	/// </summary>
 	private Control? _anchor;
+
+	/// <summary>
+	/// Top of the viewport that the items were last measured for, once the scroll presenter has followed its anchor.
+	/// </summary>
+	private double _anchoredViewportTop;
 
 	/// <summary>
 	/// Scroll presenter that keeps the anchor item in place; <c>null</c> while the panel is out of the tree.
@@ -60,6 +85,12 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	private double _arrangedViewportTop;
 
 	/// <summary>
+	/// Item that the next layout holds in place instead of the one at the top: the one just brought into view or the one
+	/// that takes the place of a removed anchor; <c>null</c> otherwise.
+	/// </summary>
+	private HeldContainer? _heldItem;
+
+	/// <summary>
 	/// <c>True</c> while the panel measures or arranges, when a scroll into view must not start a layout of its own.
 	/// </summary>
 	private bool _isInLayout;
@@ -70,9 +101,9 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	private int _scrollToIndex = -1;
 
 	/// <summary>
-	/// Item that came to the index of a removed anchor, with the top of the anchor it takes on the screen; <c>null</c> otherwise.
+	/// Scroll viewer that shows the list; <c>null</c> while the panel is out of the tree.
 	/// </summary>
-	private HeldContainer? _successor;
+	private ScrollViewer? _scrollViewer;
 
 	/// <summary>
 	/// Part of the panel that the scroll viewer shows.
@@ -82,11 +113,20 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 	#region Constructors
 	/// <summary>
-	/// Follows the part of the panel that the scroll viewer shows.
+	/// Follows the part of the panel that the scroll viewer shows, the presses and the items to bring into view.
 	/// </summary>
 	public HeightCachingVirtualizingPanel()
 	{
+		_stickyHeader = new StickyHeader(_heights, Realized);
+
 		EffectiveViewportChanged += HeightCachingVirtualizingPanel_EffectiveViewportChanged;
+
+		AddHandler(
+			PointerPressedEvent,
+			HeightCachingVirtualizingPanel_PointerPressed,
+			RoutingStrategies.Tunnel);
+
+		AddHandler(RequestBringIntoViewEvent, HeightCachingVirtualizingPanel_RequestBringIntoView);
 	}
 	#endregion
 
@@ -107,6 +147,53 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 		InvalidateMeasure();
 	}
+
+	/// <summary>
+	/// <see cref="InputElement.PointerPressedEvent" /> handler: a press on the header that sticks to the top edge leads to its
+	/// own place in the list, also when it has the focus already and gets no other request to come into view.
+	/// </summary>
+	private void HeightCachingVirtualizingPanel_PointerPressed(object? sender, PointerPressedEventArgs e)
+	{
+		if (e.Properties.IsLeftButtonPressed
+			&& FindContainer(e.Source as Visual) is { } container
+			&& _stickyHeader.IsStuck(container))
+		{
+			container.BringIntoView();
+		}
+	}
+
+	/// <summary>
+	/// <see cref="Control.RequestBringIntoViewEvent" /> handler: an item comes into view below the header that sticks to the
+	/// top edge, and that header at its own place in the list.
+	/// </summary>
+	private void HeightCachingVirtualizingPanel_RequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+	{
+		if (StickyHeaderType is null || FindContainer(e.TargetObject) is not { } container)
+		{
+			return;
+		}
+
+		IReadOnlyList<object?> items = Items;
+
+		int index = Realized.GetIndex(container);
+
+		double start = _heights.GetStart(items, index);
+
+		if (_stickyHeader.IsStuck(container))
+		{
+			e.TargetRect = e.TargetRect.Translate(new Vector(0.0, start - container.Bounds.Top));
+
+			// A layout that waits already is not the one at that place.
+			if (IsMeasureValid)
+			{
+				_heldItem = new HeldContainer(container, start);
+			}
+		}
+		else if (_stickyHeader.FindIndex(items, index) is >= 0 and int header && header != index)
+		{
+			e.TargetRect = e.TargetRect.Inflate(new Thickness(0.0, _heights.GetHeight(items, header), 0.0, 0.0));
+		}
+	}
 	#endregion
 
 	#region Methods
@@ -121,18 +208,35 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 			_arrangedViewportTop = _viewport.Top;
 
+			int header = FindHeader(items, _anchoredViewportTop);
+
+			Control? stickyContainer = null;
+
 			foreach (Control container in Realized.Containers)
 			{
-				Rect rect = new(
-					0.0,
-					_heights.GetStart(items, Realized.GetIndex(container)),
-					finalSize.Width,
-					container.DesiredSize.Height);
+				int index = Realized.GetIndex(container);
 
-				container.Arrange(rect);
+				double start = _heights.GetStart(items, index);
 
-				_ = _arranged.Add(container);
+				double top = index == header
+					? _stickyHeader.GetTop(items, index, _anchoredViewportTop)
+					: start;
+
+				ArrangeAt(container, top, finalSize.Width);
+
+				if (top > start + PlaceTolerance)
+				{
+					stickyContainer = container;
+
+					_ = _arranged.Remove(container);
+				}
+				else
+				{
+					_ = _arranged.Add(container);
+				}
 			}
+
+			_stickyHeader.Stick(stickyContainer, stickyContainer is null ? null : FindTopContainer());
 
 			return finalSize;
 		}
@@ -222,6 +326,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		base.OnAttachedToVisualTree(e);
 
 		_anchorProvider = this.FindAncestorOfType<IScrollAnchorProvider>();
+
+		_scrollViewer = this.FindAncestorOfType<ScrollViewer>();
 	}
 
 	/// <inheritdoc />
@@ -232,13 +338,15 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		_anchor = null;
 
 		_anchorProvider = null;
+
+		_scrollViewer = null;
 	}
 
 	/// <inheritdoc />
 	protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
 	{
 		// Read before the items are renumbered.
-		double? removedAnchorTop = FindRemovedAnchor(e)?.Bounds.Top;
+		HeldContainer? freed = _stickyHeader.FindUncovered(e) ?? FindRemovedAnchor(e);
 
 		_heights.ApplyChange(e);
 
@@ -256,12 +364,43 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			RemoveSpares();
 		}
 
-		// The item that comes to the index of a removed anchor takes its place on the screen: the items below move up, instead
-		// of the items above moving down.
-		if (removedAnchorTop is { } top && Realized.GetContainer(e.OldStartingIndex) is { } successor)
+		if (freed is not { } place)
 		{
-			_successor = new HeldContainer(successor, top);
+			return;
 		}
+
+		// The header stays at the top without its items. The item that comes to the index of a removed one takes its place on
+		// the screen: the items below move up, instead of the items above moving down.
+		Control? successor = Realized.GetIndex(place.Container) >= 0
+			? place.Container
+			: Realized.GetContainer(e.OldStartingIndex);
+
+		if (successor is not null)
+		{
+			_heldItem = place with { Container = successor };
+		}
+	}
+
+	/// <inheritdoc />
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+
+		IReadOnlyList<object?> items = Items;
+
+		if (e.Key is not (Key.PageUp or Key.PageDown)
+			|| FindHeader(items, _viewport.Top) is not (>= 0 and int header)
+			|| _scrollViewer is not { } scrollViewer)
+		{
+			return;
+		}
+
+		// The scroll viewer would scroll by the whole height and leave the last item of the page under the header.
+		double page = scrollViewer.Viewport.Height - _heights.GetHeight(items, header);
+
+		scrollViewer.Offset += new Vector(0.0, e.Key == Key.PageUp ? -page : page);
+
+		e.Handled = true;
 	}
 
 	/// <inheritdoc />
@@ -273,6 +412,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		}
 
 		_ = _arranged.Remove(container);
+
+		_stickyHeader.Release(container);
 
 		base.Recycle(container);
 	}
@@ -295,6 +436,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			return realized;
 		}
 
+		double expectedStart = _heights.GetStart(Items, index);
+
 		_scrollToIndex = index;
 
 		try
@@ -303,26 +446,51 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			InvalidateMeasure();
 
 			UpdateLayout();
-
-			if (Realized.GetContainer(index) is not { } container)
-			{
-				return null;
-			}
-
-			container.BringIntoView();
-
-			UpdateLayout();
-
-			return Realized.GetContainer(index);
 		}
 		finally
 		{
 			_scrollToIndex = -1;
 		}
+
+		if (Realized.GetContainer(index) is not { } container)
+		{
+			return null;
+		}
+
+		double start = _heights.GetStart(Items, index);
+
+		// The heights just measured may have moved the item to the other side of the viewport, or into it.
+		_scrollViewer?.Offset += new Vector(0.0, start - expectedStart);
+
+		container.BringIntoView();
+
+		// The layout at the new place holds the item there, while those above it get measured.
+		_heldItem = new HeldContainer(container, start);
+
+		UpdateLayout();
+
+		_heldItem = null;
+
+		return Realized.GetContainer(index);
 	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Arranges a container at a place of the list.
+	/// </summary>
+	private static void ArrangeAt(
+		Control container,
+		double top,
+		double width)
+	{
+		container.Arrange(new Rect(
+			0.0,
+			top,
+			width,
+			container.DesiredSize.Height));
+	}
+
 	/// <summary>
 	/// Returns the item at the top of the viewport by the heights and the estimate, and where it starts against the
 	/// viewport; at the end of the list, the last item, which is then placed at the bottom of the viewport.
@@ -362,8 +530,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	}
 
 	/// <summary>
-	/// Returns the item that the others are laid out from: the one to bring into view, the one that comes to the place of
-	/// a removed anchor, the one shown at the top or, after a jump, the one the estimate gives.
+	/// Returns the item that the others are laid out from: the one to bring into view, the one to hold at a place of its own,
+	/// the one shown at the top or, after a jump, the one the estimate gives.
 	/// </summary>
 	private LayoutAnchor FindAnchor(
 		IReadOnlyList<object?> items,
@@ -380,16 +548,16 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 		}
 
 		if (viewportTop >= TopTolerance
-			&& _successor is { } successor
-			&& Realized.GetIndex(successor.Container) is >= 0 and int successorIndex)
+			&& _heldItem is { } held
+			&& Realized.GetIndex(held.Container) is >= 0 and int heldIndex)
 		{
 			return new()
 			{
-				Index = successorIndex,
+				Index = heldIndex,
 
-				// Seeded where the removed anchor was, so that the presenter holds the successor there.
+				// Seeded at that place, so that the presenter holds the item there.
 				IsSeeded = true,
-				Y = successor.Top - viewportTop
+				Y = held.Top - viewportTop
 			};
 		}
 
@@ -412,13 +580,11 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	}
 
 	/// <summary>
-	/// Returns the container that holds the focused element; <c>null</c> when the focus is not in a realized item.
+	/// Returns the container that holds <paramref name="visual" />; <c>null</c> when it is not in a realized item.
 	/// </summary>
-	private Control? FindFocusedContainer()
+	private Control? FindContainer(Visual? visual)
 	{
-		for (Visual? visual = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
-			visual is not null && visual != this;
-			visual = visual.GetVisualParent())
+		for (; visual is not null && visual != this; visual = visual.GetVisualParent())
 		{
 			if (visual is Control control && Realized.GetIndex(control) >= 0)
 			{
@@ -430,18 +596,39 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	}
 
 	/// <summary>
-	/// Returns the anchor of the scroll presenter when <paramref name="e" /> removes its item; <c>null</c> otherwise.
+	/// Returns the index of the header of the item at <paramref name="viewportTop" />; -1 when there is none.
 	/// </summary>
-	private Control? FindRemovedAnchor(NotifyCollectionChangedEventArgs e)
+	private int FindHeader(IReadOnlyList<object?> items, double viewportTop)
 	{
-		if (e.Action != NotifyCollectionChangedAction.Remove || _anchor is not { } anchor)
+		return _stickyHeader.FindIndex(items, _heights.IndexAt(items, viewportTop + PlaceTolerance));
+	}
+
+	/// <summary>
+	/// Returns the indexes of the items kept built out of view too: the header of the items at
+	/// <paramref name="viewportTop" /> and the item with the focus.
+	/// </summary>
+	private IEnumerable<int> FindItemsKeptBuilt(IReadOnlyList<object?> items, double viewportTop)
+	{
+		if (FindHeader(items, viewportTop) is >= 0 and int header)
 		{
-			return null;
+			yield return header;
 		}
 
-		int index = Realized.GetIndex(anchor);
+		if (FindContainer(TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual) is { } focused)
+		{
+			yield return Realized.GetIndex(focused);
+		}
+	}
 
-		return index >= e.OldStartingIndex && index < e.OldStartingIndex + e.OldItems!.Count ? anchor : null;
+	/// <summary>
+	/// Returns the anchor of the scroll presenter and its place when <paramref name="e" />, not applied yet, removes its item;
+	/// <c>null</c> otherwise.
+	/// </summary>
+	private HeldContainer? FindRemovedAnchor(NotifyCollectionChangedEventArgs e)
+	{
+		return _anchor is { } anchor && Realized.IsRemoved(anchor, e)
+			? new HeldContainer(anchor, anchor.Bounds.Top)
+			: null;
 	}
 
 	/// <summary>
@@ -502,8 +689,8 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	}
 
 	/// <summary>
-	/// Builds the items from the anchor down to the bottom of the viewport and up to its top, the focused one too, and
-	/// sends the rest to the pool.
+	/// Builds the items from the anchor down to the bottom of the viewport and up to its top, those kept built out of view
+	/// too, and sends the rest to the pool.
 	/// </summary>
 	private Size MeasureItems(IReadOnlyList<object?> items, Size availableSize)
 	{
@@ -522,7 +709,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			viewportTop,
 			viewportHeight);
 
-		_successor = null;
+		_heldItem = null;
 
 		int anchorIndex = anchor.Index;
 
@@ -567,13 +754,16 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			isSeededAnchor = true;
 		}
 
-		// The presenter follows only an item in view: one that ends above the viewport, as an item shorter than its estimate,
-		// leaves the role to the next one.
-		while (isSeededAnchor && anchorIndex < items.Count - 1 && GetBottom(anchorIndex, anchorY) < MinShownHeight)
+		// The presenter follows only an item in view and at its own place: one that ends above the viewport, as an item shorter
+		// than its estimate, or a header about to stick to the top edge leaves the role to the next one.
+		while ((isSeededAnchor && anchorIndex < items.Count - 1 && GetBottom(anchorIndex, anchorY) < MinShownHeight)
+			|| (anchorY < 0.0 && _stickyHeader.HeadsItems(items, anchorIndex)))
 		{
 			anchorY += Realize(anchorIndex);
 
 			anchorIndex++;
+
+			isSeededAnchor = true;
 		}
 
 		double y = anchorY;
@@ -602,18 +792,14 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 			y -= Realize(index);
 		}
 
-		if (isSeededAnchor && Realized.GetContainer(anchorIndex) is { } seeded)
+		foreach (int index in FindItemsKeptBuilt(items, _heights.GetStart(items, anchorIndex) - anchorY))
 		{
-			seeded.Arrange(new Rect(
-				0.0,
-				oldAnchorTop,
-				availableSize.Width,
-				seeded.DesiredSize.Height));
+			_ = Realize(index);
 		}
 
-		if (FindFocusedContainer() is { } focused)
+		if (isSeededAnchor && Realized.GetContainer(anchorIndex) is { } seeded)
 		{
-			_ = Realize(Realized.GetIndex(focused));
+			ArrangeAt(seeded, oldAnchorTop, availableSize.Width);
 		}
 
 		foreach (Control container in Realized.Containers.Where(x => !kept.Contains(x)).ToArray())
@@ -625,9 +811,13 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 
 		SetAnchor(isPresenterAnchor ? Realized.GetContainer(anchorIndex) : null);
 
+		double anchorMove = isPresenterAnchor ? _heights.GetStart(items, anchorIndex) - oldAnchorTop : 0.0;
+
+		_anchoredViewportTop = viewportTop + anchorMove;
+
 		// The presenter keeps its anchor in place only while it arranges the panel itself, which a layout that keeps the
 		// size of the panel does not make it do.
-		if (isPresenterAnchor && Math.Abs(_heights.GetStart(items, anchorIndex) - oldAnchorTop) > PlaceTolerance)
+		if (Math.Abs(anchorMove) > PlaceTolerance)
 		{
 			InvalidateArrangeUpToPresenter();
 		}

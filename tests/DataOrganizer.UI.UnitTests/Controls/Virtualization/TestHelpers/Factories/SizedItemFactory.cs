@@ -34,6 +34,11 @@ internal static class SizedItemFactory
 	}
 
 	/// <summary>
+	/// Returns a header of a height.
+	/// </summary>
+	public static SizedHeader CreateSizedHeader(double height = 10.0) => new() { Height = height };
+
+	/// <summary>
 	/// Returns an item of a height.
 	/// </summary>
 	public static SizedItem CreateSizedItem(double height = 10.0) => new() { Height = height };
@@ -60,6 +65,17 @@ internal static class SizedItemFactory
 
 			return border;
 		});
+	}
+
+	/// <summary>
+	/// Returns the items of sections: in each a header of a height, then one item for each of the other heights, in order.
+	/// </summary>
+	public static SizedItem[] CreateSizedSections(
+		int count,
+		double headerHeight,
+		params IEnumerable<double> heights)
+	{
+		return [.. Enumerable.Range(0, count).SelectMany(_ => CreateSizedItems(heights).Prepend(CreateSizedHeader(headerHeight)))];
 	}
 	#endregion
 }

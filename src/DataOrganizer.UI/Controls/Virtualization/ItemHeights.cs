@@ -109,6 +109,11 @@ internal sealed class ItemHeights
 	}
 
 	/// <summary>
+	/// Height of the item at <paramref name="index" />.
+	/// </summary>
+	public double GetHeight(IReadOnlyList<object?> items, int index) => GetStart(items, index + 1) - GetStart(items, index);
+
+	/// <summary>
 	/// Distance from the top of the list to the top edge of the item at <paramref name="index" />.
 	/// </summary>
 	public double GetStart(IReadOnlyList<object?> items, int index)

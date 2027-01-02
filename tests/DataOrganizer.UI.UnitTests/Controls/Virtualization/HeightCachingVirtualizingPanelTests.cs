@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation.Peers;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -30,6 +31,16 @@ internal sealed class HeightCachingVirtualizingPanelTests
 {
 	#region Data
 	/// <summary>
+	/// Height of the items and of the headers of a list of even ones, where the estimate is the height itself.
+	/// </summary>
+	private const double EvenHeight = 30.0;
+
+	/// <summary>
+	/// Height of a header, above the average of the items, so that one that is not measured yet takes another height.
+	/// </summary>
+	private const double HeaderHeight = 60.0;
+
+	/// <summary>
 	/// Number of the items in the list.
 	/// </summary>
 	private const int ItemCount = 100;
@@ -38,6 +49,11 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	/// Distance by which a step of a scroll moves the list.
 	/// </summary>
 	private const double ScrollStep = 30.0;
+
+	/// <summary>
+	/// Number of the items below each header.
+	/// </summary>
+	private const int SectionItemCount = 30;
 
 	/// <summary>
 	/// Index of the item at the top of a list scrolled into its depth; it is high enough to be the only item near the top
@@ -64,9 +80,79 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	/// Heights of the items, five different ones in turn.
 	/// </summary>
 	private static readonly double[] Heights = [.. Enumerable.Range(0, ItemCount).Select(static x => 20.0 + (15.0 * (x % 5)))];
+
+	/// <summary>
+	/// Heights of the items below each header, in all higher than the window; the last one is lower than the header.
+	/// </summary>
+	private static readonly double[] SectionHeights = [.. Enumerable.Range(0, SectionItemCount).Select(static x => 80.0 - (15.0 * (x % 5)))];
 	#endregion
 
 	#region Methods
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ArrangeOverride" />: a header brought to its own place at the top edge, where at
+	/// a fractional display scale it starts up to a rounding error, is not held, nor is the one above it.
+	/// </summary>
+	[AvaloniaTest]
+	public void ArrangeOverride_Holds_No_Header_While_One_Starts_At_The_Top([Values(1.25, 1.5, 1.75)] double scale)
+	{
+		// Arrange
+		double[] heights = [21.0, 21.0, 21.0];
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(60, 21.0, heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		window.SetRenderScaling(scale);
+
+		window.UpdateLayout();
+
+		// The layout gives an item whole device pixels.
+		double height = Math.Ceiling(21.0 * scale) / scale;
+
+		List<int> misses = [];
+
+		// Act
+		for (int section = 1; section <= 50; section++)
+		{
+			int index = section * (heights.Length + 1);
+
+			scrollViewer.Offset = new Vector(0.0, (index + 2) * height);
+
+			scrollViewer.UpdateLayout();
+
+			list
+				.ContainerFromIndex(index)!
+				.BringIntoView();
+
+			scrollViewer.UpdateLayout();
+
+			if (list.GetRealizedContainers().Any(static x => x.Classes.Contains(":sticky")))
+			{
+				misses.Add(section);
+			}
+		}
+
+		// Assert
+		misses
+			.Should()
+			.HaveCount(0);
+	}
+
 	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.ArrangeOverride" />: each item starts where the heights of the items above it
 	/// end.
@@ -98,6 +184,227 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		tops
 			.Should()
 			.Equal(0.0, 20.0, 55.0, 105.0, 170.0);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ArrangeOverride" />: the header of the items at the top is held at the top
+	/// edge, goes out above it as the next header comes, and is back at its own place once that is in view.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(-50.0, 50.0, false)]
+	[TestCase(400.0, 0.0, true)]
+	[TestCase(920.0, -20.0, true)]
+	public void ArrangeOverride_Places_The_Header_Of_The_Items_At_The_Top(
+		double distance,
+		double expectedTop,
+		bool isSticky)
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		const double headerStart = headerIndex * EvenHeight;
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(4, EvenHeight, Enumerable.Repeat(EvenHeight, SectionItemCount)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// The header is held before the act, so the first case brings it back.
+		scrollViewer.Offset = new Vector(0.0, headerStart + 100.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		scrollViewer.Offset = new Vector(0.0, headerStart + distance);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex)
+			.Should()
+			.Be(expectedTop);
+
+		list.ContainerFromIndex(headerIndex)!.Classes.Contains(":sticky")
+			.Should()
+			.Be(isSticky);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ArrangeOverride" />: a container that was held at the top and now shows
+	/// another header at its own place is not marked as held.
+	/// </summary>
+	[AvaloniaTest]
+	public void ArrangeOverride_Takes_The_Mark_Off_A_Header_That_Shows_Another_Item()
+	{
+		// Arrange
+		const int sectionLength = SectionItemCount + 1;
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(10, EvenHeight, Enumerable.Repeat(EvenHeight, SectionItemCount)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.Offset = new Vector(0.0, 400.0);
+
+		scrollViewer.UpdateLayout();
+
+		Control held = list.ContainerFromIndex(0)!;
+
+		// A jump builds the header it comes to before the one it leaves goes to the pool.
+		scrollViewer.Offset = new Vector(0.0, (3 * sectionLength * EvenHeight) + 400.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		// The header of the sixth section is in the middle of the window.
+		scrollViewer.Offset = new Vector(0.0, (5 * sectionLength * EvenHeight) - (WindowHeight / 2.0));
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		list.IndexFromContainer(held)
+			.Should()
+			.Be(5 * sectionLength);
+
+		held.Classes
+			.Should()
+			.NotContain(":sticky");
+
+		held.ZIndex
+			.Should()
+			.Be(0);
+	}
+
+	/// <summary>
+	/// <see cref="Control.RequestBringIntoViewEvent" />: a request for a held header that comes while a layout waits builds no
+	/// items between its place and the shown ones, of which there may be thousands.
+	/// </summary>
+	[AvaloniaTest]
+	public void BringIntoView_Of_A_Held_Header_Before_A_Layout_Builds_Only_The_Shown_Items()
+	{
+		// Arrange
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(1, EvenHeight, Enumerable.Repeat(EvenHeight, 1000)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		int count = list
+			.GetRealizedContainers()
+			.Count();
+
+		scrollViewer.Offset = new Vector(0.0, 900 * EvenHeight);
+
+		scrollViewer.UpdateLayout();
+
+		sut.InvalidateMeasure();
+
+		// Act
+		list
+			.ContainerFromIndex(0)!
+			.BringIntoView();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		// The shown items before and after the act, each with one more at an edge, and the header.
+		sut.Children.Count
+			.Should()
+			.BeLessThanOrEqualTo((2 * count) + 3);
+	}
+
+	/// <summary>
+	/// <see cref="Control.RequestBringIntoViewEvent" />: a header held at the top comes into view at its own place, also when the
+	/// items between that place and the shown ones are not measured yet.
+	/// </summary>
+	[AvaloniaTest]
+	public void BringIntoView_Of_A_Held_Header_Leads_To_Its_Own_Place()
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(8, HeaderHeight, SectionHeights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		// The first item of the section lies above the shown ones and is not built; the third one is still shown after the act.
+		list.ScrollIntoView(headerIndex + 3);
+
+		// Act
+		list
+			.ContainerFromIndex(headerIndex)!
+			.BringIntoView();
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex)
+			.Should()
+			.Be(0.0);
+
+		FindTop(list, scrollViewer, headerIndex + 1)
+			.Should()
+			.Be(HeaderHeight);
 	}
 
 	/// <summary>
@@ -133,6 +440,46 @@ internal sealed class HeightCachingVirtualizingPanelTests
 		list.IndexFromContainer((Control)next!)
 			.Should()
 			.Be(7);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.GetControl" />: the first item, a header held at the top over its items,
+	/// comes into view at its own place, the very start of the list.
+	/// </summary>
+	[AvaloniaTest]
+	public void GetControl_First_Shows_A_Held_Header_At_Its_Own_Place()
+	{
+		// Arrange
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(2, HeaderHeight, SectionHeights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		ScrollToItem(list, scrollViewer, 15);
+
+		// Act
+		_ = ((INavigableContainer)sut).GetControl(NavigationDirection.First, null, false);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be(0.0);
 	}
 
 	/// <summary>
@@ -761,6 +1108,123 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: a scroll that takes a header off its own place moves its
+	/// items by the step exactly, also when it measures an item that comes into view.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Moves_The_Items_By_The_Step_As_A_Header_Leaves_Its_Place()
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(8, HeaderHeight, SectionHeights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		list.ScrollIntoView(headerIndex);
+
+		// Act
+		// The first item that is not built yet starts 10 px below the window.
+		scrollViewer.Offset += new Vector(0.0, 12.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex)
+			.Should()
+			.Be(0.0);
+
+		FindTop(list, scrollViewer, headerIndex + 1)
+			.Should()
+			.Be(HeaderHeight - 12.0);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: a scroll through sections moves the items at their own
+	/// places by the step exactly, also as a header leaves its place for the top edge, goes out or comes back while other
+	/// items get measured.
+	/// </summary>
+	[AvaloniaTest]
+	public void MeasureOverride_Moves_The_Items_By_The_Step_Under_The_Headers([Values(-7.0, 7.0)] double step)
+	{
+		// Arrange
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(3, HeaderHeight, SectionHeights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		if (step < 0.0)
+		{
+			scrollViewer.ScrollToEnd();
+
+			scrollViewer.UpdateLayout();
+		}
+
+		List<string> misses = [];
+
+		// Act
+		for (int count = 0; count < 1000; count++)
+		{
+			double offset = scrollViewer.Offset.Y + step;
+
+			if (offset < 0.0 || offset > scrollViewer.Extent.Height - scrollViewer.Viewport.Height)
+			{
+				break;
+			}
+
+			Dictionary<int, double> tops = FindOwnTops(list, scrollViewer);
+
+			scrollViewer.Offset = new Vector(0.0, offset);
+
+			scrollViewer.UpdateLayout();
+
+			Dictionary<int, double> movedTops = FindOwnTops(list, scrollViewer);
+
+			misses.AddRange(tops
+				.Where(x => movedTops.TryGetValue(x.Key, out double moved) && Math.Abs(moved - x.Value + step) > 0.5)
+				.Select(x => $"at {offset} item {x.Key}: {x.Value} to {movedTops[x.Key]}"));
+		}
+
+		// Assert
+		misses
+			.Should()
+			.HaveCount(0);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.MeasureOverride" />: a scroll up from the depth of the list moves the shown
 	/// items by the step exactly, though the items above get measured on the way, and ends with item 0 at the very top.
 	/// </summary>
@@ -1259,6 +1723,57 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: a section inserted above leaves the item at the top and the
+	/// header that goes out over it where they are.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnItemsChanged_Insert_Above_Keeps_The_Items_Under_The_Header_In_Place()
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		AvaloniaList<SizedItem> items = [.. SizedItemFactory.CreateSizedSections(3, HeaderHeight, SectionHeights)];
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		// The last item of the section is lower than the header, which then starts above it.
+		ScrollToItem(list, scrollViewer, headerIndex + SectionItemCount);
+
+		SizedItem[] inserted = SizedItemFactory.CreateSizedSections(1, HeaderHeight, 20.0, 20.0);
+
+		// Act
+		items.InsertRange(0, inserted);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex + SectionItemCount + inserted.Length)
+			.Should()
+			.Be(-WithinOffset);
+
+		FindTop(list, scrollViewer, headerIndex + inserted.Length)
+			.Should()
+			.Be(SectionHeights[^1] - WithinOffset - HeaderHeight);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: an item inserted above the top leaves the item at the
 	/// top where it is.
 	/// </summary>
@@ -1505,6 +2020,54 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: a header whose items fill the whole window stays at the
+	/// top when they all go, as an object that is collapsed, and the next header comes right below it.
+	/// </summary>
+	[AvaloniaTest]
+	public void OnItemsChanged_Removal_Of_The_Items_Under_The_Header_Leaves_It_At_The_Top()
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		AvaloniaList<SizedItem> items = [.. SizedItemFactory.CreateSizedSections(8, HeaderHeight, SectionHeights)];
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		ScrollToItem(list, scrollViewer, TopIndex);
+
+		// Act
+		items.RemoveRange(headerIndex + 1, SectionItemCount);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex)
+			.Should()
+			.Be(0.0);
+
+		FindTop(list, scrollViewer, headerIndex + 1)
+			.Should()
+			.Be(HeaderHeight);
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.OnItemsChanged" />: the item at the top, removed or put back further down at
 	/// once as a drop does, gives its place on the screen to the next item.
 	/// </summary>
@@ -1667,6 +2230,53 @@ internal sealed class HeightCachingVirtualizingPanelTests
 	}
 
 	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.OnKeyDown" />: a page is as high as the window without the header held at the
+	/// top, so no item passes under it unseen.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(PhysicalKey.PageDown, 1.0)]
+	[TestCase(PhysicalKey.PageUp, -1.0)]
+	public void OnKeyDown_Scrolls_By_A_Page_Without_The_Header(PhysicalKey key, double direction)
+	{
+		// Arrange
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(4, EvenHeight, Enumerable.Repeat(EvenHeight, SectionItemCount)),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Window window = Show(scrollViewer);
+
+		scrollViewer.Offset = new Vector(0.0, TopIndex * EvenHeight);
+
+		scrollViewer.UpdateLayout();
+
+		// An item wholly in view, which the focus does not move.
+		((ItemViewDecorator)list.ContainerFromIndex(TopIndex + 3)!)
+			.Child!
+			.Focus();
+
+		// Act
+		window.KeyPressQwerty(key, RawInputModifiers.None);
+
+		// Assert
+		scrollViewer.Offset.Y
+			.Should()
+			.Be((TopIndex * EvenHeight) + (direction * (scrollViewer.Viewport.Height - EvenHeight)));
+	}
+
+	/// <summary>
 	/// <see cref="HeightCachingVirtualizingPanel.ScrollIntoView" />: a far item is built and brought into the viewport, and
 	/// the lookups of the containers agree on it.
 	/// </summary>
@@ -1714,9 +2324,154 @@ internal sealed class HeightCachingVirtualizingPanelTests
 			.Should()
 			.BeNull();
 	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ScrollIntoView" />: an item above the viewport comes to its top edge, though the
+	/// heights measured on the way move the item down into the viewport or below it.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollIntoView_Shows_An_Item_Above_At_The_Top_Edge([Values(460, 480)] int index)
+	{
+		// Arrange
+		// The list takes 20 px for an item until it measures the higher ones, which the scroll into view meets first: the new
+		// average moves the items there by about 900 px.
+		double[] heights = [.. Enumerable.Repeat(20.0, index), .. Enumerable.Repeat(30.0, 20), .. Enumerable.Repeat(20.0, 500)];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedItems(heights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.Offset = new Vector(0.0, 10000.0);
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		list.ScrollIntoView(index);
+
+		// Assert
+		FindTop(list, scrollViewer, index)
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ScrollIntoView" />: an item above the viewport comes right under the header
+	/// held at the top, though neither the header nor the item between them is measured yet.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollIntoView_Shows_An_Item_Above_Right_Under_The_Header()
+	{
+		// Arrange
+		const int headerIndex = SectionItemCount + 1;
+
+		HeightCachingVirtualizingPanel sut = new()
+		{
+			StickyHeaderType = typeof(SizedHeader)
+		};
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = SizedItemFactory.CreateSizedSections(8, HeaderHeight, SectionHeights),
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		scrollViewer.ScrollToEnd();
+
+		scrollViewer.UpdateLayout();
+
+		// Act
+		list.ScrollIntoView(headerIndex + 2);
+
+		// Assert
+		FindTop(list, scrollViewer, headerIndex + 2)
+			.Should()
+			.Be(HeaderHeight);
+
+		FindTop(list, scrollViewer, headerIndex)
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
+	/// <see cref="HeightCachingVirtualizingPanel.ScrollIntoView" />: an item just added in view needs no scroll, and the next
+	/// jump then builds no items between it and the place it comes to, of which there may be thousands.
+	/// </summary>
+	[AvaloniaTest]
+	public void ScrollIntoView_Without_A_Scroll_Leaves_The_Next_Jump_Alone()
+	{
+		// Arrange
+		ObservableCollection<SizedItem> items = [.. SizedItemFactory.CreateSizedItems(Enumerable.Repeat(EvenHeight, 1000))];
+
+		HeightCachingVirtualizingPanel sut = new();
+
+		TypeRecyclingItemsControl list = new()
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(() => sut),
+			ItemsSource = items,
+			ItemTemplate = SizedItemFactory.CreateSizedItemTemplate()
+		};
+
+		ScrollViewer scrollViewer = new()
+		{
+			Content = list
+		};
+
+		Show(scrollViewer);
+
+		int count = list
+			.GetRealizedContainers()
+			.Count();
+
+		items.Insert(2, SizedItemFactory.CreateSizedItem(EvenHeight));
+
+		list.ScrollIntoView(2);
+
+		// Act
+		scrollViewer.Offset = new Vector(0.0, 900 * EvenHeight);
+
+		scrollViewer.UpdateLayout();
+
+		// Assert
+		// The shown items before and after the act, each with one more at an edge, and the added one.
+		sut.Children.Count
+			.Should()
+			.BeLessThanOrEqualTo((2 * count) + 3);
+	}
 	#endregion
 
 	#region Helpers
+	/// <summary>
+	/// Returns the distance from the top of <paramref name="scrollViewer" /> to the top edge of each shown item at its own
+	/// place, by the index of the item.
+	/// </summary>
+	private static Dictionary<int, double> FindOwnTops(ItemsControl list, ScrollViewer scrollViewer)
+	{
+		return list
+			.GetRealizedContainers()
+			.Where(static x => !x.Classes.Contains(":sticky"))
+			.ToDictionary(list.IndexFromContainer, x => x.TranslatePoint(default, scrollViewer)!.Value.Y);
+	}
+
 	/// <summary>
 	/// Distance from the top of <paramref name="scrollViewer" /> to the top edge of the item at <paramref name="index" />;
 	/// <c>null</c> while no container is built for it.

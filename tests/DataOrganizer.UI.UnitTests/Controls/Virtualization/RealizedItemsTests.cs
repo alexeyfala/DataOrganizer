@@ -116,6 +116,83 @@ internal sealed class RealizedItemsTests
 	}
 
 	/// <summary>
+	/// <see cref="RealizedItems.IsRemoved" />: a container keeps an item that only moves.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsRemoved_Is_False_For_A_Moved_Item()
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(10.0, 20.0);
+
+		Border container = new();
+
+		RealizedItems sut = new();
+
+		sut.Add(container, 1, items[1]);
+
+		// Act
+		bool isRemoved = sut.IsRemoved(container, new NotifyCollectionChangedEventArgs(
+			NotifyCollectionChangedAction.Move,
+			items[1],
+			0,
+			1));
+
+		// Assert
+		isRemoved
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="RealizedItems.IsRemoved" />: a container that is not built for an item loses none.
+	/// </summary>
+	[AvaloniaTest]
+	public void IsRemoved_Is_False_For_An_Unknown_Container()
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(10.0);
+
+		RealizedItems sut = new();
+
+		sut.Add(new Border(), 0, items[0]);
+
+		// Act
+		bool isRemoved = sut.IsRemoved(new Border(), new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, items[0], 0));
+
+		// Assert
+		isRemoved
+			.Should()
+			.BeFalse();
+	}
+
+	/// <summary>
+	/// <see cref="RealizedItems.IsRemoved" />: a container loses its item by a removal of that item, not of a neighbour.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(0, false)]
+	[TestCase(1, true)]
+	[TestCase(2, false)]
+	public void IsRemoved_Tells_A_Removal_Of_The_Item(int index, bool expected)
+	{
+		// Arrange
+		SizedItem[] items = SizedItemFactory.CreateSizedItems(10.0, 20.0, 30.0);
+
+		Border container = new();
+
+		RealizedItems sut = new();
+
+		sut.Add(container, 1, items[1]);
+
+		// Act
+		bool isRemoved = sut.IsRemoved(container, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, items[index], index));
+
+		// Assert
+		isRemoved
+			.Should()
+			.Be(expected);
+	}
+
+	/// <summary>
 	/// <see cref="RealizedItems.Remove" />: a removed container is found neither by itself nor by its index.
 	/// </summary>
 	[AvaloniaTest]

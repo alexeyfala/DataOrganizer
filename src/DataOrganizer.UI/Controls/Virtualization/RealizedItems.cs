@@ -47,6 +47,19 @@ internal sealed class RealizedItems
 	public int GetIndex(Control container) => _items.TryGetValue(container, out RealizedItem item) ? item.Index : -1;
 
 	/// <summary>
+	/// Whether the change <paramref name="e" />, not applied yet, removes the item of <paramref name="container" />.
+	/// </summary>
+	public bool IsRemoved(Control container, NotifyCollectionChangedEventArgs e)
+	{
+		return e.Action == NotifyCollectionChangedAction.Remove
+			&& GetIndex(container) is >= 0 and int index
+			&& GetIndexAfterRemoval(
+				index,
+				e.OldStartingIndex,
+				e.OldItems!.Count) < 0;
+	}
+
+	/// <summary>
 	/// Forgets a container.
 	/// </summary>
 	public void Remove(Control container) => _items.Remove(container);

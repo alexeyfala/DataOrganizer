@@ -534,6 +534,74 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchView" />: a click on the row of an object held at the top over its matches selects it and leads
+	/// to its own place, also when it has the focus already.
+	/// </summary>
+	[AvaloniaTest]
+	public void Click_On_The_Held_Row_Of_An_Object_Leads_To_Its_Place([Values] bool isFocused)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut, height: 300.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ListBox list = sut.ContentSearchResults;
+
+		ContentSearchRowViewModelBase row = viewModel.Results.Rows[6];
+
+		if (isFocused)
+		{
+			window.Click(list.ContainerFromItem(row)!);
+		}
+
+		list.Scroll!.Offset = new Vector(0.0, 1000.0);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.Click(list.ContainerFromItem(row)!);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		list.SelectedItem
+			.Should()
+			.BeSameAs(row);
+
+		FindTop(list, row)
+			.Should()
+			.Be(0.0);
+
+		FindTop(list, viewModel.Results.Rows[7])
+			.Should()
+			.Be(list.ContainerFromItem(row)!.Bounds.Height);
+	}
+
+	/// <summary>
 	/// <see cref="RecordMatchCommandsViewModel.OpenLinkCommand" />: a click on the mask of a hidden link opens the link, in
 	/// a record with a key and without one.
 	/// </summary>
@@ -591,11 +659,90 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
-	/// <see cref="ContentSearchResultsViewModel.CollapseAllCommand" />: the object at the top of the list stays there, and the
-	/// selected object stays selected.
+	/// <see cref="ContentSearchResultsViewModel.ToggleExpandedCommand" />: a click on the arrow of the row held at the top over
+	/// its matches, or a double click on the row, collapses the object and leaves its row at the top.
 	/// </summary>
 	[AvaloniaTest]
-	public void CollapseAllCommand_Holds_The_Object_At_The_Top()
+	public void Clicks_On_The_Held_Row_Of_An_Object_Collapse_It([Values] bool onArrow)
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut, height: 300.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ListBox list = sut.ContentSearchResults;
+
+		ContentSearchRowViewModelBase row = viewModel.Results.Rows[6];
+
+		list.Scroll!.Offset = new Vector(0.0, 1000.0);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control container = list.ContainerFromItem(row)!;
+
+		ToggleButton arrow = container
+			.GetVisualDescendants()
+			.OfType<ToggleButton>()
+			.Single();
+
+		// Act
+		if (onArrow)
+		{
+			window.Click(arrow);
+		}
+		else
+		{
+			window.Click(container);
+
+			window.Click(container);
+		}
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		viewModel.Results.Rows
+			.Should()
+			.HaveCount(108);
+
+		FindTop(list, row)
+			.Should()
+			.Be(0.0);
+
+		FindTop(list, viewModel.Results.Rows[7])
+			.Should()
+			.Be(container.Bounds.Height);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.CollapseAllCommand" />: the object at the top of the list stays there, also when
+	/// its matches fill the whole list, and the selected object stays selected.
+	/// </summary>
+	[AvaloniaTest]
+	public void CollapseAllCommand_Holds_The_Object_At_The_Top([Values(5, 100)] int matchCount)
 	{
 		// Arrange
 		using AutoMock mock = AutoMock.GetLoose();
@@ -613,13 +760,14 @@ internal sealed class ContentSearchViewTests
 		viewModel
 			.Results
 			.Add(SearchResultFactory.CreateContentSearchReport(results:
-				[.. Enumerable.Range(0, 200).Select(static _ => SearchResultFactory.CreateObjectSearchResult(matchCount: 5))]));
+				[.. Enumerable.Range(0, 200).Select(_ => SearchResultFactory.CreateObjectSearchResult(matchCount: matchCount))]));
 
 		Dispatcher
 			.UIThread
 			.RunJobs();
 
-		ContentSearchRowViewModelBase selected = viewModel.Results.Rows[600];
+		// The row of an object in the middle of the list.
+		ContentSearchRowViewModelBase selected = viewModel.Results.Rows[100 * (matchCount + 1)];
 
 		sut
 			.ContentSearchResults
@@ -1578,6 +1726,74 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchResultsViewModel.RemoveDeleted" />: the row held at the top goes with its object, and the next
+	/// object takes its place.
+	/// </summary>
+	[AvaloniaTest]
+	public void RemoveDeleted_Gives_The_Place_Of_The_Held_Row_To_The_Next_Object()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose(static builder => builder
+			.RegisterType<InlineDispatcherAccessor>()
+			.As<IDispatcherAccessor>());
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		HeadlessWindow.Show(sut, height: 300.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ListBox list = sut.ContentSearchResults;
+
+		ContentSearchRowViewModelBase row = viewModel.Results.Rows[6];
+
+		ContentSearchRowViewModelBase next = viewModel.Results.Rows[107];
+
+		// The last matches of the object and the row of the next one are in view.
+		list.ScrollIntoView(110);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		Control held = list.ContainerFromItem(row)!;
+
+		// Act
+		viewModel
+			.Results
+			.RemoveDeleted(new HashSet<Guid> { row.Item.Id });
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		held.IsAttachedToVisualTree()
+			.Should()
+			.BeFalse();
+
+		FindTop(list, next)
+			.Should()
+			.Be(0.0);
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchResultsViewModel.HideValues" />: a value hidden in the editor leaves the elements of its row, what
 	/// they show, their tips and their names for UI Automation.
 	/// </summary>
@@ -1924,6 +2140,57 @@ internal sealed class ContentSearchViewTests
 	}
 
 	/// <summary>
+	/// <see cref="ContentSearchView" />: while the matches of an object are scrolled through, its row lies over them at the top
+	/// of the list and takes the pointer there.
+	/// </summary>
+	[AvaloniaTest]
+	public void Scroll_Of_The_Results_Keeps_The_Row_Of_The_Object_Over_Its_Matches()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut, height: 300.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ListBox list = sut.ContentSearchResults;
+
+		ContentSearchRowViewModelBase row = viewModel.Results.Rows[6];
+
+		// Act
+		list.Scroll!.Offset = new Vector(0.0, 1000.0);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		window.MouseMove(((Visual)list.Scroll).TranslatePoint(new Point(100.0, 10.0), window)!.Value);
+
+		list.ContainerFromItem(row)!.IsPointerOver
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ContentSearchView" />: a scrolled list shows the rows it comes to in the views built for the rows it has
 	/// left, each with the text of its new row.
 	/// </summary>
@@ -2045,6 +2312,71 @@ internal sealed class ContentSearchViewTests
 		sut.ContentSearchResults.SelectedItem
 			.Should()
 			.BeSameAs(selected);
+	}
+
+	/// <summary>
+	/// <see cref="ContentSearchView" />: Tab to the row of an object held at the top over its matches leads to its own place.
+	/// </summary>
+	[AvaloniaTest]
+	public void Tab_To_The_Held_Row_Of_An_Object_Leads_To_Its_Place()
+	{
+		// Arrange
+		using AutoMock mock = AutoMock.GetLoose();
+
+		ContentSearchViewModel viewModel = mock.Create<ContentSearchViewModel>();
+
+		ContentSearchView sut = new() { DataContext = viewModel };
+
+		Window window = HeadlessWindow.Show(sut, height: 300.0);
+
+		viewModel
+			.Results
+			.Begin(TextQueryFactory.CreateTextQuery());
+
+		viewModel
+			.Results
+			.Add(SearchResultFactory.CreateContentSearchReport(
+				ContentSearchState.Completed,
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 5),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100),
+				SearchResultFactory.CreateObjectSearchResult(matchCount: 100)));
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		ListBox list = sut.ContentSearchResults;
+
+		ContentSearchRowViewModelBase row = viewModel.Results.Rows[6];
+
+		// Tab comes back to the row that had the focus last.
+		window.Click(list.ContainerFromItem(row)!);
+
+		sut
+			.ContentSearchClose
+			.Focus();
+
+		list.Scroll!.Offset = new Vector(0.0, 1000.0);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Act
+		window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		list.ContainerFromItem(row)!.IsFocused
+			.Should()
+			.BeTrue();
+
+		FindTop(list, viewModel.Results.Rows[7])
+			.Should()
+			.Be(list.ContainerFromItem(row)!.Bounds.Height);
 	}
 
 	/// <summary>
@@ -2195,6 +2527,18 @@ internal sealed class ContentSearchViewTests
 			.GetVisualDescendants()
 			.OfType<Grid>()
 			.First();
+	}
+
+	/// <summary>
+	/// Distance from the top edge of the list to the top edge of a shown row.
+	/// </summary>
+	private static double FindTop(ListBox list, ContentSearchRowViewModelBase row)
+	{
+		return list
+			.ContainerFromItem(row)!
+			.TranslatePoint(default, (Visual)list.Scroll!)!
+			.Value
+			.Y;
 	}
 
 	/// <summary>

@@ -232,7 +232,7 @@
 
 			<ListBox.ItemsPanel>
 				<ItemsPanelTemplate>
-					<virtualizationControls:HeightCachingVirtualizingPanel />
+					<virtualizationControls:HeightCachingVirtualizingPanel StickyHeaderType="{x:Type contentSearch:FoundObjectRowViewModel}" />
 				</ItemsPanelTemplate>
 			</ListBox.ItemsPanel>
 
@@ -244,6 +244,20 @@
 					<Setter Property="AutomationProperties.Name" Value="{Binding Name, Mode=OneWay}" />
 					<Setter Property="MinHeight" Value="0.0" />
 					<Setter Property="Padding" Value="6.0,2.0" />
+				</Style>
+
+				<!--
+					The row of an object that stays at the top edge lies over the rows that pass under it. Only a shadow sets it apart:
+					a border would change its height. The shadow is on the part of the template, as an effect on the row would change
+					the look of its text.
+				-->
+				<Style Selector="ListBoxItem:sticky">
+					<Setter Property="Background" Value="{StaticResource MaterialPaperBrush}" />
+					<Setter Property="ClipToBounds" Value="False" />
+
+					<Style Selector="^ /template/ Border#PART_RootBorder">
+						<Setter Property="BoxShadow" Value="0 2 5 0 #80000000" />
+					</Style>
 				</Style>
 
 				<!--  Takes one step of the shift of the rows with its margin: an icon stands under the text of the row that owns it.  -->
