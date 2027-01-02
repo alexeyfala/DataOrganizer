@@ -6,8 +6,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -57,7 +59,7 @@ internal sealed class GlobalExceptionHandler : IDisposable, IGlobalExceptionHand
 	/// Handles <see cref="AppDomain.UnhandledException" />.
 	/// </summary>
 	[ExcludeFromCodeCoverage(Justification = "Raising the event would end the test process")]
-	private void CurrentDomain_UnhandledException(object? sender, UnhandledExceptionEventArgs e)
+	private void CurrentDomain_UnhandledException(UnhandledExceptionEventArgs e)
 	{
 		HandleException((Exception)e.ExceptionObject);
 	}
@@ -65,7 +67,7 @@ internal sealed class GlobalExceptionHandler : IDisposable, IGlobalExceptionHand
 	/// <summary>
 	/// Handles <see cref="TaskScheduler.UnobservedTaskException" />.
 	/// </summary>
-	private void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+	private void TaskScheduler_UnobservedTaskException(UnobservedTaskExceptionEventArgs e)
 	{
 		// Stryker disable once Statement : the flag changes nothing without the policy that ends the process
 		e.SetObserved();
@@ -102,18 +104,26 @@ internal sealed class GlobalExceptionHandler : IDisposable, IGlobalExceptionHand
 	/// <inheritdoc />
 	public void StartMonitoring()
 	{
-		// Stryker disable once Assignment : raising the event would end the test process
-		AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+		// By default a subscription ended on another thread only posts its end to the context of the subscriber.
+		IScheduler scheduler = Scheduler.Immediate;
 
-		TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
+		Observable
+			.FromEventPattern<UnhandledExceptionEventHandler, UnhandledExceptionEventArgs>(
+				// Stryker disable once Assignment : raising the event would end the test process
+				static x => AppDomain.CurrentDomain.UnhandledException += x,
+				// Stryker disable once Assignment : raising the event would end the test process
+				static x => AppDomain.CurrentDomain.UnhandledException -= x,
+				scheduler)
+			.Subscribe(x => CurrentDomain_UnhandledException(x.EventArgs))
+			.DisposeWith(_disposables);
 
-		Disposable.Create(() =>
-		{
-			// Stryker disable once Assignment : raising the event would end the test process
-			AppDomain.CurrentDomain.UnhandledException -= CurrentDomain_UnhandledException;
-
-			TaskScheduler.UnobservedTaskException -= TaskScheduler_UnobservedTaskException;
-		}).DisposeWith(_disposables);
+		Observable
+			.FromEventPattern<UnobservedTaskExceptionEventArgs>(
+				static x => TaskScheduler.UnobservedTaskException += x,
+				static x => TaskScheduler.UnobservedTaskException -= x,
+				scheduler)
+			.Subscribe(x => TaskScheduler_UnobservedTaskException(x.EventArgs))
+			.DisposeWith(_disposables);
 	}
 
 	/// <summary>

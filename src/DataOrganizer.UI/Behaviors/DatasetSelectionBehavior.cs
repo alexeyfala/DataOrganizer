@@ -5,7 +5,10 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using System;
 using System.Linq;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors;
 
@@ -40,11 +43,16 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 		.Register<DatasetSelectionBehavior, DatasetRecordBase?>(name: nameof(SelectedRecord));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		PointerUpdateKind button = e
 			.GetCurrentPoint(null)
@@ -89,11 +97,13 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 		base.OnAttached();
 
 		// Tunnel with handled events too: the buttons of a record and the header of a group take their presses.
-		AssociatedObject?.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel,
-			handledEventsToo: true);
+		AssociatedObject?
+			.GetObservable(
+				InputElement.PointerPressedEvent,
+				RoutingStrategies.Tunnel,
+				handledEventsToo: true)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -101,9 +111,8 @@ internal sealed class DatasetSelectionBehavior : StyledElementBehavior<Control>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

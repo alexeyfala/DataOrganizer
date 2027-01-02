@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Selection;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
@@ -218,15 +219,27 @@ internal sealed class DocumentTabControl : TabControl
 
 		CloseOtherTabsCommand = new RelayCommand<object?>(CloseOtherTabs, _ => ItemCount > 1);
 
-		ItemsView.CollectionChanged += ItemsView_CollectionChanged;
+		Observable
+			.FromEventPattern<NotifyCollectionChangedEventHandler, NotifyCollectionChangedEventArgs>(
+				x => ItemsView.CollectionChanged += x,
+				x => ItemsView.CollectionChanged -= x)
+			.Subscribe(x => ItemsView_CollectionChanged(x.EventArgs));
 
 		// Subscribed after the base class, whose own handler selects the first tab.
-		Selection.LostSelection += Selection_LostSelection;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => Selection.LostSelection += x,
+				x => Selection.LostSelection -= x)
+			.Subscribe(_ => Selection_LostSelection());
 
-		AddHandler(ContextRequestedEvent, DocumentTabControl_ContextRequested);
+		this
+			.GetObservable(ContextRequestedEvent)
+			.Subscribe(DocumentTabControl_ContextRequested);
 
 		// A tab takes the press of the left button to select itself, so the press comes here already handled.
-		AddHandler(PointerPressedEvent, DocumentTabControl_PointerPressed, handledEventsToo: true);
+		this
+			.GetObservable(PointerPressedEvent, handledEventsToo: true)
+			.Subscribe(DocumentTabControl_PointerPressed);
 
 		KeyBindings.Add(new KeyBinding
 		{
@@ -240,7 +253,7 @@ internal sealed class DocumentTabControl : TabControl
 	/// <summary>
 	/// <see cref="InputElement.ContextRequestedEvent" /> handler of the control.
 	/// </summary>
-	private void DocumentTabControl_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	private void DocumentTabControl_ContextRequested(ContextRequestedEventArgs e)
 	{
 		if (e.Handled)
 		{
@@ -265,7 +278,7 @@ internal sealed class DocumentTabControl : TabControl
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the control.
 	/// </summary>
-	private void DocumentTabControl_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void DocumentTabControl_PointerPressed(PointerPressedEventArgs e)
 	{
 		// A button of a tab, such as the close one, does not drag the tab.
 		if (e.GetCurrentPoint(this).Properties.PointerUpdateKind is not PointerUpdateKind.LeftButtonPressed
@@ -284,7 +297,7 @@ internal sealed class DocumentTabControl : TabControl
 	/// <summary>
 	/// <see cref="INotifyCollectionChanged.CollectionChanged" /> event handler of <see cref="ItemsControl.ItemsView" />.
 	/// </summary>
-	private void ItemsView_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+	private void ItemsView_CollectionChanged(NotifyCollectionChangedEventArgs e)
 	{
 		_removedIndex = e.Action == NotifyCollectionChangedAction.Remove
 			? e.OldStartingIndex
@@ -294,7 +307,7 @@ internal sealed class DocumentTabControl : TabControl
 	/// <summary>
 	/// <see cref="ISelectionModel.LostSelection" /> event handler of <see cref="SelectingItemsControl.Selection" />.
 	/// </summary>
-	private void Selection_LostSelection(object? sender, EventArgs e)
+	private void Selection_LostSelection()
 	{
 		int removedIndex = _removedIndex;
 

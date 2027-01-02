@@ -1,6 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -9,13 +13,18 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class ShowContextFlyoutOnDoubleTapBehavior : Behavior<Control>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.DoubleTappedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DoubleTapped(object? sender, TappedEventArgs e)
+	private void AssociatedObject_DoubleTapped(TappedEventArgs e)
 	{
-		if (sender is not Control { ContextFlyout: { } flyout } control)
+		if (AssociatedObject is not { ContextFlyout: { } flyout } control)
 		{
 			return;
 		}
@@ -30,9 +39,10 @@ internal sealed class ShowContextFlyoutOnDoubleTapBehavior : Behavior<Control>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(
-			InputElement.DoubleTappedEvent,
-			AssociatedObject_DoubleTapped);
+		AssociatedObject?
+			.GetObservable(InputElement.DoubleTappedEvent)
+			.Subscribe(AssociatedObject_DoubleTapped)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -40,9 +50,8 @@ internal sealed class ShowContextFlyoutOnDoubleTapBehavior : Behavior<Control>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(
-			InputElement.DoubleTappedEvent,
-			AssociatedObject_DoubleTapped);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

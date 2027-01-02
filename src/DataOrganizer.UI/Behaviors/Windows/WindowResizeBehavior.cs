@@ -1,7 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Windows;
 
@@ -45,11 +49,16 @@ internal sealed class WindowResizeBehavior : Behavior<Control>
 		.Register<WindowResizeBehavior, Window?>(name: nameof(Window));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		if (AssociatedObject is null || !e.GetCurrentPoint(AssociatedObject)
 			.Properties
@@ -68,7 +77,10 @@ internal sealed class WindowResizeBehavior : Behavior<Control>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed);
+		AssociatedObject?
+			.GetObservable(InputElement.PointerPressedEvent)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -76,7 +88,8 @@ internal sealed class WindowResizeBehavior : Behavior<Control>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

@@ -3,6 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.UI.Extensions.Views;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors;
 
@@ -12,11 +15,16 @@ namespace DataOrganizer.UI.Behaviors;
 /// </summary>
 internal sealed class RebindWithoutTransitionsBehavior : Behavior<Control>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="StyledElement.DataContextChanged" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DataContextChanged(object? sender, EventArgs e) => AssociatedObject?.SkipTransitions();
+	private void AssociatedObject_DataContextChanged() => AssociatedObject?.SkipTransitions();
 	#endregion
 
 	#region Methods
@@ -25,7 +33,17 @@ internal sealed class RebindWithoutTransitionsBehavior : Behavior<Control>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.DataContextChanged += AssociatedObject_DataContextChanged;
+		if (AssociatedObject is not { } control)
+		{
+			return;
+		}
+
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => control.DataContextChanged += x,
+				x => control.DataContextChanged -= x)
+			.Subscribe(_ => AssociatedObject_DataContextChanged())
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -33,7 +51,8 @@ internal sealed class RebindWithoutTransitionsBehavior : Behavior<Control>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.DataContextChanged -= AssociatedObject_DataContextChanged;
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

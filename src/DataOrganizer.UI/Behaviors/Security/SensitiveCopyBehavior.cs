@@ -5,7 +5,10 @@ using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.SystemIntegration.Clipboard.Interfaces;
 using DataOrganizer.UI.Extensions.Views;
+using System;
 using System.Linq;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.Security;
@@ -48,27 +51,32 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 		.Register<SensitiveCopyBehavior, IClipboardTextWriter?>(name: nameof(Writer));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="TextBox.CopyingToClipboardEvent" /> and
 	/// <see cref="SelectableTextBlock.CopyingToClipboardEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_CopyingToClipboard(object? sender, RoutedEventArgs e)
+	private void AssociatedObject_CopyingToClipboard(RoutedEventArgs e)
 	{
-		if (!IsSensitive && !HasLinks(sender))
+		if (!IsSensitive && !HasLinks(AssociatedObject))
 		{
 			return;
 		}
 
-		TakeOver(GetSelectedText(sender), cutFrom: null, e);
+		TakeOver(GetSelectedText(AssociatedObject), cutFrom: null, e);
 	}
 
 	/// <summary>
 	/// <see cref="TextBox.CuttingToClipboardEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_CuttingToClipboard(object? sender, RoutedEventArgs e)
+	private void AssociatedObject_CuttingToClipboard(RoutedEventArgs e)
 	{
-		if (!IsSensitive || sender is not TextBox textBox)
+		if (!IsSensitive || AssociatedObject is not TextBox textBox)
 		{
 			return;
 		}
@@ -86,13 +94,22 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 		switch (AssociatedObject)
 		{
 			case TextBox textBox:
-				textBox.AddHandler(TextBox.CopyingToClipboardEvent, AssociatedObject_CopyingToClipboard);
+				textBox
+					.GetObservable(TextBox.CopyingToClipboardEvent)
+					.Subscribe(AssociatedObject_CopyingToClipboard)
+					.DisposeWith(_subscriptions);
 
-				textBox.AddHandler(TextBox.CuttingToClipboardEvent, AssociatedObject_CuttingToClipboard);
+				textBox
+					.GetObservable(TextBox.CuttingToClipboardEvent)
+					.Subscribe(AssociatedObject_CuttingToClipboard)
+					.DisposeWith(_subscriptions);
 				break;
 
 			case SelectableTextBlock textBlock:
-				textBlock.AddHandler(SelectableTextBlock.CopyingToClipboardEvent, AssociatedObject_CopyingToClipboard);
+				textBlock
+					.GetObservable(SelectableTextBlock.CopyingToClipboardEvent)
+					.Subscribe(AssociatedObject_CopyingToClipboard)
+					.DisposeWith(_subscriptions);
 				break;
 		}
 	}
@@ -102,28 +119,18 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	{
 		base.OnDetaching();
 
-		switch (AssociatedObject)
-		{
-			case TextBox textBox:
-				textBox.RemoveHandler(TextBox.CopyingToClipboardEvent, AssociatedObject_CopyingToClipboard);
-
-				textBox.RemoveHandler(TextBox.CuttingToClipboardEvent, AssociatedObject_CuttingToClipboard);
-				break;
-
-			case SelectableTextBlock textBlock:
-				textBlock.RemoveHandler(SelectableTextBlock.CopyingToClipboardEvent, AssociatedObject_CopyingToClipboard);
-				break;
-		}
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 
 	#region Helpers
 	/// <summary>
-	/// Selection of the control the event came from, its links as their addresses.
+	/// Selection of <paramref name="control" />, its links as their addresses.
 	/// </summary>
-	private static string? GetSelectedText(object? sender)
+	private static string? GetSelectedText(Control? control)
 	{
-		return sender switch
+		return control switch
 		{
 			TextBox textBox => textBox.SelectedText,
 			SelectableTextBlock textBlock => textBlock.GetSelectedText(),
@@ -134,9 +141,9 @@ internal sealed class SensitiveCopyBehavior : Behavior<Control>
 	/// <summary>
 	/// Whether the control is a text block with links, which its own copy replaces by a sign.
 	/// </summary>
-	private static bool HasLinks(object? sender)
+	private static bool HasLinks(Control? control)
 	{
-		return sender is SelectableTextBlock { Inlines: { } inlines } && inlines
+		return control is SelectableTextBlock { Inlines: { } inlines } && inlines
 			.OfType<InlineUIContainer>()
 			.Any();
 	}

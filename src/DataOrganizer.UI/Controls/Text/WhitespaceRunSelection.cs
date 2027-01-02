@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
+using System;
 
 namespace DataOrganizer.UI.Controls.Text;
 
@@ -17,10 +18,9 @@ internal static class WhitespaceRunSelection
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the text area, before the engine sees the press.
 	/// </summary>
-	private static void TextArea_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private static void TextArea_PointerPressed(TextArea textArea, PointerPressedEventArgs e)
 	{
-		if (sender is not TextArea textArea
-			|| e.ClickCount != 2
+		if (e.ClickCount != 2
 			|| e.KeyModifiers != KeyModifiers.None
 			|| e.Pointer.Type != PointerType.Mouse
 			|| !e.GetCurrentPoint(textArea).Properties.IsLeftButtonPressed
@@ -42,10 +42,9 @@ internal static class WhitespaceRunSelection
 	public static void Attach(TextArea textArea)
 	{
 		// The engine would select its word again when the button is released, so the press never reaches it.
-		textArea.AddHandler(
-			InputElement.PointerPressedEvent,
-			TextArea_PointerPressed,
-			RoutingStrategies.Tunnel);
+		textArea
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(x => TextArea_PointerPressed(textArea, x));
 	}
 	#endregion
 

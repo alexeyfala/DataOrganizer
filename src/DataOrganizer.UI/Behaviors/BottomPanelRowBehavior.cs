@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using System;
 using System.Linq;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors;
@@ -84,7 +86,7 @@ internal sealed class BottomPanelRowBehavior : StyledElementBehavior<Grid>
 	/// <summary>
 	/// Subscriptions to the grid and to the row of the panel while the behavior is attached.
 	/// </summary>
-	private readonly SerialDisposable _subscriptions = new();
+	private readonly CompositeDisposable _subscriptions = [];
 	#endregion
 
 	#region Constructors
@@ -103,7 +105,7 @@ internal sealed class BottomPanelRowBehavior : StyledElementBehavior<Grid>
 	/// <summary>
 	/// <see cref="Control.SizeChanged" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_SizeChanged(object? sender, SizeChangedEventArgs e) => UpdateRow();
+	private void AssociatedObject_SizeChanged(SizeChangedEventArgs e) => UpdateRow();
 
 	/// <summary>
 	/// <see cref="RowDefinition.HeightProperty" /> changed handler of the row of the panel, whose height the splitter sets.
@@ -130,16 +132,18 @@ internal sealed class BottomPanelRowBehavior : StyledElementBehavior<Grid>
 			return;
 		}
 
-		grid.SizeChanged += AssociatedObject_SizeChanged;
+		grid
+			.GetObservable(Control.SizeChangedEvent)
+			.Subscribe(AssociatedObject_SizeChanged)
+			.DisposeWith(_subscriptions);
 
 		// Without the height the row has at the moment: it is the one of a closed panel, and an open panel would take it over.
-		_subscriptions.Disposable = new CompositeDisposable(
-			grid
-				.RowDefinitions[Row]
-				.GetObservable(RowDefinition.HeightProperty)
-				.Skip(1)
-				.Subscribe(HeightProperty_Changed),
-			Disposable.Create(() => grid.SizeChanged -= AssociatedObject_SizeChanged));
+		grid
+			.RowDefinitions[Row]
+			.GetObservable(RowDefinition.HeightProperty)
+			.Skip(1)
+			.Subscribe(HeightProperty_Changed)
+			.DisposeWith(_subscriptions);
 
 		UpdateRow();
 	}
@@ -147,7 +151,8 @@ internal sealed class BottomPanelRowBehavior : StyledElementBehavior<Grid>
 	/// <inheritdoc />
 	protected override void OnDetachedFromVisualTree()
 	{
-		_subscriptions.Disposable = null;
+		// Clear, not Dispose: the next OnAttachedToVisualTree subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 
 		base.OnDetachedFromVisualTree();
 	}

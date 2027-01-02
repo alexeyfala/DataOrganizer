@@ -197,10 +197,9 @@ internal abstract class TextEditorBase : TextEditor
 		SpinCommand = new(Spin);
 
 		// On the tunnel the zoom comes before the scroll viewer inside, which would scroll the text instead.
-		AddHandler(
-			PointerWheelChangedEvent,
-			TextEditorBase_PointerWheelChanged,
-			RoutingStrategies.Tunnel);
+		this
+			.GetObservable(PointerWheelChangedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(TextEditorBase_PointerWheelChanged);
 	}
 	#endregion
 
@@ -218,7 +217,7 @@ internal abstract class TextEditorBase : TextEditor
 	/// <summary>
 	/// Handler of the search panel shown, which leaves the matches to <see cref="SearchMatchRenderer" />.
 	/// </summary>
-	private void SearchPanel_AttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+	private void SearchPanel_AttachedToVisualTree()
 	{
 		// The panel adds its renderer only after this event; at this priority the job still comes before the next frame.
 		Dispatcher
@@ -229,7 +228,7 @@ internal abstract class TextEditorBase : TextEditor
 	/// <summary>
 	/// Handler of the search panel hidden, which paints the text without the matches.
 	/// </summary>
-	private void SearchPanel_DetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+	private void SearchPanel_DetachedFromVisualTree()
 	{
 		// The panel would repaint it by removing its renderer, which is gone already.
 		TextArea
@@ -240,7 +239,7 @@ internal abstract class TextEditorBase : TextEditor
 	/// <summary>
 	/// <see cref="InputElement.PointerWheelChangedEvent" /> handler, which zooms on a notch with Ctrl.
 	/// </summary>
-	private void TextEditorBase_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
+	private void TextEditorBase_PointerWheelChanged(PointerWheelEventArgs e)
 	{
 		if (!e
 			.KeyModifiers
@@ -318,9 +317,19 @@ internal abstract class TextEditorBase : TextEditor
 		VisualChildren.Add(_scrollMarkMargin);
 
 		// The engine makes a new search panel with each template.
-		SearchPanel.AttachedToVisualTree += SearchPanel_AttachedToVisualTree;
+		SearchPanel searchPanel = SearchPanel;
 
-		SearchPanel.DetachedFromVisualTree += SearchPanel_DetachedFromVisualTree;
+		Observable
+			.FromEventPattern<VisualTreeAttachmentEventArgs>(
+				x => searchPanel.AttachedToVisualTree += x,
+				x => searchPanel.AttachedToVisualTree -= x)
+			.Subscribe(_ => SearchPanel_AttachedToVisualTree());
+
+		Observable
+			.FromEventPattern<VisualTreeAttachmentEventArgs>(
+				x => searchPanel.DetachedFromVisualTree += x,
+				x => searchPanel.DetachedFromVisualTree -= x)
+			.Subscribe(_ => SearchPanel_DetachedFromVisualTree());
 	}
 
 	/// <inheritdoc />

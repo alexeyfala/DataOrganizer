@@ -2,7 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Windows;
 
@@ -76,11 +80,16 @@ internal sealed class ThumbResizeBehavior : Behavior<Thumb>
 		.Register<ThumbResizeBehavior, double>(name: nameof(Width));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="Thumb.DragDeltaEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragDelta(object? sender, VectorEventArgs e)
+	private void AssociatedObject_DragDelta(VectorEventArgs e)
 	{
 		bool changesWidth = Edge is WindowEdge.West or WindowEdge.East
 			or WindowEdge.NorthWest or WindowEdge.NorthEast
@@ -123,7 +132,10 @@ internal sealed class ThumbResizeBehavior : Behavior<Thumb>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(Thumb.DragDeltaEvent, AssociatedObject_DragDelta);
+		AssociatedObject?
+			.GetObservable(Thumb.DragDeltaEvent)
+			.Subscribe(AssociatedObject_DragDelta)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -131,7 +143,8 @@ internal sealed class ThumbResizeBehavior : Behavior<Thumb>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(Thumb.DragDeltaEvent, AssociatedObject_DragDelta);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

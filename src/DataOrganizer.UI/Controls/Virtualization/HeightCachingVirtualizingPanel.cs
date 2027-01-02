@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Controls.Virtualization;
 
@@ -119,14 +120,19 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	{
 		_stickyHeader = new StickyHeader(_heights, Realized);
 
-		EffectiveViewportChanged += HeightCachingVirtualizingPanel_EffectiveViewportChanged;
+		Observable
+			.FromEventPattern<EffectiveViewportChangedEventArgs>(
+				x => EffectiveViewportChanged += x,
+				x => EffectiveViewportChanged -= x)
+			.Subscribe(x => HeightCachingVirtualizingPanel_EffectiveViewportChanged(x.EventArgs));
 
-		AddHandler(
-			PointerPressedEvent,
-			HeightCachingVirtualizingPanel_PointerPressed,
-			RoutingStrategies.Tunnel);
+		this
+			.GetObservable(PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(HeightCachingVirtualizingPanel_PointerPressed);
 
-		AddHandler(RequestBringIntoViewEvent, HeightCachingVirtualizingPanel_RequestBringIntoView);
+		this
+			.GetObservable(RequestBringIntoViewEvent)
+			.Subscribe(HeightCachingVirtualizingPanel_RequestBringIntoView);
 	}
 	#endregion
 
@@ -134,7 +140,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// <summary>
 	/// <see cref="Layoutable.EffectiveViewportChanged" /> handler.
 	/// </summary>
-	private void HeightCachingVirtualizingPanel_EffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
+	private void HeightCachingVirtualizingPanel_EffectiveViewportChanged(EffectiveViewportChangedEventArgs e)
 	{
 		Rect viewport = e.EffectiveViewport.Intersect(new Rect(Bounds.Size));
 
@@ -152,7 +158,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// <see cref="InputElement.PointerPressedEvent" /> handler: a press on the header that sticks to the top edge leads to its
 	/// own place in the list, also when it has the focus already and gets no other request to come into view.
 	/// </summary>
-	private void HeightCachingVirtualizingPanel_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void HeightCachingVirtualizingPanel_PointerPressed(PointerPressedEventArgs e)
 	{
 		if (e.Properties.IsLeftButtonPressed
 			&& FindContainer(e.Source as Visual) is { } container
@@ -166,7 +172,7 @@ internal sealed class HeightCachingVirtualizingPanel : RecyclingPanelBase
 	/// <see cref="Control.RequestBringIntoViewEvent" /> handler: an item comes into view below the header that sticks to the
 	/// top edge, and that header at its own place in the list.
 	/// </summary>
-	private void HeightCachingVirtualizingPanel_RequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+	private void HeightCachingVirtualizingPanel_RequestBringIntoView(RequestBringIntoViewEventArgs e)
 	{
 		if (StickyHeaderType is null || FindContainer(e.TargetObject) is not { } container)
 		{

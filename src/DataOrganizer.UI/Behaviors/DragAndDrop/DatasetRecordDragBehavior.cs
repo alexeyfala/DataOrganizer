@@ -12,6 +12,8 @@ using DataOrganizer.UI.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using DataOrganizer.UI.Interfaces;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
@@ -105,6 +107,9 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// </summary>
 	public static readonly DataFormat<DatasetRecordDrag> RecordFormat = DataFormat.CreateInProcessFormat<DatasetRecordDrag>("DataOrganizer.Dataset.RecordReorder");
 
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+
 	/// <summary>
 	/// <c>True</c> once the drag operation has been started for the current press.
 	/// </summary>
@@ -130,12 +135,12 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => Reset();
+	private void AssociatedObject_PointerCaptureLost(PointerCaptureLostEventArgs e) => Reset();
 
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerMoved(object? sender, PointerEventArgs e)
+	private void AssociatedObject_PointerMoved(PointerEventArgs e)
 	{
 		if (!IsEnabled
 			|| !_pressed
@@ -165,7 +170,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null
@@ -187,7 +192,7 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerReleased(object? sender, PointerReleasedEventArgs e) => Reset();
+	private void AssociatedObject_PointerReleased(PointerReleasedEventArgs e) => Reset();
 	#endregion
 
 	#region Methods
@@ -199,53 +204,37 @@ internal sealed class DatasetRecordDragBehavior : Behavior<Control>
 			return;
 		}
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerCaptureLostEvent,
-			AssociatedObject_PointerCaptureLost,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerCaptureLostEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerCaptureLost)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerMovedEvent,
-			AssociatedObject_PointerMoved,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerMovedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerMoved)
+			.DisposeWith(_subscriptions);
 
 		// handledEventsToo: an ancestor (e.g. the group Expander header) may mark the tunneled
 		// press as handled before it reaches this element; the gesture must still observe it.
-		AssociatedObject.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel,
-			handledEventsToo: true);
+		AssociatedObject
+			.GetObservable(
+				InputElement.PointerPressedEvent,
+				RoutingStrategies.Tunnel,
+				handledEventsToo: true)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerReleasedEvent,
-			AssociatedObject_PointerReleased,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerReleasedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerReleased)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
 	protected override void OnDetachedFromVisualTree()
 	{
-		if (AssociatedObject is null)
-		{
-			return;
-		}
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerCaptureLostEvent,
-			AssociatedObject_PointerCaptureLost);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerMovedEvent,
-			AssociatedObject_PointerMoved);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerReleasedEvent,
-			AssociatedObject_PointerReleased);
+		// Clear, not Dispose: the next OnAttachedToVisualTree subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 

@@ -21,6 +21,59 @@ internal sealed class ExpanderToggledByUserBehaviorTests
 {
 	#region Methods
 	/// <summary>
+	/// <see cref="ExpanderToggledByUserBehavior" />: a click on the header of the expander runs the command once, whether it
+	/// expands or collapses it.
+	/// </summary>
+	[AvaloniaTest]
+	[TestCase(false)]
+	[TestCase(true)]
+	public void Click_On_The_Header_Runs_The_Command(bool isExpanded)
+	{
+		// Arrange
+		ICommand command = Substitute.For<ICommand>();
+
+		command
+			.CanExecute(Arg.Any<object?>())
+			.Returns(true);
+
+		Expander expander = new()
+		{
+			Content = new TextBlock
+			{
+				Text = "Content"
+			},
+			Header = "Header",
+			IsExpanded = isExpanded
+		};
+
+		Window window = HeadlessWindow.Show(expander);
+
+		ExpanderToggledByUserBehavior sut = new()
+		{
+			Command = command
+		};
+
+		sut.Attach(expander);
+
+		ToggleButton header = expander
+			.GetVisualDescendants()
+			.OfType<ToggleButton>()
+			.First();
+
+		Point point = window.CenterOf(header);
+
+		window.MouseMove(point);
+
+		// Act
+		window.Click(point);
+
+		// Assert
+		command
+			.Received(1)
+			.Execute(null);
+	}
+
+	/// <summary>
 	/// <see cref="ExpanderToggledByUserBehavior.Command" />: a command that cannot execute is not run when the user expands
 	/// the expander.
 	/// </summary>

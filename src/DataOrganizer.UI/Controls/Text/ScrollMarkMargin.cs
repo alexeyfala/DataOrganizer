@@ -136,10 +136,11 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 
 		ToolTip.SetCustomPopupPlacementCallback(this, PlaceTip);
 
-		editor
-			.TextArea
-			.Caret
-			.PositionChanged += Caret_PositionChanged;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => editor.TextArea.Caret.PositionChanged += x,
+				x => editor.TextArea.Caret.PositionChanged -= x)
+			.Subscribe(_ => Caret_PositionChanged());
 
 		occurrenceSource.Subscribe(x => _occurrenceSource = x);
 
@@ -160,7 +161,7 @@ internal sealed class ScrollMarkMargin : AbstractMargin, IRecipient<BookmarksCha
 	/// <summary>
 	/// <see cref="Caret.PositionChanged" /> event handler.
 	/// </summary>
-	private void Caret_PositionChanged(object? sender, EventArgs e) => InvalidateVisual();
+	private void Caret_PositionChanged() => InvalidateVisual();
 	#endregion
 
 	#region Methods

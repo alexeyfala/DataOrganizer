@@ -47,14 +47,19 @@ internal sealed class SelectablePathTextBlock : SelectableTextBlock
 	/// <summary>
 	/// Takes over the copy to the clipboard, which leaves the break marks out of the path.
 	/// </summary>
-	public SelectablePathTextBlock() => AddHandler(CopyingToClipboardEvent, SelectablePathTextBlock_CopyingToClipboard);
+	public SelectablePathTextBlock()
+	{
+		this
+			.GetObservable(CopyingToClipboardEvent)
+			.Subscribe(SelectablePathTextBlock_CopyingToClipboard);
+	}
 	#endregion
 
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="SelectableTextBlock.CopyingToClipboardEvent" /> handler of the control.
 	/// </summary>
-	private void SelectablePathTextBlock_CopyingToClipboard(object? sender, RoutedEventArgs e)
+	private void SelectablePathTextBlock_CopyingToClipboard(RoutedEventArgs e)
 	{
 		// The built-in copy would take the marks along, and a pasted path with them leads nowhere.
 		e.Handled = true;

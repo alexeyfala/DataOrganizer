@@ -252,6 +252,47 @@ internal sealed class ChoiceSelectorTests
 	}
 
 	/// <summary>
+	/// <see cref="ChoiceSelector" />: the element that had the focus before the list opened gets it back once the list closes,
+	/// even from an element that has taken the focus meanwhile.
+	/// </summary>
+	[AvaloniaTest]
+	public void Flyout_Gives_The_Focus_Back_From_Another_Element_When_Closed()
+	{
+		// Arrange
+		ChoiceSelector sut = new()
+		{
+			Choices = Languages
+		};
+
+		Window window = Show(sut);
+
+		TextBox text = ((DockPanel)window.Content!).Children
+			.OfType<TextBox>()
+			.Single();
+
+		TextBox other = new();
+
+		((DockPanel)window.Content!).Children.Add(other);
+
+		text.Focus();
+
+		Open(window, sut);
+
+		other.Focus();
+
+		// Act
+		sut
+			.GetControl<Button>(CurrentChoiceName)
+			.Flyout!
+			.Hide();
+
+		// Assert
+		text.IsFocused
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ChoiceSelector" />: the element that had the focus before the list opened gets it back once the list closes.
 	/// </summary>
 	[AvaloniaTest]

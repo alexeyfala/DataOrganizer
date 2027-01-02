@@ -5,6 +5,9 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.UI.Helpers.Views;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -14,11 +17,16 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class SelectRowOnPressBehavior : StyledElementBehavior<Control>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		// A press inside the popup of a note comes through the logical tree and changes nothing.
 		if (AssociatedObject is not { } row
@@ -40,11 +48,13 @@ internal sealed class SelectRowOnPressBehavior : StyledElementBehavior<Control>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel,
-			handledEventsToo: true);
+		AssociatedObject?
+			.GetObservable(
+				InputElement.PointerPressedEvent,
+				RoutingStrategies.Tunnel,
+				handledEventsToo: true)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -52,9 +62,8 @@ internal sealed class SelectRowOnPressBehavior : StyledElementBehavior<Control>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

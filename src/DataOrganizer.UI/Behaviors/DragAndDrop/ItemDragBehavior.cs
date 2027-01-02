@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 using DataOrganizer.Hierarchy.FilteredLists.Dto;
 using DataOrganizer.UI.Helpers.Views;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
 
@@ -85,6 +87,9 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	#endregion
 
 	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+
 	/// <summary>
 	/// <c>True</c> while the pointer is captured for the drag.
 	/// </summary>
@@ -130,7 +135,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+	private void AssociatedObject_PointerCaptureLost(PointerCaptureLostEventArgs e)
 	{
 		Released();
 
@@ -140,7 +145,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerMoved(object? sender, PointerEventArgs e)
+	private void AssociatedObject_PointerMoved(PointerEventArgs e)
 	{
 		PointerPointProperties properties = e
 			.GetCurrentPoint(AssociatedObject)
@@ -192,7 +197,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		PointerPointProperties properties = e
 			.GetCurrentPoint(AssociatedObject)
@@ -234,7 +239,7 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerReleased(object? sender, PointerReleasedEventArgs e)
+	private void AssociatedObject_PointerReleased(PointerReleasedEventArgs e)
 	{
 		if (!_captured)
 		{
@@ -260,49 +265,32 @@ internal sealed class ItemDragBehavior : Behavior<Control>
 		}
 
 		// The loss is raised directly on the element that held the capture and on each of its ancestors, never tunnelled.
-		AssociatedObject.AddHandler(
-			InputElement.PointerCaptureLostEvent,
-			AssociatedObject_PointerCaptureLost);
+		AssociatedObject
+			.GetObservable(InputElement.PointerCaptureLostEvent)
+			.Subscribe(AssociatedObject_PointerCaptureLost)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerMovedEvent,
-			AssociatedObject_PointerMoved,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerMovedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerMoved)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(
-			InputElement.PointerReleasedEvent,
-			AssociatedObject_PointerReleased,
-			RoutingStrategies.Tunnel);
+		AssociatedObject
+			.GetObservable(InputElement.PointerReleasedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerReleased)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
 	protected override void OnDetachedFromVisualTree()
 	{
-		if (AssociatedObject is null)
-		{
-			return;
-		}
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerCaptureLostEvent,
-			AssociatedObject_PointerCaptureLost);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerMovedEvent,
-			AssociatedObject_PointerMoved);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed);
-
-		AssociatedObject.RemoveHandler(
-			InputElement.PointerReleasedEvent,
-			AssociatedObject_PointerReleased);
+		// Clear, not Dispose: the next OnAttachedToVisualTree subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 

@@ -215,6 +215,37 @@ internal sealed class ItemDragBehaviorTests
 				TargetIndex = 1
 			});
 	}
+
+	/// <summary>
+	/// <see cref="ItemDragBehavior" />: the move is reported before the release reaches the row, not once the row has lost
+	/// the capture after it.
+	/// </summary>
+	[AvaloniaTest]
+	public void Pointer_Release_Reports_The_Move_Before_It_Reaches_The_Row()
+	{
+		// Arrange
+		List<IndexMove> moves = [];
+
+		int movesAtRelease = 0;
+
+		ItemsControl list = CreateList(out Border[] rows, new RelayCommand<IndexMove>(moves.Add));
+
+		rows[0].AddHandler(InputElement.PointerReleasedEvent, (_, _) => movesAtRelease = moves.Count);
+
+		Window window = HeadlessWindow.Show(list);
+
+		window.MouseDown(Start, MouseButton.Left);
+
+		window.MouseMove(Start + Far, RawInputModifiers.LeftMouseButton);
+
+		// Act
+		window.MouseUp(Start + Far, MouseButton.Left);
+
+		// Assert
+		movesAtRelease
+			.Should()
+			.Be(1);
+	}
 	#endregion
 
 	#region Helpers

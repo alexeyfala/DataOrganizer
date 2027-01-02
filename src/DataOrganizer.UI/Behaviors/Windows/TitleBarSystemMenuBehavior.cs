@@ -2,6 +2,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Windows;
 
@@ -10,11 +12,16 @@ namespace DataOrganizer.UI.Behaviors.Windows;
 /// </summary>
 internal sealed class TitleBarSystemMenuBehavior : Behavior<Interactive>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		if (!OperatingSystem.IsWindows() || !e
 			.Properties
@@ -37,10 +44,10 @@ internal sealed class TitleBarSystemMenuBehavior : Behavior<Interactive>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel);
+		AssociatedObject?
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -48,9 +55,8 @@ internal sealed class TitleBarSystemMenuBehavior : Behavior<Interactive>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

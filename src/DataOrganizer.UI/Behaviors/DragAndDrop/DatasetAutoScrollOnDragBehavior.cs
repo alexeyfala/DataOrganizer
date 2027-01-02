@@ -1,11 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using CommunityToolkit.Mvvm.Messaging;
 using DataOrganizer.Documents.DatasetRecords.Messages;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
 
@@ -67,6 +70,9 @@ internal sealed class DatasetAutoScrollOnDragBehavior : StyledElementBehavior<Sc
 	/// </summary>
 	private static readonly TimeSpan ScrollInterval = TimeSpan.FromMilliseconds(30.0);
 
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+
 	/// <summary>
 	/// <c>True</c> once the pointer of the current drag has been away from the edges; a drag that starts at an edge
 	/// does not scroll before.
@@ -93,7 +99,7 @@ internal sealed class DatasetAutoScrollOnDragBehavior : StyledElementBehavior<Sc
 	/// <summary>
 	/// <see cref="DragDrop.DragOverEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragOver(object? sender, DragEventArgs e)
+	private void AssociatedObject_DragOver(DragEventArgs e)
 	{
 		if (!IsEnabled
 			|| AssociatedObject is null
@@ -177,10 +183,10 @@ internal sealed class DatasetAutoScrollOnDragBehavior : StyledElementBehavior<Sc
 	protected override void OnAttachedToVisualTree()
 	{
 		// handledEventsToo: record rows mark the drag-over as handled; the edge scroll still needs it.
-		AssociatedObject?.AddHandler(
-			DragDrop.DragOverEvent,
-			AssociatedObject_DragOver,
-			handledEventsToo: true);
+		AssociatedObject?
+			.GetObservable(DragDrop.DragOverEvent, handledEventsToo: true)
+			.Subscribe(AssociatedObject_DragOver)
+			.DisposeWith(_subscriptions);
 
 		WeakReferenceMessenger
 			.Default
@@ -199,7 +205,8 @@ internal sealed class DatasetAutoScrollOnDragBehavior : StyledElementBehavior<Sc
 
 		_canScroll = false;
 
-		AssociatedObject?.RemoveHandler(DragDrop.DragOverEvent, AssociatedObject_DragOver);
+		// Clear, not Dispose: the next OnAttachedToVisualTree subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 

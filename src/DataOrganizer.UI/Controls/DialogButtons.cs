@@ -4,6 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using System;
+using System.Reactive.Disposables;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.Controls;
@@ -101,16 +104,16 @@ internal sealed class DialogButtons : TemplatedControl
 	private const string SecondaryPseudoClass = ":secondary";
 
 	/// <summary>
-	/// Root of the window the buttons are in, whose keys go to the main button with a list; <c>null</c> while there is none.
+	/// Subscription to the keys of the root of the window the buttons are in, which go to the main button with a list.
 	/// </summary>
-	private InputElement? _root;
+	private readonly SerialDisposable _keysSubscription = new();
 	#endregion
 
 	#region Event Handlers
 	/// <summary>
-	/// <see cref="InputElement.KeyDownEvent" /> handler of <see cref="_root" />.
+	/// <see cref="InputElement.KeyDownEvent" /> handler of the root of the window.
 	/// </summary>
-	private void Root_KeyDown(object? sender, KeyEventArgs e)
+	private void Root_KeyDown(KeyEventArgs e)
 	{
 		// A split button has no IsDefault, and the hot key it has is lost when it is set before the button joins the tree
 		// (Avalonia 12.2.1), so Enter presses the main button with a list here, as it presses a default button.
@@ -135,9 +138,9 @@ internal sealed class DialogButtons : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 
-		_root = e.RootVisual as InputElement;
-
-		_root?.AddHandler(KeyDownEvent, Root_KeyDown);
+		_keysSubscription.Disposable = (e.RootVisual as InputElement)?
+			.GetObservable(KeyDownEvent)
+			.Subscribe(Root_KeyDown);
 	}
 
 	/// <inheritdoc />
@@ -146,9 +149,7 @@ internal sealed class DialogButtons : TemplatedControl
 	/// <inheritdoc />
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
-		_root?.RemoveHandler(KeyDownEvent, Root_KeyDown);
-
-		_root = null;
+		_keysSubscription.Disposable = null;
 
 		base.OnDetachedFromVisualTree(e);
 	}

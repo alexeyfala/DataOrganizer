@@ -295,9 +295,13 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 		_splitter.Bind(ThemeProperty, _splitter.GetResourceObservable(SplitterThemeKey));
 
 		// The splitter is not part of the text, so the menu of the text stays closed there.
-		_splitter.ContextRequested += GridSplitter_ContextRequested;
+		_splitter
+			.GetObservable(ContextRequestedEvent)
+			.Subscribe(GridSplitter_ContextRequested);
 
-		_splitter.DragCompleted += GridSplitter_DragCompleted;
+		_splitter
+			.GetObservable(Thumb.DragCompletedEvent)
+			.Subscribe(GridSplitter_DragCompleted);
 
 		Grid.SetRow(_splitter, SplitterRow);
 
@@ -330,27 +334,13 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 
 	#region Event Handlers
 	/// <summary>
-	/// <see cref="InputElement.GotFocus" /> event handler of both halves.
-	/// </summary>
-	private void DocumentTextEditor_GotFocus(object? sender, FocusChangedEventArgs e)
-	{
-		if (sender is not DocumentTextEditor editor)
-		{
-			return;
-		}
-
-		ActiveEditor = editor;
-	}
-
-	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of both halves, which gives a half the focus on a right click too.
 	/// </summary>
-	private void DocumentTextEditor_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private static void DocumentTextEditor_PointerPressed(DocumentTextEditor editor, PointerPressedEventArgs e)
 	{
 		// The text area takes the focus on any press, but beside it, on the scroll bar or the scroll marks,
 		// only the left button moves the focus, while the context menu serves the active half.
-		if (sender is not DocumentTextEditor { IsKeyboardFocusWithin: false } editor
-			|| !e.GetCurrentPoint(editor).Properties.IsRightButtonPressed)
+		if (editor.IsKeyboardFocusWithin || !e.GetCurrentPoint(editor).Properties.IsRightButtonPressed)
 		{
 			return;
 		}
@@ -361,9 +351,14 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	}
 
 	/// <summary>
+	/// <see cref="InputElement.GotFocus" /> event handler of both halves.
+	/// </summary>
+	private void DocumentTextEditor_GotFocus(DocumentTextEditor editor) => ActiveEditor = editor;
+
+	/// <summary>
 	/// <see cref="InputElement.ContextRequested" /> event handler of the splitter.
 	/// </summary>
-	private void GridSplitter_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	private void GridSplitter_ContextRequested(ContextRequestedEventArgs e)
 	{
 		e.Handled = true;
 	}
@@ -371,7 +366,7 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 	/// <summary>
 	/// <see cref="Thumb.DragCompleted" /> event handler of the splitter.
 	/// </summary>
-	private void GridSplitter_DragCompleted(object? sender, VectorEventArgs e)
+	private void GridSplitter_DragCompleted(VectorEventArgs e)
 	{
 		RowDefinitions rows = _grid.RowDefinitions;
 
@@ -593,17 +588,17 @@ internal sealed class SplitDocumentEditor : Control, IDisposable
 			.Add(new FluentThemeBehavior());
 
 		// The editor marks every focus event within it handled.
-		editor.AddHandler(
-			GotFocusEvent,
-			DocumentTextEditor_GotFocus,
-			RoutingStrategies.Bubble,
-			handledEventsToo: true);
+		editor
+			.GetObservable(
+				GotFocusEvent,
+				RoutingStrategies.Bubble,
+				handledEventsToo: true)
+			.Subscribe(_ => DocumentTextEditor_GotFocus(editor));
 
 		// On the tunnel a right click reaches its half before the context menu opens.
-		editor.AddHandler(
-			PointerPressedEvent,
-			DocumentTextEditor_PointerPressed,
-			RoutingStrategies.Tunnel);
+		editor
+			.GetObservable(PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(x => DocumentTextEditor_PointerPressed(editor, x));
 
 		return editor;
 	}

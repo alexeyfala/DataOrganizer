@@ -11,6 +11,7 @@ using DataOrganizer.UI.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Controls.Text;
 
@@ -74,11 +75,12 @@ internal sealed class DocumentFoldingController
 
 		// The chords of the folding, which key bindings cannot express, reach the editor on the tunnel before its text,
 		// and so do the keys that key bindings have taken, as those end a chord too.
-		editor.AddHandler(
-			InputElement.KeyDownEvent,
-			Editor_KeyDown,
-			RoutingStrategies.Tunnel,
-			handledEventsToo: true);
+		editor
+			.GetObservable(
+				InputElement.KeyDownEvent,
+				RoutingStrategies.Tunnel,
+				handledEventsToo: true)
+			.Subscribe(Editor_KeyDown);
 
 		// A chord ends with the focus, so that a key typed on the return is not taken for its second key.
 		editor
@@ -100,16 +102,21 @@ internal sealed class DocumentFoldingController
 		// The tip opens and closes with the hover over a box of the text, not with the pointer over the whole view.
 		ToolTip.SetServiceEnabled(textView, false);
 
-		textView.PointerHover += TextView_PointerHover;
+		textView
+			.GetObservable(TextView.PointerHoverEvent)
+			.Subscribe(TextView_PointerHover);
 
-		textView.PointerHoverStopped += TextView_PointerHoverStopped;
+		textView
+			.GetObservable(TextView.PointerHoverStoppedEvent)
+			.Subscribe(TextView_PointerHoverStopped);
 
 		// A double click on a box unfolds its block, which the tip would still cover, and the presses on a box are handled.
-		textView.AddHandler(
-			InputElement.PointerPressedEvent,
-			TextView_PointerPressed,
-			RoutingStrategies.Tunnel,
-			handledEventsToo: true);
+		textView
+			.GetObservable(
+				InputElement.PointerPressedEvent,
+				RoutingStrategies.Tunnel,
+				handledEventsToo: true)
+			.Subscribe(TextView_PointerPressed);
 	}
 	#endregion
 
@@ -118,7 +125,7 @@ internal sealed class DocumentFoldingController
 	/// <see cref="InputElement.KeyDownEvent" /> handler of the editor, which folds on the chords of Visual Studio:
 	/// Ctrl+M, Ctrl+M for the block of the caret line and Ctrl+M, Ctrl+L for every block.
 	/// </summary>
-	private void Editor_KeyDown(object? sender, KeyEventArgs e)
+	private void Editor_KeyDown(KeyEventArgs e)
 	{
 		// A modifier held through a chord repeats its key, and a modifier pressed anew comes before the second key.
 		if (IsModifierKey(e.Key))
@@ -175,16 +182,6 @@ internal sealed class DocumentFoldingController
 	}
 
 	/// <summary>
-	/// <see cref="InputElement.PointerExited" /> event handler of the host of a tip that took the pointer.
-	/// </summary>
-	private void FoldingTipHost_PointerExited(object? sender, PointerEventArgs e) => CloseFoldingTip();
-
-	/// <summary>
-	/// <see cref="InputElement.PointerPressed" /> event handler of the host of a tip that took the pointer.
-	/// </summary>
-	private void FoldingTipHost_PointerPressed(object? sender, PointerPressedEventArgs e) => CloseFoldingTip();
-
-	/// <summary>
 	/// <see cref="InputElement.IsKeyboardFocusWithinProperty" /> changed handler of the editor.
 	/// </summary>
 	private void IsKeyboardFocusWithinProperty_Changed(bool value)
@@ -201,7 +198,7 @@ internal sealed class DocumentFoldingController
 	/// <see cref="TextView.PointerHover" /> event handler, which shows the text that the box of a folded block under the
 	/// pointer hides.
 	/// </summary>
-	private void TextView_PointerHover(object? sender, PointerEventArgs e)
+	private void TextView_PointerHover(PointerEventArgs e)
 	{
 		TextView textView = _editor
 			.TextArea
@@ -225,7 +222,7 @@ internal sealed class DocumentFoldingController
 	/// <see cref="TextView.PointerHoverStopped" /> event handler, which closes the tip, unless the tip opened under the
 	/// pointer and so took the pointer from the view.
 	/// </summary>
-	private void TextView_PointerHoverStopped(object? sender, PointerEventArgs e)
+	private void TextView_PointerHoverStopped(PointerEventArgs e)
 	{
 		TextView textView = _editor
 			.TextArea
@@ -235,9 +232,11 @@ internal sealed class DocumentFoldingController
 		// pointer leaves it or presses it, as in Visual Studio Code.
 		if (!textView.IsPointerOver && FindFoldingTipHost(e.GetPosition(textView)) is { } host)
 		{
-			host.PointerExited += FoldingTipHost_PointerExited;
-
-			host.PointerPressed += FoldingTipHost_PointerPressed;
+			host
+				.GetObservable(InputElement.PointerExitedEvent)
+				.Merge(host.GetObservable(InputElement.PointerPressedEvent))
+				.Take(1)
+				.Subscribe(_ => CloseFoldingTip());
 
 			return;
 		}
@@ -248,7 +247,7 @@ internal sealed class DocumentFoldingController
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the text view.
 	/// </summary>
-	private void TextView_PointerPressed(object? sender, PointerPressedEventArgs e) => CloseFoldingTip();
+	private void TextView_PointerPressed(PointerPressedEventArgs e) => CloseFoldingTip();
 	#endregion
 
 	#region Methods

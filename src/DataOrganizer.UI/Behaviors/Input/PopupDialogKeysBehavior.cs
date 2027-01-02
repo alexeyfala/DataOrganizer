@@ -4,6 +4,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -13,11 +16,16 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class PopupDialogKeysBehavior : Behavior<InputElement>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.KeyDownEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_KeyDown(object? sender, KeyEventArgs e)
+	private void AssociatedObject_KeyDown(KeyEventArgs e)
 	{
 		if (e.Key is not (Key.Enter or Key.Escape)
 			|| TopLevel.GetTopLevel(AssociatedObject) is not PopupRoot popupRoot
@@ -49,7 +57,10 @@ internal sealed class PopupDialogKeysBehavior : Behavior<InputElement>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(InputElement.KeyDownEvent, AssociatedObject_KeyDown);
+		AssociatedObject?
+			.GetObservable(InputElement.KeyDownEvent)
+			.Subscribe(AssociatedObject_KeyDown)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -57,7 +68,8 @@ internal sealed class PopupDialogKeysBehavior : Behavior<InputElement>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(InputElement.KeyDownEvent, AssociatedObject_KeyDown);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

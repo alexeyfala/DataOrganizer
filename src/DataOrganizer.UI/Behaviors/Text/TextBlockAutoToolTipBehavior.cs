@@ -1,12 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using System;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Text;
 
@@ -26,7 +26,7 @@ internal sealed class TextBlockAutoToolTipBehavior : Behavior<TextBlock>
 	/// <summary>
 	/// <see cref="Control.SizeChanged" /> handler of <see cref="TextBlock" />.
 	/// </summary>
-	private void AssociatedObject_SizeChanged(object? sender, SizeChangedEventArgs e) => SetOrRemoveToolTip();
+	private void AssociatedObject_SizeChanged(SizeChangedEventArgs e) => SetOrRemoveToolTip();
 
 	/// <summary>
 	/// <see cref="TextBlock.TextProperty" /> changed handler of <see cref="Behavior{T}.AssociatedObject" />.
@@ -62,10 +62,9 @@ internal sealed class TextBlockAutoToolTipBehavior : Behavior<TextBlock>
 			.Subscribe(AssociatedObject_TextProperty_Changed)
 			.DisposeWith(_disposables);
 
-		AssociatedObject.SizeChanged += AssociatedObject_SizeChanged;
-
-		Disposable
-			.Create(() => AssociatedObject.SizeChanged -= AssociatedObject_SizeChanged)
+		AssociatedObject
+			.GetObservable(Control.SizeChangedEvent)
+			.Subscribe(AssociatedObject_SizeChanged)
 			.DisposeWith(_disposables);
 	}
 

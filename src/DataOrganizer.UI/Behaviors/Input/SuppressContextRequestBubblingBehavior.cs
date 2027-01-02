@@ -1,6 +1,9 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -9,11 +12,16 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class SuppressContextRequestBubblingBehavior : Behavior<Interactive>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.ContextRequestedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_ContextRequested(object? sender, ContextRequestedEventArgs e)
+	private void AssociatedObject_ContextRequested(ContextRequestedEventArgs e)
 	{
 		e.Handled = true;
 	}
@@ -25,7 +33,10 @@ internal sealed class SuppressContextRequestBubblingBehavior : Behavior<Interact
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(InputElement.ContextRequestedEvent, AssociatedObject_ContextRequested);
+		AssociatedObject?
+			.GetObservable(InputElement.ContextRequestedEvent)
+			.Subscribe(AssociatedObject_ContextRequested)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -33,7 +44,8 @@ internal sealed class SuppressContextRequestBubblingBehavior : Behavior<Interact
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(InputElement.ContextRequestedEvent, AssociatedObject_ContextRequested);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

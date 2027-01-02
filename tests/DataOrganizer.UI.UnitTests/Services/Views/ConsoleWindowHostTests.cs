@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.NUnit;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using AwesomeAssertions;
 using DataOrganizer.Documents.Editor.Interfaces;
 using DataOrganizer.Infrastructure.Diagnostics.Interfaces;
@@ -21,6 +22,7 @@ using DataOrganizer.UI.Services.Views;
 using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Windows;
 using NSubstitute;
+using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.UnitTests.Services.Views;
 
@@ -193,6 +195,68 @@ internal sealed class ConsoleWindowHostTests
 
 		// Assert
 		isMainWindowClosed
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
+	/// <see cref="ConsoleWindowHost.ConfigureAndShowAsync" />: the call ends once the window has loaded.
+	/// </summary>
+	[AvaloniaTest]
+	public void ConfigureAndShowAsync_Ends_Once_The_Window_Has_Loaded()
+	{
+		// Arrange
+		using AutoMock viewModelMock = AutoMock.GetLoose(builder =>
+		{
+			builder
+				.RegisterType<ConsoleLog>()
+				.As<IConsoleLog>();
+
+			builder
+				.RegisterType<InlineDispatcherAccessor>()
+				.As<IDispatcherAccessor>();
+
+			builder
+				.RegisterType<AvaloniaLogText>()
+				.As<ILogText>();
+		});
+
+		ConsoleViewModel viewModel = viewModelMock.Create<ConsoleViewModel>();
+
+		ConsoleWindow consoleWindow = new(viewModel);
+
+		using AutoMock mock = AutoMock.GetLoose(builder =>
+		{
+			IViewFactory viewFactory = Substitute.For<IViewFactory>();
+
+			viewFactory
+				.CreateViewModel<ConsoleViewModel>()
+				.Returns(viewModel);
+
+			viewFactory
+				.CreateWindow<ConsoleWindow>(Arg.Any<object[]>())
+				.Returns(consoleWindow);
+
+			builder.RegisterInstance(viewFactory);
+		});
+
+		ConsoleWindowHost sut = mock.Create<ConsoleWindowHost>();
+
+		// Act
+		Task showing = sut.ConfigureAndShowAsync();
+
+		bool isOverBeforeTheLoad = showing.IsCompleted;
+
+		Dispatcher
+			.UIThread
+			.RunJobs();
+
+		// Assert
+		isOverBeforeTheLoad
+			.Should()
+			.BeFalse();
+
+		showing.IsCompletedSuccessfully
 			.Should()
 			.BeTrue();
 	}

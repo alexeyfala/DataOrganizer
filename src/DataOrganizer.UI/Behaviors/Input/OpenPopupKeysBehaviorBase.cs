@@ -5,6 +5,9 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -15,26 +18,31 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 {
 	#region Data
 	/// <summary>
-	/// Window whose keys are listened to while the popup is open.
+	/// Subscription to the keys of the window while the popup is open.
 	/// </summary>
-	private Window? _window;
+	private readonly SerialDisposable _keysSubscription = new();
+
+	/// <summary>
+	/// Subscriptions to the associated popup while the behavior is attached.
+	/// </summary>
+	private readonly CompositeDisposable _subscriptions = [];
 	#endregion
 
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="Popup.Closed" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Closed(object? sender, EventArgs e) => StopListening();
+	private void AssociatedObject_Closed() => StopListening();
 
 	/// <summary>
 	/// <see cref="Popup.Opened" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Opened(object? sender, EventArgs e) => StartListening();
+	private void AssociatedObject_Opened() => StartListening();
 
 	/// <summary>
 	/// <see cref="InputElement.KeyDownEvent" /> handler of the window the popup belongs to.
 	/// </summary>
-	private void Window_KeyDown(object? sender, KeyEventArgs e)
+	private void Window_KeyDown(KeyEventArgs e)
 	{
 		if (AssociatedObject is not { IsOpen: true } popup)
 		{
@@ -51,9 +59,24 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.Opened += AssociatedObject_Opened;
+		if (AssociatedObject is not { } popup)
+		{
+			return;
+		}
 
-		AssociatedObject?.Closed += AssociatedObject_Closed;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => popup.Opened += x,
+				x => popup.Opened -= x)
+			.Subscribe(_ => AssociatedObject_Opened())
+			.DisposeWith(_subscriptions);
+
+		Observable
+			.FromEventPattern<EventHandler<EventArgs>, EventArgs>(
+				x => popup.Closed += x,
+				x => popup.Closed -= x)
+			.Subscribe(_ => AssociatedObject_Closed())
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -63,9 +86,8 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 
 		StopListening();
 
-		AssociatedObject?.Opened -= AssociatedObject_Opened;
-
-		AssociatedObject?.Closed -= AssociatedObject_Closed;
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 
 	/// <summary>
@@ -80,25 +102,16 @@ internal abstract class OpenPopupKeysBehaviorBase : Behavior<Popup>
 	/// </summary>
 	private void StartListening()
 	{
-		StopListening();
-
 		// The top level of a popup inside another popup is that popup, which the keys pass by while the focus is in the window.
-		_window = AssociatedObject?.FindLogicalAncestorOfType<Window>();
-
-		_window?.AddHandler(
-			InputElement.KeyDownEvent,
-			Window_KeyDown,
-			RoutingStrategies.Tunnel);
+		_keysSubscription.Disposable = AssociatedObject?
+			.FindLogicalAncestorOfType<Window>()?
+			.GetObservable(InputElement.KeyDownEvent, RoutingStrategies.Tunnel)
+			.Subscribe(Window_KeyDown);
 	}
 
 	/// <summary>
 	/// Stops listening to the keys of the window.
 	/// </summary>
-	private void StopListening()
-	{
-		_window?.RemoveHandler(InputElement.KeyDownEvent, Window_KeyDown);
-
-		_window = null;
-	}
+	private void StopListening() => _keysSubscription.Disposable = null;
 	#endregion
 }

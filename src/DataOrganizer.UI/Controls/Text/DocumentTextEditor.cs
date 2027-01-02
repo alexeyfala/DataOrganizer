@@ -300,7 +300,11 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 			.CommandBindings
 			.Where(static x => x.Command == ApplicationCommands.Undo || x.Command == ApplicationCommands.Redo))
 		{
-			binding.CanExecute += UndoRedoBinding_CanExecute;
+			Observable
+				.FromEventPattern<CanExecuteRoutedEventArgs>(
+					x => binding.CanExecute += x,
+					x => binding.CanExecute -= x)
+				.Subscribe(x => UndoRedoBinding_CanExecute(x.EventArgs));
 		}
 
 		// The engine keeps these switches in its options, which markup cannot bind to.
@@ -337,11 +341,21 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 			.LeftMargins
 			.Insert(0, new BookmarkMargin(this));
 
-		TextArea.Caret.PositionChanged += Caret_PositionChanged;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => TextArea.Caret.PositionChanged += x,
+				x => TextArea.Caret.PositionChanged -= x)
+			.Subscribe(_ => Caret_PositionChanged());
 
-		TextArea.SelectionChanged += TextArea_SelectionChanged;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => TextArea.SelectionChanged += x,
+				x => TextArea.SelectionChanged -= x)
+			.Subscribe(_ => TextArea_SelectionChanged());
 
-		DocumentChanged += DocumentTextEditor_DocumentChanged;
+		Observable
+			.FromEventPattern<DocumentChangedEventArgs>(x => DocumentChanged += x, x => DocumentChanged -= x)
+			.Subscribe(x => DocumentTextEditor_DocumentChanged(x.EventArgs));
 
 		// The base sets the first document before this constructor runs, so it is followed from here.
 		if (Document is { } document)
@@ -351,7 +365,9 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 				.AddHandler(document, Document_Changing);
 		}
 
-		TextChanged += DocumentTextEditor_TextChanged;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(x => TextChanged += x, x => TextChanged -= x)
+			.Subscribe(_ => DocumentTextEditor_TextChanged());
 
 		// The line endings and the blocks take a pass over all lines, so a run of edits is followed by a single pass.
 		Observable.FromEventPattern<EventHandler, EventArgs>(
@@ -389,7 +405,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <summary>
 	/// <see cref="Caret.PositionChanged" /> event handler.
 	/// </summary>
-	private void Caret_PositionChanged(object? sender, EventArgs e)
+	private void Caret_PositionChanged()
 	{
 		Status = Status with
 		{
@@ -416,7 +432,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <summary>
 	/// <see cref="TextEditor.DocumentChanged" /> event handler.
 	/// </summary>
-	private void DocumentTextEditor_DocumentChanged(object? sender, DocumentChangedEventArgs e)
+	private void DocumentTextEditor_DocumentChanged(DocumentChangedEventArgs e)
 	{
 		// A document may outlive the view, so its changes are followed weakly.
 		if (e.OldDocument is { } oldDocument)
@@ -446,7 +462,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <summary>
 	/// <see cref="TextEditor.TextChanged" /> event handler.
 	/// </summary>
-	private void DocumentTextEditor_TextChanged(object? sender, EventArgs e)
+	private void DocumentTextEditor_TextChanged()
 	{
 		// An edit before the caret moves its offset while its line and column stay, and then the caret reports nothing.
 		Status = Status with
@@ -506,7 +522,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <summary>
 	/// <see cref="TextArea.SelectionChanged" /> event handler.
 	/// </summary>
-	private void TextArea_SelectionChanged(object? sender, EventArgs e)
+	private void TextArea_SelectionChanged()
 	{
 		// SelectionLength of the editor would also count the gaps of a rectangular selection.
 		Status = Status with
@@ -519,7 +535,7 @@ internal sealed class DocumentTextEditor : TextEditorBase, IDisposable
 	/// <summary>
 	/// <see cref="RoutedCommandBinding.CanExecute" /> handler of undo and redo, which denies them in read-only mode.
 	/// </summary>
-	private void UndoRedoBinding_CanExecute(object? sender, CanExecuteRoutedEventArgs e)
+	private void UndoRedoBinding_CanExecute(CanExecuteRoutedEventArgs e)
 	{
 		if (!IsReadOnly)
 		{

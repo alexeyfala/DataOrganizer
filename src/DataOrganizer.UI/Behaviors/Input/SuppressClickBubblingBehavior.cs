@@ -1,6 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -9,11 +12,16 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class SuppressClickBubblingBehavior : Behavior<Button>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="Button.ClickEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Click(object? sender, RoutedEventArgs e)
+	private void AssociatedObject_Click(RoutedEventArgs e)
 	{
 		e.Handled = true;
 	}
@@ -25,7 +33,10 @@ internal sealed class SuppressClickBubblingBehavior : Behavior<Button>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(Button.ClickEvent, AssociatedObject_Click);
+		AssociatedObject?
+			.GetObservable(Button.ClickEvent)
+			.Subscribe(AssociatedObject_Click)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -33,7 +44,8 @@ internal sealed class SuppressClickBubblingBehavior : Behavior<Button>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(Button.ClickEvent, AssociatedObject_Click);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

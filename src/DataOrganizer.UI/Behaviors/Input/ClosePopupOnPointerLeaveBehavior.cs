@@ -2,11 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -49,6 +53,16 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 	private static readonly TimeSpan LeaveTime = TimeSpan.FromMilliseconds(500.0);
 
 	/// <summary>
+	/// Subscriptions to the pointer of the top levels while the popup is open.
+	/// </summary>
+	private readonly CompositeDisposable _pointerSubscriptions = [];
+
+	/// <summary>
+	/// Subscriptions to the associated popup while the behavior is attached.
+	/// </summary>
+	private readonly CompositeDisposable _subscriptions = [];
+
+	/// <summary>
 	/// Stops the wait that the last leave of the pointer has started.
 	/// </summary>
 	private IDisposable? _timer;
@@ -63,17 +77,17 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 	/// <summary>
 	/// <see cref="Popup.Closed" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Closed(object? sender, EventArgs e) => StopListening();
+	private void AssociatedObject_Closed() => StopListening();
 
 	/// <summary>
 	/// <see cref="Popup.Opened" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Opened(object? sender, EventArgs e) => StartListening();
+	private void AssociatedObject_Opened() => StartListening();
 
 	/// <summary>
 	/// <see cref="InputElement.PointerExited" /> handler of each of the top levels.
 	/// </summary>
-	private void TopLevel_PointerExited(object? sender, PointerEventArgs e)
+	private void TopLevel_PointerExited(PointerEventArgs e)
 	{
 		_timer?.Dispose();
 
@@ -87,9 +101,24 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.Opened += AssociatedObject_Opened;
+		if (AssociatedObject is not { } popup)
+		{
+			return;
+		}
 
-		AssociatedObject?.Closed += AssociatedObject_Closed;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => popup.Opened += x,
+				x => popup.Opened -= x)
+			.Subscribe(_ => AssociatedObject_Opened())
+			.DisposeWith(_subscriptions);
+
+		Observable
+			.FromEventPattern<EventHandler<EventArgs>, EventArgs>(
+				x => popup.Closed += x,
+				x => popup.Closed -= x)
+			.Subscribe(_ => AssociatedObject_Closed())
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -99,9 +128,8 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 
 		StopListening();
 
-		AssociatedObject?.Opened -= AssociatedObject_Opened;
-
-		AssociatedObject?.Closed -= AssociatedObject_Closed;
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 
@@ -158,7 +186,10 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 
 		foreach (TopLevel topLevel in _topLevels)
 		{
-			topLevel.PointerExited += TopLevel_PointerExited;
+			topLevel
+				.GetObservable(InputElement.PointerExitedEvent)
+				.Subscribe(TopLevel_PointerExited)
+				.DisposeWith(_pointerSubscriptions);
 		}
 	}
 
@@ -171,10 +202,7 @@ internal sealed class ClosePopupOnPointerLeaveBehavior : Behavior<Popup>
 
 		_timer = null;
 
-		foreach (TopLevel topLevel in _topLevels)
-		{
-			topLevel.PointerExited -= TopLevel_PointerExited;
-		}
+		_pointerSubscriptions.Clear();
 
 		_topLevels = [];
 	}

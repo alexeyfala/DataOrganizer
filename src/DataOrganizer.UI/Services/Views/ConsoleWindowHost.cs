@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using DataOrganizer.Infrastructure.AppInstance.Interfaces;
 using DataOrganizer.Infrastructure.Settings.Dto;
 using DataOrganizer.Infrastructure.Settings.Interfaces;
@@ -10,6 +12,8 @@ using DataOrganizer.UI.ViewModels.Windows;
 using DataOrganizer.UI.Windows;
 using System;
 using System.Diagnostics;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
 
 namespace DataOrganizer.UI.Services.Views;
@@ -70,45 +74,50 @@ internal sealed class ConsoleWindowHost : IConsoleWindowHost, IDisposable
 			_windowSettings.Read<ConsoleWindowSettings>() ?? new(),
 			WindowPlacementHelper.PlaceFlushAtLowerRight);
 
-		window.Closing += (_, _) =>
-		{
-			try
+		Observable
+			.FromEventPattern<EventHandler<WindowClosingEventArgs>, WindowClosingEventArgs>(
+				x => window.Closing += x,
+				x => window.Closing -= x)
+			.Subscribe(_ =>
 			{
-				if (_viewModel.IsSaved)
+				try
 				{
-					return;
+					if (_viewModel.IsSaved)
+					{
+						return;
+					}
+
+					ConsoleWindowSettings settings = new()
+					{
+						FontSize = _viewModel.FontSize,
+						IsTopmost = window.Topmost,
+						WordWrap = _viewModel.WordWrap,
+						WindowState = window.Placement.ShowState,
+						Size = window.Placement.Size,
+						X = window.Placement.Position.X,
+						Y = window.Placement.Position.Y
+					};
+
+					_windowSettings.Write(settings);
+
+					_viewModel.IsSaved = true;
+
+					_windowCloser.CloseAllWindows();
 				}
-
-				ConsoleWindowSettings settings = new()
+				catch (Exception ex)
 				{
-					FontSize = _viewModel.FontSize,
-					IsTopmost = window.Topmost,
-					WordWrap = _viewModel.WordWrap,
-					WindowState = window.Placement.ShowState,
-					Size = window.Placement.Size,
-					X = window.Placement.Position.X,
-					Y = window.Placement.Position.Y
-				};
+					Trace.WriteLine(ex.ToStringDemystified());
+				}
+			});
 
-				_windowSettings.Write(settings);
-
-				_viewModel.IsSaved = true;
-
-				_windowCloser.CloseAllWindows();
-			}
-			catch (Exception ex)
-			{
-				Trace.WriteLine(ex.ToStringDemystified());
-			}
-		};
-
-		TaskCompletionSource source = new();
-
-		window.Loaded += (_, _) => source.SetResult();
+		Task loaded = window
+			.GetObservable(Control.LoadedEvent)
+			.FirstAsync()
+			.ToTask();
 
 		window.Show();
 
-		return source.Task;
+		return loaded;
 	}
 
 	/// <inheritdoc />

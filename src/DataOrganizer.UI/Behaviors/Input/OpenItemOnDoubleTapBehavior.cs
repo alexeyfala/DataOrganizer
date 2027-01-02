@@ -1,9 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.UI.Helpers.Views;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.Behaviors.Input;
@@ -33,11 +37,16 @@ internal sealed class OpenItemOnDoubleTapBehavior : StyledElementBehavior<ListBo
 		.Register<OpenItemOnDoubleTapBehavior, ICommand?>(name: nameof(Command));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.DoubleTappedEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DoubleTapped(object? sender, TappedEventArgs e)
+	private void AssociatedObject_DoubleTapped(TappedEventArgs e)
 	{
 		if (AssociatedObject is not { } list
 			|| e.Source is not Visual source
@@ -58,7 +67,10 @@ internal sealed class OpenItemOnDoubleTapBehavior : StyledElementBehavior<ListBo
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(InputElement.DoubleTappedEvent, AssociatedObject_DoubleTapped);
+		AssociatedObject?
+			.GetObservable(InputElement.DoubleTappedEvent)
+			.Subscribe(AssociatedObject_DoubleTapped)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -66,7 +78,8 @@ internal sealed class OpenItemOnDoubleTapBehavior : StyledElementBehavior<ListBo
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(InputElement.DoubleTappedEvent, AssociatedObject_DoubleTapped);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

@@ -13,6 +13,7 @@ using System;
 using System.Linq;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Text;
 
@@ -72,7 +73,7 @@ internal sealed class SearchHighlightBehavior : Behavior<TextBlock>
 	/// <see cref="Visual.AttachedToVisualTree" /> handler: rebuilds now that the <see cref="ScrollViewer" />
 	/// ancestor is reachable.
 	/// </summary>
-	private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e) => Rebuild();
+	private void AssociatedObject_AttachedToVisualTree() => Rebuild();
 	#endregion
 
 	#region Methods
@@ -81,7 +82,7 @@ internal sealed class SearchHighlightBehavior : Behavior<TextBlock>
 	{
 		base.OnAttached();
 
-		if (AssociatedObject is null)
+		if (AssociatedObject is not { } target)
 		{
 			return;
 		}
@@ -97,10 +98,11 @@ internal sealed class SearchHighlightBehavior : Behavior<TextBlock>
 			.DisposeWith(_disposables);
 
 		// Re-run once the ScrollViewer ancestor is reachable, which a virtualized container lacks at OnAttached.
-		AssociatedObject.AttachedToVisualTree += OnAttachedToVisualTree;
-
-		Disposable
-			.Create(this, static self => self.AssociatedObject!.AttachedToVisualTree -= self.OnAttachedToVisualTree)
+		Observable
+			.FromEventPattern<VisualTreeAttachmentEventArgs>(
+				x => target.AttachedToVisualTree += x,
+				x => target.AttachedToVisualTree -= x)
+			.Subscribe(_ => AssociatedObject_AttachedToVisualTree())
 			.DisposeWith(_disposables);
 	}
 

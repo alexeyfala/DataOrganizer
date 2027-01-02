@@ -4,6 +4,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.Input;
 
@@ -13,11 +16,16 @@ namespace DataOrganizer.UI.Behaviors.Input;
 /// </summary>
 internal sealed class ActivateWindowOnPopupPressBehavior : Behavior<Popup>
 {
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e)
 	{
 		// The top level of a popup inside another popup is that popup, so the window is found by the logical tree.
 		if (AssociatedObject?.FindLogicalAncestorOfType<Window>() is not { IsActive: false } window)
@@ -36,10 +44,10 @@ internal sealed class ActivateWindowOnPopupPressBehavior : Behavior<Popup>
 		base.OnAttached();
 
 		// The activation gives the focus back to the window, so it comes before the pressed control takes the focus.
-		AssociatedObject?.AddHandler(
-			InputElement.PointerPressedEvent,
-			AssociatedObject_PointerPressed,
-			RoutingStrategies.Tunnel);
+		AssociatedObject?
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -47,7 +55,8 @@ internal sealed class ActivateWindowOnPopupPressBehavior : Behavior<Popup>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

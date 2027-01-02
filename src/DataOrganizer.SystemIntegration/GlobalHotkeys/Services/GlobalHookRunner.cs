@@ -9,6 +9,10 @@ using Serilog;
 using SharpHook;
 using SharpHook.Data;
 using System;
+using System.Reactive.Concurrency;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,6 +46,11 @@ internal sealed class GlobalHookRunner : IDisposable, IGlobalHookControl
 
 	/// <inheritdoc cref="SemaphoreSlim" />
 	private readonly SemaphoreSlim _semaphore = new(1, 1);
+
+	/// <summary>
+	/// Subscriptions to the events of the hook.
+	/// </summary>
+	private readonly CompositeDisposable _subscriptions = [];
 
 	/// <inheritdoc cref="TimeProvider" />
 	private readonly TimeProvider _timeProvider;
@@ -83,9 +92,25 @@ internal sealed class GlobalHookRunner : IDisposable, IGlobalHookControl
 
 		_timeProvider = timeProvider;
 
-		hook.HookEnabled += Hook_HookEnabled;
+		// By default a subscription ended on another thread only posts its end to the context of the subscriber.
+		IScheduler scheduler = Scheduler.Immediate;
 
-		hook.KeyReleased += Hook_KeyReleased;
+		Observable
+			.FromEventPattern<HookEventArgs>(
+				x => hook.HookEnabled += x,
+				// Stryker disable once Assignment : the handler only completes a start that is over by then
+				x => hook.HookEnabled -= x,
+				scheduler)
+			.Subscribe(_ => Hook_HookEnabled())
+			.DisposeWith(_subscriptions);
+
+		Observable
+			.FromEventPattern<KeyboardHookEventArgs>(
+				x => hook.KeyReleased += x,
+				x => hook.KeyReleased -= x,
+				scheduler)
+			.Subscribe(x => Hook_KeyReleased(x.EventArgs))
+			.DisposeWith(_subscriptions);
 	}
 	#endregion
 
@@ -93,12 +118,12 @@ internal sealed class GlobalHookRunner : IDisposable, IGlobalHookControl
 	/// <summary>
 	/// <see cref="GlobalHookBase.HookEnabled" /> event handler.
 	/// </summary>
-	private void Hook_HookEnabled(object? sender, HookEventArgs e) => _started?.TrySetResult();
+	private void Hook_HookEnabled() => _started?.TrySetResult();
 
 	/// <summary>
 	/// <see cref="GlobalHookBase.KeyReleased" /> event handler.
 	/// </summary>
-	private void Hook_KeyReleased(object? sender, KeyboardHookEventArgs e)
+	private void Hook_KeyReleased(KeyboardHookEventArgs e)
 	{
 		_messenger.Send(new GlobalKeyReleasedMessage(
 			e.RawEvent.Mask,
@@ -115,10 +140,7 @@ internal sealed class GlobalHookRunner : IDisposable, IGlobalHookControl
 			return;
 		}
 
-		// Stryker disable once Assignment : the handler only completes a start that is over by then
-		_hook.HookEnabled -= Hook_HookEnabled;
-
-		_hook.KeyReleased -= Hook_KeyReleased;
+		_subscriptions.Dispose();
 
 		_semaphore.Dispose();
 

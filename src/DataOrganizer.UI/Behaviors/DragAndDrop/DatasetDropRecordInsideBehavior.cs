@@ -2,13 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.Documents.DatasetRecords.Dto;
 using DataOrganizer.Documents.DatasetRecords.Enums;
 using DataOrganizer.Documents.DatasetRecords.Helpers;
 using DataOrganizer.Documents.DatasetRecords.Models;
+using System;
 using System.Collections.ObjectModel;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
@@ -54,6 +58,9 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	#endregion
 
 	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+
 	/// <summary>
 	/// Insertion indicator shown in the adorner layer while a valid drag is over the target.
 	/// </summary>
@@ -64,12 +71,12 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="DragDrop.DragLeaveEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragLeave(object? sender, DragEventArgs e) => RemoveAdorner();
+	private void AssociatedObject_DragLeave(DragEventArgs e) => RemoveAdorner();
 
 	/// <summary>
 	/// <see cref="DragDrop.DragOverEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_DragOver(object? sender, DragEventArgs e)
+	private void AssociatedObject_DragOver(DragEventArgs e)
 	{
 		// A drag nobody handles counts as taken, so the element refuses all it does not take: foreign data and, in the
 		// read-only mode, which disables the behavior, records too.
@@ -94,7 +101,7 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 	/// <summary>
 	/// <see cref="DragDrop.DropEvent" /> handler of <see cref="StyledElementBehavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Drop(object? sender, DragEventArgs e)
+	private void AssociatedObject_Drop(DragEventArgs e)
 	{
 		RemoveAdorner();
 
@@ -138,28 +145,29 @@ internal sealed class DatasetDropRecordInsideBehavior : Behavior<Control>
 
 		DragDrop.SetAllowDrop(AssociatedObject, true);
 
-		AssociatedObject.AddHandler(DragDrop.DragOverEvent, AssociatedObject_DragOver);
+		AssociatedObject
+			.GetObservable(DragDrop.DragOverEvent)
+			.Subscribe(AssociatedObject_DragOver)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(DragDrop.DragLeaveEvent, AssociatedObject_DragLeave);
+		AssociatedObject
+			.GetObservable(DragDrop.DragLeaveEvent)
+			.Subscribe(AssociatedObject_DragLeave)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.AddHandler(DragDrop.DropEvent, AssociatedObject_Drop);
+		AssociatedObject
+			.GetObservable(DragDrop.DropEvent)
+			.Subscribe(AssociatedObject_Drop)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
 	protected override void OnDetachedFromVisualTree()
 	{
-		if (AssociatedObject is null)
-		{
-			return;
-		}
-
 		RemoveAdorner();
 
-		AssociatedObject.RemoveHandler(DragDrop.DragOverEvent, AssociatedObject_DragOver);
-
-		AssociatedObject.RemoveHandler(DragDrop.DragLeaveEvent, AssociatedObject_DragLeave);
-
-		AssociatedObject.RemoveHandler(DragDrop.DropEvent, AssociatedObject_Drop);
+		// Clear, not Dispose: the next OnAttachedToVisualTree subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 

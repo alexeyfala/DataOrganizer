@@ -2,6 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Xaml.Interactivity;
+using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.Behaviors.Input;
@@ -29,12 +32,17 @@ internal sealed class ExpanderToggledByUserBehavior : Behavior<Expander>
 		.Register<ExpanderToggledByUserBehavior, ICommand?>(nameof(Command));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="Expander.ExpandedEvent" /> and <see cref="Expander.CollapsedEvent" /> handler of
 	/// <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Toggled(object? sender, RoutedEventArgs e)
+	private void AssociatedObject_Toggled(RoutedEventArgs e)
 	{
 		// Code changes the state with the pointer elsewhere, while the user toggles the expander under the pointer.
 		if (e.Source is not Expander { IsPointerOver: true }
@@ -57,9 +65,15 @@ internal sealed class ExpanderToggledByUserBehavior : Behavior<Expander>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.AddHandler(Expander.ExpandedEvent, AssociatedObject_Toggled);
+		AssociatedObject?
+			.GetObservable(Expander.ExpandedEvent)
+			.Subscribe(AssociatedObject_Toggled)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject?.AddHandler(Expander.CollapsedEvent, AssociatedObject_Toggled);
+		AssociatedObject?
+			.GetObservable(Expander.CollapsedEvent)
+			.Subscribe(AssociatedObject_Toggled)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -67,9 +81,8 @@ internal sealed class ExpanderToggledByUserBehavior : Behavior<Expander>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.RemoveHandler(Expander.ExpandedEvent, AssociatedObject_Toggled);
-
-		AssociatedObject?.RemoveHandler(Expander.CollapsedEvent, AssociatedObject_Toggled);
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

@@ -15,6 +15,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Controls.Text;
 
@@ -77,6 +79,11 @@ internal sealed class SyntaxFolding : IDisposable
 	private readonly IFoldingStrategy _strategy;
 
 	/// <summary>
+	/// Subscriptions to the presses on the margin and on the text view.
+	/// </summary>
+	private readonly CompositeDisposable _subscriptions = [];
+
+	/// <summary>
 	/// View of the text area, where the folded blocks show as boxes.
 	/// </summary>
 	private readonly TextView _textView;
@@ -119,16 +126,16 @@ internal sealed class SyntaxFolding : IDisposable
 		_leftMargins[_leftMargins.IndexOf(installedMargin)] = _margin;
 
 		// The engine folds a block on a press of its marker with any button, of which only the left one gets through.
-		_margin.AddHandler(
-			InputElement.PointerPressedEvent,
-			Margin_PointerPressed,
-			RoutingStrategies.Tunnel);
+		_margin
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(Margin_PointerPressed)
+			.DisposeWith(_subscriptions);
 
 		// The engine unfolds a block on any press of its box, of which only a double click gets through.
-		_textView.AddHandler(
-			InputElement.PointerPressedEvent,
-			TextView_PointerPressed,
-			RoutingStrategies.Tunnel);
+		_textView
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(TextView_PointerPressed)
+			.DisposeWith(_subscriptions);
 
 		// The blocks come with the text.
 		Update();
@@ -140,7 +147,7 @@ internal sealed class SyntaxFolding : IDisposable
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the margin, which leaves the folding of a block to the
 	/// left button, as in AvalonEdit.
 	/// </summary>
-	private void Margin_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void Margin_PointerPressed(PointerPressedEventArgs e)
 	{
 		if (e.GetCurrentPoint(_margin).Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonPressed)
 		{
@@ -154,7 +161,7 @@ internal sealed class SyntaxFolding : IDisposable
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of the text view, which leaves the unfolding of a block to a
 	/// double click on its box, as in Visual Studio.
 	/// </summary>
-	private void TextView_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void TextView_PointerPressed(PointerPressedEventArgs e)
 	{
 		bool isDoubleClick = e.ClickCount == 2
 			&& e.GetCurrentPoint(_textView).Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonPressed;
@@ -175,13 +182,7 @@ internal sealed class SyntaxFolding : IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		_textView.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			TextView_PointerPressed);
-
-		_margin.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			Margin_PointerPressed);
+		_subscriptions.Dispose();
 
 		FoldingManager.Uninstall(_manager);
 

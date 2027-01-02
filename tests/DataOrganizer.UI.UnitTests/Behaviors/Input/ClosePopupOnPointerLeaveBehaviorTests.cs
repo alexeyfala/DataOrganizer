@@ -162,6 +162,39 @@ internal sealed class ClosePopupOnPointerLeaveBehaviorTests
 	}
 
 	/// <summary>
+	/// <see cref="ClosePopupOnPointerLeaveBehavior" />: the pointer that leaves the window while the popup is closed does not
+	/// close the popup opened after that.
+	/// </summary>
+	[AvaloniaTest]
+	public void Leaving_After_The_Closing_Starts_No_Wait()
+	{
+		// Arrange
+		FakeTimeProvider time = new();
+
+		Setup setup = CreateSetup(time);
+
+		HeadlessWindow.Deactivate(setup.Window);
+
+		HeadlessWindow.OpenNativePopup(setup.Popup);
+
+		setup
+			.Popup
+			.Close();
+
+		// Act
+		Leave(setup.Window);
+
+		HeadlessWindow.OpenNativePopup(setup.Popup);
+
+		time.Advance(LeaveTime);
+
+		// Assert
+		setup.Popup.IsOpen
+			.Should()
+			.BeTrue();
+	}
+
+	/// <summary>
 	/// <see cref="ClosePopupOnPointerLeaveBehavior" />: a popup that the pointer has left again waits the whole time from the
 	/// last leave.
 	/// </summary>

@@ -2,6 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 
 namespace DataOrganizer.UI.Behaviors.Windows;
 
@@ -29,11 +32,16 @@ internal sealed class CloseWindowOnDeactivatedBehavior : Behavior<Window>
 		.Register<CloseWindowOnDeactivatedBehavior, bool>(name: nameof(KeepOpen));
 	#endregion
 
+	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+	#endregion
+
 	#region Event Handlers
 	/// <summary>
 	/// <see cref="WindowBase.Deactivated" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_Deactivated(object? sender, EventArgs e)
+	private void AssociatedObject_Deactivated()
 	{
 		if (KeepOpen)
 		{
@@ -50,7 +58,17 @@ internal sealed class CloseWindowOnDeactivatedBehavior : Behavior<Window>
 	{
 		base.OnAttached();
 
-		AssociatedObject?.Deactivated += AssociatedObject_Deactivated;
+		if (AssociatedObject is not { } window)
+		{
+			return;
+		}
+
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => window.Deactivated += x,
+				x => window.Deactivated -= x)
+			.Subscribe(_ => AssociatedObject_Deactivated())
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -58,7 +76,8 @@ internal sealed class CloseWindowOnDeactivatedBehavior : Behavior<Window>
 	{
 		base.OnDetaching();
 
-		AssociatedObject?.Deactivated -= AssociatedObject_Deactivated;
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 	#endregion
 }

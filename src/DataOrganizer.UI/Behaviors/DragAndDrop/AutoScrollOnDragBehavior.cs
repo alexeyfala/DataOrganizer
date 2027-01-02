@@ -5,6 +5,8 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 
 namespace DataOrganizer.UI.Behaviors.DragAndDrop;
 
@@ -52,6 +54,11 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 
 	#region Data
 	/// <summary>
+	/// Subscriptions to the scroll viewer inside <see cref="StyledElementBehavior{T}.AssociatedObject" />.
+	/// </summary>
+	private readonly CompositeDisposable _subscriptions = [];
+
+	/// <summary>
 	/// <c>True</c> when a drag is in progress.
 	/// </summary>
 	private bool _dragging;
@@ -61,7 +68,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerCaptureLostEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+	private void ScrollViewer_PointerCaptureLost(PointerCaptureLostEventArgs e)
 	{
 		_dragging = false;
 	}
@@ -69,11 +76,9 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerMovedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerMoved(object? sender, PointerEventArgs e)
+	private void ScrollViewer_PointerMoved(ScrollViewer scrollViewer, PointerEventArgs e)
 	{
-		if (!IsEnabled
-			|| !_dragging
-			|| sender is not ScrollViewer scrollViewer)
+		if (!IsEnabled || !_dragging)
 		{
 			return;
 		}
@@ -115,11 +120,9 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerPressed(object? sender, PointerPressedEventArgs e)
+	private void ScrollViewer_PointerPressed(ScrollViewer scrollViewer, PointerPressedEventArgs e)
 	{
-		if (!IsEnabled
-			|| sender is not ScrollViewer scrollViewer
-			|| !e.GetCurrentPoint(scrollViewer).Properties.IsLeftButtonPressed)
+		if (!IsEnabled || !e.GetCurrentPoint(scrollViewer).Properties.IsLeftButtonPressed)
 		{
 			return;
 		}
@@ -130,7 +133,7 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	/// <summary>
 	/// <see cref="InputElement.PointerReleasedEvent" /> handler of <see cref="ScrollViewer" />.
 	/// </summary>
-	private void ScrollViewer_PointerReleased(object? sender, PointerReleasedEventArgs e)
+	private void ScrollViewer_PointerReleased(PointerReleasedEventArgs e)
 	{
 		if (e.InitialPressMouseButton != MouseButton.Left)
 		{
@@ -147,26 +150,8 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 	{
 		base.OnDetachedFromVisualTree();
 
-		if (AssociatedObject?.FindDescendantOfType<ScrollViewer>() is not { } scrollViewer)
-		{
-			return;
-		}
-
-		scrollViewer.RemoveHandler(
-			InputElement.PointerCaptureLostEvent,
-			ScrollViewer_PointerCaptureLost);
-
-		scrollViewer.RemoveHandler(
-			InputElement.PointerMovedEvent,
-			ScrollViewer_PointerMoved);
-
-		scrollViewer.RemoveHandler(
-			InputElement.PointerPressedEvent,
-			ScrollViewer_PointerPressed);
-
-		scrollViewer.RemoveHandler(
-			InputElement.PointerReleasedEvent,
-			ScrollViewer_PointerReleased);
+		// Clear, not Dispose: the next OnLoaded subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 
 	/// <inheritdoc />
@@ -179,25 +164,25 @@ internal sealed class AutoScrollOnDragBehavior : StyledElementBehavior<Visual>
 			return;
 		}
 
-		scrollViewer.AddHandler(
-			InputElement.PointerCaptureLostEvent,
-			ScrollViewer_PointerCaptureLost,
-			RoutingStrategies.Tunnel);
+		scrollViewer
+			.GetObservable(InputElement.PointerCaptureLostEvent, RoutingStrategies.Tunnel)
+			.Subscribe(ScrollViewer_PointerCaptureLost)
+			.DisposeWith(_subscriptions);
 
-		scrollViewer.AddHandler(
-			InputElement.PointerMovedEvent,
-			ScrollViewer_PointerMoved,
-			RoutingStrategies.Tunnel);
+		scrollViewer
+			.GetObservable(InputElement.PointerMovedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(x => ScrollViewer_PointerMoved(scrollViewer, x))
+			.DisposeWith(_subscriptions);
 
-		scrollViewer.AddHandler(
-			InputElement.PointerPressedEvent,
-			ScrollViewer_PointerPressed,
-			RoutingStrategies.Tunnel);
+		scrollViewer
+			.GetObservable(InputElement.PointerPressedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(x => ScrollViewer_PointerPressed(scrollViewer, x))
+			.DisposeWith(_subscriptions);
 
-		scrollViewer.AddHandler(
-			InputElement.PointerReleasedEvent,
-			ScrollViewer_PointerReleased,
-			RoutingStrategies.Tunnel);
+		scrollViewer
+			.GetObservable(InputElement.PointerReleasedEvent, RoutingStrategies.Tunnel)
+			.Subscribe(ScrollViewer_PointerReleased)
+			.DisposeWith(_subscriptions);
 	}
 	#endregion
 }

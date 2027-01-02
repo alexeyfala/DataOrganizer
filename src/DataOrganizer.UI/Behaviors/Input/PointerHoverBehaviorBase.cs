@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using DataOrganizer.UI.Helpers.Views;
 using System;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using Action = System.Action;
 
 namespace DataOrganizer.UI.Behaviors.Input;
@@ -41,6 +44,9 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 	#endregion
 
 	#region Data
+	/// <inheritdoc cref="CompositeDisposable" />
+	private readonly CompositeDisposable _subscriptions = [];
+
 	/// <summary>
 	/// Cancels the pending action.
 	/// </summary>
@@ -51,7 +57,7 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 	/// <summary>
 	/// <see cref="InputElement.PointerEntered" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerEntered(object? sender, PointerEventArgs e)
+	private void AssociatedObject_PointerEntered(PointerEventArgs e)
 	{
 		CancelDelay();
 
@@ -61,7 +67,7 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 	/// <summary>
 	/// <see cref="InputElement.PointerExited" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerExited(object? sender, PointerEventArgs e)
+	private void AssociatedObject_PointerExited(PointerEventArgs e)
 	{
 		CancelDelay();
 
@@ -71,7 +77,7 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 	/// <summary>
 	/// <see cref="InputElement.PointerPressed" /> handler of <see cref="Behavior{T}.AssociatedObject" />.
 	/// </summary>
-	private void AssociatedObject_PointerPressed(object? sender, PointerPressedEventArgs e) => CancelDelay();
+	private void AssociatedObject_PointerPressed(PointerPressedEventArgs e) => CancelDelay();
 	#endregion
 
 	#region Methods
@@ -85,11 +91,20 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 			return;
 		}
 
-		AssociatedObject.PointerEntered += AssociatedObject_PointerEntered;
+		AssociatedObject
+			.GetObservable(InputElement.PointerEnteredEvent)
+			.Subscribe(AssociatedObject_PointerEntered)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.PointerExited += AssociatedObject_PointerExited;
+		AssociatedObject
+			.GetObservable(InputElement.PointerExitedEvent)
+			.Subscribe(AssociatedObject_PointerExited)
+			.DisposeWith(_subscriptions);
 
-		AssociatedObject.PointerPressed += AssociatedObject_PointerPressed;
+		AssociatedObject
+			.GetObservable(InputElement.PointerPressedEvent)
+			.Subscribe(AssociatedObject_PointerPressed)
+			.DisposeWith(_subscriptions);
 	}
 
 	/// <inheritdoc />
@@ -99,16 +114,8 @@ internal abstract class PointerHoverBehaviorBase : Behavior<InputElement>
 
 		CancelDelay();
 
-		if (AssociatedObject is null)
-		{
-			return;
-		}
-
-		AssociatedObject.PointerEntered -= AssociatedObject_PointerEntered;
-
-		AssociatedObject.PointerExited -= AssociatedObject_PointerExited;
-
-		AssociatedObject.PointerPressed -= AssociatedObject_PointerPressed;
+		// Clear, not Dispose: the next OnAttached subscribes into the same _subscriptions.
+		_subscriptions.Clear();
 	}
 
 	/// <summary>

@@ -9,6 +9,7 @@ using DataOrganizer.Documents.TextProcessing.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Windows.Input;
 
 namespace DataOrganizer.UI.Views;
@@ -238,17 +239,26 @@ internal sealed partial class ChoiceSelector : UserControl
 		// The markup gives the flyout no field of its own.
 		_flyout = (PopupFlyoutBase)CurrentChoice.Flyout!;
 
-		_flyout.Opening += Flyout_Opening;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => _flyout.Opening += x,
+				x => _flyout.Opening -= x)
+			.Subscribe(_ => Flyout_Opening());
 
-		_flyout.Closed += Flyout_Closed;
+		Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => _flyout.Closed += x,
+				x => _flyout.Closed -= x)
+			.Subscribe(_ => Flyout_Closed());
 
 		// The keys work in the search box and in the list alike, and the arrows do not move the caret of the search.
-		ChoicesHost.AddHandler(
-			KeyDownEvent,
-			ChoicesHost_KeyDown,
-			RoutingStrategies.Tunnel);
+		ChoicesHost
+			.GetObservable(KeyDownEvent, RoutingStrategies.Tunnel)
+			.Subscribe(ChoicesHost_KeyDown);
 
-		ChoicesList.Tapped += ChoicesList_Tapped;
+		ChoicesList
+			.GetObservable(TappedEvent)
+			.Subscribe(ChoicesList_Tapped);
 
 		SearchInput
 			.GetObservable(TextBox.TextProperty)
@@ -260,7 +270,7 @@ internal sealed partial class ChoiceSelector : UserControl
 	/// <summary>
 	/// <see cref="InputElement.KeyDownEvent" /> tunnel handler of <see cref="ChoicesHost" />.
 	/// </summary>
-	private void ChoicesHost_KeyDown(object? sender, KeyEventArgs e)
+	private void ChoicesHost_KeyDown(KeyEventArgs e)
 	{
 		switch (e.Key)
 		{
@@ -286,7 +296,7 @@ internal sealed partial class ChoiceSelector : UserControl
 	/// <summary>
 	/// <see cref="InputElement.Tapped" /> event handler of <see cref="ChoicesList" />.
 	/// </summary>
-	private void ChoicesList_Tapped(object? sender, TappedEventArgs e)
+	private void ChoicesList_Tapped(TappedEventArgs e)
 	{
 		// A tap on the scroll bar of the list takes no item.
 		if ((e.Source as Visual)?
@@ -301,7 +311,7 @@ internal sealed partial class ChoiceSelector : UserControl
 	/// <summary>
 	/// <see cref="FlyoutBase.Closed" /> event handler of the list of the items.
 	/// </summary>
-	private void Flyout_Closed(object? sender, EventArgs e)
+	private void Flyout_Closed()
 	{
 		// The search box took the focus from the text, which gets it back.
 		_focusedElement?.Focus();
@@ -312,7 +322,7 @@ internal sealed partial class ChoiceSelector : UserControl
 	/// <summary>
 	/// <see cref="PopupFlyoutBase.Opening" /> event handler of the list of the items.
 	/// </summary>
-	private void Flyout_Opening(object? sender, EventArgs e)
+	private void Flyout_Opening()
 	{
 		_focusedElement = TopLevel
 			.GetTopLevel(this)?

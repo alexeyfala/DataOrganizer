@@ -1,4 +1,8 @@
-// API that the application does not call, on top of the list of every project: the time and its zone come from the TimeProvider.
+// API that the application does not call, on top of the list of every project: the time and its zone come from the TimeProvider, the routed events from observables.
+M:Avalonia.Interactivity.Interactive.AddHandler(Avalonia.Interactivity.RoutedEvent,System.Delegate,Avalonia.Interactivity.RoutingStrategies,System.Boolean);Subscribe to GetObservable of the event
+M:Avalonia.Interactivity.Interactive.AddHandler``1(Avalonia.Interactivity.RoutedEvent{``0},System.EventHandler{``0},Avalonia.Interactivity.RoutingStrategies,System.Boolean);Subscribe to GetObservable of the event
+M:Avalonia.Interactivity.Interactive.RemoveHandler(Avalonia.Interactivity.RoutedEvent,System.Delegate);Subscribe to GetObservable of the event and dispose of the subscription
+M:Avalonia.Interactivity.Interactive.RemoveHandler``1(Avalonia.Interactivity.RoutedEvent{``0},System.EventHandler{``0});Subscribe to GetObservable of the event and dispose of the subscription
 M:System.DateTime.ToLocalTime;Takes the zone of the machine: use TimeProvider.LocalTimeZone
 M:System.DateTime.ToUniversalTime;Takes the zone of the machine: use TimeProvider.LocalTimeZone
 M:System.DateTimeOffset.#ctor(System.DateTime);Takes the offset of the machine for a date that is not UTC: pass the offset

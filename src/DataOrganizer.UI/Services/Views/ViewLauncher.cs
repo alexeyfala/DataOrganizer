@@ -580,13 +580,16 @@ internal class ViewLauncher :
 
 		NoticeWindow window = _viewFactory.CreateWindow<NoticeWindow>(viewModel);
 
-		TaskCompletionSource closed = new();
-
-		window.Closed += (_, _) => closed.TrySetResult();
+		Task closed = Observable
+			.FromEventPattern<EventHandler, EventArgs>(
+				x => window.Closed += x,
+				x => window.Closed -= x)
+			.FirstAsync()
+			.ToTask();
 
 		window.Show();
 
-		return closed.Task;
+		return closed;
 	}
 	#endregion
 }
