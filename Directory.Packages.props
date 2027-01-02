@@ -4,7 +4,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- 8.0.2 brings Castle.Core 5.2, which breaks NSubstitute fakes of ILogger (castleproject/Core#684). -->
+		<!-- 8.0.2 and later bring Castle.Core 5.2, which breaks NSubstitute fakes of ILogger (castleproject/Core#684). -->
 		<PackageVersion Include="Autofac.Extras.Moq" Version="8.0.1" />
 		<PackageVersion Include="Avalonia" Version="12.2.2" />
 		<PackageVersion Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
@@ -14,14 +14,14 @@
 		<PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
 		<PackageVersion Include="AvaloniaEdit.TextMate" Version="12.0.0" />
 		<PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-		<PackageVersion Include="Baksteen.Extensions.DeepCopy" Version="1.0.5" />
+		<PackageVersion Include="Baksteen.Extensions.DeepCopy" Version="1.0.6" />
 		<PackageVersion Include="Ben.Demystifier" Version="0.4.1" />
 		<PackageVersion Include="Bogus" Version="35.6.5" />
 		<PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageVersion Include="coverlet.collector" Version="10.1.1" />
 		<PackageVersion Include="DialogHost.Avalonia" Version="0.12.4" />
 		<PackageVersion Include="DynamicData" Version="9.5.0" />
-		<PackageVersion Include="Generator.Equals" Version="4.1.0" />
+		<PackageVersion Include="Generator.Equals" Version="5.0.0" />
 		<PackageVersion Include="Interop.UIAutomationClient" Version="10.19041.0" />
 		<PackageVersion Include="Mapster.DependencyInjection" Version="10.0.16" />
 		<PackageVersion Include="Markdig" Version="1.8.0" />
@@ -38,12 +38,12 @@
 		<PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
 		<PackageVersion Include="NSec.Cryptography" Version="26.4.0" />
 		<PackageVersion Include="NSubstitute" Version="6.2.0" />
-		<PackageVersion Include="NUnit" Version="5.0.0" />
-		<PackageVersion Include="NUnit.Analyzers" Version="4.16.0" />
+		<PackageVersion Include="NUnit" Version="5.1.0" />
+		<PackageVersion Include="NUnit.Analyzers" Version="4.17.0" />
 		<PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
 		<PackageVersion Include="OSVersionExt.NetStd" Version="3.0.1" />
 		<PackageVersion Include="PolySharp" Version="1.17.1" />
-		<PackageVersion Include="Roslynator.Analyzers" Version="5.1.0" />
+		<PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
 		<PackageVersion Include="Serilog" Version="4.4.2" />
 		<PackageVersion Include="Serilog.Enrichers.Demystifier" Version="1.0.3" />
 		<PackageVersion Include="Serilog.Exceptions" Version="8.4.0" />
